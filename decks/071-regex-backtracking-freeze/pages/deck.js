@@ -565,7 +565,7 @@
     BAD_RE: "^([a-z0-9]+\\.?)+@[a-z]+\\.[a-z]+$",
     GOOD_RE: "^[a-z0-9]+(\\.[a-z0-9]+)*@[a-z]+\\.[a-z]+$",
     SIMPLE_RE: "^(a+)+$",
-    VALID_EMAIL: "minsu.kim@marubook.kr",
+    VALID_EMAIL: "minsu.kim@example.com",
     INCIDENT_EVENTS: [
       {
         time: "03:17:04",
