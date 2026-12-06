@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>먼저 움직이는 숫자 셋</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .lead-tabs {
+    display: flex;
+    gap: 24px;
+    height: 122px;
+    margin-top: 6px;
+    margin-bottom: 16px;
+  }
+  .lead-tab {
+    flex: 1;
+    padding: 14px 20px;
+    text-align: left;
+    background: var(--d-surface);
+    border: 1.5px solid var(--d-line);
+    border-top: 5px solid var(--d-off-border);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .lead-tab:hover {
+    border-color: var(--d-neg);
+    background: var(--d-bg);
+  }
+  .lead-tab.is-on {
+    border-color: var(--d-neg);
+    border-top-color: var(--d-neg);
+    background: var(--d-neg-soft);
+  }
+  .lt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lt-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .lt-val {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--d-neg);
+  }
+  .lt-sub {
+    font-size: 18px;
+    color: var(--d-ink2);
+  }
+
+  .bottom-split {
+    display: flex;
+    gap: 24px;
+    height: 416px;
+  }
+  .trend-box {
+    width: 588px;
+    height: 416px;
+    display: flex;
+    flex-direction: column;
+  }
+  #lead-chart {
+    display: block;
+    width: 586px;
+    height: 366px;
+  }
+
+  .right-box {
+    width: 572px;
+    height: 416px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .div-tbl-card {
+    height: 326px;
+    overflow: hidden;
+  }
+  #lead-tbl th {
+    padding: 10px 10px;
+  }
+  #lead-tbl td {
+    height: 55px;
+    padding: 6px 10px;
+  }
+  #lead-tbl tfoot td {
+    height: 52px;
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+  .lead-note {
+    height: 76px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    background: var(--d-neg-soft);
+    border: 1px solid var(--d-neg);
+    color: var(--d-neg);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="doc-meta">
+    <span>맑은기술 2026년 3분기 경영리뷰 · 결산기준 2026.09.30</span>
+    <span class="tnum">(단위: %, 일, 억 원) · 06 / 09</span>
+  </header>
+
+  <h1 class="slide-title">해지·연체·설치 대기 세 지표가 모두 경계선을 넘었습니다</h1>
+
+  <main class="stage">
+    <section id="lead-tabs" class="lead-tabs">
+      <button type="button" class="lead-tab" data-metric="churn">
+        <div class="lt-top"><span class="lt-title">분기 해지율</span><span class="badge badge-neg">경계 초과</span></div>
+        <div class="lt-val tnum">3.8%</div>
+        <div class="lt-sub tnum">경계 3.0% (+0.8%p 초과)</div>
+      </button>
+      <button type="button" class="lead-tab" data-metric="delinq">
+        <div class="lt-top"><span class="lt-title">60일 이상 연체율</span><span class="badge badge-neg">경계 초과</span></div>
+        <div class="lt-val tnum">2.9%</div>
+        <div class="lt-sub tnum">경계 2.0% (미수 4.7억)</div>
+      </button>
+      <button type="button" class="lead-tab" data-metric="backlog">
+        <div class="lt-top"><span class="lt-title">평균 설치 대기일</span><span class="badge badge-neg">경계 초과</span></div>
+        <div class="lt-val tnum">34일</div>
+        <div class="lt-sub tnum">경계 21일 (이월 13.2억)</div>
+      </button>
+    </section>
+
+    <section class="bottom-split">
+      <div class="sheet trend-box" data-zoom>
+        <div class="sheet-head">
+          <span id="trend-title">분기 해지율 4분기 추이 (0-기준선)</span>
+          <span id="trend-limit" class="badge badge-neg tnum">경계 3.0%</span>
+        </div>
+        <svg id="lead-chart" viewBox="0 0 586 366" aria-label="선행지표 4분기 추이 차트"></svg>
+      </div>
+
+      <div class="right-box">
+        <div class="sheet div-tbl-card">
+          <table id="lead-tbl" class="fin-table">
+            <thead>
+              <tr>
+                <th style="width:144px">사업부</th>
+                <th class="num" style="width:112px">3분기 실적</th>
+                <th style="width:214px">매출·건수 영향</th>
+                <th style="width:100px">판정</th>
+              </tr>
+            </thead>
+            <tbody id="lead-tbody"></tbody>
+            <tfoot>
+              <tr>
+                <td>전사</td>
+                <td id="lf-val" class="num tnum c-neg">3.8%</td>
+                <td id="lf-sum" colspan="2" class="tnum">이탈 23건 · −11.4억</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div id="lead-note" class="lead-note"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="doc-foot">
+    <span>주1. 세 지표 모두 2분기부터 사내 경계 기준을 넘어 3분기에 격차가 더 커졌습니다. 표 행에 마우스를 올리면 현장 원인이 뜹니다.</span>
+    <span>이 덱의 회사와 인물, 숫자는 지어낸 예시입니다.</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { metric: "churn" };
+var svg = document.getElementById("lead-chart");
+var tbody = document.getElementById("lead-tbody");
+
+function drawTrend(m) {
+  var svgEl = D12.svgEl;
+  while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+
+  var yMax = m.maxAxis;
+  var stepVal = m.id === "backlog" ? 15 : 1;
+  var yTop = 44, yBot = 312, plotH = yBot - yTop;
+  function yOf(v) { return Math.round((yBot - (v / yMax) * plotH) * 10) / 10; }
+
+  var tv, ty;
+  for (tv = 0; tv <= yMax; tv += stepVal) {
+    ty = yOf(tv);
+    svg.appendChild(svgEl("line", {
+      x1: 68, y1: ty, x2: 572, y2: ty,
+      stroke: tv === 0 ? "#1E293B" : "#E2E8F0",
+      "stroke-width": tv === 0 ? 1.5 : 1
+    }));
+    svg.appendChild(svgEl("text", {
+      x: 58, y: ty + 6, "text-anchor": "end",
+      fill: "#4B5563", "font-size": 18, "class": "tnum"
+    }, m.unit === "일" ? String(tv) : tv.toFixed(1)));
+  }
+  svg.appendChild(svgEl("line", { x1: 68, y1: yTop - 8, x2: 68, y2: yBot, stroke: "#94A3B8", "stroke-width": 1.2 }));
+
+  var xs = [124, 228, 332, 436], pts = [], i, v, cy, over;
+  for (i = 0; i < 4; i++) {
+    v = m.trend[i];
+    cy = yOf(v);
+    over = v > m.limit;
+    // 보조 기둥을 먼저 그려 경계선·라벨을 가리지 않게 함
+    svg.appendChild(svgEl("rect", {
+      "class": "trend-bar",
+      x: xs[i] - 23, y: cy, width: 46, height: yBot - cy, rx: 2,
+      fill: over ? "#FBECEF" : "#E8EFF7"
+    }));
+    pts.push(xs[i] + "," + cy);
+  }
+
+  // 사내 경계 점선 (막대 위, 우측 빈 여백에 라벨 배치)
+  var yLim = yOf(m.limit);
+  svg.appendChild(svgEl("line", {
+    x1: 68, y1: yLim, x2: 572, y2: yLim,
+    stroke: "#A61C31", "stroke-width": 2, "stroke-dasharray": "6 4"
+  }));
+  svg.appendChild(svgEl("text", {
+    id: "limit-label",
+    x: 572, y: yLim - 8, "text-anchor": "end",
+    fill: "#A61C31", "font-size": 18, "font-weight": 700, "class": "tnum svg-halo"
+  }, m.limitLabel));
+
+  svg.appendChild(svgEl("polyline", {
+    points: pts.join(" "), fill: "none", stroke: "#1B3A5C", "stroke-width": 3
+  }));
+
+  for (i = 0; i < 4; i++) {
+    v = m.trend[i];
+    cy = yOf(v);
+    over = v > m.limit;
+    svg.appendChild(svgEl("circle", {
+      cx: xs[i], cy: cy, r: 6.5,
+      fill: over ? "#A61C31" : "#1B3A5C",
+      stroke: "#FFFFFF", "stroke-width": 2
+    }));
+    var putBelow = !over && (cy - yLim) < 34 && (cy - yLim) > -8;
+    svg.appendChild(svgEl("text", {
+      x: xs[i], y: putBelow ? (cy + 26) : (cy - 14), "text-anchor": "middle",
+      fill: over ? "#A61C31" : "#1B3A5C",
+      "font-size": 18, "font-weight": 700, "class": "tnum svg-halo"
+    }, m.unit === "일" ? (v + "일") : (v.toFixed(1) + "%")));
+    svg.appendChild(svgEl("text", {
+      x: xs[i], y: 344, "text-anchor": "middle",
+      fill: i === 3 ? "#111827" : "#4B5563",
+      "font-size": 18, "font-weight": i === 3 ? 700 : 500
+    }, D12.DATA.quarters[i]));
+  }
+}
+
+function render() {
+  var m = D12.DATA.leading[S.metric] || D12.DATA.leading.churn;
+  var tabs = document.querySelectorAll(".lead-tab"), i;
+  for (i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle("is-on", tabs[i].getAttribute("data-metric") === m.id);
+  }
+
+  document.getElementById("trend-title").textContent = m.title + " 4분기 추이 (0-기준선)";
+  document.getElementById("trend-limit").textContent = m.limitLabel;
+
+  tbody.innerHTML = "";
+  for (i = 0; i < m.rows.length; i++) {
+    var r = m.rows[i];
+    var tr = document.createElement("tr");
+    tr.setAttribute("data-tip", r.tip);
+    tr.innerHTML =
+      '<td>' + r.name + '</td>' +
+      '<td class="num tnum ' + (r.over ? "c-neg" : "c-pos") + '" style="font-weight:700">' + r.val + '</td>' +
+      '<td class="tnum">' + r.impact + '</td>' +
+      '<td><span class="badge ' + (r.over ? "badge-neg" : "badge-pos") + '">' + (r.over ? "초과" : "정상") + '</span></td>';
+    tbody.appendChild(tr);
+  }
+
+  document.getElementById("lf-val").textContent = m.q3Val;
+  document.getElementById("lf-sum").textContent = m.summary;
+  document.getElementById("lead-note").textContent = m.note;
+
+  drawTrend(m);
+}
+
+document.getElementById("lead-tabs").addEventListener("click", function (e) {
+  var b = e.target.closest(".lead-tab");
+  if (!b) { return; }
+  S.metric = b.getAttribute("data-metric");
+  render();
+});
+
+D12.zero = function () { S = { metric: "churn" }; render(); };
+D12.probe = function () {
+  var m = D12.DATA.leading[S.metric];
+  return m.id + ":" + m.q3Val;
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>깔때기 전체</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .step-bar {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .pills { display: flex; gap: 6px; }
+  .s3-pill { height: 38px; padding: 0 12px; }
+  .step-acts { display: flex; gap: 8px; }
+
+  .split {
+    display: flex;
+    gap: 18px;
+    height: 480px;
+  }
+  .s3-funnel {
+    width: 764px;
+    height: 480px;
+    padding: 15px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .s3-row {
+    width: 100%;
+    height: 82px;
+    border: 1px solid var(--d-line);
+    background: var(--d-folder);
+    border-radius: 3px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  .s3-row.is-open {
+    background: var(--d-sheet);
+    border-color: var(--d-line);
+  }
+  .s3-row.is-max {
+    background: var(--d-red-soft);
+    border: 2px solid var(--d-red);
+  }
+  .stage-in {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transform: translateY(0);
+    transition: transform 240ms cubic-bezier(.2, .7, .2, 1), opacity 240ms cubic-bezier(.2, .7, .2, 1);
+  }
+  .s3-no { width: 50px; font-size: 18px; font-weight: 700; color: var(--d-navy); white-space: nowrap; }
+  .s3-row.is-max .s3-no { color: var(--d-red); }
+  .s3-name { width: 112px; font-size: 18px; font-weight: 700; color: var(--d-ink); white-space: nowrap; }
+  .s3-sealed {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-muted);
+  }
+  .s3-data {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .s3-data[hidden],
+  .s3-sealed[hidden] { display: none; }
+  .s3-track { width: 250px; flex: 0 0 250px; }
+  .s3-cnt { width: 104px; text-align: right; font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .s3-drop { width: 136px; text-align: right; font-size: 18px; font-weight: 700; color: var(--d-ink2); white-space: nowrap; }
+  .s3-row.is-max .s3-drop { color: var(--d-red); }
+
+  .memo-card {
+    width: 416px;
+    height: 480px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .memo-top {
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--d-rule);
+  }
+  .memo-kicker { font-size: 18px; font-weight: 700; color: var(--d-navy); }
+  .memo-title {
+    font-family: var(--d-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--d-ink);
+    margin-top: 6px;
+    line-height: 1.35;
+  }
+  .memo-body {
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--d-ink);
+  }
+  .memo-box {
+    background: var(--d-paper);
+    border: 1px solid var(--d-line);
+    padding: 12px 14px;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  .memo-box.is-warn {
+    background: var(--d-red-soft);
+    border-color: var(--d-red);
+    color: var(--d-red);
+    font-weight: 700;
+  }
+  .go4-btn { width: 100%; height: 42px; }
+</style>
+</head>
+<body>
+<div class="sheet-frame">
+  <div class="doc-meta">
+    <div class="doc-case">사건번호 2026-마-0400 · 마루결 가구 봄 이사철 캠페인 (2026.03.02~03.29)</div>
+    <div class="doc-tab">기록 03 · 깔때기 전체</div>
+  </div>
+  <div class="doc-head">
+    <h1>전체 합계만 보면 4단 결제 화면이 최대 구멍으로 보입니다</h1>
+  </div>
+
+  <div class="doc-body">
+    <div class="step-bar" data-box>
+      <div class="pills" id="s3-pills">
+        <button type="button" class="btn s3-pill" data-step="1">1단 도착</button>
+        <button type="button" class="btn s3-pill" data-step="2">2단 장바구니</button>
+        <button type="button" class="btn s3-pill" data-step="3">3단 배송비</button>
+        <button type="button" class="btn s3-pill" data-step="4">4단 결제</button>
+        <button type="button" class="btn s3-pill" data-step="5">5단 완료</button>
+      </div>
+      <div class="step-acts">
+        <button type="button" class="btn" id="s3-prev">◀ 이전 단</button>
+        <button type="button" class="btn btn-primary" id="s3-next">다음 단 열기 ▶</button>
+        <button type="button" class="btn" id="s3-all">5단 전체 열기</button>
+        <button type="button" class="btn" id="s3-reset">1단으로 되감기</button>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="card s3-funnel" id="s3-funnel" data-box></div>
+
+      <div class="card card-navy memo-card" data-box>
+        <div class="memo-top">
+          <div class="memo-kicker" id="s3-kicker">증거 3-1 · 개봉 1 / 5</div>
+          <div class="memo-title" id="s3-mtitle">1단 상품 도착 (80,000명)</div>
+        </div>
+        <div class="memo-body" id="s3-mbody"></div>
+        <div class="memo-box" id="s3-mbox"></div>
+        <button type="button" class="btn btn-primary go4-btn" id="s3-go4" data-goto="4">4장: 기기·조건별 걸러 보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-foot">
+    <div class="doc-footnote">근거: 원자료 40행 실시간 집계 · 마루결 가구 월간 성과 회의 (2026.04.03)</div>
+    <div class="doc-folio">철 03 / 07</div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { step: 1 };
+var TOT = D26.agg({});
+
+var NOTES = [
+  null,
+  {
+    kicker: "증거 3-1 · 개봉 1 / 5",
+    title: "1단 상품 도착 · 80,000명",
+    body: "광고비 4,000만 원으로 노출 250만 회, 클릭 80,000명을 확보했습니다. 클릭률 3.20%는 목표(2.50%)를 0.70%p 초과한 수치입니다.",
+    box: "판정: 유입 부족 아님. 다음 단을 열어 장바구니 전환을 확인합니다.",
+    warn: false
+  },
+  {
+    kicker: "증거 3-2 · 개봉 2 / 5",
+    title: "2단 장바구니 · 24,000명",
+    body: "상품 도착 80,000명 중 24,000명이 장바구니에 담았습니다. 장바구니율 30.0%(목표 25.0% 초과), 이탈률 70.0%입니다.",
+    box: "판정: 광고 소재와 랜딩 페이지 설득력은 정상. 3단을 확인합니다.",
+    warn: false
+  },
+  {
+    kicker: "증거 3-3 · 개봉 3 / 5",
+    title: "3단 배송비 안내 · 11,000명",
+    body: "장바구니 24,000명 중 11,000명이 배송비 안내 단에 도달했습니다. 2단→3단 이탈률은 54.2%로 전체 구간 중 가장 낮습니다.",
+    box: "판정: 주문서 진입 흐름 정상. 이제 3단 통과 인원(4단)을 확인합니다.",
+    warn: false
+  },
+  {
+    kicker: "증거 3-4 · 개봉 4 / 5",
+    title: "4단 결제 입력 · 2,580명",
+    body: "3단 배송비 안내 11,000명 중 8,420명이 이탈해 2,580명만 결제 입력에 도달했습니다. 3단 이탈률은 76.5%입니다.",
+    box: "주의: 8,420명의 대규모 누수 발생. 마지막 5단 완료율을 개봉합니다.",
+    warn: false
+  },
+  {
+    kicker: "잠정 결론 · 개봉 5 / 5",
+    title: "5단 구매 완료 · 400명 (매출 1억 원)",
+    body: "결제 입력 2,580명 중 400명만 완료해 4단→5단 이탈률이 84.5%로 전체 1위입니다. 전체 합계만 보면 결제 화면이 주범처럼 보입니다.",
+    box: "경고: 아직 기기(모바일·PC)로 나누지 않은 합계입니다. 4장에서 거릅니다.",
+    warn: true
+  }
+];
+
+function buildRows() {
+  var box = document.getElementById("s3-funnel");
+  var st = D26.DATA.stages;
+  var html = "", i, n, dropTxt;
+  for (i = 0; i < 5; i++) {
+    n = i + 1;
+    dropTxt = (n === 1) ? "유입 100%" : ("이탈 " + TOT.drops[n - 2] + "%");
+    html += '<button type="button" class="s3-row" data-stage="' + n + '">' +
+      '<span class="stage-in">' +
+        '<span class="s3-no">' + n + '단</span>' +
+        '<span class="s3-name">' + st[i].name + '</span>' +
+        '<span class="s3-sealed">미개봉 · 다음 단 열기를 눌러 확인</span>' +
+        '<span class="s3-data" hidden>' +
+          '<span class="bar-track s3-track"><span class="bar-fill" id="s3-bf-' + n + '"></span></span>' +
+          '<span class="s3-cnt tnum">' + D26.fmt(TOT.vals[i]) + '명</span>' +
+          '<span class="s3-drop tnum">' + dropTxt + '</span>' +
+        '</span>' +
+      '</span></button>';
+  }
+  box.innerHTML = html;
+}
+
+function go(n) {
+  var k = Math.max(1, Math.min(5, Number(n) || 1));
+  S.step = k;
+  render();
+}
+
+function render() {
+  var pills = document.querySelectorAll(".s3-pill");
+  var rows = document.querySelectorAll(".s3-row");
+  var i, n, open, isMax, bf, ratio;
+
+  for (i = 0; i < pills.length; i++) {
+    n = Number(pills[i].getAttribute("data-step"));
+    pills[i].classList.toggle("is-on", n === S.step);
+  }
+  for (i = 0; i < rows.length; i++) {
+    n = i + 1;
+    open = n <= S.step;
+    isMax = (S.step === 5 && n === 5);
+    rows[i].classList.toggle("is-open", open);
+    rows[i].classList.toggle("is-max", isMax);
+    rows[i].querySelector(".s3-sealed").hidden = open;
+    rows[i].querySelector(".s3-data").hidden = !open;
+    bf = document.getElementById("s3-bf-" + n);
+    ratio = open ? Math.max(TOT.vals[i] / TOT.s1, 0.025) : 0;
+    bf.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    bf.classList.toggle("is-leak", isMax);
+  }
+
+  document.getElementById("s3-prev").disabled = (S.step <= 1);
+  var nextBtn = document.getElementById("s3-next");
+  nextBtn.disabled = (S.step >= 5);
+  nextBtn.textContent = S.step >= 5 ? "5단 개봉 완료" : "다음 단 열기 ▶";
+
+  var note = NOTES[S.step];
+  document.getElementById("s3-kicker").textContent = note.kicker;
+  document.getElementById("s3-mtitle").textContent = note.title;
+  document.getElementById("s3-mbody").textContent = note.body;
+  var mbox = document.getElementById("s3-mbox");
+  mbox.textContent = note.box;
+  mbox.classList.toggle("is-warn", note.warn);
+}
+
+buildRows();
+
+document.getElementById("s3-pills").addEventListener("click", function (e) {
+  var b = e.target.closest(".s3-pill");
+  if (b) { go(Number(b.getAttribute("data-step"))); }
+});
+document.getElementById("s3-funnel").addEventListener("click", function (e) {
+  var r = e.target.closest(".s3-row");
+  if (r) { go(Number(r.getAttribute("data-stage"))); }
+});
+document.getElementById("s3-prev").addEventListener("click", function () { go(S.step - 1); });
+document.getElementById("s3-next").addEventListener("click", function () { go(S.step + 1); });
+document.getElementById("s3-all").addEventListener("click", function () { go(5); });
+document.getElementById("s3-reset").addEventListener("click", function () { go(1); });
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

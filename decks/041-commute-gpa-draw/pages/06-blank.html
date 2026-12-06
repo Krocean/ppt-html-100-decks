@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>통학 시간은 점수가 아니라 캠퍼스의 관계를 줄였습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s6-main {
+    margin-top: 12px;
+    height: 536px;
+    display: flex;
+    gap: 20px;
+  }
+  .s6-left {
+    width: 636px;
+    height: 536px;
+    background: var(--np-surface);
+    border: 1px solid var(--np-rule);
+    border-top: 3px solid var(--np-rule-heavy);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s6-card-h {
+    font-family: var(--np-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--np-ink);
+  }
+  #s6-src {
+    margin-top: 4px;
+    font-size: 18px;
+    color: var(--np-ink2);
+  }
+  .s6-leg {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .s6-leg-a { color: var(--np-actual); }
+  .s6-leg-p { color: var(--np-pred); }
+  .s6-leg-p.is-off { color: var(--np-muted); }
+  .s6-svg-wrap {
+    height: 244px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #s6-svg {
+    display: block;
+  }
+  .val-lbl {
+    font-family: var(--np-sans);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    stroke: #FFFFFF;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .val-lbl.is-pred { fill: var(--np-pred); }
+  .val-lbl.is-actual { fill: var(--np-actual); }
+  .axis-x-lbl {
+    font-family: var(--np-sans);
+    font-size: 18px;
+    font-weight: 700;
+    fill: var(--np-ink);
+  }
+  #s6-summary {
+    height: 86px;
+    background: var(--np-bg);
+    border: 1px solid var(--np-rule);
+    padding: 10px 14px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sum-grid {
+    display: flex;
+    gap: 14px;
+  }
+  .sum-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sum-k {
+    font-size: 18px;
+    color: var(--np-ink2);
+  }
+  .sum-v {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--np-ink);
+    white-space: nowrap;
+  }
+  .sum-p { color: var(--np-pred); }
+  .sum-a { color: var(--np-actual); }
+  .sum-mae {
+    text-align: right;
+    padding-left: 14px;
+    border-left: 1px solid var(--np-rule);
+  }
+  .sum-mae-v {
+    font-family: var(--np-serif);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--np-actual);
+  }
+  .s6-actions {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #s6-freeze {
+    height: 44px;
+    padding: 0 16px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--np-ink);
+    color: #FFFFFF;
+    border-color: var(--np-ink);
+  }
+  #s6-freeze.is-frozen {
+    background: var(--np-ok-soft);
+    color: var(--np-ok);
+    border-color: var(--np-ok);
+  }
+  #s6-freeze:disabled {
+    background: var(--np-bg2);
+    color: var(--np-muted);
+    border-color: var(--np-rule);
+  }
+  #s6-demo {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 18px;
+    background: var(--np-surface);
+    color: var(--np-ink);
+    border: 1px solid var(--np-rule);
+  }
+  #s6-demo.is-on {
+    background: var(--np-pred-soft);
+    color: var(--np-pred-ink);
+    border-color: var(--np-pred);
+    font-weight: 700;
+  }
+  .s6-right {
+    width: 576px;
+    height: 536px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .concl-box {
+    height: 150px;
+    background: var(--np-actual-soft);
+    border: 1px solid var(--np-rule);
+    border-left: 4px solid var(--np-actual);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  .concl-k {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--np-actual-ink);
+  }
+  .concl-p {
+    font-family: var(--np-serif);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.44;
+    color: var(--np-ink);
+  }
+  .prop-box {
+    flex: 1 1 auto;
+    background: var(--np-surface);
+    border: 1px solid var(--np-rule);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+  .prop-h2 {
+    font-family: var(--np-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--np-ink);
+  }
+  .prop-list {
+    flex: 1 1 auto;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .prop-item {
+    padding-top: 12px;
+    border-top: 1px solid var(--np-bg2);
+    font-size: 18px;
+    line-height: 1.44;
+    color: var(--np-ink);
+  }
+  .prop-item:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .prop-item b {
+    color: var(--np-ink);
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead">
+    <span class="d41-micro masthead-brand">한빛대 사회조사방법론 3조 특보</span>
+    <span class="d41-micro masthead-section">기획 조사 · 통학과 대학생활</span>
+    <span class="d41-micro masthead-issue">2026. 12. 04. · 제6면 / 6면</span>
+  </header>
+
+  <div class="slide-head">
+    <h1 class="slide-h1">통학 시간은 점수가 아니라 캠퍼스의 관계를 줄였습니다</h1>
+  </div>
+
+  <main class="s6-main">
+    <section class="s6-left">
+      <div>
+        <h2 class="s6-card-h">이 반이 그린 예측선 vs 212명 실제 설문</h2>
+        <p id="s6-src">2장에서 아직 예측선을 그리지 않아 실제 설문선만 먼저 표시합니다.</p>
+        <div class="s6-leg">
+          <span class="s6-leg-a">━━ 212명 실제 설문</span>
+          <span id="s6-leg-p" class="s6-leg-p is-off">╌╌ 우리 반 예측선 (대기)</span>
+        </div>
+      </div>
+
+      <div class="s6-svg-wrap">
+        <svg id="s6-svg" width="598" height="244" viewBox="0 0 598 244"></svg>
+      </div>
+
+      <div id="s6-summary" class="tnum"></div>
+
+      <div class="s6-actions">
+        <button type="button" id="s6-freeze" disabled>이 반의 기록 파일에 고정하기</button>
+        <button type="button" id="s6-demo">3조 초기 가설선 겹쳐 보기</button>
+      </div>
+    </section>
+
+    <aside class="s6-right">
+      <div class="concl-box">
+        <div class="concl-k">3조의 한 줄 결론</div>
+        <p class="concl-p tnum">통학 2시간은 학점(−0.09점)이 아니라, 수업 밖 머무는 시간(−77.8%)과 이름을 아는 동기(−69.6%)를 줄였습니다.</p>
+      </div>
+
+      <section class="prop-box">
+        <h2 class="prop-h2">장거리 통학생을 위한 세 가지 제안</h2>
+        <ul class="prop-list">
+          <li class="prop-item"><b>① 낮 공강 소모임 분배</b> — 저녁 7시 이후에 몰린 학과 행사와 스터디를 낮 공강(12~15시)으로 나누어 엽니다.</li>
+          <li class="prop-item"><b>② 통학권 짝 멘토링</b> — 수업 직후 귀가하는 1·2학년을 같은 노선 선배와 연결해 초기 고립을 줄입니다.</li>
+          <li class="prop-item"><b>③ 다음 학기 추적 조사</b> — 교내 공강 라운지 확충 뒤 같은 표본의 체류 시간 변화를 다시 측정합니다.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot-note">
+    <span class="d41-micro">※ 이 덱의 대학·조사·인물·수치는 수업 발표 예시를 위해 지어낸 자료입니다.</span>
+    <span class="d41-micro">사회조사방법론 3조 · 서지민 · 강도윤 · 윤하은 · 박세호</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var DEMO_PRED = [3.80, 3.65, 3.45, 3.20];
+var XS = [110, 245, 380, 515];
+var PLOT = { left: 58, right: 564, top: 22, bot: 204, h: 182, safeTop: 14, safeBot: 196 };
+
+function validPredObj(o) {
+  if (!o || !Array.isArray(o.gpa) || o.gpa.length !== 4) { return null; }
+  return {
+    gpa: o.gpa.map(function (v) { return D41.round2(D41.clamp(Number(v) || 3.5, 2.0, 4.5)); }),
+    revGpa: !!o.revGpa,
+    t: Number(o.t) || 0
+  };
+}
+
+var S = {
+  frozen: !!PH.kept("s6_frozen", false),
+  pred: validPredObj(PH.kept("s6_pred", null)),
+  src: "none",
+  demo: false
+};
+
+if (S.frozen && S.pred) {
+  S.src = "frozen";
+} else {
+  S.frozen = false;
+  if (S.pred) { S.src = "kept"; }
+}
+
+function valToY(v) {
+  return PLOT.bot - ((v - 2.0) / 2.5) * PLOT.h;
+}
+
+function drawChart() {
+  var svg = document.getElementById("s6-svg");
+  svg.innerHTML = "";
+  var q = D41.DATA.questions.gpa;
+  var i, y, t, ptsA = [], ptsP = [], polyPts = [];
+  var showPred = S.pred ? S.pred.gpa : (S.demo ? DEMO_PRED : null);
+
+  for (i = 0; i < q.ticks.length; i++) {
+    y = valToY(q.ticks[i]);
+    D41.svgEl("line", {
+      x1: PLOT.left, y1: y, x2: PLOT.right, y2: y,
+      stroke: i === 0 ? "#121417" : "#E2DDD3",
+      "stroke-width": i === 0 ? "1.5" : "1",
+      "stroke-dasharray": i === 0 ? "" : "4 4"
+    }, svg);
+    t = D41.svgEl("text", {
+      "class": "d41-micro tnum",
+      x: PLOT.left - 10, y: y,
+      "text-anchor": "end", "dominant-baseline": "central",
+      fill: "#4A4F57"
+    }, svg);
+    t.textContent = q.ticks[i].toFixed(1);
+  }
+
+  for (i = 0; i < 4; i++) {
+    ptsA.push(XS[i] + "," + valToY(q.actual[i]).toFixed(1));
+    if (showPred) { ptsP.push(XS[i] + "," + valToY(showPred[i]).toFixed(1)); }
+    D41.svgEl("text", {
+      "class": "axis-x-lbl", x: XS[i], y: 230, "text-anchor": "middle"
+    }, svg).textContent = D41.DATA.bins[i].short;
+  }
+
+  if (showPred) {
+    for (i = 0; i < 4; i++) { polyPts.push(ptsP[i]); }
+    for (i = 3; i >= 0; i--) { polyPts.push(ptsA[i]); }
+    D41.svgEl("polygon", { points: polyPts.join(" "), fill: "rgba(185, 28, 28, 0.14)" }, svg);
+  }
+
+  D41.svgEl("polyline", {
+    points: ptsA.join(" "),
+    fill: "none", stroke: "#B91C1C", "stroke-width": "4",
+    "stroke-linecap": "round", "stroke-linejoin": "round"
+  }, svg);
+
+  if (showPred) {
+    D41.svgEl("polyline", {
+      points: ptsP.join(" "),
+      fill: "none", stroke: "#1D4ED8", "stroke-width": "3.5",
+      "stroke-dasharray": "7 5",
+      "stroke-linecap": "round", "stroke-linejoin": "round"
+    }, svg);
+  }
+
+  for (i = 0; i < 4; i++) {
+    var ya = valToY(q.actual[i]);
+    D41.svgEl("circle", { cx: XS[i], cy: ya.toFixed(1), r: 6.5, fill: "#B91C1C", stroke: "#FFFFFF", "stroke-width": "2" }, svg);
+    if (showPred) {
+      var yp = valToY(showPred[i]);
+      D41.svgEl("circle", { cx: XS[i], cy: yp.toFixed(1), r: 6.5, fill: "#FFFFFF", stroke: "#1D4ED8", "stroke-width": "3" }, svg);
+      var lp = D41.placePairLabels(yp, ya, PLOT.safeTop, PLOT.safeBot, true);
+      D41.svgEl("text", {
+        "class": "val-lbl is-pred", x: XS[i], y: lp.lp.toFixed(1),
+        "text-anchor": "middle", "dominant-baseline": "central"
+      }, svg).textContent = showPred[i].toFixed(2);
+      D41.svgEl("text", {
+        "class": "val-lbl is-actual", x: XS[i], y: lp.la.toFixed(1),
+        "text-anchor": "middle", "dominant-baseline": "central"
+      }, svg).textContent = q.actual[i].toFixed(2);
+    } else {
+      var la0 = ya - 22 < PLOT.safeTop ? ya + 24 : ya - 22;
+      D41.svgEl("text", {
+        "class": "val-lbl is-actual", x: XS[i], y: la0.toFixed(1),
+        "text-anchor": "middle", "dominant-baseline": "central"
+      }, svg).textContent = q.actual[i].toFixed(2);
+    }
+  }
+}
+
+function render() {
+  drawChart();
+
+  var srcEl = document.getElementById("s6-src");
+  var legP = document.getElementById("s6-leg-p");
+  var sumEl = document.getElementById("s6-summary");
+  var frzBtn = document.getElementById("s6-freeze");
+  var demoBtn = document.getElementById("s6-demo");
+
+  var activePred = S.pred ? S.pred.gpa : (S.demo ? DEMO_PRED : null);
+
+  if (S.pred) {
+    srcEl.textContent = S.frozen
+      ? "이 반이 그린 예측선을 파일에 고정해 두었습니다."
+      : "2장에서 이 반이 그린 예측선과 실제 설문선을 나란히 남겼습니다.";
+    legP.textContent = "╌╌ 우리 반 예측선";
+    legP.className = "s6-leg-p";
+  } else if (S.demo) {
+    srcEl.textContent = "2장 예측이 아직 없어 3조의 초기 가설선을 참고로 겹쳐 보입니다.";
+    legP.textContent = "╌╌ 3조 초기 가설선 (참고)";
+    legP.className = "s6-leg-p";
+  } else {
+    srcEl.textContent = "2장에서 아직 예측선을 그리지 않아 실제 설문선만 먼저 표시합니다.";
+    legP.textContent = "╌╌ 우리 반 예측선 (대기)";
+    legP.className = "s6-leg-p is-off";
+  }
+
+  if (activePred) {
+    var m = D41.calcMetrics("gpa", activePred);
+    var act = D41.DATA.questions.gpa.actual;
+    var cols = D41.DATA.bins.map(function (b, i) {
+      return "<div class=\"sum-col\"><span class=\"sum-k\">" + b.short + "</span>" +
+        "<span class=\"sum-v\"><span class=\"sum-p\">" + activePred[i].toFixed(2) + "</span>/<span class=\"sum-a\">" + act[i].toFixed(2) + "</span></span></div>";
+    }).join("");
+    sumEl.innerHTML =
+      "<div class=\"sum-grid\">" + cols + "</div>" +
+      "<div class=\"sum-mae\"><div class=\"sum-k\">평균 오차</div><div class=\"sum-mae-v\">" + m.mae.toFixed(2) + "점</div></div>";
+  } else {
+    sumEl.innerHTML = "<span>2장으로 돌아가 네 점을 그리면 이곳에 우리 반의 오차가 자동 기록됩니다.</span>";
+  }
+
+  frzBtn.disabled = !S.pred;
+  frzBtn.classList.toggle("is-frozen", S.frozen && !!S.pred);
+  frzBtn.textContent = S.frozen && S.pred ? "기록 고정됨 · 다시 연동하기" : "이 반의 기록 파일에 고정하기";
+
+  demoBtn.style.display = S.pred ? "none" : "";
+  demoBtn.classList.toggle("is-on", S.demo);
+  demoBtn.textContent = S.demo ? "3조 초기 가설선 숨기기" : "3조 초기 가설선 겹쳐 보기";
+}
+
+function syncFromStore(injected) {
+  if (S.frozen) {
+    render();
+    return;
+  }
+  var incoming = injected !== undefined ? validPredObj(injected) : validPredObj(D41.shGet("pred", null));
+  if (incoming) {
+    S.pred = incoming;
+    S.src = "local";
+    S.demo = false;
+  } else {
+    var kept = validPredObj(PH.kept("s6_pred", null));
+    if (kept) {
+      S.pred = kept;
+      S.src = "kept";
+    } else {
+      S.pred = null;
+      S.src = "none";
+    }
+  }
+  render();
+}
+
+document.getElementById("s6-freeze").addEventListener("click", function () {
+  if (!S.pred) { return; }
+  if (S.frozen) {
+    S.frozen = false;
+    PH.keep("s6_frozen", false);
+    syncFromStore();
+  } else {
+    S.frozen = true;
+    S.src = "frozen";
+    PH.keep("s6_frozen", true);
+    PH.keep("s6_pred", S.pred);
+    render();
+  }
+});
+
+document.getElementById("s6-demo").addEventListener("click", function () {
+  S.demo = !S.demo;
+  render();
+});
+
+PH.onShow(function () {
+  syncFromStore();
+});
+
+D41.refresh = function (obj) {
+  syncFromStore(obj);
+};
+
+D41.probe = function () {
+  var maeStr = S.pred ? D41.calcMetrics("gpa", S.pred.gpa).mae.toFixed(2) : "-";
+  return "src=" + S.src + ";frozen=" + (S.frozen ? 1 : 0) + ";mae=" + maeStr;
+};
+
+D41.zero = function () {
+  S.frozen = false;
+  S.pred = null;
+  S.src = "none";
+  S.demo = false;
+  PH.keep("s6_frozen", null);
+  PH.keep("s6_pred", null);
+  D41.shDel("pred");
+  render();
+};
+
+syncFromStore();
+</script>
+</body>
+</html>

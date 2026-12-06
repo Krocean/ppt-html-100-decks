@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>과장님이 얻는 것: 추 여섯 개와 셈법</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .grid-s3 {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 24px;
+    height: 594px;
+  }
+  .offer-col {
+    width: 696px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #offer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .wcard {
+    appearance: none;
+    position: relative;
+    text-align: left;
+    height: 164px;
+    padding: 16px 18px 14px 22px;
+    background: var(--p-paper);
+    border: 2px solid var(--p-line-dark);
+    border-left: 8px solid var(--p-fest);
+    border-radius: 4px;
+    box-shadow: 3px 3px 0 var(--p-shadow);
+    cursor: pointer;
+    font-family: var(--p-sans);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 180ms cubic-bezier(0, 0, 0.32, 1), background-color 150ms ease;
+  }
+  .wcard:hover { transform: translateY(-2px); }
+  .wcard.is-on {
+    background: var(--p-fest-soft);
+    box-shadow: 4px 4px 0 #133B2E;
+    transform: translateY(-2px);
+  }
+  .wcard-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .wcard-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  .eyelet {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--p-bg);
+    border: 2px solid var(--p-line-dark);
+  }
+  .wcard-qty {
+    font-size: 18px;
+    color: var(--p-ink2);
+  }
+  .wcard-bot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-top: 1.5px dashed var(--p-line);
+    padding-top: 8px;
+  }
+  .wcard-val {
+    font-family: var(--p-serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--p-fest);
+  }
+  .wcard-share {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink2);
+  }
+
+  .sum-bar {
+    height: 64px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sum-bar-left {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .sum-bar-lbl { font-size: 19px; font-weight: 700; color: var(--p-ink); }
+  .sum-bar-val { font-family: var(--p-serif); font-size: 28px; font-weight: 700; color: var(--p-fest); }
+  .sum-bar-hint { font-size: 18px; color: var(--p-ink2); }
+
+  #calc-card {
+    width: 488px;
+    height: 594px;
+    padding: 26px 28px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-image: linear-gradient(to bottom, transparent 31px, #EFE7D6 31px, #EFE7D6 32px);
+    background-size: 100% 32px;
+  }
+  .calc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #calc-idx { font-size: 18px; font-weight: 700; color: var(--p-ink2); }
+  .calc-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--p-line-dark);
+  }
+  #calc-name {
+    font-family: var(--p-serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  #calc-val {
+    font-family: var(--p-serif);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--p-fest);
+  }
+  #calc-formula {
+    background: var(--p-kraft);
+    border: 2px solid var(--p-line-dark);
+    border-radius: 4px;
+    padding: 14px 16px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.42;
+    word-break: keep-all;
+    color: var(--p-ink);
+    margin: 14px 0;
+  }
+  #calc-basis {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+  #calc-basis li {
+    font-size: 18px;
+    line-height: 1.52;
+    color: var(--p-ink);
+    padding-left: 28px;
+    position: relative;
+    word-break: keep-all;
+  }
+  #calc-basis li .bno {
+    position: absolute;
+    left: 0;
+    top: 1px;
+    font-weight: 700;
+    color: var(--p-fest);
+  }
+  .calc-foot {
+    border-top: 1.5px dashed var(--p-line);
+    padding-top: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-fest);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="hdr">
+    <div>
+      <span class="eyebrow" data-deco-small>3 / 6 · 축제 쪽 접시 (추 여섯 개)</span>
+      <h1 class="page-title">과장님이 얻으시는 여섯 가지 추는 셈법을 공개해 600만원으로 쟀습니다</h1>
+    </div>
+  </header>
+
+  <main class="grid-s3">
+    <section class="offer-col">
+      <div id="offer-grid"></div>
+      <div class="kraft-card sum-bar">
+        <div class="sum-bar-left">
+          <span class="sum-bar-lbl">여섯 가지 추 합계</span>
+          <span class="sum-bar-val num">600만원</span>
+        </div>
+        <span class="sum-bar-hint">추를 누르면 오른쪽에 셈법이 열립니다</span>
+      </div>
+    </section>
+
+    <aside id="calc-card" class="paper-card">
+      <div class="tape" style="left:176px;top:-9px;width:128px;transform:rotate(1deg);"></div>
+      <div>
+        <div class="calc-head">
+          <span class="tag-fest">셈법 공개</span>
+          <span id="calc-idx" class="num">1 / 6</span>
+        </div>
+        <div class="calc-title-row">
+          <span id="calc-name">쿠폰 배포</span>
+          <span id="calc-val" class="num">150만원</span>
+        </div>
+        <div id="calc-formula" class="num"></div>
+      </div>
+      <ul id="calc-basis"></ul>
+      <div id="calc-range" class="calc-foot"></div>
+    </aside>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var leftWeights = D30.DATA.weights.filter(function (w) { return w.side === "left"; });
+var keptSel = PH.kept("sel", "f1");
+var validSel = false;
+for (var vi = 0; vi < leftWeights.length; vi++) {
+  if (leftWeights[vi].id === keptSel) { validSel = true; break; }
+}
+var S = { sel: validSel ? keptSel : "f1" };
+
+function buildCards() {
+  var grid = document.getElementById("offer-grid");
+  grid.innerHTML = "";
+  for (var i = 0; i < leftWeights.length; i++) {
+    var w = leftWeights[i];
+    var man = D30.calcWeight(w, w.initVal);
+    var qty = w.editable ? (D30.fmtNum(w.initVal) + w.unit + " 기준") : "치킨 업종 단독 배정";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "wc-" + w.id;
+    btn.className = "wcard";
+    btn.setAttribute("data-id", w.id);
+    btn.innerHTML =
+      '<div class="wcard-top"><span class="wcard-name">' + w.name + '</span><span class="eyelet" aria-hidden="true"></span></div>' +
+      '<div class="wcard-qty num">' + qty + '</div>' +
+      '<div class="wcard-bot"><span class="wcard-val num">' + D30.fmtNum(man) + '만원</span><span class="wcard-share num">비중 ' + w.share + '</span></div>';
+    grid.appendChild(btn);
+  }
+}
+
+function render() {
+  var idx = 0;
+  for (var i = 0; i < leftWeights.length; i++) {
+    var w = leftWeights[i];
+    var btn = document.getElementById("wc-" + w.id);
+    if (btn) { btn.classList.toggle("is-on", w.id === S.sel); }
+    if (w.id === S.sel) { idx = i; }
+  }
+  var cur = leftWeights[idx];
+  var man = D30.calcWeight(cur, cur.initVal);
+  document.getElementById("calc-idx").textContent = (idx + 1) + " / " + leftWeights.length;
+  document.getElementById("calc-name").textContent = cur.name;
+  document.getElementById("calc-val").textContent = D30.fmtNum(man) + "만원";
+  document.getElementById("calc-formula").textContent = cur.formula;
+
+  var ul = document.getElementById("calc-basis");
+  ul.innerHTML = "";
+  var nums = ["①", "②", "③"];
+  for (var k = 0; k < cur.basis.length; k++) {
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="bno">' + nums[k] + '</span>' + cur.basis[k];
+    ul.appendChild(li);
+  }
+  document.getElementById("calc-range").textContent = cur.rangeText;
+}
+
+document.getElementById("offer-grid").addEventListener("click", function (e) {
+  var btn = e.target.closest && e.target.closest(".wcard");
+  if (!btn) { return; }
+  S.sel = btn.getAttribute("data-id");
+  PH.keep("sel", S.sel);
+  render();
+});
+
+D30.probe = function () {
+  var cur = D30.getWeightById(S.sel) || leftWeights[0];
+  var sum = 0;
+  for (var i = 0; i < leftWeights.length; i++) { sum += D30.calcWeight(leftWeights[i], leftWeights[i].initVal); }
+  return "sel=" + cur.id + ";val=" + D30.calcWeight(cur, cur.initVal) + ";sum=" + sum + ";cnt=" + leftWeights.length;
+};
+
+D30.zero = function () {
+  S.sel = "f1";
+  PH.keep("sel", null);
+  render();
+};
+
+buildCards();
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

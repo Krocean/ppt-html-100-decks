@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>벽을 눌러 보기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-grid {
+    display: flex;
+    gap: 16px;
+    height: 598px;
+  }
+  .s3-left {
+    width: 760px;
+    height: 598px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #s3-plan-box {
+    height: 520px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .s3-legend {
+    height: 38px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--bp-grid);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--bp-ink2);
+    flex-shrink: 0;
+  }
+  .s3-legend-items {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .leg-sw {
+    display: inline-block;
+    width: 18px;
+    height: 10px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .leg-open { background: rgba(245,176,65,0.35); border: 2px solid var(--bp-amber); }
+  .leg-done { border-top: 2px dashed var(--bp-cyan); height: 2px; }
+  .leg-rc { background: var(--bp-panel2); border: 2px solid var(--bp-red); }
+  .s3-svg-wrap {
+    flex: 1;
+    min-height: 0;
+    padding: 4px 6px;
+  }
+  #s3-bar {
+    height: 66px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #s3-bar .bp-btn {
+    height: 44px;
+    padding: 0 10px;
+    font-size: 18px;
+  }
+  .s3-right {
+    width: 440px;
+    height: 598px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #s3-cost-box {
+    height: 152px;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cost-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--bp-ink2);
+  }
+  #total-cost {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--bp-ink);
+  }
+  .gauge-track {
+    height: 10px;
+    background: var(--bp-bg);
+    border: 1px solid var(--bp-line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  #budget-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    background: var(--bp-cyan);
+    transition: transform 280ms cubic-bezier(.2,.7,.2,1), background-color 200ms ease;
+  }
+  #budget-fill.is-over {
+    background: var(--bp-red);
+  }
+  #budget-msg {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-cyan);
+  }
+  #budget-msg.is-over {
+    color: var(--bp-red-ink);
+  }
+  #s3-kpi-row {
+    height: 84px;
+    display: grid;
+    grid-template-columns: 1.28fr 0.72fr;
+    gap: 10px;
+  }
+  .kpi-box {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .kpi-val-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .kpi-big {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  #move-badge {
+    padding: 2px 8px;
+  }
+  #s3-ledger {
+    height: 176px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .led-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 0;
+    border-bottom: 1px solid var(--bp-grid);
+    font-size: 18px;
+  }
+  .led-row:last-child { border-bottom: none; }
+  #stamp-box {
+    height: 98px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  #stamp-box.is-alert {
+    background: var(--bp-red-bg);
+    border-color: var(--bp-red);
+  }
+  #stamp-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-amber);
+  }
+  #stamp-box.is-alert #stamp-title {
+    color: var(--bp-red-ink);
+  }
+  #stamp-desc {
+    font-size: 18px;
+    color: var(--bp-ink);
+    line-height: 1.45;
+  }
+  #s3-tb {
+    height: 48px;
+  }
+</style>
+</head>
+<body>
+<div class="bp-sheet">
+  <div class="bp-frame"></div>
+  <div class="bp-zones-x bp-zones-top cad-decor"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+  <div class="bp-zones-x bp-zones-bot cad-decor"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+  <div class="bp-zones-y bp-zones-left cad-decor"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+  <div class="bp-zones-y bp-zones-right cad-decor"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+
+  <header class="bp-head">
+    <div class="bp-head-left">
+      <span class="dwg-code">A-103</span>
+      <h1 class="bp-title no-clip">벽을 누르면 평면과 견적, 공사 날수가 그 자리에서 바뀝니다</h1>
+    </div>
+    <nav class="sheet-nav" aria-label="도면 이동"></nav>
+  </header>
+
+  <main class="bp-body">
+    <div class="s3-grid">
+      <div class="s3-left">
+        <section id="s3-plan-box" class="bp-stage">
+          <div class="s3-legend">
+            <span>평면도의 벽(W1~W3, L1~L2)을 직접 눌러 보세요</span>
+            <div class="s3-legend-items">
+              <span><i class="leg-sw leg-open"></i>철거 가능</span>
+              <span><i class="leg-sw leg-done"></i>철거됨</span>
+              <span><i class="leg-sw leg-rc"></i>내력벽</span>
+            </div>
+          </div>
+          <div class="s3-svg-wrap">
+            <svg id="plan-svg" class="plan-svg" viewBox="0 0 680 480" role="img" aria-label="34평 인터랙티브 평면도"></svg>
+          </div>
+        </section>
+
+        <section id="s3-bar" class="bp-panel">
+          <button type="button" class="bp-btn wbtn" data-w="W1">W1 주방</button>
+          <button type="button" class="bp-btn wbtn" data-w="W2">W2 파우더</button>
+          <button type="button" class="bp-btn wbtn" data-w="W3">W3 복도</button>
+          <button type="button" class="bp-btn wbtn" data-w="L1">L1 내력</button>
+          <button type="button" class="bp-btn wbtn" data-w="L2">L2 내력</button>
+          <button type="button" class="bp-btn" id="btn-rec">추천 W1+W2</button>
+          <button type="button" class="bp-btn" id="btn-reset">원안</button>
+        </section>
+      </div>
+
+      <aside class="s3-right">
+        <section id="s3-cost-box" class="bp-panel">
+          <div class="cost-head">
+            <span>예상 총 견적 (예시 단가)</span>
+            <span id="save-pill" class="bp-badge is-muted">원안</span>
+          </div>
+          <div id="total-cost" class="tnum no-clip">2,500만 원</div>
+          <div class="gauge-track"><div id="budget-fill"></div></div>
+          <div id="budget-msg" class="tnum no-clip">예산 4,000만 중 1,500만 원 여유</div>
+        </section>
+
+        <section id="s3-kpi-row">
+          <div class="bp-panel kpi-box">
+            <span class="txt-ink2">예상 공사 작업일</span>
+            <div class="kpi-val-row">
+              <span id="total-days" class="kpi-big tnum">12작업일</span>
+              <span id="move-badge" class="bp-badge is-cyan">적합</span>
+            </div>
+          </div>
+          <div class="bp-panel kpi-box">
+            <span class="txt-ink2">07:30 욕실 대기</span>
+            <div class="kpi-val-row">
+              <span id="bath-q" class="kpi-big tnum">3명</span>
+              <span id="wait-sub" class="txt-ink2 tnum">총 21분</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="s3-ledger" class="bp-panel">
+          <div class="led-row"><span>기본 리모델링 공사</span><span class="tnum">2,500만</span></div>
+          <div class="led-row"><span>W1 주방–거실 가벽</span><span id="led-w1" class="tnum txt-muted">유지 (0만)</span></div>
+          <div class="led-row"><span>W2 파우더–복도 벽</span><span id="led-w2" class="tnum txt-muted">유지 (0만)</span></div>
+          <div class="led-row"><span>W3 현관–작은방2 벽</span><span id="led-w3" class="tnum txt-muted">유지 (0만)</span></div>
+          <div class="led-row"><span>5장 마감재 차액</span><span id="led-mat" class="tnum txt-muted">+0만</span></div>
+        </section>
+
+        <section id="stamp-box" class="bp-panel">
+          <div id="stamp-title">벽을 눌러 확인하세요</div>
+          <div id="stamp-desc" class="no-clip">주방·파우더·복도 벽은 열리고, 내력벽 L1·L2는 도장이 찍힙니다.</div>
+        </section>
+
+        <section id="s3-tb" class="bp-titleblock">
+          <div class="tb-row"><span>도면 A-103 · 변경안 견적</span><span class="tnum txt-ink2">1:50 · 03/07</span></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D88.mountNav(3);
+D88.blocks = ["#s3-plan-box", "#s3-bar", "#s3-cost-box", "#s3-kpi-row", "#s3-ledger", "#stamp-box", "#s3-tb"];
+
+var S = D88.sync();
+var uiStamp = "";
+var uiShake = false;
+
+function runVisual(fn) {
+  D88.runVisual(fn);
+}
+
+function render() {
+  var c = D88.calc(S);
+  D88.renderPlan(document.getElementById("plan-svg"), {
+    state: S,
+    interactive: true,
+    stamp: uiStamp,
+    shake: uiShake
+  });
+  uiShake = false;
+
+  document.getElementById("total-cost").textContent = D88.fmt(c.totalCost) + "만 원";
+  var ratio = Math.min(c.totalCost / 4000, 1);
+  var fill = document.getElementById("budget-fill");
+  fill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  fill.className = c.overBudget ? "is-over" : "";
+
+  var msg = document.getElementById("budget-msg");
+  msg.className = "tnum no-clip" + (c.overBudget ? " is-over" : "");
+  msg.textContent = c.overBudget
+    ? ("예산 4,000만 대비 " + D88.fmt(-c.budgetDiff) + "만 원 초과")
+    : ("예산 4,000만 중 " + D88.fmt(c.budgetDiff) + "만 원 여유");
+
+  document.getElementById("total-days").textContent = c.totalDays + "작업일";
+  var mb = document.getElementById("move-badge");
+  mb.textContent = c.fitsMove ? (c.moveLabel.slice(0, 5) + " 적합") : (Math.abs(c.daysDiff) + "일 초과");
+  mb.className = "bp-badge " + (c.fitsMove ? "is-cyan" : "is-red");
+
+  var bq = document.getElementById("bath-q");
+  bq.textContent = c.bathQueue + "명";
+  bq.className = "kpi-big tnum " + (c.bathQueue === 0 ? "txt-cyan" : "txt-red");
+  document.getElementById("wait-sub").textContent = "총 " + c.waitMin + "분";
+
+  var sp = document.getElementById("save-pill");
+  if (S.w1 || S.w2 || S.w3) {
+    sp.textContent = "기록됨";
+    sp.className = "bp-badge is-cyan";
+  } else {
+    sp.textContent = "원안";
+    sp.className = "bp-badge is-muted";
+  }
+
+  function setLed(id, on, cost, days) {
+    var el = document.getElementById(id);
+    el.textContent = on ? ("철거 (+" + cost + "만 · +" + days + "일)") : "유지 (0만)";
+    el.className = "tnum " + (on ? "txt-cyan" : "txt-muted");
+  }
+  setLed("led-w1", S.w1, 550, 3);
+  setLed("led-w2", S.w2, 620, 4);
+  setLed("led-w3", S.w3, 380, 2);
+  var lm = document.getElementById("led-mat");
+  lm.textContent = c.matCost > 0 ? ("+" + D88.fmt(c.matCost) + "만 · +" + c.matDays + "일") : "+0만 (기본)";
+  lm.className = "tnum " + (c.matCost > 0 ? "txt-amber" : "txt-muted");
+
+  var btns = document.querySelectorAll(".wbtn");
+  for (var i = 0; i < btns.length; i++) {
+    var w = btns[i].getAttribute("data-w");
+    btns[i].className = "bp-btn wbtn";
+    if ((w === "W1" && S.w1) || (w === "W2" && S.w2) || (w === "W3" && S.w3)) {
+      btns[i].className += " is-cyan";
+    } else if (w === uiStamp) {
+      btns[i].className += " is-red";
+    }
+  }
+
+  var sb = document.getElementById("stamp-box");
+  var st = document.getElementById("stamp-title");
+  var sd = document.getElementById("stamp-desc");
+  if (uiStamp === "L1") {
+    sb.className = "bp-panel is-alert";
+    st.textContent = "내력벽: 트지 못합니다 (L1 · 220mm RC)";
+    sd.textContent = "위층 하중을 받치는 구조 벽체라 철거할 수 없습니다.";
+  } else if (uiStamp === "L2") {
+    sb.className = "bp-panel is-alert";
+    st.textContent = "내력벽: 트지 못합니다 (L2 · 200mm RC)";
+    sd.textContent = "기둥 일체형 내력벽이라 도배·필름 마감만 가능합니다.";
+  } else {
+    sb.className = "bp-panel";
+    st.textContent = "벽을 눌러 확인하세요";
+    sd.textContent = "주방·파우더·복도 벽은 열리고 내력벽은 도장이 찍힙니다.";
+  }
+}
+
+function handleWall(w) {
+  if (w === "W1") { S.w1 = !S.w1; uiStamp = ""; S = D88.save(S); runVisual(render); }
+  else if (w === "W2") { S.w2 = !S.w2; uiStamp = ""; S = D88.save(S); runVisual(render); }
+  else if (w === "W3") { S.w3 = !S.w3; uiStamp = ""; S = D88.save(S); runVisual(render); }
+  else if (w === "L1" || w === "L2") { uiStamp = w; uiShake = true; render(); }
+}
+
+document.getElementById("plan-svg").addEventListener("click", function (e) {
+  var g = e.target.closest && e.target.closest(".hit-wall[data-w]");
+  if (g) handleWall(g.getAttribute("data-w"));
+});
+
+document.getElementById("s3-bar").addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("button");
+  if (!b) return;
+  if (b.hasAttribute("data-w")) {
+    handleWall(b.getAttribute("data-w"));
+  } else if (b.id === "btn-rec") {
+    S.w1 = true; S.w2 = true; S.w3 = false; uiStamp = "";
+    S = D88.save(S); runVisual(render);
+  } else if (b.id === "btn-reset") {
+    S.w1 = false; S.w2 = false; S.w3 = false; uiStamp = "";
+    S = D88.save(S); runVisual(render);
+  }
+});
+
+PH.onShow(function () {
+  S = D88.sync();
+  render();
+});
+
+D88.zero = function () {
+  D88._clearMem();
+  S = D88.clone(D88.DEFAULT);
+  uiStamp = "";
+  uiShake = false;
+  render();
+};
+
+D88.inject = function (patch) {
+  S = D88.clone(Object.assign({}, S, patch));
+  D88.write(S);
+  render();
+};
+
+D88.probe = function () {
+  var c = D88.calc(S);
+  var err = window.__ihErr ? window.__ihErr.length : 0;
+  return "w=" + c.wBits + ";cost=" + c.totalCost + ";days=" + c.totalDays + ";over=" + (c.overBudget ? 1 : 0) + ";stamp=" + uiStamp + ";err=" + err;
+};
+
+render();
+</script>
+</body>
+</html>

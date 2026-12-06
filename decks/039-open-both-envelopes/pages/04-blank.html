@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>간격 다루기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #wait {
+    position: absolute;
+    left: 340px;
+    top: 250px;
+    width: 600px;
+    text-align: center;
+  }
+
+  #wait.is-hide,
+  #work.is-hide {
+    display: none;
+  }
+
+  .wait-t {
+    font-family: var(--e-serif);
+    font-weight: 600;
+    font-size: 24px;
+    line-height: 36px;
+    color: var(--e-ink);
+  }
+
+  #go3 {
+    margin-top: 20px;
+  }
+
+  /* 상단 요약 줄 */
+  #recap {
+    position: absolute;
+    left: 80px;
+    top: 116px;
+    height: 32px;
+    display: flex;
+    align-items: baseline;
+    gap: 28px;
+    font-size: 20px;
+    line-height: 32px;
+    white-space: nowrap;
+  }
+
+  .rc-m { color: var(--e-me); }
+  .rc-c { color: var(--e-co); }
+  .rc-g { color: var(--e-ink); }
+
+  /* 왼쪽 물음 셋 */
+  .q {
+    position: absolute;
+    left: 80px;
+    width: 580px;
+  }
+
+  #q1 { top: 164px; }
+  #q2 { top: 280px; }
+  #q3 { top: 426px; }
+
+  .qlab {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 28px;
+    height: 28px;
+    color: var(--e-ink);
+    white-space: nowrap;
+  }
+
+  .opts {
+    margin-top: 6px;
+    display: flex;
+    gap: 14px;
+  }
+
+  .opt {
+    width: 184px;
+    height: 64px;
+    padding: 0 5px;
+    background: var(--e-card);
+    border: 1.5px solid var(--e-ink);
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--e-ink);
+    cursor: pointer;
+  }
+
+  .opt .opt-k {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 22px;
+    white-space: nowrap;
+  }
+
+  .opt .opt-v {
+    margin-top: 4px;
+    font-family: var(--e-serif);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 24px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .opt .opt-v:empty {
+    display: none;
+  }
+
+  .opt.is-on {
+    background: var(--e-ink);
+    color: var(--e-paper);
+    border-color: var(--e-ink);
+  }
+
+  .opt.is-off {
+    background: transparent;
+    color: var(--e-ink2);
+    border: 1.5px dashed var(--e-ghost);
+    cursor: default;
+  }
+
+  .opt.is-lock {
+    cursor: default;
+  }
+
+  #cond {
+    margin-top: 8px;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--e-ink2);
+    white-space: nowrap;
+  }
+
+  #cond.is-hide {
+    visibility: hidden;
+  }
+
+  /* 메모 줄 */
+  #memo {
+    position: absolute;
+    left: 80px;
+    top: 548px;
+    width: 580px;
+    height: 44px;
+    border-bottom: 1px solid var(--e-ink);
+    font-size: 18px;
+    line-height: 44px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .memo-k {
+    color: var(--e-ink2);
+    margin-right: 14px;
+  }
+
+  /* 오른쪽 회신 카드 */
+  #card {
+    position: absolute;
+    left: 700px;
+    top: 164px;
+    width: 500px;
+    height: 404px;
+    box-sizing: border-box;
+    padding: 20px 24px;
+    background: var(--e-card);
+    border: 1px solid var(--e-ink);
+  }
+
+  .card-h {
+    font-family: var(--e-serif);
+    font-weight: 600;
+    font-size: 24px;
+    line-height: 34px;
+    color: var(--e-ink);
+    margin-bottom: 10px;
+  }
+
+  .ln {
+    font-size: 20px;
+    line-height: 30px;
+    color: var(--e-ink);
+  }
+
+  .ln + .ln {
+    margin-top: 8px;
+  }
+
+  .ln.is-dim {
+    color: var(--e-ink2);
+  }
+
+  #led {
+    margin-top: 14px;
+    border-top: 1px solid var(--e-line);
+    padding-top: 10px;
+  }
+
+  #led.is-hide {
+    display: none;
+  }
+
+  .led-r {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 18px;
+    line-height: 28px;
+    height: 28px;
+    white-space: nowrap;
+  }
+
+  .led-r.is-last .led-k {
+    font-weight: 500;
+  }
+
+  .led-v {
+    font-family: var(--e-serif);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  #stamp {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 16px;
+    height: 34px;
+    border-top: 3px double var(--e-ink);
+    padding-top: 6px;
+    font-family: var(--e-serif);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 24px;
+    text-align: center;
+    color: var(--e-ink);
+    white-space: nowrap;
+  }
+
+  #stamp.is-hide {
+    display: none;
+  }
+
+  #acts {
+    position: absolute;
+    left: 700px;
+    top: 584px;
+    width: 500px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="frame" aria-hidden="true"></div>
+  <div class="eyebrow" data-box>연봉 면담 · 2026. 12. 17. · 간격 다루기</div>
+  <h1 id="h1" class="ph-noedit" data-box>간격은 두 봉투를 연 뒤에 다룹니다</h1>
+
+  <div id="wait">
+    <p class="wait-t" data-box>두 봉투를 같이 연 뒤에 이 장을 씁니다.</p>
+    <button type="button" id="go3" class="btn" data-goto="3" data-box>같이 열기로 가기</button>
+  </div>
+
+  <div id="work" class="is-hide">
+    <div id="recap" class="ph-noedit" data-box></div>
+
+    <div class="q" id="q1">
+      <div class="qlab ph-noedit" id="lab1" data-box></div>
+      <div class="opts ph-noedit" id="row1"></div>
+    </div>
+
+    <div class="q" id="q2">
+      <div class="qlab ph-noedit" id="lab2" data-box></div>
+      <div class="opts ph-noedit" id="row2">
+        <button type="button" id="bonus-none" class="opt" data-bonus="none" data-box data-whole>
+          <span class="opt-k">두지 않음</span>
+          <span class="opt-v"></span>
+        </button>
+        <button type="button" id="bonus-half" class="opt" data-bonus="half" data-box data-whole>
+          <span class="opt-k">절반</span>
+          <span class="opt-v" id="bv-half"></span>
+        </button>
+        <button type="button" id="bonus-full" class="opt" data-bonus="full" data-box data-whole>
+          <span class="opt-k">전부</span>
+          <span class="opt-v" id="bv-full"></span>
+        </button>
+      </div>
+      <div id="cond" class="ph-noedit" data-box>조건은 2027년 계약 갱신율 95% 이상입니다. 올해는 96%였습니다.</div>
+    </div>
+
+    <div class="q" id="q3">
+      <div class="qlab" id="lab3" data-box>③ 여섯 달 뒤에 다시 만날 날짜를 잡을까요</div>
+      <div class="opts ph-noedit" id="row3">
+        <button type="button" id="review-none" class="opt" data-review="none" data-box data-whole>
+          <span class="opt-k">잡지 않음</span>
+          <span class="opt-v"></span>
+        </button>
+        <button type="button" id="review-d0617" class="opt" data-review="d0617" data-box data-whole>
+          <span class="opt-k">2027년</span>
+          <span class="opt-v">6월 17일 목요일</span>
+        </button>
+        <button type="button" id="review-d0701" class="opt" data-review="d0701" data-box data-whole>
+          <span class="opt-k">2027년</span>
+          <span class="opt-v">7월 1일 목요일</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="memo" data-box><span class="memo-k ph-noedit">메모</span><span id="memo-t">적어 둘 말이 있으면 연필 단추를 누르고 이 줄을 고칩니다.</span></div>
+
+    <div id="card">
+      <div class="card-h" data-box>오늘 정한 것</div>
+      <div class="ln ph-noedit" id="ln1" data-box></div>
+      <div class="ln ph-noedit" id="ln2" data-box></div>
+      <div class="ln ph-noedit" id="ln3" data-box></div>
+      <div id="led" class="ph-noedit"></div>
+      <div id="stamp" class="ph-noedit is-hide" data-box>2026년 12월 17일 면담에서 이렇게 적어 둡니다</div>
+    </div>
+
+    <div id="acts">
+      <button type="button" id="fix" class="btn ph-noedit" data-box>이대로 적어 둡니다</button>
+      <button type="button" id="reset" class="btn ph-noedit" data-box>처음으로</button>
+    </div>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function validGot(g) {
+  if (!g || typeof g !== "object") { return null; }
+  var m = E39.clean(g.m);
+  var c = E39.clean(g.c);
+  if (m === null || c === null) { return null; }
+  var r = (typeof g.r === "number" && g.r >= 0 && Math.floor(g.r) === g.r) ? g.r : 0;
+  return { m: m, c: c, r: r };
+}
+
+function validStr(v, allowed) {
+  return allowed.indexOf(v) >= 0 ? v : "";
+}
+
+var S = {
+  got: validGot(PH.kept("got", null)),
+  live: 0,
+  base: validStr(PH.kept("base", ""), ["", "c", "mid", "m"]),
+  bonus: validStr(PH.kept("bonus", ""), ["", "none", "half", "full"]),
+  review: validStr(PH.kept("review", ""), ["", "none", "d0617", "d0701"]),
+  fixed: PH.kept("fixed", 0) === 1 ? 1 : 0,
+  armed: ""
+};
+
+var el = {
+  h1: document.getElementById("h1"),
+  wait: document.getElementById("wait"),
+  work: document.getElementById("work"),
+  recap: document.getElementById("recap"),
+  lab1: document.getElementById("lab1"),
+  row1: document.getElementById("row1"),
+  lab2: document.getElementById("lab2"),
+  cond: document.getElementById("cond"),
+  bvHalf: document.getElementById("bv-half"),
+  bvFull: document.getElementById("bv-full"),
+  ln1: document.getElementById("ln1"),
+  ln2: document.getElementById("ln2"),
+  ln3: document.getElementById("ln3"),
+  led: document.getElementById("led"),
+  stamp: document.getElementById("stamp"),
+  fix: document.getElementById("fix"),
+  reset: document.getElementById("reset")
+};
+
+function keepAll() {
+  PH.keep("got", S.got);
+  PH.keep("base", S.base);
+  PH.keep("bonus", S.bonus);
+  PH.keep("review", S.review);
+  PH.keep("fixed", S.fixed);
+}
+
+function wrapWon(text) {
+  return text.replace(/(\d+억(?:\s+[\d,]+만)?\s*원\.?|[\d,]+만\s*원\.?|0원\.?)/g, "<span class=\"nw tn\">$1</span>");
+}
+
+function render() {
+  if (!S.live || !S.got) {
+    el.h1.textContent = "간격은 두 봉투를 연 뒤에 다룹니다";
+    el.wait.classList.remove("is-hide");
+    el.work.classList.add("is-hide");
+    return;
+  }
+
+  el.wait.classList.add("is-hide");
+  el.work.classList.remove("is-hide");
+
+  var p = E39.calc(S.got.m, S.got.c);
+  var pl = E39.plan(p, S);
+  var locked = S.fixed === 1;
+
+  /* 제목 */
+  if (locked) {
+    el.h1.textContent = "오늘 정한 것을 적어 두었습니다";
+  } else if (p.kind === "apart") {
+    el.h1.textContent = "남은 간격 " + E39.won(p.gap) + "을 무엇으로 메울지 고릅니다";
+  } else if (p.kind === "over") {
+    el.h1.textContent = "회사의 숫자가 더 높았습니다. 기본급과 다음 단계를 정합니다";
+  } else {
+    el.h1.textContent = "두 숫자가 같았습니다. 다음 단계만 정합니다";
+  }
+
+  /* 상단 요약 */
+  el.recap.innerHTML = "<span class=\"rc-m\"><span class=\"mk-m\">●</span> 제 숫자 <span class=\"num\">" + E39.won(p.m) + "</span></span>"
+    + "<span class=\"rc-c\"><span class=\"mk-c\">◆</span> 회사의 숫자 <span class=\"num\">" + E39.won(p.c) + "</span></span>"
+    + "<span class=\"rc-g\">" + (p.gap > 0 ? "간격 <span class=\"num\">" + E39.won(p.gap) + "</span>" : "간격 없음") + "</span>";
+
+  /* 물음 1: 기본급 */
+  el.lab1.textContent = p.kind === "same"
+    ? "① 기본급은 두 숫자가 만난 곳에 둡니다"
+    : "① 기본급을 어디에 둘까요";
+
+  var opts = E39.options(p);
+  el.row1.innerHTML = "";
+  opts.forEach(function (o) {
+    var key = o[0], val = o[1], name = (p.kind === "over" && key === "mid") ? "가운데 값 · 제안" : o[2];
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "base-" + key;
+    btn.className = "opt";
+    btn.setAttribute("data-base", key);
+    btn.setAttribute("data-box", "");
+    btn.setAttribute("data-whole", "");
+    var isOn = p.kind === "same" || S.base === key;
+    if (isOn) { btn.classList.add("is-on"); }
+    else if (locked) { btn.classList.add("is-off"); }
+    if (p.kind === "same" || locked) { btn.classList.add("is-lock"); }
+    btn.innerHTML = "<span class=\"opt-k\">" + name + "</span><span class=\"opt-v\">" + E39.won(val) + "</span>";
+    el.row1.appendChild(btn);
+  });
+
+  /* 물음 2: 성과급 조건 */
+  var noBonus = pl.rest === null || pl.rest === 0;
+  if (pl.rest === null) {
+    el.lab2.textContent = "② 성과급 조건은 기본급을 고른 뒤에 정합니다";
+  } else if (pl.rest === 0) {
+    el.lab2.textContent = "② 남는 간격이 없어 성과급 조건은 두지 않습니다";
+  } else {
+    el.lab2.textContent = "② 남는 간격 " + E39.won(pl.rest) + "을 성과급 조건으로 둘까요";
+  }
+  el.bvHalf.textContent = noBonus ? "" : E39.won(Math.round(pl.rest / 2));
+  el.bvFull.textContent = noBonus ? "" : E39.won(pl.rest);
+  el.cond.classList.toggle("is-hide", noBonus);
+
+  ["none", "half", "full"].forEach(function (k) {
+    var btn = document.getElementById("bonus-" + k);
+    btn.classList.remove("is-on", "is-off", "is-lock");
+    if (noBonus) {
+      btn.classList.add("is-off");
+    } else if (S.bonus === k) {
+      btn.classList.add("is-on");
+      if (locked) { btn.classList.add("is-lock"); }
+    } else if (locked) {
+      btn.classList.add("is-off");
+    }
+  });
+
+  /* 물음 3: 다시 만날 날짜 */
+  ["none", "d0617", "d0701"].forEach(function (k) {
+    var btn = document.getElementById("review-" + k);
+    btn.classList.remove("is-on", "is-off", "is-lock");
+    if (S.review === k) {
+      btn.classList.add("is-on");
+      if (locked) { btn.classList.add("is-lock"); }
+    } else if (locked) {
+      btn.classList.add("is-off");
+    }
+  });
+
+  /* 회신 카드 */
+  [el.ln1, el.ln2, el.ln3].forEach(function (node, idx) {
+    var s = pl.lines[idx];
+    node.innerHTML = wrapWon(s);
+    node.classList.toggle("is-dim", s.indexOf("아직") >= 0 || s.indexOf("고른 뒤에") >= 0);
+  });
+
+  el.led.innerHTML = "";
+  if (pl.rows.length > 0) {
+    el.led.classList.remove("is-hide");
+    pl.rows.forEach(function (row, idx) {
+      var d = document.createElement("div");
+      d.className = "led-r" + (idx === pl.rows.length - 1 ? " is-last" : "");
+      d.setAttribute("data-box", "");
+      d.setAttribute("data-whole", "");
+      d.innerHTML = "<span class=\"led-k\">" + row[0] + "</span><span class=\"led-v\">" + row[1] + "</span>";
+      el.led.appendChild(d);
+    });
+  } else {
+    el.led.classList.add("is-hide");
+  }
+
+  el.stamp.classList.toggle("is-hide", !locked);
+
+  /* 하단 단추 */
+  el.fix.classList.remove("is-on", "is-off");
+  if (locked) {
+    el.fix.textContent = "고치기";
+  } else if (pl.ready) {
+    el.fix.textContent = "이대로 적어 둡니다";
+    el.fix.classList.add("is-on");
+  } else {
+    el.fix.textContent = "이대로 적어 둡니다";
+    el.fix.classList.add("is-off");
+  }
+
+  if (S.armed === "reset") {
+    el.reset.textContent = "한 번 더 누르면 비웁니다";
+    el.reset.classList.add("is-on");
+  } else {
+    el.reset.textContent = "처음으로";
+    el.reset.classList.remove("is-on");
+  }
+}
+
+function sync() {
+  var x = shGet("pair", null);
+  if (x && typeof x === "object" && x.v === 1) {
+    if (x.open === 1) {
+      var m = E39.clean(x.m);
+      var c = E39.clean(x.c);
+      if (m !== null && c !== null) {
+        var r = (typeof x.r === "number" && x.r >= 0 && Math.floor(x.r) === x.r) ? x.r : 0;
+        if (!S.got || S.got.m !== m || S.got.c !== c || S.got.r !== r) {
+          S.got = { m: m, c: c, r: r };
+          S.base = "";
+          S.bonus = "";
+          S.review = "";
+          S.fixed = 0;
+        }
+        S.live = 1;
+      } else {
+        S.live = S.got ? 1 : 0;
+      }
+    } else if (x.open === 0) {
+      S.live = 0;
+    } else {
+      S.live = S.got ? 1 : 0;
+    }
+  } else {
+    S.live = S.got ? 1 : 0;
+  }
+
+  if (S.live && S.got) {
+    var p = E39.calc(S.got.m, S.got.c);
+    var opts = E39.options(p);
+    var valid = false;
+    opts.forEach(function (o) { if (o[0] === S.base) { valid = true; } });
+    if (!valid) { S.base = ""; }
+  }
+  render();
+}
+
+el.row1.addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-base]");
+  if (!btn || !S.live || !S.got || S.fixed === 1) { return; }
+  var p = E39.calc(S.got.m, S.got.c);
+  if (p.kind === "same") { return; }
+  S.base = btn.getAttribute("data-base");
+  S.armed = "";
+  keepAll();
+  render();
+});
+
+document.getElementById("row2").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-bonus]");
+  if (!btn || !S.live || !S.got || S.fixed === 1) { return; }
+  var p = E39.calc(S.got.m, S.got.c);
+  var pl = E39.plan(p, S);
+  if (pl.rest === null || pl.rest === 0) { return; }
+  S.bonus = btn.getAttribute("data-bonus");
+  S.armed = "";
+  keepAll();
+  render();
+});
+
+document.getElementById("row3").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-review]");
+  if (!btn || !S.live || !S.got || S.fixed === 1) { return; }
+  S.review = btn.getAttribute("data-review");
+  S.armed = "";
+  keepAll();
+  render();
+});
+
+el.fix.addEventListener("click", function () {
+  if (!S.live || !S.got) { return; }
+  S.armed = "";
+  if (S.fixed === 1) {
+    S.fixed = 0;
+    keepAll();
+    render();
+    return;
+  }
+  var p = E39.calc(S.got.m, S.got.c);
+  var pl = E39.plan(p, S);
+  if (!pl.ready) { return; }
+  S.fixed = 1;
+  keepAll();
+  render();
+});
+
+el.reset.addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (!S.live || !S.got) { return; }
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render();
+    return;
+  }
+  S.base = "";
+  S.bonus = "";
+  S.review = "";
+  S.fixed = 0;
+  S.armed = "";
+  keepAll();
+  render();
+});
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide") { return; }
+  if (S.armed && t !== el.reset && !el.reset.contains(t)) {
+    S.armed = "";
+    render();
+  }
+});
+
+PH.onShow(function () {
+  sync();
+});
+
+PH.onHide(function () {
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+});
+
+/* 확인 식 도우미 */
+E39.probe = function () {
+  if (!S.live || !S.got) { return "kind=none"; }
+  var p = E39.calc(S.got.m, S.got.c);
+  var pl = E39.plan(p, S);
+  return "kind=" + p.kind
+    + ";base=" + pl.base
+    + ";rest=" + pl.rest
+    + ";amt=" + pl.amt
+    + ";left=" + pl.left
+    + ";ready=" + (pl.ready ? 1 : 0)
+    + ";fixed=" + S.fixed;
+};
+
+E39.feed = function (key) {
+  var pair = E39.CASE[key] || E39.CASE.apart;
+  shSet("pair", { v: 1, open: 1, m: pair[0], c: pair[1], r: 1 });
+  sync();
+};
+
+E39.unfeed = function () {
+  shSet("pair", { v: 1, open: 0 });
+  sync();
+};
+
+E39.says = function () {
+  return ["ln1", "ln2", "ln3"].map(function (id) {
+    return document.getElementById(id).textContent.trim();
+  }).join(" / ");
+};
+
+E39.led = function () {
+  var rows = document.querySelectorAll("#led .led-r");
+  var out = [], i;
+  for (i = 0; i < rows.length; i++) {
+    if (!E39.vis(rows[i])) { continue; }
+    out.push(rows[i].querySelector(".led-k").textContent.trim() + " " + rows[i].querySelector(".led-v").textContent.trim());
+  }
+  return out.join(" ; ");
+};
+
+E39.sweep4 = function () {
+  var mc = 0, mo = 0, ms = 0, mf = 0, n = 0;
+  function check() {
+    var m = E39.clash().match(/clash=(\d+),out=(\d+)/);
+    var c = Number(m[1]), o = Number(m[2]);
+    var sm = E39.small(), ft = E39.fit();
+    if (c > mc) { mc = c; }
+    if (o > mo) { mo = o; }
+    if (sm > ms) { ms = sm; }
+    if (ft > mf) { mf = ft; }
+    n++;
+  }
+  var bonuses = ["", "none", "half", "full"];
+  var reviews = ["", "none", "d0617", "d0701"];
+  Object.keys(E39.CASE).forEach(function (k) {
+    var pair = E39.CASE[k];
+    var p = E39.calc(pair[0], pair[1]);
+    var opts = E39.options(p);
+    var bases = p.kind === "same" ? [""] : [""].concat(opts.map(function (o) { return o[0]; }));
+    bases.forEach(function (b) {
+      var bVal = null;
+      if (p.kind === "same") { bVal = p.m; }
+      else { opts.forEach(function (o) { if (o[0] === b) { bVal = o[1]; } }); }
+      var rest = bVal === null ? null : Math.max(0, p.m - bVal);
+      var bList = (rest === null || rest === 0) ? [""] : bonuses;
+      bList.forEach(function (bn) {
+        reviews.forEach(function (rv) {
+          S.got = { m: pair[0], c: pair[1], r: 1 };
+          S.live = 1;
+          S.base = b;
+          S.bonus = bn;
+          S.review = rv;
+          S.fixed = 0;
+          S.armed = "";
+          render();
+          check();
+          if (E39.plan(p, S).ready) {
+            S.fixed = 1;
+            render();
+            check();
+          }
+        });
+      });
+    });
+  });
+  return "clash=" + mc + ",out=" + mo + ",small=" + ms + ",fit=" + mf + ",n=" + n;
+};
+
+sync();
+</script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>전반 종료</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .half-grid {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 22px;
+    bottom: 16px;
+    display: grid;
+    grid-template-columns: 354px 368px 414px;
+    gap: 24px;
+  }
+
+  .half-left {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .half-title {
+    margin: 0;
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: var(--gb-ink);
+    word-break: keep-all;
+  }
+
+  .half-sub {
+    margin-top: 12px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--gb-lit);
+  }
+
+  .half-rec {
+    margin-top: 18px;
+    padding: 16px 18px;
+    border-radius: var(--gb-r-lg);
+    background: var(--gb-panel);
+    border: 2px solid var(--gb-line);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.38;
+    color: var(--gb-ink);
+    word-break: keep-all;
+  }
+
+  .half-rec.is-rec-back {
+    border-color: var(--gb-back);
+    background: var(--gb-back-bg);
+  }
+
+  .half-actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .half-actions .gb-btn {
+    width: 100%;
+    height: 64px;
+    padding: 0 20px;
+  }
+
+  .half-mid {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .tally-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tally-row {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 76px;
+    padding: 0 18px;
+    border-radius: var(--gb-r-sm);
+    background: var(--gb-panel);
+    border: 2px solid var(--gb-line);
+    text-align: left;
+    transition: transform 120ms var(--gb-ease), opacity 160ms var(--gb-ease);
+  }
+
+  .tally-row:active { transform: scale(0.985); }
+
+  .tally-row.is-pick {
+    background: var(--gb-out-bg);
+    border-color: var(--gb-out);
+  }
+
+  .tally-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .tally-name {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--gb-ink);
+  }
+
+  .tally-val {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--gb-lit);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    white-space: nowrap;
+  }
+
+  .tally-row.is-unplayed .tally-val {
+    color: var(--gb-dim);
+    font-weight: 500;
+  }
+
+  .tally-row.is-pick .tally-val {
+    color: var(--gb-out);
+  }
+
+  .tally-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--gb-bg);
+    overflow: hidden;
+  }
+
+  .tally-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 5px;
+    background: var(--gb-lit);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 200ms var(--gb-ease);
+  }
+
+  .tally-row.is-pick .tally-fill {
+    background: var(--gb-out);
+  }
+
+  .tally-row.is-unplayed .tally-fill {
+    background: var(--gb-line);
+  }
+
+  .tally-hint {
+    margin-top: 14px;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--gb-ink2);
+  }
+
+  .half-right {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .half-board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    min-height: 28px;
+  }
+
+  .half-board-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gb-ink2);
+  }
+
+  .half-pick-badge {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gb-out);
+  }
+
+  .board.board-sm .seat.is-on.is-new .seat-on {
+    border: 3px solid var(--gb-out);
+  }
+
+  .half-right .gb-legend {
+    margin-top: 16px;
+    gap: 14px;
+    flex-wrap: nowrap;
+  }
+</style>
+</head>
+<body>
+  <header class="gb-head">
+    <div class="gb-head-left">
+      <span class="gb-badge">전반 종료</span>
+      <span class="gb-sub">문제 1~5 중간 집계</span>
+    </div>
+  </header>
+
+  <main class="gb-main">
+    <div class="half-grid">
+      <section class="half-left">
+        <h1 id="half-title" class="half-title ph-noedit">전반 종료, 남은 사람 스물넷</h1>
+        <p id="half-sub" class="half-sub ph-noedit">스물넷 전원 생존</p>
+        <p id="half-rec" class="half-rec ph-noedit">패자 부활전은 한 판에 한 번 쓸 수 있습니다.</p>
+
+        <div class="half-actions ph-noedit">
+          <button type="button" id="to-revival" class="gb-btn">부활전으로</button>
+          <button type="button" id="skip-revival" class="gb-btn gb-btn-ghost">부활전 없이 문제 6으로</button>
+        </div>
+      </section>
+
+      <section class="half-mid">
+        <div id="tally-list" class="tally-list ph-noedit" aria-label="문제 1~5 탈락 집계">
+          <button type="button" class="tally-row is-unplayed" data-q="q1" data-tally="-" aria-pressed="false">
+            <span class="tally-top">
+              <span class="tally-name">문제 1 · 과학</span>
+              <span class="tally-val">안 치름</span>
+            </span>
+            <span class="tally-track"><span class="tally-fill"></span></span>
+          </button>
+          <button type="button" class="tally-row is-unplayed" data-q="q2" data-tally="-" aria-pressed="false">
+            <span class="tally-top">
+              <span class="tally-name">문제 2 · 수학</span>
+              <span class="tally-val">안 치름</span>
+            </span>
+            <span class="tally-track"><span class="tally-fill"></span></span>
+          </button>
+          <button type="button" class="tally-row is-unplayed" data-q="q3" data-tally="-" aria-pressed="false">
+            <span class="tally-top">
+              <span class="tally-name">문제 3 · 국어</span>
+              <span class="tally-val">안 치름</span>
+            </span>
+            <span class="tally-track"><span class="tally-fill"></span></span>
+          </button>
+          <button type="button" class="tally-row is-unplayed" data-q="q4" data-tally="-" aria-pressed="false">
+            <span class="tally-top">
+              <span class="tally-name">문제 4 · 수학</span>
+              <span class="tally-val">안 치름</span>
+            </span>
+            <span class="tally-track"><span class="tally-fill"></span></span>
+          </button>
+          <button type="button" class="tally-row is-unplayed" data-q="q5" data-tally="-" aria-pressed="false">
+            <span class="tally-top">
+              <span class="tally-name">문제 5 · 사회</span>
+              <span class="tally-val">안 치름</span>
+            </span>
+            <span class="tally-track"><span class="tally-fill"></span></span>
+          </button>
+        </div>
+        <p class="tally-hint">줄을 누르면 그 문제에서 꺼진 자리를 표시합니다.</p>
+      </section>
+
+      <section class="half-right">
+        <div class="half-board-head ph-noedit">
+          <span class="half-board-title">현재 자리표</span>
+          <span id="half-pick-badge" class="half-pick-badge" hidden></span>
+        </div>
+        <div class="board board-sm ph-noedit" aria-label="전반 종료 자리표"></div>
+        <div class="gb-legend ph-noedit">
+          <span class="gb-legend-item"><i class="gb-sw gb-sw-on"></i>채운 칸 남음</span>
+          <span class="gb-legend-item"><i class="gb-sw gb-sw-out"></i>빈 칸 탈락</span>
+          <span class="gb-legend-item"><i class="gb-sw gb-sw-ab"></i>점선 결석</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="gb-band ph-noedit">
+    <div class="gb-counter">
+      <div class="gb-count-label">남은 사람</div>
+      <div class="gb-count-row">
+        <span class="gb-count-box"><strong id="count" class="gb-count-num" data-value="24">24</strong></span>
+        <span class="gb-count-of">/ <span id="players">24</span></span>
+      </div>
+    </div>
+    <div class="gb-band-sep" aria-hidden="true"></div>
+    <div class="gb-ticker-wrap">
+      <div class="gb-ticker-old" aria-hidden="true"></div>
+      <div id="ticker" class="gb-ticker-text">전반 종료, 남은 사람 스물넷</div>
+      <div class="gb-ticker-flash" aria-hidden="true"></div>
+    </div>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var HALF_QS = [
+  { key: "q1", label: "문제 1 · 과학" },
+  { key: "q2", label: "문제 2 · 수학" },
+  { key: "q3", label: "문제 3 · 국어" },
+  { key: "q4", label: "문제 4 · 수학" },
+  { key: "q5", label: "문제 5 · 사회" }
+];
+
+var S = { pick: null };
+var boardApi = null;
+
+var titleEl = document.getElementById("half-title");
+var subEl = document.getElementById("half-sub");
+var recEl = document.getElementById("half-rec");
+var toRevBtn = document.getElementById("to-revival");
+var skipRevBtn = document.getElementById("skip-revival");
+var tallyListEl = document.getElementById("tally-list");
+var pickBadgeEl = document.getElementById("half-pick-badge");
+var rowEls = tallyListEl.querySelectorAll(".tally-row");
+
+function getOutNums(s, qKey) {
+  var qObj = s.q && s.q[qKey];
+  return (qObj && Array.isArray(qObj.out)) ? qObj.out : [];
+}
+
+function render(s) {
+  s = s || GB.load();
+  var alive = GB.alive(s);
+  var players = GB.players(s);
+  var outs = GB.outs(s);
+  var revDone = s.revival !== null;
+  var recommend = (!revDone && alive < 5);
+
+  titleEl.textContent = "전반 종료, 남은 사람 " + GB.num(alive);
+
+  if (players === 0) {
+    subEl.textContent = "참가 없음";
+  } else if (outs === 0) {
+    subEl.textContent = GB.num(players) + " 전원 생존";
+  } else {
+    subEl.textContent = GB.num(players) + " 가운데 " + GB.num(outs) + " 탈락";
+  }
+
+  if (revDone) {
+    recEl.textContent = "패자 부활전은 이미 치렀습니다.";
+  } else if (recommend) {
+    recEl.textContent = "남은 사람이 다섯 아래라 패자 부활전을 권합니다.";
+  } else {
+    recEl.textContent = "패자 부활전은 한 판에 한 번 쓸 수 있습니다.";
+  }
+  recEl.classList.toggle("is-rec-back", recommend);
+
+  toRevBtn.hidden = revDone;
+  toRevBtn.classList.toggle("gb-btn-back", recommend);
+  skipRevBtn.textContent = revDone ? "문제 6으로" : "부활전 없이 문제 6으로";
+  skipRevBtn.classList.toggle("gb-btn-lit", revDone);
+  skipRevBtn.classList.toggle("gb-btn-ghost", !revDone);
+
+  var counts = [], maxCount = 0, i, k, qObj, played, cnt;
+  for (i = 0; i < HALF_QS.length; i++) {
+    k = HALF_QS[i].key;
+    qObj = s.q && s.q[k];
+    played = !!(qObj && qObj.played);
+    cnt = played ? getOutNums(s, k).length : -1;
+    counts.push(cnt);
+    if (cnt > maxCount) { maxCount = cnt; }
+  }
+
+  var pickedLabel = "";
+  var pickedCount = 0;
+  for (i = 0; i < rowEls.length; i++) {
+    var row = rowEls[i];
+    k = HALF_QS[i].key;
+    cnt = counts[i];
+    var isUnplayed = cnt < 0;
+    var isPick = S.pick === k;
+    row.setAttribute("data-tally", isUnplayed ? "-" : String(cnt));
+    row.classList.toggle("is-unplayed", isUnplayed);
+    row.classList.toggle("is-pick", isPick);
+    row.setAttribute("aria-pressed", isPick ? "true" : "false");
+
+    var valEl = row.querySelector(".tally-val");
+    if (valEl) { valEl.textContent = isUnplayed ? "안 치름" : (cnt + "명"); }
+
+    var fillEl = row.querySelector(".tally-fill");
+    if (fillEl) {
+      var ratio = (!isUnplayed && maxCount > 0) ? (cnt / maxCount) : 0;
+      fillEl.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    }
+
+    if (isPick) {
+      pickedLabel = HALF_QS[i].label;
+      pickedCount = isUnplayed ? 0 : cnt;
+    }
+  }
+
+  if (S.pick) {
+    pickBadgeEl.hidden = false;
+    pickBadgeEl.textContent = pickedLabel + " 탈락 " + pickedCount + "명";
+  } else {
+    pickBadgeEl.hidden = true;
+    pickBadgeEl.textContent = "";
+  }
+}
+
+GB.page({
+  key: "half",
+  countMode: "alive",
+  onInit: function () {
+    boardApi = GB.board(document.querySelector(".board"), "view");
+
+    tallyListEl.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest(".tally-row") : null;
+      if (!btn) { return; }
+      var qKey = btn.getAttribute("data-q");
+      S.pick = (S.pick === qKey) ? null : qKey;
+      var s = GB.load();
+      render(s);
+      if (boardApi) {
+        boardApi.highlight(S.pick ? getOutNums(s, S.pick) : []);
+      }
+    });
+
+    toRevBtn.addEventListener("click", function () {
+      if (window.pptHtml && window.pptHtml.gotoSlide) {
+        window.pptHtml.gotoSlide(GB.SLIDE.r);
+      }
+    });
+
+    skipRevBtn.addEventListener("click", function () {
+      if (window.pptHtml && window.pptHtml.gotoSlide) {
+        window.pptHtml.gotoSlide(GB.SLIDE.q6);
+      }
+    });
+  },
+  onPaint: function (s) {
+    render(s);
+  },
+  onShow: function (s) {
+    S.pick = null;
+    if (boardApi) { boardApi.highlight([]); }
+    render(s);
+    GB.say("half.enter", { N: GB.alive(s) });
+  },
+  onHide: function () {
+    S.pick = null;
+    if (boardApi) { boardApi.highlight([]); }
+  }
+});
+
+GB.boot();
+</script>
+</body>
+</html>

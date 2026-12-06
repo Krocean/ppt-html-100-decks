@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>숫자와 단위, 괄호 둘레의 숨 쉴 틈이 핵심 숫자를 돋보이게 합니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s6-stage {
+    position: absolute;
+    top: 132px;
+    left: 48px;
+    width: 1184px;
+    height: 234px;
+    padding: 16px 28px;
+    border-top: 2px solid var(--d-ink);
+    border-bottom: 2px solid var(--d-ink);
+    background-color: var(--d-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s6-stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s6-count {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .s6-specimen-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 112px;
+  }
+  .s6-specimen {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--d-ink);
+    white-space: nowrap;
+  }
+  .s6-num {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    border-bottom: 3px solid var(--d-red);
+  }
+  .s6-specimen.has-num .s6-num {
+    letter-spacing: -0.03em;
+    border-bottom-color: transparent;
+  }
+  .s6-unit {
+    display: inline-block;
+    font-size: 1em;
+    border-bottom: 3px solid var(--d-red);
+  }
+  .s6-specimen.has-num .s6-unit {
+    font-size: 0.72em;
+    margin-left: 2px;
+    border-bottom-color: transparent;
+  }
+  .s6-sp {
+    display: inline-block;
+    width: 0;
+  }
+  .s6-specimen.has-paren .s6-sp {
+    width: 14px;
+  }
+  .s6-pin {
+    display: inline-block;
+    width: 14px;
+    background: var(--d-red-soft);
+    height: 0.65em;
+    vertical-align: middle;
+  }
+  .s6-specimen.has-paren .s6-pin {
+    width: 0;
+    background: transparent;
+  }
+  .s6-sub {
+    display: inline-block;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .s6-specimen.has-sub .s6-sub {
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--d-ink2);
+  }
+  .s6-ind-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .s6-ind {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-red-ink);
+  }
+  .s6-ind.is-done {
+    color: var(--d-ink);
+  }
+  .s6-cols {
+    position: absolute;
+    top: 386px;
+    left: 48px;
+    width: 1184px;
+    height: 264px;
+    display: flex;
+    gap: 28px;
+  }
+  .s6-col {
+    flex: 1;
+    height: 264px;
+    padding: 18px 20px;
+    border: 1px solid var(--d-line);
+    border-top: 4px solid var(--d-red);
+    background: var(--d-bg);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out;
+  }
+  .s6-col:hover {
+    border-color: var(--d-ink);
+  }
+  .s6-col.is-on {
+    border-color: var(--d-ink);
+    border-top-color: var(--d-ink);
+    background: var(--d-bg2);
+  }
+  .s6-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s6-col-no {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .s6-col-ex {
+    padding: 10px 12px;
+    background: var(--d-bg2);
+    border-left: 3px solid var(--d-line);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .s6-col.is-on .s6-col-ex {
+    background: var(--d-bg);
+    border-left-color: var(--d-ink);
+  }
+  .s6-col-desc {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-ink2);
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+<div class="d-slide">
+  <div class="d-top-bar"></div>
+  <div id="head-slot"></div>
+  <h1 class="d-title">숫자와 단위, 괄호 둘레의 숨 쉴 틈이 핵심 숫자를 돋보이게 합니다</h1>
+
+  <div class="s6-stage d-grid-bg">
+    <div class="s6-stage-top">
+      <span class="s6-count" id="s6-count">정리된 항목 0 / 3</span>
+      <span class="d-badge is-err" id="s6-badge">세 군데 점검 필요</span>
+    </div>
+    <div class="s6-specimen-wrap">
+      <div class="s6-specimen" id="s6-specimen">
+        월간 이탈률 <span class="s6-num">14</span><span class="s6-unit">%</span> 감소<span class="s6-sp"></span><span class="s6-sub">(<span class="s6-pin"></span>약 <span class="s6-num">320</span><span class="s6-unit">명</span> 절감<span class="s6-pin"></span>)</span>
+      </div>
+    </div>
+    <div class="s6-ind-row">
+      <span class="s6-ind" id="ind-num">① 숫자·단위: 확인 필요</span>
+      <span class="s6-ind" id="ind-paren">② 괄호 여백: 확인 필요</span>
+      <span class="s6-ind" id="ind-sub">③ 괄호 위계: 확인 필요</span>
+    </div>
+  </div>
+
+  <div class="s6-cols">
+    <button type="button" class="s6-col" id="fix-num">
+      <div class="s6-col-head">
+        <span class="s6-col-no">01 · 숫자와 단위</span>
+        <span class="d-badge is-err" id="b-num">적용 전</span>
+      </div>
+      <div class="s6-col-ex">1 4 % · 3 2 0 명 → 14% · 320명</div>
+      <div class="s6-col-desc">숫자 사이는 조이고 단위는 한 단계 낮춰 보시면 핵심 수치가 먼저 보입니다.</div>
+    </button>
+
+    <button type="button" class="s6-col" id="fix-paren">
+      <div class="s6-col-head">
+        <span class="s6-col-no">02 · 괄호 둘레 여백</span>
+        <span class="d-badge is-err" id="b-paren">적용 전</span>
+      </div>
+      <div class="s6-col-ex">감소( 약 … 절감 ) → 감소 (약 … 절감)</div>
+      <div class="s6-col-desc">앞말과 괄호 사이는 띄고 괄호 안 공백을 빼시면 묶음이 깔끔해집니다.</div>
+    </button>
+
+    <button type="button" class="s6-col" id="fix-sub">
+      <div class="s6-col-head">
+        <span class="s6-col-no">03 · 괄호 안 위계</span>
+        <span class="d-badge is-err" id="b-sub">적용 전</span>
+      </div>
+      <div class="s6-col-ex">48px 검정 → 32px 짙은 회색</div>
+      <div class="s6-col-desc">보조 설명을 한 단계 낮춰 두시면 본제목이 1초 만에 읽힙니다.</div>
+    </button>
+  </div>
+
+  <div class="d-foot">
+    <div class="d-foot-actions">
+      <button type="button" class="d-btn is-solid" id="btn-all-on">세 군데 모두 적용</button>
+      <button type="button" class="d-btn is-sub" id="btn-reset">처음으로</button>
+    </div>
+    <div class="d-foot-actions">
+      <button type="button" class="d-btn is-solid" data-goto="7">7장 전후 비교로 →</button>
+      <span class="d-page-idx" data-deco="1">06 / 09</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+document.getElementById("head-slot").innerHTML = D66.buildHeader(6);
+
+function loadInitial() {
+  var k = PH.kept("s6", null);
+  if (k && typeof k === "object") {
+    var obj = { num: !!k.num, paren: !!k.paren, sub: !!k.sub, touched: !!k.touched };
+    D66.shSet("s6", obj);
+    return obj;
+  }
+  return { num: false, paren: false, sub: false, touched: false };
+}
+
+var S = loadInitial();
+
+function saveState() {
+  var payload = { num: S.num, paren: S.paren, sub: S.sub, touched: S.touched };
+  PH.keep("s6", payload);
+  D66.shSet("s6", payload);
+}
+
+function render() {
+  var sp = document.getElementById("s6-specimen");
+  sp.classList.toggle("has-num", S.num);
+  sp.classList.toggle("has-paren", S.paren);
+  sp.classList.toggle("has-sub", S.sub);
+
+  var done = (S.num ? 1 : 0) + (S.paren ? 1 : 0) + (S.sub ? 1 : 0);
+  document.getElementById("s6-count").textContent = "정리된 항목 " + done + " / 3";
+
+  var bd = document.getElementById("s6-badge");
+  if (done === 3) {
+    bd.textContent = "세 군데 모두 정리됨";
+    bd.className = "d-badge is-ok";
+  } else {
+    var remWord = (3 - done) === 2 ? "두" : "한";
+    bd.textContent = done === 0 ? "세 군데 점검 필요" : remWord + " 군데 더 확인해 보세요";
+    bd.className = "d-badge is-err";
+  }
+
+  var keys = [["num", "① 숫자·단위"], ["paren", "② 괄호 여백"], ["sub", "③ 괄호 위계"]];
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i][0], lbl = keys[i][1], on = S[k];
+    document.getElementById("fix-" + k).classList.toggle("is-on", on);
+    var b = document.getElementById("b-" + k);
+    b.textContent = on ? "적용됨" : "적용 전";
+    b.className = on ? "d-badge is-ok" : "d-badge is-err";
+    var ind = document.getElementById("ind-" + k);
+    ind.textContent = lbl + ": " + (on ? "정리됨" : "확인 필요");
+    ind.classList.toggle("is-done", on);
+  }
+}
+
+document.getElementById("fix-num").addEventListener("click", function () {
+  S.num = !S.num; S.touched = true; saveState(); render();
+});
+document.getElementById("fix-paren").addEventListener("click", function () {
+  S.paren = !S.paren; S.touched = true; saveState(); render();
+});
+document.getElementById("fix-sub").addEventListener("click", function () {
+  S.sub = !S.sub; S.touched = true; saveState(); render();
+});
+
+document.getElementById("btn-all-on").addEventListener("click", function () {
+  S.num = true; S.paren = true; S.sub = true; S.touched = true;
+  saveState(); render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S = { num: false, paren: false, sub: false, touched: false };
+  PH.keep("s6", null);
+  D66.shDel("s6");
+  render();
+});
+
+PH.onShow(function () {
+  if (S.touched) { D66.shSet("s6", { num: S.num, paren: S.paren, sub: S.sub, touched: true }); }
+  render();
+});
+
+D66.probe = function () {
+  var done = (S.num ? 1 : 0) + (S.paren ? 1 : 0) + (S.sub ? 1 : 0);
+  return "num=" + (S.num ? 1 : 0) + ";paren=" + (S.paren ? 1 : 0) + ";sub=" + (S.sub ? 1 : 0) + ";done=" + done;
+};
+
+D66.zero = function () {
+  S = { num: false, paren: false, sub: false, touched: false };
+  PH.keep("s6", null);
+  D66.shDel("s6");
+  render();
+};
+
+D66.go = function (st) {
+  if (!st) { return; }
+  if (typeof st.num === "boolean") { S.num = st.num; S.touched = true; }
+  if (typeof st.paren === "boolean") { S.paren = st.paren; S.touched = true; }
+  if (typeof st.sub === "boolean") { S.sub = st.sub; S.touched = true; }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

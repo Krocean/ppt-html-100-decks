@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>여러분의 역: 객석 회사 찍기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s7-stage { padding: 18px 48px 20px; }
+  .s7-head {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 58px; margin-bottom: 10px;
+  }
+  .s7-head-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .s7-title { font-size: 25px; font-weight: 700; color: var(--tr-ink); letter-spacing: -0.02em; white-space: nowrap; }
+  .s7-head-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .s7-formula {
+    background: var(--tr-navy-soft); color: var(--tr-navy); border: 1px solid #C5D4E8;
+    border-radius: 6px; padding: 6px 12px; font-size: 18px; font-weight: 700; white-space: nowrap;
+  }
+  #s7-wipe { height: 40px; padding: 0 14px; white-space: nowrap; }
+
+  #s7-map-card {
+    width: 1184px; height: 260px; margin-bottom: 14px; padding: 2px 0;
+    position: relative; overflow: hidden;
+  }
+  #s7-svg { display: block; width: 1184px; height: 256px; }
+  .s7-st-hit { cursor: pointer; }
+  .s7-ym { font-family: var(--tr-sans); font-size: 18px; font-weight: 500; fill: var(--tr-ink2); font-variant-numeric: tabular-nums; }
+  .s7-ym.is-on { font-weight: 700; fill: var(--tr-ink); }
+  .pin-flag-txt { font-family: var(--tr-sans); font-size: 18px; font-weight: 700; fill: var(--tr-ink); pointer-events: none; }
+
+  .s7-bottom { display: flex; gap: 16px; height: 340px; }
+  #input-panel { width: 424px; height: 340px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  #result-panel { width: 408px; height: 340px; padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+  #pins-panel { width: 320px; height: 340px; padding: 14px 16px; display: flex; flex-direction: column; }
+
+  .seat-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seat-chip {
+    width: 126px; height: 34px; padding: 0 6px; border-radius: 6px;
+    border: 1px solid var(--tr-line); background: var(--tr-surface); color: var(--tr-ink);
+    font-size: 18px; font-weight: 500;
+  }
+  .seat-chip.is-on { background: var(--tr-amber-soft); border-color: var(--tr-amber); color: var(--tr-amber-ink); font-weight: 700; }
+
+  .in-row { display: flex; align-items: center; gap: 6px; }
+  .in-lbl { width: 110px; font-size: 18px; font-weight: 700; color: var(--tr-ink); flex-shrink: 0; }
+  .in-box {
+    width: 114px; height: 38px; padding: 0 10px; border: 1.5px solid #9AA7B4; border-radius: 6px;
+    font-family: var(--tr-sans); font-size: 18px; font-weight: 700; color: var(--tr-ink);
+    background: var(--tr-surface); text-align: right; font-variant-numeric: tabular-nums;
+  }
+  .step-btn { width: 74px; height: 38px; padding: 0; font-size: 18px; font-weight: 700; }
+
+  .preset-row { display: flex; gap: 6px; }
+  .preset-chip {
+    flex: 1; height: 34px; padding: 0 4px; border-radius: 6px;
+    border: 1px solid var(--tr-line); background: var(--tr-bg); color: var(--tr-ink2);
+    font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums;
+  }
+  .preset-chip:hover { background: var(--tr-bg2); color: var(--tr-ink); }
+
+  #btn-pin { width: 100%; height: 42px; font-size: 19px; }
+  #err-msg { min-height: 26px; font-size: 18px; font-weight: 700; color: var(--tr-red-ink); line-height: 1.3; }
+
+  .res-empty-title { font-size: 21px; font-weight: 700; color: var(--tr-ink); margin-bottom: 10px; line-height: 1.4; }
+  .res-empty-body { font-size: 18px; color: var(--tr-ink2); line-height: 1.5; }
+  .res-empty-ex {
+    margin-top: 14px; padding: 12px 14px; border-radius: 6px;
+    background: var(--tr-bg); border: 1px solid var(--tr-line); font-size: 18px; color: var(--tr-ink);
+  }
+  #res-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #res-headline { font-size: 22px; font-weight: 700; color: var(--tr-ink); line-height: 1.38; margin: 6px 0; }
+  #res-calc {
+    padding: 10px 12px; border-radius: 6px; background: var(--tr-navy-soft);
+    color: var(--tr-navy); font-size: 18px; font-weight: 700; line-height: 1.4;
+  }
+  #res-flag { font-size: 18px; font-weight: 700; color: var(--tr-red-ink); margin-top: 4px; }
+  #res-tip { font-size: 18px; color: var(--tr-ink2); line-height: 1.4; border-top: 1px solid var(--tr-line); padding-top: 10px; }
+
+  .pins-head { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: 8px; font-size: 18px; font-weight: 700; }
+  #pin-list { height: 244px; display: flex; flex-direction: column; gap: 4px; }
+  .pin-empty { font-size: 18px; color: var(--tr-ink2); padding-top: 8px; line-height: 1.5; }
+  .pin-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    height: 36px; padding: 0 8px 0 10px; border-radius: 6px;
+    border: 1px solid var(--tr-line); background: var(--tr-bg);
+  }
+  .pin-item.is-on { background: var(--tr-amber-soft); border-color: var(--tr-amber); }
+  .pin-sel {
+    flex: 1; height: 34px; border: 0; background: transparent; text-align: left; padding: 0;
+    font-size: 18px; font-weight: 700; color: var(--tr-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pin-del {
+    width: 28px; height: 28px; border: 1px solid var(--tr-line); border-radius: 4px;
+    background: var(--tr-surface); color: var(--tr-ink2); font-size: 18px; line-height: 1; padding: 0; flex-shrink: 0;
+  }
+  .pins-foot { margin-top: 6px; height: 24px; font-size: 18px; color: var(--tr-ink2); }
+</style>
+</head>
+<body>
+<div class="tr-stage s7-stage">
+  <header class="s7-head">
+    <div class="s7-head-left">
+      <div class="tr-head-bar is-amber"></div>
+      <h1 class="s7-title">주문 건수와 마감 날수를 넣으면 여러분의 역이 켜집니다</h1>
+    </div>
+    <div class="s7-head-right">
+      <div class="s7-formula tr-num">식: (마감일 × 480분) ÷ 주문 건수</div>
+      <button type="button" class="tr-btn" id="s7-wipe">처음으로</button>
+    </div>
+  </header>
+
+  <section class="tr-card" id="s7-map-card" aria-label="14개월 노선도와 객석 역 표시">
+    <svg id="s7-svg" viewBox="0 0 1184 256"></svg>
+  </section>
+
+  <section class="s7-bottom">
+    <div class="tr-card" id="input-panel">
+      <div class="seat-grid" id="seat-grid">
+        <button type="button" class="seat-chip is-on" data-short="앞줄 왼" data-full="앞줄 왼쪽 분">앞줄 왼</button>
+        <button type="button" class="seat-chip" data-short="앞줄 오른" data-full="앞줄 오른쪽 분">앞줄 오른</button>
+        <button type="button" class="seat-chip" data-short="가운데 왼" data-full="가운데 왼쪽 분">가운데 왼</button>
+        <button type="button" class="seat-chip" data-short="가운데 오른" data-full="가운데 오른쪽 분">가운데 오른</button>
+        <button type="button" class="seat-chip" data-short="뒷줄 왼" data-full="뒷줄 왼쪽 분">뒷줄 왼</button>
+        <button type="button" class="seat-chip" data-short="뒷줄 오른" data-full="뒷줄 오른쪽 분">뒷줄 오른</button>
+      </div>
+
+      <div class="in-row">
+        <label class="in-lbl" for="in-orders">월 주문 건수</label>
+        <input id="in-orders" class="in-box" type="text" inputmode="numeric" maxlength="6" autocomplete="off" spellcheck="false" value="2000">
+        <button type="button" class="tr-btn step-btn" id="ord-dec">−500</button>
+        <button type="button" class="tr-btn step-btn" id="ord-inc">+500</button>
+      </div>
+
+      <div class="in-row">
+        <label class="in-lbl" for="in-days">마감 날수</label>
+        <input id="in-days" class="in-box" type="text" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" value="6">
+        <button type="button" class="tr-btn step-btn" id="day-dec">−0.5</button>
+        <button type="button" class="tr-btn step-btn" id="day-inc">+0.5</button>
+      </div>
+
+      <div class="preset-row" id="preset-row">
+        <button type="button" class="preset-chip" data-o="2000" data-d="6">2,000건·6일</button>
+        <button type="button" class="preset-chip" data-o="1500" data-d="5">1,500건·5일</button>
+        <button type="button" class="preset-chip" data-o="3600" data-d="7">3,600건·7일</button>
+      </div>
+
+      <button type="button" class="tr-btn is-primary" id="btn-pin">노선도에 역 찍기</button>
+      <div id="err-msg"></div>
+    </div>
+
+    <div class="tr-card" id="result-panel">
+      <div id="res-empty">
+        <div class="res-empty-title">객석 회사의 월 주문 건수와 마감 날수를 넣어 주세요.</div>
+        <div class="res-empty-body">저희 14개월 노선도 위에서 건수당 마감 시간이 가장 가까운 역이 켜집니다.</div>
+        <div class="res-empty-ex tr-num">예: 2,000건 · 6일 → 1.44분/건 → 3번 역(작년 5월)</div>
+      </div>
+      <div id="res-filled" style="display:none;">
+        <div>
+          <div id="res-meta"></div>
+          <div id="res-headline"></div>
+        </div>
+        <div>
+          <div id="res-calc" class="tr-num"></div>
+          <div id="res-flag" style="display:none;"></div>
+        </div>
+        <div id="res-tip"></div>
+      </div>
+    </div>
+
+    <div class="tr-card" id="pins-panel">
+      <div class="pins-head">
+        <span>방에 찍힌 자리</span>
+        <span class="tr-num"><b id="pin-count">0</b> / 6</span>
+      </div>
+      <div id="pin-list"></div>
+      <div class="pins-foot">회사 이름은 적지 않습니다.</div>
+    </div>
+  </section>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var MAX_PINS = 6;
+var SEATS = [
+  { short: "앞줄 왼", full: "앞줄 왼쪽 분" },
+  { short: "앞줄 오른", full: "앞줄 오른쪽 분" },
+  { short: "가운데 왼", full: "가운데 왼쪽 분" },
+  { short: "가운데 오른", full: "가운데 오른쪽 분" },
+  { short: "뒷줄 왼", full: "뒷줄 왼쪽 분" },
+  { short: "뒷줄 오른", full: "뒷줄 오른쪽 분" }
+];
+
+function sanitizePins(arr) {
+  if (!Array.isArray(arr)) { return []; }
+  var out = [];
+  for (var i = 0; i < arr.length && out.length < MAX_PINS; i++) {
+    var p = arr[i];
+    if (!p || typeof p.orders !== "number" || typeof p.days !== "number") { continue; }
+    if (p.orders < 50 || p.orders > 50000 || p.days < 0.5 || p.days > 30) { continue; }
+    var res = D24.findStation(p.orders, p.days);
+    out.push({
+      id: String(p.id || ("p" + (i + 1))),
+      seat: String(p.seat || "앞줄 왼쪽 분"),
+      shortSeat: String(p.shortSeat || "앞줄 왼"),
+      orders: p.orders,
+      days: p.days,
+      no: res.no
+    });
+  }
+  return out;
+}
+
+var initialPins = sanitizePins(PH.kept("pins", []));
+var S = {
+  pins: initialPins,
+  activeId: initialPins.length ? initialPins[initialPins.length - 1].id : "",
+  seatIdx: 0,
+  armed: "",
+  error: "",
+  seq: initialPins.length,
+  animKey: 0
+};
+D24.shSet("pins", S.pins);
+
+var elSvg = document.getElementById("s7-svg");
+var elOrders = document.getElementById("in-orders");
+var elDays = document.getElementById("in-days");
+var elBtnPin = document.getElementById("btn-pin");
+var elErr = document.getElementById("err-msg");
+var elWipe = document.getElementById("s7-wipe");
+var elResEmpty = document.getElementById("res-empty");
+var elResFilled = document.getElementById("res-filled");
+var elResMeta = document.getElementById("res-meta");
+var elResHeadline = document.getElementById("res-headline");
+var elResCalc = document.getElementById("res-calc");
+var elResFlag = document.getElementById("res-flag");
+var elResTip = document.getElementById("res-tip");
+var elPinCount = document.getElementById("pin-count");
+var elPinList = document.getElementById("pin-list");
+var wipeTimer = 0;
+
+function getActivePin() {
+  for (var i = 0; i < S.pins.length; i++) {
+    if (S.pins[i].id === S.activeId) { return S.pins[i]; }
+  }
+  return S.pins.length ? S.pins[S.pins.length - 1] : null;
+}
+
+function cy7(st) { return st.cy2 + 16; }
+
+function renderSvg() {
+  var sts = D24.STATIONS;
+  var active = getActivePin();
+  var activeNo = active ? active.no : 0;
+  var res = active ? D24.formatResult(active.orders, active.days) : null;
+  var out = [];
+  var i, a, b, col, st, y;
+
+  /* 구간별 기본 노선 선 */
+  for (i = 0; i < sts.length - 1; i++) {
+    a = sts[i]; b = sts[i + 1];
+    col = D24.PHASES[b.phase].color;
+    out.push('<line x1="' + a.cx + '" y1="' + cy7(a) + '" x2="' + b.cx + '" y2="' + cy7(b) + '" stroke="' + col + '" stroke-width="8" stroke-linecap="round"/>');
+  }
+
+  /* 활성 역 -> 목표 역(7번 마감 닷새 또는 14번 종점) 앞길 강조선 */
+  if (res && res.idx < res.targetIdx) {
+    var dParts = ["M" + sts[res.idx].cx + "," + cy7(sts[res.idx])];
+    for (i = res.idx + 1; i <= res.targetIdx; i++) {
+      dParts.push("L" + sts[i].cx + "," + cy7(sts[i]));
+    }
+    var animCls = (!PH.still() && S.animKey > 0) ? "tr-route-draw is-anim" : "tr-route-draw";
+    out.push('<path d="' + dParts.join(" ") + '" fill="none" stroke="#D97706" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="' + animCls + '"/>');
+  }
+
+  /* 14개 역 원과 바닥 월 레일 */
+  for (i = 0; i < sts.length; i++) {
+    st = sts[i];
+    y = cy7(st);
+    col = D24.PHASES[st.phase].color;
+    var isOn = (st.no === activeNo);
+    var isKey = (st.no === 7 || st.no === 14);
+    out.push('<g class="s7-st-hit" data-st-no="' + st.no + '">');
+    if (isOn) {
+      out.push('<circle cx="' + st.cx + '" cy="' + y + '" r="20" fill="#FEF3DC" stroke="#D97706" stroke-width="3" class="' + (!PH.still() ? 'tr-pin-pop' : '') + '"/>');
+    }
+    if (isKey) {
+      out.push('<circle cx="' + st.cx + '" cy="' + y + '" r="15" fill="#FFFFFF" stroke="' + col + '" stroke-width="4"/>');
+      out.push('<circle cx="' + st.cx + '" cy="' + y + '" r="9" fill="' + (isOn ? '#D97706' : col) + '"/>');
+    } else {
+      out.push('<circle cx="' + st.cx + '" cy="' + y + '" r="13" fill="' + (isOn ? '#D97706' : '#FFFFFF') + '" stroke="' + col + '" stroke-width="3.5"/>');
+    }
+    out.push('<text x="' + st.cx + '" y="' + (y + 5) + '" text-anchor="middle" class="tr-svg-no tr-deco" fill="' + ((isOn || isKey) ? '#FFFFFF' : '#121821') + '">' + D24.pad2(st.no) + '</text>');
+    out.push('<text x="' + st.cx + '" y="246" text-anchor="middle" class="s7-ym' + (isOn ? ' is-on' : '') + '">' + st.ym.slice(2) + '</text>');
+    out.push('</g>');
+  }
+
+  /* 역별 객석 핀 묶기 (겹침 방지를 위해 홀수역 윗단 y=12..46, 짝수역 아랫단 y=56..90) */
+  var bySt = {};
+  for (i = 0; i < S.pins.length; i++) {
+    var p = S.pins[i];
+    if (!bySt[p.no]) { bySt[p.no] = []; }
+    bySt[p.no].push(p);
+  }
+  var keys = Object.keys(bySt);
+  for (i = 0; i < keys.length; i++) {
+    var stNo = Number(keys[i]);
+    var group = bySt[stNo];
+    st = sts[stNo - 1];
+    y = cy7(st);
+    var rep = group[group.length - 1];
+    for (var j = 0; j < group.length; j++) {
+      if (group[j].id === activeIdSafe()) { rep = group[j]; }
+    }
+    var isSelGroup = (active && active.no === stNo);
+    var label = rep.shortSeat + (group.length > 1 ? (" +" + (group.length - 1)) : "");
+    var boxW = Math.min(136, Math.max(88, label.length * 14 + 22));
+    var boxY = (stNo % 2 === 1) ? 12 : 56;
+    var boxH = 34;
+    var bx = Math.max(4, Math.min(1180 - boxW, st.cx - boxW / 2));
+    var fillBg = isSelGroup ? "#D97706" : "#FEF3DC";
+    var strokeC = isSelGroup ? "#92400E" : "#D97706";
+    out.push('<line x1="' + st.cx + '" y1="' + (boxY + boxH) + '" x2="' + st.cx + '" y2="' + (y - 16) + '" stroke="' + strokeC + '" stroke-width="2" stroke-dasharray="3 2"/>');
+    out.push('<g class="pin-flag s7-st-hit" data-pin-id="' + rep.id + '">');
+    out.push('<rect x="' + bx + '" y="' + boxY + '" width="' + boxW + '" height="' + boxH + '" rx="6" fill="' + fillBg + '" stroke="' + strokeC + '" stroke-width="2"/>');
+    out.push('<text x="' + (bx + boxW / 2) + '" y="' + (boxY + 23) + '" text-anchor="middle" class="pin-flag-txt">' + label + '</text>');
+    out.push('</g>');
+  }
+
+  elSvg.innerHTML = out.join("");
+}
+
+function activeIdSafe() {
+  var a = getActivePin();
+  return a ? a.id : "";
+}
+
+function render() {
+  var seats = document.querySelectorAll("#seat-grid .seat-chip");
+  for (var i = 0; i < seats.length; i++) {
+    seats[i].classList.toggle("is-on", i === S.seatIdx);
+  }
+
+  elBtnPin.disabled = (S.pins.length >= MAX_PINS);
+  if (S.error) {
+    elErr.textContent = S.error;
+  } else if (S.pins.length >= MAX_PINS) {
+    elErr.textContent = "여섯 자리까지 찍었습니다. 지우고 새로 찍을 수 있습니다.";
+  } else {
+    elErr.textContent = "";
+  }
+
+  if (S.armed === "wipe") {
+    elWipe.textContent = "한 번 더 누르면 지웁니다";
+    elWipe.classList.add("is-armed");
+  } else {
+    elWipe.textContent = "처음으로";
+    elWipe.classList.remove("is-armed");
+  }
+  elWipe.disabled = (S.pins.length === 0 && S.armed !== "wipe");
+
+  var active = getActivePin();
+  if (!active) {
+    elResEmpty.style.display = "block";
+    elResFilled.style.display = "none";
+  } else {
+    elResEmpty.style.display = "none";
+    elResFilled.style.display = "flex";
+    elResFilled.style.flexDirection = "column";
+    elResFilled.style.justifyContent = "space-between";
+    elResFilled.style.height = "100%";
+    var r = D24.formatResult(active.orders, active.days);
+    var ph = D24.PHASES[r.station.phase];
+    elResMeta.innerHTML = '<span class="tr-badge is-amber">' + active.seat + '</span>' +
+      '<span class="tr-badge ' + ph.cls + ' tr-num">' + D24.pad2(r.no) + '번 역 · ' + r.station.ym + '</span>';
+    elResHeadline.textContent = r.headline;
+    elResCalc.textContent = r.calcText;
+    if (r.flagText) {
+      elResFlag.style.display = "block";
+      elResFlag.textContent = r.flagText;
+    } else {
+      elResFlag.style.display = "none";
+      elResFlag.textContent = "";
+    }
+    elResTip.textContent = "그 역에서 한 일: " + r.station.event;
+  }
+
+  elPinCount.textContent = String(S.pins.length);
+  if (S.pins.length === 0) {
+    elPinList.innerHTML = '<div class="pin-empty">아직 찍힌 자리가 없습니다.<br>왼쪽에서 숫자를 넣고 찍어 주세요.</div>';
+  } else {
+    var html = [];
+    for (i = 0; i < S.pins.length; i++) {
+      var p = S.pins[i];
+      var isOn = active && p.id === active.id;
+      html.push(
+        '<div class="pin-item' + (isOn ? ' is-on' : '') + '">' +
+        '<button type="button" class="pin-sel tr-num" data-sel="' + p.id + '">' + p.shortSeat + ' · ' + D24.pad2(p.no) + '번 역</button>' +
+        '<button type="button" class="pin-del" data-del="' + p.id + '" aria-label="삭제">×</button>' +
+        '</div>'
+      );
+    }
+    elPinList.innerHTML = html.join("");
+  }
+
+  renderSvg();
+}
+
+function persist() {
+  PH.keep("pins", S.pins.length ? S.pins : null);
+  D24.shSet("pins", S.pins);
+}
+
+function disarm() {
+  if (wipeTimer) { PH.stop(wipeTimer); wipeTimer = 0; }
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+function parseNum(raw) {
+  var clean = String(raw || "").replace(/,/g, "").trim();
+  if (!clean) { return NaN; }
+  return Number(clean);
+}
+
+function addPin() {
+  disarm();
+  if (S.pins.length >= MAX_PINS) {
+    S.error = "여섯 자리까지 찍었습니다. 지우고 새로 찍을 수 있습니다.";
+    render();
+    return;
+  }
+  var orders = parseNum(elOrders.value);
+  var days = parseNum(elDays.value);
+  if (!isFinite(orders) || orders < 50 || orders > 50000) {
+    S.error = "월 주문 건수는 50에서 50,000 사이의 숫자로 넣어 주세요.";
+    render();
+    return;
+  }
+  if (!isFinite(days) || days < 0.5 || days > 30) {
+    S.error = "마감 날수는 0.5에서 30 사이의 숫자로 넣어 주세요.";
+    render();
+    return;
+  }
+  orders = Math.round(orders);
+  days = Math.round(days * 10) / 10;
+  var res = D24.findStation(orders, days);
+  var seatObj = SEATS[S.seatIdx] || SEATS[0];
+  S.seq += 1;
+  var id = "p" + S.seq;
+  S.pins.push({
+    id: id,
+    seat: seatObj.full,
+    shortSeat: seatObj.short,
+    orders: orders,
+    days: days,
+    no: res.no
+  });
+  S.activeId = id;
+  S.error = "";
+  S.animKey += 1;
+  S.seatIdx = (S.seatIdx + 1) % SEATS.length;
+  persist();
+  render();
+}
+
+document.getElementById("seat-grid").addEventListener("click", function (e) {
+  var b = e.target.closest(".seat-chip");
+  if (!b) { return; }
+  var all = document.querySelectorAll("#seat-grid .seat-chip");
+  for (var i = 0; i < all.length; i++) {
+    if (all[i] === b) { S.seatIdx = i; break; }
+  }
+  disarm();
+  render();
+});
+
+document.getElementById("ord-dec").addEventListener("click", function () {
+  var v = parseNum(elOrders.value);
+  if (!isFinite(v)) { v = 2000; }
+  elOrders.value = String(Math.max(50, Math.round(v - 500)));
+  S.error = "";
+  disarm();
+  render();
+});
+
+document.getElementById("ord-inc").addEventListener("click", function () {
+  var v = parseNum(elOrders.value);
+  if (!isFinite(v)) { v = 2000; }
+  elOrders.value = String(Math.min(50000, Math.round(v + 500)));
+  S.error = "";
+  disarm();
+  render();
+});
+
+document.getElementById("day-dec").addEventListener("click", function () {
+  var v = parseNum(elDays.value);
+  if (!isFinite(v)) { v = 6; }
+  var next = Math.max(0.5, Math.round((v - 0.5) * 10) / 10);
+  elDays.value = String(next);
+  S.error = "";
+  disarm();
+  render();
+});
+
+document.getElementById("day-inc").addEventListener("click", function () {
+  var v = parseNum(elDays.value);
+  if (!isFinite(v)) { v = 6; }
+  var next = Math.min(30, Math.round((v + 0.5) * 10) / 10);
+  elDays.value = String(next);
+  S.error = "";
+  disarm();
+  render();
+});
+
+document.getElementById("preset-row").addEventListener("click", function (e) {
+  var b = e.target.closest(".preset-chip");
+  if (!b) { return; }
+  elOrders.value = b.getAttribute("data-o");
+  elDays.value = b.getAttribute("data-d");
+  S.error = "";
+  disarm();
+  render();
+});
+
+elOrders.addEventListener("input", function () { S.error = ""; elErr.textContent = ""; });
+elDays.addEventListener("input", function () { S.error = ""; elErr.textContent = ""; });
+elOrders.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addPin(); } });
+elDays.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addPin(); } });
+
+elBtnPin.addEventListener("click", addPin);
+
+elPinList.addEventListener("click", function (e) {
+  var del = e.target.closest("button[data-del]");
+  if (del) {
+    var did = del.getAttribute("data-del");
+    S.pins = S.pins.filter(function (p) { return p.id !== did; });
+    if (S.activeId === did) {
+      S.activeId = S.pins.length ? S.pins[S.pins.length - 1].id : "";
+    }
+    S.error = "";
+    disarm();
+    persist();
+    render();
+    return;
+  }
+  var sel = e.target.closest("button[data-sel]");
+  if (sel) {
+    S.activeId = sel.getAttribute("data-sel");
+    S.animKey += 1;
+    disarm();
+    render();
+  }
+});
+
+elSvg.addEventListener("click", function (e) {
+  var flag = e.target.closest("[data-pin-id]");
+  if (flag) {
+    S.activeId = flag.getAttribute("data-pin-id");
+    S.animKey += 1;
+    disarm();
+    render();
+    return;
+  }
+  var hit = e.target.closest("[data-st-no]");
+  if (hit) {
+    var no = Number(hit.getAttribute("data-st-no"));
+    for (var i = S.pins.length - 1; i >= 0; i--) {
+      if (S.pins[i].no === no) {
+        S.activeId = S.pins[i].id;
+        S.animKey += 1;
+        disarm();
+        render();
+        return;
+      }
+    }
+  }
+});
+
+elWipe.addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.pins.length === 0 && S.armed !== "wipe") { return; }
+  if (S.armed !== "wipe") {
+    S.armed = "wipe";
+    render();
+    if (!PH.still()) { wipeTimer = PH.wait(4000, disarm); }
+    return;
+  }
+  S.pins = [];
+  S.activeId = "";
+  S.seatIdx = 0;
+  S.armed = "";
+  S.error = "";
+  persist();
+  render();
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && !e.target.closest("#s7-wipe")) { disarm(); }
+});
+
+PH.onShow(function () {
+  var kept = sanitizePins(PH.kept("pins", []));
+  if (kept.length !== S.pins.length) {
+    S.pins = kept;
+    S.activeId = S.pins.length ? S.pins[S.pins.length - 1].id : "";
+  }
+  D24.shSet("pins", S.pins);
+  render();
+});
+
+PH.onHide(function () {
+  S.armed = "";
+  if (wipeTimer) { PH.stop(wipeTimer); wipeTimer = 0; }
+});
+
+window.P24 = {
+  go: function (n) {
+    if (S.pins[n]) { S.activeId = S.pins[n].id; render(); }
+  },
+  zero: function () {
+    S.pins = [];
+    S.activeId = "";
+    S.seatIdx = 0;
+    S.armed = "";
+    S.error = "";
+    S.seq = 0;
+    elOrders.value = "2000";
+    elDays.value = "6";
+    persist();
+    render();
+  },
+  probe: function () {
+    var active = getActivePin();
+    var kept = PH.kept("pins", []);
+    return "count=" + S.pins.length + ";activeNo=" + (active ? active.no : 0) + ";kept=" + (Array.isArray(kept) ? kept.length : 0);
+  }
+};
+
+render();
+</script>
+</body>
+</html>

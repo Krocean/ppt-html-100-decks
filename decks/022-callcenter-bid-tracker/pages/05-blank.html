@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>기능 요구(1~18번): 상담 화면 대응</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .case-bar {
+    display: flex;
+    gap: 10px;
+  }
+  .case-btn {
+    flex: 1;
+    padding: 9px 14px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--w-surface);
+    color: var(--w-ink2);
+    border: 2px solid var(--w-line);
+    border-radius: 7px;
+  }
+  .case-btn.is-on {
+    background: var(--w-accent);
+    color: #FFFFFF;
+    border-color: var(--w-accent);
+  }
+
+  .agent-app {
+    flex: 1;
+    background: var(--w-surface);
+    border: 2px solid var(--w-chrome-line);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .app-chrome {
+    height: 40px;
+    background: var(--w-chrome-card);
+    color: var(--w-chrome-ink);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .app-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 350px 1fr 330px;
+    min-height: 0;
+  }
+  .app-col {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-right: 1px solid var(--w-line);
+    background: var(--w-surface);
+  }
+  .app-col:last-child {
+    border-right: none;
+    background: var(--w-panel);
+  }
+  .app-col.is-hi {
+    background: #EFF6FF;
+    box-shadow: inset 0 0 0 3px var(--w-accent);
+  }
+  .col-cap {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-accent);
+    border-bottom: 1px solid var(--w-line);
+    padding-bottom: 6px;
+  }
+  .caller-box {
+    background: var(--w-chrome);
+    color: var(--w-chrome-ink);
+    border-radius: 7px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hist-item {
+    background: var(--w-panel);
+    border: 1px solid var(--w-line);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 18px;
+    color: var(--w-ink2);
+    line-height: 1.35;
+  }
+  .info-blk {
+    background: var(--w-panel);
+    border: 1px solid var(--w-line);
+    border-radius: 7px;
+    padding: 10px 14px;
+  }
+  .info-k {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-ink);
+    margin-bottom: 4px;
+  }
+  .info-v {
+    font-size: 18px;
+    color: var(--w-ink2);
+    line-height: 1.42;
+  }
+  .req-chip {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border: 2px solid var(--w-line);
+    background: var(--w-surface);
+    border-radius: 7px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-ink);
+  }
+  .req-chip.is-on {
+    border-color: var(--w-accent);
+    background: var(--w-accent-soft);
+    color: var(--w-accent);
+  }
+  .req-desc {
+    margin-top: auto;
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-left: 4px solid var(--w-met);
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 18px;
+    line-height: 1.42;
+    color: var(--w-ink2);
+  }
+  .foot-strip {
+    background: var(--w-met-bg);
+    border: 1px solid #7DD3FC;
+    border-radius: 7px;
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-met);
+  }
+</style>
+</head>
+<body>
+<header class="top-bar">
+  <div class="top-left">
+    <span class="doc-tag top-meta">RFP-2026-CS-047</span>
+    <span class="top-crumb top-meta">청솔군청 통합 민원 콜센터</span>
+    <span class="top-sec">5. 기능 요구 (1~18번)</span>
+  </div>
+  <div class="top-right">
+    <button type="button" class="top-jump" data-goto="3">요구 추적표(3장)</button>
+    <span class="top-page top-meta">05 / 13</span>
+  </div>
+</header>
+
+<main class="sheet">
+  <div class="sheet-head">
+    <h1 class="sheet-title">상담원 한 화면에서 발신자·민원 이력·행정 부서를 동시에 봅니다</h1>
+    <span class="st-badge st-met">1~18번 18/18 충족</span>
+  </div>
+
+  <div class="case-bar" id="case-bar">
+    <button type="button" class="case-btn is-on" data-case="0">사례 A: 상수도 누수 신고</button>
+    <button type="button" class="case-btn" data-case="1">사례 B: 지방세 납부 확인</button>
+    <button type="button" class="case-btn" data-case="2">사례 C: 복지 바우처 재발급</button>
+  </div>
+
+  <section class="agent-app">
+    <div class="app-chrome">
+      <span>청솔군청 통합 상담 화면 (상담석 #04 · 실시간 녹취 중)</span>
+      <span class="mono" style="color:var(--w-chrome-code)" id="app-ars">1번 생활민원 &gt; 2번 상수도</span>
+    </div>
+    <div class="app-body">
+      <div class="app-col" id="col-cti">
+        <div class="col-cap">① 발신자 CTI 팝업 · 과거 이력</div>
+        <div class="caller-box">
+          <div style="font-size:20px;font-weight:700" id="c-name">박영철 (010-****-4821)</div>
+          <div style="font-size:18px;color:var(--w-chrome-code)" id="c-wait">응답 대기 11초 · 자동 녹취 ON</div>
+        </div>
+        <div id="c-hist" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <div class="app-col" id="col-center">
+        <div class="col-cap">② 표준 스크립트 · 행정 연계 · 부서 연결</div>
+        <div class="info-blk">
+          <div class="info-k">추천 표준 스크립트 (320건 지식베이스)</div>
+          <div class="info-v" id="c-script"></div>
+        </div>
+        <div class="info-blk">
+          <div class="info-k">실시간 상담 기록</div>
+          <div class="info-v" id="c-memo"></div>
+        </div>
+        <div class="info-blk" style="background:var(--w-accent-soft);border-color:#93C5FD">
+          <div class="info-k" style="color:var(--w-accent)">연결 추천 부서 (18개 과 내선 현황)</div>
+          <div class="info-v" style="font-weight:700;color:var(--w-ink)" id="c-dept"></div>
+        </div>
+      </div>
+
+      <div class="app-col">
+        <div class="col-cap">③ 대응 요구번호 (눌러 위치 강조)</div>
+        <div id="c-reqs" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div class="req-desc" id="c-req-desc"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot-strip">
+    <span>기능 요구 REQ-001 ~ REQ-018 전수 충족 (상담원 12석 + 관리자 2석)</span>
+    <span>CTI 팝업 0.8초 · 9개 읍·면 출장소 대장 연동 포함</span>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { caseIdx: 0, focusReq: 2 };
+
+function render() {
+  var sc = D22.SCENARIOS[S.caseIdx] || D22.SCENARIOS[0];
+  var cBtns = document.querySelectorAll("#case-bar .case-btn"), i;
+  for (i = 0; i < cBtns.length; i++) {
+    cBtns[i].classList.toggle("is-on", Number(cBtns[i].getAttribute("data-case")) === S.caseIdx);
+  }
+  document.getElementById("app-ars").textContent = sc.ars;
+  document.getElementById("c-name").textContent = sc.caller;
+  document.getElementById("c-wait").textContent = "응답 대기 " + sc.wait + " · 자동 녹취 ON";
+  document.getElementById("c-script").textContent = sc.script;
+  document.getElementById("c-memo").textContent = sc.memo;
+  document.getElementById("c-dept").textContent = sc.dept;
+
+  var hHtml = "";
+  for (i = 0; i < sc.history.length; i++) {
+    hHtml += '<div class="hist-item">' + sc.history[i] + '</div>';
+  }
+  document.getElementById("c-hist").innerHTML = hHtml;
+
+  var rHtml = "", activeObj = sc.reqs[0];
+  for (i = 0; i < sc.reqs.length; i++) {
+    if (sc.reqs[i].id === S.focusReq) { activeObj = sc.reqs[i]; }
+    rHtml += '<button type="button" class="req-chip' + (sc.reqs[i].id === S.focusReq ? " is-on" : "") + '" data-rid="' + sc.reqs[i].id + '">' + sc.reqs[i].label + '</button>';
+  }
+  document.getElementById("c-reqs").innerHTML = rHtml;
+  document.getElementById("c-req-desc").textContent = activeObj.desc;
+
+  document.getElementById("col-cti").classList.toggle("is-hi", activeObj.zone === "cti");
+  document.getElementById("col-center").classList.toggle("is-hi", activeObj.zone === "center");
+}
+
+document.getElementById("case-bar").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-case]");
+  if (!b) { return; }
+  S.caseIdx = Number(b.getAttribute("data-case"));
+  S.focusReq = D22.SCENARIOS[S.caseIdx].defaultReq;
+  render();
+});
+
+document.getElementById("c-reqs").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-rid]");
+  if (!b) { return; }
+  S.focusReq = Number(b.getAttribute("data-rid"));
+  render();
+});
+
+window.go = function (opt) {
+  opt = opt || {};
+  if (opt.caseIdx !== undefined) {
+    S.caseIdx = Number(opt.caseIdx);
+    S.focusReq = D22.SCENARIOS[S.caseIdx].defaultReq;
+  }
+  if (opt.focusReq !== undefined) { S.focusReq = Number(opt.focusReq); }
+  render();
+};
+
+window.probe = function () {
+  return "case=" + S.caseIdx + ";req=" + S.focusReq + ";met=18";
+};
+
+render();
+</script>
+</body>
+</html>

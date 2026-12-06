@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>틀린 문장 하나</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .deck-title {
+    font-size: 30px;
+  }
+
+  .q-bar {
+    position: absolute;
+    left: 40px;
+    top: 112px;
+    width: 1200px;
+    height: 52px;
+    padding: 0 20px;
+    background-color: var(--c-recess);
+    border: 2px solid var(--c-border);
+    border-left: 8px solid var(--c-role-v);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c-ink-light);
+  }
+
+  .q-badge {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-role-s);
+  }
+
+  .stage1 {
+    position: absolute;
+    left: 40px;
+    top: 178px;
+    width: 1200px;
+    height: 222px;
+    border: 2px solid var(--c-border);
+    border-radius: 6px;
+    background-color: var(--c-panel);
+    overflow: hidden;
+  }
+
+  .wcard {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 214px;
+    height: 136px;
+    padding: 14px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    font-family: var(--c-font);
+    transition: transform 520ms cubic-bezier(.22, .85, .28, 1), border-color 180ms ease;
+  }
+
+  .wcard:hover {
+    border-color: var(--c-cream2);
+  }
+
+  .wcard.is-focus {
+    border: 4px solid var(--c-cream2);
+  }
+
+  .wcard.is-warn {
+    border: 4px solid var(--c-alert);
+  }
+
+  .wcard-en {
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--c-ink-dark);
+    word-break: keep-all;
+  }
+
+  .wcard-ko {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 84px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 3px;
+    background-color: rgba(255, 248, 235, 0.72);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink-dark);
+  }
+
+  .period-dot {
+    position: absolute;
+    left: 1184px;
+    top: 108px;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--c-role-s);
+    pointer-events: none;
+  }
+
+  .diag-strip {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 12px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .diag-plain {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 4px;
+    background-color: var(--c-recess);
+    border: 1px solid var(--c-border);
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-ink-sub);
+  }
+
+  .diag-pin {
+    width: 214px;
+    height: 44px;
+    border-radius: 4px;
+    background-color: var(--c-role-p);
+    color: var(--c-ink-dark);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .diag-bad {
+    flex: 1;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 4px;
+    background-color: var(--c-alert-bg);
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .diag-good {
+    width: 100%;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 4px;
+    background-color: var(--c-role-p);
+    color: var(--c-ink-dark);
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lower1 {
+    position: absolute;
+    left: 40px;
+    top: 416px;
+    width: 1200px;
+    height: 236px;
+    display: flex;
+    gap: 28px;
+  }
+
+  .ctrl-col {
+    width: 476px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ctrl-row2 {
+    display: flex;
+    gap: 12px;
+  }
+
+  .ctrl-col .btn {
+    width: 100%;
+    height: 56px;
+    font-size: 19px;
+  }
+
+  .ctrl-row2 .btn {
+    height: 50px;
+    font-size: 18px;
+  }
+
+  #btn-meaning { flex: 1.5; }
+  #btn-reset1 { flex: 1; }
+
+  .note1 {
+    flex: 1;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform: rotate(0.4deg);
+  }
+
+  .note1-head {
+    font-size: 19px;
+    font-weight: 700;
+    color: #9A2B18;
+    margin-bottom: 8px;
+  }
+
+  .note1-body {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--c-ink-dark);
+  }
+
+  .note1-next {
+    padding-top: 12px;
+    border-top: 2px dashed #CBB692;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-ink-dark2);
+  }
+</style>
+</head>
+<body>
+<main class="mat-page" id="page-root">
+  <header class="deck-head">
+    <div class="head-top">
+      <div class="head-meta">
+        <span class="slide-tag">1/6 · 오늘의 질문</span>
+        <span class="school-label">물빛중학교 1학년 2반 영어</span>
+      </div>
+      <nav class="slide-dots" aria-label="슬라이드 이동">
+        <button type="button" class="slide-dot is-now" data-goto-slide="1">1</button>
+        <button type="button" class="slide-dot" data-goto-slide="2">2</button>
+        <button type="button" class="slide-dot" data-goto-slide="3">3</button>
+        <button type="button" class="slide-dot" data-goto-slide="4">4</button>
+        <button type="button" class="slide-dot" data-goto-slide="5">5</button>
+        <button type="button" class="slide-dot" data-goto-slide="6">6</button>
+      </nav>
+    </div>
+    <h1 class="deck-title">주어만 두고 거꾸로 읽으면 영어가 되는 문장, 안 되는 문장</h1>
+  </header>
+
+  <div class="q-bar" id="q-bar">
+    <span>아래 영어 문장을 읽어 보세요. 단어는 다 맞는데, 어디가 이상할까요?</span>
+    <span class="q-badge" id="q-badge">틀린 문장 하나</span>
+  </div>
+
+  <section class="stage1" id="stage1" aria-label="틀린 영어 문장 카드 무대">
+    <button type="button" class="paper-card wcard role-s" id="wc-s" data-role="s"><span class="tape" aria-hidden="true"></span><span class="wcard-en">I</span><span class="wcard-ko">?</span></button>
+    <button type="button" class="paper-card wcard role-t" id="wc-t" data-role="t"><span class="tape" aria-hidden="true"></span><span class="wcard-en">yesterday</span><span class="wcard-ko">?</span></button>
+    <button type="button" class="paper-card wcard role-p" id="wc-p" data-role="p"><span class="tape" aria-hidden="true"></span><span class="wcard-en">at the library</span><span class="wcard-ko">?</span></button>
+    <button type="button" class="paper-card wcard role-o" id="wc-o" data-role="o"><span class="tape" aria-hidden="true"></span><span class="wcard-en">a friend</span><span class="wcard-ko">?</span></button>
+    <button type="button" class="paper-card wcard role-v" id="wc-v" data-role="v"><span class="tape" aria-hidden="true"></span><span class="wcard-en">met</span><span class="wcard-ko">?</span></button>
+    <span class="period-dot" aria-hidden="true">.</span>
+
+    <div class="diag-strip" id="diag-strip"></div>
+  </section>
+
+  <section class="lower1">
+    <div class="ctrl-col">
+      <button type="button" class="btn btn-primary" id="btn-check">어디가 이상할까?</button>
+      <button type="button" class="btn btn-mint" id="btn-fix">바른 순서만 먼저 보기</button>
+      <div class="ctrl-row2">
+        <button type="button" class="btn" id="btn-meaning">우리말 뜻 붙이기</button>
+        <button type="button" class="btn" id="btn-reset1">처음으로</button>
+      </div>
+    </div>
+
+    <aside class="note-card note1" id="note1">
+      <div>
+        <div class="note1-head" id="note1-head">선생님 질문</div>
+        <div class="note1-body" id="note1-body"></div>
+      </div>
+      <div class="note1-next">왜 이렇게 바뀌었을까요? 2장에서 우리 반 문장을 뽑고 3장에서 규칙을 봅니다.</div>
+    </aside>
+  </section>
+
+  <footer class="deck-foot">이 덱의 학교·반 이름과 수업 예문은 지어낸 예시입니다.</footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D55.renderRuler(document.getElementById("page-root"));
+D55.wireNavDots();
+
+var SLOT_X = [16, 250, 484, 718, 952];
+var RAW_IDX = { s: 0, t: 1, p: 2, o: 3, v: 4 };
+var FIX_IDX = { s: 0, v: 1, o: 2, p: 3, t: 4 };
+var TILT = { s: -1.4, t: 1.5, p: -1.1, o: 1.3, v: -1.5 };
+
+var S = {
+  mode: "raw",
+  meaning: false,
+  focus: ""
+};
+
+function findCard(role) {
+  var list = D55.DATA.SLIDE1_CARDS;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].role === role) { return list[i]; }
+  }
+  return list[0];
+}
+
+function render() {
+  var map = S.mode === "fixed" ? FIX_IDX : RAW_IDX;
+  var cards = D55.DATA.SLIDE1_CARDS;
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    var el = document.getElementById("wc-" + c.role);
+    var x = SLOT_X[map[c.role]];
+    el.style.transform = "translate3d(" + x + "px, 20px, 0) rotate(" + TILT[c.role] + "deg)";
+    el.querySelector(".wcard-ko").textContent = S.meaning ? c.ko : "?";
+    el.classList.toggle("is-focus", S.focus === c.role);
+    el.classList.toggle("is-warn", S.mode === "check" && c.role !== "s");
+  }
+
+  var diag = document.getElementById("diag-strip");
+  var badge = document.getElementById("q-badge");
+  var head = document.getElementById("note1-head");
+  var body = document.getElementById("note1-body");
+
+  if (S.mode === "check") {
+    diag.innerHTML = '<div class="diag-pin">1번 주어: 제자리 ✓</div><div class="diag-bad">2~5번: 우리말 순서 그대로라 뒤집혀 있습니다!</div>';
+    badge.textContent = "진단: 자리 문제";
+  } else if (S.mode === "fixed") {
+    diag.innerHTML = '<div class="diag-good">바른 문장: I met a friend at the library yesterday.</div>';
+    badge.textContent = "바른 영어 순서";
+  } else {
+    diag.innerHTML = '<div class="diag-plain">카드 하나를 눌러 무슨 조각인지 살펴보거나, 아래 단추를 눌러 보세요.</div>';
+    badge.textContent = "틀린 문장 하나";
+  }
+
+  if (S.focus) {
+    var fc = findCard(S.focus);
+    head.textContent = "선택한 조각 살펴보기";
+    body.textContent = fc.tip;
+  } else if (S.mode === "check") {
+    head.textContent = "어디가 이상할까요?";
+    body.textContent = "낱말 다섯 개는 철자도 뜻도 모두 맞습니다. 주어 'I'만 제자리에 있고, 뒤 네 조각이 우리말 순서 그대로 놓여 있습니다.";
+  } else if (S.mode === "fixed") {
+    head.textContent = "주어만 남고 뒤가 뒤집혔습니다";
+    body.textContent = "'I'는 가만히 있고, 뒤의 네 조각이 정확히 거꾸로 뒤집혔습니다. 정말 모든 영어 문장이 이럴까요?";
+  } else {
+    head.textContent = "선생님 질문";
+    body.textContent = "I / yesterday / at the library / a friend / met — 아는 단어뿐인데 왜 어색하게 들릴까요? 우리말 뜻을 붙여 확인해 보세요.";
+  }
+
+  document.getElementById("btn-meaning").textContent = S.meaning ? "우리말 뜻 숨기기" : "우리말 뜻 붙이기";
+  document.getElementById("btn-fix").textContent = S.mode === "fixed" ? "틀린 문장으로 되돌리기" : "바른 순서만 먼저 보기";
+  document.getElementById("btn-check").classList.toggle("is-active", S.mode === "check");
+}
+
+document.getElementById("stage1").addEventListener("click", function (e) {
+  var btn = e.target.closest("button.wcard");
+  if (!btn) { return; }
+  var role = btn.getAttribute("data-role");
+  S.focus = (S.focus === role) ? "" : role;
+  render();
+});
+
+document.getElementById("btn-meaning").addEventListener("click", function () {
+  S.meaning = !S.meaning;
+  render();
+});
+
+document.getElementById("btn-check").addEventListener("click", function () {
+  S.mode = "check";
+  S.meaning = true;
+  S.focus = "";
+  render();
+});
+
+document.getElementById("btn-fix").addEventListener("click", function () {
+  S.mode = (S.mode === "fixed") ? "raw" : "fixed";
+  S.focus = "";
+  render();
+});
+
+document.getElementById("btn-reset1").addEventListener("click", function () {
+  S.mode = "raw";
+  S.meaning = false;
+  S.focus = "";
+  render();
+});
+
+D55.probe = function () {
+  return "mode=" + S.mode + ";meaning=" + (S.meaning ? 1 : 0) + ";focus=" + S.focus;
+};
+
+D55.zero = function () {
+  S.mode = "raw";
+  S.meaning = false;
+  S.focus = "";
+  render();
+};
+
+D55.go = function (opts) {
+  opts = opts || {};
+  if (opts.mode) { S.mode = opts.mode; }
+  if (typeof opts.meaning === "boolean") { S.meaning = opts.meaning; }
+  if (typeof opts.focus === "string") { S.focus = opts.focus; }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

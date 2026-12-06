@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>표지: 40분 뒤 빈 칠판</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.cover-hero {
+  position: absolute; left: 26px; right: 26px; top: 14px; height: 146px;
+  display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  border-bottom: 1.5px solid rgba(243, 241, 232, 0.2);
+  padding-bottom: 10px;
+}
+.cover-hero h1 {
+  font-size: 42px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15;
+  color: var(--cb-chalk);
+}
+.cover-sub { font-size: 20px; color: var(--cb-chalk-dim); }
+.cover-top-row { display: flex; justify-content: space-between; align-items: center; }
+
+.cover-stage {
+  position: absolute; left: 26px; right: 26px; top: 172px; height: 454px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.cover-split {
+  display: grid; grid-template-columns: 554px 100px 554px; align-items: center; height: 392px;
+}
+.mini-board {
+  height: 392px; padding: 16px 18px; border-radius: 10px;
+  background: var(--cb-panel); border: 2px solid var(--cb-line);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.mini-board.is-empty { border-style: dashed; border-color: var(--cb-yellow); }
+.mini-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 20px; font-weight: 700; padding-bottom: 8px;
+  border-bottom: 1px solid rgba(243, 241, 232, 0.16);
+}
+.mini-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px;
+}
+.mini-item {
+  height: 52px; padding: 0 12px; border-radius: 6px;
+  background: rgba(23, 41, 34, 0.72); border: 1px solid rgba(243, 241, 232, 0.16);
+  display: flex; align-items: center; gap: 8px;
+  font-size: 18px; font-weight: 700; white-space: nowrap;
+}
+.mini-item .m-n { color: var(--cb-yellow); font-variant-numeric: tabular-nums; }
+.mini-item.is-wiped {
+  background-color: var(--cb-smear);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='24' viewBox='0 0 64 24'%3E%3Cpath d='M-4 18 L18 4 M12 20 L38 3 M32 21 L58 4 M48 22 L68 9' stroke='%23DCE6DF' stroke-opacity='0.18' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  border: 1.5px dashed var(--cb-line);
+  color: var(--cb-chalk-dim);
+}
+.cover-arrow {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font-size: 18px; font-weight: 700; color: var(--cb-yellow); text-align: center;
+}
+.cover-bar {
+  height: 48px; padding: 0 18px; border-radius: 8px;
+  background: rgba(30, 53, 44, 0.7); border: 1.5px solid var(--cb-line);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 18px; color: var(--cb-chalk-dim);
+}
+.cover-bar b { color: var(--cb-yellow); }
+.cover-bar .prev-warn { color: var(--cb-coral); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="cb-shell" id="app">
+  <header class="cover-hero">
+    <div class="cover-top-row">
+      <div class="cb-tag">새길 정보학원 · 정보처리기사 필기 전날 밤 40분 특강 · 박도현 강사</div>
+      <span class="slide-no">01 / 15</span>
+    </div>
+    <h1>40분 뒤, 이 칠판에는 한 글자도 안 남습니다</h1>
+    <div class="cover-sub">읽기만 한 요약은 시험장에서 안 떠오릅니다. 지워진 칠판을 입으로 채웁니다.</div>
+  </header>
+
+  <main class="cover-stage">
+    <div class="cover-split">
+      <section class="mini-board" id="left-board">
+        <div class="mini-head">
+          <span id="left-title" style="color:var(--cb-sky)">지금: 가득 찬 칠판</span>
+          <span id="left-sub" style="color:var(--cb-chalk-dim)">10세트 · 58항목</span>
+        </div>
+        <div class="mini-grid" id="left-grid"></div>
+      </section>
+
+      <div class="cover-arrow">
+        <span>40분 뒤</span>
+        <svg width="72" height="36" viewBox="0 0 72 36" aria-hidden="true">
+          <path d="M6 18 Q 34 15 62 18" fill="none" stroke="#F7D774" stroke-width="3" stroke-linecap="round"/>
+          <path d="M51 9 L64 18 L51 27" fill="none" stroke="#F7D774" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <section class="mini-board is-empty">
+        <div class="mini-head">
+          <span style="color:var(--cb-yellow)">40분 뒤: 빈 칠판</span>
+          <span style="color:var(--cb-chalk-dim)">답 글자 0자</span>
+        </div>
+        <div class="mini-grid" id="right-grid"></div>
+      </section>
+    </div>
+
+    <div class="cover-bar" id="cover-status"></div>
+  </main>
+
+  <footer class="cb-tray">
+    <div class="cb-controls">
+      <button type="button" class="tb is-primary" id="btn-wipe-demo">지우개 맛보기</button>
+      <button type="button" class="tb" id="btn-start" data-next>특강 시작 →</button>
+      <button type="button" class="tb" id="btn-jump-final" data-goto="14">결승 14장 바로 가기</button>
+      <button type="button" class="tb" id="btn-jump-15" data-goto="15" style="display:none">막힌 낱말 보기(15장)</button>
+    </div>
+    <div class="cb-tray-meta">
+      <span class="disclaimer">이 덱의 학원명·강사명·수강생 설정은 지어낸 예시입니다.</span>
+    </div>
+  </footer>
+</div>
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var PREVIEWS = [
+  ["01", "물·데·네·전·세·표·응"],
+  ["02", "자·스·제·외·공·내"],
+  ["03", "우·논·시·절·교·순·기"],
+  ["04", "폭·프·나·애 4모형"],
+  ["05", "단·통·시·인 / 화·블"],
+  ["06", "도·부·이·결·다·조"],
+  ["07", "ACID 원·일·격·영"],
+  ["08", "비선점 3 · 선점 3"],
+  ["09", "UML 구조 3 · 행위 3"],
+  ["10", "CIA ↔ 스·S·D"]
+];
+
+var S = { demoWiped: false, prevStalls: 0 };
+
+function readPrev() {
+  var st = W68.shGet("stalls", {});
+  var info = W68.sumStalls(st);
+  S.prevStalls = info.unique;
+}
+
+function render() {
+  var lg = document.getElementById("left-grid");
+  var rg = document.getElementById("right-grid");
+  var lHtml = "", rHtml = "", i;
+  for (i = 0; i < PREVIEWS.length; i++) {
+    if (S.demoWiped) {
+      lHtml += '<div class="mini-item is-wiped"><span class="m-n">' + PREVIEWS[i][0] + '</span><span>· · · · ·</span></div>';
+    } else {
+      lHtml += '<div class="mini-item"><span class="m-n">' + PREVIEWS[i][0] + '</span><span>' + PREVIEWS[i][1] + '</span></div>';
+    }
+    rHtml += '<div class="mini-item is-wiped"><span class="m-n">' + PREVIEWS[i][0] + '</span><span>· · · · ·</span></div>';
+  }
+  lg.innerHTML = lHtml;
+  rg.innerHTML = rHtml;
+
+  var btn = document.getElementById("btn-wipe-demo");
+  btn.textContent = S.demoWiped ? "다시 채우기" : "지우개 맛보기";
+  document.getElementById("left-title").textContent = S.demoWiped ? "지우개 맛보기: 빈 칠판" : "지금: 가득 찬 칠판";
+
+  var bar = document.getElementById("cover-status");
+  var j15 = document.getElementById("btn-jump-15");
+  if (S.prevStalls > 0) {
+    bar.innerHTML = '<span class="prev-warn">지난 판 막힌 낱말 ' + S.prevStalls + '개 기록 있음</span><span>수험생 30명 · 필수 10세트 · 58항목 · 116빈칸</span>';
+    j15.style.display = "inline-flex";
+  } else {
+    bar.innerHTML = '<span>수험생 <b>30명</b> · 필수 <b>10세트</b> · <b>58항목</b> · <b>116빈칸</b></span><span>규칙 → 10세트 판서 → 5분 결승 → 막힌 낱말 요약</span>';
+    j15.style.display = "none";
+  }
+}
+
+document.getElementById("btn-wipe-demo").addEventListener("click", function () {
+  S.demoWiped = !S.demoWiped;
+  render();
+});
+
+PH.onShow(function () { readPrev(); render(); });
+
+W68.injectStalls = function (obj) {
+  W68.shSet("stalls", obj || {});
+  readPrev();
+  render();
+};
+
+W68.probe = function () {
+  return "demo=" + (S.demoWiped ? 1 : 0) + ";prev=" + S.prevStalls;
+};
+
+W68.zero = function () {
+  W68.shSet("stalls", {});
+  S.demoWiped = false;
+  S.prevStalls = 0;
+  render();
+};
+
+readPrev();
+render();
+</script>
+</body>
+</html>

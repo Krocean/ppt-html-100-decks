@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>모르는 것과 입사 첫 주 확인</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .wk1-grid {
+    display: flex;
+    gap: 24px;
+    height: 546px;
+  }
+  .day-list {
+    width: 680px;
+    height: 546px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .day-item {
+    height: 98px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: 1.5px solid #CBD5E1;
+    background: var(--nb-sheet);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .day-item.is-sel {
+    border-color: var(--nb-blue);
+    background: var(--nb-blue-soft);
+  }
+  .day-item.is-done {
+    border-color: var(--nb-red);
+    background: var(--nb-red-soft);
+  }
+  .day-item.is-done.is-sel {
+    border-color: var(--nb-blue);
+    box-shadow: inset 5px 0 0 var(--nb-blue);
+  }
+  .chk-btn {
+    flex: 0 0 auto;
+    width: 112px;
+    height: 44px;
+    border-radius: 5px;
+    border: 1.5px solid #94A3B8;
+    background: var(--nb-paper);
+    color: var(--nb-ink);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .chk-btn:hover { border-color: var(--nb-red); color: var(--nb-red); }
+  .day-item.is-done .chk-btn {
+    border-color: var(--nb-red);
+    background: var(--nb-red);
+    color: #FFFFFF;
+  }
+  .day-body {
+    flex: 1 1 auto;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    min-width: 0;
+  }
+  .day-top {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .day-num {
+    font-family: var(--nb-serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nb-blue);
+    white-space: nowrap;
+  }
+  .day-item.is-done .day-num { color: var(--nb-red); }
+  .day-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nb-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .day-sub {
+    display: block;
+    font-size: 18px;
+    color: var(--nb-pencil);
+    margin-top: 4px;
+  }
+
+  .plan-card {
+    width: 472px;
+    height: 546px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sync-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 5px;
+    background: var(--nb-margin-bg);
+    border: 1px solid #CBD5E1;
+    font-size: 18px;
+  }
+  .sync-row b { color: var(--nb-red); }
+  .plan-detail h2 {
+    font-family: var(--nb-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--nb-ink);
+    margin: 14px 0 10px 0;
+  }
+  .plan-field {
+    margin-bottom: 12px;
+  }
+  .plan-field h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nb-pencil);
+    margin-bottom: 4px;
+  }
+  .plan-field p {
+    font-size: 18px;
+    line-height: 1.48;
+    color: var(--nb-ink);
+  }
+  .promise-box {
+    padding: 14px 16px;
+    border-radius: 6px;
+    background: var(--nb-hi);
+    border: 1.5px solid #D97706;
+    font-family: var(--nb-serif);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--nb-ink);
+  }
+</style>
+</head>
+<body>
+<div class="nb-shell">
+  <div class="nb-margin-rule"></div>
+  <div class="nb-hole h1"></div>
+  <div class="nb-hole h2"></div>
+  <div class="nb-hole h3"></div>
+
+  <header class="nb-head">
+    <div class="nb-head-top">
+      <span class="nb-meta">식탁이웃 · 사흘 과제 풀이 공책 · 지원자 박서윤</span>
+      <div class="nb-head-right">
+        <span id="syncPill" class="nb-sync-pill nb-meta">초기 추정 판</span>
+        <span class="nb-meta">9 / 9 · 입사 첫 주 확인</span>
+      </div>
+    </div>
+    <h1 class="nb-title">입사 첫 주에 이 다섯 가지를 확인해 장부를 고쳐 쓰겠습니다</h1>
+  </header>
+
+  <main class="nb-stage">
+    <div class="wk1-grid">
+      <div class="day-list" id="dayList"></div>
+
+      <section class="nb-card plan-card">
+        <div>
+          <div class="sync-row tnum">
+            <span>3장 정정: <b id="ledEdCnt">0 / 5</b></span>
+            <span>오늘 확인: <b id="doneCnt">0 / 5</b></span>
+          </div>
+          <div class="plan-detail">
+            <h2 id="detTitle"></h2>
+            <div class="plan-field">
+              <h3>어디서 뽑을 내부 기록</h3>
+              <p id="detSource"></p>
+            </div>
+            <div class="plan-field">
+              <h3>확인하면 바로 바뀌는 결정</h3>
+              <p id="detDecision"></p>
+            </div>
+            <div class="plan-field">
+              <h3>첫 주 끝 산출물</h3>
+              <p id="detOut">실제 숫자를 반영한 가정 장부 2판과 4주 실험 착수서</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="promise-box">
+          틀린 가정을 지키는 사람이 아니라, 실제 숫자로 계획을 빨리 고치는 기획자로 일하겠습니다.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="nb-foot">
+    <div class="nb-foot-left">
+      <button type="button" id="resetChk" class="nb-btn-ghost">확인 표시 지우기</button>
+      <button type="button" id="toLedger9" class="nb-btn-ghost" data-goto="3">← 3장 가정 장부로</button>
+    </div>
+    <p class="nb-disclaimer">이 덱의 회사(식탁이웃), 인물, 리뷰와 숫자는 면접 과제 예시로 지어낸 값입니다.</p>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var UNKNOWNS = [
+  {
+    k: "k1", day: "1일 차",
+    title: "진짜 월 신규 구독자 수와 주별 해지 곡선",
+    sub: "3장 a1 · a2 검증 (가장 먼저 확인)",
+    source: "구독 결제 원장과 주별 해지 기록을 최근 6개월 묶음으로 뽑습니다.",
+    decision: "2주 차 재주문율이 28.8% 아래면 안 A를 접고 안 B부터 설계합니다."
+  },
+  {
+    k: "k2", day: "2일 차",
+    title: "해지 직전 선택 사유와 고객 문의 태그 원자료",
+    sub: "3장 a3 검증 (리뷰 편향 보정)",
+    source: "앱 해지 화면의 사유 선택 로그와 고객센터 문의 분류표를 대조합니다.",
+    decision: "메뉴·양 불만이 46.8%보다 낮고 가격 불만이 높으면 할인 구조로 선회합니다."
+  },
+  {
+    k: "k3", day: "3일 차",
+    title: "구독자 1명당 식재료·배송·포장 실원가",
+    sub: "3장 a4 · a5 검증 (손익선 확인)",
+    source: "회계·물류 정산표에서 90일 공헌이익과 반찬 1종 추가 소분 단가를 봅니다.",
+    decision: "교체 단가가 0.89만 원을 넘으면 교체 대신 안 C로, 순마진이 2.2만 미만이면 실행을 보류합니다."
+  },
+  {
+    k: "k4", day: "4일 차",
+    title: "조리실의 일별 소분 여력과 교체 가능 반찬 수",
+    sub: "4장 실행 제약 확인 (현장 인터뷰)",
+    source: "조리실 팀장·포장 담당자와 30분 면담해 주간 생산 여유 품목을 파악합니다.",
+    decision: "개별 교체가 병목이면 3종 묶음 대신 '덜 짜게 / 양 적게' 2종 고정 옵션으로 단순화합니다."
+  },
+  {
+    k: "k5", day: "5일 차",
+    title: "지난 6개월 할인 쿠폰·신메뉴 실험 기록",
+    sub: "5장 버린 두 안의 실제 과거 성과 확인",
+    source: "이전 할인 행사·신메뉴 출시 전후의 해지율 변화 문서를 읽어 둡니다.",
+    decision: "이미 해 보고 실패한 조건을 되풀이하지 않도록 4주 실험 설계에 반영합니다."
+  }
+];
+
+function loadVerified() {
+  var raw = (window.PH && PH.kept) ? PH.kept("verified", null) : null;
+  var out = {}, i, k;
+  if (raw && typeof raw === "object") {
+    for (i = 0; i < UNKNOWNS.length; i++) {
+      k = UNKNOWNS[i].k;
+      if (raw[k]) { out[k] = true; }
+    }
+  }
+  return out;
+}
+
+var S = {
+  led: NB.readLedger(false),
+  sel: "k1",
+  verified: loadVerified(),
+  armed: "",
+  armTimer: 0
+};
+
+function findItem(k) {
+  var i;
+  for (i = 0; i < UNKNOWNS.length; i++) {
+    if (UNKNOWNS[i].k === k) { return UNKNOWNS[i]; }
+  }
+  return UNKNOWNS[0];
+}
+
+function doneCount() {
+  var n = 0, i;
+  for (i = 0; i < UNKNOWNS.length; i++) {
+    if (S.verified[UNKNOWNS[i].k]) { n++; }
+  }
+  return n;
+}
+
+function disarm() {
+  if (S.armTimer && window.PH && PH.stop) { PH.stop(S.armTimer); }
+  S.armTimer = 0;
+  S.armed = "";
+  var b = document.getElementById("resetChk");
+  b.textContent = "확인 표시 지우기";
+  b.classList.remove("nb-btn-warn");
+}
+
+function buildList() {
+  var list = document.getElementById("dayList"), i, it, row, chk, body;
+  list.innerHTML = "";
+  for (i = 0; i < UNKNOWNS.length; i++) {
+    it = UNKNOWNS[i];
+    row = document.createElement("div");
+    row.className = "day-item";
+    row.setAttribute("data-k", it.k);
+
+    chk = document.createElement("button");
+    chk.type = "button";
+    chk.className = "chk-btn";
+    chk.textContent = "오늘 확인";
+    (function (k) {
+      chk.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (S.verified[k]) { delete S.verified[k]; } else { S.verified[k] = true; }
+        if (window.PH && PH.keep) { PH.keep("verified", S.verified); }
+        disarm();
+        render();
+      });
+    }(it.k));
+
+    body = document.createElement("button");
+    body.type = "button";
+    body.className = "day-body";
+    body.innerHTML =
+      '<div class="day-top"><span class="day-num">' + it.day + '</span><span class="day-title">' + it.title + '</span></div>' +
+      '<span class="day-sub">' + it.sub + '</span>';
+    (function (k) {
+      body.addEventListener("click", function () { S.sel = k; render(); });
+    }(it.k));
+
+    row.appendChild(chk);
+    row.appendChild(body);
+    list.appendChild(row);
+  }
+}
+
+function render() {
+  NB.updateHeaderSync(S.led);
+  var i, it, row, chk, isDone;
+  for (i = 0; i < UNKNOWNS.length; i++) {
+    it = UNKNOWNS[i];
+    row = document.querySelector('.day-item[data-k="' + it.k + '"]');
+    isDone = !!S.verified[it.k];
+    if (row) {
+      row.classList.toggle("is-sel", S.sel === it.k);
+      row.classList.toggle("is-done", isDone);
+      chk = row.querySelector(".chk-btn");
+      chk.textContent = isDone ? "확인됨 ✓" : "오늘 확인";
+    }
+  }
+
+  var cur = findItem(S.sel);
+  document.getElementById("ledEdCnt").textContent = NB.countEdited(S.led) + " / 5";
+  document.getElementById("doneCnt").textContent = doneCount() + " / 5";
+  document.getElementById("detTitle").textContent = cur.day + " · " + cur.title;
+  document.getElementById("detSource").textContent = cur.source;
+  document.getElementById("detDecision").textContent = cur.decision;
+}
+
+document.getElementById("resetChk").addEventListener("click", function () {
+  var b = document.getElementById("resetChk");
+  if (S.armed === "reset") {
+    disarm();
+    S.verified = {};
+    if (window.PH && PH.keep) { PH.keep("verified", null); }
+    render();
+    return;
+  }
+  S.armed = "reset";
+  b.textContent = "한 번 더 누르면 확인 표시를 지웁니다";
+  b.classList.add("nb-btn-warn");
+  if (window.PH && PH.still && !PH.still()) {
+    S.armTimer = PH.wait(4000, disarm);
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed === "reset" && (!e.target || !e.target.closest || !e.target.closest("#resetChk"))) {
+    disarm();
+  }
+});
+
+document.getElementById("toLedger9").addEventListener("click", function () { NB.goto(3); });
+
+NB.probe = function () {
+  return "sel=" + S.sel + ";done=" + doneCount() + ";ledEd=" + NB.countEdited(S.led);
+};
+
+NB.zero = function () {
+  disarm();
+  NB.shDel("ledger");
+  S.led = NB.makeDefaultLedger();
+  S.sel = "k1";
+  S.verified = {};
+  if (window.PH && PH.keep) { PH.keep("verified", null); }
+  render();
+};
+
+buildList();
+render();
+
+PH.onShow(function () {
+  S.led = NB.readLedger(false);
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+</script>
+</body>
+</html>

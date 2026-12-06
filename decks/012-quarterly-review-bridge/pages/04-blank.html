@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>사업부별 다리</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    margin-top: 4px;
+    margin-bottom: 12px;
+  }
+  .div-tabs {
+    display: flex;
+    gap: 10px;
+  }
+  .div-tab {
+    width: 204px;
+    height: 52px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--d-surface);
+    border: 1.5px solid var(--d-line);
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .div-tab:hover {
+    border-color: var(--d-accent);
+    background: var(--d-accent-soft);
+  }
+  .div-tab.is-on {
+    background: var(--d-accent);
+    border-color: var(--d-accent);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+  .div-tab.is-on .tab-rate {
+    color: #FFFFFF;
+  }
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .main-row {
+    display: flex;
+    gap: 20px;
+    height: 492px;
+  }
+  .left-col {
+    width: 764px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .wf-box {
+    height: 418px;
+    display: flex;
+    flex-direction: column;
+  }
+  #div-wf-svg {
+    display: block;
+    width: 762px;
+    height: 368px;
+  }
+  #div-wf-svg .wf-col {
+    cursor: pointer;
+  }
+  .diag-strip {
+    height: 62px;
+    padding: 0 16px;
+    border-radius: 6px;
+    background: var(--d-accent-soft);
+    border: 1px solid var(--d-line);
+    color: var(--d-accent);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    line-height: 1.3;
+  }
+
+  .right-col {
+    width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .summary-card {
+    height: 88px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sum-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sum-name {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .sum-sub {
+    font-size: 18px;
+    color: var(--d-ink2);
+  }
+  .sum-right {
+    text-align: right;
+  }
+  .sum-rate {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .sum-rank {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink2);
+  }
+
+  .detail-box {
+    height: 392px;
+    overflow: hidden;
+  }
+  .detail-box .fin-table th {
+    padding: 8px 10px;
+  }
+  .detail-box .fin-table td {
+    padding: 7px 10px;
+  }
+  .detail-box .fin-table tfoot td {
+    padding: 9px 10px;
+  }
+  .row-off td {
+    color: var(--d-ink2);
+    background: var(--d-off-bg);
+    text-decoration: line-through;
+  }
+  .row-focus td {
+    background: var(--d-accent-soft);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="doc-meta">
+    <span>맑은기술 2026년 3분기 경영리뷰 · 결산기준 2026.09.30</span>
+    <span class="tnum">(단위: 억 원, %) · 04 / 09</span>
+  </header>
+
+  <h1 class="slide-title">사업부마다 목표에 못 미친 원인이 다릅니다</h1>
+
+  <main class="stage">
+    <section class="top-controls">
+      <div id="div-tabs" class="div-tabs"></div>
+      <div class="sync-bar">
+        <span id="sync-pill" class="badge badge-accent tnum">3장 기준 7/7</span>
+        <button type="button" class="btn" id="btn-view-mode">보고 전체 보기</button>
+      </div>
+    </section>
+
+    <section class="main-row">
+      <div class="left-col">
+        <div class="sheet wf-box">
+          <div class="sheet-head">
+            <span id="wf-title">의료·바이오 목표(50.0억) → 인정 실적 다리</span>
+            <span id="wf-sub" class="tnum c-muted">0-기준선</span>
+          </div>
+          <svg id="div-wf-svg" viewBox="0 0 762 368" aria-label="사업부 폭포수 차트"></svg>
+        </div>
+        <div id="div-diag" class="diag-strip"></div>
+      </div>
+
+      <div class="right-col">
+        <div class="sheet summary-card">
+          <div class="sum-left">
+            <span id="sum-title" class="sum-name">의료·바이오</span>
+            <span id="sum-meta" class="sum-sub tnum">강민수 · 68.0 / 50.0억</span>
+          </div>
+          <div class="sum-right">
+            <div id="sum-rate" class="sum-rate tnum c-accent">136.0%</div>
+            <div id="div-rank" class="sum-rank tnum">전사 1위</div>
+          </div>
+        </div>
+
+        <div id="div-table" class="sheet detail-box">
+          <table class="fin-table">
+            <thead>
+              <tr>
+                <th style="width:168px">조각</th>
+                <th class="num" style="width:116px">영향(억)</th>
+                <th style="width:114px">상태</th>
+              </tr>
+            </thead>
+            <tbody id="div-tbody"></tbody>
+            <tfoot>
+              <tr>
+                <td>인정 실적</td>
+                <td id="div-tfoot-amt" class="num tnum">68.0</td>
+                <td id="div-tfoot-var" class="num tnum">+18.0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="doc-foot">
+    <span>주1. 세로축은 0에서 시작합니다. 3장에서 조각을 끄면 이 장의 ‘3장 기준’ 보기에 자동 반영됩니다.</span>
+    <span>이 덱의 회사와 인물, 숫자는 지어낸 예시입니다.</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  div: "med",
+  mode: "synced",
+  mask: D12.getMask(),
+  focusPiece: "",
+  userPickedDiv: false
+};
+
+var tabsEl = document.getElementById("div-tabs");
+var svg = document.getElementById("div-wf-svg");
+var tbody = document.getElementById("div-tbody");
+
+function activeMask() {
+  return S.mode === "synced" ? S.mask : D12.allTrueMask();
+}
+
+function getDivObj(id) {
+  var i;
+  for (i = 0; i < D12.DATA.divs.length; i++) {
+    if (D12.DATA.divs[i].id === id) { return D12.DATA.divs[i]; }
+  }
+  return D12.DATA.divs[0];
+}
+
+function drawDivWaterfall(dObj, dRes, mask) {
+  var svgEl = D12.svgEl;
+  while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+
+  var yMax = dObj.maxAxis;
+  var yTop = 38, yBot = 320, plotH = yBot - yTop;
+  function yOf(v) { return Math.round((yBot - (v / yMax) * plotH) * 10) / 10; }
+
+  // 0-기준선 눈금 (4~5등분)
+  var stepVal = yMax >= 70 ? 20 : (yMax >= 55 ? 15 : 12);
+  var tv, ty;
+  for (tv = 0; tv <= yMax; tv += stepVal) {
+    ty = yOf(tv);
+    svg.appendChild(svgEl("line", {
+      x1: 58, y1: ty, x2: 748, y2: ty,
+      stroke: tv === 0 ? "#1E293B" : "#E2E8F0",
+      "stroke-width": tv === 0 ? 1.5 : 1
+    }));
+    svg.appendChild(svgEl("text", {
+      x: 48, y: ty + 6, "text-anchor": "end",
+      fill: "#4B5563", "font-size": 18, "class": "tnum"
+    }, String(tv)));
+  }
+
+  // 목표 점선
+  var yTarget = yOf(dObj.target);
+  svg.appendChild(svgEl("line", {
+    x1: 58, y1: yTarget, x2: 748, y2: yTarget,
+    stroke: "#1E293B", "stroke-width": 1.4, "stroke-dasharray": "5 4"
+  }));
+  svg.appendChild(svgEl("line", { x1: 58, y1: yTop - 6, x2: 58, y2: yBot, stroke: "#94A3B8", "stroke-width": 1.2 }));
+
+  var colW = 56, stepX = 76, startX = 68;
+  function colX(idx) { return startX + idx * stepX; }
+
+  // 목표 기둥
+  var x0 = colX(0);
+  svg.appendChild(svgEl("rect", { x: x0, y: yTarget, width: colW, height: yBot - yTarget, rx: 2, fill: "#1B3A5C" }));
+  svg.appendChild(svgEl("text", {
+    x: x0 + colW / 2, y: yTarget - 10, "text-anchor": "middle",
+    fill: "#111827", "font-size": 18, "font-weight": 700, "class": "tnum svg-halo"
+  }, D12.fmt1(dObj.target)));
+  svg.appendChild(svgEl("text", {
+    x: x0 + colW / 2, y: 348, "text-anchor": "middle",
+    fill: "#111827", "font-size": 18, "font-weight": 700
+  }, "목표"));
+
+  // 7 조각
+  var cum = dObj.target, prevRX = x0 + colW, prevY = yTarget, i, p, v, on, cx, g;
+  for (i = 0; i < D12.DATA.pieces.length; i++) {
+    p = D12.DATA.pieces[i];
+    v = p.byDiv[dObj.id];
+    on = !!mask[p.id];
+    cx = colX(i + 1);
+    g = svgEl("g", { "class": "wf-col", "data-id": p.id });
+
+    if (v === 0) {
+      svg.appendChild(svgEl("line", {
+        x1: prevRX, y1: prevY, x2: cx + colW, y2: prevY,
+        stroke: "#94A3B8", "stroke-width": 1.2, "stroke-dasharray": "3 3"
+      }));
+      g.appendChild(svgEl("circle", { cx: cx + colW / 2, cy: prevY, r: 4, fill: "#94A3B8" }));
+      g.appendChild(svgEl("text", {
+        x: cx + colW / 2, y: prevY - 12, "text-anchor": "middle",
+        fill: "#4B5563", "font-size": 18, "class": "tnum svg-halo"
+      }, "0.0"));
+      prevRX = cx + colW;
+    } else if (on) {
+      var nextCum = D12.r1(cum + v);
+      var yA = yOf(cum), yB = yOf(nextCum);
+      var topY = Math.min(yA, yB), barH = Math.max(Math.abs(yB - yA), 4);
+      var fill = p.id === "p1" ? "#92530A" : (v > 0 ? "#0F6E56" : "#A61C31");
+
+      svg.appendChild(svgEl("line", {
+        x1: prevRX, y1: prevY, x2: cx, y2: yA,
+        stroke: "#94A3B8", "stroke-width": 1.2, "stroke-dasharray": "3 3"
+      }));
+      g.appendChild(svgEl("rect", {
+        x: cx, y: topY, width: colW, height: barH, rx: 2, fill: fill,
+        stroke: S.focusPiece === p.id ? "#111827" : "none", "stroke-width": S.focusPiece === p.id ? 2.5 : 0
+      }));
+      g.appendChild(svgEl("text", {
+        x: cx + colW / 2,
+        y: v > 0 ? (topY - 9) : (topY + barH + 20),
+        "text-anchor": "middle",
+        fill: fill, "font-size": 18, "font-weight": 700, "class": "tnum svg-halo"
+      }, D12.fmtSigned(v)));
+
+      cum = nextCum;
+      prevRX = cx + colW;
+      prevY = yB;
+    } else {
+      var ghostNext = D12.r1(cum + v);
+      var gyA = yOf(cum), gyB = yOf(ghostNext);
+      var gH = Math.max(Math.abs(gyB - gyA), 12);
+      var gTop = v > 0 ? (gyA - gH) : gyA;
+
+      g.appendChild(svgEl("rect", {
+        x: cx, y: gTop, width: colW, height: gH, rx: 2,
+        fill: "#EEF1F5", stroke: "#94A3B8", "stroke-width": 1.5, "stroke-dasharray": "4 3"
+      }));
+      g.appendChild(svgEl("text", {
+        x: cx + colW / 2,
+        y: v > 0 ? (gTop - 9) : (gTop + gH + 20),
+        "text-anchor": "middle",
+        fill: "#4B5563", "font-size": 18, "class": "svg-halo"
+      }, "제외"));
+    }
+
+    g.appendChild(svgEl("text", {
+      x: cx + colW / 2, y: 348, "text-anchor": "middle",
+      fill: (on && v !== 0) ? "#111827" : "#4B5563",
+      "font-size": 18, "font-weight": S.focusPiece === p.id ? 700 : ((on && v !== 0) ? 700 : 400)
+    }, p.code));
+    svg.appendChild(g);
+  }
+
+  // 최종 인정 실적 기둥
+  var xEnd = colX(8), yEnd = yOf(dRes.actual);
+  var endColor = dRes.rate >= 100 ? "#1B3A5C" : "#A61C31";
+  svg.appendChild(svgEl("line", {
+    x1: prevRX, y1: prevY, x2: xEnd, y2: yEnd,
+    stroke: "#94A3B8", "stroke-width": 1.2, "stroke-dasharray": "3 3"
+  }));
+  svg.appendChild(svgEl("rect", { x: xEnd, y: yEnd, width: colW, height: yBot - yEnd, rx: 2, fill: endColor }));
+  svg.appendChild(svgEl("text", {
+    x: xEnd + colW / 2, y: yEnd - 10, "text-anchor": "middle",
+    fill: endColor, "font-size": 18, "font-weight": 700, "class": "tnum svg-halo"
+  }, D12.fmt1(dRes.actual)));
+  svg.appendChild(svgEl("text", {
+    x: xEnd + colW / 2, y: 348, "text-anchor": "middle",
+    fill: endColor, "font-size": 18, "font-weight": 700
+  }, "실적"));
+}
+
+function render() {
+  var m = activeMask();
+  var res = D12.calc(m);
+  var dObj = getDivObj(S.div);
+  var dRes = null, i;
+  for (i = 0; i < res.divs.length; i++) {
+    if (res.divs[i].id === S.div) { dRes = res.divs[i]; break; }
+  }
+
+  // 탭 4개
+  tabsEl.innerHTML = "";
+  for (i = 0; i < res.divs.length; i++) {
+    var dd = res.divs[i];
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "div-tab" + (dd.id === S.div ? " is-on" : "");
+    b.setAttribute("data-div", dd.id);
+    b.innerHTML = '<span>' + dd.name + '</span><span class="tab-rate tnum ' + (dd.rate >= 100 ? "c-accent" : "c-neg") + '">' + D12.fmtPct(dd.rate) + '</span>';
+    tabsEl.appendChild(b);
+  }
+
+  var syncPill = document.getElementById("sync-pill");
+  var modeBtn = document.getElementById("btn-view-mode");
+  if (S.mode === "synced") {
+    syncPill.textContent = "3장 기준 " + res.onCount + "/7";
+    syncPill.className = "badge tnum " + (res.onCount === 7 ? "badge-accent" : "badge-amber");
+    modeBtn.textContent = "보고 전체 보기";
+  } else {
+    syncPill.textContent = "보고 전체 7/7";
+    syncPill.className = "badge badge-muted tnum";
+    modeBtn.textContent = "3장 기준 보기";
+  }
+
+  document.getElementById("wf-title").textContent = dObj.name + " 목표(" + D12.fmt1(dObj.target) + "억) → 인정 실적 다리";
+  document.getElementById("wf-sub").textContent = "0-기준선 · 기준 " + res.label;
+  document.getElementById("div-diag").textContent = dObj.diag;
+
+  document.getElementById("sum-title").textContent = dObj.name;
+  document.getElementById("sum-meta").textContent = dObj.head + " · " + D12.fmt1(dRes.actual) + " / " + D12.fmt1(dObj.target) + "억";
+  var rEl = document.getElementById("sum-rate");
+  rEl.textContent = D12.fmtPct(dRes.rate);
+  rEl.className = "sum-rate tnum " + (dRes.rate >= 100 ? "c-accent" : "c-neg");
+  document.getElementById("div-rank").textContent = "전사 " + dRes.rank + "위";
+
+  // 우측 조각 표
+  tbody.innerHTML = "";
+  for (i = 0; i < D12.DATA.pieces.length; i++) {
+    var p = D12.DATA.pieces[i];
+    var v = p.byDiv[dObj.id];
+    var on = !!m[p.id];
+    var tr = document.createElement("tr");
+    tr.setAttribute("data-id", p.id);
+    if (!on && v !== 0) { tr.className = "row-off"; }
+    else if (S.focusPiece === p.id) { tr.className = "row-focus"; }
+    var stText = v === 0 ? "해당없음" : (on ? "적용" : "제외");
+    var valCls = v === 0 ? "c-muted" : (!on ? "c-muted" : (p.id === "p1" ? "c-amber" : (v > 0 ? "c-pos" : "c-neg")));
+    tr.innerHTML =
+      '<td>' + p.code + ' ' + p.short + '</td>' +
+      '<td class="num tnum ' + valCls + '">' + D12.fmtSigned(v) + '</td>' +
+      '<td class="' + (on && v !== 0 ? "" : "c-muted") + '">' + stText + '</td>';
+    tbody.appendChild(tr);
+  }
+  document.getElementById("div-tfoot-amt").textContent = D12.fmt1(dRes.actual);
+  var vEl = document.getElementById("div-tfoot-var");
+  vEl.textContent = D12.fmtSigned(dRes.variance);
+  vEl.className = "num tnum " + (dRes.variance >= 0 ? "c-pos" : "c-neg");
+
+  drawDivWaterfall(dObj, dRes, m);
+}
+
+tabsEl.addEventListener("click", function (e) {
+  var b = e.target.closest(".div-tab");
+  if (!b) { return; }
+  S.div = b.getAttribute("data-div");
+  S.focusPiece = "";
+  S.userPickedDiv = true;
+  render();
+});
+
+document.getElementById("btn-view-mode").addEventListener("click", function () {
+  S.mode = S.mode === "synced" ? "all" : "synced";
+  render();
+});
+
+svg.addEventListener("click", function (e) {
+  var g = e.target.closest(".wf-col");
+  if (!g) { return; }
+  var pid = g.getAttribute("data-id");
+  S.focusPiece = S.focusPiece === pid ? "" : pid;
+  render();
+});
+
+PH.onShow(function () {
+  S.mask = D12.getMask();
+  var sharedDiv = D12.shGet("div", "");
+  if (sharedDiv) { S.div = sharedDiv; D12.shDel("div"); }
+  render();
+});
+
+D12.zero = function () {
+  S.div = "med";
+  S.mode = "synced";
+  S.mask = D12.allTrueMask();
+  S.focusPiece = "";
+  S.userPickedDiv = false;
+  D12.shDel("div");
+  render();
+};
+
+D12.applyMask = function (m) {
+  S.mask = D12.sanitizeMask(m);
+  S.mode = "synced";
+  render();
+};
+
+D12.probe = function () {
+  var res = D12.calc(activeMask()), i, dRes = res.divs[0];
+  for (i = 0; i < res.divs.length; i++) { if (res.divs[i].id === S.div) { dRes = res.divs[i]; } }
+  return S.div + ":" + D12.fmt1(dRes.actual) + "/" + D12.fmt1(dRes.rate);
+};
+
+render();
+</script>
+</body>
+</html>

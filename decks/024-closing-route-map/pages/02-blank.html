@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>노선도 전체: 마감 9일에서 2일까지</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #route-box {
+    width: 1184px; height: 300px; margin-bottom: 12px; position: relative; overflow: hidden;
+  }
+  #s2-svg { display: block; width: 1184px; height: 300px; }
+  .st-node { cursor: pointer; }
+  .st-lbl { font-family: var(--tr-sans); font-size: 18px; font-weight: 700; fill: var(--tr-ink); }
+  .st-sub { font-family: var(--tr-sans); font-size: 18px; font-weight: 500; fill: var(--tr-ink2); font-variant-numeric: tabular-nums; }
+  .st-lbl.is-on { fill: var(--tr-teal-deep); }
+
+  #scrubber-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; margin-bottom: 12px; padding: 0 14px;
+  }
+  .nav-pair { display: flex; gap: 8px; flex-shrink: 0; }
+  .nav-pair .tr-btn { width: 96px; height: 40px; padding: 0; }
+
+  #s2-track {
+    position: relative; width: 470px; height: 40px;
+    display: flex; align-items: center; cursor: pointer; touch-action: none; flex-shrink: 0;
+  }
+  .track-rail {
+    position: absolute; left: 10px; right: 10px; top: 17px; height: 6px;
+    background: var(--tr-bg2); border-radius: 3px; border: 1px solid var(--tr-line);
+  }
+  .track-fill {
+    position: absolute; left: 10px; right: 10px; top: 17px; height: 6px;
+    background: var(--tr-teal); border-radius: 3px; transform-origin: 0 50%;
+    transition: transform 220ms var(--tr-ease);
+  }
+  .track-ticks {
+    position: absolute; left: 10px; right: 10px; top: 14px; height: 12px;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  }
+  .track-ticks i { width: 2px; height: 10px; background: #9AA7B4; display: block; }
+  #s2-thumb {
+    position: absolute; left: 0; top: 8px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--tr-surface); border: 4px solid var(--tr-teal);
+    transition: transform 220ms var(--tr-ease); pointer-events: none;
+  }
+
+  .phase-chips { display: flex; gap: 6px; flex-shrink: 0; }
+  .phase-chips .tr-chip { height: 38px; padding: 0 10px; }
+
+  #station-card {
+    display: flex; align-items: stretch; gap: 20px;
+    height: 216px; padding: 18px 20px;
+  }
+  .sc-col1 { width: 410px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--tr-line); padding-right: 18px; }
+  .sc-col2 { width: 364px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--tr-line); padding-right: 18px; }
+  .sc-col3 { width: 330px; display: flex; flex-direction: column; justify-content: space-between; }
+
+  .sc-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #sc-name { font-size: 26px; font-weight: 700; color: var(--tr-ink); line-height: 1.2; margin: 4px 0; }
+  #sc-quote { font-size: 18px; color: var(--tr-ink2); line-height: 1.45; }
+
+  .metric-row { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--tr-bg2); }
+  .metric-row:last-child { border-bottom: 0; }
+  .metric-k { font-size: 18px; color: var(--tr-ink2); font-weight: 500; }
+  .metric-v { font-size: 22px; font-weight: 700; color: var(--tr-ink); }
+  .metric-d { font-size: 18px; font-weight: 700; margin-left: 8px; }
+  .metric-d.is-bad { color: var(--tr-red-ink); }
+  .metric-d.is-good { color: var(--tr-teal); }
+  .metric-d.is-flat { color: var(--tr-ink2); }
+
+  .work-title { font-size: 18px; font-weight: 700; color: var(--tr-ink2); margin-bottom: 4px; }
+  .work-list { margin: 0; padding-left: 20px; font-size: 18px; color: var(--tr-ink); line-height: 1.38; }
+  .work-list li { margin-bottom: 4px; }
+  #s2-jump { width: 100%; height: 42px; }
+</style>
+</head>
+<body>
+<div class="tr-stage">
+  <header class="tr-head">
+    <div class="tr-head-left">
+      <div class="tr-head-bar is-p3"></div>
+      <div>
+        <div class="tr-kicker">02 · 노선도 전체</div>
+        <h1 class="tr-title">마감 9일이 2일이 되기까지 열네 정거장을 지났습니다</h1>
+      </div>
+    </div>
+    <div class="tr-page-code tr-deco">LINE 14 · 02/08</div>
+  </header>
+
+  <section class="tr-card" id="route-box" aria-label="14개월 노선도">
+    <svg id="s2-svg" viewBox="0 0 1184 300"></svg>
+  </section>
+
+  <section class="tr-card" id="scrubber-bar">
+    <div class="nav-pair">
+      <button type="button" class="tr-btn" id="s2-prev">이전 역</button>
+      <button type="button" class="tr-btn" id="s2-next">다음 역</button>
+    </div>
+
+    <div id="s2-track" role="slider" aria-label="14개월 역 탐색" aria-valuemin="1" aria-valuemax="14" aria-valuenow="1">
+      <div class="track-rail"></div>
+      <div class="track-fill" id="s2-fill"></div>
+      <div class="track-ticks" id="s2-ticks"></div>
+      <div id="s2-thumb"></div>
+    </div>
+
+    <div class="phase-chips" id="phase-chips">
+      <button type="button" class="tr-chip is-p1" data-jump-idx="0">악화 1~2</button>
+      <button type="button" class="tr-chip is-p2" data-jump-idx="2">정리 3~6</button>
+      <button type="button" class="tr-chip is-p3" data-jump-idx="6">닷새 7~10</button>
+      <button type="button" class="tr-chip is-p4" data-jump-idx="10">종점 11~14</button>
+    </div>
+  </section>
+
+  <section class="tr-card" id="station-card">
+    <div class="sc-col1">
+      <div class="sc-top" id="sc-badges"></div>
+      <div id="sc-name"></div>
+      <div id="sc-quote" class="tr-serif"></div>
+    </div>
+    <div class="sc-col2">
+      <div class="metric-row">
+        <span class="metric-k">마감 날수</span>
+        <span class="tr-num"><span class="metric-v" id="sc-days"></span><span class="metric-d" id="sc-days-d"></span></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-k">월 주문 건수</span>
+        <span class="tr-num"><span class="metric-v" id="sc-orders"></span></span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-k">건수당 마감</span>
+        <span class="tr-num"><span class="metric-v" id="sc-mpo"></span></span>
+      </div>
+    </div>
+    <div class="sc-col3">
+      <div>
+        <div class="work-title">이 역에서 실제로 한 일</div>
+        <ul class="work-list" id="sc-works"></ul>
+      </div>
+      <button type="button" class="tr-btn is-primary" id="s2-jump" data-goto="3">이 구간 자세히 보기 →</button>
+    </div>
+  </section>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { idx: 0 };
+
+var elSvg = document.getElementById("s2-svg");
+var elPrev = document.getElementById("s2-prev");
+var elNext = document.getElementById("s2-next");
+var elTrack = document.getElementById("s2-track");
+var elFill = document.getElementById("s2-fill");
+var elThumb = document.getElementById("s2-thumb");
+var elBadges = document.getElementById("sc-badges");
+var elName = document.getElementById("sc-name");
+var elQuote = document.getElementById("sc-quote");
+var elDays = document.getElementById("sc-days");
+var elDaysD = document.getElementById("sc-days-d");
+var elOrders = document.getElementById("sc-orders");
+var elMpo = document.getElementById("sc-mpo");
+var elWorks = document.getElementById("sc-works");
+var elJump = document.getElementById("s2-jump");
+
+/* 눈금 14개 미리 생성 */
+(function () {
+  var h = [];
+  for (var i = 0; i < 14; i++) { h.push("<i></i>"); }
+  document.getElementById("s2-ticks").innerHTML = h.join("");
+}());
+
+function renderSvg() {
+  var sts = D24.STATIONS;
+  var cur = S.idx;
+  var out = [];
+  var i, a, b, st, col, isOn, isKey, isOdd;
+
+  /* 구간별 노선 선 */
+  for (i = 0; i < sts.length - 1; i++) {
+    a = sts[i]; b = sts[i + 1];
+    col = D24.PHASES[b.phase].color;
+    var w = (i < cur) ? 10 : 8;
+    out.push('<line x1="' + a.cx + '" y1="' + a.cy2 + '" x2="' + b.cx + '" y2="' + b.cy2 + '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>');
+  }
+
+  /* 14개 역 + 홀수 위/짝수 아래 전용 라벨 레일 */
+  for (i = 0; i < sts.length; i++) {
+    st = sts[i];
+    col = D24.PHASES[st.phase].color;
+    isOn = (i === cur);
+    isKey = (st.no === 7 || st.no === 14);
+    isOdd = (st.no % 2 === 1);
+
+    var stemY1 = isOdd ? 68 : 228;
+    var stemY2 = isOdd ? (st.cy2 - 15) : (st.cy2 + 15);
+    out.push('<line x1="' + st.cx + '" y1="' + stemY1 + '" x2="' + st.cx + '" y2="' + stemY2 + '" stroke="' + (isOn ? col : '#CBD3DA') + '" stroke-width="' + (isOn ? 2.5 : 1.5) + '"/>');
+
+    out.push('<g class="st-node" data-idx="' + i + '">');
+    if (isOn) {
+      out.push('<circle cx="' + st.cx + '" cy="' + st.cy2 + '" r="20" fill="#FEF3DC" stroke="#D97706" stroke-width="3"/>');
+    }
+    if (isKey) {
+      out.push('<circle cx="' + st.cx + '" cy="' + st.cy2 + '" r="15" fill="#FFFFFF" stroke="' + col + '" stroke-width="4"/>');
+      out.push('<circle cx="' + st.cx + '" cy="' + st.cy2 + '" r="9" fill="' + (isOn ? '#D97706' : col) + '"/>');
+    } else {
+      out.push('<circle cx="' + st.cx + '" cy="' + st.cy2 + '" r="13" fill="' + (isOn ? col : '#FFFFFF') + '" stroke="' + col + '" stroke-width="3.5"/>');
+    }
+    out.push('<text x="' + st.cx + '" y="' + (st.cy2 + 5) + '" text-anchor="middle" class="tr-svg-no tr-deco" fill="' + ((isOn || isKey) ? '#FFFFFF' : '#121821') + '">' + D24.pad2(st.no) + '</text>');
+
+    var yName = isOdd ? 30 : 254;
+    var ySub = isOdd ? 54 : 278;
+    out.push('<text x="' + st.cx + '" y="' + yName + '" text-anchor="middle" class="st-lbl' + (isOn ? ' is-on' : '') + '">' + st.mapLabel + '</text>');
+    out.push('<text x="' + st.cx + '" y="' + ySub + '" text-anchor="middle" class="st-sub">' + st.ym.slice(2) + '·' + st.daysStr + '일</text>');
+    out.push('</g>');
+  }
+
+  elSvg.innerHTML = out.join("");
+}
+
+function render() {
+  var st = D24.STATIONS[S.idx];
+  var ph = D24.PHASES[st.phase];
+
+  elPrev.disabled = (S.idx <= 0);
+  elNext.disabled = (S.idx >= 13);
+
+  var ratio = S.idx / 13;
+  elFill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  elThumb.style.transform = "translateX(" + Math.round(ratio * 446) + "px)";
+  elThumb.style.borderColor = ph.color;
+  elFill.style.backgroundColor = ph.color;
+  elTrack.setAttribute("aria-valuenow", String(st.no));
+
+  var chips = document.querySelectorAll("#phase-chips .tr-chip");
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].classList.toggle("is-on", (i + 1) === st.phase);
+  }
+
+  elBadges.innerHTML =
+    '<span class="tr-badge ' + ph.cls + ' tr-num">' + D24.pad2(st.no) + '번 역 · ' + st.ym + '</span>' +
+    '<span class="tr-badge ' + ph.cls + '">' + ph.name + '</span>';
+  elName.textContent = st.name;
+  elQuote.textContent = '"' + st.quote + '"';
+
+  elDays.textContent = st.daysStr + "일";
+  if (S.idx === 0) {
+    elDaysD.textContent = "출발 기준";
+    elDaysD.className = "metric-d is-flat";
+  } else {
+    var diff = Math.round((st.days - D24.STATIONS[S.idx - 1].days) * 10) / 10;
+    if (diff > 0) {
+      elDaysD.textContent = "(+" + diff + "일 악화)";
+      elDaysD.className = "metric-d is-bad";
+    } else if (diff < 0) {
+      elDaysD.textContent = "(" + diff + "일 단축)";
+      elDaysD.className = "metric-d is-good";
+    } else {
+      elDaysD.textContent = "(전월 유지)";
+      elDaysD.className = "metric-d is-flat";
+    }
+  }
+  elOrders.textContent = st.ordersStr + "건";
+  elMpo.textContent = st.mpoStr + "분/건";
+
+  elWorks.innerHTML = "<li>" + st.work1 + "</li><li>" + st.work2 + "</li>";
+  elJump.setAttribute("data-goto", String(ph.slide));
+  elJump.textContent = ph.slide + "장 · " + ph.name.split(" · ")[1] + " 보기 →";
+
+  renderSvg();
+}
+
+function go(idx) {
+  var n = Math.max(0, Math.min(13, Math.round(idx)));
+  S.idx = n;
+  render();
+}
+
+elPrev.addEventListener("click", function () { go(S.idx - 1); });
+elNext.addEventListener("click", function () { go(S.idx + 1); });
+
+document.getElementById("phase-chips").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-jump-idx]");
+  if (b) { go(Number(b.getAttribute("data-jump-idx"))); }
+});
+
+elSvg.addEventListener("click", function (e) {
+  var g = e.target.closest(".st-node");
+  if (g) { go(Number(g.getAttribute("data-idx"))); }
+});
+
+/* 포인터 끌기: pointerdown 에서 바로 캡처하지 않고 4px 이동 후에만 캡처 */
+var down = false, captured = false, downX = 0, downY = 0, pid = -1;
+function idxFromX(clientX) {
+  var r = elTrack.getBoundingClientRect();
+  var p = Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width)));
+  return Math.round(p * 13);
+}
+
+elTrack.addEventListener("pointerdown", function (e) {
+  down = true;
+  captured = false;
+  downX = e.clientX;
+  downY = e.clientY;
+  pid = e.pointerId;
+});
+
+elTrack.addEventListener("pointermove", function (e) {
+  if (!down) { return; }
+  if (!captured && (Math.abs(e.clientX - downX) > 4 || Math.abs(e.clientY - downY) > 4)) {
+    captured = true;
+    try { elTrack.setPointerCapture(pid); } catch (err) { }
+  }
+  if (captured) { go(idxFromX(e.clientX)); }
+});
+
+function endDrag(e) {
+  if (!down) { return; }
+  down = false;
+  if (captured) {
+    try { elTrack.releasePointerCapture(pid); } catch (err) { }
+  }
+  captured = false;
+  go(idxFromX(e.clientX));
+}
+
+elTrack.addEventListener("pointerup", endDrag);
+elTrack.addEventListener("pointercancel", function () { down = false; captured = false; });
+elTrack.addEventListener("click", function (e) {
+  if (e.clientX > 0) { go(idxFromX(e.clientX)); }
+});
+
+window.P24 = {
+  go: go,
+  zero: function () { go(0); },
+  probe: function () {
+    var st = D24.STATIONS[S.idx];
+    return "idx=" + S.idx + ";no=" + st.no + ";days=" + st.daysStr + ";mpo=" + st.mpoStr;
+  }
+};
+
+render();
+</script>
+</body>
+</html>

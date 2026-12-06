@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>공식 전적표: 넘어간 이름과 벌칙</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #final-banner {
+    width: 1200px; height: 108px; border-radius: 6px; padding: 0 26px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    background: var(--b96-lose-bg); border: 3px solid var(--b96-head-ink);
+  }
+  #final-banner.is-win { background: var(--b96-win-bg); border-color: var(--b96-win); }
+  #fb-title { font-size: 32px; font-weight: 900; color: var(--b96-head-ink); line-height: 1.15; }
+  #final-banner.is-win #fb-title { color: var(--b96-win); }
+  #fb-sub { font-size: 20px; font-weight: 700; color: var(--b96-ink); margin-top: 6px; }
+  #fb-badge { font-size: 24px; font-weight: 900; padding: 10px 20px; border-radius: 6px; flex: none; }
+
+  .s14-mid { display: flex; gap: 24px; margin-top: 16px; height: 296px; }
+  .s14-roster {
+    width: 620px; height: 296px; background: var(--b96-panel); border: 2px solid var(--b96-line);
+    border-radius: 6px; padding: 14px 16px;
+  }
+  .s14-rhead { font-size: 19px; font-weight: 900; color: var(--b96-ink); margin-bottom: 10px; }
+  .s14-rgrid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .s14-cell {
+    width: 288px; height: 54px; background: var(--b96-card); border: 2px solid var(--b96-line);
+    border-radius: 6px; padding: 0 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .s14-cell.is-flipped { background: #143247; border-color: var(--b96-cyan); }
+  .s14-cell.is-backslid { background: #331B16; border-color: var(--b96-orange); }
+  .s14-cnm { font-size: 20px; font-weight: 900; color: var(--b96-ink); }
+
+  .s14-right { width: 556px; height: 296px; display: flex; flex-direction: column; gap: 16px; }
+  #penalty-card {
+    height: 152px; background: var(--b96-panel); border: 2px solid var(--b96-line-hi);
+    border-left: 6px solid var(--b96-tail); border-radius: 6px; padding: 14px 18px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s14-ptag { font-size: 18px; font-weight: 700; color: var(--b96-ink2); }
+  #pay-who { font-size: 22px; font-weight: 900; color: var(--b96-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pay-amount { font-size: 28px; font-weight: 900; color: var(--b96-tail); font-variant-numeric: tabular-nums; }
+  #pay-sub { font-size: 18px; font-weight: 500; color: var(--b96-ink2); }
+
+  .s14-next {
+    height: 128px; background: var(--b96-panel); border: 2px solid var(--b96-line);
+    border-left: 6px solid var(--b96-cyan); border-radius: 6px; padding: 14px 18px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s14-nrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  #next-topic { font-size: 21px; font-weight: 900; color: var(--b96-cyan); }
+
+  .s14-bar {
+    margin-top: 16px; height: 60px; background: var(--b96-panel); border: 2px solid var(--b96-line);
+    border-radius: 6px; padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  #rec-src { font-size: 18px; font-weight: 700; color: var(--b96-ink2); }
+  .s14-actions { display: flex; gap: 10px; }
+</style>
+</head>
+<body>
+  <div id="b96-bug"></div>
+  <div class="b96-headbar">
+    <div class="b96-headbar-accent"></div>
+    <h1 class="b96-h1">오늘 내기 전적을 이 파일에 박제한다</h1>
+  </div>
+
+  <main class="b96-stage">
+    <section id="final-banner">
+      <div>
+        <div id="fb-title">공식 판정: 강민수 패 · 붕어빵은 발표자가 산다!</div>
+        <div id="fb-sub">사전 5:2 → 최종 5:2 · 전향 0명 (목표 3명 미달)</div>
+      </div>
+      <span id="fb-badge" class="b96-pill is-head">민수 패</span>
+    </section>
+
+    <div class="s14-mid">
+      <section class="s14-roster">
+        <div class="s14-rhead">7인 공식 전적 명단 (넘어간 사람 시안 강조)</div>
+        <div id="roster-grid" class="s14-rgrid"></div>
+      </section>
+
+      <aside class="s14-right">
+        <div id="penalty-card">
+          <div class="s14-ptag">공식 벌칙 청구서 (1마리 1,000원 · 전원 8명 × 2마리 예시)</div>
+          <div id="pay-who">강민수 단독 결제</div>
+          <div id="pay-amount">16마리 · 16,000원</div>
+          <div id="pay-sub">지금 바로 포장마차 출발!</div>
+        </div>
+
+        <div class="s14-next">
+          <div class="s14-nrow">
+            <span class="b96-pill is-cyan">UP NEXT · 4번째 발표자</span>
+            <button type="button" id="btn-next-topic" class="b96-btn">예고 주제 변경</button>
+          </div>
+          <div class="s14-nrow">
+            <span style="font-size:20px;font-weight:900;">박서연 (#11)</span>
+            <span id="next-topic">「치킨은 퍽퍽살이 진짜다」</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="s14-bar">
+      <span id="rec-src">기본 예시 0명 전향 기준 (13장 재투표 결과 자동 반영)</span>
+      <div class="s14-actions">
+        <button type="button" id="btn-archive" class="b96-btn is-gold">전적 파일에 확정 박제</button>
+        <button type="button" id="btn-rec-reset" class="b96-btn">처음으로</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="b96-chyron"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+B96.mountChrome({
+  slide: 14, round: "R14", label: "공식 전적표",
+  chyronTag: "전적 박제",
+  chyronText: "이 전적은 파일에 남아 다음 PPT 나이트 첫 장으로 열린다. (지어낸 예시 덱)"
+});
+
+var FRIENDS = B96.DATA.FRIENDS;
+var TOPICS = B96.DATA.NEXT_TOPICS;
+
+function defaultRecord() {
+  return {
+    t: 0,
+    pre: B96.cloneMap(B96.DATA.DEFAULT_PRE),
+    post: B96.cloneMap(B96.DATA.DEFAULT_PRE),
+    src: "default"
+  };
+}
+
+function loadBestRecord(archived, keptRec) {
+  if (archived && keptRec && keptRec.pre && keptRec.post) {
+    return { t: keptRec.t || 0, pre: B96.cloneMap(keptRec.pre), post: B96.cloneMap(keptRec.post), src: "archived" };
+  }
+  var live = B96.readFinal();
+  var kT = (keptRec && keptRec.t) ? Number(keptRec.t) : 0;
+  var lT = (live && live.t) ? Number(live.t) : 0;
+  if (live && lT >= kT) {
+    return { t: lT, pre: B96.cloneMap(live.pre), post: B96.cloneMap(live.post), src: "local" };
+  }
+  if (keptRec && keptRec.pre && keptRec.post) {
+    return { t: kT, pre: B96.cloneMap(keptRec.pre), post: B96.cloneMap(keptRec.post), src: "kept" };
+  }
+  return defaultRecord();
+}
+
+var initArch = !!PH.kept("archived", false);
+var initRec = loadBestRecord(initArch, PH.kept("record", null));
+var S = {
+  pre: initRec.pre,
+  post: initRec.post,
+  t: initRec.t,
+  src: initRec.src,
+  archived: initArch,
+  nextIdx: Number(PH.kept("nextIdx", 0)) || 0
+};
+
+function render() {
+  var res = B96.computeResult(S.pre, S.post);
+  var preC = B96.countSides(S.pre);
+  var pen = B96.calcPenalty(res);
+
+  var ban = document.getElementById("final-banner");
+  ban.classList.toggle("is-win", res.won);
+  document.getElementById("fb-title").textContent = res.won
+    ? "공식 판정: 강민수 승 · 꼬리파 판정승!"
+    : "공식 판정: 강민수 패 · 붕어빵은 발표자가 산다!";
+  document.getElementById("fb-sub").textContent =
+    "사전 " + preC.head + ":" + preC.tail + " → 최종 " + res.head + ":" + res.tail +
+    " · 전향 " + res.flipped.length + "명" + (res.won ? " 달성!" : " (목표 3명 미달)");
+
+  var badge = document.getElementById("fb-badge");
+  badge.className = "b96-pill " + (res.won ? "is-win" : "is-head");
+  badge.textContent = res.won ? "민수 승" : "민수 패";
+
+  var html = "";
+  FRIENDS.forEach(function (f) {
+    var p = S.pre[f.id], q = S.post[f.id];
+    var cls = "", bCls = "", bTxt = "";
+    if (p === "head" && q === "tail") { cls = "is-flipped"; bCls = "is-cyan"; bTxt = "머리→꼬리 전향!"; }
+    else if (p === "tail" && q === "head") { cls = "is-backslid"; bCls = "is-head"; bTxt = "꼬리→머리 배신"; }
+    else if (q === "tail") { bCls = "is-tail"; bTxt = "원조 꼬리"; }
+    else { bCls = "is-muted"; bTxt = "머리 유지"; }
+    html +=
+      '<div class="s14-cell ' + cls + '">' +
+        '<span class="s14-cnm">' + f.name + '</span>' +
+        '<span class="b96-pill ' + bCls + '">' + bTxt + '</span>' +
+      '</div>';
+  });
+  document.getElementById("roster-grid").innerHTML = html;
+
+  document.getElementById("pay-who").textContent = pen.who;
+  document.getElementById("pay-amount").textContent = pen.totalText;
+  document.getElementById("pay-sub").textContent = pen.sub;
+  document.getElementById("next-topic").textContent = TOPICS[S.nextIdx % TOPICS.length];
+
+  var srcMap = {
+    archived: "파일에 확정 박제됨 (다음 PPT 나이트 첫 장으로 유지)",
+    local: "13장 실시간 재투표 결과 수신 완료",
+    kept: "파일에 저장된 직전 전적 불러옴",
+    default: "기본 예시 0명 전향 (13장에서 투표하면 자동 반영)"
+  };
+  document.getElementById("rec-src").textContent = srcMap[S.src] || srcMap.default;
+
+  var ab = document.getElementById("btn-archive");
+  ab.textContent = S.archived ? "박제 해제" : "전적 파일에 확정 박제";
+  ab.className = "b96-btn " + (S.archived ? "is-win" : "is-gold");
+
+  B96.refreshScorebug({ head: res.head, tail: res.tail }, res.won ? "민수 승!" : "민수 패");
+  return { res: res, pen: pen };
+}
+
+document.getElementById("btn-next-topic").addEventListener("click", function () {
+  S.nextIdx = (S.nextIdx + 1) % TOPICS.length;
+  PH.keep("nextIdx", S.nextIdx);
+  render();
+});
+
+document.getElementById("btn-archive").addEventListener("click", function () {
+  S.archived = !S.archived;
+  if (S.archived) {
+    S.src = "archived";
+    PH.keep("archived", true);
+    PH.keep("record", { t: S.t || Date.now(), pre: B96.cloneMap(S.pre), post: B96.cloneMap(S.post) });
+  } else {
+    PH.keep("archived", false);
+    var rec = loadBestRecord(false, PH.kept("record", null));
+    S.pre = rec.pre; S.post = rec.post; S.t = rec.t; S.src = rec.src;
+  }
+  render();
+});
+
+document.getElementById("btn-rec-reset").addEventListener("click", function () {
+  S.archived = false;
+  S.nextIdx = 0;
+  PH.keep("archived", null);
+  PH.keep("record", null);
+  PH.keep("nextIdx", null);
+  var rec = loadBestRecord(false, null);
+  S.pre = rec.pre; S.post = rec.post; S.t = rec.t; S.src = rec.src;
+  render();
+});
+
+PH.onShow(function () {
+  if (S.archived) { render(); return; }
+  var rec = loadBestRecord(false, PH.kept("record", null));
+  S.pre = rec.pre; S.post = rec.post; S.t = rec.t; S.src = rec.src;
+  render();
+});
+
+B96.loadFinal = function (obj) {
+  if (!obj) { return; }
+  S.pre = B96.cloneMap(obj.pre);
+  S.post = B96.cloneMap(obj.post);
+  S.t = obj.t || Date.now();
+  S.src = "local";
+  S.archived = false;
+  var res = B96.computeResult(S.pre, S.post);
+  B96.shSet("final", {
+    v: 1,
+    t: S.t,
+    pre: B96.cloneMap(S.pre),
+    post: B96.cloneMap(S.post),
+    flipped: res.flipped.slice(),
+    backslid: res.backslid.slice(),
+    won: !!res.won,
+    locked: !!obj.locked
+  });
+  render();
+};
+
+B96.probe = function () {
+  var res = B96.computeResult(S.pre, S.post);
+  var pen = B96.calcPenalty(res);
+  return "won=" + res.won + ";flipped=" + res.flipped.length + ";pay=" + pen.perWon + ";arch=" + S.archived;
+};
+
+B96.zero = function () {
+  S.archived = false;
+  S.nextIdx = 0;
+  PH.keep("archived", null);
+  PH.keep("record", null);
+  PH.keep("nextIdx", null);
+  B96.shDel("final");
+  var d = defaultRecord();
+  S.pre = d.pre; S.post = d.post; S.t = 0; S.src = "default";
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

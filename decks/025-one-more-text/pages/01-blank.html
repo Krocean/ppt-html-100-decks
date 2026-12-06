@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>요청</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s1-grid {
+    display: flex;
+    gap: 40px;
+    width: 1200px;
+    height: 600px;
+  }
+  .s1-left {
+    width: 640px;
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .s1-chat {
+    height: 194px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s1-msg-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .s1-msg-row.is-out {
+    justify-content: flex-end;
+  }
+  .s1-who {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #334155;
+    color: #F8FAFC;
+    font-size: 18px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .s1-b-txt {
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.38;
+  }
+  .s1-kpi-strip {
+    height: 112px;
+    display: flex;
+    gap: 12px;
+  }
+  .s1-kpi {
+    flex: 1;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s1-kpi-lbl {
+    font-size: 18px;
+    color: var(--m25-ink-sub);
+    font-weight: 500;
+  }
+  .s1-kpi-val {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--m25-ink-light);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .s1-kpi-sub {
+    font-size: 18px;
+    color: var(--m25-sky-ink);
+    font-weight: 500;
+  }
+  .s1-tabs {
+    height: 46px;
+    display: flex;
+    gap: 8px;
+  }
+  .s1-tabs .m25-btn {
+    flex: 1;
+    height: 46px;
+    padding: 0 10px;
+  }
+  .s1-summary {
+    height: 158px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s1-sum-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .s1-sum-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--m25-ink-light);
+  }
+  .s1-sum-money {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--m25-sky-ink);
+  }
+  .s1-bar-wrap {
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    background: #2C3B55;
+    overflow: hidden;
+  }
+  .s1-bar-fill {
+    width: 100%;
+    height: 100%;
+    background: #3B82F6;
+    transform-origin: left center;
+    transition: transform 220ms var(--m25-ease);
+  }
+  .s1-sum-desc {
+    font-size: 18px;
+    color: var(--m25-ink-sub);
+    line-height: 1.4;
+  }
+  .s1-sum-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--m25-ink-light);
+    font-weight: 700;
+  }
+  .s1-foot-wrap {
+    height: 28px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* 오른쪽 잠금화면 */
+  .s1-phone {
+    width: 520px;
+    height: 600px;
+    background: #0B1120;
+    border: 3px solid #334155;
+    border-radius: 32px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s1-lock {
+    flex: 1;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #172554 0%, #1E293B 100%);
+    padding: 12px 18px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s1-stbar {
+    height: 22px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--m25-ink-sub);
+  }
+  .s1-clock-box {
+    text-align: center;
+    padding: 4px 0 8px 0;
+  }
+  .s1-date {
+    font-size: 18px;
+    color: var(--m25-ink-sub);
+    font-weight: 500;
+  }
+  .s1-time {
+    font-size: 42px;
+    font-weight: 800;
+    color: #F8FAFC;
+    line-height: 1.1;
+    margin: 2px 0 8px 0;
+  }
+  .s1-notis {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lock-noti {
+    width: 100%;
+    text-align: left;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: #F8FAFC;
+    color: var(--m25-ink-dark);
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: transform 160ms ease, border-color 160ms ease;
+  }
+  .lock-noti:hover {
+    transform: translateY(-1px);
+  }
+  .lock-noti.is-picked {
+    border-color: var(--m25-blue);
+    background: #EFF6FF;
+  }
+  .lock-noti.is-third {
+    border-color: var(--m25-red);
+    background: var(--m25-red-soft);
+  }
+  .lock-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: var(--m25-ink-meta);
+  }
+  .lock-ch {
+    font-weight: 700;
+    color: var(--m25-ink-dark2);
+  }
+  .lock-tm {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .lock-tag {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--m25-red);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .lock-txt {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--m25-ink-dark);
+    line-height: 1.32;
+  }
+  .s1-next {
+    width: 100%;
+    height: 48px;
+    font-size: 18px;
+  }
+</style>
+</head>
+<body>
+  <header class="m25-head" data-region>
+    <div class="m25-head-left">
+      <div class="m25-kicker">멍밥상 · 2027 봄 캠페인 예산 승인 요청 · 2027. 03. 10.</div>
+      <h1 class="m25-title">'문자 한 번 더 보내자'고 하셨죠. 받아 보시죠</h1>
+    </div>
+    <div class="m25-head-right">
+      <span class="m25-step-tag">승인 요청</span>
+      <span class="m25-pg-num">01 / 06</span>
+    </div>
+  </header>
+
+  <main class="m25-stage" data-region>
+    <div class="s1-grid" data-lap-group>
+      <section class="s1-left" data-lap-group>
+        <div class="m25-panel s1-chat">
+          <div class="s1-msg-row">
+            <span class="s1-who" aria-hidden="true">대표</span>
+            <div class="m25-bubble-dark s1-b-txt">"8천만 원 쓰면, 둘째 주에 할인 문자 한 번 더 넣는 게 낫지 않나요?"</div>
+          </div>
+          <div class="s1-msg-row is-out">
+            <div class="m25-bubble-out s1-b-txt">"매체 계획표를 고객 한 사람의 휴대폰으로 옮겼습니다. 지금 받아 보시죠."</div>
+          </div>
+        </div>
+
+        <div class="s1-kpi-strip" data-lap-group>
+          <div class="m25-panel s1-kpi">
+            <span class="s1-kpi-lbl">요청 예산</span>
+            <span class="s1-kpi-val num">8,000만 원</span>
+            <span class="s1-kpi-sub num">7개 채널 배분</span>
+          </div>
+          <div class="m25-panel s1-kpi">
+            <span class="s1-kpi-lbl">집행 기간</span>
+            <span class="s1-kpi-val num">4주</span>
+            <span class="s1-kpi-sub num">4/5(월)~5/2(일)</span>
+          </div>
+          <div class="m25-panel s1-kpi">
+            <span class="s1-kpi-lbl">신규 가입 목표</span>
+            <span class="s1-kpi-val num">3,000건</span>
+            <span class="s1-kpi-sub num">목표 CPA 26,667원</span>
+          </div>
+        </div>
+
+        <div class="s1-tabs" data-lap-group>
+          <button type="button" class="m25-btn is-on" id="grp-all">전체 7채널</button>
+          <button type="button" class="m25-btn" id="grp-direct">직접 알림 4</button>
+          <button type="button" class="m25-btn" id="grp-ad">타겟 광고 3</button>
+        </div>
+
+        <div class="m25-panel s1-summary">
+          <div class="s1-sum-top">
+            <span class="s1-sum-title" id="sum-title">전체 7채널 (원안 기준)</span>
+            <span class="s1-sum-money num" id="sum-money">8,000만 원 (100%)</span>
+          </div>
+          <div class="s1-bar-wrap"><div class="s1-bar-fill" id="sum-bar"></div></div>
+          <div class="s1-sum-desc" id="sum-desc">브랜드 메신저·문자·앱 푸시·이메일과 SNS·검색·배너를 합친 4주 실행안입니다.</div>
+          <div class="s1-sum-meta">
+            <span class="num" id="sum-touch">신규 고객 1인 4주 수신: 31회</span>
+            <span class="num">첫 달 평균 객단가 58,000원</span>
+          </div>
+        </div>
+
+        <div class="s1-foot-wrap">
+          <p class="m25-footnote" data-micro>이 덱의 브랜드(멍밥상), 인물, 예산과 수신 기록은 지어낸 예시입니다.</p>
+        </div>
+      </section>
+
+      <aside class="s1-phone" aria-label="고객 휴대폰 잠금화면 미리보기">
+        <div class="s1-lock">
+          <div class="s1-stbar" data-micro>
+            <span class="num">17:30</span>
+            <span>5G · 92%</span>
+          </div>
+          <div class="s1-clock-box">
+            <div class="s1-date">2027년 4월 16일 금요일</div>
+            <div class="s1-time num">17:30</div>
+            <span class="m25-pill m25-pill-red num" id="phone-badge">멍밥상 알림 31건</span>
+          </div>
+          <div class="s1-notis" id="lock-notis" data-lap-group>
+            <button type="button" class="lock-noti" id="noti-0" data-grp="direct">
+              <div class="lock-meta" data-micro>
+                <span class="m25-ch-dot" style="background:#047857;width:22px;height:22px">앱</span>
+                <span class="lock-ch">앱 푸시</span>
+                <span class="lock-tm">4/16 09:30</span>
+              </div>
+              <div class="lock-txt">(광고) 장바구니에 담은 봄 체험 구성, 오늘 쿠폰 적용 가능</div>
+            </button>
+            <button type="button" class="lock-noti" id="noti-1" data-grp="direct">
+              <div class="lock-meta" data-micro>
+                <span class="m25-ch-dot" style="background:#1D4ED8;width:22px;height:22px">메</span>
+                <span class="lock-ch">브랜드 메신저</span>
+                <span class="lock-tm">4/16 13:30</span>
+              </div>
+              <div class="lock-txt">(광고) 2주차 배송비 무료 혜택 마감 안내 · 수신거부 안내</div>
+            </button>
+            <button type="button" class="lock-noti is-third" id="noti-2" data-grp="direct">
+              <div class="lock-meta" data-micro>
+                <span class="m25-ch-dot" style="background:#6D28D9;width:22px;height:22px">문</span>
+                <span class="lock-ch">문자(LMS)</span>
+                <span class="lock-tag">같은 날 3번째</span>
+                <span class="lock-tm">4/16 17:30</span>
+              </div>
+              <div class="lock-txt">(광고) 멍밥상 둘째 주 주말 15% 할인 문자 · 수신거부 안내</div>
+            </button>
+          </div>
+          <button type="button" class="m25-btn is-on s1-next" data-next>매체 계획표부터 보기 →</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var GROUPS = {
+  all: {
+    title: "전체 7채널 (원안 기준)",
+    money: "8,000만 원 (100%)",
+    ratio: 1,
+    badge: "멍밥상 알림 31건",
+    touch: "신규 고객 1인 4주 수신: 31회",
+    desc: "브랜드 메신저·문자·앱 푸시·이메일과 SNS·검색·배너를 합친 4주 실행안입니다."
+  },
+  direct: {
+    title: "직접 알림 4채널 (메신저·문자·앱·이메일)",
+    money: "2,600만 원 (32.5%)",
+    ratio: 0.325,
+    badge: "직접 알림 22건",
+    touch: "신규 고객 1인 4주 직접 알림: 22회",
+    desc: "잠금화면과 알림창에 직접 울리는 4개 채널입니다. 과밀 시 알림 차단의 직접 원인이 됩니다."
+  },
+  ad: {
+    title: "타겟 광고 3채널 (SNS·검색·배너)",
+    money: "5,400만 원 (67.5%)",
+    ratio: 0.675,
+    badge: "타겟 광고 9건",
+    touch: "신규 고객 1인 4주 광고 노출: 9회",
+    desc: "신규 유입을 만드는 3개 광고 채널입니다. 리타게팅이 직접 알림과 같은 날 겹칠 수 있습니다."
+  }
+};
+
+var S = { group: "all", pick: 2 };
+
+function render() {
+  var g = GROUPS[S.group] || GROUPS.all;
+  document.getElementById("grp-all").className = "m25-btn" + (S.group === "all" ? " is-on" : "");
+  document.getElementById("grp-direct").className = "m25-btn" + (S.group === "direct" ? " is-on" : "");
+  document.getElementById("grp-ad").className = "m25-btn" + (S.group === "ad" ? " is-on" : "");
+
+  document.getElementById("sum-title").textContent = g.title;
+  document.getElementById("sum-money").textContent = g.money;
+  document.getElementById("sum-bar").style.transform = "scaleX(" + g.ratio + ")";
+  document.getElementById("sum-desc").textContent = g.desc;
+  document.getElementById("sum-touch").textContent = g.touch;
+  document.getElementById("phone-badge").textContent = g.badge;
+
+  for (var i = 0; i < 3; i++) {
+    var el = document.getElementById("noti-" + i);
+    var cls = "lock-noti";
+    if (i === 2) { cls += " is-third"; }
+    if (i === S.pick && i !== 2) { cls += " is-picked"; }
+    el.className = cls;
+  }
+}
+
+document.getElementById("grp-all").addEventListener("click", function () { S.group = "all"; render(); });
+document.getElementById("grp-direct").addEventListener("click", function () { S.group = "direct"; render(); });
+document.getElementById("grp-ad").addEventListener("click", function () { S.group = "ad"; render(); });
+
+document.getElementById("lock-notis").addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("button.lock-noti");
+  if (!b) { return; }
+  S.pick = Number(b.id.replace("noti-", ""));
+  S.group = b.dataset.grp || "direct";
+  render();
+});
+
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

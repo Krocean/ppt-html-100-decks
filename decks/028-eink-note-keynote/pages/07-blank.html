@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다시 한 장으로 닫고, 네 가지 색을 입힙니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #stage7 {
+    position: absolute;
+    left: 56px;
+    top: 148px;
+    width: 680px;
+    height: 450px;
+  }
+  .s7-views {
+    position: absolute;
+    left: 18px;
+    bottom: 14px;
+    z-index: 6;
+    display: flex;
+    gap: 8px;
+  }
+  .s7-vbtn {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 18px;
+    background: var(--kn-surface);
+    border: 1px solid var(--kn-line);
+    border-radius: 7px;
+    color: var(--kn-ink2);
+  }
+  .s7-vbtn.is-on {
+    border-color: var(--kn-accent);
+    color: var(--kn-accent);
+    font-weight: 700;
+  }
+
+  .s7-side {
+    position: absolute;
+    left: 764px;
+    top: 148px;
+    width: 460px;
+    height: 450px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .fin-row {
+    height: 102px;
+    display: flex;
+    gap: 12px;
+  }
+  .fin-pick {
+    width: 338px;
+    height: 102px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+    background: var(--kn-surface);
+    border: 1px solid var(--kn-line);
+    border-radius: 10px;
+  }
+  .fin-row.is-on .fin-pick {
+    background: var(--kn-surface2);
+    border: 2px solid var(--kn-accent);
+  }
+  .fin-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid #5B6170;
+    flex: 0 0 auto;
+  }
+  .fin-info {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .fin-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .fin-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--kn-ink);
+  }
+  .fin-tag {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--kn-accent);
+    visibility: hidden;
+  }
+  .fin-row.is-on .fin-tag { visibility: visible; }
+  .fin-sub {
+    margin-top: 4px;
+    font-size: 18px;
+    color: var(--kn-ink2);
+  }
+
+  .fin-vote {
+    width: 110px;
+    height: 102px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--kn-surface);
+    border: 1px solid var(--kn-line);
+    border-radius: 10px;
+  }
+  .fin-vote-n {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--kn-ink);
+  }
+  .fin-vote-lbl {
+    font-size: 18px;
+    color: var(--kn-accent);
+    font-weight: 500;
+  }
+  .s7-note {
+    font-size: 18px;
+    color: var(--kn-ink2);
+  }
+</style>
+</head>
+<body>
+<div class="kn-slide">
+  <header class="kn-top">
+    <div class="kn-kicker kn-tnum"><i></i>07 / 마감 색상</div>
+    <div class="kn-brand">서엽 5.9</div>
+  </header>
+  <h1 class="kn-h1">박수가 가장 큰 색을 지금 이 자리에서 입힙니다</h1>
+
+  <section id="stage7" class="kn-stage" aria-label="서엽 5.9 마감 색상 3D 무대">
+    <div id="fin-badge" class="kn-stage-badge">적용 마감 · 먹돌</div>
+    <div class="s7-views">
+      <button type="button" id="fview-back" class="s7-vbtn is-on" data-v="back">뒷면 마감</button>
+      <button type="button" id="fview-side" class="s7-vbtn" data-v="side">옆면 5.9mm</button>
+      <button type="button" id="fview-front" class="s7-vbtn" data-v="front">앞면 베젤</button>
+    </div>
+  </section>
+
+  <aside id="fin-list" class="s7-side chk-box"></aside>
+
+  <footer class="kn-bar">
+    <div class="s7-note">고른 색은 8장 예약 화면과 9장 질문 화면으로 이어집니다.</div>
+    <div class="kn-bar-group">
+      <button type="button" id="btn-top-fin" class="kn-btn is-primary">박수 1위 입히기</button>
+      <button type="button" id="btn-reset7" class="kn-btn is-ghost">처음으로</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var FIEWS = {
+  back:  { rx: 14, ry: 152 },
+  side:  { rx: 6, ry: 82 },
+  front: { rx: 12, ry: -22 }
+};
+
+function cleanVotes(v) {
+  var out = { obsidian: 0, porcelain: 0, pine: 0, terracotta: 0 };
+  if (v && typeof v === "object") {
+    K28.DATA.FINISH_ORDER.forEach(function (k) {
+      var n = Math.floor(Number(v[k]));
+      if (!isNaN(n) && n >= 0 && n <= 999) { out[k] = n; }
+    });
+  }
+  return out;
+}
+
+var S = {
+  finish: K28.validFinish(PH.kept("finish", "obsidian")),
+  votes: cleanVotes(PH.kept("votes", null)),
+  rx: 14,
+  ry: 152,
+  view: "back"
+};
+K28.shSet("finish", S.finish);
+
+var listEl = document.getElementById("fin-list");
+var rowMap = {};
+K28.DATA.FINISH_ORDER.forEach(function (key) {
+  var f = K28.DATA.FINISHES[key];
+  var row = document.createElement("div");
+  row.className = "fin-row";
+  row.setAttribute("data-fin", key);
+  row.innerHTML =
+    '<button type="button" class="fin-pick" data-fin="' + key + '">' +
+    '  <span class="fin-dot" style="background:' + f.swatch + '"></span>' +
+    '  <span class="fin-info">' +
+    '    <span class="fin-head"><span class="fin-name">' + f.name + '</span><span class="fin-tag">착용</span></span>' +
+    '    <span class="fin-sub">' + f.sub + '</span>' +
+    '  </span>' +
+    '</button>' +
+    '<button type="button" class="fin-vote" data-vote="' + key + '">' +
+    '  <span class="fin-vote-n kn-tnum" id="vote-n-' + key + '">0표</span>' +
+    '  <span class="fin-vote-lbl">+ 박수</span>' +
+    '</button>';
+  row.querySelector(".fin-pick").addEventListener("click", function () { pickFinish(key); });
+  row.querySelector(".fin-vote").addEventListener("click", function () { addVote(key); });
+  listEl.appendChild(row);
+  rowMap[key] = row;
+});
+
+var rig = K28.buildRig(document.getElementById("stage7"), {
+  onDrag: function (dx, dy) {
+    S.view = "custom";
+    S.ry = K28.normYaw(S.ry + dx * 0.45);
+    S.rx = Math.max(-55, Math.min(55, S.rx - dy * 0.35));
+    render();
+  }
+});
+
+var badgeEl = document.getElementById("fin-badge");
+var vBtns = document.querySelectorAll(".s7-vbtn");
+
+function persist() {
+  PH.keep("finish", S.finish);
+  PH.keep("votes", S.votes);
+  K28.shSet("finish", S.finish);
+}
+
+function pickFinish(key) {
+  S.finish = K28.validFinish(key);
+  persist();
+  render();
+}
+
+function addVote(key) {
+  if (!S.votes.hasOwnProperty(key)) { return; }
+  S.votes[key] = Math.min(999, S.votes[key] + 1);
+  persist();
+  render();
+}
+
+function render() {
+  var f = K28.DATA.FINISHES[S.finish];
+  rig.apply({ rx: S.rx, ry: S.ry, spread: 0, layer: 0, finish: S.finish });
+  badgeEl.textContent = "적용 마감 · " + f.name + " · " + f.sub;
+  K28.DATA.FINISH_ORDER.forEach(function (k) {
+    rowMap[k].classList.toggle("is-on", k === S.finish);
+    document.getElementById("vote-n-" + k).textContent = S.votes[k] + "표";
+  });
+  for (var i = 0; i < vBtns.length; i++) {
+    vBtns[i].classList.toggle("is-on", vBtns[i].getAttribute("data-v") === S.view);
+  }
+}
+
+for (var i = 0; i < vBtns.length; i++) {
+  (function (b) {
+    b.addEventListener("click", function () {
+      var k = b.getAttribute("data-v");
+      S.view = k;
+      S.rx = FIEWS[k].rx;
+      S.ry = FIEWS[k].ry;
+      render();
+    });
+  }(vBtns[i]));
+}
+
+document.getElementById("btn-top-fin").addEventListener("click", function () {
+  var best = "obsidian", bestV = -1;
+  K28.DATA.FINISH_ORDER.forEach(function (k) {
+    if (S.votes[k] > bestV) {
+      bestV = S.votes[k];
+      best = k;
+    }
+  });
+  pickFinish(best);
+});
+
+document.getElementById("btn-reset7").addEventListener("click", function () {
+  S.finish = "obsidian";
+  S.votes = { obsidian: 0, porcelain: 0, pine: 0, terracotta: 0 };
+  S.rx = 14;
+  S.ry = 152;
+  S.view = "back";
+  PH.keep("finish", null);
+  PH.keep("votes", null);
+  K28.shSet("finish", "obsidian");
+  render();
+});
+
+PH.onShow(render);
+PH.onHide(function () { rig.cancelDrag(); });
+
+K28.probe = function () {
+  var v = K28.DATA.FINISH_ORDER.map(function (k) { return S.votes[k]; }).join(",");
+  return "fin=" + S.finish + ";votes=" + v + ";ry=" + Math.round(S.ry);
+};
+K28.zero = function () {
+  S.finish = "obsidian";
+  S.votes = { obsidian: 0, porcelain: 0, pine: 0, terracotta: 0 };
+  S.rx = 14;
+  S.ry = 152;
+  S.view = "back";
+  PH.keep("finish", null);
+  PH.keep("votes", null);
+  K28.shSet("finish", "obsidian");
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

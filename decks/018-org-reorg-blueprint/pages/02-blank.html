@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>왜 바꾸나</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .mode-bar {
+    position: absolute; left: 48px; top: 106px; width: 1184px; height: 50px;
+    display: flex; align-items: center; justify-content: space-between; z-index: 6;
+  }
+  .mode-btns { display: flex; gap: 10px; }
+  .mode-btns .bp-btn { height: 44px; padding: 0 18px; }
+  .case-lbl { font-size: 18px; color: var(--bp-ink2); }
+
+  .flow-sheet {
+    position: absolute; left: 48px; top: 170px; width: 1184px; height: 296px;
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line-strong);
+    padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; z-index: 6;
+  }
+  .steps-row { display: flex; align-items: center; justify-content: space-between; height: 174px; }
+  .proc-step {
+    width: 252px; height: 170px; padding: 14px; background: var(--bp-bg);
+    border: 1.5px solid var(--bp-line-strong); text-align: left;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: background-color 180ms ease-out, border-color 180ms ease-out;
+  }
+  .proc-step:hover { background: var(--bp-surface-hi); border-color: var(--bp-amber); }
+  .proc-step.is-on { background: var(--bp-surface-hi); border: 2px solid var(--bp-amber); }
+  .proc-step.is-after { width: 520px; border-color: var(--bp-mint); }
+  .proc-step.is-after.is-on { border-color: var(--bp-amber); }
+  .ps-top { display: flex; align-items: center; justify-content: space-between; }
+  .ps-dept { font-size: 18px; font-weight: 700; color: var(--bp-f1); }
+  .proc-step.is-after .ps-dept { color: var(--bp-mint); }
+  .ps-tot { font-size: 20px; font-weight: 700; color: var(--bp-ink); }
+  .ps-task { font-size: 18px; color: var(--bp-ink); line-height: 1.35; }
+  .ps-split { display: flex; justify-content: space-between; font-size: 18px; }
+  .ps-work { color: var(--bp-mint); font-weight: 700; }
+  .ps-wait { color: var(--bp-coral); font-weight: 700; }
+  .step-arr { font-size: 22px; font-weight: 700; color: var(--bp-coral); text-align: center; width: 32px; }
+  .step-arr.is-mint { color: var(--bp-mint); }
+
+  .ruler-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .ruler-hd { display: flex; justify-content: space-between; font-size: 18px; color: var(--bp-ink2); }
+  .ruler-track {
+    position: relative; width: 100%; height: 32px; background: var(--bp-bg);
+    border: 1px solid var(--bp-line-strong); display: flex; overflow: hidden;
+  }
+  .seg-work { background: var(--bp-mint); color: var(--bp-bg); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .seg-wait { background: var(--bp-coral); color: var(--bp-bg); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .seg-saved { background: #0E3440; color: var(--bp-mint); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; border-left: 2px dashed var(--bp-mint); }
+
+  .bottom-row {
+    position: absolute; left: 48px; top: 482px; width: 1184px; height: 184px;
+    display: grid; grid-template-columns: 684px 480px; gap: 20px; z-index: 6;
+  }
+  .detail-box {
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line);
+    padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .detail-hd { font-size: 20px; font-weight: 700; color: var(--bp-amber); }
+  .detail-txt { font-size: 18px; color: var(--bp-ink); line-height: 1.5; }
+  .detail-hint { font-size: 18px; color: var(--bp-ink2); }
+
+  .kpi-tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .m-card {
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line-strong);
+    padding: 14px 10px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .m-k { font-size: 18px; color: var(--bp-ink2); }
+  .m-v { font-size: 20px; font-weight: 700; color: var(--bp-ink); line-height: 1.28; }
+  .m-v.is-coral { color: var(--bp-coral); }
+  .m-v.is-mint { color: var(--bp-mint); }
+  .m-s { font-size: 18px; color: var(--bp-ink2); }
+</style>
+</head>
+<body>
+<main class="bp-sheet">
+  <div class="mode-bar">
+    <div class="mode-btns">
+      <button type="button" class="bp-btn is-on" id="btn-before">개정 전: 기능별 4부서 · 14일</button>
+      <button type="button" class="bp-btn" id="btn-after">개정 후: 사업부 1창구 · 4일</button>
+    </div>
+    <div class="case-lbl">사례: 공립중학교 '단원평가 문항 수정·앱 반영' 1건 (지어낸 예시)</div>
+  </div>
+
+  <section class="flow-sheet" aria-label="업무 경유 공정 도면">
+    <div class="steps-row" id="steps-row"></div>
+    <div class="ruler-wrap">
+      <div class="ruler-hd">
+        <span id="ruler-title">14.0영업일 기준 비율 (실제 작업 3.0일 vs 대기·인계 11.0일)</span>
+        <span id="ruler-note">각 부서 상자를 누르면 병목 원인이 아래에 표시됩니다</span>
+      </div>
+      <div class="ruler-track" id="ruler-track"></div>
+    </div>
+  </section>
+
+  <section class="bottom-row">
+    <div class="detail-box">
+      <div class="detail-hd" id="det-hd">부서 4곳의 대기열이 겹쳐 11.0일을 기다렸습니다</div>
+      <div class="detail-txt" id="det-txt"></div>
+      <div class="detail-hint" id="det-hint">위 공정 상자를 누르면 해당 부서 상세를 확인합니다.</div>
+    </div>
+    <div class="kpi-tri">
+      <div class="m-card">
+        <div class="m-k">총 소요</div>
+        <div class="m-v" id="kpi-total">14.0일</div>
+        <div class="m-s" id="kpi-total-s">실작업 3.0일</div>
+      </div>
+      <div class="m-card">
+        <div class="m-k">대기 시간</div>
+        <div class="m-v is-coral" id="kpi-wait">11.0일 (78.6%)</div>
+        <div class="m-s" id="kpi-wait-s">인계·결재 대기</div>
+      </div>
+      <div class="m-card">
+        <div class="m-k">결재·창구</div>
+        <div class="m-v" id="kpi-sign">4회 · 4부서</div>
+        <div class="m-s" id="kpi-sign-s">부서별 별도 접수</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+GM.mountFrame({
+  page: 2,
+  kicker: "Q2 · 개편 이유 (기능별 4부서 vs 고객군별 1사업부)",
+  title: "고객 요청 1건이 부서 넷을 거치며 14일 걸렸습니다. 11일이 대기였습니다"
+});
+
+var S = { mode: "before", step: 0 };
+var stepsRow = document.getElementById("steps-row");
+var rulerTrack = document.getElementById("ruler-track");
+var rulerTitle = document.getElementById("ruler-title");
+var rulerNote = document.getElementById("ruler-note");
+var detHd = document.getElementById("det-hd");
+var detTxt = document.getElementById("det-txt");
+var detHint = document.getElementById("det-hint");
+var kpiTotal = document.getElementById("kpi-total");
+var kpiWait = document.getElementById("kpi-wait");
+var kpiSign = document.getElementById("kpi-sign");
+var kpiWaitS = document.getElementById("kpi-wait-s");
+var kpiSignS = document.getElementById("kpi-sign-s");
+
+function render() {
+  var isBefore = (S.mode === "before");
+  document.getElementById("btn-before").classList.toggle("is-on", isBefore);
+  document.getElementById("btn-after").classList.toggle("is-on", !isBefore);
+  var tbRev = document.getElementById("tb-rev");
+  if (tbRev) { tbRev.textContent = isBefore ? "REV 1.0" : "REV 2.0"; }
+
+  var arr = isBefore ? GM.DATA.stepsBefore : GM.DATA.stepsAfter;
+  var html = "";
+  for (var i = 0; i < arr.length; i++) {
+    var st = arr[i];
+    if (i > 0) { html += '<div class="step-arr' + (isBefore ? '' : ' is-mint') + '">→</div>'; }
+    html +=
+      '<button type="button" class="proc-step' + (isBefore ? '' : ' is-after') + (S.step === st.id ? ' is-on' : '') + '" data-step="' + st.id + '">' +
+        '<div class="ps-top"><span class="ps-dept">' + st.id + '. ' + st.dept + '</span><span class="ps-tot">' + st.total.toFixed(1) + '일</span></div>' +
+        '<div class="ps-task">' + st.task + '</div>' +
+        '<div class="ps-split"><span class="ps-work">작업 ' + st.work.toFixed(1) + '일</span><span class="ps-wait">대기 ' + st.wait.toFixed(1) + '일</span></div>' +
+      '</button>';
+  }
+  stepsRow.innerHTML = html;
+
+  if (isBefore) {
+    rulerTitle.textContent = "14.0영업일 기준 비율 (실제 작업 3.0일 vs 대기·인계 11.0일)";
+    rulerNote.textContent = "각 부서 상자를 누르면 병목 원인이 아래에 표시됩니다";
+    rulerTrack.innerHTML =
+      '<div class="seg-work" style="width:21.4%">작업 3.0일</div>' +
+      '<div class="seg-wait" style="width:78.6%">부서 간 대기·결재 11.0일 (78.6%)</div>';
+    kpiTotal.textContent = "14.0일"; kpiTotal.className = "m-v";
+    kpiWait.textContent = "11.0일 (78.6%)"; kpiWait.className = "m-v is-coral";
+    kpiSign.textContent = "4회 · 4부서"; kpiSign.className = "m-v";
+    kpiWaitS.textContent = "인계·결재 대기";
+    kpiSignS.textContent = "부서별 별도 접수";
+  } else {
+    rulerTitle.textContent = "개정 후 4.0영업일 완결 (대기 11.0일 → 1.0일, 90.9% 감소)";
+    rulerNote.textContent = "각 단계 상자를 누르면 통합 처리 방식이 아래에 표시됩니다";
+    rulerTrack.innerHTML =
+      '<div class="seg-work" style="width:21.4%">작업 3.0일</div>' +
+      '<div class="seg-wait" style="width:7.2%">1.0일</div>' +
+      '<div class="seg-saved" style="width:71.4%">단축 구간 10.0영업일 절감 (대기 90.9% 감소)</div>';
+    kpiTotal.textContent = "4.0일"; kpiTotal.className = "m-v is-mint";
+    kpiWait.textContent = "1.0일 (25.0%)"; kpiWait.className = "m-v is-mint";
+    kpiSign.textContent = "1회 · 1사업부"; kpiSign.className = "m-v is-mint";
+    kpiWaitS.textContent = "90.9% 감소";
+    kpiSignS.textContent = "사업부 내 완결";
+  }
+
+  var picked = null;
+  for (var j = 0; j < arr.length; j++) { if (arr[j].id === S.step) { picked = arr[j]; break; } }
+  if (picked) {
+    detHd.textContent = picked.id + "단계 · " + picked.dept + " (" + picked.total.toFixed(1) + "일)";
+    detTxt.textContent = picked.detail;
+    detHint.textContent = "같은 상자를 다시 누르면 전체 요약으로 돌아갑니다.";
+  } else if (isBefore) {
+    detHd.textContent = "실제 일한 시간은 3.0일, 부서 사이 대기가 11.0일이었습니다";
+    detTxt.textContent = "고객 한 곳의 요청이 영업→기획→디자인→개발 네 본부의 대기열을 차례로 통과했습니다. 담당자 역량 문제가 아니라 기능별 칸막이 구조의 문제입니다.";
+    detHint.textContent = "위 1~4단계 상자를 누르면 각 부서의 대기 사유를 볼 수 있습니다.";
+  } else {
+    detHd.textContent = "같은 고객군 팀 안에서 4.0일 만에 끝냅니다";
+    detTxt.textContent = "기획·디자인·개발·영업을 초등·중고등·성인 사업부 안에 묶어 부서 간 결재와 대기열을 1회로 줄입니다. 실제 작업 3.0일은 그대로 지키면서 대기만 10.0일 덜어냅니다.";
+    detHint.textContent = "3장에서 직원 140명이 새 사업부로 이동하는 전체 도면을 확인합니다.";
+  }
+}
+
+GM.zero = function () { S.mode = "before"; S.step = 0; render(); };
+
+document.getElementById("btn-before").addEventListener("click", function () { S.mode = "before"; S.step = 0; render(); });
+document.getElementById("btn-after").addEventListener("click", function () { S.mode = "after"; S.step = 0; render(); });
+stepsRow.addEventListener("click", function (ev) {
+  var b = ev.target.closest(".proc-step");
+  if (!b) { return; }
+  var id = parseInt(b.getAttribute("data-step"), 10);
+  S.step = (S.step === id) ? 0 : id;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

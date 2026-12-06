@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>2호점 다온역 상권과 경쟁</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-strip { height: 46px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .stat-pill {
+    padding: 5px 12px; background: var(--s-surface); border: 1px solid var(--s-line);
+    border-radius: 4px; font-size: 18px; color: var(--s-ink2);
+  }
+  .stat-pill strong { color: var(--s-accent); }
+
+  .m3-grid { display: flex; gap: 18px; height: 506px; }
+  .map-panel { width: 550px; height: 506px; display: flex; flex-direction: column; }
+  .map-panel .panel-head { padding: 7px 14px; height: 38px; align-items: center; }
+
+  .m3-right { width: 640px; height: 506px; display: flex; flex-direction: column; gap: 10px; }
+  .tab-bar { display: flex; justify-content: space-between; align-items: center; height: 42px; }
+  .tbl-panel { height: 298px; overflow: hidden; }
+  .tbl-panel .fin-tbl { table-layout: fixed; }
+  .tbl-panel .fin-tbl thead th { padding: 7px 8px; border-top: none; white-space: nowrap; }
+  .tbl-panel .fin-tbl tbody td { padding: 8px 8px; height: 42px; }
+  .tbl-panel .fin-tbl tfoot td { padding: 8px 8px; height: 42px; }
+  .tbl-panel .fin-tbl tbody tr.is-us td { background: var(--s-accent-soft); font-weight: 700; color: var(--s-accent); }
+  .tbl-panel .nw { white-space: nowrap; }
+
+  .poi-box { height: 146px; padding: 12px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .poi-top { display: flex; justify-content: space-between; align-items: center; }
+  .poi-desc { font-size: 18px; color: var(--s-ink); line-height: 1.45; }
+  .poi-meta { font-size: 18px; color: var(--s-muted); }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="doc-meta">필라테스 스튜디오 '숨결' 2호점 여신 심사 자료 · 신청액 8,000만 원</span>
+      <span class="doc-meta">SK-2026-01 · 2026. 12. 04. · 3 / 9</span>
+    </div>
+    <h1>다온역 도보 10분 배후 4,620세대, 6:1 소그룹 자리가 비어 있습니다</h1>
+  </header>
+
+  <main class="main">
+    <div class="top-strip">
+      <div class="btn-group">
+        <button type="button" class="btn rad" data-r="10">도보 10분 전체 (4,620세대)</button>
+        <button type="button" class="btn rad" data-r="5">도보 5분 이내 (2,040세대)</button>
+      </div>
+      <div class="btn-group tnum">
+        <span class="stat-pill">1호점 3,100세대 대비 <strong>+49.0%</strong></span>
+        <span class="stat-pill">목표 점유율 <strong>2.6%</strong></span>
+      </div>
+    </div>
+
+    <div class="m3-grid">
+      <section class="panel map-panel">
+        <div class="panel-head">
+          <span class="panel-title">다온역 상권 도식 지도 (사각: 아파트 · 원: 경쟁점)</span>
+          <span class="tbl-unit">(지점 클릭)</span>
+        </div>
+        <svg id="area-map" width="548" height="466" viewBox="0 0 548 466"></svg>
+      </section>
+
+      <section class="m3-right">
+        <div class="tab-bar">
+          <div class="btn-group">
+            <button type="button" class="btn tab" data-tab="apt">배후 아파트 5단지</button>
+            <button type="button" class="btn tab" data-tab="comp">경쟁 스튜디오 4곳</button>
+          </div>
+          <span class="tbl-unit" id="tbl-unit-lbl">(단위 : 세대, 분)</span>
+        </div>
+
+        <div class="panel tbl-panel" id="tbl-wrap"></div>
+
+        <div class="panel poi-box" id="poi-detail">
+          <div class="poi-top">
+            <span class="panel-title" id="pd-name">다온 센트럴파크</span>
+            <span class="badge is-ok" id="pd-badge">도보 3분 · 1,180세대</span>
+          </div>
+          <p class="poi-desc" id="pd-desc"></p>
+          <div class="poi-meta" id="pd-meta"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var APTS = D01.DATA.apts;
+var COMPS = D01.DATA.comps;
+var S = { radius: 10, tab: "apt", poi: "a1" };
+
+function sumHouseholds() {
+  var sum = 0;
+  for (var i = 0; i < APTS.length; i++) {
+    if (APTS[i].ring <= S.radius) { sum += APTS[i].hh; }
+  }
+  return sum;
+}
+
+function findPoi(id) {
+  var i;
+  for (i = 0; i < APTS.length; i++) { if (APTS[i].id === id) { return { kind: "apt", d: APTS[i] }; } }
+  for (i = 0; i < COMPS.length; i++) { if (COMPS[i].id === id) { return { kind: "comp", d: COMPS[i] }; } }
+  return { kind: "apt", d: APTS[0] };
+}
+
+function drawMap() {
+  var svg = document.getElementById("area-map");
+  while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+
+  var cx = 274, cy = 248;
+
+  // Cross streets
+  svg.appendChild(D01.svgEl("line", { x1: 20, y1: cy, x2: 528, y2: cy, stroke: "#E5E7EB", "stroke-width": "8" }));
+  svg.appendChild(D01.svgEl("line", { x1: cx, y1: 16, x2: cx, y2: 452, stroke: "#E5E7EB", "stroke-width": "8" }));
+
+  // Outer 10-min ring
+  svg.appendChild(D01.svgEl("circle", {
+    cx: cx, cy: cy, r: 205,
+    fill: S.radius === 10 ? "#F8FAFC" : "none",
+    stroke: S.radius === 10 ? "#94A3B8" : "#D1D5DB",
+    "stroke-width": "1.5", "stroke-dasharray": "6 4"
+  }));
+  // Inner 5-min ring
+  svg.appendChild(D01.svgEl("circle", {
+    cx: cx, cy: cy, r: 112,
+    fill: "#EBF0F7", "fill-opacity": "0.45",
+    stroke: "#1B365D", "stroke-width": "1.5", "stroke-dasharray": "4 3"
+  }));
+
+  svg.appendChild(D01.svgEl("text", { x: cx + 10, y: cy - 118, "class": "chart-tick" }, "도보 5분"));
+  svg.appendChild(D01.svgEl("text", { x: cx + 10, y: cy - 210, "class": "chart-tick" }, "도보 10분"));
+
+  // Station marker
+  svg.appendChild(D01.svgEl("rect", { x: 42, y: cy - 18, width: 72, height: 34, rx: "4", fill: "#374151" }));
+  svg.appendChild(D01.svgEl("text", { x: 78, y: cy + 5, "text-anchor": "middle", fill: "#FFFFFF", "font-size": "18", "font-weight": "700" }, "다온역"));
+
+  // Apartments
+  for (var i = 0; i < APTS.length; i++) {
+    var a = APTS[i];
+    var inR = a.ring <= S.radius;
+    var isSel = S.poi === a.id;
+    var g = D01.svgEl("g", { "data-poi": a.id, style: "cursor:pointer" });
+    g.appendChild(D01.svgEl("rect", {
+      x: a.x - 56, y: a.y - 20, width: 112, height: 38, rx: "4",
+      fill: isSel ? "#1B365D" : (inR ? "#FFFFFF" : "#F3F4F6"),
+      stroke: isSel ? "#111827" : (inR ? "#1B365D" : "#9CA3AF"),
+      "stroke-width": isSel ? "2.5" : "1.5"
+    }));
+    g.appendChild(D01.svgEl("text", {
+      x: a.x, y: a.y + 5, "text-anchor": "middle",
+      fill: isSel ? "#FFFFFF" : (inR ? "#111827" : "#6B7280"),
+      "font-size": "18", "font-weight": "700"
+    }, a.short));
+    svg.appendChild(g);
+  }
+
+  // Competitors
+  for (var j = 0; j < COMPS.length; j++) {
+    var c = COMPS[j];
+    var cIn = c.ring <= S.radius;
+    var cSel = S.poi === c.id;
+    var cg = D01.svgEl("g", { "data-poi": c.id, style: "cursor:pointer" });
+    cg.appendChild(D01.svgEl("rect", {
+      x: c.x - 46, y: c.y - 18, width: 92, height: 34, rx: "17",
+      fill: cSel ? "#B91C1C" : (cIn ? "#FEF2F2" : "#F3F4F6"),
+      stroke: cSel ? "#111827" : (cIn ? "#B91C1C" : "#9CA3AF"),
+      "stroke-width": cSel ? "2.5" : "1.5"
+    }));
+    cg.appendChild(D01.svgEl("text", {
+      x: c.x, y: c.y + 5, "text-anchor": "middle",
+      fill: cSel ? "#FFFFFF" : (cIn ? "#B91C1C" : "#6B7280"),
+      "font-size": "18", "font-weight": "700"
+    }, c.short));
+    svg.appendChild(cg);
+  }
+
+  // Center: 2호점
+  svg.appendChild(D01.svgEl("rect", {
+    x: cx - 54, y: cy - 20, width: 108, height: 40, rx: "4",
+    fill: "#1B365D", stroke: "#111827", "stroke-width": "2"
+  }));
+  svg.appendChild(D01.svgEl("text", {
+    x: cx, y: cy + 6, "text-anchor": "middle",
+    fill: "#FFFFFF", "font-size": "18", "font-weight": "700"
+  }, "숨결 2호점"));
+}
+
+function renderTable() {
+  var wrap = document.getElementById("tbl-wrap");
+  var unit = document.getElementById("tbl-unit-lbl");
+  if (S.tab === "apt") {
+    unit.textContent = "(단위 : 세대, 분)";
+    var rows = "";
+    for (var i = 0; i < APTS.length; i++) {
+      var a = APTS[i];
+      var inR = a.ring <= S.radius;
+      var on = S.poi === a.id;
+      rows += '<tr class="is-click' + (on ? ' is-on' : '') + (!inR ? ' is-dim' : '') + '" data-poi="' + a.id + '">' +
+        '<td>' + a.name + '</td>' +
+        '<td class="r">' + a.year + '년</td>' +
+        '<td class="r">' + a.walk + '분</td>' +
+        '<td class="r">' + a.hh.toLocaleString("en-US") + '</td>' +
+      '</tr>';
+    }
+    wrap.innerHTML = '<table class="fin-tbl">' +
+      '<colgroup><col style="width:280px"><col style="width:110px"><col style="width:110px"><col style="width:138px"></colgroup>' +
+      '<thead><tr><th>아파트 단지</th><th class="r">입주</th><th class="r">도보</th><th class="r">세대 수</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody>' +
+      '<tfoot><tr><td colspan="3">선택 반경 합계 (도보 ' + S.radius + '분 이내)</td><td class="r">' + sumHouseholds().toLocaleString("en-US") + '</td></tr></tfoot>' +
+      '</table>';
+  } else {
+    unit.textContent = "(도보 10분 전수 현장 조사)";
+    var crows = "";
+    for (var j = 0; j < COMPS.length; j++) {
+      var c = COMPS[j];
+      var cIn = c.ring <= S.radius;
+      var cOn = S.poi === c.id;
+      crows += '<tr class="is-click' + (cOn ? ' is-on' : '') + (!cIn ? ' is-dim' : '') + '" data-poi="' + c.id + '">' +
+        '<td class="nw">' + c.name + '</td>' +
+        '<td class="nw">' + c.type + '</td>' +
+        '<td class="r nw">' + c.price + '</td>' +
+        '<td>' + c.weak + '</td>' +
+      '</tr>';
+    }
+    crows += '<tr class="is-us"><td class="nw">숨결 2호점 (예정)</td><td class="nw">6:1 · 1:1</td><td class="r nw">22만 원</td><td>무료 주차·체형평가·팀장 상주</td></tr>';
+    wrap.innerHTML = '<table class="fin-tbl">' +
+      '<colgroup><col style="width:166px"><col style="width:128px"><col style="width:82px"><col style="width:262px"></colgroup>' +
+      '<thead><tr><th>스튜디오</th><th>수업 형태</th><th class="r">월 환산</th><th>현장 확인 약점 / 차별점</th></tr></thead>' +
+      '<tbody>' + crows + '</tbody></table>';
+  }
+}
+
+function renderDetail() {
+  var p = findPoi(S.poi);
+  var badge = document.getElementById("pd-badge");
+  if (p.kind === "apt") {
+    document.getElementById("pd-name").textContent = p.d.name;
+    badge.className = "badge is-ok";
+    badge.textContent = "도보 " + p.d.walk + "분 · " + p.d.hh.toLocaleString("en-US") + "세대";
+    document.getElementById("pd-desc").textContent = p.d.desc;
+    document.getElementById("pd-meta").textContent = "입주 " + p.d.year + "년 · 다온메디컬빌딩 2층(전용 42평 · 2시간 무료 주차) 도보 생활권";
+  } else {
+    document.getElementById("pd-name").textContent = p.d.name;
+    badge.className = "badge is-neg";
+    badge.textContent = "도보 " + p.d.walk + "분 · " + p.d.price;
+    document.getElementById("pd-desc").textContent = p.d.diff;
+    document.getElementById("pd-meta").textContent = "형태: " + p.d.type + " · 확인 약점: " + p.d.weak;
+  }
+}
+
+function render() {
+  var rads = document.querySelectorAll(".rad");
+  for (var i = 0; i < rads.length; i++) {
+    rads[i].className = "btn rad" + (Number(rads[i].getAttribute("data-r")) === S.radius ? " is-on" : "");
+  }
+  var tabs = document.querySelectorAll(".tab");
+  for (var j = 0; j < tabs.length; j++) {
+    tabs[j].className = "btn tab" + (tabs[j].getAttribute("data-tab") === S.tab ? " is-on" : "");
+  }
+  drawMap();
+  renderTable();
+  renderDetail();
+}
+
+document.querySelector(".top-strip").addEventListener("click", function (e) {
+  var b = e.target.closest(".rad");
+  if (!b) { return; }
+  S.radius = Number(b.getAttribute("data-r"));
+  var cur = findPoi(S.poi);
+  if (cur.d.ring > S.radius) {
+    S.poi = S.tab === "apt" ? "a1" : "c1";
+  }
+  render();
+});
+
+document.querySelector(".tab-bar").addEventListener("click", function (e) {
+  var b = e.target.closest(".tab");
+  if (!b) { return; }
+  S.tab = b.getAttribute("data-tab");
+  S.poi = S.tab === "apt" ? "a1" : "c1";
+  render();
+});
+
+document.getElementById("area-map").addEventListener("click", function (e) {
+  var g = e.target.closest("g[data-poi]");
+  if (!g) { return; }
+  var id = g.getAttribute("data-poi");
+  S.poi = id;
+  S.tab = id.charAt(0) === "a" ? "apt" : "comp";
+  render();
+});
+
+document.getElementById("tbl-wrap").addEventListener("click", function (e) {
+  var tr = e.target.closest("tr[data-poi]");
+  if (!tr) { return; }
+  S.poi = tr.getAttribute("data-poi");
+  render();
+});
+
+render();
+
+D01.zero = function () {
+  S.radius = 10;
+  S.tab = "apt";
+  S.poi = "a1";
+  render();
+};
+
+D01.probe = function () {
+  return "radius=" + S.radius + ";tab=" + S.tab + ";poi=" + S.poi + ";households=" + sumHouseholds();
+};
+</script>
+</body>
+</html>

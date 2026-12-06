@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>문항 200개의 자동 평균은 가 모델 91.4점이 1위입니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-main {
+    display: flex;
+    gap: 26px;
+    margin-top: 14px;
+    height: 514px;
+    flex-shrink: 0;
+  }
+  .hero-col {
+    width: 392px;
+    background: var(--g-mat);
+    border: 2px solid var(--g-obsidian);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .hero-kicker { font-size: 18px; font-weight: 700; color: var(--g-ink2); }
+  .hero-num {
+    margin-top: 8px;
+    font-family: var(--g-serif);
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--g-obsidian);
+  }
+  .hero-leader {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .hero-ranks {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1.5px solid var(--g-obsidian);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rank-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+  }
+  .rank-diff { color: var(--g-ink2); font-weight: 500; }
+  .hero-note {
+    margin-top: auto;
+    padding: 14px 16px;
+    background: var(--g-wall);
+    border-left: 4px solid var(--g-obsidian);
+    font-size: 18px;
+    line-height: 1.48;
+    color: var(--g-obsidian);
+  }
+
+  .chart-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .chart-card {
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+    padding: 16px 20px 10px 20px;
+    height: 238px;
+  }
+  .tbl-card {
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+    flex: 1;
+    overflow: hidden;
+  }
+  .score-tbl { width: 100%; }
+  .score-tbl th, .score-tbl td {
+    height: 46px;
+    padding: 0 12px;
+    font-size: 18px;
+    border-bottom: 1px solid var(--g-rule);
+    text-align: right;
+  }
+  .score-tbl th:first-child, .score-tbl td:first-child { text-align: left; }
+  .score-tbl th {
+    background: var(--g-stone);
+    font-weight: 700;
+    color: var(--g-obsidian);
+  }
+  .score-tbl tr:last-child td { border-bottom: none; }
+  .score-tbl .is-hi { background: var(--g-sla-fill); font-weight: 700; }
+  .bar-rect {
+    transform-origin: left center;
+    transition: transform 320ms cubic-bezier(.2, .7, .2, 1);
+  }
+</style>
+</head>
+<body>
+<div class="exh-page">
+  <header class="exh-head">
+    <div class="exh-head-left">
+      <span class="deco-code">CATALOGUE 02 · AUTOMATED BENCHMARK (N = 200)</span>
+      <h1 class="exh-title">문항 200개의 자동 평균은 가 모델 91.4점이 1위입니다</h1>
+    </div>
+    <nav class="exh-nav">
+      <button type="button" class="nav-pill" data-goto="1">1장 표지</button>
+      <button type="button" class="nav-pill is-accent" data-goto="3">3장 관람 안내 →</button>
+    </nav>
+  </header>
+
+  <div class="ctrl-bar">
+    <div class="chip-row" role="group" aria-label="평가 축 선택">
+      <button type="button" class="chip is-on" data-axis="all">전체 평균</button>
+      <button type="button" class="chip" data-axis="acc">정확성 25%</button>
+      <button type="button" class="chip" data-axis="policy">규정 준수 25%</button>
+      <button type="button" class="chip" data-axis="tone">말투 25%</button>
+      <button type="button" class="chip" data-axis="comp">완결성 25%</button>
+    </div>
+    <div class="tnum" style="font-size:18px;color:var(--g-ink2);">4대 기준 균등 가중치 · 100점 만점</div>
+  </div>
+
+  <main class="s2-main">
+    <section class="hero-col">
+      <div class="hero-kicker" id="hero-kicker">전체 평균 1위</div>
+      <div class="hero-num tnum" id="hero-num">91.4점</div>
+      <div class="hero-leader" id="hero-leader"></div>
+      <div class="hero-ranks" id="hero-ranks"></div>
+      <div class="hero-note" id="axis-note"></div>
+    </section>
+
+    <section class="chart-col">
+      <div class="chart-card">
+        <svg id="bar-svg" width="740" height="208" viewBox="0 0 740 208"></svg>
+      </div>
+      <div class="tbl-card">
+        <table class="score-tbl" id="score-tbl">
+          <thead>
+            <tr>
+              <th>후보 모델</th>
+              <th data-col="all">전체 평균</th>
+              <th data-col="acc">정확성</th>
+              <th data-col="policy">규정 준수</th>
+              <th data-col="tone">말투</th>
+              <th data-col="comp">완결성</th>
+            </tr>
+          </thead>
+          <tbody id="score-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="exh-foot">
+    <div class="foot-stat tnum">평가 표본: 5대 고객 문의 유형 × 총 200문항 · 자동 채점 루브릭 점수</div>
+    <div class="foot-actions">
+      <button type="button" class="btn-primary" data-goto="3">3장 관람 안내 →</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var AXES = {
+  all:    { name: "전체 평균", key: "autoAvg", note: "문항 200개 자동 채점에서는 가 모델(91.4점)이 2위 나와 5.2점 차로 선두입니다." },
+  acc:    { name: "정확성",    key: "acc",     note: "정형 문답 위주의 자동 채점에서는 가 모델(90.0점)이 나 모델(88.8점)을 1.2점 앞섭니다." },
+  policy: { name: "규정 준수", key: "policy",  note: "규정 준수 항목만 떼어 보면 나 모델(90.4점)이 가 모델(88.4점)을 2.0점 앞섭니다." },
+  tone:   { name: "말투",      key: "tone",    note: "유려하고 친절한 문장 표현 덕분에 가 모델이 94.8점으로 가장 높은 점수를 받았습니다." },
+  comp:   { name: "완결성",    key: "comp",    note: "풍부한 부가 설명을 덧붙이는 가 모델(92.4점)이 자동 채점 루브릭에서 유리했습니다." }
+};
+
+var S = { axis: "all" };
+var chartReady = false;
+
+function initChart() {
+  if (chartReady) { return; }
+  var ms = ["A", "B", "C"], maxW = 500, svg = "", i;
+  var ticks = [0, 50, 75, 100];
+  for (i = 0; i < ticks.length; i++) {
+    var tx = 136 + Math.round(maxW * (ticks[i] / 100));
+    svg += '<line x1="' + tx + '" y1="16" x2="' + tx + '" y2="176" stroke="#C5C7C1" stroke-width="1"/>';
+    svg += '<text x="' + tx + '" y="200" text-anchor="middle" font-size="18" fill="#4A4D52">' + ticks[i] + '</text>';
+  }
+  for (i = 0; i < 3; i++) {
+    var m = D80.DATA.models[ms[i]];
+    var y = 26 + i * 52;
+    svg +=
+      '<text x="0" y="' + (y + 24) + '" font-size="19" font-weight="700" fill="#151618">' + m.shortName + '</text>' +
+      '<rect x="136" y="' + y + '" width="' + maxW + '" height="32" fill="#E5E6E1"/>' +
+      '<g transform="translate(136,' + y + ')">' +
+        '<rect class="bar-rect" id="bar-' + m.code + '" x="0" y="0" width="' + maxW + '" height="32" fill="' + m.color + '"/>' +
+      '</g>' +
+      '<text id="bval-' + m.code + '" x="648" y="' + (y + 24) + '" font-size="20" font-weight="700" fill="#151618"></text>';
+  }
+  document.getElementById("bar-svg").innerHTML = svg;
+  chartReady = true;
+}
+
+function getRanked(axis) {
+  var k = AXES[axis].key;
+  return ["A", "B", "C"].map(function (c) {
+    var m = D80.DATA.models[c];
+    return { code: c, model: m, val: m[k] };
+  }).sort(function (x, y) { return y.val - x.val; });
+}
+
+function render() {
+  initChart();
+  var ax = AXES[S.axis];
+  var ranked = getRanked(S.axis);
+  var top = ranked[0];
+
+  var chips = document.querySelectorAll(".chip");
+  var i;
+  for (i = 0; i < chips.length; i++) {
+    chips[i].classList.toggle("is-on", chips[i].getAttribute("data-axis") === S.axis);
+  }
+
+  document.getElementById("hero-kicker").textContent = ax.name + " 기준 1위";
+  document.getElementById("hero-num").textContent = top.val.toFixed(1) + "점";
+  document.getElementById("hero-leader").innerHTML =
+    '<span class="m-badge m-badge-' + top.code + '">' + top.model.shortName + '</span><span>' + top.model.type + '</span>';
+
+  var rHtml = "";
+  for (i = 1; i < 3; i++) {
+    var diff = (ranked[i].val - top.val).toFixed(1);
+    rHtml +=
+      '<div class="rank-line">' +
+        '<span>' + (i + 1) + '위 · ' + ranked[i].model.shortName + '</span>' +
+        '<span class="tnum"><strong>' + ranked[i].val.toFixed(1) + '점</strong> <span class="rank-diff">(' + diff + ')</span></span>' +
+      '</div>';
+  }
+  document.getElementById("hero-ranks").innerHTML = rHtml;
+  document.getElementById("axis-note").textContent = ax.note;
+
+  /* Update SVG Bar Chart in place so scaleX transition plays smoothly */
+  var ms = ["A", "B", "C"];
+  for (i = 0; i < 3; i++) {
+    var m = D80.DATA.models[ms[i]];
+    var val = m[ax.key];
+    var sc = val / 100;
+    var rectEl = document.getElementById("bar-" + m.code);
+    var valEl = document.getElementById("bval-" + m.code);
+    if (rectEl) { rectEl.style.transform = "scaleX(" + sc.toFixed(4) + ")"; }
+    if (valEl) { valEl.textContent = val.toFixed(1) + "점"; }
+  }
+
+  /* Table */
+  var ths = document.querySelectorAll("#score-tbl thead th");
+  for (i = 0; i < ths.length; i++) {
+    ths[i].classList.toggle("is-hi", ths[i].getAttribute("data-col") === S.axis);
+  }
+  var tb = "";
+  for (i = 0; i < 3; i++) {
+    var mm = D80.DATA.models[ms[i]];
+    tb +=
+      '<tr>' +
+        '<td><span class="m-badge m-badge-' + mm.code + '">' + mm.shortName + '</span></td>' +
+        '<td class="tnum' + (S.axis === "all" ? ' is-hi' : '') + '">' + mm.autoAvg.toFixed(1) + '</td>' +
+        '<td class="tnum' + (S.axis === "acc" ? ' is-hi' : '') + '">' + mm.acc.toFixed(1) + '</td>' +
+        '<td class="tnum' + (S.axis === "policy" ? ' is-hi' : '') + '">' + mm.policy.toFixed(1) + '</td>' +
+        '<td class="tnum' + (S.axis === "tone" ? ' is-hi' : '') + '">' + mm.tone.toFixed(1) + '</td>' +
+        '<td class="tnum' + (S.axis === "comp" ? ' is-hi' : '') + '">' + mm.comp.toFixed(1) + '</td>' +
+      '</tr>';
+  }
+  document.getElementById("score-tbody").innerHTML = tb;
+}
+
+document.addEventListener("click", function (e) {
+  var c = e.target && e.target.closest ? e.target.closest(".chip") : null;
+  if (c) {
+    S.axis = c.getAttribute("data-axis") || "all";
+    render();
+  }
+});
+
+D80.probe = function () {
+  var top = getRanked(S.axis)[0];
+  return "axis=" + S.axis + ";top=" + top.code + ";score=" + top.val.toFixed(1);
+};
+
+D80.zero = function () {
+  S.axis = "all";
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

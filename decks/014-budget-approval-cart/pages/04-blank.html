@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>결재</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  h1 { top: 14px; font-size: 28px; }
+  #paper { left: 40px; top: 64px; width: 860px; height: 616px; padding: 12px 22px 10px; font-family: "Noto Serif KR", "Batang", serif; font-weight: 400; }
+
+  #top { height: 106px; display: flex; justify-content: space-between; align-items: flex-start; }
+  #dumun { width: 420px; }
+  #dumun .co { font-size: 22px; font-weight: 700; height: 34px; line-height: 34px; margin-bottom: 4px; }
+  #dumun .drow { height: 26px; line-height: 26px; display: flex; white-space: nowrap; }
+  #dumun .dk { width: 84px; flex: none; font-weight: 700; }
+
+  #sign { height: 104px; border: 1.5px solid var(--c-ink); display: flex; font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  .shead { width: 28px; flex: none; background: var(--c-shade); font-weight: 500; border-right: 1px solid var(--c-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.3; }
+  .cell { width: 86px; height: 100%; flex: none; position: relative; border: 0; border-right: 1px solid var(--c-ink); background: var(--c-paper); padding: 0; }
+  .cell:last-child { border-right: 0; }
+  .cell .who { position: absolute; left: 0; right: 0; top: 0; height: 26px; line-height: 25px; background: var(--c-shade); border-bottom: 1px solid var(--c-ink); font-weight: 500; text-align: center; font-size: 18px; }
+  .cell .seal { position: absolute; left: 20px; top: 29px; width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--c-seal); color: var(--c-seal); font-family: "Noto Serif KR", "Batang", serif; font-weight: 700; font-size: 15px; line-height: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-7deg); }
+  .cell .seal.just { animation: sealIn .18s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+  @keyframes sealIn { from { opacity: 0; transform: rotate(-7deg) scale(1.7); } }
+  .cell .ask { position: absolute; left: 0; right: 0; top: 34px; height: 42px; line-height: 42px; text-align: center; color: var(--c-ink2); }
+  .cell .day { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; line-height: 24px; text-align: center; font-size: 18px; }
+  button.cell[aria-pressed="false"]:not(:disabled) { outline: 2px dashed var(--c-red); outline-offset: -4px; }
+  button.cell:disabled { cursor: default; }
+  button.cell:disabled .ask { color: #66635C; }
+
+  #subj { height: 34px; line-height: 31px; font-size: 20px; border-top: 1.5px solid var(--c-ink); border-bottom: 1px solid var(--c-ink); display: flex; align-items: center; white-space: nowrap; }
+  #subj .sk { width: 84px; flex: none; font-weight: 700; }
+  #lead { height: 30px; line-height: 30px; white-space: nowrap; }
+
+  #tb { width: 100%; table-layout: fixed; font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; margin-top: 2px; }
+  #tb th, #tb td { border: 1px solid var(--c-ink); white-space: nowrap; overflow: hidden; }
+  #tb thead tr { height: 28px; background: var(--c-shade); font-weight: 500; }
+  #tb thead th { padding: 0; text-align: center; font-weight: 500; }
+  #tb tbody tr { height: 30px; }
+  #tb tbody td { padding: 0 8px; height: 30px; line-height: 29px; }
+  #tb .c1 { padding: 0; text-align: center; }
+  #tb .c2 { position: relative; }
+  #tb .c3 { position: relative; text-align: right; }
+  #tb tbody tr[data-why="cut"], #tb tbody tr[data-why="dep"] { color: var(--c-red); }
+  #tb tbody tr[data-why="cut"] .c2::after, #tb tbody tr[data-why="cut"] .c3::after,
+  #tb tbody tr[data-why="dep"] .c2::after, #tb tbody tr[data-why="dep"] .c3::after {
+    content: ""; position: absolute; left: 6px; right: 6px; top: 11px; height: 3px;
+    box-sizing: content-box; border-top: 2px solid var(--c-red); border-bottom: 2px solid var(--c-red); pointer-events: none;
+  }
+  #psum { height: 32px; font-weight: 700; border-top: 1.5px solid var(--c-ink); }
+  #psum td { border-top: 1.5px solid var(--c-ink); padding: 0 8px; height: 32px; line-height: 30px; }
+  #sumN { text-align: center; }
+  #sumW { text-align: right; }
+
+  #cutline { height: 28px; line-height: 28px; margin-top: 3px; font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; white-space: nowrap; }
+  #attach { height: 26px; line-height: 26px; white-space: pre; }
+
+  #side { position: absolute; left: 924px; top: 64px; width: 316px; }
+  #stat { border: 1.5px solid var(--c-ink); padding: 10px 14px; background: var(--c-paper); }
+  .srow { line-height: 30px; display: flex; justify-content: space-between; align-items: baseline; white-space: nowrap; }
+  .srow strong { font-size: 20px; font-weight: 700; }
+  #guide { margin-top: 10px; min-height: 76px; word-break: keep-all; }
+  #stale { margin-top: 8px; padding: 8px 10px; background: var(--c-pink); border: 1.5px solid var(--c-red); color: var(--c-red); word-break: keep-all; }
+  #hand { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid var(--c-ink); }
+  #hand p { color: var(--c-ink2); margin-bottom: 8px; word-break: keep-all; }
+  #mgrid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mbtn { width: 56px; padding: 0; text-align: center; }
+  #mcap { margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+  #mcm, #mcp { width: 42px; padding: 0; text-align: center; }
+  #reset { position: absolute; left: 924px; top: 600px; }
+</style>
+</head>
+<body>
+<h1>고르신 조합 그대로 결재하시면, 빠진 것과 그 대가가 이 파일에 남습니다</h1>
+
+<section id="paper" class="box">
+  <div id="top">
+    <div id="dumun">
+      <div class="co">(주)솥마루식품</div>
+      <div class="drow"><span class="dk">수신</span><span>내부결재</span></div>
+      <div class="drow"><span class="dk">문서번호</span><span class="num">품질관리팀-2026-118 (2026. 12. 4.)</span></div>
+    </div>
+    <div id="sign">
+      <div class="shead"><span>결</span><span>재</span></div>
+      <div class="cell">
+        <span class="who">★담당</span>
+        <span class="seal"><span>표은</span><span>호</span></span>
+        <span class="day num">12. 4.</span>
+      </div>
+      <div class="cell">
+        <span class="who">팀장</span>
+        <span class="seal"><span>서윤</span><span>경</span></span>
+        <span class="day num">12. 4.</span>
+      </div>
+      <button type="button" class="cell" id="okF" aria-pressed="false">
+        <span class="who">재무팀장</span>
+        <span class="ask" id="askF">협조</span>
+        <span class="seal" id="sealF" hidden><span>곽동</span><span>민</span></span>
+        <span class="day num" id="dayF" hidden>12. 8.</span>
+      </button>
+      <button type="button" class="cell" id="okP" aria-pressed="false">
+        <span class="who">공장장</span>
+        <span class="ask" id="askP">결재</span>
+        <span class="seal" id="sealP" hidden><span>방기</span><span>철</span></span>
+        <span class="day num" id="dayP" hidden>12. 8.</span>
+      </button>
+    </div>
+  </div>
+  <div id="subj"><span class="sk">제목</span><span>2027년도 이물 관리 예산 집행 품의</span></div>
+  <p id="lead">2027년도 이물 관리 예산을 아래와 같이 품의하오니 재가하여 주시기 바랍니다.</p>
+  <table id="tb">
+    <colgroup>
+      <col style="width: 44px;">
+      <col style="width: 322px;">
+      <col style="width: 140px;">
+      <col>
+    </colgroup>
+    <thead>
+      <tr>
+        <th>번호</th>
+        <th>항목</th>
+        <th>금액(원)</th>
+        <th>비고(제외 시 잃는 것)</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+    <tfoot>
+      <tr id="psum">
+        <td colspan="2" id="sumN" class="num"></td>
+        <td colspan="2" id="sumW" class="num"></td>
+      </tr>
+    </tfoot>
+  </table>
+  <div id="cutline" class="num"></div>
+  <div id="attach">붙임  1. 견적 근거 1부.  2. 2026년 이물 클레임 내역 1부.  끝.</div>
+</section>
+
+<aside id="side">
+  <div id="stat">
+    <div class="srow"><span>한도</span><strong id="sCap" class="num"></strong></div>
+    <div class="srow"><span>합계</span><strong id="sSum" class="num"></strong></div>
+    <div class="srow"><span>남는 원인(클레임 7건 중)</span><strong id="sLeft" class="num"></strong></div>
+  </div>
+  <p id="guide"></p>
+  <div id="stale" hidden>결재 뒤 장바구니가 바뀌었습니다. 이 품의서는 결재한 조합 그대로입니다.</div>
+  <div id="hand">
+    <p>장바구니 값을 받지 못했습니다. 번호를 눌러 직접 맞춥니다.</p>
+    <div id="mgrid"></div>
+    <div id="mcap">
+      <span>한도</span>
+      <button type="button" id="mcm" class="btn" aria-label="한도 100만 원 내리기">−</button>
+      <button type="button" id="mcp" class="btn" aria-label="한도 100만 원 올리기">+</button>
+      <button type="button" id="mc9" class="btn">9,000만</button>
+    </div>
+  </div>
+</aside>
+
+<button type="button" id="reset" class="btn">처음으로</button>
+
+<footer class="doc-foot">
+  <span>품질관리팀 서식 제7호(예산 품의)</span>
+  <span>- 4 -</span>
+  <span>210㎜×297㎜</span>
+</footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var tbodyEl = document.getElementById("tbody");
+var mgridEl = document.getElementById("mgrid");
+
+D14.ITEMS.forEach(function (it) {
+  var tr = document.createElement("tr");
+  tr.id = "p" + it.no;
+  tr.innerHTML =
+    '<td class="c1 num">' + it.no + '</td>' +
+    '<td class="c2">' + it.name + '</td>' +
+    '<td class="c3 num">' + D14.num(it.man * 10000) + '</td>' +
+    '<td class="c4"></td>';
+  tbodyEl.appendChild(tr);
+
+  var mb = document.createElement("button");
+  mb.type = "button";
+  mb.id = "m" + it.no;
+  mb.className = "btn mbtn num";
+  mb.textContent = String(it.no);
+  mgridEl.appendChild(mb);
+});
+
+var S = { src: "first", w: D14.FULL, cap: D14.CAPMAX, ok: { f: 0, p: 0 }, stale: 0, armed: "", just: "" };
+var armT = null;
+
+function isLock() {
+  return !!(S.ok.f || S.ok.p);
+}
+
+function disarm() {
+  if (armT !== null) {
+    PH.stop(armT);
+    armT = null;
+  }
+  S.armed = "";
+}
+
+function loadKept() {
+  disarm();
+  var d = D14.clean(PH.kept("deal", null));
+  if (d) {
+    S.w = d.w;
+    S.cap = d.cap;
+    S.src = PH.kept("src", null) === "p3" ? "p3" : "hand";
+    var k = PH.kept("ok", null) || {};
+    S.ok = { f: k.f ? 1 : 0, p: k.p ? 1 : 0 };
+  } else {
+    S.src = "first";
+    S.w = D14.FULL;
+    S.cap = D14.CAPMAX;
+    S.ok = { f: 0, p: 0 };
+  }
+  S.stale = 0;
+  S.just = "";
+}
+
+function render() {
+  var c = D14.calc(S.w, S.cap);
+  var lock = isLock();
+  var canSign = c.fit && c.n >= 1;
+
+  document.documentElement.setAttribute("data-src", S.src);
+  document.documentElement.setAttribute("data-lock", lock ? "1" : "0");
+
+  D14.ITEMS.forEach(function (it) {
+    var why = D14.why(it.no, c);
+    var tr = document.getElementById("p" + it.no);
+    tr.setAttribute("data-why", why);
+    tr.querySelector(".c4").textContent = D14.lose(it.no, c, true);
+
+    var mb = document.getElementById("m" + it.no);
+    if (why === "") {
+      mb.disabled = false;
+      mb.setAttribute("aria-pressed", "true");
+    } else if (why === "cut") {
+      mb.disabled = false;
+      mb.setAttribute("aria-pressed", "false");
+    } else {
+      mb.disabled = true;
+      mb.setAttribute("aria-pressed", "false");
+    }
+  });
+
+  document.getElementById("sumN").textContent = "집행 " + c.n + "항목 · 한도 " + D14.won(c.cap);
+  document.getElementById("sumW").textContent = D14.gum(c.sum);
+
+  var cutline = document.getElementById("cutline");
+  if (c.out.length > 0) {
+    cutline.className = "num red";
+    cutline.textContent = "제외 " + c.out.length + "항목 금" + D14.num(c.cut * 10000) + "원 · 2026년 클레임 7건 중 " + c.left.length + "건의 원인이 남음(원안 2건)";
+  } else {
+    cutline.className = "num";
+    cutline.textContent = "제외 항목 없음(원안) · 2026년 클레임 7건 중 2건의 원인이 남음";
+  }
+
+  [["f", "F"], ["p", "P"]].forEach(function (pair) {
+    var k = pair[0], K = pair[1];
+    var on = !!S.ok[k];
+    var btn = document.getElementById("ok" + K);
+    var ask = document.getElementById("ask" + K);
+    var seal = document.getElementById("seal" + K);
+    var day = document.getElementById("day" + K);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.disabled = !on && !canSign;
+    ask.hidden = on;
+    seal.hidden = !on;
+    day.hidden = !on;
+    seal.className = (on && S.just === k) ? "seal just" : "seal";
+  });
+
+  document.getElementById("sCap").textContent = D14.won(c.cap);
+  var sSum = document.getElementById("sSum");
+  sSum.textContent = D14.won(c.sum);
+  sSum.className = c.fit ? "num" : "num red";
+  document.getElementById("sLeft").textContent = c.left.length + "건";
+
+  var guide = document.getElementById("guide");
+  if (S.ok.p) {
+    guide.className = "";
+    guide.textContent = "2026. 12. 8. 결재 완료. 저장하면 이 품의서가 파일에 남습니다.";
+  } else if (S.ok.f) {
+    guide.className = "";
+    guide.textContent = "재무팀장 협조 완료. 공장장 결재란이 남았습니다.";
+  } else if (c.n === 0) {
+    guide.className = "red";
+    guide.textContent = "집행할 항목이 없어 결재란이 닫혀 있습니다.";
+  } else if (!c.fit) {
+    guide.className = "red";
+    guide.textContent = "합계가 한도를 " + D14.won(c.over) + " 넘어 결재란이 닫혀 있습니다. 장바구니에서 맞춰 주십시오.";
+  } else {
+    guide.className = "";
+    guide.textContent = "결재란의 빈칸을 누르면 도장이 찍힙니다.";
+  }
+
+  document.getElementById("stale").hidden = !(lock && S.stale === 1);
+  document.getElementById("hand").hidden = lock || S.src === "p3";
+  document.getElementById("mcm").disabled = S.cap <= D14.CAPMIN;
+  document.getElementById("mcp").disabled = S.cap >= D14.CAPMAX;
+  document.getElementById("mc9").setAttribute("aria-pressed", S.cap === 9000 ? "true" : "false");
+
+  var reset = document.getElementById("reset");
+  reset.disabled = !(lock || S.src === "hand");
+  reset.textContent = S.armed === "wipe" ? "한 번 더 누르면 지웁니다" : "처음으로";
+}
+
+function take(x) {
+  var d = D14.clean(x);
+  if (!isLock()) {
+    if (d) {
+      S.src = "p3";
+      S.w = d.w;
+      S.cap = d.cap;
+    }
+    S.stale = 0;
+  } else {
+    S.stale = (d && (d.w !== S.w || d.cap !== S.cap)) ? 1 : 0;
+  }
+  S.just = "";
+  render();
+}
+
+function stamp(k) {
+  var c = D14.calc(S.w, S.cap);
+  if (S.ok[k]) {
+    S.ok[k] = 0;
+    S.just = "";
+    if (isLock()) {
+      PH.keep("ok", { f: S.ok.f, p: S.ok.p });
+      render();
+    } else {
+      PH.keep("ok", null);
+      if (S.src !== "hand") {
+        PH.keep("deal", null);
+        PH.keep("src", null);
+      }
+      take(D14.shGet("cart", null));
+    }
+  } else {
+    if (!c.fit || c.n < 1) { return; }
+    S.ok[k] = 1;
+    S.just = k;
+    PH.keep("deal", { v: 1, w: S.w, cap: S.cap });
+    PH.keep("src", S.src);
+    PH.keep("ok", { f: S.ok.f, p: S.ok.p });
+    render();
+  }
+}
+
+function keepHand() {
+  S.src = "hand";
+  S.just = "";
+  PH.keep("deal", { v: 1, w: S.w, cap: S.cap });
+  PH.keep("src", "hand");
+  render();
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target && e.target.closest ? e.target.closest("button") : null;
+  var id = (b && b.id) ? b.id : "";
+  if (S.armed && id !== "reset") {
+    disarm();
+    render();
+  }
+  if (!b || b.disabled) { return; }
+  if (id === "okF") { stamp("f"); b.blur(); return; }
+  if (id === "okP") { stamp("p"); b.blur(); return; }
+  var m = /^m([1-9])$/.exec(id);
+  if (m) {
+    var idx = Number(m[1]) - 1;
+    var ch = S.w.charAt(idx) === "1" ? "0" : "1";
+    S.w = S.w.slice(0, idx) + ch + S.w.slice(idx + 1);
+    keepHand();
+    b.blur();
+    return;
+  }
+  if (id === "mcm") { S.cap = Math.max(D14.CAPMIN, S.cap - D14.CAPSTEP); keepHand(); b.blur(); return; }
+  if (id === "mcp") { S.cap = Math.min(D14.CAPMAX, S.cap + D14.CAPSTEP); keepHand(); b.blur(); return; }
+  if (id === "mc9") { S.cap = 9000; keepHand(); b.blur(); return; }
+  if (id === "reset") {
+    if (S.armed === "wipe") {
+      disarm();
+      PH.keep("deal", null);
+      PH.keep("ok", null);
+      PH.keep("src", null);
+      loadKept();
+      take(D14.shGet("cart", null));
+    } else {
+      S.armed = "wipe";
+      S.just = "";
+      render();
+      if (!PH.still()) {
+        armT = PH.wait(4000, function () {
+          armT = null;
+          S.armed = "";
+          render();
+        });
+      }
+    }
+    b.blur();
+  }
+});
+
+D14.take = take;
+
+D14.probe = function () {
+  var c = D14.calc(S.w, S.cap);
+  var handOn = document.getElementById("hand").hidden ? 0 : 1;
+  return "src=" + S.src + ";" + D14.key(c) + ";ok=" + S.ok.f + S.ok.p + ";lock=" + (isLock() ? 1 : 0) + ";stale=" + S.stale + ";hand=" + handOn;
+};
+
+D14.go = function (spec) {
+  var o = D14.spec(spec);
+  disarm();
+  S.just = "";
+  S.stale = 0;
+  S.src = (o.src === "p3" || o.src === "hand" || o.src === "first") ? o.src : "first";
+  S.w = (o.w && D14.okW(o.w)) ? o.w : D14.FULL;
+  S.cap = (o.cap && D14.okCap(Number(o.cap))) ? Number(o.cap) : D14.CAPMAX;
+  if (o.ok && /^[01]{2}$/.test(o.ok)) {
+    S.ok = { f: Number(o.ok.charAt(0)), p: Number(o.ok.charAt(1)) };
+  } else {
+    S.ok = { f: 0, p: 0 };
+  }
+  if (o.then) {
+    var parts = o.then.split("/");
+    var tv = { v: 1, w: parts[0], cap: Number(parts[1]) };
+    D14.shSet("cart", tv);
+    take(tv);
+  } else {
+    render();
+  }
+  return D14.probe();
+};
+
+D14.again = function () {
+  loadKept();
+  take(D14.shGet("cart", null));
+  return D14.probe();
+};
+
+D14.zero = function () {
+  disarm();
+  PH.keep("deal", null);
+  PH.keep("ok", null);
+  PH.keep("src", null);
+  loadKept();
+  take(D14.shGet("cart", null));
+  return D14.probe();
+};
+
+D14.fit = function () {
+  var sels = "h1, #dumun .co, #dumun .drow, #subj, #lead, #tb th, #tb td, #cutline, #attach, #stat .srow, #reset, #mcap .btn";
+  var ov = [].filter.call(document.querySelectorAll(sels), function (e) {
+    return e.getClientRects().length > 0 && e.scrollWidth > e.clientWidth + 1;
+  }).length;
+  var p = document.getElementById("paper").getBoundingClientRect();
+  var a = document.getElementById("attach").getBoundingClientRect();
+  var rem = Math.round(p.bottom - 1.5 - a.bottom);
+  return ov + "/" + rem;
+};
+
+loadKept();
+take(D14.shGet("cart", null));
+PH.onShow(function () { take(D14.shGet("cart", null)); });
+PH.onHide(function () { if (S.armed) { disarm(); render(); } });
+if (document.documentElement.getAttribute("data-start")) {
+  D14.go(document.documentElement.getAttribute("data-start"));
+}
+</script>
+</body>
+</html>

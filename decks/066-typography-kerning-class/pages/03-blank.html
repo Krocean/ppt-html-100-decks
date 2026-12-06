@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>같은 글꼴이라도 글자 사이를 직접 끌어 맞추면 인상이 달라집니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-info {
+    position: absolute;
+    top: 128px;
+    left: 48px;
+    width: 1184px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s3-guide {
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--d-ink2);
+  }
+  .s3-width-read {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+    padding: 6px 14px;
+    background: var(--d-bg2);
+    border: 1px solid var(--d-line);
+  }
+  .s3-stage {
+    position: absolute;
+    top: 190px;
+    left: 48px;
+    width: 1184px;
+    height: 256px;
+    border-top: 2px solid var(--d-ink);
+    border-bottom: 2px solid var(--d-ink);
+    background-color: var(--d-bg);
+    overflow: hidden;
+  }
+  .s3-rail {
+    position: absolute;
+    top: 26px;
+    left: 32px;
+    width: 1120px;
+    height: 228px;
+  }
+  .s3-glyph {
+    top: 46px;
+    width: 78px;
+    height: 108px;
+    font-size: 84px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--d-ink);
+  }
+  .s3-glyph.is-anchor {
+    cursor: default;
+  }
+  .s3-glyph.is-move {
+    cursor: ew-resize;
+  }
+  .s3-glyph.is-move:hover {
+    color: var(--d-red);
+  }
+  .s3-glyph.is-sel {
+    color: var(--d-red);
+  }
+  .s3-anchor-tag {
+    position: absolute;
+    top: 168px;
+    left: 180px;
+    width: 78px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink2);
+  }
+  .s3-gap-bar {
+    position: absolute;
+    top: 162px;
+    height: 8px;
+    background: var(--d-grid);
+    pointer-events: none;
+  }
+  .s3-gap-bar.is-sel {
+    background: var(--d-red);
+    height: 10px;
+    top: 161px;
+  }
+  .s3-gap-line-l, .s3-gap-line-r {
+    position: absolute;
+    top: 42px;
+    width: 1px;
+    height: 120px;
+    background: var(--d-red);
+    pointer-events: none;
+  }
+  .s3-pills {
+    position: absolute;
+    top: 462px;
+    left: 48px;
+    width: 1184px;
+    height: 78px;
+    display: flex;
+    gap: 16px;
+  }
+  .gap-pill {
+    flex: 1;
+    height: 78px;
+    padding: 8px 12px;
+    border: 1px solid var(--d-line);
+    border-top: 4px solid var(--d-line);
+    background: var(--d-bg);
+    color: var(--d-ink);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    text-align: left;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+  }
+  .gap-pill:hover {
+    border-color: var(--d-ink);
+  }
+  .gap-pill.is-changed {
+    border-top-color: var(--d-red);
+  }
+  .gap-pill.is-on {
+    background: var(--d-ink);
+    border-color: var(--d-ink);
+    border-top-color: var(--d-red);
+    color: var(--d-bg);
+  }
+  .gap-pill-top {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .gap-pill-val {
+    font-size: 20px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .gap-pill.is-on .gap-pill-val {
+    color: var(--d-bg);
+  }
+  .s3-ctrl {
+    position: absolute;
+    top: 556px;
+    left: 48px;
+    width: 1184px;
+    height: 94px;
+    padding: 0 22px;
+    background: var(--d-bg2);
+    border: 1px solid var(--d-line);
+    border-left: 4px solid var(--d-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .s3-ctrl-meta {
+    width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .s3-sel-label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .s3-sel-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--d-red-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .s3-ctrl-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s3-ctrl-btns .d-btn {
+    min-width: 72px;
+    height: 46px;
+  }
+  .s3-hint {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-ink2);
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+<div class="d-slide">
+  <div class="d-top-bar"></div>
+  <div id="head-slot"></div>
+  <h1 class="d-title">같은 글꼴이라도 글자 사이를 직접 끌어 맞추면 인상이 달라집니다</h1>
+
+  <div class="s3-info">
+    <div class="s3-guide">글자를 좌우로 끌어 사이를 맞추거나, 아래 칸을 누른 뒤 −/+ 단추로 1px씩 조절해 보세요.</div>
+    <div id="total-w" class="s3-width-read">전체 폭 658px (초기 대비 0px)</div>
+  </div>
+
+  <div class="s3-stage d-grid-bg">
+    <div class="d-ruler" id="s3-ruler" data-deco="1"></div>
+    <div class="s3-rail" id="s3-rail">
+      <div class="s3-gap-line-l" id="guide-l"></div>
+      <div class="s3-gap-line-r" id="guide-r"></div>
+      <div id="gap-bars"></div>
+      <div id="glyph-layer"></div>
+      <div class="s3-anchor-tag">▲ 기준</div>
+    </div>
+  </div>
+
+  <div class="s3-pills" id="gap-pills"></div>
+
+  <div class="s3-ctrl">
+    <div class="s3-ctrl-meta">
+      <div class="s3-sel-label" id="sel-label">선택 칸: 1번 · 이—용 (음절 사이)</div>
+      <div class="s3-sel-val" id="sel-val">현재 간격 10px</div>
+    </div>
+    <div class="s3-ctrl-btns">
+      <button type="button" class="d-btn" id="btn-m5">−5px</button>
+      <button type="button" class="d-btn" id="btn-m1">−1px</button>
+      <button type="button" class="d-btn" id="btn-p1">+1px</button>
+      <button type="button" class="d-btn" id="btn-p5">+5px</button>
+    </div>
+    <div class="s3-hint" id="sel-hint"></div>
+  </div>
+
+  <div class="d-foot">
+    <div class="d-foot-msg" id="s3-status">수정된 칸 0 / 6 · 다음 장(4장)에서 강사 답과 겹쳐 봅니다</div>
+    <div class="d-foot-actions">
+      <button type="button" class="d-btn is-sub" id="btn-reset">처음으로</button>
+      <button type="button" class="d-btn is-solid" data-goto="4">4장에서 겹쳐 보기 →</button>
+      <span class="d-page-idx" data-deco="1">03 / 09</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var BASE_X = 180;
+var DATA = D66.DATA;
+
+function validGaps(arr) {
+  if (!arr || arr.length !== 6) { return null; }
+  var out = [], i, v, sp;
+  for (i = 0; i < 6; i++) {
+    v = Number(arr[i]);
+    sp = DATA.gapSpecs[i];
+    if (isNaN(v)) { return null; }
+    out.push(D66.clamp(Math.round(v), sp.min, sp.max));
+  }
+  return out;
+}
+
+function loadInitial() {
+  var kept = PH.kept("gaps", null);
+  var g = kept && validGaps(kept.v);
+  if (g) {
+    D66.shSet("gaps", { v: D66.cloneArr(g), touched: !!kept.touched });
+    return { gaps: g, sel: 0, touched: !!kept.touched };
+  }
+  return { gaps: D66.cloneArr(DATA.rawGaps), sel: 0, touched: false };
+}
+
+var S = loadInitial();
+var drag = null;
+
+document.getElementById("head-slot").innerHTML = D66.buildHeader(3);
+
+(function buildRuler() {
+  var r = document.getElementById("s3-ruler");
+  var html = "";
+  for (var x = 0; x <= 1100; x += 100) {
+    html += '<span class="d-tick" style="left:' + (x + 32) + 'px">' + x + 'px</span>';
+  }
+  r.innerHTML = html;
+})();
+
+var glyphLayer = document.getElementById("glyph-layer");
+var gapBarsEl = document.getElementById("gap-bars");
+var pillsEl = document.getElementById("gap-pills");
+
+var tileEls = [];
+var barEls = [];
+var pillEls = [];
+
+(function buildDOM() {
+  var i, el, sp;
+  for (i = 0; i < DATA.glyphs.length; i++) {
+    el = document.createElement("div");
+    el.className = "glyph-tile s3-glyph " + (i === 0 ? "is-anchor" : "is-move");
+    el.setAttribute("data-idx", String(i));
+    el.textContent = DATA.glyphs[i];
+    glyphLayer.appendChild(el);
+    tileEls.push(el);
+  }
+  for (i = 0; i < 6; i++) {
+    sp = DATA.gapSpecs[i];
+    var b = document.createElement("div");
+    b.className = "s3-gap-bar";
+    gapBarsEl.appendChild(b);
+    barEls.push(b);
+
+    var p = document.createElement("button");
+    p.type = "button";
+    p.className = "gap-pill";
+    p.setAttribute("data-gap", String(i));
+    p.innerHTML = '<span class="gap-pill-top">' + (i + 1) + ' · ' + sp.pair + '</span>' +
+      '<span class="gap-pill-val"></span>';
+    pillsEl.appendChild(p);
+    pillEls.push(p);
+  }
+})();
+
+function saveState() {
+  var payload = { v: D66.cloneArr(S.gaps), touched: S.touched };
+  PH.keep("gaps", payload);
+  D66.shSet("gaps", payload);
+}
+
+function render() {
+  var xs = D66.calcPositions(7, DATA.cellW, S.gaps);
+  var w = D66.calcWidth(7, DATA.cellW, S.gaps);
+  var rawW = D66.calcWidth(7, DATA.cellW, DATA.rawGaps);
+  var dw = w - rawW;
+  var moved = D66.countMoved(S.gaps, DATA.rawGaps);
+
+  for (var i = 0; i < tileEls.length; i++) {
+    tileEls[i].style.transform = "translate3d(" + (BASE_X + xs[i]) + "px, 0, 0)";
+    tileEls[i].classList.toggle("is-sel", i === S.sel + 1);
+  }
+
+  for (var g = 0; g < 6; g++) {
+    var leftEdge = BASE_X + xs[g] + DATA.cellW;
+    var rightEdge = BASE_X + xs[g + 1];
+    var barL = Math.min(leftEdge, rightEdge);
+    var barW = Math.max(4, Math.abs(rightEdge - leftEdge));
+    barEls[g].style.left = barL + "px";
+    barEls[g].style.width = barW + "px";
+    barEls[g].classList.toggle("is-sel", g === S.sel);
+
+    var changed = S.gaps[g] !== DATA.rawGaps[g];
+    pillEls[g].classList.toggle("is-on", g === S.sel);
+    pillEls[g].classList.toggle("is-changed", changed);
+    pillEls[g].querySelector(".gap-pill-val").textContent = (S.gaps[g] > 0 ? "+" : "") + S.gaps[g] + "px";
+  }
+
+  var gl = document.getElementById("guide-l");
+  var gr = document.getElementById("guide-r");
+  gl.style.left = (BASE_X + xs[S.sel] + DATA.cellW) + "px";
+  gr.style.left = (BASE_X + xs[S.sel + 1]) + "px";
+
+  var sp = DATA.gapSpecs[S.sel];
+  var curVal = S.gaps[S.sel];
+  document.getElementById("total-w").textContent =
+    "전체 폭 " + w + "px (초기 대비 " + (dw > 0 ? "+" + dw : dw) + "px)";
+  document.getElementById("sel-label").textContent =
+    "선택 칸: " + (S.sel + 1) + "번 · " + sp.pair + " (" + sp.kind + ")";
+  document.getElementById("sel-val").textContent =
+    "현재 " + curVal + "px (범위 " + sp.min + "~+" + sp.max + "px)";
+  document.getElementById("sel-hint").textContent = sp.hint;
+  document.getElementById("s3-status").textContent =
+    "수정된 칸 " + moved + " / 6 · 다음 장(4장)에서 강사 답과 겹쳐 봅니다";
+
+  document.getElementById("btn-m5").disabled = curVal <= sp.min;
+  document.getElementById("btn-m1").disabled = curVal <= sp.min;
+  document.getElementById("btn-p1").disabled = curVal >= sp.max;
+  document.getElementById("btn-p5").disabled = curVal >= sp.max;
+}
+
+function nudge(delta) {
+  var sp = DATA.gapSpecs[S.sel];
+  var next = D66.clamp(S.gaps[S.sel] + delta, sp.min, sp.max);
+  if (next !== S.gaps[S.sel]) {
+    S.gaps[S.sel] = next;
+    S.touched = true;
+    saveState();
+  }
+  render();
+}
+
+document.getElementById("btn-m5").addEventListener("click", function () { nudge(-5); });
+document.getElementById("btn-m1").addEventListener("click", function () { nudge(-1); });
+document.getElementById("btn-p1").addEventListener("click", function () { nudge(1); });
+document.getElementById("btn-p5").addEventListener("click", function () { nudge(5); });
+
+pillsEl.addEventListener("click", function (e) {
+  var b = e.target.closest(".gap-pill");
+  if (!b) { return; }
+  S.sel = Number(b.getAttribute("data-gap"));
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.gaps = D66.cloneArr(DATA.rawGaps);
+  S.sel = 0;
+  S.touched = false;
+  PH.keep("gaps", null);
+  D66.shDel("gaps");
+  render();
+});
+
+/* 끌기 + 누르기 공존 규칙: pointerdown 에서 setPointerCapture 하지 않음 */
+glyphLayer.addEventListener("pointerdown", function (e) {
+  var tile = e.target.closest(".s3-glyph.is-move");
+  if (!tile) { return; }
+  var idx = Number(tile.getAttribute("data-idx"));
+  drag = {
+    idx: idx,
+    gapIdx: idx - 1,
+    startX: e.clientX,
+    startVal: S.gaps[idx - 1],
+    dragging: false,
+    pointerId: e.pointerId,
+    el: tile
+  };
+});
+
+document.addEventListener("pointermove", function (e) {
+  if (!drag) { return; }
+  var dx = e.clientX - drag.startX;
+  if (!drag.dragging && Math.abs(dx) > 4) {
+    drag.dragging = true;
+    for (var i = 0; i < tileEls.length; i++) { tileEls[i].classList.add("is-dragging"); }
+    try { drag.el.setPointerCapture(drag.pointerId); } catch (_) { }
+  }
+  if (drag.dragging) {
+    var sp = DATA.gapSpecs[drag.gapIdx];
+    S.gaps[drag.gapIdx] = D66.clamp(Math.round(drag.startVal + dx), sp.min, sp.max);
+    S.sel = drag.gapIdx;
+    S.touched = true;
+    render();
+  }
+});
+
+function endDrag() {
+  if (!drag) { return; }
+  var wasDrag = drag.dragging;
+  var gIdx = drag.gapIdx;
+  drag = null;
+  for (var i = 0; i < tileEls.length; i++) { tileEls[i].classList.remove("is-dragging"); }
+  if (wasDrag) {
+    saveState();
+    render();
+  } else {
+    S.sel = gIdx;
+    render();
+  }
+}
+
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+
+glyphLayer.addEventListener("click", function (e) {
+  var tile = e.target && e.target.closest && e.target.closest(".s3-glyph.is-move");
+  if (!tile) { return; }
+  S.sel = Number(tile.getAttribute("data-idx")) - 1;
+  render();
+});
+
+PH.onShow(function () {
+  if (S.touched) {
+    D66.shSet("gaps", { v: D66.cloneArr(S.gaps), touched: true });
+  }
+  render();
+});
+
+D66.probe = function () {
+  var w = D66.calcWidth(7, DATA.cellW, S.gaps);
+  var moved = D66.countMoved(S.gaps, DATA.rawGaps);
+  return "gaps=" + S.gaps.join(",") + ";w=" + w + ";sel=" + S.sel + ";moved=" + moved;
+};
+
+D66.zero = function () {
+  S = { gaps: D66.cloneArr(DATA.rawGaps), sel: 0, touched: false };
+  PH.keep("gaps", null);
+  D66.shDel("gaps");
+  render();
+};
+
+D66.go = function (st) {
+  if (st && st.gaps) {
+    var g = validGaps(st.gaps);
+    if (g) {
+      S.gaps = g;
+      S.touched = D66.countMoved(g, DATA.rawGaps) > 0;
+    }
+  }
+  if (st && typeof st.sel === "number") { S.sel = D66.clamp(st.sel, 0, 5); }
+  render();
+};
+
+D66.testTapJitter = function (px) {
+  var tile = glyphLayer.querySelector('.s3-glyph[data-idx="2"]');
+  var r = tile.getBoundingClientRect();
+  var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  tile.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: cx, clientY: cy, pointerId: 1 }));
+  document.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: cx + px, clientY: cy, pointerId: 1 }));
+  document.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: cx + px, clientY: cy, pointerId: 1 }));
+};
+
+render();
+</script>
+</body>
+</html>

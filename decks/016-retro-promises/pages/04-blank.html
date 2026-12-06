@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>표 주기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../shared/retro.css">
+<style>
+  .s4-head {
+    margin-top: 6px;
+    flex: 0 0 auto;
+  }
+
+  .s4-title {
+    white-space: nowrap;
+  }
+
+  /* Fixed-height row so card coordinates never shift when bridge s1 appears */
+  .s4-bridge-row {
+    margin-top: 4px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .s4-bridge-msg {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--rb-blue);
+    white-space: nowrap;
+  }
+
+  .s4-bridge-msg.is-locked {
+    color: var(--rb-ink);
+    font-weight: 700;
+  }
+
+  .s4-newround-btn {
+    height: 30px;
+    padding: 0 14px;
+    font-size: 15px;
+    border-color: var(--rb-red);
+    color: var(--rb-red);
+  }
+
+  .s4-newround-btn.is-armed {
+    background: var(--rb-red);
+    color: #FFFFFF;
+  }
+
+  .s4-newround-btn.is-hidden {
+    display: none;
+  }
+
+  /* Main body: left voter rail + 5x3 card grid */
+  .s4-main {
+    margin-top: 8px;
+    height: 438px;
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+    flex: 0 0 auto;
+  }
+
+  .s4-rail {
+    width: 190px;
+    flex: 0 0 190px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 7px;
+    padding-top: 2px;
+  }
+
+  .s4-voter-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .s4-turn-tag {
+    display: none;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 18px;
+    color: var(--rb-blue);
+    padding-left: 10px;
+    margin-bottom: 3px;
+    white-space: nowrap;
+  }
+
+  .s4-voter-wrap.is-active .s4-turn-tag {
+    display: block;
+  }
+
+  .s4-voter {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    justify-content: space-between;
+    font-size: 17px;
+    font-weight: 500;
+    border-color: rgba(31, 42, 55, 0.32);
+  }
+
+  .s4-voter.is-on {
+    border-color: var(--rb-ink);
+    font-weight: 700;
+  }
+
+  .s4-voter.is-done {
+    color: var(--rb-muted);
+    border-color: var(--rb-line);
+    cursor: default;
+  }
+
+  .s4-voter.is-done:hover {
+    transform: none;
+  }
+
+  .s4-voter.is-locked {
+    cursor: default;
+  }
+
+  .s4-voter.is-locked:hover {
+    transform: none;
+  }
+
+  .s4-vmk {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .s4-voter .rb-mk {
+    left: -12px;
+    top: -6px;
+    width: calc(100% + 24px);
+    height: calc(100% + 12px);
+  }
+
+  .s4-vname {
+    white-space: nowrap;
+  }
+
+  .s4-vdots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+
+  .s4-vdot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--rb-dot);
+    border: 2px solid var(--rb-dot);
+  }
+
+  .s4-vdot.is-spent {
+    background: transparent;
+    border-color: rgba(31, 42, 55, 0.28);
+  }
+
+  /* 5 cols x 3 rows sticky card grid */
+  .s4-grid {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(5, 185px);
+    grid-template-rows: repeat(3, 138px);
+    column-gap: 12px;
+    row-gap: 10px;
+    padding-top: 2px;
+  }
+
+  .s4-card {
+    width: 185px;
+    height: 138px;
+    padding: 10px 12px 10px;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    text-align: left;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .s4-card.is-hidden {
+    display: none;
+  }
+
+  .s4-card.is-locked,
+  .s4-card.is-exhausted {
+    cursor: default;
+  }
+
+  .s4-card.is-locked:hover,
+  .s4-card.is-exhausted:hover {
+    transform: rotate(var(--rb-tilt));
+  }
+
+  .s4-card-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 22px;
+    color: var(--rb-note-ink);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .s4-dots {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 20px;
+    padding-right: 4px;
+  }
+
+  .s4-dots.is-dense .rb-dot + .rb-dot {
+    margin-left: -4px;
+  }
+
+  .s4-dot-more {
+    margin-left: 4px;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--rb-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Top-3 rank badge with hand-drawn marker circle */
+  .s4-rank {
+    position: absolute;
+    top: -10px;
+    right: -8px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: var(--rb-ink);
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .s4-rank.is-off {
+    display: none;
+  }
+
+  .s4-rank .rb-mk {
+    left: -4px;
+    top: -4px;
+    width: 42px;
+    height: 42px;
+  }
+
+  /* Bottom area: Top-3 summary + Controls + Footnotes */
+  .s4-bottom {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rb-line);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .s4-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 30px;
+  }
+
+  .s4-top-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .s4-top-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--rb-ink);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .s4-top-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .s4-top-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(31, 42, 55, 0.22);
+    background: #FFFFFF;
+    color: var(--rb-ink);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s4-top-pill.is-keep {
+    background: var(--rb-note-keep);
+  }
+
+  .s4-top-pill.is-stop {
+    background: var(--rb-note-stop);
+  }
+
+  .s4-top-pill.is-start {
+    background: var(--rb-note-start);
+  }
+
+  .s4-top-empty {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--rb-muted);
+    white-space: nowrap;
+  }
+
+  .s4-tie-note {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--rb-muted);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .s4-ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 40px;
+  }
+
+  .s4-ctrl-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .s4-btn-armed {
+    border-color: var(--rb-red);
+    background: var(--rb-red);
+    color: #FFFFFF;
+  }
+
+  .s4-status-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 4px;
+  }
+
+  .s4-done-msg {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rb-green);
+    white-space: nowrap;
+  }
+
+  .s4-limit-msg {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--rb-muted);
+    white-space: nowrap;
+  }
+
+  .s4-done-msg.is-hidden,
+  .s4-limit-msg.is-hidden {
+    display: none;
+  }
+
+  .s4-foot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 22px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--rb-muted);
+  }
+
+  .s4-save-msg {
+    white-space: nowrap;
+    color: var(--rb-muted);
+  }
+
+  .s4-save-msg.is-hidden {
+    visibility: hidden;
+  }
+
+  .s4-fallback-msg {
+    white-space: nowrap;
+    color: var(--rb-muted);
+    text-align: right;
+  }
+
+  .s4-fallback-msg.is-emph {
+    color: var(--rb-blue);
+    font-weight: 700;
+  }
+
+  /* Adder modal dialog */
+  .s4-dialog {
+    width: 720px;
+  }
+
+  .s4-dlg-sec {
+    margin-top: 12px;
+  }
+
+  .s4-dlg-label {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--rb-ink);
+  }
+
+  .s4-spare-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .s4-spare-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 2px solid rgba(31, 42, 55, 0.25);
+    background: #FFFFFF;
+    color: var(--rb-ink);
+    font-size: 18px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform var(--rb-dur-hover) ease-out, opacity var(--rb-dur-hover) ease-out;
+  }
+
+  .s4-spare-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--rb-ink);
+  }
+
+  .s4-spare-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .s4-spare-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .s4-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    border: 1.5px solid rgba(31, 42, 55, 0.35);
+    flex: 0 0 auto;
+  }
+
+  .s4-spare-cat {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--rb-muted);
+    white-space: nowrap;
+  }
+
+  .s4-custom-box {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rb-line);
+  }
+
+  .s4-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 2px solid var(--rb-ink);
+    background: #FFFFFF;
+    color: var(--rb-ink);
+    font-size: 18px;
+    font-weight: 400;
+    outline: none;
+  }
+
+  .s4-input:focus {
+    border-color: var(--rb-blue);
+  }
+
+  .s4-cat-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .s4-cat-btn {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 16px;
+  }
+
+  .s4-cat-btn.is-on {
+    border-color: var(--rb-blue);
+    color: var(--rb-blue);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="rb-slide">
+  <header class="rb-top">
+    <div class="rb-meta ph-noedit" id="s4Meta">소소한집 겨울 팝업 〈집 안의 겨울〉 회고 · 12월 8일</div>
+    <div class="rb-steps ph-noedit" id="s4Steps" aria-label="회고 순서"></div>
+  </header>
+
+  <section class="s4-head">
+    <h1 class="rb-title s4-title" id="s4Title">한 분에 세 표입니다. 하나만 바꾼다면 무엇일까요?</h1>
+    <div class="s4-bridge-row ph-noedit" id="s4BridgeRow">
+      <p class="s4-bridge-msg ph-noedit" id="s4BridgeMsg"></p>
+      <button type="button" id="newRound" data-t="newRound" class="rb-btn rb-btn-sm s4-newround-btn is-hidden ph-noedit">새 회고의 표 시작</button>
+    </div>
+  </section>
+
+  <main class="s4-main">
+    <aside class="s4-rail ph-noedit" id="s4Rail" aria-label="투표 참여자"></aside>
+    <section class="s4-grid ph-noedit" id="s4Grid" aria-label="쪽지 목록"></section>
+  </main>
+
+  <section class="s4-bottom">
+    <div class="s4-top-row">
+      <div class="s4-top-left">
+        <span class="s4-top-label">위의 셋</span>
+        <div class="s4-top-list ph-noedit" id="s4TopList"></div>
+      </div>
+      <span class="s4-tie-note">표 수가 같으면 먼저 받은 쪽지가 위입니다.</span>
+    </div>
+
+    <div class="s4-ctrl-row">
+      <div class="s4-ctrl-left">
+        <button type="button" id="undo" data-t="undo" class="rb-btn rb-btn-sm ph-noedit">되돌리기</button>
+        <button type="button" id="add" data-t="add" class="rb-btn rb-btn-sm ph-noedit">쪽지 더하기</button>
+        <button type="button" id="clear" data-t="clear" class="rb-btn rb-btn-sm ph-noedit">처음부터</button>
+        <div class="s4-status-inline ph-noedit">
+          <span class="s4-done-msg is-hidden ph-noedit" id="s4DoneMsg">스물네 표가 모두 붙었습니다.</span>
+          <span class="s4-limit-msg is-hidden ph-noedit" id="s4LimitMsg">쪽지는 열다섯 장까지입니다.</span>
+        </div>
+      </div>
+      <button type="button" id="toFirst" data-t="toFirst" class="rb-btn rb-btn-primary ph-noedit">첫 장에서 약속으로 만들기</button>
+    </div>
+
+    <div class="s4-foot-row">
+      <span class="s4-save-msg is-hidden ph-noedit" id="s4SaveMsg">쇼를 끝내고 PowerPoint를 닫을 때 '저장'을 눌러야 이 파일에 남습니다.</span>
+      <span class="s4-fallback-msg ph-noedit" id="s4FallbackMsg">넘어가지 않으면 오른쪽 아래 구석의 쪽 번호를 길게 눌러 첫 장을 고릅니다.</span>
+    </div>
+  </section>
+</div>
+
+<dialog id="adder" class="rb-dialog s4-dialog ph-noedit">
+  <div class="rb-dialog-head">
+    <h2 class="rb-dialog-title">쪽지 더하기</h2>
+  </div>
+  <div class="s4-dlg-sec">
+    <p class="s4-dlg-label">미리 적어 둔 쪽지에서 고르기</p>
+    <div class="s4-spare-list" id="s4SpareList"></div>
+  </div>
+  <div class="s4-custom-box">
+    <p class="s4-dlg-label">직접 써서 붙이기</p>
+    <input type="text" id="newNote" class="s4-input" maxlength="30" autocomplete="off" spellcheck="false" placeholder="쪽지 글 (30자까지)">
+    <div class="s4-cat-row" id="s4CatRow"></div>
+  </div>
+  <div class="rb-dialog-foot">
+    <button type="button" id="addClose" data-t="addClose" class="rb-btn rb-btn-sm">닫기</button>
+    <button type="button" id="addOk" data-t="addOk" class="rb-btn rb-btn-sm rb-btn-primary">붙이기</button>
+  </div>
+</dialog>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../shared/retro-data.js"></script>
+<script>
+PH.deck({ progress: false });
+var COPY = {
+  bridgeByKept: [
+    "지난 약속은 셋 모두 지키지 못했습니다. 이번에는 지킬 수 있는 셋을 골라 볼까요?",
+    "지난 약속은 셋 가운데 하나를 지켰습니다. 이번에는 지킬 수 있는 셋을 골라 볼까요?",
+    "지난 약속은 셋 가운데 둘을 지켰습니다. 이번에는 지킬 수 있는 셋을 골라 볼까요?",
+    "지난 약속은 셋 모두 지켰습니다. 이번에도 지킬 수 있는 셋을 골라 볼까요?"
+  ],
+  lockedMsg: "이 표로 약속을 확정했습니다.",
+  newRound: "새 회고의 표 시작",
+  clear: "처음부터",
+  armed: "한 번 더 누르면 표를 비웁니다",
+  topEmpty: "아직 붙은 표가 없습니다.",
+  turnTag: "지금 차례"
+};
+
+var S = {
+  votes: null,
+  voter: 5,
+  s1: null,
+  locked: false,
+  saved: false,
+  clearArmed: false,
+  newRoundArmed: false,
+  newCat: "start",
+  newText: "",
+  nativeHint: false,
+  lastPopId: "",
+  prevVoter: null,
+  prevTopIds: []
+};
+
+var clearTimerId = null;
+var newRoundTimerId = null;
+var voterEls = [];
+var baseCardEls = {};
+var extraCardEls = [];
+var spareBtnEls = {};
+var catBtnEls = {};
+
+function validCat(cat) {
+  return cat === "keep" || cat === "stop" || cat === "start";
+}
+
+function sanitizeNoteText(val) {
+  return String(val || "").replace(/[<>\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
+}
+
+function validateVotes(raw) {
+  if (!raw || typeof raw !== "object" || raw.v !== 1) {
+    return RD.initialVotes();
+  }
+  var r = Number(raw.round);
+  if (!isFinite(r) || r < 1 || Math.floor(r) !== r) {
+    return RD.initialVotes();
+  }
+  if (!Array.isArray(raw.log) || !Array.isArray(raw.extra)) {
+    return RD.initialVotes();
+  }
+
+  var validIds = {};
+  var i, item, id, noteText, actText;
+  for (i = 0; i < RD.NOTES.length; i++) {
+    validIds[RD.NOTES[i].id] = true;
+  }
+
+  var cleanExtra = [];
+  for (i = 0; i < raw.extra.length && cleanExtra.length < 3; i++) {
+    item = raw.extra[i];
+    if (!item || typeof item !== "object") { continue; }
+    id = String(item.id || "").trim();
+    if (!id || validIds[id]) { continue; }
+    noteText = sanitizeNoteText(item.note);
+    if (!noteText) { continue; }
+    actText = sanitizeNoteText(item.act) || noteText;
+    cleanExtra.push({
+      id: id,
+      cat: validCat(item.cat) ? item.cat : "start",
+      note: noteText,
+      act: actText
+    });
+    validIds[id] = true;
+  }
+
+  var perPerson = [];
+  for (i = 0; i < RD.PEOPLE.length; i++) {
+    perPerson.push(0);
+  }
+  var cleanLog = [];
+  var entry, p;
+  for (i = 0; i < raw.log.length && cleanLog.length < RD.TOTAL_VOTES; i++) {
+    entry = raw.log[i];
+    if (!Array.isArray(entry) || entry.length < 2) { continue; }
+    p = Number(entry[0]);
+    id = String(entry[1]);
+    if (!isFinite(p) || Math.floor(p) !== p || p < 0 || p >= RD.PEOPLE.length) { continue; }
+    if (!validIds[id]) { continue; }
+    if (perPerson[p] >= RD.VOTES_PER_PERSON) { continue; }
+    perPerson[p] += 1;
+    cleanLog.push([p, id]);
+  }
+
+  return {
+    v: 1,
+    round: r,
+    log: cleanLog,
+    extra: cleanExtra
+  };
+}
+
+function cloneVotes(v) {
+  var log = [], extra = [], i;
+  for (i = 0; i < v.log.length; i++) {
+    log.push([v.log[i][0], v.log[i][1]]);
+  }
+  for (i = 0; i < v.extra.length; i++) {
+    extra.push({
+      id: v.extra[i].id,
+      cat: v.extra[i].cat,
+      note: v.extra[i].note,
+      act: v.extra[i].act
+    });
+  }
+  return { v: 1, round: v.round, log: log, extra: extra };
+}
+
+function pickVoter(byPerson, preferred) {
+  var len = RD.PEOPLE.length;
+  if (typeof preferred === "number" && preferred >= 0 && preferred < len && byPerson[preferred] < RD.VOTES_PER_PERSON) {
+    return preferred;
+  }
+  var start = (typeof preferred === "number" && preferred >= 0 && preferred < len) ? (preferred + 1) % len : 0;
+  var k, idx;
+  for (k = 0; k < len; k++) {
+    idx = (start + k) % len;
+    if (byPerson[idx] < RD.VOTES_PER_PERSON) {
+      return idx;
+    }
+  }
+  return -1;
+}
+
+function isExtraAdded(id) {
+  var i;
+  for (i = 0; i < S.votes.extra.length; i++) {
+    if (S.votes.extra[i].id === id) { return true; }
+  }
+  return false;
+}
+
+function nextCustomId() {
+  var candidates = ["t1", "t2", "t3"];
+  var i;
+  for (i = 0; i < candidates.length; i++) {
+    if (!isExtraAdded(candidates[i])) { return candidates[i]; }
+  }
+  return "t" + (S.votes.extra.length + 1);
+}
+
+function extraTilt(id, slotIdx) {
+  var i;
+  for (i = 0; i < RD.SPARE_NOTES.length; i++) {
+    if (RD.SPARE_NOTES[i].id === id) { return RD.SPARE_NOTES[i].tilt; }
+  }
+  return RD.EXTRA_TILTS[slotIdx % RD.EXTRA_TILTS.length];
+}
+
+function readBridgeS1() {
+  var raw = RD.bridgeGet("s1");
+  if (raw && typeof raw === "object" &&
+      typeof raw.round === "number" && isFinite(raw.round) &&
+      typeof raw.graded === "number" && isFinite(raw.graded) &&
+      typeof raw.kept === "number" && isFinite(raw.kept)) {
+    S.s1 = {
+      round: Math.floor(raw.round),
+      graded: Math.floor(raw.graded),
+      kept: Math.floor(raw.kept)
+    };
+  } else {
+    S.s1 = null;
+  }
+  S.locked = !!(S.s1 && S.s1.round > S.votes.round);
+}
+
+function writeBridgeS4() {
+  var tally = RD.tallyVotes(S.votes.log, S.votes.extra);
+  var top = [], i, item;
+  for (i = 0; i < tally.top3.length; i++) {
+    item = tally.top3[i];
+    top.push({
+      id: item.id,
+      cat: item.cat,
+      note: item.note,
+      act: item.act,
+      votes: item.votes
+    });
+  }
+  RD.bridgeSet("s4", {
+    round: S.votes.round,
+    used: tally.used,
+    top: top
+  });
+}
+
+function saveVotes() {
+  PH.keep("votes", cloneVotes(S.votes));
+  S.saved = true;
+  writeBridgeS4();
+}
+
+function disarmAll() {
+  if (clearTimerId !== null) {
+    window.clearTimeout(clearTimerId);
+    clearTimerId = null;
+  }
+  if (newRoundTimerId !== null) {
+    window.clearTimeout(newRoundTimerId);
+    newRoundTimerId = null;
+  }
+  S.clearArmed = false;
+  S.newRoundArmed = false;
+}
+
+function createCardNode() {
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "rb-note s4-card ph-noedit";
+
+  var rank = document.createElement("span");
+  rank.className = "s4-rank is-off ph-noedit";
+
+  var text = document.createElement("span");
+  text.className = "s4-card-text";
+
+  var dots = document.createElement("span");
+  dots.className = "s4-dots ph-noedit";
+
+  btn.appendChild(rank);
+  btn.appendChild(text);
+  btn.appendChild(dots);
+
+  return {
+    btn: btn,
+    rankEl: rank,
+    textEl: text,
+    dotsEl: dots,
+    lastRank: 0,
+    lastCount: -1,
+    lastId: ""
+  };
+}
+
+function buildStaticDom() {
+  document.getElementById("s4Steps").innerHTML = RD.renderSteps("votes", true);
+
+  /* Build 8 voter chips */
+  var rail = document.getElementById("s4Rail");
+  var i, d, wrap, tag, btn, nameEl, dotsEl, dot, mkEl;
+  for (i = 0; i < RD.PEOPLE.length; i++) {
+    wrap = document.createElement("div");
+    wrap.className = "s4-voter-wrap";
+
+    tag = document.createElement("span");
+    tag.className = "s4-turn-tag ph-noedit";
+    tag.textContent = COPY.turnTag;
+
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rb-chip s4-voter ph-noedit";
+    btn.setAttribute("data-voter", String(i));
+    btn.setAttribute("data-t", "v" + i);
+
+    nameEl = document.createElement("span");
+    nameEl.className = "s4-vname";
+    nameEl.textContent = RD.personName(i);
+
+    dotsEl = document.createElement("span");
+    dotsEl.className = "s4-vdots";
+    var vdots = [];
+    for (d = 0; d < RD.VOTES_PER_PERSON; d++) {
+      dot = document.createElement("i");
+      dot.className = "s4-vdot";
+      dotsEl.appendChild(dot);
+      vdots.push(dot);
+    }
+
+    mkEl = document.createElement("span");
+    mkEl.className = "s4-vmk";
+
+    btn.appendChild(nameEl);
+    btn.appendChild(dotsEl);
+    btn.appendChild(mkEl);
+    wrap.appendChild(tag);
+    wrap.appendChild(btn);
+    rail.appendChild(wrap);
+
+    voterEls.push({
+      wrap: wrap,
+      btn: btn,
+      vdots: vdots,
+      mkEl: mkEl,
+      wasActive: false
+    });
+  }
+
+  /* Build 12 base sticky cards + 3 extra slots (pre-rendered, never reordered) */
+  var grid = document.getElementById("s4Grid");
+  var n, card;
+  for (i = 0; i < RD.NOTES.length; i++) {
+    n = RD.NOTES[i];
+    card = createCardNode();
+    card.btn.className = "rb-note rb-note-" + n.cat + " s4-card ph-noedit";
+    card.btn.setAttribute("data-note", n.id);
+    card.btn.setAttribute("data-t", "note-" + n.id);
+    card.btn.style.setProperty("--rb-tilt", n.tilt + "deg");
+    card.textEl.textContent = n.note;
+    card.lastId = n.id;
+    grid.appendChild(card.btn);
+    baseCardEls[n.id] = card;
+  }
+
+  for (i = 0; i < 3; i++) {
+    card = createCardNode();
+    card.btn.className = "rb-note rb-note-start s4-card is-hidden ph-noedit";
+    grid.appendChild(card.btn);
+    extraCardEls.push(card);
+  }
+
+  /* Build 3 spare note buttons inside <dialog id="adder"> */
+  var spareList = document.getElementById("s4SpareList");
+  var sp, spBtn, spCat;
+  for (i = 0; i < RD.SPARE_NOTES.length; i++) {
+    sp = RD.SPARE_NOTES[i];
+    spCat = RD.CATS[sp.cat];
+    spBtn = document.createElement("button");
+    spBtn.type = "button";
+    spBtn.className = "s4-spare-btn";
+    spBtn.setAttribute("data-spare", sp.id);
+    spBtn.setAttribute("data-t", "spare-" + sp.id);
+    spBtn.innerHTML =
+      '<span class="s4-spare-left">' +
+        '<i class="s4-swatch" style="background:' + spCat.color + '"></i>' +
+        '<span>' + sp.note + '</span>' +
+      '</span>' +
+      '<span class="s4-spare-cat">' + spCat.label + '</span>';
+    spareList.appendChild(spBtn);
+    spareBtnEls[sp.id] = spBtn;
+  }
+
+  /* Build 3 category buttons inside <dialog id="adder"> */
+  var catRow = document.getElementById("s4CatRow");
+  var cId, cObj, cBtn;
+  for (i = 0; i < RD.CAT_ORDER.length; i++) {
+    cId = RD.CAT_ORDER[i];
+    cObj = RD.CATS[cId];
+    cBtn = document.createElement("button");
+    cBtn.type = "button";
+    cBtn.className = "rb-chip s4-cat-btn";
+    cBtn.setAttribute("data-cat", cId);
+    cBtn.innerHTML = '<i class="s4-swatch" style="background:' + cObj.color + '"></i>' + cObj.label;
+    catRow.appendChild(cBtn);
+    catBtnEls[cId] = cBtn;
+  }
+}
+
+function renderCardState(card, id, count, rank, prevRank, isPop, disabledMode) {
+  PH.toggle(card.btn, "is-locked", S.locked);
+  PH.toggle(card.btn, "is-exhausted", !S.locked && disabledMode);
+
+  if (rank > 0) {
+    PH.remove(card.rankEl, "is-off");
+    if (card.lastRank !== rank || card.lastId !== id) {
+      card.rankEl.innerHTML =
+        String(rank) +
+        RD.marker("circle", "blue", {
+          w: 42,
+          h: 42,
+          strokeWidth: 3.4,
+          animate: prevRank !== rank
+        });
+      card.lastRank = rank;
+    }
+  } else {
+    PH.add(card.rankEl, "is-off");
+    if (card.lastRank !== 0) {
+      card.rankEl.innerHTML = "";
+      card.lastRank = 0;
+    }
+  }
+
+  if (card.lastCount !== count || card.lastId !== id || isPop) {
+    var shown = Math.min(count, 8);
+    var overflow = count > 8 ? count - 8 : 0;
+    PH.toggle(card.dotsEl, "is-dense", count >= 8);
+    var html = [], j, popCls;
+    for (j = 0; j < shown; j++) {
+      popCls = (isPop && count <= 8 && j === shown - 1) ? " is-pop" : "";
+      html.push('<span class="rb-dot' + popCls + '"></span>');
+    }
+    if (overflow > 0) {
+      html.push('<span class="s4-dot-more">+' + overflow + "</span>");
+    }
+    card.dotsEl.innerHTML = html.join("");
+    card.lastCount = count;
+  }
+  card.lastId = id;
+}
+
+function render() {
+  var tally = RD.tallyVotes(S.votes.log, S.votes.extra);
+  S.voter = pickVoter(tally.byPerson, S.voter);
+
+  /* Top meta date */
+  document.getElementById("s4Meta").textContent =
+    RD.BRAND + " " + RD.PROJECT + " 회고 · " + RD.formatDateAuto(S.votes.round + 1);
+
+  /* Bridge row (s1 graded=3 message or locked round banner) */
+  var bridgeMsg = document.getElementById("s4BridgeMsg");
+  var newRoundBtn = document.getElementById("newRound");
+  if (S.locked) {
+    bridgeMsg.textContent = COPY.lockedMsg;
+    PH.add(bridgeMsg, "is-locked");
+    PH.remove(newRoundBtn, "is-hidden");
+    newRoundBtn.textContent = S.newRoundArmed ? COPY.armed : COPY.newRound;
+    PH.toggle(newRoundBtn, "is-armed", S.newRoundArmed);
+  } else {
+    PH.remove(bridgeMsg, "is-locked");
+    PH.add(newRoundBtn, "is-hidden");
+    PH.remove(newRoundBtn, "is-armed");
+    newRoundBtn.textContent = COPY.newRound;
+    if (S.s1 && S.s1.round === S.votes.round && S.s1.graded === 3) {
+      var k = Math.max(0, Math.min(3, S.s1.kept));
+      bridgeMsg.textContent = COPY.bridgeByKept[k];
+    } else {
+      bridgeMsg.textContent = "";
+    }
+  }
+
+  /* Left voter rail */
+  var i, d, vObj, spent, rem, isActive, isDone;
+  for (i = 0; i < voterEls.length; i++) {
+    vObj = voterEls[i];
+    spent = tally.byPerson[i] || 0;
+    rem = Math.max(0, RD.VOTES_PER_PERSON - spent);
+    isActive = !S.locked && S.voter === i && rem > 0;
+    isDone = rem === 0;
+
+    PH.toggle(vObj.wrap, "is-active", isActive);
+    PH.toggle(vObj.btn, "is-on", isActive);
+    PH.toggle(vObj.btn, "is-done", isDone);
+    PH.toggle(vObj.btn, "is-locked", S.locked);
+
+    for (d = 0; d < vObj.vdots.length; d++) {
+      PH.toggle(vObj.vdots[d], "is-spent", d >= rem);
+    }
+
+    if (isActive) {
+      if (!vObj.wasActive) {
+        vObj.mkEl.innerHTML = RD.marker("circle", "blue", {
+          w: 214,
+          h: 54,
+          strokeWidth: 3.6,
+          animate: S.prevVoter !== null && S.prevVoter !== i
+        });
+      }
+      vObj.wasActive = true;
+    } else {
+      if (vObj.wasActive) {
+        vObj.mkEl.innerHTML = "";
+      }
+      vObj.wasActive = false;
+    }
+  }
+
+  /* Rank maps for Top 3 */
+  var rankById = {};
+  var prevRankById = {};
+  var curTopIds = [];
+  for (i = 0; i < tally.top3.length; i++) {
+    rankById[tally.top3[i].id] = i + 1;
+    curTopIds.push(tally.top3[i].id);
+  }
+  for (i = 0; i < S.prevTopIds.length; i++) {
+    prevRankById[S.prevTopIds[i]] = i + 1;
+  }
+
+  /* Base 12 cards */
+  var exhausted = S.voter === -1;
+  var nId, card;
+  for (i = 0; i < RD.NOTES.length; i++) {
+    nId = RD.NOTES[i].id;
+    card = baseCardEls[nId];
+    renderCardState(
+      card,
+      nId,
+      tally.counts[nId] || 0,
+      rankById[nId] || 0,
+      prevRankById[nId] || 0,
+      S.lastPopId === nId,
+      exhausted
+    );
+  }
+
+  /* Extra 0..3 cards */
+  var ex;
+  for (i = 0; i < extraCardEls.length; i++) {
+    card = extraCardEls[i];
+    if (i < S.votes.extra.length) {
+      ex = S.votes.extra[i];
+      card.btn.className = "rb-note rb-note-" + ex.cat + " s4-card ph-noedit";
+      card.btn.setAttribute("data-note", ex.id);
+      card.btn.setAttribute("data-t", "note-" + ex.id);
+      card.btn.style.setProperty("--rb-tilt", extraTilt(ex.id, i) + "deg");
+      card.textEl.textContent = ex.note;
+      renderCardState(
+        card,
+        ex.id,
+        tally.counts[ex.id] || 0,
+        rankById[ex.id] || 0,
+        prevRankById[ex.id] || 0,
+        S.lastPopId === ex.id,
+        exhausted
+      );
+    } else {
+      card.btn.className = "rb-note rb-note-start s4-card is-hidden ph-noedit";
+      card.btn.removeAttribute("data-note");
+      card.btn.removeAttribute("data-t");
+      card.textEl.textContent = "";
+      card.rankEl.innerHTML = "";
+      card.dotsEl.innerHTML = "";
+      card.lastRank = 0;
+      card.lastCount = -1;
+      card.lastId = "";
+    }
+  }
+
+  /* Bottom Top-3 summary strip */
+  var topList = document.getElementById("s4TopList");
+  topList.textContent = "";
+  if (tally.top3.length === 0) {
+    var emptySpan = document.createElement("span");
+    emptySpan.className = "s4-top-empty";
+    emptySpan.textContent = COPY.topEmpty;
+    topList.appendChild(emptySpan);
+  } else {
+    var tItem, rawTxt, shortTxt, pill;
+    for (i = 0; i < tally.top3.length; i++) {
+      tItem = tally.top3[i];
+      rawTxt = String(tItem.note || "").trim();
+      shortTxt = rawTxt.length > 16 ? rawTxt.slice(0, 16).trim() + "…" : rawTxt;
+      pill = document.createElement("span");
+      pill.className = "s4-top-pill is-" + tItem.cat;
+      pill.textContent = (i + 1) + ". " + shortTxt + " · " + tItem.votes + "표";
+      topList.appendChild(pill);
+    }
+  }
+
+  /* Bottom controls & status */
+  var undoBtn = document.getElementById("undo");
+  var addBtn = document.getElementById("add");
+  var clearBtn = document.getElementById("clear");
+  var doneMsg = document.getElementById("s4DoneMsg");
+  var limitMsg = document.getElementById("s4LimitMsg");
+  var saveMsg = document.getElementById("s4SaveMsg");
+  var fbMsg = document.getElementById("s4FallbackMsg");
+
+  undoBtn.disabled = S.locked || S.votes.log.length === 0;
+  addBtn.disabled = S.locked || S.votes.extra.length >= 3;
+  clearBtn.disabled = S.locked;
+  clearBtn.textContent = S.clearArmed ? COPY.armed : COPY.clear;
+  PH.toggle(clearBtn, "s4-btn-armed", S.clearArmed);
+
+  PH.toggle(doneMsg, "is-hidden", tally.used < RD.TOTAL_VOTES);
+  PH.toggle(limitMsg, "is-hidden", S.votes.extra.length < 3);
+  PH.toggle(saveMsg, "is-hidden", !S.saved);
+  PH.toggle(fbMsg, "is-emph", S.nativeHint);
+
+  /* Adder dialog controls */
+  var spId;
+  for (i = 0; i < RD.SPARE_NOTES.length; i++) {
+    spId = RD.SPARE_NOTES[i].id;
+    spareBtnEls[spId].disabled = S.locked || S.votes.extra.length >= 3 || isExtraAdded(spId);
+  }
+  var cKey;
+  for (i = 0; i < RD.CAT_ORDER.length; i++) {
+    cKey = RD.CAT_ORDER[i];
+    PH.toggle(catBtnEls[cKey], "is-on", S.newCat === cKey);
+  }
+  document.getElementById("addOk").disabled = S.locked || S.votes.extra.length >= 3;
+
+  S.prevVoter = S.voter;
+  S.prevTopIds = curTopIds;
+  S.lastPopId = "";
+}
+
+var adderDlg = document.getElementById("adder");
+var newNoteInput = document.getElementById("newNote");
+
+function openAdder() {
+  if (S.locked || S.votes.extra.length >= 3) { return; }
+  disarmAll();
+  render();
+  if (!adderDlg.open) {
+    try {
+      adderDlg.showModal();
+    } catch (e) {
+      adderDlg.setAttribute("open", "");
+    }
+  }
+}
+
+function closeAdder() {
+  if (adderDlg.open) {
+    try {
+      adderDlg.close();
+    } catch (e) {
+      adderDlg.removeAttribute("open");
+    }
+  }
+}
+
+function addSpareNote(spId) {
+  if (S.locked || S.votes.extra.length >= 3 || isExtraAdded(spId)) { return; }
+  var i, sp = null;
+  for (i = 0; i < RD.SPARE_NOTES.length; i++) {
+    if (RD.SPARE_NOTES[i].id === spId) {
+      sp = RD.SPARE_NOTES[i];
+      break;
+    }
+  }
+  if (!sp) { return; }
+  S.votes.extra.push({
+    id: sp.id,
+    cat: sp.cat,
+    note: sp.note,
+    act: sp.act
+  });
+  closeAdder();
+  saveVotes();
+  render();
+}
+
+function addCustomNote() {
+  if (S.locked || S.votes.extra.length >= 3) { return; }
+  var text = sanitizeNoteText(newNoteInput.value || S.newText);
+  if (!text) { return; }
+  var id = nextCustomId();
+  S.votes.extra.push({
+    id: id,
+    cat: validCat(S.newCat) ? S.newCat : "start",
+    note: text,
+    act: text
+  });
+  S.newText = "";
+  newNoteInput.value = "";
+  closeAdder();
+  saveVotes();
+  render();
+}
+
+function voteForNote(noteId) {
+  if (S.locked || !noteId) { return; }
+  if (S.voter < 0 || S.voter >= RD.PEOPLE.length) { return; }
+  var tally = RD.tallyVotes(S.votes.log, S.votes.extra);
+  if (tally.used >= RD.TOTAL_VOTES || tally.byPerson[S.voter] >= RD.VOTES_PER_PERSON) {
+    return;
+  }
+  disarmAll();
+  S.votes.log.push([S.voter, noteId]);
+  S.lastPopId = noteId;
+  var nextTally = RD.tallyVotes(S.votes.log, S.votes.extra);
+  if (nextTally.byPerson[S.voter] >= RD.VOTES_PER_PERSON) {
+    S.voter = pickVoter(nextTally.byPerson, S.voter);
+  }
+  saveVotes();
+  render();
+}
+
+function undoLastVote() {
+  if (S.locked || S.votes.log.length === 0) { return; }
+  disarmAll();
+  var popped = S.votes.log.pop();
+  if (popped && typeof popped[0] === "number") {
+    S.voter = popped[0];
+  }
+  saveVotes();
+  render();
+}
+
+function handleClearClick() {
+  if (S.locked) { return; }
+  if (!S.clearArmed) {
+    disarmAll();
+    S.clearArmed = true;
+    clearTimerId = window.setTimeout(function () {
+      clearTimerId = null;
+      S.clearArmed = false;
+      render();
+    }, 4000);
+    render();
+    return;
+  }
+  disarmAll();
+  S.votes.log = [];
+  S.voter = 0;
+  saveVotes();
+  render();
+}
+
+function handleNewRoundClick() {
+  if (!S.locked || !S.s1) { return; }
+  if (!S.newRoundArmed) {
+    disarmAll();
+    S.newRoundArmed = true;
+    newRoundTimerId = window.setTimeout(function () {
+      newRoundTimerId = null;
+      S.newRoundArmed = false;
+      render();
+    }, 4000);
+    render();
+    return;
+  }
+  disarmAll();
+  S.votes = {
+    v: 1,
+    round: S.s1.round,
+    log: [],
+    extra: []
+  };
+  S.voter = 0;
+  S.locked = false;
+  saveVotes();
+  render();
+}
+
+function handleToFirstClick() {
+  RD.bridgeSet("go", "B");
+  if (window.pptHtml && window.pptHtml.host === "native") {
+    S.nativeHint = true;
+    render();
+  }
+  if (window.pptHtml && typeof window.pptHtml.gotoSlide === "function") {
+    window.pptHtml.gotoSlide(1);
+  }
+}
+
+/* Wire events */
+document.getElementById("s4Rail").addEventListener("click", function (e) {
+  if (S.locked) { return; }
+  var btn = e.target.closest("button[data-voter]");
+  if (!btn) { return; }
+  var idx = Number(btn.getAttribute("data-voter"));
+  var tally = RD.tallyVotes(S.votes.log, S.votes.extra);
+  if (idx >= 0 && idx < RD.PEOPLE.length && tally.byPerson[idx] < RD.VOTES_PER_PERSON) {
+    S.voter = idx;
+    render();
+  }
+});
+
+document.getElementById("s4Grid").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-note]");
+  if (!btn) { return; }
+  voteForNote(btn.getAttribute("data-note"));
+});
+
+document.getElementById("undo").addEventListener("click", undoLastVote);
+document.getElementById("add").addEventListener("click", openAdder);
+document.getElementById("clear").addEventListener("click", handleClearClick);
+document.getElementById("newRound").addEventListener("click", handleNewRoundClick);
+document.getElementById("toFirst").addEventListener("click", handleToFirstClick);
+
+document.getElementById("s4SpareList").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-spare]");
+  if (!btn) { return; }
+  addSpareNote(btn.getAttribute("data-spare"));
+});
+
+document.getElementById("s4CatRow").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-cat]");
+  if (!btn) { return; }
+  var cat = btn.getAttribute("data-cat");
+  if (validCat(cat)) {
+    S.newCat = cat;
+    render();
+  }
+});
+
+newNoteInput.addEventListener("input", function (e) {
+  if (!e.isComposing) {
+    S.newText = sanitizeNoteText(newNoteInput.value);
+  }
+});
+
+newNoteInput.addEventListener("compositionend", function () {
+  S.newText = sanitizeNoteText(newNoteInput.value);
+});
+
+document.getElementById("addOk").addEventListener("click", addCustomNote);
+document.getElementById("addClose").addEventListener("click", closeAdder);
+
+/* Initial boot (no PH.keep on load) */
+buildStaticDom();
+S.votes = validateVotes(PH.kept("votes", null));
+S.voter = pickVoter(RD.tallyVotes(S.votes.log, S.votes.extra).byPerson, 0);
+readBridgeS1();
+writeBridgeS4();
+render();
+
+PH.onShow(function () {
+  var kept = PH.kept("votes", null);
+  if (kept) {
+    S.votes = validateVotes(kept);
+  }
+  readBridgeS1();
+  S.voter = pickVoter(RD.tallyVotes(S.votes.log, S.votes.extra).byPerson, S.voter);
+  writeBridgeS4();
+  render();
+});
+
+PH.onHide(function () {
+  disarmAll();
+  closeAdder();
+});
+
+/* Probe API (§3.4, §9.3) */
+window.RETRO.sum = function () {
+  var tally = RD.tallyVotes(S.votes.log, S.votes.extra);
+  var voter = pickVoter(tally.byPerson, S.voter);
+  var topIds = [], i;
+  for (i = 0; i < tally.top3.length; i++) {
+    topIds.push(tally.top3[i].id);
+  }
+  var topStr = topIds.length ? topIds.join(",") : "-";
+  return (
+    "round=" + S.votes.round +
+    " used=" + tally.used +
+    " left=" + tally.left +
+    " voter=" + voter +
+    " top=" + topStr +
+    " extra=" + S.votes.extra.length
+  );
+};
+
+window.RETRO.bridge = function () {
+  readBridgeS1();
+  render();
+  if (!S.s1) {
+    return "none";
+  }
+  return "round=" + S.s1.round + " kept=" + S.s1.kept + " graded=" + S.s1.graded;
+};
+</script>
+</body>
+</html>

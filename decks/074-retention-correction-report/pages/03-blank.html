@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>쪼개 보기: 살아 있는 표</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p3-ctrl {
+    height: 54px;
+    border-bottom: 1px solid var(--np-rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .p3-grp {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .p3-grp-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--np-ink2);
+    margin-right: 4px;
+  }
+  .p3-crumb-bar {
+    height: 44px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .p3-crumb-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .p3-crumb-txt {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--np-ink);
+    white-space: nowrap;
+  }
+  .p3-subdims {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .p3-subdims .np-btn {
+    height: 36px;
+    padding: 0 12px;
+  }
+  .p3-table-wrap {
+    height: 334px;
+    margin-top: 6px;
+  }
+  #live-table tbody tr {
+    height: 58px;
+    background: var(--np-bg);
+  }
+  #live-table tbody tr.is-drillable {
+    cursor: pointer;
+  }
+  #live-table tbody tr.is-drillable:hover {
+    background: var(--np-hi);
+  }
+  #live-table tbody tr.is-flipped-down td.delta-cell {
+    background: var(--np-red-soft);
+  }
+  .row-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 6px 4px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--np-ink);
+    cursor: pointer;
+  }
+  .row-btn:disabled {
+    cursor: default;
+  }
+  .row-cue {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--np-ink2);
+    margin-left: 6px;
+  }
+  .delta-val {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    font-weight: 700;
+  }
+  .arrow-glyph {
+    display: inline-block;
+  }
+  .bar-track {
+    position: relative;
+    width: 100%;
+    height: 24px;
+    background: var(--np-tint);
+    border: 1px solid var(--np-rule);
+  }
+  .bar-zero {
+    position: absolute;
+    left: 50%;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    background: var(--np-ink);
+    z-index: 2;
+  }
+  .bar-fill {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    width: 50%;
+    transition: transform .32s var(--np-ease);
+  }
+  .bar-fill.is-down {
+    right: 50%;
+    background: var(--np-red);
+    transform-origin: right center;
+  }
+  .bar-fill.is-up {
+    left: 50%;
+    background: var(--np-blue);
+    transform-origin: left center;
+  }
+  .p3-bottom {
+    height: 70px;
+    margin-top: 10px;
+    padding: 10px 16px;
+    background: var(--np-surface);
+    border: 1px solid var(--np-rule);
+    border-top: 2px solid var(--np-rule-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .p3-takeaway {
+    flex: 1 1 auto;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--np-ink);
+    line-height: 1.38;
+  }
+  .p3-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  #p3-log-pill {
+    border-color: var(--np-red);
+    background: var(--np-red-soft);
+    color: var(--np-red-ink);
+    font-weight: 700;
+  }
+  #p3-log-pill.is-empty {
+    border-color: var(--np-rule);
+    background: var(--np-tint);
+    color: var(--np-muted);
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<main class="np-page" id="slide-root">
+  <header class="np-head">
+    <span class="np-orn"><span class="np-head-brand">다정식탁 월간 분석 정정판</span> · 2026년 11월 9일 월간 경영 회의</span>
+    <span class="np-orn np-num">정정보고 제2026-11호 · 3 / 7면</span>
+  </header>
+
+  <div class="np-title-wrap">
+    <h1 class="np-h1">'신규만 따로 보면요?' 지금 이 자리에서 쪼개 보겠습니다</h1>
+    <span class="np-tag is-red" id="p3-status-tag">살아 있는 집계표</span>
+  </div>
+
+  <section class="np-body">
+    <div class="p3-ctrl">
+      <div class="p3-grp" role="group" aria-label="쪼개기 기준">
+        <span class="p3-grp-lbl">기준</span>
+        <button type="button" class="np-btn" id="dim-all" data-dim="all">전체 합산</button>
+        <button type="button" class="np-btn" id="dim-cohort" data-dim="cohort">가입 시기</button>
+        <button type="button" class="np-btn" id="dim-region" data-dim="region">지역</button>
+        <button type="button" class="np-btn" id="dim-channel" data-dim="channel">유입 채널</button>
+        <button type="button" class="np-btn" id="dim-plan" data-dim="plan">요금제</button>
+      </div>
+      <div class="p3-grp" role="group" aria-label="정렬 및 기록">
+        <span class="p3-grp-lbl">정렬</span>
+        <button type="button" class="np-btn" id="sort-default" data-sort="default">기본순</button>
+        <button type="button" class="np-btn" id="sort-delta" data-sort="delta">증감순</button>
+        <button type="button" class="np-btn" id="sort-n10" data-sort="n10">인원순</button>
+        <button type="button" class="np-btn is-empty" id="p3-log-pill" data-goto="7">회의 확인 0건</button>
+      </div>
+    </div>
+
+    <div class="p3-crumb-bar">
+      <div class="p3-crumb-left">
+        <button type="button" class="np-btn" id="drill-back" style="display:none;height:36px;">← 상위 표로</button>
+        <span class="p3-crumb-txt" id="p3-crumb"></span>
+      </div>
+      <div class="p3-subdims" id="p3-subdims" style="display:none;">
+        <span class="p3-grp-lbl">2차 기준</span>
+        <button type="button" class="np-btn subdim" data-sub="cohort">가입 시기</button>
+        <button type="button" class="np-btn subdim" data-sub="region">지역</button>
+        <button type="button" class="np-btn subdim" data-sub="channel">유입 채널</button>
+        <button type="button" class="np-btn subdim" data-sub="plan">요금제</button>
+      </div>
+    </div>
+
+    <div class="p3-table-wrap">
+      <table class="np-table" id="live-table">
+        <colgroup>
+          <col style="width:236px">
+          <col style="width:115px">
+          <col style="width:115px">
+          <col style="width:105px">
+          <col style="width:130px">
+          <col style="width:130px">
+          <col style="width:148px">
+          <col style="width:229px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th class="num">9월 대상</th>
+            <th class="num">10월 대상</th>
+            <th class="num"><span data-tip="10월 전체(또는 선택한 상위 집단) 대상자 가운데 이 줄이 차지하는 비율">10월 비중</span></th>
+            <th class="num"><span data-tip="2026년 9월 정기결제 도래자 중 재구매 완료 비율">9월 재구매</span></th>
+            <th class="num"><span data-tip="2026년 10월 정기결제 도래자 중 재구매 완료 비율">10월 재구매</span></th>
+            <th class="num">증감 (%p)</th>
+            <th style="text-align:center;">방향 막대 (0 기준)</th>
+          </tr>
+        </thead>
+        <tbody id="live-tbody"></tbody>
+        <tfoot id="live-tfoot"></tfoot>
+      </table>
+    </div>
+
+    <div class="p3-bottom">
+      <div class="p3-takeaway" id="p3-takeaway"></div>
+      <div class="p3-actions">
+        <button type="button" class="np-btn" id="p3-reset-log">확인 기록 지우기</button>
+        <button type="button" class="np-btn is-primary" id="p3-to-7" data-goto="7">7장 회의록 →</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="np-foot">
+    <span>자료: 다정식탁 9~10월 가상 결제 원자료 36개 세부 집단 실시간 집계</span>
+    <span>기준을 눌러 쪼개고, 줄을 누르면 한 단계 더 내려갑니다</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  dim: "all",
+  drill: null,
+  subDim: "cohort",
+  sort: "default",
+  log: [],
+  armed: ""
+};
+
+(function initSaved() {
+  var kept = PH.kept("log", null);
+  if (Array.isArray(kept)) {
+    S.log = kept.slice(0, 10);
+    D74.shSet("log", { t: Date.now(), items: S.log });
+  }
+})();
+
+var armTimer = null;
+
+function disarm() {
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+function getCurrentData() {
+  if (S.drill) {
+    return D74.slice(S.subDim, S.dim, S.drill, S.sort);
+  }
+  return D74.slice(S.dim, null, null, S.sort);
+}
+
+function summarizeRows(rows) {
+  var neg = 0, pos = 0, minD = 999, maxD = -999;
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].delta < 0) { neg++; }
+    if (rows[i].delta > 0) { pos++; }
+    if (rows[i].delta < minD) { minD = rows[i].delta; }
+    if (rows[i].delta > maxD) { maxD = rows[i].delta; }
+  }
+  if (neg === rows.length && rows.length > 1) {
+    return rows.length + "개 집단 전부 하락 (" + D74.fmtDelta(maxD) + "~" + D74.fmtDelta(minD) + "%p)";
+  }
+  if (pos === rows.length && rows.length > 1) {
+    return rows.length + "개 집단 겉보기 상승 (" + D74.fmtDelta(minD) + "~" + D74.fmtDelta(maxD) + "%p)";
+  }
+  return pos + "개 상승 착시 · " + neg + "개 하락";
+}
+
+function recordCurrentView() {
+  if (S.dim === "all" && !S.drill) { return; }
+  var data = getCurrentData();
+  var key = S.drill ? (S.dim + ":" + S.drill + ">" + S.subDim) : S.dim;
+  var title = S.drill
+    ? (D74.DIMS[S.dim].labels[S.drill] + " → " + D74.DIMS[S.subDim].shortLabel)
+    : D74.DIMS[S.dim].shortLabel;
+  var summary = summarizeRows(data.rows);
+  var neg = 0;
+  for (var i = 0; i < data.rows.length; i++) {
+    if (data.rows[i].delta < 0) { neg++; }
+  }
+  var dir = (neg === data.rows.length) ? "down" : (neg === 0 ? "up" : "mix");
+  for (var j = 0; j < S.log.length; j++) {
+    if (S.log[j].key === key) { return; }
+  }
+  S.log.push({ key: key, title: title, summary: summary, dir: dir });
+  if (S.log.length > 10) { S.log = S.log.slice(-10); }
+  PH.keep("log", S.log);
+  D74.shSet("log", { t: Date.now(), items: S.log });
+}
+
+function getCrumbAndTakeaway(data) {
+  var neg = 0;
+  for (var i = 0; i < data.rows.length; i++) {
+    if (data.rows[i].delta < 0) { neg++; }
+  }
+  if (S.dim === "all") {
+    return {
+      crumb: "현재 보기: 전체 합산 (9월 5,000명 → 10월 4,000명)",
+      tag: "전체 합산 (+5.4%p)",
+      tagClass: "np-tag is-blue",
+      takeaway: "전체 합산 기준으로 보면 +5.4%p 오른 것처럼 보입니다. 위에서 '가입 시기'를 눌러 세 집단을 따로 보겠습니다."
+    };
+  }
+  if (!S.drill) {
+    if (S.dim === "cohort") {
+      return {
+        crumb: "현재 보기: 가입 시기별 (3개 집단) — 전체와 반대로 모든 줄이 내렸습니다",
+        tag: "전원 하락 반전 (3/3)",
+        tagClass: "np-tag is-red",
+        takeaway: "가입 시기를 통제하자 전체의 +5.4%p 상승이 사라지고 신규(-3.2%p)·초기(-1.9%p)·장기(-2.2%p) 세 집단이 모두 하락했습니다."
+      };
+    }
+    if (S.dim === "region") {
+      return {
+        crumb: "현재 보기: 지역별 (3개 권역) — 줄을 눌러 그 지역 안의 가입 시기를 바로 확인합니다",
+        tag: "겉보기 상승 (3/3)",
+        tagClass: "np-tag is-blue",
+        takeaway: "지역으로만 나누면 세 권역 모두 +5.0~+5.6%p 상승처럼 보입니다. 어느 권역이든 줄을 눌러 가입 시기로 내려가면 모두 하락합니다."
+      };
+    }
+    if (S.dim === "channel") {
+      return {
+        crumb: "현재 보기: 유입 채널별 (4개 채널) — 줄을 눌러 채널 안의 가입 시기를 바로 확인합니다",
+        tag: "착시 2 · 하락 2",
+        tagClass: "np-tag is-red",
+        takeaway: "신규가 급감한 검색광고(+6.9%p)·SNS 숏폼(+10.0%p)만 상승 착시가 나타났고, 지인 추천(-3.2%p)·제휴(-1.6%p)는 이미 하락이 드러납니다."
+      };
+    }
+    return {
+      crumb: "현재 보기: 요금제별 (3개 요금제) — 줄을 눌러 요금제 안의 가입 시기를 바로 확인합니다",
+      tag: "착시 2 · 하락 1",
+      tagClass: "np-tag is-red",
+      takeaway: "신규 유입 비중이 높던 소형(+8.7%p)·표준(+4.0%p)은 구성비 착시가 생겼고, 장기 고객이 많은 프리미엄(-2.5%p)은 하락이 바로 보입니다."
+    };
+  }
+  var pName = D74.DIMS[S.dim].labels[S.drill];
+  var sName = D74.DIMS[S.subDim].shortLabel;
+  if (neg === data.rows.length) {
+    return {
+      crumb: "2단계 내려가기: [" + pName + "] 안을 " + sName + "로 쪼갬",
+      tag: "세부 전원 하락 (" + neg + "/" + data.rows.length + ")",
+      tagClass: "np-tag is-red",
+      takeaway: "[" + pName + "] 소계는 " + D74.fmtDelta(data.total.delta) + "%p였으나, 그 안을 " + sName + "로 쪼개면 " + data.rows.length + "개 집단 모두 하락했습니다."
+    };
+  }
+  return {
+    crumb: "2단계 내려가기: [" + pName + "] 안을 " + sName + "로 쪼갬",
+    tag: "세부 " + neg + "/" + data.rows.length + " 하락",
+    tagClass: "np-tag is-blue",
+    takeaway: "[" + pName + "] 안을 " + sName + "로 본 결과입니다. 오른쪽 2차 기준에서 '가입 시기'를 고르면 교란 변수가 통제됩니다."
+  };
+}
+
+function render(flipMap, animateBars) {
+  var data = getCurrentData();
+  var meta = getCrumbAndTakeaway(data);
+
+  var dimBtns = document.querySelectorAll("[data-dim]");
+  for (var i = 0; i < dimBtns.length; i++) {
+    dimBtns[i].classList.toggle("is-on", dimBtns[i].dataset.dim === S.dim);
+  }
+  var sortBtns = document.querySelectorAll("[data-sort]");
+  for (var j = 0; j < sortBtns.length; j++) {
+    sortBtns[j].classList.toggle("is-on", sortBtns[j].dataset.sort === S.sort);
+  }
+
+  var tagEl = document.getElementById("p3-status-tag");
+  tagEl.textContent = meta.tag;
+  tagEl.className = meta.tagClass;
+
+  document.getElementById("p3-crumb").textContent = meta.crumb;
+  document.getElementById("p3-takeaway").textContent = meta.takeaway;
+
+  var backBtn = document.getElementById("drill-back");
+  var subWrap = document.getElementById("p3-subdims");
+  if (S.drill) {
+    backBtn.style.display = "inline-flex";
+    subWrap.style.display = "flex";
+    var subBtns = subWrap.querySelectorAll(".subdim");
+    for (var s = 0; s < subBtns.length; s++) {
+      var sd = subBtns[s].dataset.sub;
+      subBtns[s].style.display = (sd === S.dim) ? "none" : "inline-flex";
+      subBtns[s].classList.toggle("is-on", sd === S.subDim);
+    }
+  } else {
+    backBtn.style.display = "none";
+    subWrap.style.display = "none";
+  }
+
+  var logPill = document.getElementById("p3-log-pill");
+  logPill.textContent = "회의 확인 " + S.log.length + "건";
+  logPill.classList.toggle("is-empty", S.log.length === 0);
+
+  var resetBtn = document.getElementById("p3-reset-log");
+  if (S.log.length === 0) {
+    resetBtn.disabled = true;
+    resetBtn.textContent = "확인 기록 지우기";
+    resetBtn.classList.remove("is-red", "is-on");
+  } else if (S.armed === "wipe") {
+    resetBtn.disabled = false;
+    resetBtn.textContent = "한 번 더 누르면 지웁니다";
+    resetBtn.classList.add("is-red", "is-on");
+  } else {
+    resetBtn.disabled = false;
+    resetBtn.textContent = "확인 기록 지우기";
+    resetBtn.classList.remove("is-red", "is-on");
+  }
+
+  var tbody = document.getElementById("live-tbody");
+  var canDrill = (!S.drill && S.dim !== "all");
+  var playMotion = !!(animateBars && !flipMap && !PH.still());
+  var html = "";
+  for (var r = 0; r < data.rows.length; r++) {
+    var row = data.rows[r];
+    var isDown = row.delta < 0;
+    var isUp = row.delta > 0;
+    var arrow = isDown ? "▼" : (isUp ? "▲" : "—");
+    var cls = isDown ? "is-down" : (isUp ? "is-up" : "");
+    var ratio = Math.min(Math.abs(row.delta) / 12, 1).toFixed(3);
+    var trClass = (canDrill ? "is-drillable" : "") + (isDown ? " is-flipped-down" : "");
+    var barStyle = playMotion ? "transform:scaleX(0);transition:none;" : ("transform:scaleX(" + ratio + ")");
+    var arrowStyle = (playMotion && isDown) ? ' style="transform:translateY(-6px);transition:none;"' : "";
+    html += '<tr class="' + trClass.trim() + '" data-key="' + row.key + '">' +
+      '<td><button type="button" class="row-btn" data-key="' + row.key + '"' + (canDrill ? '' : ' disabled') + '>' +
+      '<span>' + row.label + '</span>' + (canDrill ? '<span class="row-cue">›</span>' : '') + '</button></td>' +
+      '<td class="num">' + D74.fmtNum(row.n9) + '명</td>' +
+      '<td class="num">' + D74.fmtNum(row.n10) + '명</td>' +
+      '<td class="num">' + D74.fmt1(row.share10) + '%</td>' +
+      '<td class="num">' + D74.fmt1(row.rate9) + '%</td>' +
+      '<td class="num"><strong>' + D74.fmt1(row.rate10) + '%</strong></td>' +
+      '<td class="num delta-cell"><span class="delta-val ' + cls + '">' + D74.fmtDelta(row.delta) + '%p <span class="arrow-glyph"' + arrowStyle + '>' + arrow + '</span></span></td>' +
+      '<td><div class="bar-track"><span class="bar-zero"></span><span class="bar-fill ' + cls + '" data-ratio="' + ratio + '" style="' + barStyle + '"></span></div></td>' +
+      '</tr>';
+  }
+  tbody.innerHTML = html;
+
+  if (playMotion) {
+    void tbody.offsetHeight;
+    var fills = tbody.querySelectorAll(".bar-fill[data-ratio]");
+    for (var f = 0; f < fills.length; f++) {
+      fills[f].style.transition = "transform .32s cubic-bezier(.2,.7,.2,1)";
+      fills[f].style.transform = "scaleX(" + fills[f].dataset.ratio + ")";
+    }
+    var arrows = tbody.querySelectorAll("tr.is-flipped-down .arrow-glyph");
+    for (var a = 0; a < arrows.length; a++) {
+      arrows[a].style.transition = "transform .26s cubic-bezier(.2,.7,.2,1)";
+      arrows[a].style.transform = "translateY(0)";
+    }
+  }
+
+  var t = data.total;
+  var tDown = t.delta < 0;
+  var tCls = tDown ? "is-down" : "is-up";
+  var tRatio = Math.min(Math.abs(t.delta) / 12, 1).toFixed(3);
+  var footLabel = S.drill ? (D74.DIMS[S.dim].labels[S.drill] + " 소계") : "전체 합계";
+  document.getElementById("live-tfoot").innerHTML =
+    '<tr>' +
+    '<td>' + footLabel + '</td>' +
+    '<td class="num">' + D74.fmtNum(t.n9) + '명</td>' +
+    '<td class="num">' + D74.fmtNum(t.n10) + '명</td>' +
+    '<td class="num">100.0%</td>' +
+    '<td class="num">' + D74.fmt1(t.rate9) + '%</td>' +
+    '<td class="num">' + D74.fmt1(t.rate10) + '%</td>' +
+    '<td class="num"><span class="delta-val ' + tCls + '">' + D74.fmtDelta(t.delta) + '%p <span>' + (tDown ? "▼" : "▲") + '</span></span></td>' +
+    '<td><div class="bar-track"><span class="bar-zero"></span><span class="bar-fill ' + tCls + '" style="transform:scaleX(' + tRatio + ')"></span></div></td>' +
+    '</tr>';
+
+  if (flipMap && !PH.still()) {
+    var trs = tbody.querySelectorAll("tr[data-key]");
+    var moved = [];
+    for (var m = 0; m < trs.length; m++) {
+      var k = trs[m].dataset.key;
+      if (Object.prototype.hasOwnProperty.call(flipMap, k)) {
+        var dy = flipMap[k] - trs[m].getBoundingClientRect().top;
+        if (Math.abs(dy) > 1) {
+          trs[m].style.transition = "none";
+          trs[m].style.transform = "translateY(" + dy + "px)";
+          moved.push(trs[m]);
+        }
+      }
+    }
+    if (moved.length) {
+      void tbody.offsetHeight;
+      for (var n = 0; n < moved.length; n++) {
+        moved[n].style.transition = "transform .32s cubic-bezier(.2,.7,.2,1)";
+        moved[n].style.transform = "translateY(0)";
+      }
+    }
+  }
+}
+
+document.addEventListener("click", function (e) {
+  var target = e.target;
+  if (!target || !target.closest) { return; }
+  if (target.id === "ihCmd" || target.id === "ihShow" || target.id === "ihHide") { return; }
+
+  var dimBtn = target.closest("[data-dim]");
+  if (dimBtn) {
+    S.armed = "";
+    S.dim = dimBtn.dataset.dim;
+    S.drill = null;
+    S.subDim = (S.dim === "cohort") ? "channel" : "cohort";
+    S.sort = "default";
+    recordCurrentView();
+    render(null, true);
+    return;
+  }
+
+  var sortBtn = target.closest("[data-sort]");
+  if (sortBtn) {
+    S.armed = "";
+    var flipMap = {};
+    var rows = document.querySelectorAll("#live-tbody tr[data-key]");
+    for (var i = 0; i < rows.length; i++) {
+      flipMap[rows[i].dataset.key] = rows[i].getBoundingClientRect().top;
+    }
+    S.sort = sortBtn.dataset.sort;
+    render(flipMap);
+    return;
+  }
+
+  var rowBtn = target.closest("#live-tbody .row-btn");
+  var rowTr = target.closest("#live-tbody tr.is-drillable");
+  if ((rowBtn && !rowBtn.disabled) || rowTr) {
+    var key = (rowBtn ? rowBtn.dataset.key : rowTr.dataset.key);
+    S.armed = "";
+    S.drill = key;
+    S.subDim = (S.dim === "cohort") ? "channel" : "cohort";
+    S.sort = "default";
+    recordCurrentView();
+    render(null, true);
+    return;
+  }
+
+  var subBtn = target.closest(".subdim[data-sub]");
+  if (subBtn && S.drill) {
+    S.armed = "";
+    S.subDim = subBtn.dataset.sub;
+    S.sort = "default";
+    recordCurrentView();
+    render(null, true);
+    return;
+  }
+
+  if (target.closest("#drill-back")) {
+    S.armed = "";
+    S.drill = null;
+    S.sort = "default";
+    render(null, true);
+    return;
+  }
+
+  var resetBtn = target.closest("#p3-reset-log");
+  if (resetBtn && !resetBtn.disabled) {
+    if (S.armed === "wipe") {
+      S.armed = "";
+      S.log = [];
+      PH.keep("log", null);
+      D74.shSet("log", { t: Date.now(), items: [] });
+      render();
+    } else {
+      S.armed = "wipe";
+      render();
+      if (!PH.still()) {
+        if (armTimer) { PH.stop(armTimer); }
+        armTimer = PH.wait(4000, disarm);
+      }
+    }
+    return;
+  }
+
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+});
+
+PH.onShow(function () {
+  S.armed = "";
+  render();
+});
+
+PH.onHide(function () {
+  S.armed = "";
+});
+
+D74.probe = function () {
+  var data = getCurrentData();
+  var neg = 0;
+  for (var i = 0; i < data.rows.length; i++) {
+    if (data.rows[i].delta < 0) { neg++; }
+  }
+  var drillStr = S.drill ? (S.drill + ">" + S.subDim) : "";
+  return "dim=" + S.dim + ";drill=" + drillStr + ";rows=" + data.rows.length +
+    ";neg=" + neg + ";foot=" + D74.fmtDelta(data.total.delta) + ";log=" + S.log.length;
+};
+
+D74.zero = function () {
+  S.dim = "all";
+  S.drill = null;
+  S.subDim = "cohort";
+  S.sort = "default";
+  S.log = [];
+  S.armed = "";
+  PH.keep("log", null);
+  D74.shSet("log", { t: Date.now(), items: [] });
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

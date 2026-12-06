@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>셋을 못 넘기면 붕어빵은 내가 산다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s1-top {
+    position: absolute; left: 0; top: 0; width: 1280px; height: 52px;
+    background: #0F162B; border-bottom: 2px solid var(--b96-line);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
+  }
+  .s1-top-left { display: flex; align-items: center; gap: 14px; }
+  .s1-meta { font-size: 18px; font-weight: 700; color: var(--b96-ink2); }
+
+  .s1-hero {
+    position: absolute; left: 48px; top: 76px; width: 700px; height: 544px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s1-kicker {
+    display: inline-flex; align-items: center; align-self: flex-start;
+    background: var(--b96-tail); color: #0B1020;
+    font-size: 19px; font-weight: 900; padding: 7px 16px; border-radius: 4px;
+  }
+  .s1-title {
+    margin: 14px 0 12px; font-size: 56px; font-weight: 900; line-height: 1.15;
+    letter-spacing: -0.03em; color: var(--b96-ink);
+  }
+  .s1-title em { font-style: normal; color: var(--b96-tail); display: block; }
+  .s1-sub {
+    margin: 0; font-size: 22px; font-weight: 500; line-height: 1.48; color: var(--b96-ink2);
+  }
+  .s1-contracts {
+    display: flex; gap: 14px; margin-top: 24px;
+  }
+  .s1-cbox {
+    flex: 1; background: var(--b96-panel); border: 2px solid var(--b96-line);
+    border-top: 4px solid var(--b96-tail); border-radius: 6px; padding: 16px 18px;
+  }
+  .s1-cbox.is-red { border-top-color: var(--b96-head-ink); }
+  .s1-cbox.is-cyan { border-top-color: var(--b96-cyan); }
+  .s1-clabel { font-size: 18px; font-weight: 700; color: var(--b96-ink2); margin-bottom: 6px; }
+  .s1-cval { font-size: 28px; font-weight: 900; color: var(--b96-ink); line-height: 1.15; }
+  .s1-csub { font-size: 18px; font-weight: 500; color: var(--b96-muted); margin-top: 6px; }
+
+  .s1-card {
+    position: absolute; left: 780px; top: 76px; width: 452px; height: 544px;
+    background: var(--b96-panel); border: 2px solid var(--b96-line-hi);
+    border-top: 5px solid var(--b96-tail); border-radius: 8px;
+    padding: 18px 22px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s1-emblem {
+    display: flex; align-items: center; justify-content: center;
+    background: var(--b96-bg); border: 1px solid var(--b96-line); border-radius: 6px;
+    height: 112px;
+  }
+  .s1-tabs { display: flex; gap: 8px; margin-top: 12px; }
+  .s1-tab {
+    flex: 1; height: 44px; background: var(--b96-card); border: 2px solid var(--b96-line);
+    border-radius: 4px; font-size: 18px; font-weight: 700; color: var(--b96-ink2);
+  }
+  .s1-tab.is-on {
+    background: var(--b96-tail); border-color: var(--b96-tail); color: #0B1020; font-weight: 900;
+  }
+  .s1-tab-body {
+    background: var(--b96-bg); border: 1px solid var(--b96-line); border-radius: 6px;
+    padding: 14px 16px; min-height: 156px; margin-top: 10px;
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  }
+  .s1-line { font-size: 18px; font-weight: 500; color: var(--b96-ink); line-height: 1.42; }
+  .s1-line b { color: var(--b96-tail); font-weight: 900; }
+
+  .s1-clock-box {
+    background: #0F162B; border: 2px solid var(--b96-line-hi); border-radius: 6px;
+    padding: 12px 16px; margin-top: 12px;
+  }
+  .s1-clock-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  #match-timer.ph-timer {
+    display: inline-block; font-family: var(--b96-font); font-size: 52px; font-weight: 900;
+    line-height: 1; color: var(--b96-tail); font-variant-numeric: tabular-nums;
+    background: transparent; border: 0; padding: 0; cursor: pointer;
+  }
+  #match-timer.ph-timer.is-over { color: var(--b96-head-ink); }
+  .s1-clock-hint { font-size: 18px; font-weight: 500; color: var(--b96-ink2); margin-top: 6px; }
+</style>
+</head>
+<body>
+  <header class="s1-top">
+    <div class="s1-top-left">
+      <span class="b96-live-pill"><span class="b96-live-dot"></span><span class="b96-deco">BBN-96 LIVE</span></span>
+      <span class="s1-meta">제4회 자취방 PPT 나이트 · 세 번째 순서</span>
+    </div>
+    <span class="s1-meta">도현이네 302호 빔프로젝터 중계</span>
+  </header>
+
+  <section class="s1-hero">
+    <div>
+      <div class="s1-kicker">붕어빵 끝장 내기 · 10분 승부</div>
+      <h1 class="s1-title">셋을 못 넘기면<em>붕어빵은 내가 산다</em></h1>
+      <p class="s1-sub">꼬리부터 먹는 게 왜 옳은지 10분 안에 증명한다.<br>너희 일곱 중 머리파에서 셋만 넘기면 내 승리야.</p>
+    </div>
+    <div class="s1-contracts">
+      <div class="s1-cbox">
+        <div class="s1-clabel">도전자</div>
+        <div class="s1-cval">강민수 #03</div>
+        <div class="s1-csub">꼬리파 대표</div>
+      </div>
+      <div class="s1-cbox is-cyan">
+        <div class="s1-clabel">승리 조건</div>
+        <div class="s1-cval b96-num">3명 이상</div>
+        <div class="s1-csub">머리→꼬리 전향</div>
+      </div>
+      <div class="s1-cbox is-red">
+        <div class="s1-clabel">패배 벌칙</div>
+        <div class="s1-cval b96-num">16마리</div>
+        <div class="s1-csub">16,000원 민수 결제</div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="s1-card">
+    <div>
+      <div class="s1-emblem">
+        <svg width="380" height="96" viewBox="0 0 380 96" aria-label="꼬리 강조 붕어빵 엠블럼">
+          <path d="M36 48 C44 20, 124 12, 210 24 C248 30, 270 34, 286 36 L354 14 L340 48 L354 82 L286 60 C270 62, 248 66, 210 72 C124 84, 44 76, 36 48 Z" fill="#2A2116" stroke="#8D9BB8" stroke-width="3"/>
+          <path d="M262 32 L286 36 L354 14 L340 48 L354 82 L286 60 L262 64 Z" fill="#FFB81C" stroke="#F5F7FA" stroke-width="2.5"/>
+          <ellipse cx="142" cy="48" rx="68" ry="18" fill="#C82338" opacity="0.88"/>
+          <circle cx="68" cy="40" r="6" fill="#0B1020" stroke="#F5F7FA" stroke-width="2"/>
+          <text x="142" y="54" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="900">팥 본진</text>
+          <text x="303" y="54" text-anchor="middle" fill="#0B1020" font-size="18" font-weight="900">꼬리</text>
+        </svg>
+      </div>
+
+      <div class="s1-tabs" role="tablist">
+        <button type="button" id="tab-spec" class="s1-tab is-on" data-tab="spec">도전자</button>
+        <button type="button" id="tab-rules" class="s1-tab" data-tab="rules">내기 규칙</button>
+        <button type="button" id="tab-cast" class="s1-tab" data-tab="cast">방 인원</button>
+      </div>
+
+      <div id="tab-body" class="s1-tab-body"></div>
+    </div>
+
+    <div class="s1-clock-box">
+      <div class="s1-clock-row">
+        <button type="button" id="match-timer" title="눌러서 10분 시계 시작/정지">10:00</button>
+        <button type="button" id="timer-reset" class="b96-btn">10:00 복원</button>
+      </div>
+      <div class="s1-clock-hint">시계를 누르면 10분 카운트 시작 · 일시정지</div>
+    </div>
+  </aside>
+
+  <footer class="b96-chyron">
+    <div class="b96-chyron-left">
+      <span class="b96-chyron-tag">예시 고지</span>
+      <span class="b96-chyron-text">이 덱의 인물·수치·곡선은 자취방 PPT 나이트용으로 지어낸 예시야. 진짜 통계 아님!</span>
+    </div>
+    <div class="b96-chyron-right">
+      <button type="button" class="b96-btn is-gold" data-next>2장 사전 투표로 →</button>
+    </div>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var TABS = {
+  spec: [
+    "<b>경력</b> 꼬리파 6년 차 · 자취방 모임 3번 타자",
+    "<b>주특기</b> 팥·온도·바삭함·엔딩 4연타 반박",
+    "<b>출사표</b> \"오늘 머리파 셋은 무조건 데려간다\""
+  ],
+  rules: [
+    "<b>① 박제</b> 2장에서 발표 전 입장을 먼저 고정",
+    "<b>② 설득</b> 10분 안에 근거 4개 + 현장 반론 격파",
+    "<b>③ 판정</b> 13장 재투표에서 3명 넘기면 승, 아니면 16마리 결제"
+  ],
+  cast: [
+    "<b>머리 예상 (5)</b> 김도현 · 박서연 · 이태현 · 최다은 · 정민재",
+    "<b>꼬리 원조 (2)</b> 오채린 · 윤기훈",
+    "<b>심판 규칙</b> 원래 꼬리파 2명은 전향 수에 안 쳐!"
+  ]
+};
+
+var S = { tab: "spec", timerClicks: 0 };
+var timerEl = document.getElementById("match-timer");
+var timerCtrl = PH.timer(timerEl, 600);
+
+function render() {
+  var btns = document.querySelectorAll(".s1-tab");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("is-on", btns[i].getAttribute("data-tab") === S.tab);
+  }
+  var lines = TABS[S.tab] || TABS.spec;
+  document.getElementById("tab-body").innerHTML = lines.map(function (l) {
+    return '<div class="s1-line">' + l + '</div>';
+  }).join("");
+}
+
+document.querySelector(".s1-tabs").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-tab]");
+  if (!b) { return; }
+  S.tab = b.getAttribute("data-tab");
+  render();
+});
+
+timerEl.addEventListener("click", function () {
+  S.timerClicks += 1;
+});
+
+document.getElementById("timer-reset").addEventListener("click", function () {
+  timerCtrl.reset();
+  S.timerClicks = 0;
+});
+
+B96.probe = function () {
+  return "tab=" + S.tab + ";clock=" + timerEl.textContent.trim() + ";clicks=" + S.timerClicks;
+};
+
+B96.zero = function () {
+  S.tab = "spec";
+  S.timerClicks = 0;
+  timerCtrl.reset();
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

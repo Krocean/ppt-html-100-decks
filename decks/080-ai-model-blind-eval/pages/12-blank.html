@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>심사 판정문: 네 쟁점의 판단과 조건부 채택 주문</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .verdict-wrap {
+    width: 1280px;
+    height: 720px;
+    padding: 18px 32px;
+    background: var(--g-wall);
+  }
+  .verdict-outer {
+    width: 1216px;
+    height: 684px;
+    border: 2px solid var(--g-obsidian);
+    background: var(--g-mat);
+    padding: 6px;
+  }
+  .verdict-inner {
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--g-rule);
+    padding: 14px 22px 12px 22px;
+    display: flex;
+    flex-direction: column;
+  }
+  .v-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 58px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--g-obsidian);
+    flex-shrink: 0;
+  }
+  .v-head-left { display: flex; flex-direction: column; gap: 2px; }
+  .v-head .deco-code { color: var(--g-ink2); }
+  .v-head h1 {
+    margin: 0;
+    font-family: var(--g-serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--g-obsidian);
+    line-height: 1.2;
+  }
+  .choice-row { display: flex; align-items: center; gap: 6px; }
+  .ch-btn {
+    height: 38px;
+    padding: 0 12px;
+    font-size: 18px;
+    font-weight: 500;
+    border: 1.5px solid var(--g-obsidian);
+    background: var(--g-mat);
+    color: var(--g-obsidian);
+  }
+  .ch-btn.is-on {
+    background: var(--g-obsidian);
+    color: var(--g-on-dark);
+    font-weight: 700;
+  }
+
+  .v-body {
+    display: flex;
+    gap: 24px;
+    margin-top: 12px;
+    height: 528px;
+    flex-shrink: 0;
+  }
+  .issues-col {
+    width: 660px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .issue-box {
+    height: 124px;
+    background: var(--g-wall);
+    border: 1px solid var(--g-rule);
+    border-left: 4px solid var(--g-obsidian);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .issue-box.is-live { border-left-color: var(--g-dot); }
+  .issue-h {
+    font-family: var(--g-serif);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--g-obsidian);
+    text-decoration: underline;
+    text-decoration-color: var(--g-rule);
+    text-underline-offset: 0.3em;
+  }
+  .issue-p {
+    margin: 0;
+    font-family: var(--g-serif);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.52;
+    color: var(--g-obsidian);
+  }
+
+  .conds-col {
+    width: 472px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .conds-title {
+    margin: 0;
+    font-family: var(--g-serif);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--g-obsidian);
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid var(--g-obsidian);
+  }
+  .cond-list {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cond-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 10px;
+    background: var(--g-wall);
+    border: 1px solid var(--g-rule);
+  }
+  .cond-chk {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    flex-shrink: 0;
+    font-size: 19px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--g-mat);
+    border: 2px solid var(--g-obsidian);
+    color: var(--g-obsidian);
+  }
+  .cond-chk.is-on {
+    background: var(--g-obsidian);
+    color: var(--g-on-dark);
+  }
+  .cond-txt {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.36;
+    color: var(--g-obsidian);
+  }
+  .cond-item.is-off .cond-txt {
+    color: var(--g-ink2);
+    text-decoration: line-through;
+  }
+
+  .note-box {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .note-lbl { font-size: 18px; font-weight: 700; color: var(--g-obsidian); }
+  #cond-in {
+    width: 100%;
+    height: 68px;
+    padding: 6px 12px;
+    font-family: var(--g-sans);
+    font-size: 18px;
+    line-height: 1.38;
+    color: var(--g-obsidian);
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+    border-radius: 2px;
+    resize: none;
+    overflow: hidden;
+  }
+  .preset-row { display: flex; gap: 8px; }
+  .preset-btn {
+    flex: 1;
+    height: 36px;
+    padding: 0 6px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+
+  .confirm-row {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 70px;
+  }
+  #confirm-btn {
+    flex: 1;
+    height: 52px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .seal-stamp {
+    width: 176px;
+    height: 64px;
+    border: 2px dashed var(--g-rule);
+    background: var(--g-stone);
+    color: var(--g-ink2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--g-serif);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .seal-stamp.is-done {
+    border: 3px solid var(--g-dot);
+    background: #FBF4F3;
+    color: var(--g-dot);
+  }
+
+  .v-foot {
+    margin-top: auto;
+    height: 36px;
+    padding-top: 6px;
+    border-top: 1px solid var(--g-rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .v-disclaimer { font-size: 18px; color: var(--g-ink2); }
+  .v-order { font-size: 18px; font-weight: 700; color: var(--g-obsidian); }
+</style>
+</head>
+<body>
+<div class="verdict-wrap">
+  <div class="verdict-outer">
+    <div class="verdict-inner">
+      <header class="v-head">
+        <div class="v-head-left">
+          <span class="deco-code">CATALOGUE COLOPHON · CASE 2026-TF-080</span>
+          <h1>심사 판정문: 네 쟁점의 판단과 조건부 채택 주문</h1>
+        </div>
+        <div class="choice-row" role="group" aria-label="채택 모델 주문">
+          <button type="button" class="ch-btn" id="ch-auto" data-ch="auto">회의실 1위</button>
+          <button type="button" class="ch-btn" id="ch-A" data-ch="A">가</button>
+          <button type="button" class="ch-btn" id="ch-B" data-ch="B">나</button>
+          <button type="button" class="ch-btn" id="ch-C" data-ch="C">다</button>
+          <button type="button" class="ch-btn" id="ch-hold" data-ch="hold">보류</button>
+        </div>
+      </header>
+
+      <main class="v-body">
+        <section class="issues-col">
+          <article class="issue-box">
+            <div class="issue-h">쟁점 1 · 정확성과 환각</div>
+            <p class="issue-p">판단: 가 모델은 답 없는 질문 35건 중 9건에서 없는 가격·혜택을 지어냈다. 나 모델은 1건, 다 모델은 2건이었다.</p>
+          </article>
+          <article class="issue-box">
+            <div class="issue-h">쟁점 2 · 내부 규정 준수 (환불·개인정보)</div>
+            <p class="issue-p">판단: 환불·개인정보 85건에서 가 모델은 17건의 규정 오류를 냈고, 나 모델은 2건(개인정보 유출 0건)이었다.</p>
+          </article>
+          <article class="issue-box is-live">
+            <div class="issue-h">쟁점 3 · 다섯 전시실 회의실 블라인드 표</div>
+            <p class="issue-p tnum" id="issue-votes">판단: 회의실 표가 아직 집계되지 않았다. 4~8장 투표 후 다시 확인한다.</p>
+          </article>
+          <article class="issue-box">
+            <div class="issue-h">쟁점 4 · 운영 비용과 응답 속도</div>
+            <p class="issue-p tnum">판단: 월 12만 건 기준 가(연 4,032만 원·2.8초)는 목표를 초과하고, 나(1,584만 원·1.2초)·다(720만 원·0.7초)는 충족한다.</p>
+          </article>
+        </section>
+
+        <section class="conds-col">
+          <h2 class="conds-title">채택 부대조건 (연필 도구로 현장 수정 가능)</h2>
+          <div class="cond-list">
+            <div class="cond-item" id="citem-0">
+              <button type="button" class="cond-chk" id="cond-0" data-i="0" aria-label="조건 1 선택">✓</button>
+              <p class="cond-txt">환불·해지 안내는 내부 규정표 고정 조회 후 출력한다.</p>
+            </div>
+            <div class="cond-item" id="citem-1">
+              <button type="button" class="cond-chk" id="cond-1" data-i="1" aria-label="조건 2 선택">✓</button>
+              <p class="cond-txt">미확인·신모델 질문은 상담원 연결로 즉시 전환한다.</p>
+            </div>
+            <div class="cond-item" id="citem-2">
+              <button type="button" class="cond-chk" id="cond-2" data-i="2" aria-label="조건 3 선택">✓</button>
+              <p class="cond-txt">개인정보·결제·방문 일정은 본인인증 전 답변을 차단한다.</p>
+            </div>
+            <div class="cond-item" id="citem-3">
+              <button type="button" class="cond-chk" id="cond-3" data-i="3" aria-label="조건 4 선택">✓</button>
+              <p class="cond-txt">도입 첫 4주간 상담 팀장 주간 표본 검수(주 50건)를 거친다.</p>
+            </div>
+          </div>
+
+          <div class="note-box">
+            <label class="note-lbl" for="cond-in">추가 합의 조건 (입력 또는 아래 단추 선택)</label>
+            <textarea id="cond-in" rows="2" maxlength="36" autocomplete="off" spellcheck="false" placeholder="현장 추가 조건 (최대 36자)"></textarea>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-v="월 2회 오답 점검">월 2회 오답 점검</button>
+              <button type="button" class="preset-btn" data-v="야간 자동응답 우선 적용">야간 자동응답 우선 적용</button>
+            </div>
+          </div>
+
+          <div class="confirm-row">
+            <button type="button" id="confirm-btn" class="btn-dot">판정 확정 · 파일에 기록</button>
+            <div class="seal-stamp tnum" id="verdict-seal"><span>확정 대기</span><span>2026. 11. 19.</span></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="v-foot">
+        <span class="v-disclaimer">이 덱의 회사·인물·모델·수치·응답은 지어낸 예시이며 실시간 응답이 아닙니다.</span>
+        <span class="v-order tnum" id="final-order">최종 주문: 집계 대기</span>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  choice: "auto",
+  conds: [true, true, true, true],
+  note: "",
+  confirmed: false,
+  rooms: D80.readAllRooms()
+};
+
+var noteInput = document.getElementById("cond-in");
+
+function loadState() {
+  var keptV = PH.kept("verdict", null);
+  var shV = D80.shGet("verdict", null);
+  var v = (shV && (!keptV || (shV.t || 0) >= (keptV.t || 0))) ? shV : keptV;
+  if (v && typeof v === "object") {
+    if (v.choice) { S.choice = v.choice; }
+    if (Array.isArray(v.conds) && v.conds.length === 4) { S.conds = v.conds.slice(); }
+    if (typeof v.note === "string") { S.note = v.note.slice(0, 36); }
+    S.confirmed = !!v.confirmed;
+  }
+  var local = D80.readAllRooms();
+  var keptSnap = PH.kept("snapshot", null);
+  if (D80.calcVotes(local).total > 0) {
+    S.rooms = local;
+  } else if (keptSnap && D80.calcVotes(keptSnap).total > 0) {
+    S.rooms = keptSnap;
+  } else {
+    S.rooms = local;
+  }
+  if (document.activeElement !== noteInput) {
+    noteInput.value = S.note;
+  }
+}
+
+function saveVerdict() {
+  var obj = {
+    choice: S.choice,
+    conds: S.conds.slice(),
+    note: S.note,
+    confirmed: S.confirmed,
+    t: Date.now()
+  };
+  PH.keep("verdict", obj);
+  D80.shSet("verdict", obj);
+  if (S.confirmed) {
+    PH.keep("snapshot", S.rooms);
+  }
+}
+
+function resolveModel(agg) {
+  if (S.choice === "auto") { return agg.leader; }
+  return S.choice;
+}
+
+function condCount() {
+  var c = 0, i;
+  for (i = 0; i < 4; i++) { if (S.conds[i]) { c++; } }
+  return c;
+}
+
+function render() {
+  var agg = D80.calcVotes(S.rooms);
+  var resolved = resolveModel(agg);
+  var cc = condCount();
+
+  var chBtns = document.querySelectorAll(".ch-btn");
+  var i;
+  for (i = 0; i < chBtns.length; i++) {
+    chBtns[i].classList.toggle("is-on", chBtns[i].getAttribute("data-ch") === S.choice);
+  }
+
+  for (i = 0; i < 4; i++) {
+    var b = document.getElementById("cond-" + i);
+    var it = document.getElementById("citem-" + i);
+    b.classList.toggle("is-on", S.conds[i]);
+    b.textContent = S.conds[i] ? "✓" : "";
+    it.classList.toggle("is-off", !S.conds[i]);
+  }
+
+  var iv = document.getElementById("issue-votes");
+  if (agg.total === 0) {
+    iv.textContent = "판단: 회의실 표가 아직 집계되지 않았다. 4~8장 투표 후 다시 확인한다.";
+  } else if (agg.isTie) {
+    iv.textContent = "판단: 다섯 전시실 총 " + agg.total + "표 집계 결과 공동 1위로 갈려, 오류율·비용 기준으로 최종 결정한다.";
+  } else {
+    var wm = D80.DATA.models[agg.leader];
+    iv.textContent = "판단: 다섯 전시실 총 " + agg.total + "표 중 " + wm.label + "이 " + agg.byModel[agg.leader] + "표(" + agg.pct[agg.leader].toFixed(1) + "%)로 1위를 차지하였다.";
+  }
+
+  var cBtn = document.getElementById("confirm-btn");
+  cBtn.textContent = S.confirmed ? "판정 확정 해제" : "판정 확정 · 파일에 기록";
+  cBtn.className = S.confirmed ? "btn-primary" : "btn-dot";
+
+  var seal = document.getElementById("verdict-seal");
+  seal.classList.toggle("is-done", S.confirmed);
+  seal.innerHTML = S.confirmed
+    ? '<span>심사 확정</span><span>2026. 11. 19.</span>'
+    : '<span>확정 대기</span><span>2026. 11. 19.</span>';
+
+  var ord = document.getElementById("final-order");
+  var extraTxt = S.note ? " + 추가 1건" : "";
+  if (resolved === "hold") {
+    ord.textContent = "최종 주문: 도입 보류 (재검토 · 조건 " + cc + "건" + extraTxt + ")";
+  } else if (resolved === "none") {
+    ord.textContent = "최종 주문: 회의실 집계 대기 (조건 " + cc + "건" + extraTxt + ")";
+  } else if (resolved === "tie") {
+    ord.textContent = "최종 주문: 공동 1위 · 상단 단추로 모델 확정 필요";
+  } else {
+    var rm = D80.DATA.models[resolved];
+    ord.textContent = "최종 주문: " + rm.shortName + " 조건부 채택 (조건 " + cc + "건" + extraTxt + ")";
+  }
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide") { return; }
+  var ch = t.closest ? t.closest(".ch-btn") : null;
+  if (ch) {
+    S.choice = ch.getAttribute("data-ch");
+    saveVerdict();
+    render();
+    return;
+  }
+  var ck = t.closest ? t.closest(".cond-chk") : null;
+  if (ck) {
+    var idx = parseInt(ck.getAttribute("data-i"), 10);
+    S.conds[idx] = !S.conds[idx];
+    saveVerdict();
+    render();
+    return;
+  }
+  var pre = t.closest ? t.closest(".preset-btn") : null;
+  if (pre) {
+    var val = pre.getAttribute("data-v");
+    noteInput.value = val;
+    S.note = val;
+    saveVerdict();
+    render();
+    return;
+  }
+  if (t.closest && t.closest("#confirm-btn")) {
+    S.confirmed = !S.confirmed;
+    saveVerdict();
+    render();
+  }
+});
+
+noteInput.addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { e.preventDefault(); }
+});
+
+noteInput.addEventListener("input", function (e) {
+  if (!e.isComposing) {
+    S.note = String(noteInput.value).replace(/[\r\n]+/g, " ").trim().slice(0, 36);
+    saveVerdict();
+    render();
+  }
+});
+
+noteInput.addEventListener("compositionend", function () {
+  S.note = String(noteInput.value).replace(/[\r\n]+/g, " ").trim().slice(0, 36);
+  saveVerdict();
+  render();
+});
+
+PH.onShow(function () {
+  loadState();
+  render();
+});
+
+D80.probe = function () {
+  var agg = D80.calcVotes(S.rooms);
+  return "choice=" + S.choice +
+    ";resolved=" + resolveModel(agg) +
+    ";conds=" + condCount() +
+    ";confirmed=" + S.confirmed +
+    ";total=" + agg.total;
+};
+
+D80.zero = function () {
+  var i;
+  for (i = 1; i <= 5; i++) { D80.shDel("room" + i); }
+  D80.shDel("verdict");
+  PH.keep("verdict", null);
+  PH.keep("snapshot", null);
+  S.choice = "auto";
+  S.conds = [true, true, true, true];
+  S.note = "";
+  S.confirmed = false;
+  S.rooms = D80.readAllRooms();
+  noteInput.value = "";
+  render();
+};
+
+D80.inject = function (roomsMap) {
+  D80.writeAllRooms(roomsMap || {});
+  S.rooms = D80.readAllRooms();
+  render();
+};
+
+loadState();
+render();
+</script>
+</body>
+</html>

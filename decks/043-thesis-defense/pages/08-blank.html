@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>결과 1 배속별 성취도</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s8-top { display: flex; align-items: center; justify-content: space-between; height: 42px; margin-bottom: 14px; }
+  .s8-note { font-size: 18px; color: var(--s-ink2); }
+  .s8-grid { display: flex; gap: 28px; height: 514px; }
+  .s8-left { width: 656px; padding: 14px 16px 14px 18px; border-top: 3px solid var(--s-ink); display: flex; flex-direction: column; }
+  .s8-right { width: 500px; display: flex; flex-direction: column; gap: 18px; }
+  .s8-chart-wrap { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .s8-table-box { padding: 12px 14px 14px 16px; border-top: 3px solid var(--s-ink); }
+  .s8-interp { padding: 14px 16px 14px 18px; border-top: 2px solid var(--s-ink); flex: 1; }
+  .s8-interp p { margin: 0; font-size: 18px; line-height: 1.5; color: var(--s-ink); }
+  .s8-table td, .s8-table th { padding: 10px 8px; }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div id="topbar"></div>
+  <h1 class="slide-h1">1.25배속은 유의한 손실이 없으나 2.0배속은 1.0배속보다 7.8점 낮다</h1>
+
+  <div class="stage">
+    <div class="s8-top">
+      <div class="seg-bar">
+        <button type="button" class="seg-btn is-on" id="mode-adj" data-mode="adj">통제 후 추정치</button>
+        <button type="button" class="seg-btn" id="mode-raw" data-mode="raw">원점수 평균</button>
+      </div>
+      <div class="s8-note num" id="s8-sub">사전 성취·시청 완료율·학습시간 통제 (95% 신뢰구간)</div>
+    </div>
+
+    <div class="s8-grid">
+      <div class="spot-box s8-left" data-spot-box="s08-1">
+        <div class="spot-head">
+          <div class="spot-title">그림 3. 배속 구간별 기말 성취도</div>
+          <div class="spot-actions">
+            <span class="spot-badges"></span>
+            <button type="button" class="spot-btn" data-spot="s08-1">+ 지적 찍기</button>
+          </div>
+        </div>
+        <div class="s8-chart-wrap">
+          <svg id="s8-svg" width="616" height="420" viewBox="0 0 616 420" role="img" aria-label="배속 구간별 기말 성취도 막대 차트"></svg>
+        </div>
+      </div>
+
+      <div class="s8-right">
+        <div class="spot-box s8-table-box" data-spot-box="s08-2">
+          <div class="spot-head">
+            <div class="spot-title">표 2. 배속 구간별 성취도 비교</div>
+            <div class="spot-actions">
+              <span class="spot-badges"></span>
+              <button type="button" class="spot-btn" data-spot="s08-2">+ 지적 찍기</button>
+            </div>
+          </div>
+          <table class="s-table s8-table">
+            <thead>
+              <tr>
+                <th>배속</th>
+                <th class="r">n</th>
+                <th class="r" id="s8-col-score">조정 평균</th>
+                <th class="r">1.0x 대비 β (p)</th>
+              </tr>
+            </thead>
+            <tbody id="s8-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="spot-box is-tinted s8-interp" data-spot-box="s08-3">
+          <div class="spot-head">
+            <div class="spot-title">결과 1 핵심 해석</div>
+            <div class="spot-actions">
+              <span class="spot-badges"></span>
+              <button type="button" class="spot-btn" data-spot="s08-3">+ 지적 찍기</button>
+            </div>
+          </div>
+          <p class="num">연속 모형에서 배속이 0.5배 오를수록 평균 <strong>3.90점</strong> 낮아졌습니다(β=-3.90, t=-5.42, p&lt;.001). 1.25배속까지는 안정적이나 1.5배속 이후 낙폭이 가팔라졌습니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { mode: PH.kept("s8mode", "adj") };
+if (S.mode !== "adj" && S.mode !== "raw") { S.mode = "adj"; }
+
+function render() {
+  var rows = D43.DATA.SPEEDS;
+  var isAdj = (S.mode === "adj");
+  document.getElementById("mode-adj").classList.toggle("is-on", isAdj);
+  document.getElementById("mode-raw").classList.toggle("is-on", !isAdj);
+  document.getElementById("s8-col-score").textContent = isAdj ? "조정 평균" : "원점수 평균";
+  document.getElementById("s8-sub").textContent = isAdj
+    ? "사전 성취·시청 완료율·학습시간 통제 (95% 신뢰구간)"
+    : "통제 전 관측 기말 성취도 평균 (전체 평균 78.6점)";
+
+  var tb = document.getElementById("s8-tbody");
+  var html = "";
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var sc = isAdj ? r.adj.toFixed(1) : r.raw.toFixed(1);
+    var diffTxt = (i === 0) ? "기준" : (r.diff + " (" + r.p + ")");
+    html += '<tr' + (i === 3 ? ' class="is-hi"' : '') + '>' +
+      '<td class="num">' + r.key + '</td>' +
+      '<td class="r">' + r.n + '</td>' +
+      '<td class="r">' + sc + '점</td>' +
+      '<td class="r">' + diffTxt + '</td>' +
+    '</tr>';
+  }
+  tb.innerHTML = html;
+
+  var svg = document.getElementById("s8-svg");
+  var yMin = 65, yMax = 90, topY = 32, botY = 360, leftX = 56, rightX = 596;
+  function mapY(v) { return botY - ((v - yMin) / (yMax - yMin)) * (botY - topY); }
+
+  var out = [];
+  for (var yv = 65; yv <= 90; yv += 5) {
+    var py = Math.round(mapY(yv));
+    out.push('<line x1="' + leftX + '" y1="' + py + '" x2="' + rightX + '" y2="' + py + '" stroke="' + (yv === 65 ? '#0A0A0A' : '#D4D4D8') + '" stroke-width="' + (yv === 65 ? '2' : '1') + '"/>');
+    out.push('<text class="is-meta num" x="' + (leftX - 10) + '" y="' + (py + 5) + '" text-anchor="end" fill="#3F3F46" font-size="15">' + yv + '</text>');
+  }
+  var baseY = Math.round(mapY(isAdj ? rows[0].adj : rows[0].raw));
+  out.push('<line x1="' + leftX + '" y1="' + baseY + '" x2="' + rightX + '" y2="' + baseY + '" stroke="#52525B" stroke-width="1" stroke-dasharray="5 4"/>');
+
+  var centers = [132, 266, 400, 534];
+  for (var j = 0; j < rows.length; j++) {
+    var d = rows[j];
+    var val = isAdj ? d.adj : d.raw;
+    var barTop = Math.round(mapY(val));
+    var barH = Math.max(4, botY - barTop);
+    var bx = centers[j] - 38;
+    var fill = (j === 3) ? "#0A0A0A" : (j === 2 ? "#3F3F46" : "#A1A1AA");
+    out.push('<rect x="' + bx + '" y="' + barTop + '" width="76" height="' + barH + '" fill="' + fill + '"/>');
+
+    if (isAdj) {
+      var ciTop = Math.round(mapY(val + d.ci));
+      var ciBot = Math.round(mapY(val - d.ci));
+      out.push('<line x1="' + centers[j] + '" y1="' + ciTop + '" x2="' + centers[j] + '" y2="' + ciBot + '" stroke="#0A0A0A" stroke-width="2"/>');
+      out.push('<line x1="' + (centers[j] - 10) + '" y1="' + ciTop + '" x2="' + (centers[j] + 10) + '" y2="' + ciTop + '" stroke="#0A0A0A" stroke-width="2"/>');
+      out.push('<line x1="' + (centers[j] - 10) + '" y1="' + ciBot + '" x2="' + (centers[j] + 10) + '" y2="' + ciBot + '" stroke="#0A0A0A" stroke-width="2"/>');
+      var lblY = ciTop - 10;
+      if (Math.abs(lblY - baseY) < 16) { lblY = baseY - 8; }
+      out.push('<text class="num" x="' + centers[j] + '" y="' + lblY + '" text-anchor="middle" fill="#0A0A0A" font-size="18" font-weight="700">' + val.toFixed(1) + '</text>');
+    } else {
+      out.push('<text class="num" x="' + centers[j] + '" y="' + (barTop - 12) + '" text-anchor="middle" fill="#0A0A0A" font-size="18" font-weight="700">' + val.toFixed(1) + '</text>');
+    }
+    out.push('<text class="num" x="' + centers[j] + '" y="' + (botY + 28) + '" text-anchor="middle" fill="#0A0A0A" font-size="18" font-weight="700">' + d.key + '</text>');
+    out.push('<text class="is-meta num" x="' + centers[j] + '" y="' + (botY + 50) + '" text-anchor="middle" fill="#52525B" font-size="15">n=' + d.n + '</text>');
+  }
+  svg.innerHTML = out.join("");
+}
+
+document.getElementById("mode-adj").addEventListener("click", function () { S.mode = "adj"; PH.keep("s8mode", S.mode); render(); });
+document.getElementById("mode-raw").addEventListener("click", function () { S.mode = "raw"; PH.keep("s8mode", S.mode); render(); });
+
+D43._pageZero = function () { S.mode = "adj"; PH.keep("s8mode", null); };
+D43.init({
+  slide: 8,
+  section: "결과 1 · 배속별 성취도",
+  render: render,
+  probe: function () {
+    var r20 = D43.DATA.SPEEDS[3];
+    var v20 = (S.mode === "adj" ? r20.adj : r20.raw).toFixed(1);
+    return "slide=8;mode=" + S.mode + ";v20=" + v20 + ";rev=" + D43.getRev() + ";marks=" + D43.getMarks().items.length + ";here=" + D43.hereCount() + ";err=" + D43.errCount();
+  }
+});
+</script>
+</body>
+</html>

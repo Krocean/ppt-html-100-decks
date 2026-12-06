@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>경쟁사 지형도 — 축은 여러분이 고르세요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-layout { display: flex; gap: 18px; height: 100%; }
+  .s2-left { width: 400px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
+  .s2-right { width: 790px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+
+  .axis-slots { display: flex; flex-direction: column; gap: 8px; }
+  .axis-slot {
+    height: 58px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--m-surface);
+    border: 2px solid var(--m-line);
+    border-radius: 6px;
+    text-align: left;
+  }
+  .axis-slot.is-slot[data-axis="x"] { border-color: var(--m-comp); background: #EDF4F7; }
+  .axis-slot.is-slot[data-axis="y"] { border-color: var(--m-win); background: #ECF4EA; }
+  .axis-slot.is-drop { border-color: var(--m-us); background: var(--m-zone-warn); }
+  .slot-tag { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .slot-tag-x { color: var(--m-comp); }
+  .slot-tag-y { color: var(--m-win); }
+  .slot-val { font-size: 18px; font-weight: 700; color: var(--m-ink); }
+
+  .tool-row { display: flex; gap: 8px; height: 40px; }
+  .tool-btn {
+    flex: 1;
+    height: 40px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--m-ink);
+    background: var(--m-bg2);
+    border: 1px solid var(--m-line);
+  }
+  .tool-btn:hover { background: #DCE1D4; }
+
+  .chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chip {
+    height: 52px;
+    padding: 0 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--m-surface);
+    border: 1.5px solid var(--m-line);
+    border-radius: 6px;
+    touch-action: none;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--m-line-strong); background: #F4F6F0; }
+  .chip[data-on="x"] { border: 2px solid var(--m-comp); background: #E7F0F5; }
+  .chip[data-on="y"] { border: 2px solid var(--m-win); background: #E4EFE1; }
+  .chip-name { font-size: 18px; font-weight: 700; color: var(--m-ink); white-space: nowrap; }
+  .chip-pill {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .chip[data-on="x"] .chip-pill { color: var(--m-comp); }
+  .chip[data-on="y"] .chip-pill { color: var(--m-win); }
+  .chip-pill.is-bad { color: var(--m-lose); }
+
+  .hint-line { font-size: 18px; color: var(--m-ink2); line-height: 1.3; }
+
+  .verdict-box {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--m-line);
+    background: var(--m-surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .verdict-box.q-bottom-left { background: var(--m-zone-lose); border-color: #D49C8F; }
+  .verdict-box.q-mixed { background: var(--m-surface); border-color: var(--m-line-strong); }
+  .verdict-box.q-top-right { background: var(--m-zone-warn); border-color: #CFAF6E; }
+  .verdict-main { font-size: 18px; font-weight: 700; line-height: 1.3; }
+  .verdict-box.q-bottom-left .verdict-main { color: var(--m-lose); }
+  .verdict-box.q-mixed .verdict-main { color: var(--m-mid); }
+  .verdict-box.q-top-right .verdict-main { color: var(--m-mid); }
+  .verdict-sub { font-size: 18px; font-weight: 500; color: var(--m-ink); font-variant-numeric: tabular-nums; }
+
+  .legend-bar {
+    height: 38px;
+    padding: 0 12px;
+    background: var(--m-surface);
+    border: 1px solid var(--m-line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .legend-items { display: flex; align-items: center; gap: 18px; }
+  .leg { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 500; color: var(--m-ink); }
+  .leg-tri { color: var(--m-us); font-weight: 700; }
+  .leg-dot { color: var(--m-comp); font-weight: 700; }
+  .leg-hint { font-size: 18px; color: var(--m-ink2); }
+
+  #s2-map { height: 468px; }
+
+  .peak-bar {
+    height: 50px;
+    padding: 0 14px;
+    background: var(--m-surface);
+    border: 1px solid var(--m-line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .peak-bar-text { font-size: 18px; color: var(--m-ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .peak-bar-text.is-active { color: var(--m-ink); font-weight: 500; }
+  .go-detail-btn {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: var(--m-comp);
+    border-color: var(--m-comp);
+    flex-shrink: 0;
+  }
+  .go-detail-btn[hidden] { display: none; }
+
+  .drag-ghost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 90;
+    padding: 8px 16px;
+    background: var(--m-surface);
+    border: 2px solid var(--m-us);
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink);
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(26, 35, 30, 0.14);
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="sheet-head">
+    <div class="head-left">
+      <p class="map-meta">SHEET 02/06 · 결정적 장면 — 기준 칩 여덟 개 중 둘을 축에 끌어다 놓거나 누르세요</p>
+      <h1 class="sheet-title">축은 여러분이 고르세요. 우리가 지는 자리도 그대로 나옵니다</h1>
+    </div>
+    <div class="sheet-badge"><span id="compass"></span><span class="pg-num">02 / 06</span></div>
+  </header>
+
+  <main class="sheet-main">
+    <div class="s2-layout">
+      <section class="s2-left" aria-label="축과 기준 선택">
+        <div class="axis-slots">
+          <button type="button" class="axis-slot" id="drop-x" data-axis="x">
+            <span class="slot-tag slot-tag-x">가로축 X</span>
+            <span class="slot-val" id="val-x">장애 응대 · 분↓</span>
+          </button>
+          <button type="button" class="axis-slot" id="drop-y" data-axis="y">
+            <span class="slot-tag slot-tag-y">세로축 Y</span>
+            <span class="slot-val" id="val-y">다점포 통합 · 개↑</span>
+          </button>
+        </div>
+
+        <div class="tool-row">
+          <button type="button" class="tool-btn" id="btn-swap">⇄ 축 바꾸기</button>
+          <button type="button" class="tool-btn" id="btn-reset2">처음 축(28위)</button>
+        </div>
+
+        <div class="chip-grid" id="chip-grid"></div>
+        <p class="hint-line">축으로 끌거나 눌러 넣으세요</p>
+
+        <div class="verdict-box" id="verdict-box">
+          <p class="verdict-main" id="verdict-main"></p>
+          <p class="verdict-sub" id="verdict-sub"></p>
+        </div>
+      </section>
+
+      <section class="s2-right" aria-label="경쟁사 지형도">
+        <div class="legend-bar">
+          <div class="legend-items">
+            <span class="leg"><span class="leg-tri">▲</span> 카운터(우리)</span>
+            <span class="leg"><span class="leg-dot">●</span> 경쟁사 6곳</span>
+            <span class="leg">점선 50% 기준</span>
+          </div>
+          <span class="leg-hint">봉우리를 누르면 상세</span>
+        </div>
+
+        <div class="topo-wrap" id="s2-map"></div>
+
+        <div class="peak-bar" id="peak-bar">
+          <span class="peak-bar-text" id="peak-bar-text">지도의 봉우리 점을 누르면 실측값과 이탈 이유가 여기에 뜹니다.</span>
+          <button type="button" class="go-detail-btn" id="go-detail" data-goto="3" hidden>3장 카드 보기 →</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="sheet-foot">
+    <span class="map-meta">기준: 2026년 11월 내부 실측 · 이탈 카페 42곳 인터뷰 (지어낸 예시)</span>
+    <span class="map-meta">모든 축은 오른쪽·위가 유리 · 단위 실측값 그대로 배치</span>
+  </footer>
+</div>
+
+<div class="drag-ghost" id="drag-ghost" aria-hidden="true"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+document.getElementById("compass").innerHTML = D06.compassSvg();
+var mapWrap = document.getElementById("s2-map");
+var plotEl = D06.mountMap(mapWrap, { plotId: "s2-plot", w: 716, h: 378 });
+
+var chipGrid = document.getElementById("chip-grid");
+D06.DATA.criteria.forEach(function (c) {
+  var rk = D06.rankInCrit("counter", c.id);
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip";
+  b.setAttribute("data-crit", c.id);
+  b.innerHTML = '<span class="chip-name">' + c.short + '</span><span class="chip-pill' + (rk >= 5 ? ' is-bad' : '') + '">' + rk + '위</span>';
+  chipGrid.appendChild(b);
+});
+
+function validCrit(id, fallback) {
+  return D06.DATA.critById[id] ? id : fallback;
+}
+function validCo(id) {
+  return D06.DATA.coById[id] ? id : "";
+}
+
+var initX = validCrit(PH.kept("x", "support"), "support");
+var initY = validCrit(PH.kept("y", "multi"), "multi");
+if (initX === initY) { initX = "support"; initY = "multi"; }
+
+var S = {
+  x: initX,
+  y: initY,
+  slot: "x",
+  sel: validCo(PH.kept("sel", ""))
+};
+
+D06.shSet("axes", { x: S.x, y: S.y });
+if (S.sel) { D06.shSet("selCo", S.sel); } else { D06.shDel("selCo"); }
+
+function render() {
+  var cx = D06.DATA.critById[S.x];
+  var cy = D06.DATA.critById[S.y];
+  var info = D06.pairInfo(S.x, S.y);
+
+  var dx = document.getElementById("drop-x");
+  var dy = document.getElementById("drop-y");
+  dx.classList.toggle("is-slot", S.slot === "x");
+  dy.classList.toggle("is-slot", S.slot === "y");
+  document.getElementById("val-x").textContent = cx.short + " · " + cx.unit + (cx.dir === "desc" ? "↓" : "↑");
+  document.getElementById("val-y").textContent = cy.short + " · " + cy.unit + (cy.dir === "desc" ? "↓" : "↑");
+
+  var chips = chipGrid.querySelectorAll(".chip");
+  for (var i = 0; i < chips.length; i++) {
+    var cid = chips[i].getAttribute("data-crit");
+    var pill = chips[i].querySelector(".chip-pill");
+    var rk = D06.rankInCrit("counter", cid);
+    if (cid === S.x) {
+      chips[i].setAttribute("data-on", "x");
+      pill.textContent = "X축";
+    } else if (cid === S.y) {
+      chips[i].setAttribute("data-on", "y");
+      pill.textContent = "Y축";
+    } else {
+      chips[i].removeAttribute("data-on");
+      pill.textContent = rk + "위";
+    }
+  }
+
+  var vbox = document.getElementById("verdict-box");
+  vbox.className = "verdict-box q-" + info.quad;
+  var vmain = document.getElementById("verdict-main");
+  if (info.quad === "bottom-left") {
+    vmain.textContent = "28개 중 " + info.comboRank + "위 · 왼쪽 아래(불리)";
+  } else if (info.quad === "top-right") {
+    vmain.textContent = "28개 중 " + info.comboRank + "위(유리) · 22개는 비우세";
+  } else {
+    vmain.textContent = "28개 중 " + info.comboRank + "위 · 한쪽만 유리(경합)";
+  }
+  document.getElementById("verdict-sub").textContent = info.leaderId === "counter"
+    ? "카운터 1위(" + info.counterAvg.toFixed(1) + "점) · 2위 " + info.runnerUpName + "(" + info.runnerUpAvg.toFixed(1) + "점)"
+    : "카운터 " + info.counterRank + "위(" + info.counterAvg.toFixed(1) + "점) · 1위 " + info.leaderName + "(" + info.leaderAvg.toFixed(1) + "점)";
+
+  D06.updateAxesLabels(mapWrap, S.x, S.y);
+  D06.placePeaks(plotEl, S.x, S.y, { w: 716, h: 378, sel: S.sel, leader: info.leaderId });
+
+  var barText = document.getElementById("peak-bar-text");
+  var goBtn = document.getElementById("go-detail");
+  if (S.sel && D06.DATA.coById[S.sel]) {
+    var co = D06.DATA.coById[S.sel];
+    var rx = D06.rankInCrit(co.id, S.x);
+    var ry = D06.rankInCrit(co.id, S.y);
+    var extra = (S.x === "fee" || S.y === "fee") ? co.term : co.price;
+    barText.textContent = co.name + " · " + cx.short + " " + D06.fmtVal(S.x, co.vals[S.x]) + "(" + rx + "위) · " + cy.short + " " + D06.fmtVal(S.y, co.vals[S.y]) + "(" + ry + "위) · " + extra;
+    barText.className = "peak-bar-text is-active";
+    goBtn.hidden = false;
+  } else {
+    barText.textContent = "지도의 봉우리 점을 누르면 실측값과 이탈 이유가 여기에 뜹니다.";
+    barText.className = "peak-bar-text";
+    goBtn.hidden = true;
+  }
+}
+
+function saveAxes() {
+  PH.keep("x", S.x);
+  PH.keep("y", S.y);
+  D06.shSet("axes", { x: S.x, y: S.y });
+}
+
+function assignAxis(axis, critId) {
+  if (!D06.DATA.critById[critId]) { return; }
+  if (axis === "x") {
+    if (critId === S.x) { S.slot = "y"; render(); return; }
+    if (critId === S.y) { S.y = S.x; }
+    S.x = critId;
+    S.slot = "y";
+  } else {
+    if (critId === S.y) { S.slot = "x"; render(); return; }
+    if (critId === S.x) { S.x = S.y; }
+    S.y = critId;
+    S.slot = "x";
+  }
+  saveAxes();
+  render();
+}
+
+function clickChip(critId) {
+  if (!D06.DATA.critById[critId]) { return; }
+  if (S.slot === "x") {
+    if (critId === S.y) { S.y = S.x; S.x = critId; }
+    else { S.x = critId; }
+    S.slot = "y";
+  } else {
+    if (critId === S.x) { S.x = S.y; S.y = critId; }
+    else { S.y = critId; }
+    S.slot = "x";
+  }
+  saveAxes();
+  render();
+}
+
+document.getElementById("drop-x").addEventListener("click", function () { S.slot = "x"; render(); });
+document.getElementById("drop-y").addEventListener("click", function () { S.slot = "y"; render(); });
+document.getElementById("btn-swap").addEventListener("click", function () {
+  var t = S.x; S.x = S.y; S.y = t; saveAxes(); render();
+});
+document.getElementById("btn-reset2").addEventListener("click", function () {
+  S.x = "support"; S.y = "multi"; S.slot = "x"; S.sel = "";
+  PH.keep("x", null); PH.keep("y", null); PH.keep("sel", null);
+  D06.shSet("axes", { x: S.x, y: S.y });
+  D06.shDel("selCo");
+  render();
+});
+
+plotEl.addEventListener("click", function (e) {
+  var p = e.target.closest(".peak[data-co]");
+  if (!p) { return; }
+  var id = p.getAttribute("data-co");
+  S.sel = (S.sel === id) ? "" : id;
+  PH.keep("sel", S.sel || null);
+  if (S.sel) { D06.shSet("selCo", S.sel); } else { D06.shDel("selCo"); }
+  render();
+});
+
+// 포인터 끌기 + 4px 이하 누름 공존 (deck-rules.md 5절)
+var drag = null;
+var suppressClickUntil = 0;
+var ghostEl = document.getElementById("drag-ghost");
+var dropXEl = document.getElementById("drop-x");
+var dropYEl = document.getElementById("drop-y");
+
+function inRect(x, y, r, pad) {
+  return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+}
+
+chipGrid.addEventListener("pointerdown", function (e) {
+  if (e.button !== undefined && e.button !== 0) { return; }
+  var c = e.target.closest(".chip[data-crit]");
+  if (!c) { return; }
+  drag = {
+    crit: c.getAttribute("data-crit"),
+    chip: c,
+    pid: e.pointerId,
+    sx: e.clientX,
+    sy: e.clientY,
+    active: false,
+    drop: null,
+    rx: dropXEl.getBoundingClientRect(),
+    ry: dropYEl.getBoundingClientRect()
+  };
+});
+
+document.addEventListener("pointermove", function (e) {
+  if (!drag || e.pointerId !== drag.pid) { return; }
+  var dx = e.clientX - drag.sx;
+  var dy = e.clientY - drag.sy;
+  if (!drag.active && Math.hypot(dx, dy) > 4) {
+    drag.active = true;
+    try { drag.chip.setPointerCapture(e.pointerId); } catch (_) { }
+    ghostEl.textContent = D06.DATA.critById[drag.crit].short;
+    ghostEl.style.display = "block";
+  }
+  if (!drag.active) { return; }
+  ghostEl.style.transform = "translate3d(" + Math.round(e.clientX - 60) + "px," + Math.round(e.clientY - 22) + "px,0)";
+  var hitX = inRect(e.clientX, e.clientY, drag.rx, 10);
+  var hitY = inRect(e.clientX, e.clientY, drag.ry, 10);
+  drag.drop = hitX ? "x" : (hitY ? "y" : null);
+  dropXEl.classList.toggle("is-drop", drag.drop === "x");
+  dropYEl.classList.toggle("is-drop", drag.drop === "y");
+});
+
+function endDrag(e, cancelled) {
+  if (!drag || e.pointerId !== drag.pid) { return; }
+  var d = drag;
+  drag = null;
+  dropXEl.classList.remove("is-drop");
+  dropYEl.classList.remove("is-drop");
+  ghostEl.style.display = "none";
+  if (d.active) {
+    try { d.chip.releasePointerCapture(e.pointerId); } catch (_) { }
+    if (!cancelled && d.drop) { assignAxis(d.drop, d.crit); }
+    suppressClickUntil = Date.now() + 250;
+  } else if (!cancelled) {
+    var hit = document.elementFromPoint(e.clientX, e.clientY);
+    var hitChip = hit && hit.closest ? hit.closest(".chip[data-crit]") : null;
+    clickChip(hitChip ? hitChip.getAttribute("data-crit") : d.crit);
+    suppressClickUntil = Date.now() + 250;
+  }
+}
+
+document.addEventListener("pointerup", function (e) { endDrag(e, false); });
+document.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+
+chipGrid.addEventListener("click", function (e) {
+  if (Date.now() < suppressClickUntil) { return; }
+  var c = e.target.closest(".chip[data-crit]");
+  if (!c) { return; }
+  clickChip(c.getAttribute("data-crit"));
+});
+
+D06.setAxes = function (a, b) {
+  if (D06.DATA.critById[a] && D06.DATA.critById[b] && a !== b) {
+    S.x = a; S.y = b; render();
+  }
+};
+D06.probe = function () {
+  var info = D06.pairInfo(S.x, S.y);
+  return "x=" + S.x + ";y=" + S.y + ";rank=" + info.comboRank + ";quad=" + info.quad + ";sel=" + S.sel;
+};
+D06.zero = function () {
+  S.x = "support"; S.y = "multi"; S.slot = "x"; S.sel = "";
+  PH.keep("x", null); PH.keep("y", null); PH.keep("sel", null);
+  D06.shSet("axes", { x: S.x, y: S.y });
+  D06.shDel("selCo");
+  render();
+};
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

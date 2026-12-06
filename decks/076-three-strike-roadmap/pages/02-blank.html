@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>3분기 닫기와 3겹 결정</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p2-top {
+    position: absolute;
+    left: 32px;
+    top: 16px;
+    width: 1216px;
+    height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .p2-head { width: 752px; }
+  .p2-eyebrow {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-alarm-ink);
+    line-height: 1.25;
+  }
+  .p2-title {
+    margin-top: 2px;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    color: var(--rm-ink);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .p2-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #btnCloseQ3 { width: 204px; height: 48px; }
+  #btnResetQ3 { width: 236px; height: 48px; }
+
+  /* Bento stage: 1216 x 554 */
+  .p2-stage {
+    position: absolute;
+    left: 32px;
+    top: 98px;
+    width: 1216px;
+    height: 554px;
+  }
+
+  /* Open-phase background zones */
+  .zone {
+    position: absolute;
+    box-sizing: border-box;
+    transition: opacity 200ms ease-out;
+  }
+  .zone.is-hidden,
+  #zOpenWall.is-hidden {
+    display: none;
+  }
+  .zone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink);
+  }
+  .zone-head-sub {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rm-ink-2);
+  }
+
+  #zOpenQ3 { left: 0; top: 0; width: 572px; height: 438px; }
+  #zOpenDone { left: 0; top: 450px; width: 572px; height: 104px; padding: 14px 18px; }
+  #zOpenWall {
+    left: 580px;
+    top: 0;
+    width: 28px;
+    height: 554px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .wall-line {
+    width: 0;
+    flex: 1;
+    border-left: 3px dashed var(--rm-alarm);
+  }
+  .wall-tag {
+    margin: 10px 0;
+    padding: 6px 4px;
+    border-radius: 8px;
+    background: var(--rm-alarm);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: 0.05em;
+  }
+  #zOpenQ4 { left: 616px; top: 0; width: 600px; height: 554px; padding: 16px 22px; }
+  .preview-list {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .preview-card {
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: var(--rm-surface);
+    border: 1.5px solid var(--rm-line);
+  }
+  .preview-card.is-alarm {
+    background: var(--rm-alarm-soft);
+    border: 2px solid var(--rm-alarm);
+  }
+  .preview-card-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--rm-ink);
+  }
+  .preview-card.is-alarm .preview-card-title { color: var(--rm-alarm-ink); }
+  .preview-card-desc {
+    margin-top: 6px;
+    font-size: 18px;
+    color: var(--rm-ink-2);
+    line-height: 1.4;
+  }
+  .open-done-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ok);
+  }
+  .open-done-desc {
+    margin-top: 6px;
+    font-size: 18px;
+    color: var(--rm-ink-2);
+  }
+
+  /* Closed-phase zones (blocked & done) */
+  #zClosedDone { left: 0; top: 0; width: 292px; height: 554px; }
+  #zClosedQ4 { left: 924px; top: 0; width: 292px; height: 554px; }
+  #zClosedTrap { left: 306px; top: 0; width: 604px; height: 122px; }
+  #zClosedTrap .zone-head { padding: 6px 16px 0; }
+  #zClosedDrop { left: 306px; top: 426px; width: 604px; height: 128px; }
+  #zClosedDrop .zone-head { padding: 6px 16px 0; }
+
+  .zone-foot {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--rm-surface);
+    border: 1.5px solid var(--rm-line);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink-2);
+    text-align: center;
+  }
+  .zone-foot.is-ok {
+    background: var(--rm-ok-soft);
+    border-color: var(--rm-ok);
+    color: var(--rm-ok);
+  }
+
+  .ghost-slot {
+    position: absolute;
+    width: 262px;
+    height: 64px;
+    border-radius: 10px;
+    border: 2px dashed var(--rm-ok);
+    background: var(--rm-ok-soft);
+    color: var(--rm-ok);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ghost-slot.is-hidden { display: none; }
+  #ghostQ309 { left: 326px; top: 44px; }
+  #ghostQ310 { left: 626px; top: 44px; }
+
+  .drop-empty-msg {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 48px;
+    font-size: 18px;
+    color: var(--rm-ink-2);
+    text-align: center;
+  }
+
+  /* Center Decision Panel (when blocked or editing) */
+  #decisionPanel {
+    position: absolute;
+    left: 306px;
+    top: 128px;
+    width: 604px;
+    height: 426px;
+    padding: 10px 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+  }
+  #decisionPanel.is-hidden { display: none; }
+  .dp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+  }
+  .dp-head-title {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--rm-alarm-ink);
+  }
+  .dp-head-meta {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink-2);
+  }
+  .hist-list {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hist-row {
+    height: 48px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--rm-tray);
+    border: 1px solid var(--rm-line);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .hist-meta {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.12;
+    color: var(--rm-ink);
+    white-space: nowrap;
+  }
+  .hist-text {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.12;
+    color: var(--rm-ink-2);
+    white-space: nowrap;
+  }
+
+  .dp-modes {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+    height: 36px;
+  }
+  .dp-mode-btn {
+    flex: 1;
+    height: 36px;
+    border-radius: 8px;
+    border: 1.5px solid var(--rm-line-strong);
+    background: var(--rm-surface);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink-2);
+  }
+  .dp-mode-btn.is-on-keep {
+    background: var(--rm-ok);
+    border-color: var(--rm-ok);
+    color: #FFFFFF;
+  }
+  .dp-mode-btn.is-on-drop {
+    background: var(--rm-alarm);
+    border-color: var(--rm-alarm);
+    color: #FFFFFF;
+  }
+
+  .dp-box {
+    margin-top: 8px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+  }
+  #boxDrop {
+    justify-content: flex-start;
+    gap: 0;
+  }
+  .dp-box.is-hidden { display: none; }
+
+  .chip-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+  }
+  .chip-label {
+    width: 68px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink-2);
+    flex-shrink: 0;
+  }
+  .dp-chip {
+    height: 36px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1.5px solid var(--rm-line-strong);
+    background: var(--rm-surface);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink);
+    white-space: nowrap;
+  }
+  .dp-chip.is-on {
+    background: var(--rm-ink);
+    border-color: var(--rm-ink);
+    color: #FFFFFF;
+  }
+
+  .reason-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .reason-btn {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--rm-line-strong);
+    background: var(--rm-surface);
+    text-align: left;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rm-ink);
+    white-space: nowrap;
+  }
+  .reason-btn.is-on {
+    background: var(--rm-alarm-soft);
+    border: 2px solid var(--rm-alarm);
+    color: var(--rm-alarm-ink);
+    font-weight: 700;
+  }
+
+  .dp-confirm-bar {
+    margin-top: 6px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dp-hint {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rm-ink-2);
+    white-space: nowrap;
+  }
+  .dp-hint.is-err { color: var(--rm-alarm-ink); font-weight: 700; }
+  #btnConfirmDecision {
+    height: 40px;
+    padding: 0 18px;
+  }
+
+  /* Center Summary Panel (when done and not editing) */
+  #summaryPanel {
+    position: absolute;
+    left: 306px;
+    top: 0;
+    width: 604px;
+    height: 416px;
+    padding: 14px 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #summaryPanel.is-hidden { display: none; }
+  .sum-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--rm-ok);
+  }
+  .sum-sub {
+    margin-top: 2px;
+    font-size: 18px;
+    color: var(--rm-ink-2);
+  }
+  .sum-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sum-card {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--rm-tray);
+    border: 1.5px solid var(--rm-line);
+  }
+  .sum-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sum-card-name {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--rm-ink);
+  }
+  .sum-edit-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 7px;
+    background: var(--rm-surface);
+    border: 1.5px solid var(--rm-line-strong);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink);
+  }
+  .sum-card-line {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rm-ink-2);
+    line-height: 1.3;
+  }
+  .sum-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .sum-actions .rm-btn { flex: 1; height: 42px; }
+
+  /* Fixed-size 10 Tiles positioned purely by transform: translate3d */
+  .tile {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 262px;
+    height: 64px;
+    border-radius: 10px;
+    background: var(--rm-surface);
+    box-sizing: border-box;
+    text-align: left;
+    transition: transform 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 5;
+  }
+  .tile.is-clickable { cursor: pointer; }
+  .tile.is-static { cursor: default; }
+  .tile.is-selected {
+    background: #FDE5DE;
+    z-index: 8;
+  }
+  .tile.is-done-tile {
+    background: #F4F9F6;
+  }
+  .tile.is-kept-tile {
+    background: #EDF7F1;
+  }
+  .tile.is-dropped-tile {
+    background: #F7ECE9;
+  }
+
+  .tile-inner {
+    width: 100%;
+    height: 100%;
+    padding: 6px 12px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .tile-inner.is-bumping {
+    animation: bumpX 260ms ease-out;
+  }
+  @keyframes bumpX {
+    0% { transform: translateX(0); }
+    35% { transform: translateX(-7px); }
+    70% { transform: translateX(3px); }
+    100% { transform: translateX(0); }
+  }
+
+  .tile-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .tile-meta {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rm-ink-2);
+    line-height: 1.22;
+    white-space: nowrap;
+  }
+  .tile.is-alarm-meta .tile-meta {
+    color: var(--rm-alarm-ink);
+    font-weight: 700;
+  }
+  .tile.is-ok-meta .tile-meta {
+    color: var(--rm-ok);
+    font-weight: 700;
+  }
+
+  /* Bottom footer strip */
+  .p2-foot {
+    position: absolute;
+    left: 32px;
+    top: 662px;
+    width: 1216px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .p2-foot-status {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink-2);
+  }
+  .p2-foot-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="p2-top">
+    <div class="p2-head">
+      <div class="p2-eyebrow num">2장 · 3분기 마감 (2026-10-05)</div>
+      <h1 class="p2-title" id="p2Title">3분기 10건을 마감하면 3겹 두 건이 경계에 걸립니다</h1>
+    </div>
+    <div class="p2-actions">
+      <button type="button" class="rm-btn rm-btn-primary" id="btnCloseQ3">3분기 마감 실행</button>
+      <button type="button" class="rm-btn rm-btn-muted" id="btnResetQ3">마감 전 상태</button>
+    </div>
+  </header>
+
+  <main class="p2-stage" id="stage">
+    <!-- Open phase zones -->
+    <section class="zone bento-cell" id="zOpenQ3">
+      <div class="zone-head">
+        <span>3분기 계획 목록 (10건)</span>
+        <span class="zone-head-sub num">완료 5 · 미완료 5</span>
+      </div>
+    </section>
+
+    <section class="zone bento-tray" id="zOpenDone">
+      <div class="open-done-title num">했다 서랍 · 기존 14건 누적 (1분기 7 · 2분기 7)</div>
+      <div class="open-done-desc">오른쪽 위 '3분기 마감 실행'을 누르면 완료 5건이 이 서랍으로 내려옵니다.</div>
+    </section>
+
+    <div class="zone" id="zOpenWall" aria-hidden="true">
+      <div class="wall-line"></div>
+      <div class="wall-tag">3겹차단</div>
+      <div class="wall-line"></div>
+    </div>
+
+    <section class="zone bento-tray" id="zOpenQ4">
+      <div class="zone-head" style="padding:0;">
+        <span>4분기 칸 · 마감 실행 시 자동 분류</span>
+        <span class="zone-head-sub">규칙 적용</span>
+      </div>
+      <div class="preview-list">
+        <div class="preview-card">
+          <div class="preview-card-title num">① 완료 5건 → 왼쪽 '했다' 서랍</div>
+          <div class="preview-card-desc">예약금 부분 결제 등 5건이 기록부 누적(19건)으로 내려갑니다.</div>
+        </div>
+        <div class="preview-card">
+          <div class="preview-card-title num">② 1~2겹 미완료 3건 → 4분기 자동 이월</div>
+          <div class="preview-card-desc">테두리가 1겹씩 늘며(1겹 2건·2겹 1건) 오른쪽 4분기 칸으로 이동합니다.</div>
+        </div>
+        <div class="preview-card is-alarm">
+          <div class="preview-card-title num">③ 3겹 도달 2건 → 분기 경계 걸림 (자동 이월 불가)</div>
+          <div class="preview-card-desc">계산대 실시간 동기화·다국어 예약(영·일)은 세 번의 미룬 기록을 펼칩니다. 방이 '한다'나 '안 한다'를 확정해야 풀립니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closed phase zones -->
+    <section class="zone bento-tray is-hidden" id="zClosedDone">
+      <div class="zone-head">
+        <span>했다 서랍</span>
+        <span class="zone-head-sub num">3Q 완료 5건</span>
+      </div>
+      <div class="zone-foot is-ok num" id="doneDrawerFoot">누적 완료 19건 (3Q +5)</div>
+    </section>
+
+    <section class="zone bento-alarm is-hidden" id="zClosedTrap">
+      <div class="zone-head">
+        <span id="trapTitle" style="color:var(--rm-alarm-ink);">경계 걸림 · 3겹 차단 (2건)</span>
+        <span class="zone-head-sub" id="trapSub">카드를 눌러 기록 확인</span>
+      </div>
+    </section>
+
+    <div class="ghost-slot is-hidden" id="ghostQ309">계산대 동기화 · 4분기 확정됨</div>
+    <div class="ghost-slot is-hidden" id="ghostQ310">다국어 예약 · 4분기 확정됨</div>
+
+    <section class="zone bento-tray is-hidden" id="zClosedQ4">
+      <div class="zone-head">
+        <span>4분기 이월 칸</span>
+        <span class="zone-head-sub num" id="q4ZoneCount">3건 · 7주</span>
+      </div>
+      <div class="zone-foot num" id="q4DrawerFoot">자동 이월 3건 (7주)</div>
+    </section>
+
+    <section class="zone bento-tray is-hidden" id="zClosedDrop">
+      <div class="zone-head">
+        <span>안 한다 서랍 예고</span>
+        <span class="zone-head-sub num" id="dropZoneCount">오늘 0건 · 4장 보관</span>
+      </div>
+      <div class="drop-empty-msg" id="dropEmptyMsg">오늘 중단된 기능이 없습니다. 3겹 2건 모두 4분기로 확정되었습니다.</div>
+    </section>
+
+    <!-- Center Decision Panel -->
+    <section class="bento-cell is-hidden" id="decisionPanel">
+      <div class="dp-head">
+        <span class="dp-head-title" id="dpTitle">지난 세 번의 미룬 기록 · 계산대 실시간 동기화</span>
+        <span class="dp-head-meta num" id="dpWeeks">4주 · 3겹</span>
+      </div>
+      <div class="hist-list" id="histList"></div>
+
+      <div class="dp-modes">
+        <button type="button" class="dp-mode-btn" id="modeKeep">이번에는 한다 · 4분기 고정</button>
+        <button type="button" class="dp-mode-btn" id="modeDrop">안 한다 · 4장 서랍 보관</button>
+      </div>
+
+      <div class="dp-box" id="boxKeep">
+        <div class="chip-row" id="ownerRow">
+          <span class="chip-label">담당</span>
+        </div>
+        <div class="chip-row" id="monthRow">
+          <span class="chip-label">목표 달</span>
+        </div>
+      </div>
+
+      <div class="dp-box is-hidden" id="boxDrop">
+        <div class="reason-list" id="reasonList"></div>
+      </div>
+
+      <div class="dp-confirm-bar">
+        <span class="dp-hint" id="dpHint">담당과 목표 달을 고른 뒤 확정하세요.</span>
+        <button type="button" class="rm-btn rm-btn-ok" id="btnConfirmDecision">4분기 '한다'로 확정</button>
+      </div>
+    </section>
+
+    <!-- Center Summary Panel (after both decided) -->
+    <section class="bento-cell is-hidden" id="summaryPanel">
+      <div>
+        <div class="sum-title">4회차 3겹 결정 완료 · 파일에 4번째 줄이 쌓였습니다</div>
+        <div class="sum-sub num">확정일 2026-10-05 · 아래 결정은 3장(도시락)과 4장(서랍)에 즉시 반영됩니다.</div>
+      </div>
+      <div class="sum-cards" id="sumCards"></div>
+      <div class="sum-actions">
+        <button type="button" class="rm-btn rm-btn-ink" data-goto="3">3장: 4분기 도시락 확인 →</button>
+        <button type="button" class="rm-btn" data-goto="4">4장: 안 한다 서랍 확인 →</button>
+      </div>
+    </section>
+
+    <!-- 10 Fixed-Size Tiles -->
+    <div id="tileLayer"></div>
+  </main>
+
+  <footer class="p2-foot">
+    <div class="p2-foot-status num" id="p2FootStatus">3분기 계획 10건 · 마감 실행 전</div>
+    <div class="p2-foot-nav">
+      <button type="button" class="rm-nav-link" data-goto="1">← 1장 기록부</button>
+      <button type="button" class="rm-nav-link is-primary" data-goto="3">3장 4분기 도시락 →</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var initialClose = RM.normalizeClose(PH.kept("closeState", RM.defaultClose()));
+RM.shSet("closeState", initialClose);
+
+var S = {
+  close: initialClose,
+  activeId: initialClose.decisions["Q3-09"] ? "Q3-10" : "Q3-09",
+  editingId: "",
+  mode: "keep",
+  pickOwner: "",
+  pickMonth: "",
+  pickReason: "",
+  armed: "",
+  hint: "",
+  hintErr: false
+};
+
+var disarmTimer = null;
+var tileNodes = {};
+
+function buildTiles() {
+  var layer = document.getElementById("tileLayer");
+  layer.innerHTML = "";
+  RM.DATA.q3Items.forEach(function (item) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tile rings-" + item.preRings;
+    btn.id = "tile-" + item.id;
+    btn.setAttribute("data-id", item.id);
+    btn.innerHTML =
+      '<div class="tile-inner">' +
+        '<div class="tile-name">' + item.title + '</div>' +
+        '<div class="tile-meta num"></div>' +
+      '</div>';
+    btn.addEventListener("click", function () {
+      if (!item.blocked) { return; }
+      if (S.close.phase === "blocked") {
+        selectCard(item.id);
+      } else if (S.close.phase === "done") {
+        S.editingId = item.id;
+        selectCard(item.id);
+      }
+    });
+    layer.appendChild(btn);
+    tileNodes[item.id] = btn;
+  });
+}
+
+function selectCard(id) {
+  S.activeId = id;
+  var existing = S.close.decisions[id];
+  if (existing && existing.action === "keep") {
+    S.mode = "keep";
+    S.pickOwner = existing.owner;
+    S.pickMonth = existing.month;
+    S.pickReason = "";
+  } else if (existing && existing.action === "drop") {
+    S.mode = "drop";
+    S.pickOwner = "";
+    S.pickMonth = "";
+    S.pickReason = existing.reasonId;
+  } else {
+    S.mode = "keep";
+    S.pickOwner = "";
+    S.pickMonth = "";
+    S.pickReason = "";
+  }
+  S.hint = "";
+  S.hintErr = false;
+  render();
+}
+
+function disarmReset() {
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = null; }
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+function persistClose(val) {
+  S.close = RM.normalizeClose(val);
+  PH.keep("closeState", S.close.phase === "open" ? null : S.close);
+  RM.shSet("closeState", S.close);
+}
+
+function triggerBump() {
+  if (PH.still()) { return; }
+  ["Q3-09", "Q3-10"].forEach(function (id) {
+    var inner = tileNodes[id].querySelector(".tile-inner");
+    inner.classList.remove("is-bumping");
+    void inner.offsetWidth;
+    inner.classList.add("is-bumping");
+  });
+}
+
+function getTileCoords() {
+  var coords = {};
+  var phase = S.close.phase;
+  var items = RM.DATA.q3Items;
+  if (phase === "open") {
+    for (var i = 0; i < items.length; i++) {
+      var col = i % 2;
+      var row = Math.floor(i / 2);
+      coords[items[i].id] = { x: col === 0 ? 15 : 295, y: 52 + row * 76, delay: row * 35 };
+    }
+    return coords;
+  }
+
+  /* Closed: completed 5 in Left Done Drawer */
+  for (var d = 0; d < 5; d++) {
+    coords[items[d].id] = { x: 15, y: 52 + d * 78, delay: d * 45 };
+  }
+  /* Auto-carried 3 in Right Q4 Column */
+  for (var c = 0; c < 3; c++) {
+    coords[items[5 + c].id] = { x: 939, y: 48 + c * 86, delay: c * 45 };
+  }
+  /* 3-ring 2 items */
+  var q4Row = 3;
+  var showPanel = (phase === "blocked" || S.editingId !== "");
+  ["Q3-09", "Q3-10"].forEach(function (id, idx) {
+    var dec = S.close.decisions[id];
+    if (dec && dec.action === "keep" && S.editingId !== id) {
+      coords[id] = { x: 939, y: 48 + q4Row * 86, delay: 0 };
+      q4Row++;
+    } else if (dec && dec.action === "drop" && !showPanel) {
+      coords[id] = { x: idx === 0 ? 326 : 626, y: 476, delay: 0 };
+    } else {
+      coords[id] = { x: idx === 0 ? 326 : 626, y: 44, delay: 140 + idx * 45 };
+    }
+  });
+  return coords;
+}
+
+function renderPanel() {
+  var dp = document.getElementById("decisionPanel");
+  var sp = document.getElementById("summaryPanel");
+  var phase = S.close.phase;
+  var showPanel = (phase === "blocked" || (phase === "done" && S.editingId !== ""));
+
+  dp.classList.toggle("is-hidden", !showPanel);
+  sp.classList.toggle("is-hidden", !(phase === "done" && !showPanel));
+
+  if (showPanel) {
+    var id = S.activeId;
+    var meta = RM.DATA.blockedDetail[id];
+    document.getElementById("dpTitle").textContent = "지난 세 번의 미룬 기록 · " + meta.title;
+    document.getElementById("dpWeeks").textContent = meta.weeks + "주 · 3겹";
+
+    var hl = document.getElementById("histList");
+    var hHtml = "";
+    for (var i = 0; i < meta.history.length; i++) {
+      var h = meta.history[i];
+      hHtml +=
+        '<div class="hist-row">' +
+          '<div class="hist-meta num">' + h.n + ' ' + h.date + ' · ' + h.who + ' · 약속 ' + h.promised + '</div>' +
+          '<div class="hist-text">' + h.text + '</div>' +
+        '</div>';
+    }
+    hl.innerHTML = hHtml;
+
+    var mKeep = document.getElementById("modeKeep");
+    var mDrop = document.getElementById("modeDrop");
+    mKeep.className = "dp-mode-btn" + (S.mode === "keep" ? " is-on-keep" : "");
+    mDrop.className = "dp-mode-btn" + (S.mode === "drop" ? " is-on-drop" : "");
+
+    document.getElementById("boxKeep").classList.toggle("is-hidden", S.mode !== "keep");
+    document.getElementById("boxDrop").classList.toggle("is-hidden", S.mode !== "drop");
+
+    /* Owners */
+    var oRow = document.getElementById("ownerRow");
+    var oHtml = '<span class="chip-label">담당</span>';
+    RM.DATA.owners.forEach(function (own) {
+      oHtml += '<button type="button" class="dp-chip' + (S.pickOwner === own ? ' is-on' : '') + '" data-owner="' + own + '">' + own + '</button>';
+    });
+    oRow.innerHTML = oHtml;
+
+    /* Months */
+    var mRow = document.getElementById("monthRow");
+    var mHtml = '<span class="chip-label">목표 달</span>';
+    RM.DATA.months.forEach(function (mo) {
+      mHtml += '<button type="button" class="dp-chip num' + (S.pickMonth === mo ? ' is-on' : '') + '" data-month="' + mo + '">' + mo + '</button>';
+    });
+    mRow.innerHTML = mHtml;
+
+    /* Reasons */
+    var rList = document.getElementById("reasonList");
+    var rHtml = "";
+    meta.reasons.forEach(function (r) {
+      rHtml += '<button type="button" class="reason-btn' + (S.pickReason === r.id ? ' is-on' : '') + '" data-reason="' + r.id + '">' + r.id + '. ' + r.text + '</button>';
+    });
+    rList.innerHTML = rHtml;
+
+    var btn = document.getElementById("btnConfirmDecision");
+    var hint = document.getElementById("dpHint");
+    var ready = (S.mode === "keep") ? Boolean(S.pickOwner && S.pickMonth) : Boolean(S.pickReason);
+    if (S.mode === "keep") {
+      btn.textContent = "4분기 '한다'로 확정";
+      btn.className = ready ? "rm-btn rm-btn-ok" : "rm-btn rm-btn-muted";
+      hint.textContent = S.hint || (ready ? (S.pickOwner + " · " + S.pickMonth + " 확정 준비됨") : "담당과 목표 달을 고른 뒤 확정하세요.");
+    } else {
+      btn.textContent = "'안 한다' 서랍으로 확정";
+      btn.className = ready ? "rm-btn rm-btn-primary" : "rm-btn rm-btn-muted";
+      hint.textContent = S.hint || (ready ? ("이유 " + S.pickReason + " 선택됨 · 4장 서랍에 보관") : "중단 이유 한 줄을 고른 뒤 확정하세요.");
+    }
+    hint.className = "dp-hint" + (S.hintErr ? " is-err" : "");
+  }
+
+  if (phase === "done" && !showPanel) {
+    var sc = document.getElementById("sumCards");
+    var sHtml = "";
+    ["Q3-09", "Q3-10"].forEach(function (id) {
+      var meta = RM.DATA.blockedDetail[id];
+      var d = S.close.decisions[id];
+      var badge = d.action === "keep"
+        ? '<span class="rm-badge rm-badge-ok">한다 · ' + d.owner.split("(")[0] + ' ' + d.month + '</span>'
+        : '<span class="rm-badge rm-badge-alarm">안 한다 · 4장 보관</span>';
+      var line = d.action === "keep"
+        ? '4차 2026-10-05 확정: 4분기 약속 칸 고정 (' + d.owner + ', 목표 ' + d.month + ')'
+        : '4차 2026-10-05 확정: ' + d.reason;
+      sHtml +=
+        '<div class="sum-card">' +
+          '<div class="sum-card-top">' +
+            '<span class="sum-card-name">' + meta.title + '</span>' +
+            '<div style="display:flex;align-items:center;gap:8px;">' + badge +
+              '<button type="button" class="sum-edit-btn" data-edit="' + id + '">바꾸기</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sum-card-line num">' + line + '</div>' +
+        '</div>';
+    });
+    sc.innerHTML = sHtml;
+  }
+}
+
+function render() {
+  var phase = S.close.phase;
+  var d9 = S.close.decisions["Q3-09"];
+  var d10 = S.close.decisions["Q3-10"];
+  var decidedCount = (d9 ? 1 : 0) + (d10 ? 1 : 0);
+  var showPanel = (phase === "blocked" || (phase === "done" && S.editingId !== ""));
+
+  /* Title & top buttons */
+  var titleEl = document.getElementById("p2Title");
+  var btnClose = document.getElementById("btnCloseQ3");
+  var btnReset = document.getElementById("btnResetQ3");
+
+  if (phase === "open") {
+    titleEl.textContent = "3분기 10건을 마감하면 3겹 두 건이 경계에 걸립니다";
+    btnClose.textContent = "3분기 마감 실행";
+    btnClose.className = "rm-btn rm-btn-primary";
+    btnReset.textContent = "마감 전 상태";
+    btnReset.className = "rm-btn rm-btn-muted";
+  } else if (phase === "blocked") {
+    titleEl.textContent = decidedCount === 0
+      ? "세 번 밀린 2건이 경계에 걸렸습니다 — 오늘 끝을 냅니다"
+      : "1건 결정 완료 — 남은 3겹 1건을 확정해 주세요";
+    btnClose.textContent = "경계 대기 (" + decidedCount + "/2)";
+    btnClose.className = "rm-btn rm-btn-muted";
+    btnReset.textContent = S.armed === "reset" ? "한 번 더 누르면 되돌림" : "3분기 마감 전으로";
+    btnReset.className = S.armed === "reset" ? "rm-btn rm-btn-armed" : "rm-btn";
+  } else {
+    titleEl.textContent = "3분기 마감 완료 — 결정 2건이 파일에 기록되었습니다";
+    btnClose.textContent = "마감 확정됨";
+    btnClose.className = "rm-btn rm-btn-done-tag";
+    btnReset.textContent = S.armed === "reset" ? "한 번 더 누르면 되돌림" : "3분기 마감 전으로";
+    btnReset.className = S.armed === "reset" ? "rm-btn rm-btn-armed" : "rm-btn";
+  }
+
+  /* Toggle zones */
+  var isOpen = (phase === "open");
+  document.getElementById("zOpenQ3").classList.toggle("is-hidden", !isOpen);
+  document.getElementById("zOpenDone").classList.toggle("is-hidden", !isOpen);
+  document.getElementById("zOpenWall").classList.toggle("is-hidden", !isOpen);
+  document.getElementById("zOpenQ4").classList.toggle("is-hidden", !isOpen);
+
+  document.getElementById("zClosedDone").classList.toggle("is-hidden", isOpen);
+  document.getElementById("zClosedQ4").classList.toggle("is-hidden", isOpen);
+  document.getElementById("zClosedTrap").classList.toggle("is-hidden", isOpen || !showPanel);
+  document.getElementById("zClosedDrop").classList.toggle("is-hidden", isOpen || showPanel);
+  var trapTitle = document.getElementById("trapTitle");
+  if (trapTitle) {
+    trapTitle.textContent = S.editingId
+      ? "3겹 결정 수정 중"
+      : ("경계 걸림 · 3겹 차단 (남은 " + (2 - decidedCount) + "건)");
+  }
+
+  /* Ghost slots in Trap when a card moved to Q4 while still in panel mode */
+  document.getElementById("ghostQ309").classList.toggle("is-hidden", !(showPanel && d9 && d9.action === "keep" && S.editingId !== "Q3-09"));
+  document.getElementById("ghostQ310").classList.toggle("is-hidden", !(showPanel && d10 && d10.action === "keep" && S.editingId !== "Q3-10"));
+
+  /* Q4 & Drop counts */
+  var keepExtraCount = 0;
+  var keepExtraWeeks = 0;
+  var dropTodayCount = 0;
+  ["Q3-09", "Q3-10"].forEach(function (id) {
+    var dec = S.close.decisions[id];
+    if (dec && dec.action === "keep") {
+      keepExtraCount++;
+      keepExtraWeeks += RM.DATA.blockedDetail[id].weeks;
+    } else if (dec && dec.action === "drop") {
+      dropTodayCount++;
+    }
+  });
+  var q4TotalCount = 3 + keepExtraCount;
+  var q4TotalWeeks = 7 + keepExtraWeeks;
+  document.getElementById("q4ZoneCount").textContent = q4TotalCount + "건 · " + q4TotalWeeks + "주";
+  document.getElementById("q4DrawerFoot").textContent = keepExtraCount > 0
+    ? ("자동 3건 + 3겹 확정 " + keepExtraCount + "건")
+    : "자동 이월 3건 (7주)";
+  document.getElementById("dropZoneCount").textContent = "오늘 " + dropTodayCount + "건 · 4장 보관";
+  document.getElementById("dropEmptyMsg").style.display = dropTodayCount === 0 ? "block" : "none";
+
+  /* Position & update 10 tiles */
+  var coords = getTileCoords();
+  RM.DATA.q3Items.forEach(function (item) {
+    var el = tileNodes[item.id];
+    var pos = coords[item.id];
+    var rings = isOpen ? item.preRings : item.postRings;
+    var dec = S.close.decisions[item.id];
+    var cls = "tile rings-" + rings;
+
+    if (!isOpen && item.done) {
+      cls += " is-done-tile is-ok-meta is-static";
+    } else if (!isOpen && item.blocked) {
+      cls += " is-clickable";
+      if (showPanel && S.activeId === item.id) { cls += " is-selected"; }
+      if (dec && dec.action === "keep") { cls += " is-kept-tile is-ok-meta"; }
+      else if (dec && dec.action === "drop") { cls += " is-dropped-tile is-alarm-meta"; }
+      else { cls += " is-alarm-meta"; }
+    } else {
+      cls += " is-static";
+      if (isOpen && item.blocked) { cls += " is-alarm-meta"; }
+    }
+    el.className = cls;
+    el.style.transitionDelay = pos.delay + "ms";
+    el.style.transform = "translate3d(" + pos.x + "px, " + pos.y + "px, 0)";
+
+    var metaEl = el.querySelector(".tile-meta");
+    if (isOpen) {
+      if (item.done) {
+        metaEl.textContent = "완료 · " + item.preRings + "겹 · " + item.weeks + "주";
+      } else if (item.blocked) {
+        metaEl.textContent = "미완료 · 2겹 → 마감 시 3겹";
+      } else {
+        metaEl.textContent = "미완료 · " + item.preRings + "겹 · " + item.weeks + "주";
+      }
+    } else if (item.done) {
+      metaEl.textContent = "완료 확정 · " + item.postRings + "겹 · " + item.weeks + "주";
+    } else if (!item.blocked) {
+      metaEl.textContent = "자동 이월 · " + item.postRings + "겹 · " + item.weeks + "주";
+    } else if (dec && dec.action === "keep") {
+      metaEl.textContent = "한다 · " + dec.owner.split("(")[0] + " · " + dec.month;
+    } else if (dec && dec.action === "drop") {
+      metaEl.textContent = "중단 확정 · 4장 보관";
+    } else {
+      metaEl.textContent = (showPanel && S.activeId === item.id)
+        ? ("선택됨 · " + item.weeks + "주 (아래서 결정)")
+        : ("3겹 걸림 · " + item.weeks + "주 (눌러 전환)");
+    }
+  });
+
+  renderPanel();
+
+  /* Footer summary */
+  var foot = document.getElementById("p2FootStatus");
+  if (isOpen) {
+    foot.textContent = "3분기 계획 10건 · 마감 실행 전 (완료 5 · 미완료 5)";
+  } else if (phase === "blocked") {
+    foot.textContent = "했다 5건 · 4분기 " + q4TotalCount + "건 · 경계 대기 " + (2 - decidedCount) + "건";
+  } else {
+    foot.textContent = "마감 완료 · 했다 5건 · 4분기 " + q4TotalCount + "건(" + q4TotalWeeks + "주) · 오늘 중단 " + dropTodayCount + "건";
+  }
+}
+
+/* Event wiring */
+document.getElementById("btnCloseQ3").addEventListener("click", function () {
+  if (S.close.phase !== "open") { return; }
+  disarmReset();
+  S.editingId = "";
+  S.activeId = "Q3-09";
+  S.mode = "keep";
+  S.pickOwner = "";
+  S.pickMonth = "";
+  S.pickReason = "";
+  S.hint = "";
+  S.hintErr = false;
+  persistClose({ phase: "blocked", decisions: { "Q3-09": null, "Q3-10": null } });
+  render();
+  triggerBump();
+});
+
+document.getElementById("btnResetQ3").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.close.phase === "open") { return; }
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) {
+      if (disarmTimer) { PH.stop(disarmTimer); }
+      disarmTimer = PH.wait(4000, disarmReset);
+    }
+    return;
+  }
+  disarmReset();
+  S.editingId = "";
+  S.activeId = "Q3-09";
+  S.mode = "keep";
+  S.pickOwner = "";
+  S.pickMonth = "";
+  S.pickReason = "";
+  S.hint = "";
+  S.hintErr = false;
+  persistClose(RM.defaultClose());
+  render();
+});
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide") { return; }
+  if (S.armed && (!t.closest || !t.closest("#btnResetQ3"))) {
+    disarmReset();
+  }
+});
+
+document.getElementById("modeKeep").addEventListener("click", function () {
+  S.mode = "keep";
+  S.hint = "";
+  S.hintErr = false;
+  render();
+});
+
+document.getElementById("modeDrop").addEventListener("click", function () {
+  S.mode = "drop";
+  S.hint = "";
+  S.hintErr = false;
+  render();
+});
+
+document.getElementById("ownerRow").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-owner]");
+  if (!b) { return; }
+  S.pickOwner = b.getAttribute("data-owner");
+  S.hint = "";
+  S.hintErr = false;
+  render();
+});
+
+document.getElementById("monthRow").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-month]");
+  if (!b) { return; }
+  S.pickMonth = b.getAttribute("data-month");
+  S.hint = "";
+  S.hintErr = false;
+  render();
+});
+
+document.getElementById("reasonList").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-reason]");
+  if (!b) { return; }
+  S.pickReason = b.getAttribute("data-reason");
+  S.hint = "";
+  S.hintErr = false;
+  render();
+});
+
+document.getElementById("btnConfirmDecision").addEventListener("click", function () {
+  var id = S.activeId;
+  var meta = RM.DATA.blockedDetail[id];
+  var nextClose = RM.normalizeClose(S.close);
+
+  if (S.mode === "keep") {
+    if (!S.pickOwner || !S.pickMonth) {
+      S.hint = "담당과 목표 달을 모두 선택해 주세요.";
+      S.hintErr = true;
+      render();
+      return;
+    }
+    nextClose.decisions[id] = {
+      action: "keep",
+      owner: S.pickOwner,
+      month: S.pickMonth,
+      date: RM.DATA.today
+    };
+  } else {
+    if (!S.pickReason) {
+      S.hint = "중단 이유 하나를 선택해 주세요.";
+      S.hintErr = true;
+      render();
+      return;
+    }
+    var found = null;
+    for (var i = 0; i < meta.reasons.length; i++) {
+      if (meta.reasons[i].id === S.pickReason) { found = meta.reasons[i]; break; }
+    }
+    nextClose.decisions[id] = {
+      action: "drop",
+      reasonId: found.id,
+      reason: found.text,
+      reply: found.reply,
+      date: RM.DATA.today
+    };
+  }
+
+  S.editingId = "";
+  persistClose(nextClose);
+
+  if (S.close.phase === "blocked") {
+    var other = (id === "Q3-09") ? "Q3-10" : "Q3-09";
+    if (!S.close.decisions[other]) {
+      selectCard(other);
+      return;
+    }
+  }
+  render();
+});
+
+document.getElementById("sumCards").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-edit]");
+  if (!b) { return; }
+  var id = b.getAttribute("data-edit");
+  S.editingId = id;
+  selectCard(id);
+});
+
+window.go = function (spec) {
+  disarmReset();
+  S.editingId = "";
+  if (spec === "open") {
+    S.close = RM.defaultClose();
+    S.activeId = "Q3-09";
+    S.mode = "keep";
+    S.pickOwner = ""; S.pickMonth = ""; S.pickReason = "";
+  } else if (spec === "blocked") {
+    S.close = RM.demoClose("blocked");
+    S.activeId = "Q3-09";
+    S.mode = "keep";
+    S.pickOwner = ""; S.pickMonth = ""; S.pickReason = "";
+  } else if (spec === "blocked-drop") {
+    S.close = RM.demoClose("blocked");
+    S.activeId = "Q3-09";
+    S.mode = "drop";
+    S.pickOwner = ""; S.pickMonth = ""; S.pickReason = "";
+  } else if (spec === "half") {
+    S.close = RM.demoClose("half");
+    S.activeId = "Q3-10";
+    S.mode = "drop";
+    S.pickOwner = ""; S.pickMonth = ""; S.pickReason = "A";
+  } else if (spec === "done-mix" || spec === "done-keep" || spec === "done-drop") {
+    S.close = RM.demoClose(spec);
+    S.activeId = "Q3-09";
+  }
+  RM.shSet("closeState", S.close);
+  render();
+};
+
+buildTiles();
+render();
+
+PH.onShow(function () {
+  disarmReset();
+  render();
+});
+PH.onHide(function () {
+  disarmReset();
+});
+</script>
+</body>
+</html>

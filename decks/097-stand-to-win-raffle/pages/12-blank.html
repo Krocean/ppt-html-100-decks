@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>폐회: 수상자와 당첨 대장</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .audit-pill {
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: var(--n97-tile-win);
+    border: 2px solid var(--n97-mint);
+    color: var(--n97-mint);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .audit-pill.is-warn {
+    background: var(--n97-tile-mag);
+    border-color: var(--n97-magenta);
+    color: var(--n97-magenta);
+  }
+  .ledger-left {
+    position: absolute;
+    left: 48px;
+    top: 126px;
+    width: 572px;
+    height: 478px;
+    padding: 20px 22px;
+    border-radius: 12px;
+    background: var(--n97-panel);
+    border: 2px solid var(--n97-line);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ledger-right {
+    position: absolute;
+    left: 648px;
+    top: 126px;
+    width: 584px;
+    height: 478px;
+    padding: 20px 22px;
+    border-radius: 12px;
+    background: var(--n97-panel);
+    border: 2px solid var(--n97-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sec-h {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--n97-cyan);
+    margin: 0;
+  }
+  .aw-table {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+  }
+  .aw-table th {
+    text-align: left;
+    height: 40px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n97-ink2);
+    border-bottom: 2px solid var(--n97-line);
+    padding: 0 8px;
+  }
+  .aw-table td {
+    height: 66px;
+    font-size: 18px;
+    border-bottom: 1px solid var(--n97-line);
+    padding: 0 8px;
+    vertical-align: middle;
+  }
+  .aw-table tr:last-child td { border-bottom: 0; }
+  .td-who { font-size: 20px; font-weight: 700; color: #FFFFFF; white-space: nowrap; }
+  .td-who.is-wait { color: var(--n97-ink-off); font-weight: 500; }
+  .td-prize { color: var(--n97-ink2); }
+
+  .prize-card {
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: var(--n97-panel2);
+    border: 2px solid var(--n97-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .prize-card.is-p1 { height: 106px; border-color: var(--n97-amber); background: var(--n97-tile-gold); }
+  .prize-card.is-p2 { height: 106px; border-color: var(--n97-magenta); background: var(--n97-tile-mag); }
+  .prize-card.is-p3 { height: 156px; border-color: var(--n97-mint); background: var(--n97-tile-win); }
+  .pz-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .is-p1 .pz-top { color: var(--n97-amber); }
+  .is-p2 .pz-top { color: var(--n97-magenta); }
+  .is-p3 .pz-top { color: var(--n97-mint); }
+  .pz-top span { color: var(--n97-ink2); font-weight: 500; }
+  .pz-val {
+    font-size: 26px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .pz-val.is-wait { font-size: 20px; color: var(--n97-ink-off); font-weight: 500; }
+  .d3-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .d3-chip {
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: #0B0816;
+    border: 1px solid var(--n97-mint);
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .close-foot {
+    position: absolute;
+    left: 48px;
+    top: 618px;
+    width: 1184px;
+    height: 82px;
+    padding: 0 22px;
+    border-radius: 10px;
+    background: var(--n97-panel);
+    border: 2px solid var(--n97-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .close-foot.is-locked {
+    border-color: var(--n97-mint);
+    background: var(--n97-tile-win);
+  }
+  .close-txt {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .close-say { font-size: 18px; font-weight: 700; color: var(--n97-ink); }
+  .close-disc { font-size: 18px; color: var(--n97-ink2); }
+  .close-btns { display: flex; gap: 10px; flex-shrink: 0; }
+  #btn-lock { width: 224px; }
+  #btn-wipe-all { width: 176px; }
+</style>
+</head>
+<body>
+  <header class="topbar" id="topbar" data-box="1"></header>
+
+  <section class="page-head" data-box="1">
+    <div class="head-left">
+      <span class="stage-tag is-mint">OFFICIAL LEDGER</span>
+      <h1 class="page-title">오늘의 수상자와 당첨 대장입니다</h1>
+    </div>
+    <div class="audit-pill tnum" id="ledger-audit">출석 48/48 · 중복 0건 · 결석 당첨 0건</div>
+  </section>
+
+  <section class="ledger-left" data-box="1">
+    <h2 class="sec-h">시상 다섯 부문</h2>
+    <table class="aw-table">
+      <thead>
+        <tr>
+          <th style="width: 170px;">부문</th>
+          <th style="width: 150px;">수상자</th>
+          <th>부상</th>
+        </tr>
+      </thead>
+      <tbody id="aw-tbody"></tbody>
+    </table>
+  </section>
+
+  <section class="ledger-right" data-box="1">
+    <h2 class="sec-h" style="color: var(--n97-amber);">경품 추첨 당첨자</h2>
+    <div class="prize-card is-p1">
+      <div class="pz-top"><b>1등 (1명)</b><span>최신 태블릿 PC</span></div>
+      <div class="pz-val is-wait" id="val-w1">11장 결승 추첨 대기</div>
+    </div>
+    <div class="prize-card is-p2">
+      <div class="pz-top"><b>2등 (1명)</b><span>스마트 워치</span></div>
+      <div class="pz-val is-wait" id="val-w2">11장 결승 추첨 대기</div>
+    </div>
+    <div class="prize-card is-p3">
+      <div class="pz-top"><b>3등 (5명)</b><span>백화점 상품권 10만 원권</span></div>
+      <div class="d3-chips" id="val-d3"><span class="pz-val is-wait">10장 추첨 대기</span></div>
+    </div>
+  </section>
+
+  <footer class="close-foot" id="close-foot" data-box="1">
+    <div class="close-txt">
+      <div class="close-say" id="close-say">올 한 해 고생 많으셨습니다. 이 대장은 발표 파일에 남아 총무팀에 그대로 전달됩니다.</div>
+      <div class="close-disc">이 덱의 회사와 인물, 숫자는 지어낸 예시입니다.</div>
+    </div>
+    <div class="close-btns">
+      <button type="button" class="nbtn nbtn-mint" id="btn-lock">대장 파일에 확정 저장</button>
+      <button type="button" class="nbtn" id="btn-wipe-all">전체 기록 지우기</button>
+    </div>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = D97.readMerged(null);
+S.armed = "";
+var armTimer = 0;
+
+D97.buildTopbar(12, "폐회 · 공식 당첨 대장");
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function getAudit() {
+  var d3Map = {}, overlap = 0;
+  (S.d3.winners || []).forEach(function (id) { d3Map[id] = true; });
+  if (S.df.w1 && d3Map[S.df.w1]) { overlap++; }
+  if (S.df.w2 && d3Map[S.df.w2]) { overlap++; }
+  if (S.df.w1 && S.df.w2 && S.df.w1 === S.df.w2) { overlap++; }
+  var absBad = D97.checkAbsentWin();
+  return { overlap: overlap, absBad: absBad, ok: overlap === 0 && absBad === 0 };
+}
+
+function countAwards() {
+  var keys = ["a1", "a2", "a3", "a4", "a5"], c = 0, i;
+  for (i = 0; i < keys.length; i++) { if (S[keys[i]]) { c++; } }
+  return c;
+}
+
+function render() {
+  var pres = 48 - S.absent.length;
+  var audit = getAudit();
+  var awList = [
+    { name: "올해의 해결사", id: S.a1, prize: "노이즈캔슬링 헤드폰" },
+    { name: "올해의 첫 출근", id: S.a2, prize: "프리미엄 커피머신" },
+    { name: "올해의 답장", id: S.a3, prize: "기계식 무선 키보드" },
+    { name: "동료가 뽑은 상", id: S.a4, prize: "호텔 뷔페 2인 식사권" },
+    { name: "2026 대상", id: S.a5, prize: "제주 휴가 150만 원+3일" }
+  ];
+  var html = "", i;
+
+  D97.updateTopbarAtt(S);
+  var auditEl = document.getElementById("ledger-audit");
+  auditEl.textContent =
+    "출석 " + pres + "/48 · 중복 " + audit.overlap + "건 · 결석 당첨 " + audit.absBad + "건";
+  auditEl.className = "audit-pill tnum" + (audit.ok ? "" : " is-warn");
+
+  for (i = 0; i < awList.length; i++) {
+    var item = awList[i];
+    var who = item.id ? D97.staffName(item.id) + " 님" : "미공개";
+    html +=
+      '<tr>' +
+        '<td>' + item.name + '</td>' +
+        '<td class="td-who' + (item.id ? '' : ' is-wait') + '">' + who + '</td>' +
+        '<td class="td-prize">' + item.prize + '</td>' +
+      '</tr>';
+  }
+  document.getElementById("aw-tbody").innerHTML = html;
+
+  var w1El = document.getElementById("val-w1");
+  if (S.df.w1) {
+    w1El.textContent = D97.staffName(S.df.w1) + " 님 (" + D97.staffTeam(S.df.w1) + ")";
+    w1El.className = "pz-val";
+  } else {
+    w1El.textContent = "11장 결승 추첨 대기";
+    w1El.className = "pz-val is-wait";
+  }
+
+  var w2El = document.getElementById("val-w2");
+  if (S.df.w2) {
+    w2El.textContent = D97.staffName(S.df.w2) + " 님 (" + D97.staffTeam(S.df.w2) + ")";
+    w2El.className = "pz-val";
+  } else {
+    w2El.textContent = "11장 결승 추첨 대기";
+    w2El.className = "pz-val is-wait";
+  }
+
+  var d3El = document.getElementById("val-d3");
+  if (S.d3.winners && S.d3.winners.length > 0) {
+    d3El.innerHTML = S.d3.winners.map(function (id) {
+      return '<span class="d3-chip">' + D97.staffName(id) + '</span>';
+    }).join("");
+  } else {
+    d3El.innerHTML = '<span class="pz-val is-wait">10장 추첨 대기</span>';
+  }
+
+  var foot = document.getElementById("close-foot");
+  var lockBtn = document.getElementById("btn-lock");
+  var sayEl = document.getElementById("close-say");
+  if (S.locked) {
+    foot.className = "close-foot is-locked";
+    lockBtn.textContent = "확정 잠금 풀기";
+    lockBtn.className = "nbtn";
+    sayEl.textContent = "확정 저장 완료! PowerPoint를 저장하면 이 대장이 파일에 영구 보관됩니다.";
+  } else {
+    foot.className = "close-foot";
+    lockBtn.textContent = "대장 파일에 확정 저장";
+    lockBtn.className = "nbtn nbtn-mint";
+    sayEl.textContent = "올 한 해 고생 많으셨습니다. 이 대장은 발표 파일에 남아 총무팀에 그대로 전달됩니다.";
+  }
+
+  var wipeBtn = document.getElementById("btn-wipe-all");
+  wipeBtn.textContent = S.armed === "wipe" ? "한 번 더 클릭" : "전체 기록 지우기";
+  wipeBtn.className = "nbtn" + (S.armed === "wipe" ? " is-armed" : "");
+}
+
+document.getElementById("btn-lock").addEventListener("click", function () {
+  disarm();
+  var nextLocked = !S.locked;
+  if (!nextLocked) { D97.copyInto(S, D97.readMerged(S)); }
+  S.locked = nextLocked;
+  S.tLock = D97.nextTs(S);
+  D97.commit(S);
+  render();
+});
+
+document.getElementById("btn-wipe-all").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "wipe") {
+    disarm();
+    var ts = D97.nextTs(S);
+    var blank = D97.freshSnap();
+    blank.tAtt = ts; blank.tA1 = ts; blank.tA2 = ts; blank.tA3 = ts;
+    blank.tA4 = ts; blank.tA5 = ts; blank.tD3 = ts; blank.tDF = ts; blank.tLock = ts;
+    D97.copyInto(S, blank);
+    D97.commit(S);
+    render();
+    return;
+  }
+  S.armed = "wipe";
+  render();
+  if (!PH.still()) { armTimer = PH.wait(4000, disarm); }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && !(e.target && e.target.closest && e.target.closest("#btn-wipe-all"))) { disarm(); }
+});
+
+PH.onShow(function () {
+  if (!S.locked) {
+    D97.copyInto(S, D97.readMerged(S));
+  }
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+D97.probe = function () {
+  var audit = getAudit();
+  var d3Cnt = S.d3 && S.d3.winners ? S.d3.winners.length : 0;
+  return "awards=" + countAwards() + ";d3=" + d3Cnt + ";w2=" + (S.df.w2 || "-") + ";w1=" + (S.df.w1 || "-") + ";locked=" + (S.locked ? 1 : 0) + ";audit=" + (audit.ok ? "ok" : "err");
+};
+
+D97.zero = function () {
+  disarm();
+  if (window.PH && PH.keep) { PH.keep("snap", null); }
+  D97.shDel("snap");
+  D97.copyInto(S, D97.freshSnap());
+  render();
+};
+
+D97.inject = function (patch) {
+  D97.copyInto(S, D97.mergeSnap(S, patch));
+  D97.shSet("snap", D97.sanitizeSnap(S));
+  render();
+};
+
+D97.go = function (n) {
+  if (n === 1) { S.locked = true; S.tLock = D97.nextTs(S); D97.commit(S); }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>3년 과목 노선도 전체</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .zoom-hint {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-ink3);
+    white-space: nowrap;
+  }
+  .cat-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .pill-opt:has(:checked) .cat-dot {
+    border-color: #0D1522;
+  }
+  .map-box[data-zoom] {
+    cursor: zoom-in;
+  }
+</style>
+</head>
+<body>
+<header class="tr-head">
+  <div class="tr-head-left">
+    <span class="tr-num">02</span>
+    <h1 class="tr-title">공통에서 출발해 일반·진로·융합 네 구간이 한 지도로 이어집니다</h1>
+  </div>
+  <span class="tr-tag">가온들고 · 36과목 편성 예시</span>
+</header>
+
+<main class="tr-body">
+  <div class="ctrl-strip">
+    <div class="pill-row" id="cat-row">
+      <label class="pill-opt"><input type="radio" name="cat" value="all" checked><span>전체 36과목</span></label>
+      <label class="pill-opt"><input type="radio" name="cat" value="공통"><i class="cat-dot" style="background:#C3D0E5"></i><span>공통 12</span></label>
+      <label class="pill-opt"><input type="radio" name="cat" value="일반"><i class="cat-dot" style="background:#38BDF8"></i><span>일반 선택 14</span></label>
+      <label class="pill-opt"><input type="radio" name="cat" value="진로"><i class="cat-dot" style="background:#A78BFA"></i><span>진로 선택 6</span></label>
+      <label class="pill-opt"><input type="radio" name="cat" value="융합"><i class="cat-dot" style="background:#FFD43B"></i><span>융합 선택 4</span></label>
+    </div>
+    <span class="zoom-hint">지도를 누르면 크게 봅니다</span>
+  </div>
+
+  <div class="map-box" data-zoom>
+    <svg id="map" viewBox="0 0 1200 454" role="img" aria-label="3년 전체 36과목 노선도"></svg>
+  </div>
+
+  <footer class="tr-foot">
+    <div class="foot-main">
+      <div class="foot-verdict">세 길 모두 이 36개 역 지도 위에서 움직입니다</div>
+      <div class="foot-sub">
+        <span class="st-chip hi tnum"><span>표시 중: <b id="cat-count">36</b>과목</span></span>
+        <span id="cat-desc">1학년 공통 12과목에서 출발해 2·3학년 선택 24과목으로 이어집니다.</span>
+      </div>
+    </div>
+    <div class="foot-acts">
+      <button type="button" class="tr-btn" data-goto="1">갈림길</button>
+      <button type="button" class="tr-btn primary" data-goto="3">첫째 길 →</button>
+    </div>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var CAT_DESC = {
+  "all": "1학년 공통 12과목에서 출발해 2·3학년 선택 24과목으로 이어집니다.",
+  "공통": "1학년 1·2학기에 모든 학생이 함께 이수하는 기초 출발 구간입니다.",
+  "일반": "2학년 중심의 핵심 확장 과목으로, 여러 계열이 함께 지나는 역이 많습니다.",
+  "진로": "3학년 희망 계열의 전공 기초를 깊게 다루는 심화 구간입니다.",
+  "융합": "두 교과 이상을 엮어 주제 탐구와 실생활 응용을 넓히는 마무리 구간입니다."
+};
+
+var S = { cat: "all" };
+var mapEl = document.getElementById("map");
+var cntEl = document.getElementById("cat-count");
+var descEl = document.getElementById("cat-desc");
+
+var radios = document.querySelectorAll("input[name='cat']");
+for (var i = 0; i < radios.length; i++) {
+  radios[i].addEventListener("change", function () {
+    S.cat = this.value;
+    render();
+  });
+}
+
+function shownCount() {
+  if (S.cat === "all") { return D58.DATA.stations.length; }
+  return D58.DATA.stations.filter(function (st) { return st.cat === S.cat; }).length;
+}
+
+function render() {
+  for (var i = 0; i < radios.length; i++) {
+    radios[i].checked = (radios[i].value === S.cat);
+  }
+  cntEl.textContent = String(shownCount());
+  descEl.textContent = CAT_DESC[S.cat] || CAT_DESC.all;
+  D58.renderMap(mapEl, { mode: "overview", catFilter: S.cat });
+}
+
+D58.probe = function () {
+  return "cat=" + S.cat + ";shown=" + shownCount();
+};
+
+D58.zero = function () {
+  S.cat = "all";
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

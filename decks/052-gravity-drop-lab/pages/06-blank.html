@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>뉴턴의 대포: 초속 7.9 km면 땅에 닿지 않는다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s6-wrap {
+    display: flex;
+    gap: 24px;
+    height: 590px;
+  }
+  .s6-left {
+    width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s6-viewport {
+    width: 780px;
+    height: 500px;
+    background: var(--tb-space);
+    border: 2px solid var(--tb-navy);
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  #orbit-cv {
+    width: 780px;
+    height: 500px;
+    display: block;
+  }
+  .s6-pill {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    background: #152642;
+    border: 1.5px solid #2F4D7A;
+    color: #F1F5F9;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 5px;
+    pointer-events: none;
+  }
+  .s6-footnote {
+    position: absolute;
+    left: 14px;
+    bottom: 10px;
+    font-size: 14px;
+    color: #CBD5E1;
+    pointer-events: none;
+  }
+
+  .s6-bar {
+    height: 78px;
+    background: var(--tb-tint);
+    border: 2px solid var(--tb-line);
+    border-radius: 6px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .s6-input-grp {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s6-step {
+    width: 42px;
+    height: 46px;
+    padding: 0;
+    font-size: 20px;
+  }
+  #in-ov {
+    width: 84px;
+    height: 46px;
+    font-size: 22px;
+  }
+
+  .s6-right {
+    width: 388px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ov-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ov-btn {
+    width: 100%;
+    height: 45px;
+    justify-content: space-between;
+    padding: 0 14px;
+    font-size: 18px;
+  }
+  .ov-btn-spd {
+    font-weight: 800;
+  }
+  #orbit-res {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .res-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .res-v {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--tb-navy);
+  }
+  #res-detail {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--tb-ink);
+    line-height: 1.4;
+  }
+  .s6-note {
+    font-size: 18px;
+    line-height: 1.48;
+  }
+</style>
+</head>
+<body>
+  <header class="tb-ribbon">
+    <div class="tb-ribbon-left">
+      <span class="tb-unit">역학적 시스템 · 중력</span>
+      <span class="tb-ribbon-sep">|</span>
+      <span class="tb-activity">탐구 활동 04 · 뉴턴의 대포 사고 실험</span>
+    </div>
+    <div class="tb-ribbon-right">
+      <span id="hdr-class" class="tb-cls-pill">은하수고 1학년 3반</span>
+      <span class="tb-folio deco-mark">p. 97</span>
+    </div>
+  </header>
+
+  <main class="tb-main">
+    <div class="tb-head">
+      <h1 class="tb-h1">초속 7.9 km로 쏘면 떨어지면서도 둥근 지구에 닿지 않습니다</h1>
+      <span class="tb-badge tb-badge-blue tb-num">원 궤도 7.9 · 탈출 11.2 km/s</span>
+    </div>
+
+    <div class="s6-wrap">
+      <section class="s6-left" data-box>
+        <div class="s6-viewport">
+          <canvas id="orbit-cv"></canvas>
+          <div class="s6-pill tb-num">지구 반지름 6,400 km · 공기 저항 무시</div>
+          <div class="s6-footnote deco-mark">※ 산 높이는 궤도를 보기 쉽게 크게 그린 모형입니다.</div>
+        </div>
+
+        <div class="s6-bar" data-box>
+          <div class="s6-input-grp">
+            <span style="font-size:18px;font-weight:800;color:var(--tb-navy);">발사 속력</span>
+            <button type="button" id="btn-ov-minus" class="tb-chip s6-step">−</button>
+            <input id="in-ov" class="tb-input" type="text" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false" value="3.0" aria-label="대포 발사 속력">
+            <span style="font-size:18px;font-weight:700;color:var(--tb-ink2);">km/s</span>
+            <button type="button" id="btn-ov-plus" class="tb-chip s6-step">+</button>
+          </div>
+          <div class="s6-input-grp">
+            <button type="button" id="btn-fire6" class="tb-btn" style="height:46px;padding:0 20px;">대포 발사</button>
+            <button type="button" id="btn-clear6" class="tb-btn tb-btn-ghost" style="height:46px;padding:0 14px;">궤적 지우기</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="s6-right" data-box>
+        <div class="ov-list">
+          <button type="button" class="tb-chip ov-btn tb-num is-on" data-v="3.0"><span class="ov-btn-spd">3.0 km/s</span><span>가까이 추락</span></button>
+          <button type="button" class="tb-chip ov-btn tb-num" data-v="6.0"><span class="ov-btn-spd">6.0 km/s</span><span>더 멀리 추락</span></button>
+          <button type="button" class="tb-chip ov-btn tb-num" data-v="7.5"><span class="ov-btn-spd">7.5 km/s</span><span>지구 1/4 돌아 추락</span></button>
+          <button type="button" class="tb-chip ov-btn tb-num" data-v="7.9"><span class="ov-btn-spd">7.9 km/s</span><span>원 궤도 (한 바퀴)</span></button>
+          <button type="button" class="tb-chip ov-btn tb-num" data-v="9.5"><span class="ov-btn-spd">9.5 km/s</span><span>타원 궤도</span></button>
+          <button type="button" class="tb-chip ov-btn tb-num" data-v="11.2"><span class="ov-btn-spd">11.2 km/s</span><span>지구 중력 탈출</span></button>
+        </div>
+
+        <div id="orbit-res" class="tb-card">
+          <div class="res-top">
+            <span id="res-badge" class="tb-badge tb-badge-amber">지표 충돌</span>
+            <span id="res-v" class="res-v tb-num">3.0 km/s</span>
+          </div>
+          <div id="res-detail" class="tb-num">낙하 각도 11.5° 지점에서 땅에 닿습니다.</div>
+        </div>
+
+        <div class="tb-callout s6-note">
+          1초에 4.9 m 떨어질 때 지구가 4.9 m 휘어지는 거리(<strong>약 7.9 km</strong>)를 가면 인공위성이 됩니다.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var CX = 390;
+var CY = 196;
+var R_PX = 96;
+var REGIME_COLOR = {
+  crash: "#FB923C",
+  circle: "#38BDF8",
+  ellipse: "#4ADE80",
+  escape: "#FACC15"
+};
+
+var cv = document.getElementById("orbit-cv");
+var ctx = cv.getContext("2d");
+var dprK = 1;
+
+var S = {
+  traces: [],
+  activeIdx: 0,
+  inputV: 3.0,
+  playing: false,
+  prog: 1
+};
+
+function sizeCanvas() {
+  dprK = PH.dpr(2);
+  var w = cv.clientWidth || 780;
+  var h = cv.clientHeight || 500;
+  cv.width = Math.round(w * dprK);
+  cv.height = Math.round(h * dprK);
+  drawCanvas();
+}
+
+function drawCanvas() {
+  var w = cv.clientWidth || 780;
+  var h = cv.clientHeight || 500;
+  ctx.setTransform(dprK, 0, 0, dprK, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  // 우주 배경
+  ctx.fillStyle = "#0C182E";
+  ctx.fillRect(0, 0, w, h);
+
+  // 거리 눈금 원
+  ctx.strokeStyle = "#1E3256";
+  ctx.lineWidth = 1;
+  var rings = [1.5, 2.0, 2.5, 3.0];
+  for (var ri = 0; ri < rings.length; ri++) {
+    ctx.beginPath();
+    ctx.arc(CX, CY, R_PX * rings[ri], 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 30도 방위 눈금
+  for (var deg = 0; deg < 360; deg += 30) {
+    var rad = deg * Math.PI / 180;
+    ctx.beginPath();
+    ctx.moveTo(CX + Math.sin(rad) * (R_PX + 2), CY - Math.cos(rad) * (R_PX + 2));
+    ctx.lineTo(CX + Math.sin(rad) * (R_PX + 9), CY - Math.cos(rad) * (R_PX + 9));
+    ctx.strokeStyle = "#3B598A";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+
+  // 대기 테두리
+  ctx.beginPath();
+  ctx.arc(CX, CY, R_PX + 5, 0, Math.PI * 2);
+  ctx.fillStyle = "#193A73";
+  ctx.fill();
+
+  // 지구 본체
+  ctx.beginPath();
+  ctx.arc(CX, CY, R_PX, 0, Math.PI * 2);
+  ctx.fillStyle = "#1D5FA8";
+  ctx.fill();
+
+  // 간략 대륙 무늬 (지구 안쪽에 클립)
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(CX, CY, R_PX - 1, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = "#2D8A68";
+  ctx.beginPath();
+  ctx.ellipse(CX - 34, CY - 26, 36, 22, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(CX + 38, CY + 12, 34, 28, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(CX - 18, CY + 48, 28, 16, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 지구 외곽선 + 반지름 표시
+  ctx.beginPath();
+  ctx.arc(CX, CY, R_PX, 0, Math.PI * 2);
+  ctx.strokeStyle = "#60A5FA";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(CX, CY);
+  ctx.lineTo(CX - R_PX, CY);
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([4, 3]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "#E2E8F0";
+  ctx.font = "700 14px 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("R = 6,400 km", CX - R_PX * 0.5, CY - 8);
+
+  // 꼭대기 대포 산
+  var peakY = CY - R_PX * 1.12;
+  ctx.beginPath();
+  ctx.moveTo(CX - 13, CY - R_PX + 2);
+  ctx.lineTo(CX, peakY);
+  ctx.lineTo(CX + 13, CY - R_PX + 2);
+  ctx.closePath();
+  ctx.fillStyle = "#94A3B8";
+  ctx.fill();
+
+  ctx.fillStyle = "#F8FAFC";
+  ctx.fillRect(CX - 3, peakY - 5, 14, 6);
+
+  // 이전 궤적 (점선)
+  for (var ti = 0; ti < S.traces.length; ti++) {
+    if (ti === S.activeIdx) { continue; }
+    var tr = S.traces[ti];
+    if (!tr.pts || tr.pts.length < 2) { continue; }
+    ctx.beginPath();
+    for (var pi = 0; pi < tr.pts.length; pi++) {
+      var x = CX + tr.pts[pi].nx * R_PX;
+      var y = CY + tr.pts[pi].ny * R_PX;
+      if (pi === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+    }
+    ctx.strokeStyle = "#64748B";
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // 현재 활성 궤적
+  var cur = S.traces[S.activeIdx];
+  if (cur && cur.pts && cur.pts.length >= 2) {
+    var col = REGIME_COLOR[cur.regime] || "#38BDF8";
+    var endIdx = Math.max(1, Math.min(cur.pts.length - 1, Math.round((cur.pts.length - 1) * S.prog)));
+
+    ctx.beginPath();
+    for (var j = 0; j <= endIdx; j++) {
+      var px = CX + cur.pts[j].nx * R_PX;
+      var py = CY + cur.pts[j].ny * R_PX;
+      if (j === 0) { ctx.moveTo(px, py); } else { ctx.lineTo(px, py); }
+    }
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+
+    // 포탄 위치
+    var tip = cur.pts[endIdx];
+    var tx = CX + tip.nx * R_PX;
+    var ty = CY + tip.ny * R_PX;
+    ctx.beginPath();
+    ctx.arc(tx, ty, 7.5, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(tx, ty, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+  }
+}
+
+function render(skipInput) {
+  var st = G52.sync();
+  G52.updateHeaderClass(st.activeClass);
+
+  if (!skipInput) {
+    document.getElementById("in-ov").value = S.inputV.toFixed(1);
+  }
+
+  var cur = S.traces[S.activeIdx];
+  var btns = document.querySelectorAll(".ov-btn");
+  for (var i = 0; i < btns.length; i++) {
+    var bv = parseFloat(btns[i].getAttribute("data-v"));
+    btns[i].classList.toggle("is-on", cur && Math.abs(cur.v - bv) < 0.05);
+  }
+
+  if (cur) {
+    var bdg = document.getElementById("res-badge");
+    bdg.textContent = cur.label;
+    if (cur.regime === "crash") {
+      bdg.className = "tb-badge tb-badge-red";
+    } else if (cur.regime === "circle") {
+      bdg.className = "tb-badge tb-badge-blue";
+    } else if (cur.regime === "ellipse") {
+      bdg.className = "tb-badge tb-badge-teal";
+    } else {
+      bdg.className = "tb-badge tb-badge-amber";
+    }
+    document.getElementById("res-v").textContent = cur.v.toFixed(1) + " km/s";
+    document.getElementById("res-detail").textContent = cur.detail;
+  }
+
+  drawCanvas();
+}
+
+function fireOrbit(vRaw) {
+  var od = G52.orbitData(vRaw);
+  S.inputV = od.v;
+
+  var found = -1;
+  for (var i = 0; i < S.traces.length; i++) {
+    if (Math.abs(S.traces[i].v - od.v) < 0.05) { found = i; break; }
+  }
+  if (found >= 0) {
+    S.traces[found] = od;
+    S.activeIdx = found;
+  } else {
+    if (S.traces.length >= 4) { S.traces.shift(); }
+    S.traces.push(od);
+    S.activeIdx = S.traces.length - 1;
+  }
+
+  if (PH.still()) {
+    S.prog = 1;
+    S.playing = false;
+  } else {
+    S.prog = 0.02;
+    S.playing = true;
+  }
+  render();
+}
+
+var inOv = document.getElementById("in-ov");
+function syncInputOv() {
+  var p = parseFloat(inOv.value);
+  if (!isNaN(p) && isFinite(p)) {
+    S.inputV = G52.clamp(Math.round(p * 10) / 10, 2.0, 12.0);
+  }
+}
+inOv.addEventListener("input", function (e) {
+  if (e.isComposing) { return; }
+  syncInputOv();
+});
+inOv.addEventListener("compositionend", syncInputOv);
+inOv.addEventListener("blur", function () {
+  S.inputV = G52.cleanFloat(inOv.value, 2.0, 12.0, 3.0);
+  render();
+});
+
+document.getElementById("btn-ov-minus").addEventListener("click", function () {
+  S.inputV = G52.clamp(Math.round((S.inputV - 0.1) * 10) / 10, 2.0, 12.0);
+  render();
+});
+document.getElementById("btn-ov-plus").addEventListener("click", function () {
+  S.inputV = G52.clamp(Math.round((S.inputV + 0.1) * 10) / 10, 2.0, 12.0);
+  render();
+});
+
+document.getElementById("btn-fire6").addEventListener("click", function () {
+  fireOrbit(inOv.value);
+});
+document.getElementById("btn-clear6").addEventListener("click", function () {
+  S.traces = [G52.orbitData(3.0)];
+  S.activeIdx = 0;
+  S.inputV = 3.0;
+  S.playing = false;
+  S.prog = 1;
+  render();
+});
+
+var ovBtns = document.querySelectorAll(".ov-btn");
+for (var oi = 0; oi < ovBtns.length; oi++) {
+  ovBtns[oi].addEventListener("click", function () {
+    fireOrbit(this.getAttribute("data-v"));
+  });
+}
+
+PH.loop(function (t, dt) {
+  if (!S.playing) { return; }
+  S.prog += dt / 1200;
+  if (S.prog >= 1) {
+    S.prog = 1;
+    S.playing = false;
+  }
+  drawCanvas();
+});
+
+PH.onShow(function () { sizeCanvas(); render(); });
+PH.onResize(sizeCanvas);
+PH.onHide(function () { S.playing = false; });
+
+G52.zero = function () {
+  S.traces = [G52.orbitData(3.0)];
+  S.activeIdx = 0;
+  S.inputV = 3.0;
+  S.playing = false;
+  S.prog = 1;
+  render();
+};
+
+G52.probe = function () {
+  var cur = S.traces[S.activeIdx];
+  return "v=" + cur.v.toFixed(1) +
+    ";regime=" + cur.regime +
+    ";deg=" + cur.deg.toFixed(1) +
+    ";traces=" + S.traces.length +
+    ";err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+sizeCanvas();
+G52.zero();
+</script>
+</body>
+</html>

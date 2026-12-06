@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘 정한 것과 남은 질문</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Section titles (y 104..132) */
+  .sec-hd {
+    position: absolute;
+    top: 104px;
+    height: 28px;
+    line-height: 28px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--k-ink);
+  }
+
+  .sec-left { left: 40px; width: 600px; }
+
+  .sec-right {
+    left: 664px;
+    width: 576px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  #qFull {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--k-ink2);
+    white-space: nowrap;
+  }
+
+  #qFull[hidden] { display: none; }
+
+  /* Choice grid (x 40..640, y 140..260) */
+  .choice-grid {
+    position: absolute;
+    left: 40px;
+    top: 140px;
+    width: 600px;
+    height: 120px;
+    display: grid;
+    grid-template-columns: repeat(2, 292px);
+    grid-template-rows: repeat(2, 56px);
+    column-gap: 16px;
+    row-gap: 8px;
+  }
+
+  .choice-btn {
+    width: 292px;
+    height: 56px;
+    font-size: 20px;
+    font-weight: 500;
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+
+  /* Summary box (x 40..640, y 272..372) */
+  .sum-box {
+    position: absolute;
+    left: 40px;
+    top: 272px;
+    width: 600px;
+    height: 100px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-line);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .sum-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    line-height: 28px;
+    color: var(--k-ink);
+    white-space: nowrap;
+  }
+
+  .sum-row[hidden],
+  .sum-msg[hidden],
+  .swatch[hidden] {
+    display: none;
+  }
+
+  .sum-txt {
+    font-weight: 500;
+  }
+
+  .sum-txt.is-mute {
+    font-weight: 400;
+    color: var(--k-ink2);
+  }
+
+  .sum-msg {
+    font-size: 20px;
+    line-height: 28px;
+    color: var(--k-ink);
+  }
+
+  .sum-msg.is-mute {
+    color: var(--k-ink2);
+  }
+
+  /* Next visit box (x 40..640, y 384..456) */
+  .next-box {
+    position: absolute;
+    left: 40px;
+    top: 384px;
+    width: 600px;
+    height: 72px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-line);
+    border-radius: 8px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .next-info {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  #nextDate {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 28px;
+    color: var(--k-ink);
+    white-space: nowrap;
+  }
+
+  #nextDate.is-empty {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--k-ink2);
+  }
+
+  #nextWhy {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 24px;
+    color: var(--k-ink2);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  #nextWhy:empty {
+    display: none;
+  }
+
+  .next-btns {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .next-btns button {
+    height: 40px;
+    padding: 0 11px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+
+  /* Received limitations (x 40..640, y 466..588) */
+  .cant-box {
+    position: absolute;
+    left: 40px;
+    top: 466px;
+    width: 600px;
+    height: 122px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cant-hd {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+    color: var(--k-ink);
+  }
+
+  #cantShow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+  }
+
+  .cant-empty {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--k-ink2);
+  }
+
+  .cant-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .cant-chip-pic {
+    width: 48px;
+    height: 48px;
+  }
+
+  .cant-chip-pic svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .cant-chip-txt {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 23px;
+    color: var(--k-ink);
+  }
+
+  /* Right column: questions (x 664..1240, y 140..400) */
+  .q-btns {
+    position: absolute;
+    left: 664px;
+    top: 140px;
+    width: 576px;
+    height: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .q-btn {
+    width: 576px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 18px;
+    font-weight: 500;
+    justify-content: flex-start;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  /* Custom question input (x 664..1240, y 410..450) */
+  .q-input-row {
+    position: absolute;
+    left: 664px;
+    top: 410px;
+    width: 576px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #qtext {
+    width: 440px;
+    height: 40px;
+    padding: 0 12px;
+    font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--k-ink);
+    background: var(--k-surface);
+    border: 2px solid var(--k-ink);
+    border-radius: 8px;
+    outline: none;
+  }
+
+  #qtext::placeholder {
+    color: var(--k-mute);
+  }
+
+  #qtext:disabled {
+    border: 1px solid var(--k-line);
+    color: var(--k-mute);
+  }
+
+  #qadd {
+    width: 124px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+
+  /* Question list (x 664..1240, y 458..590) */
+  #qlist {
+    position: absolute;
+    left: 664px;
+    top: 458px;
+    width: 576px;
+    height: 132px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-line);
+    border-radius: 8px;
+    padding: 4px 12px;
+    overflow: hidden;
+  }
+
+  .q-empty {
+    font-size: 18px;
+    line-height: 30px;
+    color: var(--k-ink2);
+    padding-top: 4px;
+  }
+
+  .q-ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .q-ol li {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 24px;
+    color: var(--k-ink);
+    white-space: nowrap;
+  }
+
+  /* Bottom record strip (x 40..1240, y 600..654) */
+  .rec-bar {
+    position: absolute;
+    left: 40px;
+    top: 600px;
+    width: 1200px;
+    height: 54px;
+    border-top: 1px solid var(--k-line);
+    padding-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .rec-meta {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 23px;
+    color: var(--k-ink2);
+    white-space: nowrap;
+  }
+
+  .rec-note {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 23px;
+    color: var(--k-ink);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="crumb">열두계단정형외과의원 · 무릎 수술 시기 상담 · 2030. 6. 12. · 4/4</div>
+  <h1 id="h1">오늘 고른 길과 남은 질문을 기록으로 남깁니다</h1>
+
+  <div class="hdr-acts">
+    <button type="button" id="reset" class="btn-hdr">처음으로</button>
+  </div>
+
+  <!-- Left column -->
+  <div class="sec-hd sec-left">구영순 님이 고른 길</div>
+
+  <div class="choice-grid" id="choiceGrid">
+    <button type="button" class="choice-btn" id="p-A" data-choice="A">A 지금 수술</button>
+    <button type="button" class="choice-btn" id="p-B" data-choice="B">B 결혼식 뒤 수술</button>
+    <button type="button" class="choice-btn" id="p-C" data-choice="C">C 주사와 운동</button>
+    <button type="button" class="choice-btn" id="p-W" data-choice="W">더 생각해 보고 정함</button>
+  </div>
+
+  <div class="sum-box" id="sumBox">
+    <div id="sumMsg" class="sum-msg is-mute">아직 길을 고르지 않았습니다</div>
+    <div id="sumDayRow" class="sum-row" hidden>
+      <span id="swDay" class="swatch" aria-hidden="true"></span>
+      <span id="sumDay" class="sum-txt"></span>
+    </div>
+    <div id="sumYearRow" class="sum-row" hidden>
+      <span id="swYear" class="swatch" aria-hidden="true"></span>
+      <span id="sumYear" class="sum-txt"></span>
+    </div>
+  </div>
+
+  <div class="next-box">
+    <div class="next-info">
+      <div id="nextDate" class="is-empty">길을 고르면 다음 진료일이 나옵니다</div>
+      <div id="nextWhy"></div>
+    </div>
+    <div class="next-btns">
+      <button type="button" id="nextMinus">1주 앞으로</button>
+      <button type="button" id="nextPlus">1주 뒤로</button>
+    </div>
+  </div>
+
+  <div class="cant-box">
+    <div class="cant-hd">처음에 말씀하신 불편</div>
+    <div id="cantShow"></div>
+  </div>
+
+  <!-- Right column -->
+  <div class="sec-hd sec-right">
+    <span>구영순 님과 따님이 물은 것 (다섯까지)</span>
+    <span id="qFull" hidden>다섯을 다 적었습니다</span>
+  </div>
+
+  <div class="q-btns" id="qBtns"></div>
+
+  <div class="q-input-row">
+    <input id="qtext" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="다른 질문을 적습니다">
+    <button type="button" id="qadd">적기</button>
+  </div>
+
+  <div id="qlist"></div>
+
+  <div class="rec-bar">
+    <div class="rec-meta">설명한 사람: 정형외과 전문의 봉선우 · 2030년 6월 12일 수요일 · 들은 사람: 구영순 님, 따님 노은재 님</div>
+    <div class="rec-note">이 기록은 설명한 내용을 적어 둔 것이며 수술 동의서가 아닙니다.</div>
+  </div>
+
+  <div class="foot">지어낸 예시이며 진료 자료가 아닙니다. 병원과 사람, 날짜는 모두 지어낸 것입니다.</div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var CANT_ITEMS = D82.DATA.cant;
+var CANT_MAP = {};
+var CANT_IDS = [];
+(function () {
+  var i;
+  for (i = 0; i < CANT_ITEMS.length; i++) {
+    CANT_MAP[CANT_ITEMS[i].id] = CANT_ITEMS[i];
+    CANT_IDS.push(CANT_ITEMS[i].id);
+  }
+}());
+
+var Q_LIST = D82.DATA.questions;
+var CHOICES = ["A", "B", "C", "W"];
+
+function cleanCant(arr) {
+  if (!Array.isArray(arr)) { return []; }
+  var out = [], i, v;
+  for (i = 0; i < arr.length; i++) {
+    v = arr[i];
+    if (CANT_IDS.indexOf(v) >= 0 && out.indexOf(v) < 0) {
+      out.push(v);
+      if (out.length >= 3) { break; }
+    }
+  }
+  return out;
+}
+
+function cleanChoice(v) {
+  return (typeof v === "string" && CHOICES.indexOf(v) >= 0) ? v : "";
+}
+
+function cleanAdj(v) {
+  var n = Number(v);
+  if (isNaN(n)) { return 0; }
+  n = Math.round(n);
+  if (n < -8 || n > 8) { return 0; }
+  return n;
+}
+
+function cleanQs(arr) {
+  if (!Array.isArray(arr)) { return []; }
+  var out = [], i, s;
+  for (i = 0; i < arr.length; i++) {
+    s = String(arr[i] || "").trim().replace(/\s+/g, " ").slice(0, 30);
+    if (s && out.indexOf(s) < 0) {
+      out.push(s);
+      if (out.length >= 5) { break; }
+    }
+  }
+  return out;
+}
+
+var S = {
+  choice: cleanChoice(PH.kept("choice", "")),
+  adj: cleanAdj(PH.kept("adj", 0)),
+  qs: cleanQs(PH.kept("qs", [])),
+  date: "",
+  cant: [],
+  armed: ""
+};
+
+var armTimer = 0;
+
+var elReset = document.getElementById("reset");
+var elChoiceGrid = document.getElementById("choiceGrid");
+var elSumMsg = document.getElementById("sumMsg");
+var elSumDayRow = document.getElementById("sumDayRow");
+var elSwDay = document.getElementById("swDay");
+var elSumDay = document.getElementById("sumDay");
+var elSumYearRow = document.getElementById("sumYearRow");
+var elSwYear = document.getElementById("swYear");
+var elSumYear = document.getElementById("sumYear");
+var elNextDate = document.getElementById("nextDate");
+var elNextWhy = document.getElementById("nextWhy");
+var elNextMinus = document.getElementById("nextMinus");
+var elNextPlus = document.getElementById("nextPlus");
+var elCantShow = document.getElementById("cantShow");
+var elQFull = document.getElementById("qFull");
+var elQBtns = document.getElementById("qBtns");
+var elQtext = document.getElementById("qtext");
+var elQadd = document.getElementById("qadd");
+var elQlist = document.getElementById("qlist");
+
+function syncFromStore() {
+  var d = D82.shGet("date", null);
+  if (d === null) { d = PH.kept("date", null); }
+  if (d !== null) { S.date = D82.valid(d) ? d : ""; }
+
+  var c = D82.shGet("cant", null);
+  if (c === null) { c = PH.kept("cant", null); }
+  if (c !== null) { S.cant = cleanCant(c); }
+}
+
+function nextBase(choice, dateDn) {
+  if (!choice) { return null; }
+  if (choice === "A" || choice === "W") { return D82.DATA.D0 + 7; }
+  if (choice === "B") { return D82.DATA.D0 + 28; }
+  if (choice === "C") {
+    var list = D82.shots(dateDn), i;
+    for (i = 0; i < list.length; i++) {
+      if (list[i] > D82.DATA.D0) { return list[i]; }
+    }
+    return D82.DATA.D0 + 7;
+  }
+  return null;
+}
+
+function validNext(base, adj) {
+  if (base === null || adj < -8 || adj > 8) { return null; }
+  var d = base + 7 * adj;
+  if (d <= D82.DATA.D0 || d > D82.DATA.END) { return null; }
+  return d;
+}
+
+function effectiveNext() {
+  if (!S.choice) { return { base: null, dn: null, adj: 0 }; }
+  var dateDn = S.date ? D82.dn(S.date) : null;
+  var base = nextBase(S.choice, dateDn);
+  var d = validNext(base, S.adj);
+  if (d === null) {
+    return { base: base, dn: base, adj: 0 };
+  }
+  return { base: base, dn: d, adj: S.adj };
+}
+
+function disarm(silent) {
+  if (armTimer) {
+    PH.stop(armTimer);
+    armTimer = 0;
+  }
+  if (S.armed) {
+    S.armed = "";
+    if (!silent) { render(); }
+  }
+}
+
+function keepAll() {
+  PH.keep("choice", S.choice);
+  PH.keep("adj", S.adj);
+  PH.keep("qs", S.qs.slice());
+  PH.keep("date", S.date);
+  PH.keep("cant", S.cant.slice());
+}
+
+function buildQuestionButtons() {
+  var html = "", i;
+  for (i = 0; i < Q_LIST.length; i++) {
+    html += '<button type="button" class="q-btn" id="q-' + (i + 1) + '" data-idx="' + i + '">' + Q_LIST[i] + '</button>';
+  }
+  elQBtns.innerHTML = html;
+}
+
+function render() {
+  var i, ch, btn;
+  var dateDn = S.date ? D82.dn(S.date) : null;
+  var isPath = (S.choice === "A" || S.choice === "B" || S.choice === "C");
+
+  /* Reset button label */
+  elReset.textContent = (S.armed === "reset") ? "한 번 더 누르면 지웁니다" : "처음으로";
+  PH.toggle(elReset, "is-on", S.armed === "reset");
+
+  /* Path choice buttons */
+  for (i = 0; i < CHOICES.length; i++) {
+    ch = CHOICES[i];
+    btn = document.getElementById("p-" + ch);
+    PH.toggle(btn, "is-on", S.choice === ch);
+  }
+
+  /* Summary */
+  if (!S.choice) {
+    elSumMsg.hidden = false;
+    elSumMsg.textContent = "아직 길을 고르지 않았습니다";
+    PH.add(elSumMsg, "is-mute");
+    elSumDayRow.hidden = true;
+    elSumYearRow.hidden = true;
+    elSumDay.textContent = "";
+    elSumYear.textContent = "";
+  } else if (S.choice === "W") {
+    elSumMsg.hidden = false;
+    elSumMsg.textContent = "길은 다음 진료에서 정합니다";
+    PH.remove(elSumMsg, "is-mute");
+    elSumDayRow.hidden = true;
+    elSumYearRow.hidden = true;
+    elSumDay.textContent = "";
+    elSumYear.textContent = "";
+  } else {
+    elSumMsg.hidden = true;
+    elSumDayRow.hidden = false;
+    elSumYearRow.hidden = false;
+
+    if (dateDn !== null) {
+      var stDayId = D82.stage(S.choice, dateDn, dateDn);
+      var stDay = D82.DATA.stages[stDayId];
+      elSwDay.hidden = false;
+      elSwDay.className = "swatch tone-" + stDayId;
+      elSumDay.textContent = "그날(" + D82.mdw(dateDn) + "): " + stDay.hd;
+      PH.remove(elSumDay, "is-mute");
+    } else {
+      elSwDay.hidden = true;
+      elSumDay.textContent = "그날: 2장에서 날짜를 찍으면 나옵니다";
+      PH.add(elSumDay, "is-mute");
+    }
+
+    var stYearId = D82.stage(S.choice, D82.DATA.END, dateDn);
+    var stYear = D82.DATA.stages[stYearId];
+    elSwYear.hidden = false;
+    elSwYear.className = "swatch tone-" + stYearId;
+    elSumYear.textContent = "1년 뒤(2031년 6월 11일): " + stYear.hd;
+    PH.remove(elSumYear, "is-mute");
+  }
+
+  /* Next visit */
+  var nx = effectiveNext();
+  if (nx.dn !== null) {
+    elNextDate.textContent = D82.mdw(nx.dn);
+    PH.remove(elNextDate, "is-empty");
+    elNextWhy.textContent = D82.DATA.paths[S.choice].nextWhy;
+    elNextMinus.disabled = (validNext(nx.base, nx.adj - 1) === null);
+    elNextPlus.disabled = (validNext(nx.base, nx.adj + 1) === null);
+  } else {
+    elNextDate.textContent = "길을 고르면 다음 진료일이 나옵니다";
+    PH.add(elNextDate, "is-empty");
+    elNextWhy.textContent = "";
+    elNextMinus.disabled = true;
+    elNextPlus.disabled = true;
+  }
+
+  /* Received limitations */
+  if (S.cant.length === 0) {
+    elCantShow.innerHTML = '<span class="cant-empty">1장에서 고르면 여기에 나옵니다</span>';
+  } else {
+    var cHtml = "", item;
+    for (i = 0; i < S.cant.length; i++) {
+      item = CANT_MAP[S.cant[i]];
+      cHtml += '<div class="cant-chip">' +
+        '<div class="pic-tile cant-chip-pic">' + D82.pic(item.pic) + '</div>' +
+        '<div class="cant-chip-txt">' + item.label + '</div>' +
+        '</div>';
+    }
+    elCantShow.innerHTML = cHtml;
+  }
+
+  /* Questions */
+  var qFull = (S.qs.length >= 5);
+  elQFull.hidden = !qFull;
+  for (i = 0; i < Q_LIST.length; i++) {
+    btn = document.getElementById("q-" + (i + 1));
+    var picked = (S.qs.indexOf(Q_LIST[i]) >= 0);
+    PH.toggle(btn, "is-on", picked);
+    btn.disabled = (!picked && qFull);
+  }
+  elQadd.disabled = qFull;
+  elQtext.disabled = qFull;
+
+  if (S.qs.length === 0) {
+    elQlist.innerHTML = '<div class="q-empty">아직 적은 질문이 없습니다</div>';
+  } else {
+    var qHtml = '<ol class="q-ol">';
+    for (i = 0; i < S.qs.length; i++) {
+      qHtml += "<li>" + (i + 1) + ". " + S.qs[i].replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</li>";
+    }
+    qHtml += "</ol>";
+    elQlist.innerHTML = qHtml;
+  }
+}
+
+/* Event handlers */
+elChoiceGrid.addEventListener("click", function (e) {
+  var btn = e.target.closest("button.choice-btn");
+  if (!btn) { return; }
+  disarm(true);
+  var ch = btn.getAttribute("data-choice");
+  if (CHOICES.indexOf(ch) < 0) { return; }
+  if (S.choice !== ch) {
+    S.choice = ch;
+    S.adj = 0;
+  }
+  keepAll();
+  render();
+});
+
+elNextMinus.addEventListener("click", function () {
+  disarm(true);
+  if (!S.choice) { return; }
+  var nx = effectiveNext();
+  if (validNext(nx.base, nx.adj - 1) !== null) {
+    S.adj = nx.adj - 1;
+  }
+  keepAll();
+  render();
+});
+
+elNextPlus.addEventListener("click", function () {
+  disarm(true);
+  if (!S.choice) { return; }
+  var nx = effectiveNext();
+  if (validNext(nx.base, nx.adj + 1) !== null) {
+    S.adj = nx.adj + 1;
+  }
+  keepAll();
+  render();
+});
+
+elQBtns.addEventListener("click", function (e) {
+  var btn = e.target.closest("button.q-btn");
+  if (!btn || btn.disabled) { return; }
+  disarm(true);
+  var text = Q_LIST[Number(btn.getAttribute("data-idx"))];
+  var idx = S.qs.indexOf(text);
+  if (idx >= 0) {
+    S.qs.splice(idx, 1);
+  } else if (S.qs.length < 5) {
+    S.qs.push(text);
+  }
+  keepAll();
+  render();
+});
+
+function addCustomQuestion() {
+  disarm(true);
+  var t = String(elQtext.value || "").trim().replace(/\s+/g, " ").slice(0, 30);
+  if (t && S.qs.length < 5 && S.qs.indexOf(t) < 0) {
+    S.qs.push(t);
+    elQtext.value = "";
+    try { elQtext.blur(); } catch (e) { }
+  }
+  keepAll();
+  render();
+}
+
+elQadd.addEventListener("click", function () {
+  if (elQadd.disabled) { return; }
+  addCustomQuestion();
+});
+
+elQtext.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+    e.preventDefault();
+    if (!elQadd.disabled) { addCustomQuestion(); }
+  }
+});
+
+elReset.addEventListener("click", function () {
+  if (S.armed === "reset") {
+    disarm(true);
+    S.choice = "";
+    S.adj = 0;
+    S.qs = [];
+    elQtext.value = "";
+    PH.keep("choice", null);
+    PH.keep("adj", null);
+    PH.keep("qs", null);
+    PH.keep("date", S.date);
+    PH.keep("cant", S.cant.slice());
+    render();
+    return;
+  }
+  S.armed = "reset";
+  render();
+  if (!PH.still()) {
+    armTimer = PH.wait(4000, function () { disarm(false); });
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed === "reset" && e.target !== elReset && !elReset.contains(e.target)) {
+    disarm(false);
+  }
+}, true);
+
+D82.probe = function () {
+  var dateDn = S.date ? D82.dn(S.date) : null;
+  var nx = effectiveNext();
+  var isPath = (S.choice === "A" || S.choice === "B" || S.choice === "C");
+  var daySt = (isPath && dateDn !== null) ? D82.stage(S.choice, dateDn, dateDn) : "";
+  var yearSt = isPath ? D82.stage(S.choice, D82.DATA.END, dateDn) : "";
+  return "choice=" + S.choice +
+    ";next=" + (nx.dn !== null ? D82.iso(nx.dn) : "") +
+    ";adj=" + nx.adj +
+    ";qs=" + S.qs.length +
+    ";date=" + S.date +
+    ";cant=" + S.cant.length +
+    ";day=" + daySt +
+    ";year=" + yearSt;
+};
+
+D82.set = function (obj) {
+  obj = obj || {};
+  disarm(true);
+  if (obj.hasOwnProperty("choice")) { S.choice = cleanChoice(obj.choice); }
+  if (obj.hasOwnProperty("adj")) { S.adj = cleanAdj(obj.adj); }
+  if (obj.hasOwnProperty("qs")) { S.qs = cleanQs(obj.qs); }
+  if (obj.hasOwnProperty("date")) { S.date = D82.valid(obj.date) ? obj.date : ""; }
+  if (obj.hasOwnProperty("cant")) { S.cant = cleanCant(obj.cant); }
+  render();
+};
+
+D82.zero = function () {
+  disarm(true);
+  PH.keep("choice", null);
+  PH.keep("adj", null);
+  PH.keep("qs", null);
+  PH.keep("date", null);
+  PH.keep("cant", null);
+  S.choice = "";
+  S.adj = 0;
+  S.qs = [];
+  S.date = "";
+  S.cant = [];
+  S.armed = "";
+  elQtext.value = "";
+  render();
+};
+
+buildQuestionButtons();
+syncFromStore();
+render();
+PH.onShow(function () {
+  syncFromStore();
+  render();
+});
+PH.onHide(function () {
+  disarm(false);
+});
+</script>
+</body>
+</html>

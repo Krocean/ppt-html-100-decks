@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>세 집 나란히 비교</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .b-title { font-size: 23px; }
+  .ctrl-bar { gap: 10px; }
+  .ctrl-group { gap: 6px; }
+  .dep-input { width: 90px; }
+  .b-btn { padding: 0 10px; }
+  .rate-val { display: inline-block; width: 48px; text-align: center; font-size: 20px; font-weight: 700; color: var(--b-ink); }
+  .rate-slider { width: 104px; accent-color: var(--b-blue); cursor: pointer; }
+
+  .cmp-sheet {
+    height: 472px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .cmp-table {
+    width: 100%;
+    table-layout: fixed;
+  }
+  .cmp-table thead tr {
+    height: 46px;
+    background: var(--b-head);
+    border-bottom: 2px solid var(--b-ink);
+  }
+  .cmp-table thead th {
+    padding: 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
+    color: var(--b-ink);
+  }
+  .cmp-table thead th.num { text-align: right; }
+  .cmp-table thead th.ctr { text-align: center; }
+
+  .cmp-row {
+    height: 124px;
+    border-bottom: 1px solid #94A3B8;
+    background: var(--b-paper);
+    cursor: pointer;
+    transition: background-color .15s ease;
+  }
+  .cmp-row:hover { background: var(--b-muted-bg); }
+  .cmp-row.is-cand { background: var(--b-mark-soft); }
+  .cmp-row td {
+    padding: 10px 12px;
+    vertical-align: middle;
+  }
+  .cmp-row td.cmp-stamp-cell {
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .cmp-name {
+    font-family: var(--b-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--b-ink);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .cmp-sub {
+    margin-top: 4px;
+    font-size: 18px;
+    color: var(--b-ink2);
+  }
+  .cmp-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .cmp-main-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--b-ink);
+  }
+  .cmp-sub-val {
+    margin-top: 4px;
+    font-size: 18px;
+    color: var(--b-ink2);
+  }
+  .cmp-sub-val.is-red { color: var(--b-red); font-weight: 700; }
+  .cmp-sub-val.is-blue { color: var(--b-blue); font-weight: 700; }
+
+  .hbar-track {
+    position: relative;
+    width: 100%;
+    height: 34px;
+    border: 2px solid var(--b-ink);
+    background: repeating-linear-gradient(
+      -45deg,
+      #B91C1C,
+      #B91C1C 8px,
+      #991B1B 8px,
+      #991B1B 16px
+    );
+    overflow: hidden;
+  }
+  .hbar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--b-blue);
+    transform-origin: left center;
+    transform: scaleX(1);
+    transition: transform .28s cubic-bezier(.2, .7, .2, 1);
+  }
+  .hbar-cap {
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    color: var(--b-ink2);
+  }
+
+  .cmp-foot {
+    height: 50px;
+    padding: 0 16px;
+    background: var(--b-muted-bg);
+    border-top: 3px solid var(--b-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .cmp-foot-left { display: flex; gap: 24px; align-items: center; }
+</style>
+</head>
+<body>
+  <header class="b-top">
+    <div class="b-top-left">
+      <span class="b-top-tag">전세 안전성 브리핑 · 2026. 12. 06.</span>
+      <span class="b-top-office">새샘공인중개사사무소</span>
+    </div>
+    <div class="b-top-right">
+      <span class="b-page-no">서류 6 / 7</span>
+      <button type="button" class="b-reset-btn" id="btn-reset">처음으로</button>
+    </div>
+  </header>
+
+  <main class="b-main">
+    <h1 class="b-title" id="slide-title">보증금 2억 3,000만 원 · 낙찰가율 75%에서 안전한 집은 <span class="em-blue">푸른들아파트 한 곳</span>입니다</h1>
+
+    <section class="ctrl-bar" aria-label="공통 보증금과 낙찰가율 조건">
+      <div class="ctrl-group">
+        <label class="ctrl-label" for="dep-in">보증금</label>
+        <button type="button" class="b-step-btn" id="dep-minus" aria-label="보증금 1천만 원 감소">−</button>
+        <input id="dep-in" class="dep-input" type="text" inputmode="numeric" maxlength="6" autocomplete="off" spellcheck="false" value="23000">
+        <span class="ctrl-label">만 원</span>
+        <button type="button" class="b-step-btn" id="dep-plus" aria-label="보증금 1천만 원 증가">+</button>
+        <button type="button" class="b-btn preset-btn" data-dep="15000">1억 5천</button>
+        <button type="button" class="b-btn preset-btn is-on" data-dep="23000">2억 3천</button>
+        <button type="button" class="b-btn preset-btn" data-dep="30000">3억</button>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">낙찰가율</span>
+        <button type="button" class="b-step-btn" id="rate-minus" aria-label="낙찰가율 5퍼센트 감소">−</button>
+        <strong class="rate-val tnum" id="rate-val">75%</strong>
+        <button type="button" class="b-step-btn" id="rate-plus" aria-label="낙찰가율 5퍼센트 증가">+</button>
+        <input id="rate-range" class="rate-slider" type="range" min="50" max="95" step="5" value="75" aria-label="낙찰가율 슬라이더">
+        <button type="button" class="b-btn rate-btn" data-rate="60">60%</button>
+        <button type="button" class="b-btn rate-btn is-on" data-rate="75">75%</button>
+        <button type="button" class="b-btn rate-btn" data-rate="85">85%</button>
+      </div>
+    </section>
+
+    <section class="b-sheet cmp-sheet" aria-label="세 매물 나란히 비교 표">
+      <table class="cmp-table">
+        <colgroup>
+          <col style="width:276px;">
+          <col style="width:228px;">
+          <col style="width:256px;">
+          <col style="width:236px;">
+          <col style="width:224px;">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>매물 (행을 눌러 후보 선택)</th>
+            <th class="num">낙찰가 / 선순위 합계</th>
+            <th>돌아오는 돈 비율</th>
+            <th class="num">회수액 / 부족·여유</th>
+            <th class="ctr">최종 판정</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="cmp-row" data-prop="A" id="cmp-A">
+            <td>
+              <div class="cmp-name">A. 솔빛빌 다가구 302호</div>
+              <div class="cmp-sub">시세 12억 · 미기재 3가구 포함</div>
+            </td>
+            <td class="cmp-num">
+              <div class="cmp-main-val" id="auc-A">9억 원</div>
+              <div class="cmp-sub-val">선순위 7억 1,000만 원</div>
+            </td>
+            <td>
+              <div class="hbar-track"><div class="hbar-fill" id="bar-A"></div></div>
+              <div class="hbar-cap"><span id="pct-A">회수 83%</span><span id="loss-cap-A">부족 17%</span></div>
+            </td>
+            <td class="cmp-num">
+              <div class="cmp-main-val" id="rec-A">1억 9,000만 원</div>
+              <div class="cmp-sub-val is-red" id="diff-A">−4,000만 원</div>
+            </td>
+            <td class="cmp-stamp-cell"><span class="b-stamp" id="st-A">위험<br>4,000만 부족</span></td>
+          </tr>
+
+          <tr class="cmp-row" data-prop="B" id="cmp-B">
+            <td>
+              <div class="cmp-name">B. 푸른들아파트 1102호</div>
+              <div class="cmp-sub">시세 4억 4천 · 말소 1건 제외</div>
+            </td>
+            <td class="cmp-num">
+              <div class="cmp-main-val" id="auc-B">3억 3,000만 원</div>
+              <div class="cmp-sub-val">선순위 6,000만 원</div>
+            </td>
+            <td>
+              <div class="hbar-track"><div class="hbar-fill" id="bar-B"></div></div>
+              <div class="hbar-cap"><span id="pct-B">회수 100%</span><span id="loss-cap-B">부족 0%</span></div>
+            </td>
+            <td class="cmp-num">
+              <div class="cmp-main-val" id="rec-B">2억 3,000만 원</div>
+              <div class="cmp-sub-val is-blue" id="diff-B">여유 +4,000만 원</div>
+            </td>
+            <td class="cmp-stamp-cell"><span class="b-stamp is-safe" id="st-B">안전<br>계약 가능</span></td>
+          </tr>
+
+          <tr class="cmp-row" data-prop="C" id="cmp-C">
+            <td>
+              <div class="cmp-name">C. 하늘채 신축 빌라 401호</div>
+              <div class="cmp-sub">시세 2억 8천 · 갑구 2번 신탁</div>
+            </td>
+            <td class="cmp-num">
+              <div class="cmp-main-val" id="auc-C">2억 1,000만 원</div>
+              <div class="cmp-sub-val is-red">갑구 신탁 · 무권한</div>
+            </td>
+            <td>
+              <div class="hbar-track"><div class="hbar-fill" id="bar-C"></div></div>
+              <div class="hbar-cap"><span id="pct-C">회수 0%</span><span id="loss-cap-C">전액 위험</span></div>
+            </td>
+            <td class="cmp-num">
+              <div class="cmp-main-val" id="rec-C">0원</div>
+              <div class="cmp-sub-val is-red" id="diff-C">−2억 3,000만 원</div>
+            </td>
+            <td class="cmp-stamp-cell"><span class="b-stamp" id="st-C">계약 불가<br>갑구 신탁</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="cmp-foot">
+        <div class="cmp-foot-left">
+          <span class="tnum" id="safe-summary">안전 판정: 1 / 3곳</span>
+          <span id="cand-summary">선택한 후보: 행을 눌러 고르세요</span>
+          <span id="cmp-err" style="color:var(--b-red-ink);"></span>
+        </div>
+        <button type="button" class="b-btn is-primary" data-next>확인표로 이동 →</button>
+      </div>
+    </section>
+
+    <footer class="b-notice">※ 줄인 계산: 채권최고액 기준 (경매비용·당해세·최우선변제·이자 생략) · 신축 빌라는 수탁자 미동의 기준</footer>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var shInit = B86.loadShared();
+var S = {
+  deposit: shInit.deposit,
+  rate: shInit.rate,
+  candidate: shInit.candidate || "",
+  err: ""
+};
+
+function updateRow(key, r) {
+  document.getElementById("auc-" + key).textContent = B86.fmtKRW(r.auction);
+  document.getElementById("rec-" + key).textContent = B86.fmtKRW(r.recover);
+
+  var ratio = S.deposit > 0 ? Math.max(0, Math.min(1, r.recover / S.deposit)) : 0;
+  var pct = Math.round(ratio * 100);
+  document.getElementById("bar-" + key).style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  document.getElementById("pct-" + key).textContent = "회수 " + pct + "%";
+  document.getElementById("loss-cap-" + key).textContent = key === "C" ? "전액 위험" : ("부족 " + (100 - pct) + "%");
+
+  var diffEl = document.getElementById("diff-" + key);
+  var stEl = document.getElementById("st-" + key);
+
+  if (key === "C") {
+    diffEl.textContent = "−" + B86.fmtKRW(r.shortfall);
+    diffEl.className = "cmp-sub-val is-red";
+    stEl.className = "b-stamp";
+    stEl.innerHTML = "계약 불가<br>갑구 신탁";
+  } else if (r.shortfall === 0) {
+    diffEl.textContent = "여유 +" + B86.fmtKRW(r.margin);
+    diffEl.className = "cmp-sub-val is-blue";
+    stEl.className = "b-stamp is-safe";
+    stEl.innerHTML = "안전<br>계약 가능";
+  } else {
+    diffEl.textContent = "−" + B86.fmtKRW(r.shortfall);
+    diffEl.className = "cmp-sub-val is-red";
+    stEl.className = "b-stamp";
+    stEl.innerHTML = "위험<br>" + B86.fmtShort(r.shortfall) + " 부족";
+  }
+
+  document.getElementById("cmp-" + key).classList.toggle("is-cand", S.candidate === key);
+}
+
+function render() {
+  var rA = B86.calc("A", S.deposit, S.rate);
+  var rB = B86.calc("B", S.deposit, S.rate);
+  var rC = B86.calc("C", S.deposit, S.rate, { trustConsent: false });
+
+  updateRow("A", rA);
+  updateRow("B", rB);
+  updateRow("C", rC);
+
+  var safeList = [];
+  if (rA.verdict === "safe") { safeList.push("솔빛빌 다가구"); }
+  if (rB.verdict === "safe") { safeList.push("푸른들아파트"); }
+
+  var titleEl = document.getElementById("slide-title");
+  var prefix = "보증금 " + B86.fmtKRW(S.deposit) + " · 낙찰가율 " + S.rate + "%에서 ";
+  if (safeList.length === 1) {
+    titleEl.innerHTML = prefix + "안전한 집은 <span class=\"em-blue\">" + safeList[0] + " 한 곳</span>입니다";
+  } else if (safeList.length === 2) {
+    titleEl.innerHTML = prefix + "<span class=\"em-blue\">다가구와 아파트 두 곳</span>이 전액 회수됩니다";
+  } else {
+    titleEl.innerHTML = prefix + "<span class=\"em-red\">세 집 모두 보증금이 부족</span>합니다";
+  }
+
+  var depIn = document.getElementById("dep-in");
+  if (document.activeElement !== depIn) { depIn.value = String(S.deposit); }
+  document.getElementById("rate-val").textContent = S.rate + "%";
+  document.getElementById("rate-range").value = String(S.rate);
+  document.getElementById("cmp-err").textContent = S.err;
+
+  var pBtns = document.querySelectorAll(".preset-btn");
+  for (var i = 0; i < pBtns.length; i++) {
+    pBtns[i].classList.toggle("is-on", Number(pBtns[i].getAttribute("data-dep")) === S.deposit);
+  }
+  var rBtns = document.querySelectorAll(".rate-btn");
+  for (var j = 0; j < rBtns.length; j++) {
+    rBtns[j].classList.toggle("is-on", Number(rBtns[j].getAttribute("data-rate")) === S.rate);
+  }
+
+  document.getElementById("safe-summary").textContent = "안전 판정: " + safeList.length + " / 3곳";
+  document.getElementById("cand-summary").textContent = "선택한 후보: " + (S.candidate ? B86.DATA.props[S.candidate].shortName : "행을 눌러 고르세요");
+}
+
+function setDeposit(v, syncBox) {
+  S.deposit = B86.clampDeposit(v);
+  S.err = "";
+  B86.saveShared({ deposit: S.deposit, rate: S.rate, candidate: S.candidate }, true);
+  if (syncBox) { document.getElementById("dep-in").value = String(S.deposit); }
+  render();
+}
+
+function setRate(v, persistKeep) {
+  S.rate = B86.clampRate(v);
+  B86.saveShared({ deposit: S.deposit, rate: S.rate, candidate: S.candidate }, !!persistKeep);
+  render();
+}
+
+B86.bindDepositInput(document.getElementById("dep-in"), function (val, isBlur) {
+  if (val === null) {
+    document.getElementById("dep-in").value = String(S.deposit);
+    S.err = "";
+    render();
+  } else {
+    setDeposit(val, isBlur);
+  }
+}, function (errMsg) {
+  S.err = errMsg;
+  render();
+});
+
+document.getElementById("dep-minus").addEventListener("click", function () { setDeposit(S.deposit - 1000, true); });
+document.getElementById("dep-plus").addEventListener("click", function () { setDeposit(S.deposit + 1000, true); });
+document.getElementById("rate-minus").addEventListener("click", function () { setRate(S.rate - 5, true); });
+document.getElementById("rate-plus").addEventListener("click", function () { setRate(S.rate + 5, true); });
+
+var rangeEl = document.getElementById("rate-range");
+rangeEl.addEventListener("input", function () { setRate(Number(rangeEl.value), false); });
+rangeEl.addEventListener("change", function () { setRate(Number(rangeEl.value), true); });
+
+var presetBtns = document.querySelectorAll(".preset-btn");
+for (var p = 0; p < presetBtns.length; p++) {
+  presetBtns[p].addEventListener("click", function () {
+    setDeposit(Number(this.getAttribute("data-dep")), true);
+  });
+}
+var rateBtns = document.querySelectorAll(".rate-btn");
+for (var q = 0; q < rateBtns.length; q++) {
+  rateBtns[q].addEventListener("click", function () {
+    setRate(Number(this.getAttribute("data-rate")), true);
+  });
+}
+
+var rows = document.querySelectorAll(".cmp-row");
+for (var m = 0; m < rows.length; m++) {
+  rows[m].addEventListener("click", function () {
+    var k = this.getAttribute("data-prop");
+    S.candidate = (S.candidate === k) ? "" : k;
+    B86.saveShared({ deposit: S.deposit, rate: S.rate, candidate: S.candidate }, true);
+    render();
+  });
+}
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.deposit = 23000; S.rate = 75; S.candidate = ""; S.err = "";
+  B86.saveShared({ deposit: 23000, rate: 75, candidate: "" }, true);
+  document.getElementById("dep-in").value = "23000";
+  render();
+});
+
+PH.onShow(function () {
+  var sh = B86.loadShared();
+  S.deposit = sh.deposit;
+  S.rate = sh.rate;
+  S.candidate = sh.candidate;
+  render();
+});
+
+B86.probe = function () {
+  var rA = B86.calc("A", S.deposit, S.rate);
+  var rB = B86.calc("B", S.deposit, S.rate);
+  var rC = B86.calc("C", S.deposit, S.rate, { trustConsent: false });
+  var safe = (rA.verdict === "safe" ? 1 : 0) + (rB.verdict === "safe" ? 1 : 0);
+  return "dep=" + S.deposit + ";rate=" + S.rate + ";safe=" + safe + ";rec=" + rA.recover + "," + rB.recover + "," + rC.recover + ";cand=" + S.candidate;
+};
+B86.zero = function () {
+  B86.clearShared();
+  S.deposit = 23000; S.rate = 75; S.candidate = ""; S.err = "";
+  document.getElementById("dep-in").value = "23000";
+  render();
+};
+B86.go = function (st) {
+  if (st.deposit !== undefined) { S.deposit = B86.clampDeposit(st.deposit); }
+  if (st.rate !== undefined) { S.rate = B86.clampRate(st.rate); }
+  if (st.candidate !== undefined) { S.candidate = st.candidate; }
+  document.getElementById("dep-in").value = String(S.deposit);
+  render();
+};
+B86.setShared = function (obj) {
+  var sh = B86.cleanShared(obj);
+  S.deposit = sh.deposit; S.rate = sh.rate; S.candidate = sh.candidate;
+  document.getElementById("dep-in").value = String(S.deposit);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

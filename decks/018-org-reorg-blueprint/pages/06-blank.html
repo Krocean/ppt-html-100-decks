@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>평가와 보고선</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #eval-banner {
+    position: absolute; left: 48px; top: 106px; width: 1184px; height: 48px;
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line-strong);
+    padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 18px; color: var(--bp-ink); z-index: 6;
+  }
+  #eval-banner.is-sel { border-color: var(--bp-amber); background: #262925; }
+  #eval-banner strong { color: var(--bp-amber); }
+
+  .left-col {
+    position: absolute; left: 48px; top: 168px; width: 588px; height: 496px;
+    display: flex; flex-direction: column; gap: 11px; z-index: 6;
+  }
+  .eval-btn {
+    width: 100%; height: 104px; padding: 14px 16px; background: var(--bp-surface);
+    border: 1.5px solid var(--bp-line); text-align: left;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: background-color 180ms ease-out, border-color 180ms ease-out;
+  }
+  .eval-btn:hover { background: var(--bp-surface-hi); border-color: var(--bp-line-strong); }
+  .eval-btn.is-on { background: var(--bp-surface-hi); border: 2px solid var(--bp-amber); }
+  .eb-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .eb-title { font-size: 20px; font-weight: 700; color: var(--bp-ink); }
+  .eb-bot { display: flex; align-items: center; justify-content: space-between; font-size: 18px; color: var(--bp-ink2); }
+  .eb-cnt { font-size: 20px; font-weight: 700; color: var(--bp-amber); }
+  .sum-foot {
+    margin-top: auto; height: 42px; padding: 0 14px; background: var(--bp-bg);
+    border: 1px solid var(--bp-line); display: flex; align-items: center; justify-content: space-between;
+    font-size: 18px; color: var(--bp-ink2);
+  }
+  .sum-foot strong { color: var(--bp-ink); }
+
+  .right-col {
+    position: absolute; left: 656px; top: 168px; width: 576px; height: 496px;
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line-strong);
+    padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; z-index: 6;
+  }
+  .rc-hd { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--bp-line); }
+  .rc-title { font-size: 22px; font-weight: 700; color: var(--bp-ink); }
+  #eval-count { font-size: 22px; font-weight: 700; color: var(--bp-amber); }
+
+  .weight-box { padding: 12px 14px; background: var(--bp-bg); border: 1px solid var(--bp-line); }
+  .wb-lbl { font-size: 18px; font-weight: 700; color: var(--bp-f1); margin-bottom: 8px; }
+  .wb-bar { height: 34px; display: flex; border: 1px solid var(--bp-line-strong); overflow: hidden; }
+  .wb-q1 { background: var(--bp-amber); color: var(--bp-bg); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .wb-q2 { background: var(--bp-mint); color: var(--bp-bg); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+  .chain-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  .chain-node {
+    flex: 1; padding: 8px 6px; background: var(--bp-surface); border: 1px solid var(--bp-line-strong);
+    text-align: center; font-size: 18px; font-weight: 700; color: var(--bp-ink);
+  }
+  .chain-arr { color: var(--bp-amber); font-weight: 700; font-size: 20px; }
+
+  .step-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .step-list li {
+    padding: 8px 12px; background: var(--bp-bg); border-left: 4px solid var(--bp-f1);
+    font-size: 18px; color: var(--bp-ink); line-height: 1.38;
+  }
+
+  .ex-box {
+    padding: 10px 14px; background: #0C323B; border: 1.5px solid var(--bp-mint);
+    font-size: 18px; color: var(--bp-ink); line-height: 1.4;
+  }
+  .ex-box strong { color: var(--bp-mint); }
+</style>
+</head>
+<body>
+<main class="bp-sheet">
+  <div id="eval-banner">
+    <span id="banner-txt">4장에서 이름을 고르면 내 평가 유형이 자동으로 켜집니다 · 아래 네 유형을 눌러 확인하세요</span>
+    <button type="button" class="bp-btn" style="height:34px;padding:0 12px" data-goto="4">4장 이름 찾기 →</button>
+  </div>
+
+  <section class="left-col" id="bucket-list" aria-label="평가선 변동 네 유형"></section>
+
+  <aside class="right-col" aria-label="선택 유형 상세">
+    <div class="rc-hd">
+      <div class="rc-title" id="rc-title">유형 D · 1·2차 평가자 모두 변경</div>
+      <div id="eval-count">37명 (26.4%)</div>
+    </div>
+
+    <div class="weight-box">
+      <div class="wb-lbl" id="wb-lbl">1분기 옛 팀장 40% + 2분기 새 팀장 60%</div>
+      <div class="wb-bar" id="wb-bar"></div>
+      <div class="chain-row" id="chain-row"></div>
+    </div>
+
+    <ul class="step-list" id="step-list"></ul>
+
+    <div class="ex-box" id="ex-box"></div>
+  </aside>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+GM.mountFrame({
+  page: 6,
+  kicker: "Q6 · 2027년 상반기 평가와 보고선 특례",
+  title: "1차 평가자가 바뀌는 56명은 1분기 옛 팀장 의견 40%를 의무 반영합니다"
+});
+
+var ORDER = ["same", "eval2", "eval1", "both"];
+var S = { bucket: "both", sel: "" };
+
+var listEl = document.getElementById("bucket-list");
+var bannerEl = document.getElementById("eval-banner");
+var bannerTxt = document.getElementById("banner-txt");
+var rcTitle = document.getElementById("rc-title");
+var evalCount = document.getElementById("eval-count");
+var wbLbl = document.getElementById("wb-lbl");
+var wbBar = document.getElementById("wb-bar");
+var chainRow = document.getElementById("chain-row");
+var stepList = document.getElementById("step-list");
+var exBox = document.getElementById("ex-box");
+
+function render() {
+  var html = "";
+  for (var i = 0; i < ORDER.length; i++) {
+    var b = GM.DATA.evalBuckets[ORDER[i]];
+    var bCls = (b.id === "same" || b.id === "eval2") ? "is-mint" : "is-coral";
+    html +=
+      '<button type="button" class="eval-btn' + (S.bucket === b.id ? ' is-on' : '') + '" data-bucket="' + b.id + '">' +
+        '<div class="eb-top"><span class="eb-title">' + b.code + ' · ' + b.title + '</span><span class="bp-badge ' + bCls + '">' + b.tag + '</span></div>' +
+        '<div class="eb-bot"><span>' + b.barLabel + '</span><span class="eb-cnt">' + b.count + '명 (' + b.pct + ')</span></div>' +
+      '</button>';
+  }
+  html += '<div class="sum-foot"><span>전체 <strong>140명 (100.0%)</strong></span><span>상반기 특례(C+D) <strong>56명 (40.0%)</strong></span></div>';
+  listEl.innerHTML = html;
+
+  var cur = GM.DATA.evalBuckets[S.bucket] || GM.DATA.evalBuckets.both;
+  rcTitle.textContent = cur.code + " · " + cur.title;
+  evalCount.textContent = cur.count + "명 (" + cur.pct + ")";
+  wbLbl.textContent = cur.barLabel;
+  if (cur.w1 > 0) {
+    wbBar.innerHTML =
+      '<div class="wb-q1" style="width:40%">1분기 옛 팀장 40%</div>' +
+      '<div class="wb-q2" style="width:60%">2분기 새 팀장 60%</div>';
+  } else {
+    wbBar.innerHTML = '<div class="wb-q2" style="width:100%">기존 1차 평가자 상반기 연속 100%</div>';
+  }
+
+  var selEmp = (S.sel && GM.EMP_MAP[S.sel]) ? GM.EMP_MAP[S.sel] : null;
+  if (selEmp) {
+    var sb = GM.DATA.evalBuckets[selEmp.evalType];
+    bannerEl.classList.add("is-sel");
+    var q1Note = (selEmp.evalType === "eval1" || selEmp.evalType === "both")
+      ? ("1분기 " + selEmp.oldEval1.slice(0, 3) + "(40%) + 2분기 " + selEmp.newEval1.slice(0, 3) + "(60%)")
+      : ("1차 " + selEmp.newEval1.slice(0, 3) + " 유지");
+    bannerTxt.innerHTML = "선택 직원: <strong>" + selEmp.name + "</strong> → " + sb.code + "(" + sb.count + "명) · " + q1Note + " · 2차 " + selEmp.newEval2.slice(0, 3);
+  } else {
+    bannerEl.classList.remove("is-sel");
+    bannerTxt.textContent = "4장에서 이름을 고르면 내 평가 유형이 자동으로 켜집니다 · 아래 네 유형을 눌러 확인하세요";
+  }
+
+  if (selEmp && selEmp.evalType === cur.id) {
+    chainRow.innerHTML =
+      '<div class="chain-node">' + selEmp.name + '</div><span class="chain-arr">→</span>' +
+      '<div class="chain-node">1차 ' + selEmp.newEval1.slice(0, 3) + '</div><span class="chain-arr">→</span>' +
+      '<div class="chain-node">2차 ' + selEmp.newEval2.slice(0, 3) + '</div>';
+  } else {
+    chainRow.innerHTML =
+      '<div class="chain-node">구성원 본인</div><span class="chain-arr">→</span>' +
+      '<div class="chain-node">1차 팀장' + (cur.w1 > 0 ? '(합산)' : '(유지)') + '</div><span class="chain-arr">→</span>' +
+      '<div class="chain-node">2차 부서장</div>';
+  }
+
+  var sHtml = "";
+  for (var j = 0; j < cur.steps.length; j++) { sHtml += "<li>" + (j + 1) + ". " + cur.steps[j] + "</li>"; }
+  stepList.innerHTML = sHtml;
+
+  if (selEmp && selEmp.evalType === cur.id) {
+    exBox.innerHTML = "<strong>선택 직원 적용:</strong> " + selEmp.name + " (" + selEmp.oldTeamName + " → " + selEmp.newTeamName + ") · 1차 " + selEmp.newEval1 + ", 2차 " + selEmp.newEval2;
+  } else {
+    var exNames = cur.examples.map(function (id) {
+      var e = GM.EMP_MAP[id];
+      return e.name + "(" + e.oldTeamName + "→" + e.newTeamName + ")";
+    });
+    exBox.innerHTML = "<strong>해당 유형 예시:</strong> " + exNames.join(" · ");
+  }
+}
+
+GM.applySel = function (id) {
+  if (id && GM.EMP_MAP[id]) {
+    S.sel = id;
+    S.bucket = GM.EMP_MAP[id].evalType;
+  } else {
+    S.sel = "";
+  }
+  render();
+};
+
+GM.zero = function () {
+  S.bucket = "both"; S.sel = ""; GM.shDel("sel");
+  render();
+};
+
+listEl.addEventListener("click", function (ev) {
+  var b = ev.target.closest(".eval-btn");
+  if (!b) { return; }
+  S.bucket = b.getAttribute("data-bucket");
+  render();
+});
+
+PH.onShow(function () {
+  var sh = GM.shGet("sel", null);
+  if (sh !== null) { GM.applySel(sh); } else { render(); }
+});
+
+render();
+</script>
+</body>
+</html>

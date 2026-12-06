@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>되감기: 다른 길을 골랐다면 결말은 달라집니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .map-stage {
+    width: 840px;
+    height: 662px;
+    flex: 0 0 840px;
+    background: var(--m-map-bg);
+    color: var(--m-white);
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .map-wrap {
+    position: relative;
+    width: 792px;
+    height: 558px;
+  }
+
+  .map-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 792px;
+    height: 558px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .taken-path {
+    fill: none;
+    stroke: #FEE500;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .taken-path.is-draw {
+    animation: mDrawPath 550ms cubic-bezier(.2, .7, .2, 1) backwards;
+  }
+
+  @keyframes mDrawPath {
+    from { stroke-dashoffset: 1; }
+  }
+
+  html.ph-lite .taken-path.is-draw {
+    animation: none;
+  }
+
+  .alt-path {
+    fill: none;
+    stroke: #475569;
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+  }
+
+  .map-cols {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 32px;
+    width: 792px;
+    height: 558px;
+  }
+
+  .map-col {
+    width: 174px;
+    flex: 0 0 174px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .col-head {
+    height: 54px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-bottom: 1px solid #303846;
+    padding-bottom: 4px;
+  }
+
+  .col-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-white);
+    line-height: 1.25;
+  }
+
+  .col-stat {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--m-yellow);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+
+  .col-stat.is-empty {
+    color: var(--m-on-dark-muted);
+  }
+
+  .node-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .map-node {
+    width: 174px;
+    height: 108px;
+    background: var(--m-map-card);
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    text-align: left;
+    color: #E2E8F0;
+    transition: transform 120ms ease-out, border-color 120ms ease-out;
+  }
+
+  .map-node:hover {
+    border-color: #94A3B8;
+  }
+
+  .map-node.is-taken {
+    background: var(--m-map-taken);
+    border: 3px solid var(--m-yellow);
+    color: var(--m-white);
+  }
+
+  .map-node.is-inspect {
+    border: 3px solid var(--m-white);
+    background: #273244;
+    color: var(--m-white);
+  }
+
+  .map-node.is-taken.is-inspect {
+    border-color: var(--m-white);
+    background: #3A3318;
+  }
+
+  .node-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .node-code {
+    color: var(--m-on-dark-muted);
+  }
+
+  .map-node.is-taken .node-code {
+    color: var(--m-yellow);
+    font-weight: 700;
+  }
+
+  .node-tag {
+    background: var(--m-yellow);
+    color: var(--m-ink);
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-weight: 700;
+  }
+
+  .node-label {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.3;
+    word-break: keep-all;
+  }
+
+  .end-bar {
+    height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .end-btn {
+    flex: 1 1 0;
+    height: 46px;
+    border-radius: 10px;
+    background: var(--m-bar-soft);
+    color: var(--m-white);
+    border: 2px solid #475569;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+
+  .end-btn.is-on {
+    background: var(--m-yellow);
+    color: var(--m-ink);
+    border-color: var(--m-yellow);
+  }
+
+  .inspector {
+    width: 440px;
+    height: 662px;
+    flex: 0 0 440px;
+    background: var(--m-dock);
+    border-left: 1px solid var(--m-line);
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .ins-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ins-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--m-ink);
+    margin: 0;
+    line-height: 1.3;
+    word-break: keep-all;
+  }
+
+  .ins-card {
+    background: var(--m-white);
+    border: 1px solid var(--m-line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ins-kpis {
+    display: flex;
+    gap: 10px;
+  }
+
+  .ins-kpi {
+    flex: 1 1 0;
+    background: var(--m-dock);
+    border: 1px solid var(--m-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .ins-kpi-l {
+    font-size: 18px;
+    color: var(--m-muted);
+  }
+
+  .ins-kpi-v {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--m-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-table {
+    width: 100%;
+    border-top: 1px solid var(--m-line);
+  }
+
+  .step-table tr {
+    border-bottom: 1px solid #E2E8F0;
+  }
+
+  .step-table td {
+    padding: 5px 4px;
+    font-size: 18px;
+    vertical-align: middle;
+  }
+
+  .step-table td.num {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ins-bubble-out {
+    background: var(--m-yellow);
+    border: 1px solid #DFC600;
+    border-radius: 14px 4px 14px 14px;
+    padding: 11px 14px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink);
+    word-break: keep-all;
+  }
+
+  .ins-bubble-in {
+    background: var(--m-dock);
+    border: 1px solid var(--m-line);
+    border-radius: 4px 14px 14px 14px;
+    padding: 10px 14px;
+    font-size: 18px;
+    color: var(--m-ink);
+    word-break: keep-all;
+  }
+
+  .ins-bubble-sys {
+    background: var(--m-ink2);
+    color: var(--m-white);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 18px;
+    font-weight: 500;
+    text-align: center;
+    word-break: keep-all;
+  }
+
+  .ins-desc {
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--m-ink);
+    word-break: keep-all;
+  }
+
+  .ins-note {
+    font-size: 18px;
+    color: var(--m-muted);
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  .alt-result {
+    background: var(--m-bar);
+    color: var(--m-white);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .alt-result-top {
+    font-size: 18px;
+    color: var(--m-yellow);
+    font-weight: 700;
+  }
+
+  .alt-result-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--m-white);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+<div id="app" class="m-app">
+  <header class="m-topbar">
+    <div class="m-topbar-left">
+      <span class="m-room-dot" aria-hidden="true"></span>
+      <span class="m-room-title">되감기 · 갈림길 지도</span>
+      <span class="m-room-meta">3 / 5</span>
+    </div>
+    <div class="m-topbar-right">
+      <span id="run-summary" class="m-page-pill">아직 기록 없음</span>
+    </div>
+  </header>
+
+  <main class="m-main">
+    <section class="map-stage" aria-label="갈림길 지도">
+      <div id="map-wrap" class="map-wrap">
+        <svg id="map-svg" class="map-svg" viewBox="0 0 792 558" aria-hidden="true"></svg>
+        <div id="map-cols" class="map-cols"></div>
+      </div>
+
+      <div class="end-bar" aria-label="결말 비교">
+        <button type="button" class="end-btn" data-end="A">결말 A</button>
+        <button type="button" class="end-btn" data-end="B">결말 B</button>
+        <button type="button" class="end-btn" data-end="C">결말 C</button>
+        <button type="button" id="btn-my-path" class="end-btn is-on">우리 반 기록</button>
+      </div>
+    </section>
+
+    <aside class="inspector" aria-label="선택 상세">
+      <div class="ins-head">
+        <span id="inspect-mode-badge" class="m-badge m-badge-dark">우리 반의 실제 길</span>
+      </div>
+      <div id="inspect-body"></div>
+    </aside>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  run: null,
+  inspectType: "actual",
+  inspectId: ""
+};
+
+var drawAnim = false;
+
+function nodeCenterY(rowIdx) {
+  return 66 + rowIdx * 122 + 54;
+}
+
+function choiceRowIdx(forkIdx, choiceId) {
+  var f = M60.DATA.forks[forkIdx];
+  if (!f) { return -1; }
+  for (var i = 0; i < f.choices.length; i++) {
+    if (f.choices[i].id === choiceId) { return i; }
+  }
+  return -1;
+}
+
+function renderMap() {
+  var hasRun = Boolean(S.run && S.run.done);
+  var colsEl = document.getElementById("map-cols");
+  var html = "";
+  for (var i = 0; i < 4; i++) {
+    var f = M60.DATA.forks[i];
+    var step = hasRun && S.run.steps && S.run.steps[i] ? S.run.steps[i] : null;
+    var takenId = step ? step.choiceId : "";
+    var statText = step ? (step.waitSec + "초 · +" + (step.waitAdd + step.burstAdd) + "명") : "미진행";
+    var statCls = step ? "col-stat" : "col-stat is-empty";
+
+    html += '<div class="map-col">';
+    html += '<div class="col-head"><div class="col-title">갈림길 ' + (i + 1) + '</div><div class="' + statCls + '">' + statText + "</div></div>";
+    html += '<div class="node-stack">';
+    for (var j = 0; j < f.choices.length; j++) {
+      var c = f.choices[j];
+      var cls = "map-node";
+      if (takenId === c.id) { cls += " is-taken"; }
+      if (S.inspectType === "node" && S.inspectId === c.id) { cls += " is-inspect"; }
+      html +=
+        '<button type="button" class="' + cls + '" data-id="' + c.id + '" data-fork="' + i + '">' +
+          '<div class="node-top">' +
+            '<span class="node-code m-micro">' + c.id + " · " + c.toneKo + "</span>" +
+            (takenId === c.id ? '<span class="node-tag m-micro">선택</span>' : "") +
+          "</div>" +
+          '<div class="node-label">' + M60.dom.esc(c.short) + "</div>" +
+        "</button>";
+    }
+    html += "</div></div>";
+  }
+  colsEl.innerHTML = html;
+
+  var svgHtml = "";
+  for (var k = 0; k < 3; k++) {
+    var x1 = k * 206 + 174;
+    var x2 = (k + 1) * 206;
+    var cx1 = x1 + 16;
+    var cx2 = x2 - 16;
+    for (var r = 0; r < 4; r++) {
+      var y = nodeCenterY(r);
+      svgHtml += '<path class="alt-path" d="M' + x1 + "," + y + " C" + cx1 + "," + y + " " + cx2 + "," + y + " " + x2 + "," + y + '"></path>';
+    }
+    if (hasRun) {
+      var r1 = choiceRowIdx(k, S.run.choices[k]);
+      var r2 = choiceRowIdx(k + 1, S.run.choices[k + 1]);
+      if (r1 >= 0 && r2 >= 0) {
+        var ty1 = nodeCenterY(r1);
+        var ty2 = nodeCenterY(r2);
+        var drawCls = drawAnim ? "taken-path is-draw" : "taken-path";
+        svgHtml += '<path class="' + drawCls + '" pathLength="1" d="M' + x1 + "," + ty1 + " C" + cx1 + "," + ty1 + " " + cx2 + "," + ty2 + " " + x2 + "," + ty2 + '"></path>';
+      }
+    }
+  }
+  document.getElementById("map-svg").innerHTML = svgHtml;
+}
+
+function renderInspector() {
+  var hasRun = Boolean(S.run && S.run.done);
+  var summary = document.getElementById("run-summary");
+  var modeBadge = document.getElementById("inspect-mode-badge");
+  var body = document.getElementById("inspect-body");
+
+  if (hasRun) {
+    summary.textContent = "우리 반 기록: " + S.run.totalSec + "초 · " + S.run.views + "명 · 결말 " + S.run.ending;
+  } else {
+    summary.textContent = "아직 기록 없음";
+  }
+
+  var endBtns = document.querySelectorAll(".end-btn");
+  for (var b = 0; b < endBtns.length; b++) {
+    var eb = endBtns[b];
+    var endAttr = eb.getAttribute("data-end");
+    var isOn = (S.inspectType === "ending" && endAttr === S.inspectId) ||
+               (S.inspectType === "actual" && eb.id === "btn-my-path");
+    eb.className = isOn ? "end-btn is-on" : "end-btn";
+  }
+
+  if (S.inspectType === "actual") {
+    modeBadge.textContent = "우리 반의 실제 길";
+    if (!hasRun) {
+      body.innerHTML =
+        '<div class="ins-card">' +
+          '<h1 class="ins-title">2장 단톡방을 아직 마치지 않았습니다</h1>' +
+          '<div class="ins-desc">2장에서 갈림길 넷을 모두 고르면, 우리 반이 지나온 길이 왼쪽 지도에 노란 선으로 남습니다.</div>' +
+          '<div class="ins-note">왼쪽 지도에서 아무 선택지나 결말 단추를 눌러 안 간 길을 먼저 볼 수도 있습니다.</div>' +
+          '<button type="button" id="btn-demo-run" class="m-btn m-btn-yellow">예시 기록(S2) 불러와 보기</button>' +
+        "</div>";
+      return;
+    }
+    var endObj = M60.DATA.endings[S.run.ending] || M60.DATA.endings.B;
+    var rows = "";
+    for (var i = 0; i < S.run.steps.length; i++) {
+      var st = S.run.steps[i];
+      var ch = M60.calc.getChoice(i, st.choiceId);
+      rows +=
+        "<tr>" +
+          "<td>갈림길 " + (i + 1) + " (" + st.choiceId + ")</td>" +
+          '<td class="num">' + st.waitSec + "초 · +" + (st.waitAdd + st.burstAdd) + "명</td>" +
+        "</tr>";
+    }
+    body.innerHTML =
+      '<div class="ins-card">' +
+        '<div><span class="m-badge m-badge-' + endObj.id + '">' + endObj.label + "</span></div>" +
+        '<h1 class="ins-title">' + M60.dom.esc(endObj.title) + "</h1>" +
+        '<div class="ins-kpis">' +
+          '<div class="ins-kpi"><div class="ins-kpi-l">총 망설임</div><div class="ins-kpi-v">' + S.run.totalSec + "초</div></div>" +
+          '<div class="ins-kpi"><div class="ins-kpi-l">최종 본 사람</div><div class="ins-kpi-v">' + S.run.views + "명</div></div>" +
+        "</div>" +
+        '<div class="ins-desc">' + M60.dom.esc(endObj.desc) + "</div>" +
+        '<table class="step-table"><tbody>' + rows + "</tbody></table>" +
+        '<div class="ins-note">왼쪽 지도에서 다른 칸을 누르면 그 길을 골랐을 때의 결과를 바로 계산합니다.</div>' +
+      "</div>";
+  } else if (S.inspectType === "node") {
+    var forkIdx = parseInt(S.inspectId.charAt(0), 10) - 1;
+    var cObj = M60.calc.getChoice(forkIdx, S.inspectId);
+    if (!cObj) { return; }
+    var baseChoices = hasRun ? S.run.choices.slice() : ["1A", "2A", "3A", "4A"];
+    var baseSecs = hasRun ? S.run.secs.slice() : [4, 4, 4, 5];
+    var isActualChoice = hasRun && baseChoices[forkIdx] === cObj.id;
+    modeBadge.textContent = isActualChoice ? "우리 반이 고른 답" : "안 간 길 미리 보기";
+    baseChoices[forkIdx] = cObj.id;
+    var sim = M60.calc.buildRun(baseChoices, baseSecs);
+    var simEnd = M60.DATA.endings[sim.ending];
+    var reactHtml = "";
+    for (var ri = 0; ri < cObj.react.length; ri++) {
+      var rm = cObj.react[ri];
+      if (rm.type === "sys") {
+        reactHtml += '<div class="ins-bubble-sys">' + M60.dom.esc(rm.text) + "</div>";
+      } else {
+        var rLine = (rm.who ? rm.who + ": " : "") + rm.text;
+        reactHtml += '<div class="ins-bubble-in">' + M60.dom.esc(rLine) + "</div>";
+      }
+    }
+
+    body.innerHTML =
+      '<div class="ins-card">' +
+        '<div><span class="m-badge m-badge-' + cObj.tone + '">갈림길 ' + (forkIdx + 1) + " · " + cObj.id + " (" + cObj.toneKo + ")</span></div>" +
+        '<div class="ins-bubble-out">' + M60.dom.esc(cObj.text) + "</div>" +
+        reactHtml +
+        '<div class="alt-result">' +
+          '<div class="alt-result-top">' + (hasRun ? "이 답으로 바꿨다면 (나머지 기록 유지)" : "이 답을 골랐다면 (빠른 기준 예시)") + "</div>" +
+          '<div class="alt-result-val">본 사람 <b id="alt-views">' + sim.views + "명</b> → " + simEnd.label + "</div>" +
+        "</div>" +
+        '<div class="ins-note">' + M60.dom.esc(simEnd.title) + "</div>" +
+      "</div>";
+  } else if (S.inspectType === "ending") {
+    var eObj = M60.DATA.endings[S.inspectId] || M60.DATA.endings.A;
+    modeBadge.textContent = "결말 비교";
+    body.innerHTML =
+      '<div class="ins-card">' +
+        '<div><span class="m-badge m-badge-' + eObj.id + '">' + eObj.label + "</span></div>" +
+        '<h1 class="ins-title">' + M60.dom.esc(eObj.title) + "</h1>" +
+        '<div class="ins-note">조건: ' + M60.dom.esc(eObj.cond) + "</div>" +
+        '<div class="ins-desc">' + M60.dom.esc(eObj.desc) + "</div>" +
+        '<div class="ins-note">' + M60.dom.esc(eObj.example) + "</div>" +
+      "</div>";
+  }
+}
+
+function render() {
+  renderMap();
+  renderInspector();
+}
+
+function loadLatestRun(injected) {
+  if (injected !== undefined) {
+    S.run = injected && injected.done ? injected : null;
+    if (S.run) { M60.store.saveRun(S.run); } else { M60.store.clearRun(); }
+    S.inspectType = "actual";
+    S.inspectId = "";
+    render();
+    return;
+  }
+  var fromStore = M60.store.readRun();
+  var fromKept = PH.kept("run", null);
+  var picked = null;
+  if (fromStore && fromStore.done) {
+    picked = fromStore;
+  }
+  if (fromKept && fromKept.done) {
+    if (!picked || (fromKept.t || 0) > (picked.t || 0)) {
+      picked = fromKept;
+    }
+  }
+  S.run = picked;
+  render();
+}
+
+function keepCurrentRunOnClick() {
+  if (S.run && S.run.done) {
+    PH.keep("run", S.run);
+  }
+}
+
+document.getElementById("map-cols").addEventListener("click", function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest("button.map-node") : null;
+  if (!btn) { return; }
+  S.inspectType = "node";
+  S.inspectId = btn.getAttribute("data-id");
+  drawAnim = false;
+  keepCurrentRunOnClick();
+  render();
+});
+
+document.querySelector(".end-bar").addEventListener("click", function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest("button.end-btn") : null;
+  if (!btn) { return; }
+  drawAnim = false;
+  if (btn.id === "btn-my-path") {
+    S.inspectType = "actual";
+    S.inspectId = "";
+  } else {
+    S.inspectType = "ending";
+    S.inspectId = btn.getAttribute("data-end");
+  }
+  keepCurrentRunOnClick();
+  render();
+});
+
+document.getElementById("inspect-body").addEventListener("click", function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest("#btn-demo-run") : null;
+  if (btn) {
+    S.run = M60.calc.buildRun(["1A", "2A", "3A", "4A"], [20, 20, 20, 20]);
+    S.inspectType = "actual";
+    S.inspectId = "";
+    drawAnim = !PH.still();
+    keepCurrentRunOnClick();
+    render();
+  }
+});
+
+M60.loadRun = loadLatestRun;
+
+M60.zero = function () {
+  S.run = null;
+  S.inspectType = "actual";
+  S.inspectId = "";
+  drawAnim = false;
+  PH.keep("run", null);
+  M60.store.clearRun();
+  render();
+};
+
+M60.probe = function () {
+  var hasRun = S.run && S.run.done ? 1 : 0;
+  var endStr = hasRun ? S.run.ending : "-";
+  var vNum = hasRun ? S.run.views : 0;
+  return "hasRun=" + hasRun + ";ending=" + endStr + ";views=" + vNum + ";inspect=" + S.inspectType + ":" + S.inspectId;
+};
+
+loadLatestRun();
+
+PH.onShow(function () {
+  drawAnim = !PH.still();
+  loadLatestRun();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>버린 두 안과 역전 조건</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .gap-strip {
+    height: 56px;
+    background: var(--nb-sheet);
+    border: 1.5px solid #94A3B8;
+    border-radius: 6px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .gap-item {
+    font-size: 18px;
+    color: var(--nb-ink);
+    white-space: nowrap;
+  }
+  .gap-item b { font-family: var(--nb-serif); font-size: 20px; }
+  .gap-item.is-a b { color: var(--nb-blue); }
+  .gap-item.is-red b { color: var(--nb-red); }
+
+  .drop-grid {
+    margin-top: 14px;
+    display: flex;
+    gap: 24px;
+    height: 486px;
+  }
+  .drop-card {
+    width: 576px;
+    height: 486px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .drop-card.is-winner {
+    border-color: var(--nb-red);
+    background: var(--nb-red-soft);
+  }
+  .drop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1.5px solid var(--nb-rule);
+    padding-bottom: 8px;
+  }
+  .drop-head h2 {
+    font-family: var(--nb-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--nb-ink);
+  }
+  .reason-list {
+    margin: 10px 0 0 0;
+    padding-left: 20px;
+    font-size: 18px;
+    line-height: 1.48;
+    color: var(--nb-ink);
+  }
+  .reason-list li { margin-bottom: 6px; }
+  .cond-box {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 5px;
+    background: var(--nb-hi);
+    border: 1.5px solid #D97706;
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--nb-ink);
+  }
+  .sim-bar {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sim-panel {
+    margin-top: 8px;
+    height: 98px;
+    padding: 10px 14px;
+    border-radius: 5px;
+    border: 1.5px dashed #94A3B8;
+    background: var(--nb-paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--nb-pencil);
+  }
+  .sim-panel.is-open {
+    border-style: solid;
+    border-color: var(--nb-red);
+    background: var(--nb-red-soft);
+    color: var(--nb-ink);
+  }
+  .sim-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .sim-row:last-child { margin-bottom: 0; }
+  .sim-win { color: var(--nb-red); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="nb-shell">
+  <div class="nb-margin-rule"></div>
+  <div class="nb-hole h1"></div>
+  <div class="nb-hole h2"></div>
+  <div class="nb-hole h3"></div>
+
+  <header class="nb-head">
+    <div class="nb-head-top">
+      <span class="nb-meta">식탁이웃 · 사흘 과제 풀이 공책 · 지원자 박서윤</span>
+      <div class="nb-head-right">
+        <span id="syncPill" class="nb-sync-pill nb-meta">초기 추정 판</span>
+        <span class="nb-meta">5 / 9 · 버린 두 안</span>
+      </div>
+    </div>
+    <h1 class="nb-title">할인 쿠폰과 신메뉴 확대는 지금 숫자에서 손익이 밀립니다</h1>
+  </header>
+
+  <main class="nb-stage">
+    <div class="gap-strip tnum" id="gapStrip">
+      <span class="gap-item is-a" id="gapA"></span>
+      <span class="gap-item" id="gapB"></span>
+      <span class="gap-item" id="gapC"></span>
+    </div>
+
+    <div class="drop-grid">
+      <section id="cardB" class="nb-card drop-card">
+        <div>
+          <div class="drop-head">
+            <h2>안 B · 첫 달 6천 원 할인 쿠폰</h2>
+            <span id="badgeB" class="nb-tag nb-tag-gray">버린 안 1</span>
+          </div>
+          <ul class="reason-list">
+            <li>2주 차에 어차피 남을 400명에게도 할인이 지급돼 240만 원이 새어 나갑니다.</li>
+            <li>리뷰 120건에서 가격 불만은 21.7%로 메뉴·양 불만(55%)의 절반 아래입니다.</li>
+            <li>할인이 끝나는 둘째 달에 정가 충격으로 다시 해지할 위험이 남습니다.</li>
+          </ul>
+          <div class="cond-box">
+            <b>이 조건이면 안 B를 씁니다</b>: 2주 차 재주문율 <b>28.8% 이하</b> 또는 메뉴 불만 <b>46.8% 이하</b>
+          </div>
+        </div>
+        <div>
+          <div class="sim-bar">
+            <button type="button" id="simB" class="nb-btn-ghost">재주문율 20%일 때 안 B 미리 보기</button>
+          </div>
+          <div id="panelB" class="sim-panel tnum">단추를 누르면 2주 차 재주문율 20% 역전 셈을 보여 드립니다.</div>
+        </div>
+      </section>
+
+      <section id="cardC" class="nb-card drop-card">
+        <div>
+          <div class="drop-head">
+            <h2>안 C · 월간 신메뉴 4종 확대</h2>
+            <span id="badgeC" class="nb-tag nb-tag-gray">버린 안 2</span>
+          </div>
+          <ul class="reason-list">
+            <li>조리실 개발과 식재료 조달로 매달 고정비 260만 원이 먼저 나갑니다.</li>
+            <li>월 신규 1,000명 규모에서는 고정비 부담이 커 안 A보다 115만 원 밀립니다.</li>
+            <li>첫 배송에서 떠나는 고객은 다음 달 신메뉴를 보기도 전에 해지합니다.</li>
+          </ul>
+          <div class="cond-box">
+            <b>이 조건이면 안 C를 씁니다</b>: 월 신규 구독자 <b>1,794명 이상</b> 또는 교체 원가 <b>0.89만 원 이상</b>
+          </div>
+        </div>
+        <div>
+          <div class="sim-bar">
+            <button type="button" id="simC" class="nb-btn-ghost">월 신규 2,000명일 때 안 C 미리 보기</button>
+          </div>
+          <div id="panelC" class="sim-panel tnum">단추를 누르면 월 신규 2,000명 역전 셈을 보여 드립니다.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="nb-foot">
+    <div class="nb-foot-left">
+      <button type="button" id="toLedger5" class="nb-btn" data-goto="3">3장 장부에서 직접 고쳐 보기 →</button>
+      <button type="button" id="toRev5" class="nb-btn-ghost" data-goto="8">8장 리뷰 근거 보기 →</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  led: NB.readLedger(false),
+  simB: false,
+  simC: false
+};
+
+function render() {
+  var res = NB.calc(S.led.vals);
+  NB.updateHeaderSync(S.led);
+
+  var dB = NB.round1(res.netB - res.netA);
+  var dC = NB.round1(res.netC - res.netA);
+
+  document.getElementById("gapA").innerHTML = "안 A (추천): <b>" + NB.fmtWon(res.netA) + "</b>";
+  var gB = document.getElementById("gapB");
+  gB.innerHTML = "안 B (할인): <b>" + NB.fmtWon(res.netB) + "</b> (안 A 대비 " + NB.fmtWonShort(dB) + ")";
+  gB.className = "gap-item" + (res.winner === "B" ? " is-red" : "");
+
+  var gC = document.getElementById("gapC");
+  gC.innerHTML = "안 C (신메뉴): <b>" + NB.fmtWon(res.netC) + "</b> (안 A 대비 " + NB.fmtWonShort(dC) + ")";
+  gC.className = "gap-item" + (res.winner === "C" ? " is-red" : "");
+
+  var cardB = document.getElementById("cardB");
+  var badgeB = document.getElementById("badgeB");
+  cardB.classList.toggle("is-winner", res.winner === "B");
+  badgeB.className = res.winner === "B" ? "nb-tag nb-tag-red" : "nb-tag nb-tag-gray";
+  badgeB.textContent = res.winner === "B" ? "3장 정정 · 현재 1위 역전" : "버린 안 1";
+
+  var cardC = document.getElementById("cardC");
+  var badgeC = document.getElementById("badgeC");
+  cardC.classList.toggle("is-winner", res.winner === "C");
+  badgeC.className = res.winner === "C" ? "nb-tag nb-tag-red" : "nb-tag nb-tag-gray";
+  badgeC.textContent = res.winner === "C" ? "3장 정정 · 현재 1위 역전" : "버린 안 2";
+
+  var btnB = document.getElementById("simB");
+  var panB = document.getElementById("panelB");
+  btnB.textContent = S.simB ? "재주문율 20% 미리 보기 닫기" : "재주문율 20%일 때 안 B 미리 보기";
+  btnB.classList.toggle("nb-btn-warn", S.simB);
+  panB.classList.toggle("is-open", S.simB);
+  if (S.simB) {
+    panB.innerHTML =
+      '<div class="sim-row"><span>2주 차 재주문율 40% → 20% (절반)</span><span class="sim-win">안 B +121만 원 역전</span></div>' +
+      '<div class="sim-row"><span>안 B: <b>+276만 원</b> (누수 비용 절반 감소)</span><span>안 A: +155만 원</span></div>';
+  } else {
+    panB.textContent = "단추를 누르면 2주 차 재주문율 20% 역전 셈을 보여 드립니다.";
+  }
+
+  var btnC = document.getElementById("simC");
+  var panC = document.getElementById("panelC");
+  btnC.textContent = S.simC ? "월 신규 2,000명 미리 보기 닫기" : "월 신규 2,000명일 때 안 C 미리 보기";
+  btnC.classList.toggle("nb-btn-warn", S.simC);
+  panC.classList.toggle("is-open", S.simC);
+  if (S.simC) {
+    panC.innerHTML =
+      '<div class="sim-row"><span>월 신규 구독자 1,000명 → 2,000명 (두 배)</span><span class="sim-win">안 C +30만 원 역전</span></div>' +
+      '<div class="sim-row"><span>안 C: <b>+650만 원</b> (고정비 260만 분산)</span><span>안 A: +620만 원</span></div>';
+  } else {
+    panC.textContent = "단추를 누르면 월 신규 2,000명 역전 셈을 보여 드립니다.";
+  }
+}
+
+document.getElementById("simB").addEventListener("click", function () { S.simB = !S.simB; render(); });
+document.getElementById("simC").addEventListener("click", function () { S.simC = !S.simC; render(); });
+document.getElementById("toLedger5").addEventListener("click", function () { NB.goto(3); });
+document.getElementById("toRev5").addEventListener("click", function () { NB.goto(8); });
+
+NB.probe = function () {
+  var r = NB.calc(S.led.vals);
+  return "win=" + r.winner + ";simB=" + (S.simB ? 1 : 0) + ";simC=" + (S.simC ? 1 : 0);
+};
+
+NB.zero = function () {
+  NB.shDel("ledger");
+  S.led = NB.makeDefaultLedger();
+  S.simB = false;
+  S.simC = false;
+  render();
+};
+
+render();
+
+PH.onShow(function () {
+  S.led = NB.readLedger(false);
+  render();
+});
+</script>
+</body>
+</html>

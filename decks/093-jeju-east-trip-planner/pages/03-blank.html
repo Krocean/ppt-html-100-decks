@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>넣고 싶으면 넣어 봐, 운전 넘치면 그날이 빨개진다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-stage {
+    display: flex;
+    gap: 16px;
+  }
+  .s3-left {
+    width: 520px;
+    height: 596px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .map-card {
+    width: 520px;
+    height: 328px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .map-tabs {
+    height: 40px;
+    padding: 4px 8px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dtab {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 18px;
+    font-weight: 500;
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .dtab.is-on {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .dtab.is-over-tab {
+    border-color: var(--over);
+    color: var(--over-ink);
+    background: var(--over-soft);
+    font-weight: 700;
+  }
+  .dtab.is-on.is-over-tab {
+    background: var(--over);
+    color: #FFFFFF;
+    border-color: var(--over);
+  }
+  .map-hint {
+    margin-left: auto;
+    font-size: 18px;
+    color: var(--ink2);
+    font-weight: 500;
+  }
+  .map-wrap {
+    position: relative;
+    width: 518px;
+    height: 286px;
+    overflow: hidden;
+  }
+  .map-badge {
+    position: absolute;
+    left: 10px;
+    top: 28px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border: 1px solid var(--accent);
+    pointer-events: none;
+  }
+  .map-badge.is-over {
+    background: var(--over);
+    color: #FFFFFF;
+    border-color: var(--over);
+  }
+
+  .pool-box {
+    width: 520px;
+    height: 258px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pool-box.is-drop {
+    border: 2px solid var(--accent);
+    background: var(--accent-soft);
+  }
+  .pool-hdr {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .pool-sub {
+    font-weight: 400;
+    color: var(--ink2);
+  }
+  .pool-list {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 6px;
+    overflow-y: auto;
+  }
+  .pcard {
+    height: 36px;
+    padding: 0 7px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 18px;
+    color: var(--ink);
+    cursor: grab;
+    touch-action: none;
+    text-align: left;
+    width: 100%;
+  }
+  .pcard:hover {
+    border-color: var(--ink);
+  }
+  .pcard.is-picked {
+    background: var(--accent-soft);
+    border: 2px solid var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .pname {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pstay {
+    flex-shrink: 0;
+    color: var(--ink2);
+    font-size: 18px;
+  }
+  .pool-empty {
+    grid-column: 1 / -1;
+    padding: 20px 8px;
+    text-align: center;
+    color: var(--ink2);
+    font-size: 18px;
+  }
+
+  .s3-right {
+    width: 672px;
+    height: 596px;
+    display: grid;
+    grid-template-columns: 330px 330px;
+    grid-template-rows: 292px 292px;
+    gap: 12px;
+  }
+  .daybox {
+    width: 330px;
+    height: 292px;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .daybox.is-focus {
+    border-color: var(--ink);
+  }
+  .daybox.is-over {
+    background: var(--over-soft);
+    border-color: var(--over);
+  }
+  .daybox.is-drop {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .daybox.is-ready:not(.is-over) {
+    border-style: dashed;
+    border-color: var(--accent);
+  }
+  .day-hdr {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .day-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .day-state {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .daybox.is-over .day-state {
+    background: var(--over);
+    color: #FFFFFF;
+  }
+  .day-state.is-empty {
+    background: var(--dim-bg);
+    color: var(--dim-ink);
+  }
+  .day-meter {
+    height: 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .day-meta {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  .daybox.is-over .day-meta {
+    color: var(--over-ink);
+    font-weight: 700;
+  }
+  .day-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .daybox.is-over .day-bar {
+    background: #F6D1CC;
+  }
+  .day-bar i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    transition: transform 280ms cubic-bezier(.2, .7, .2, 1);
+  }
+  .slot-list {
+    height: 196px;
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+  }
+  .slot-list.is-dense {
+    gap: 3px;
+  }
+  .slot {
+    height: 34px;
+    padding: 0 7px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    cursor: grab;
+    touch-action: none;
+  }
+  .slot-list.is-dense .slot {
+    height: 30px;
+    padding: 0 6px;
+  }
+  .daybox.is-over .slot {
+    background: #FFFFFF;
+    border-color: #E7ACA3;
+  }
+  .slot.is-picked {
+    border: 2px solid var(--accent);
+    background: var(--accent-soft);
+  }
+  .sidx {
+    width: 20px;
+    flex-shrink: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink2);
+    text-align: center;
+  }
+  .sname {
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .xbtn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink2);
+    border: 1px solid var(--line);
+  }
+  .xbtn:hover {
+    background: var(--over-soft);
+    color: var(--over-ink);
+    border-color: var(--over);
+  }
+  .day-empty {
+    padding: 26px 8px;
+    text-align: center;
+    font-size: 18px;
+    color: var(--ink2);
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-frame"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="sheet-code">SHEET 03/06 · JEJU EAST · 2027.10.08–11 · 어림 시간</div>
+      <h1>넣고 싶으면 넣어 봐, 운전 넘치면 그날이 빨개진다</h1>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" id="btn-reset" class="btn-soft">초안대로</button>
+      <button type="button" id="btn-clear" class="btn-soft">전부 비우기</button>
+    </div>
+  </header>
+
+  <main class="stage s3-stage">
+    <div class="s3-left">
+      <div class="map-card">
+        <div class="map-tabs" id="map-tabs">
+          <button type="button" class="dtab" data-day="all">전체</button>
+          <button type="button" class="dtab" data-day="0">1일</button>
+          <button type="button" class="dtab" data-day="1">2일</button>
+          <button type="button" class="dtab" data-day="2">3일</button>
+          <button type="button" class="dtab" data-day="3">4일</button>
+          <span class="map-hint">한도 120분 (어림)</span>
+        </div>
+        <div class="map-wrap">
+          <svg id="route-map" class="map-svg" viewBox="0 0 560 360" aria-label="제주 동쪽 일차별 동선 지도"></svg>
+          <div id="map-badge" class="map-badge num">2일차 운전 90분 · 여유 30분</div>
+        </div>
+      </div>
+
+      <section id="pool" class="pool-box" data-drop="pool">
+        <div class="pool-hdr">
+          <span>대기 후보 <b id="pool-n" class="num">8</b>곳</span>
+          <span class="pool-sub" id="pool-guide">끌어 넣거나 눌러 배정</span>
+        </div>
+        <div id="pool-list" class="pool-list"></div>
+      </section>
+    </div>
+
+    <div class="s3-right" id="days-grid">
+      <section class="daybox" data-day="0" data-drop="0"></section>
+      <section class="daybox" data-day="1" data-drop="1"></section>
+      <section class="daybox" data-day="2" data-drop="2"></section>
+      <section class="daybox" data-day="3" data-drop="3"></section>
+    </div>
+  </main>
+
+  <div id="ghost" class="drag-ghost"></div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var keptPlan = PH.kept("plan", null);
+var initPlan = keptPlan ? J93.sanitizePlan(keptPlan) : J93.clone(J93.DATA.defaultPlan);
+if (keptPlan) { J93.shSet("plan", initPlan); }
+
+var S = {
+  plan: initPlan,
+  tab: 1,
+  picked: "",
+  armed: "",
+  lastSpot: "",
+  toastMsg: ""
+};
+
+var disarmTimer = 0;
+var toastTimer = 0;
+var suppressClick = false;
+var mapBase = J93.mapBaseSVG(360);
+var drag = { active: false, spotId: "", pointerId: null, x0: 0, y0: 0, moved: false, el: null, overDrop: null };
+
+function buildDays() {
+  var boxes = document.querySelectorAll("#days-grid .daybox");
+  for (var d = 0; d < 4; d++) {
+    var cfg = J93.DATA.days[d];
+    boxes[d].innerHTML = ''
+      + '<div class="day-hdr">'
+      + '  <div class="day-title"><span class="dot" style="background:' + cfg.color + '"></span>' + cfg.label + '</div>'
+      + '  <span class="day-state">정상</span>'
+      + '</div>'
+      + '<div class="day-meter">'
+      + '  <div class="day-meta num"></div>'
+      + '  <div class="day-bar"><i style="background:' + cfg.color + ';transform:scaleX(0)"></i></div>'
+      + '</div>'
+      + '<div class="slot-list"></div>';
+  }
+}
+
+function savePlan() {
+  PH.keep("plan", S.plan);
+  J93.shSet("plan", S.plan);
+}
+
+function showToast(msg) {
+  S.toastMsg = msg;
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("is-show");
+  if (toastTimer) { PH.stop(toastTimer); toastTimer = 0; }
+  if (!PH.still()) {
+    toastTimer = PH.wait(2600, function () {
+      toastTimer = 0;
+      S.toastMsg = "";
+      el.classList.remove("is-show");
+    });
+  }
+}
+
+function disarmClear() {
+  S.armed = "";
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = 0; }
+  var btn = document.getElementById("btn-clear");
+  btn.textContent = "전부 비우기";
+  btn.classList.remove("btn-danger");
+  btn.classList.add("btn-soft");
+}
+
+function findDayOf(spotId) {
+  for (var d = 0; d < 4; d++) {
+    if (S.plan[d].indexOf(spotId) >= 0) { return d; }
+  }
+  return -1;
+}
+
+function assignSpot(spotId, targetDay) {
+  if (!J93.getSpot(spotId)) { return false; }
+  disarmClear();
+  var curDay = findDayOf(spotId);
+  if (targetDay === "pool" || targetDay === -1) {
+    if (curDay >= 0) {
+      S.plan[curDay] = S.plan[curDay].filter(function (id) { return id !== spotId; });
+      S.picked = "";
+      S.lastSpot = "";
+      savePlan();
+      render();
+    }
+    return true;
+  }
+  var d = Number(targetDay);
+  if (isNaN(d) || d < 0 || d > 3) { return false; }
+  if (curDay === d) {
+    S.picked = "";
+    S.tab = d;
+    render();
+    return true;
+  }
+  if (S.plan[d].length >= 6) {
+    showToast("한 날에 6곳이 최대야! 하나 빼고 넣자");
+    S.picked = "";
+    render();
+    return false;
+  }
+  if (curDay >= 0) {
+    S.plan[curDay] = S.plan[curDay].filter(function (id) { return id !== spotId; });
+  }
+  S.plan[d].push(spotId);
+  S.tab = d;
+  S.picked = "";
+  S.lastSpot = spotId;
+  savePlan();
+  render();
+  return true;
+}
+
+function removeSpot(spotId) {
+  return assignSpot(spotId, "pool");
+}
+
+function poolIds() {
+  var used = {};
+  for (var d = 0; d < 4; d++) {
+    for (var i = 0; i < S.plan[d].length; i++) { used[S.plan[d][i]] = true; }
+  }
+  return J93.DATA.spots.filter(function (sp) { return !used[sp.id]; }).map(function (sp) { return sp.id; });
+}
+
+function renderMap(stats) {
+  var svg = document.getElementById("route-map");
+  var paths = "";
+  var pins = "";
+  var showAll = (S.tab === "all");
+
+  for (var d = 0; d < 4; d++) {
+    var st = stats[d];
+    var isActive = showAll || S.tab === d;
+    if (st.points.length >= 2) {
+      var dStr = st.points.map(function (pt, idx) {
+        return (idx === 0 ? "M " : " L ") + pt.mx + "," + pt.my;
+      }).join("");
+      var col = st.over ? "#C03221" : J93.DATA.days[d].color;
+      if (isActive) {
+        paths += '<path pathLength="1" class="route-anim" d="' + dStr + '" fill="none" stroke="' + col + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>';
+      } else {
+        paths += '<path d="' + dStr + '" fill="none" stroke="#9EB0A3" stroke-width="1.5" stroke-dasharray="4 4" stroke-linecap="round"/>';
+      }
+    }
+  }
+
+  /* 대기 후보 점 (배경) */
+  var pIds = poolIds();
+  for (var p = 0; p < pIds.length; p++) {
+    var psp = J93.getSpot(pIds[p]);
+    var hi = (S.picked === psp.id);
+    pins += '<circle cx="' + psp.mx + '" cy="' + psp.my + '" r="' + (hi ? 10 : 5.5) + '" fill="' + (hi ? "#1B5E4A" : "#A4B2A6") + '" stroke="#FFFFFF" stroke-width="' + (hi ? 2 : 1.2) + '"/>';
+  }
+
+  /* 배정된 날의 번호 핀 */
+  for (var d2 = 0; d2 < 4; d2++) {
+    var st2 = stats[d2];
+    var act2 = showAll || S.tab === d2;
+    var col2 = st2.over ? "#C03221" : J93.DATA.days[d2].color;
+    for (var k = 0; k < S.plan[d2].length; k++) {
+      var sp = J93.getSpot(S.plan[d2][k]);
+      if (act2) {
+        pins += '<g><circle cx="' + sp.mx + '" cy="' + sp.my + '" r="11" fill="' + col2 + '" stroke="#FFFFFF" stroke-width="1.8"/>'
+          + '<text class="pin-num" x="' + sp.mx + '" y="' + sp.my + '">' + (k + 1) + '</text></g>';
+      } else {
+        pins += '<circle cx="' + sp.mx + '" cy="' + sp.my + '" r="5" fill="#9EB0A3" stroke="#FFFFFF" stroke-width="1"/>';
+      }
+    }
+  }
+
+  svg.innerHTML = mapBase + '<g class="routes">' + paths + '</g><g class="pins">' + pins + '</g>';
+
+  var badge = document.getElementById("map-badge");
+  if (showAll) {
+    var totD = stats[0].drive + stats[1].drive + stats[2].drive + stats[3].drive;
+    var overN = stats.filter(function (x) { return x.over; }).length;
+    badge.textContent = overN > 0 ? ("나흘 운전 " + totD + "분 · 초과 " + overN + "일!") : ("나흘 운전 " + totD + "분 · 전부 정상");
+    badge.classList.toggle("is-over", overN > 0);
+  } else {
+    var cur = stats[S.tab];
+    var dayName = (S.tab + 1) + "일차";
+    if (cur.count === 0) {
+      badge.textContent = dayName + " 비어 있음";
+      badge.classList.remove("is-over");
+    } else if (cur.overDrive) {
+      badge.textContent = dayName + " 운전 " + cur.drive + "분 (+" + (cur.drive - cur.driveLimit) + "분 초과!)";
+      badge.classList.add("is-over");
+    } else if (cur.overTotal) {
+      badge.textContent = dayName + " 총 " + cur.total + "분 (+" + (cur.total - cur.totalLimit) + "분 초과!)";
+      badge.classList.add("is-over");
+    } else {
+      badge.textContent = dayName + " 운전 " + cur.drive + "분 · 여유 " + (cur.driveLimit - cur.drive) + "분";
+      badge.classList.remove("is-over");
+    }
+  }
+
+  var tabs = document.querySelectorAll("#map-tabs .dtab");
+  for (var t = 0; t < tabs.length; t++) {
+    var td = tabs[t].getAttribute("data-day");
+    tabs[t].classList.toggle("is-on", String(S.tab) === td);
+    if (td !== "all") {
+      tabs[t].classList.toggle("is-over-tab", stats[Number(td)].over);
+    }
+  }
+}
+
+function renderPool() {
+  var ids = poolIds();
+  document.getElementById("pool-n").textContent = String(ids.length);
+  document.getElementById("pool-guide").textContent = S.picked ? "넣을 날짜 칸을 눌러" : "끌어 넣거나 눌러 배정";
+  var list = document.getElementById("pool-list");
+  if (ids.length === 0) {
+    list.innerHTML = '<div class="pool-empty">22곳 전부 나흘에 들어갔어!</div>';
+    return;
+  }
+  var html = "";
+  for (var i = 0; i < ids.length; i++) {
+    var sp = J93.getSpot(ids[i]);
+    var pickedCls = (S.picked === sp.id) ? " is-picked" : "";
+    html += '<button type="button" class="pcard' + pickedCls + '" data-spot="' + sp.id + '">'
+      + '<span class="dot d-' + sp.who + '"></span>'
+      + '<span class="pname">' + sp.name + '</span>'
+      + '<span class="pstay num">' + sp.stay + '분</span>'
+      + '</button>';
+  }
+  list.innerHTML = html;
+}
+
+function renderDays(stats) {
+  var boxes = document.querySelectorAll("#days-grid .daybox");
+  for (var d = 0; d < 4; d++) {
+    var box = boxes[d];
+    var cfg = J93.DATA.days[d];
+    var st = stats[d];
+    box.classList.toggle("is-over", st.over);
+    box.classList.toggle("is-focus", S.tab === d);
+    box.classList.toggle("is-ready", !!S.picked);
+
+    var stateTxt = "정상";
+    var stateCls = "";
+    if (st.count === 0) { stateTxt = "비어 있음"; stateCls = " is-empty"; }
+    else if (st.overDrive) { stateTxt = "운전 넘침!"; }
+    else if (st.overTotal) { stateTxt = "시간 넘침!"; }
+
+    var ratio = Math.min(1, st.drive / st.driveLimit);
+    var barCol = st.over ? "#C03221" : cfg.color;
+    var metaTxt = st.count === 0
+      ? ("운전 0/" + st.driveLimit + "분 · 총 0/" + st.totalLimit + "분")
+      : ("운전 " + st.drive + "/" + st.driveLimit + "분 · 총 " + st.total + "/" + st.totalLimit + "분");
+
+    var slotsHtml = "";
+    if (st.count === 0) {
+      slotsHtml = '<div class="day-empty">' + (S.picked ? "여기를 누르면 바로 들어감" : "왼쪽에서 끌어 넣자") + '</div>';
+    } else {
+      for (var i = 0; i < S.plan[d].length; i++) {
+        var sp = J93.getSpot(S.plan[d][i]);
+        var pCls = (S.picked === sp.id) ? " is-picked" : "";
+        var animCls = (S.lastSpot === sp.id) ? " pop-in" : "";
+        slotsHtml += '<div class="slot' + pCls + animCls + '" data-spot="' + sp.id + '">'
+          + '<span class="sidx num">' + (i + 1) + '</span>'
+          + '<span class="sname">' + sp.name + '</span>'
+          + '<button type="button" class="xbtn" data-remove="' + sp.id + '" aria-label="빼기">×</button>'
+          + '</div>';
+      }
+    }
+
+    var stateEl = box.querySelector(".day-state");
+    stateEl.textContent = stateTxt;
+    stateEl.className = "day-state" + stateCls;
+    box.querySelector(".day-meta").textContent = metaTxt;
+    var barFill = box.querySelector(".day-bar i");
+    barFill.style.background = barCol;
+    barFill.style.transform = "scaleX(" + ratio.toFixed(3) + ")";
+    var slotList = box.querySelector(".slot-list");
+    slotList.className = "slot-list" + (S.plan[d].length >= 5 ? " is-dense" : "");
+    slotList.innerHTML = slotsHtml;
+  }
+}
+
+function render() {
+  var stats = [
+    J93.dayStats(0, S.plan[0]),
+    J93.dayStats(1, S.plan[1]),
+    J93.dayStats(2, S.plan[2]),
+    J93.dayStats(3, S.plan[3])
+  ];
+  renderMap(stats);
+  renderPool();
+  renderDays(stats);
+  S.lastSpot = "";
+}
+
+function handleTapOnTarget(target) {
+  if (!target || !target.closest) { return; }
+  var xbtn = target.closest(".xbtn[data-remove]");
+  if (xbtn) {
+    removeSpot(xbtn.getAttribute("data-remove"));
+    return;
+  }
+  var card = target.closest(".pcard[data-spot], .slot[data-spot]");
+  if (card) {
+    var sid = card.getAttribute("data-spot");
+    if (S.picked && S.picked !== sid) {
+      var boxForSlot = card.closest(".daybox[data-day]");
+      if (boxForSlot) {
+        assignSpot(S.picked, Number(boxForSlot.getAttribute("data-day")));
+        return;
+      }
+    }
+    S.picked = (S.picked === sid) ? "" : sid;
+    render();
+    return;
+  }
+  var daybox = target.closest(".daybox[data-day]");
+  if (daybox) {
+    var dIdx = Number(daybox.getAttribute("data-day"));
+    if (S.picked) {
+      assignSpot(S.picked, dIdx);
+    } else {
+      S.tab = dIdx;
+      render();
+    }
+    return;
+  }
+  var poolBox = target.closest("#pool");
+  if (poolBox && S.picked && findDayOf(S.picked) >= 0) {
+    removeSpot(S.picked);
+  }
+}
+
+function clearDropHighlight() {
+  var ds = document.querySelectorAll(".is-drop");
+  for (var i = 0; i < ds.length; i++) { ds[i].classList.remove("is-drop"); }
+  drag.overDrop = null;
+}
+
+document.addEventListener("pointerdown", function (e) {
+  suppressClick = false;
+  if (e.button !== undefined && e.button !== 0) { return; }
+  var t = e.target;
+  if (!t || !t.closest) { return; }
+  if (t.closest(".xbtn")) { return; }
+  var card = t.closest(".pcard[data-spot], .slot[data-spot]");
+  if (!card) { return; }
+  drag.active = true;
+  drag.spotId = card.getAttribute("data-spot");
+  drag.pointerId = e.pointerId;
+  drag.x0 = e.clientX;
+  drag.y0 = e.clientY;
+  drag.moved = false;
+  drag.el = card;
+});
+
+document.addEventListener("pointermove", function (e) {
+  if (!drag.active) { return; }
+  var dist = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0);
+  if (!drag.moved && dist > 4) {
+    drag.moved = true;
+    try { if (drag.el && drag.el.setPointerCapture) { drag.el.setPointerCapture(e.pointerId); } } catch (_) { }
+    var sp = J93.getSpot(drag.spotId);
+    var ghost = document.getElementById("ghost");
+    ghost.innerHTML = '<span class="dot d-' + sp.who + '"></span>' + sp.name;
+    ghost.classList.add("is-show");
+  }
+  if (drag.moved) {
+    var g = document.getElementById("ghost");
+    g.style.transform = "translate3d(" + Math.round(e.clientX + 10) + "px," + Math.round(e.clientY - 18) + "px,0)";
+    clearDropHighlight();
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    var dz = under && under.closest ? under.closest("[data-drop]") : null;
+    if (dz) {
+      dz.classList.add("is-drop");
+      drag.overDrop = dz;
+    }
+  }
+});
+
+function finishPointer(e, cancelled) {
+  if (!drag.active) { return; }
+  var wasMoved = drag.moved;
+  var sid = drag.spotId;
+  var startEl = drag.el;
+  drag.active = false;
+  drag.moved = false;
+  drag.spotId = "";
+  drag.el = null;
+  document.getElementById("ghost").classList.remove("is-show");
+  clearDropHighlight();
+  if (cancelled) { return; }
+  suppressClick = true;
+  if (wasMoved) {
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    var dz = under && under.closest ? under.closest("[data-drop]") : null;
+    if (dz) {
+      assignSpot(sid, dz.getAttribute("data-drop"));
+    }
+  } else {
+    var hit = document.elementFromPoint(e.clientX, e.clientY);
+    handleTapOnTarget(hit || startEl);
+  }
+}
+
+document.addEventListener("pointerup", function (e) { finishPointer(e, false); });
+document.addEventListener("pointercancel", function (e) { finishPointer(e, true); });
+
+document.getElementById("map-tabs").addEventListener("click", function (e) {
+  var b = e.target.closest(".dtab[data-day]");
+  if (!b) { return; }
+  var v = b.getAttribute("data-day");
+  S.tab = (v === "all") ? "all" : Number(v);
+  render();
+});
+
+document.getElementById("days-grid").addEventListener("click", function (e) {
+  if (e.detail > 0 && suppressClick) { suppressClick = false; return; }
+  if (e.target.closest(".xbtn[data-remove]")) {
+    removeSpot(e.target.closest(".xbtn[data-remove]").getAttribute("data-remove"));
+    return;
+  }
+  if (e.target.closest(".slot[data-spot]") && e.detail > 0) { return; }
+  handleTapOnTarget(e.target);
+});
+
+document.getElementById("pool").addEventListener("click", function (e) {
+  if (e.detail > 0 && suppressClick) { suppressClick = false; return; }
+  if (e.target.closest(".pcard[data-spot]") && e.detail > 0) { return; }
+  handleTapOnTarget(e.target);
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  disarmClear();
+  S.plan = J93.clone(J93.DATA.defaultPlan);
+  S.tab = 1;
+  S.picked = "";
+  S.lastSpot = "";
+  savePlan();
+  render();
+});
+
+document.getElementById("btn-clear").addEventListener("click", function () {
+  if (S.armed !== "clear") {
+    S.armed = "clear";
+    var btn = document.getElementById("btn-clear");
+    btn.textContent = "한 번 더 누르면 다 비움";
+    btn.classList.remove("btn-soft");
+    btn.classList.add("btn-danger");
+    if (!PH.still()) {
+      disarmTimer = PH.wait(4000, disarmClear);
+    }
+    return;
+  }
+  disarmClear();
+  S.plan = [[], [], [], []];
+  S.picked = "";
+  S.lastSpot = "";
+  savePlan();
+  render();
+});
+
+PH.onHide(function () {
+  disarmClear();
+  if (toastTimer) { PH.stop(toastTimer); toastTimer = 0; }
+  S.toastMsg = "";
+  document.getElementById("toast").classList.remove("is-show");
+});
+
+PH.onShow(function () {
+  render();
+});
+
+J93.assign = assignSpot;
+J93.remove = removeSpot;
+J93.probe = function () {
+  var st = [0, 1, 2, 3].map(function (d) { return J93.dayStats(d, S.plan[d]); });
+  var placed = st[0].count + st[1].count + st[2].count + st[3].count;
+  var over = st.filter(function (x) { return x.over; }).length;
+  return "placed=" + placed + ";pool=" + (22 - placed)
+    + ";d1=" + st[0].drive + "/" + st[0].total + "/" + (st[0].over ? 1 : 0)
+    + ";d2=" + st[1].drive + "/" + st[1].total + "/" + (st[1].over ? 1 : 0)
+    + ";d3=" + st[2].drive + "/" + st[2].total + "/" + (st[2].over ? 1 : 0)
+    + ";d4=" + st[3].drive + "/" + st[3].total + "/" + (st[3].over ? 1 : 0)
+    + ";over=" + over;
+};
+J93.zero = function () {
+  disarmClear();
+  S.plan = J93.clone(J93.DATA.defaultPlan);
+  S.tab = 1;
+  S.picked = "";
+  S.lastSpot = "";
+  PH.keep("plan", null);
+  J93.shDel("plan");
+  render();
+};
+
+buildDays();
+render();
+</script>
+</body>
+</html>

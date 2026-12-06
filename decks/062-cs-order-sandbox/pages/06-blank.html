@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>실습 3: 부분 환불과 귀책 계산</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s6-grid {
+    display: grid;
+    grid-template-columns: 384px 832px;
+    gap: 16px;
+    height: 580px;
+  }
+  .s6-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 580px;
+  }
+  .s6-req {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s6-req-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .s6-req-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #FCD34D;
+  }
+  .s6-req-meta {
+    font-size: 18px;
+    color: var(--o-ink2-dark);
+  }
+  .s6-req-quote {
+    font-size: 18px;
+    line-height: 1.45;
+    color: #F8FAFC;
+    margin: 0;
+  }
+  .s6-guide {
+    padding: 12px 16px;
+    font-size: 18px;
+  }
+  .s6-res {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .s6-res .o-alert {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s6-res-foot {
+    margin-top: auto;
+  }
+
+  .s6-right {
+    height: 580px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .s6-step-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--o-ink);
+    margin-bottom: 6px;
+  }
+  .s6-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s6-item-btn {
+    width: 100%;
+    height: 50px;
+    padding: 0 16px;
+    border-radius: 6px;
+    border: 2px solid var(--o-line-strong);
+    background: #FFFFFF;
+    color: var(--o-ink);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .s6-item-btn.is-on {
+    background: var(--o-blue-soft);
+    border-color: var(--o-blue);
+    color: var(--o-blue-ink);
+  }
+  .s6-item-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .s6-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: 2px solid var(--o-line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .s6-item-btn.is-on .s6-box {
+    background: var(--o-blue);
+    border-color: var(--o-blue);
+    color: #FFFFFF;
+  }
+
+  .s6-reasons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .s6-reason-btn {
+    height: 54px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 2px solid var(--o-line-strong);
+    background: #FFFFFF;
+    color: var(--o-ink);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .s6-reason-btn.is-on {
+    background: var(--o-navy);
+    border-color: var(--o-navy);
+    color: #FCD34D;
+  }
+
+  .s6-calc {
+    background: var(--o-bg);
+    border: 1px solid var(--o-line);
+    border-radius: 6px;
+    padding: 12px 18px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .s6-calc-k {
+    font-size: 18px;
+    color: var(--o-ink2);
+  }
+  .s6-calc-v {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--o-ink);
+    margin-top: 2px;
+  }
+  .s6-calc-v.is-blue {
+    color: var(--o-blue);
+    font-size: 24px;
+  }
+
+  .s6-actions {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="oms-shell">
+  <header class="oms-topbar">
+    <div class="oms-brand-wrap">
+      <span class="oms-brand"><i class="oms-brand-sq"></i>살림OMS</span>
+      <span class="oms-sandbox-pill">연습 환경 · 실고객 미연동</span>
+    </div>
+    <nav class="oms-nav-tabs" aria-label="화면 구분">
+      <span class="oms-nav-tab">주문 목록</span>
+      <span class="oms-nav-tab">주문 상세</span>
+      <span class="oms-nav-tab is-on">부분 환불</span>
+    </nav>
+    <span class="oms-chrome-meta">06 / 11</span>
+  </header>
+
+  <div class="oms-titlebar">
+    <h1>품목과 귀책 사유를 잘못 고르면 환불 금액이 바로 어긋납니다</h1>
+    <div class="oms-title-actions">
+      <button type="button" class="o-btn o-btn-sm o-btn-ghost ph-hot" id="resetBtn">초기화</button>
+    </div>
+  </div>
+
+  <main class="oms-main">
+    <div class="s6-grid">
+      <aside class="s6-left">
+        <div class="o-panel-dark s6-req">
+          <div class="s6-req-head">
+            <span class="s6-req-title">한소라 고객 · SL-261206-088</span>
+            <span class="o-badge o-badge-green">배송완료</span>
+          </div>
+          <div class="s6-req-meta oms-num">원 결제금액 37,000원 (바다카드 5509)</div>
+          <p class="s6-req-quote">"섬유유연제 2L 뚜껑이 깨져서 왔어요. 이것만 환불해 주세요. 세제랑 청소포는 쓸게요."</p>
+        </div>
+
+        <div class="o-alert o-alert-amber s6-guide">
+          <strong>진행 방법</strong>: 방에서 부른 품목·사유·단추를 그대로 누릅니다. 틀린 결과도 바로 봅니다.
+        </div>
+
+        <div class="s6-res" id="resultBox"></div>
+      </aside>
+
+      <section class="o-panel s6-right">
+        <div>
+          <div class="s6-step-title">1. 환불할 품목 선택 (중복 선택 가능)</div>
+          <div class="s6-items">
+            <button type="button" class="s6-item-btn ph-hot" id="itemI1" data-item="i1">
+              <span class="s6-item-left"><span class="s6-box" id="bI1"></span><span>세탁세제 3L (1개)</span></span>
+              <span class="oms-num">16,000원</span>
+            </button>
+            <button type="button" class="s6-item-btn ph-hot" id="itemI2" data-item="i2">
+              <span class="s6-item-left"><span class="s6-box" id="bI2"></span><span>섬유유연제 2L (1개)</span></span>
+              <span class="oms-num">12,000원</span>
+            </button>
+            <button type="button" class="s6-item-btn ph-hot" id="itemI3" data-item="i3">
+              <span class="s6-item-left"><span class="s6-box" id="bI3"></span><span>청소포 3팩 (1개)</span></span>
+              <span class="oms-num">9,000원</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="s6-step-title">2. 귀책 사유 선택</div>
+          <div class="s6-reasons">
+            <button type="button" class="s6-reason-btn ph-hot is-on" id="reasonDamage" data-reason="damage">상품 파손 (판매자 귀책 · 0원)</button>
+            <button type="button" class="s6-reason-btn ph-hot" id="reasonChange" data-reason="change">단순 변심 (고객 귀책 · -3,000원)</button>
+          </div>
+        </div>
+
+        <div class="s6-calc">
+          <div><div class="s6-calc-k">선택 상품 합계</div><div class="s6-calc-v oms-num" id="vItemSum">0원</div></div>
+          <div><div class="s6-calc-k">배송비 차감</div><div class="s6-calc-v oms-num" id="vFee">0원</div></div>
+          <div><div class="s6-calc-k">실 환불 예정액</div><div class="s6-calc-v is-blue oms-num" id="vRefund">0원</div></div>
+          <div><div class="s6-calc-k">잔여 결제액</div><div class="s6-calc-v oms-num" id="vRemain">37,000원</div></div>
+        </div>
+
+        <div class="s6-actions">
+          <button type="button" class="o-btn o-btn-lg o-btn-danger-outline ph-hot" id="btnFullCancel">전체 취소 (37,000원)</button>
+          <button type="button" class="o-btn o-btn-lg o-btn-primary ph-hot" id="btnRunRefund" style="min-width:260px;">부분 환불 실행</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var ORD = O62.getOrder("SL-261206-088");
+var VALID_ST6 = ["idle", "empty", "full-cancel", "wrong-reason", "wrong-item", "ok"];
+var keptS6 = PH.kept("s6", null);
+function normItems6(arr) {
+  var out = [], i;
+  if (arr && arr.length) {
+    for (i = 0; i < arr.length; i++) {
+      if ((arr[i] === "i1" || arr[i] === "i2" || arr[i] === "i3") && out.indexOf(arr[i]) < 0) { out.push(arr[i]); }
+    }
+  }
+  return out;
+}
+var S = {
+  items: keptS6 ? normItems6(keptS6.items) : [],
+  reason: (keptS6 && keptS6.reason === "change") ? "change" : "damage",
+  status: (keptS6 && VALID_ST6.indexOf(keptS6.status) >= 0) ? keptS6.status : "idle",
+  recM3: false,
+  recM4: false
+};
+
+function saveS6() {
+  PH.keep("s6", { items: S.items.slice(), reason: S.reason, status: S.status });
+}
+
+function calc() {
+  return O62.calcRefund(ORD, S.items, S.reason);
+}
+
+function render() {
+  var c = calc();
+  var ids = ["i1", "i2", "i3"], btnIds = ["itemI1", "itemI2", "itemI3"], boxIds = ["bI1", "bI2", "bI3"], i, on;
+  for (i = 0; i < 3; i++) {
+    on = S.items.indexOf(ids[i]) >= 0;
+    document.getElementById(btnIds[i]).className = "s6-item-btn ph-hot" + (on ? " is-on" : "");
+    document.getElementById(boxIds[i]).textContent = on ? "✓" : "";
+  }
+  document.getElementById("reasonDamage").className = "s6-reason-btn ph-hot" + (S.reason === "damage" ? " is-on" : "");
+  document.getElementById("reasonChange").className = "s6-reason-btn ph-hot" + (S.reason === "change" ? " is-on" : "");
+
+  document.getElementById("vItemSum").textContent = O62.fmtWon(c.itemSum);
+  document.getElementById("vFee").textContent = c.fee > 0 ? "-" + O62.fmtWon(c.fee) : "0원";
+  document.getElementById("vRefund").textContent = O62.fmtWon(c.refund);
+  document.getElementById("vRemain").textContent = O62.fmtWon(c.remain);
+
+  var box = document.getElementById("resultBox");
+  if (S.status === "idle") {
+    box.innerHTML =
+      "<div class='o-alert o-alert-blue'><div class='o-alert-title'>처리 대기 중</div>" +
+      "<div>오른쪽에서 품목과 귀책 사유를 고른 뒤 실행 단추를 누르세요.</div></div>";
+  } else if (S.status === "empty") {
+    box.innerHTML =
+      "<div class='o-alert o-alert-amber o-pop'><div class='o-alert-title'>선택된 품목이 없습니다</div>" +
+      "<div>환불할 품목을 먼저 하나 이상 고르세요.</div></div>";
+  } else if (S.status === "full-cancel") {
+    box.innerHTML =
+      "<div class='o-alert o-alert-red o-pop'><div class='o-alert-title'>전체 취소 오클릭! (M4 기록)</div>" +
+      "<div>세탁세제·청소포까지 37,000원 전액이 취소됩니다. 고객은 섬유유연제(12,000원)만 요청했습니다.</div></div>";
+  } else if (S.status === "wrong-reason") {
+    box.innerHTML =
+      "<div class='o-alert o-alert-red o-pop'><div class='o-alert-title'>귀책 사유 오선택! (M3 기록)</div>" +
+      "<div>상품 파손(판매자 귀책)인데 배송비 3,000원을 빼서 9,000원만 나가게 됩니다. 정답은 12,000원입니다.</div></div>";
+  } else if (S.status === "wrong-item") {
+    box.innerHTML =
+      "<div class='o-alert o-alert-amber o-pop'><div class='o-alert-title'>요청 품목이 다릅니다</div>" +
+      "<div>고객이 환불을 요청한 품목은 섬유유연제 2L(12,000원) 한 건뿐입니다.</div></div>";
+  } else if (S.status === "ok") {
+    box.innerHTML =
+      "<div class='o-alert o-alert-green o-pop'><div class='o-alert-title'>바른 부분 환불 확정 (12,000원)</div>" +
+      "<div>잔여 결제액 25,000원. 이제 다음 장에서 응답이 늦을 때 생기는 사고를 겪어 봅니다.</div>" +
+      "<div class='s6-res-foot'><button type='button' class='o-btn o-btn-sm o-btn-amber ph-hot' data-goto='7'>7장 응답 지연 보기 →</button></div></div>";
+  }
+}
+
+function toggleItem(id) {
+  var idx = S.items.indexOf(id);
+  if (idx >= 0) { S.items.splice(idx, 1); }
+  else { S.items.push(id); }
+  S.status = "idle";
+  saveS6();
+  render();
+}
+
+document.getElementById("itemI1").addEventListener("click", function () { toggleItem("i1"); });
+document.getElementById("itemI2").addEventListener("click", function () { toggleItem("i2"); });
+document.getElementById("itemI3").addEventListener("click", function () { toggleItem("i3"); });
+
+document.getElementById("reasonDamage").addEventListener("click", function () { S.reason = "damage"; S.status = "idle"; saveS6(); render(); });
+document.getElementById("reasonChange").addEventListener("click", function () { S.reason = "change"; S.status = "idle"; saveS6(); render(); });
+
+document.getElementById("btnFullCancel").addEventListener("click", function () {
+  S.status = "full-cancel";
+  if (!S.recM4) { S.recM4 = true; O62.store.addMistake("M4"); }
+  saveS6();
+  render();
+});
+
+document.getElementById("btnRunRefund").addEventListener("click", function () {
+  if (!S.items.length) {
+    S.status = "empty";
+  } else if (S.items.length === 1 && S.items[0] === "i2") {
+    if (S.reason === "damage") {
+      S.status = "ok";
+    } else {
+      S.status = "wrong-reason";
+      if (!S.recM3) { S.recM3 = true; O62.store.addMistake("M3"); }
+    }
+  } else {
+    S.status = "wrong-item";
+  }
+  saveS6();
+  render();
+});
+
+document.getElementById("resetBtn").addEventListener("click", function () { window.zero(); });
+
+window.go = function (mode) {
+  window.zero();
+  if (mode === "wrong-reason") {
+    S.items = ["i2"]; S.reason = "change"; S.status = "wrong-reason";
+  } else if (mode === "full-cancel") {
+    S.status = "full-cancel";
+  } else if (mode === "ok") {
+    S.items = ["i2"]; S.reason = "damage"; S.status = "ok";
+  }
+  render();
+};
+window.zero = function () {
+  S.items = [];
+  S.reason = "damage";
+  S.status = "idle";
+  S.recM3 = false;
+  S.recM4 = false;
+  PH.keep("s6", null);
+  render();
+};
+window.probe = function () {
+  var c = calc();
+  return "items=" + S.items.length + ";reason=" + S.reason + ";refund=" + c.refund + ";status=" + S.status;
+};
+
+render();
+</script>
+</body>
+</html>

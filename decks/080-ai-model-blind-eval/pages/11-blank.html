@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>월 12만 건 기준 건당 비용은 5.6배, 응답 시간은 4.0배 벌어집니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s11-main {
+    display: flex;
+    gap: 28px;
+    margin-top: 14px;
+    height: 514px;
+    flex-shrink: 0;
+  }
+  .quad-box {
+    width: 576px;
+    height: 514px;
+    background: var(--g-mat);
+    border: 2px solid var(--g-obsidian);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .quad-h {
+    font-family: var(--g-serif);
+    font-size: 20px;
+    font-weight: 700;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--g-obsidian);
+  }
+
+  .fin-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .fin-tbl-wrap {
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+    height: 268px;
+    overflow: hidden;
+  }
+  .fin-tbl { width: 100%; }
+  .fin-tbl th, .fin-tbl td {
+    height: 58px;
+    padding: 0 12px;
+    font-size: 18px;
+    border-bottom: 1px solid var(--g-rule);
+    text-align: right;
+  }
+  .fin-tbl th:first-child, .fin-tbl td:first-child { text-align: left; }
+  .fin-tbl th { height: 48px; background: var(--g-stone); font-weight: 700; }
+  .fin-tbl tr:last-child td { border-bottom: none; }
+  .sla-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--g-mat);
+  }
+  .sla-ok { background: var(--g-model-a); }
+  .sla-no { background: var(--g-dot); }
+
+  .save-card {
+    flex: 1;
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+    border-left: 5px solid var(--g-obsidian);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .save-title { font-family: var(--g-serif); font-size: 20px; font-weight: 700; }
+  .save-grid { display: flex; gap: 16px; margin-top: 10px; }
+  .save-item {
+    flex: 1;
+    background: var(--g-wall);
+    border: 1px solid var(--g-rule);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .save-lbl { font-size: 18px; font-weight: 700; color: var(--g-ink2); }
+  .save-num { font-family: var(--g-serif); font-size: 28px; font-weight: 700; color: var(--g-obsidian); }
+  .save-sub { font-size: 18px; color: var(--g-obsidian); }
+  .ratio-line { font-size: 18px; color: var(--g-ink2); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="exh-page">
+  <header class="exh-head">
+    <div class="exh-head-left">
+      <span class="deco-code">OPERATIONS 11 · COST &amp; LATENCY ANALYSIS</span>
+      <h1 class="exh-title">월 12만 건 기준 건당 비용은 5.6배, 응답 시간은 4.0배 벌어집니다</h1>
+    </div>
+    <nav class="exh-nav">
+      <button type="button" class="nav-pill" data-goto="10">10장 수장고</button>
+      <button type="button" class="nav-pill is-accent" data-goto="12">12장 판정문 →</button>
+    </nav>
+  </header>
+
+  <div class="ctrl-bar">
+    <div class="chip-row" role="group" aria-label="월 문의량 가정">
+      <button type="button" class="chip vol" id="vol-6" data-v="6">월 6만 건</button>
+      <button type="button" class="chip vol is-on" id="vol-12" data-v="12">월 12만 건 (기본)</button>
+      <button type="button" class="chip vol" id="vol-24" data-v="24">월 24만 건</button>
+      <button type="button" class="chip vol" id="vol-36" data-v="36">월 36만 건</button>
+    </div>
+    <div class="chip-row" role="group" aria-label="응답 SLA 기준">
+      <button type="button" class="chip sla is-on" id="sla-20" data-s="2">목표 2.0초 이하</button>
+      <button type="button" class="chip sla" id="sla-15" data-s="1.5">목표 1.5초 이하</button>
+    </div>
+  </div>
+
+  <main class="s11-main">
+    <section class="quad-box">
+      <div class="quad-h">건당 비용(원) × 평균 응답 시간(초) · 도입 목표 구역</div>
+      <svg id="quad-svg" width="536" height="432" viewBox="0 0 536 432" style="margin-top:8px;"></svg>
+    </section>
+
+    <section class="fin-col">
+      <div class="fin-tbl-wrap">
+        <table class="fin-tbl">
+          <thead>
+            <tr>
+              <th>후보 모델</th>
+              <th>건당</th>
+              <th>월 비용</th>
+              <th>연 비용</th>
+              <th>목표</th>
+            </tr>
+          </thead>
+          <tbody id="fin-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="save-card">
+        <div class="save-title tnum" id="save-title">가 모델 대비 연간 절감액 (월 12만 건 기준)</div>
+        <div class="save-grid">
+          <div class="save-item">
+            <span class="save-lbl">나 · 소담-M 선택 시</span>
+            <span class="save-num tnum" id="save-b">2,448만 원</span>
+            <span class="save-sub tnum">연간 60.7% 절감 · 응답 1.2초</span>
+          </div>
+          <div class="save-item">
+            <span class="save-lbl">다 · 다온-S 선택 시</span>
+            <span class="save-num tnum" id="save-c">3,312만 원</span>
+            <span class="save-sub tnum">연간 82.1% 절감 · 응답 0.7초</span>
+          </div>
+        </div>
+        <div class="ratio-line tnum">최대 격차: 비용 28원 vs 5원 (5.6배) · 응답 2.8초 vs 0.7초 (4.0배)</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="exh-foot">
+    <div class="foot-stat tnum" id="foot-sla">도입 운영 목표: 건당 20원 이하 · 평균 첫 응답 2.0초 이하</div>
+    <div class="foot-actions">
+      <button type="button" class="btn-primary" data-goto="12">12장 심사 판정문 →</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { vol: 12, sla: 2 };
+
+function calcAnnual(m) {
+  return S.vol * m.cost * 12;
+}
+
+function calcPass() {
+  var out = [], ms = ["A", "B", "C"], i, m;
+  for (i = 0; i < 3; i++) {
+    m = D80.DATA.models[ms[i]];
+    if (m.cost <= 20 && m.lat <= S.sla) { out.push(ms[i]); }
+  }
+  return out;
+}
+
+function renderQuad() {
+  var ox = 66, oy = 368, pw = 448, ph = 332;
+  function sx(lat) { return ox + Math.round((lat / 3.2) * pw); }
+  function sy(cost) { return oy - Math.round((cost / 35) * ph); }
+
+  var slaX = sx(S.sla);
+  var capY = sy(20);
+  var svg = "";
+
+  /* Target zone */
+  svg += '<rect x="' + ox + '" y="' + capY + '" width="' + (slaX - ox) + '" height="' + (oy - capY) + '" fill="#E4EDF5"/>';
+  svg += '<line id="sla-vline" x1="' + slaX + '" y1="36" x2="' + slaX + '" y2="' + oy + '" stroke="#1F4E79" stroke-width="2" stroke-dasharray="6 4"/>';
+  svg += '<line id="sla-hline" x1="' + ox + '" y1="' + capY + '" x2="' + (ox + pw) + '" y2="' + capY + '" stroke="#1F4E79" stroke-width="2" stroke-dasharray="6 4"/>';
+  svg += '<text x="' + (ox + 10) + '" y="' + (capY + 28) + '" font-size="18" fill="#1F4E79">' +
+    '<tspan x="' + (ox + 10) + '" dy="0" font-weight="700">도입 목표 구역</tspan>' +
+    '<tspan x="' + (ox + 10) + '" dy="24" font-weight="500">≤20원 · ≤' + S.sla.toFixed(1) + '초</tspan>' +
+  '</text>';
+
+  /* Axes */
+  svg += '<line x1="' + ox + '" y1="36" x2="' + ox + '" y2="' + oy + '" stroke="#151618" stroke-width="2"/>';
+  svg += '<line x1="' + ox + '" y1="' + oy + '" x2="' + (ox + pw) + '" y2="' + oy + '" stroke="#151618" stroke-width="2"/>';
+
+  var xt = [0, 1.0, 2.0, 3.0], i;
+  for (i = 0; i < xt.length; i++) {
+    var x = sx(xt[i]);
+    svg += '<line x1="' + x + '" y1="' + oy + '" x2="' + x + '" y2="' + (oy + 6) + '" stroke="#151618" stroke-width="1.5"/>';
+    svg += '<text x="' + x + '" y="' + (oy + 36) + '" text-anchor="middle" font-size="18" fill="#4A4D52">' + xt[i].toFixed(1) + '초</text>';
+  }
+  var yt = [0, 10, 20, 30];
+  for (i = 0; i < yt.length; i++) {
+    var y = sy(yt[i]);
+    svg += '<line x1="' + (ox - 6) + '" y1="' + y + '" x2="' + ox + '" y2="' + y + '" stroke="#151618" stroke-width="1.5"/>';
+    svg += '<text x="' + (ox - 10) + '" y="' + (y + 4) + '" text-anchor="end" font-size="18" fill="#4A4D52">' + yt[i] + '원</text>';
+  }
+
+  /* Points with 2-line labels strictly clear of SLA dashed lines (both 1.5s and 2.0s) and axes */
+  var pts = [
+    { c: "A", title: "가·해밀-L", lx: 444, ly: 140, anchor: "middle" },
+    { c: "B", title: "나·소담-M", lx: 215, ly: 262, anchor: "end" },
+    { c: "C", title: "다·다온-S", lx: 183, ly: 320, anchor: "start" }
+  ];
+  for (i = 0; i < pts.length; i++) {
+    var p = pts[i], m = D80.DATA.models[p.c];
+    var cx = sx(m.lat), cy = sy(m.cost);
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="13" fill="' + m.color + '" stroke="#FFFFFF" stroke-width="2.5"/>';
+    svg += '<text class="pt-lbl" x="' + p.lx + '" y="' + p.ly + '" text-anchor="' + p.anchor + '" font-size="18">' +
+      '<tspan x="' + p.lx + '" dy="0" font-weight="700" fill="#151618">' + p.title + '</tspan>' +
+      '<tspan x="' + p.lx + '" dy="24" font-weight="500" fill="#4A4D52">' + m.lat.toFixed(1) + '초·' + m.cost + '원</tspan>' +
+    '</text>';
+  }
+  document.getElementById("quad-svg").innerHTML = svg;
+}
+
+function render() {
+  var vols = document.querySelectorAll(".vol"), i;
+  for (i = 0; i < vols.length; i++) {
+    vols[i].classList.toggle("is-on", Number(vols[i].getAttribute("data-v")) === S.vol);
+  }
+  var slas = document.querySelectorAll(".sla");
+  for (i = 0; i < slas.length; i++) {
+    slas[i].classList.toggle("is-on", Number(slas[i].getAttribute("data-s")) === S.sla);
+  }
+
+  renderQuad();
+
+  var ms = ["A", "B", "C"], html = "";
+  for (i = 0; i < 3; i++) {
+    var m = D80.DATA.models[ms[i]];
+    var mon = S.vol * m.cost;
+    var ann = mon * 12;
+    var ok = (m.cost <= 20 && m.lat <= S.sla);
+    html +=
+      '<tr>' +
+        '<td><span class="m-badge m-badge-' + m.code + '">' + m.shortName + '</span></td>' +
+        '<td class="tnum">' + m.cost + '원</td>' +
+        '<td class="tnum">' + D80.fmtComma(mon) + '만 원</td>' +
+        '<td class="tnum"><strong>' + D80.fmtComma(ann) + '만 원</strong></td>' +
+        '<td><span class="sla-pill ' + (ok ? 'sla-ok' : 'sla-no') + '">' + (ok ? '충족' : '초과') + '</span></td>' +
+      '</tr>';
+  }
+  document.getElementById("fin-tbody").innerHTML = html;
+
+  var aA = calcAnnual(D80.DATA.models.A);
+  var aB = calcAnnual(D80.DATA.models.B);
+  var aC = calcAnnual(D80.DATA.models.C);
+  document.getElementById("save-title").textContent = "가 모델 대비 연간 절감액 (월 " + S.vol + "만 건 기준)";
+  document.getElementById("save-b").textContent = D80.fmtComma(aA - aB) + "만 원";
+  document.getElementById("save-c").textContent = D80.fmtComma(aA - aC) + "만 원";
+  document.getElementById("foot-sla").textContent = "도입 운영 목표: 건당 20원 이하 · 평균 첫 응답 " + S.sla.toFixed(1) + "초 이하 (월 " + S.vol + "만 건)";
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide") { return; }
+  var v = t.closest ? t.closest(".vol") : null;
+  if (v) { S.vol = Number(v.getAttribute("data-v")); render(); return; }
+  var s = t.closest ? t.closest(".sla") : null;
+  if (s) { S.sla = Number(s.getAttribute("data-s")); render(); return; }
+});
+
+D80.probe = function () {
+  var aA = calcAnnual(D80.DATA.models.A);
+  var aB = calcAnnual(D80.DATA.models.B);
+  var aC = calcAnnual(D80.DATA.models.C);
+  return "vol=" + S.vol + ";sla=" + S.sla + ";annualA=" + aA + ";annualB=" + aB + ";annualC=" + aC + ";pass=" + calcPass().join(",");
+};
+
+D80.zero = function () {
+  S.vol = 12;
+  S.sla = 2;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

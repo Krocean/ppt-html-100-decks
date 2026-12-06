@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>규칙: 먼저 손 들고 표지 열기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .rl-steps {
+    position: absolute; left: 44px; top: 84px; width: 1192px; height: 100px;
+    padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .rl-step { display: flex; align-items: center; gap: 14px; }
+  .rl-num {
+    width: 48px; height: 48px; border-radius: 50%; background: var(--s-blue); color: #FFFFFF;
+    border: 3px solid var(--s-dark); font-size: 22px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .rl-st-txt { font-size: 20px; font-weight: 800; color: var(--s-dark); line-height: 1.3; }
+  .rl-arr { font-size: 26px; font-weight: 800; color: var(--s-blue); }
+
+  .rl-signs {
+    position: absolute; left: 44px; top: 204px; width: 1192px; height: 342px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  }
+  .sign-card {
+    background: var(--s-plate); border: 3px solid var(--s-dark); border-radius: 6px;
+    box-shadow: 4px 4px 0 var(--s-dark); overflow: hidden;
+    display: flex; flex-direction: column; text-align: left;
+    transition: transform 140ms ease, border-color 140ms ease;
+  }
+  .sign-card.is-on { border-color: var(--s-blue); box-shadow: 4px 4px 0 var(--s-blue); }
+  .sign-band {
+    height: 54px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 20px; font-weight: 800; border-bottom: 3px solid var(--s-dark);
+  }
+  .sign-card[data-sign="green"] .sign-band { background: var(--s-green); color: #FFFFFF; }
+  .sign-card[data-sign="yellow"] .sign-band { background: var(--s-yellow); color: var(--s-dark); }
+  .sign-card[data-sign="red"] .sign-band { background: var(--s-red); color: #FFFFFF; }
+
+  .sign-body {
+    flex: 1; padding: 20px 22px; display: flex; flex-direction: column; align-items: center;
+    justify-content: space-between; text-align: center;
+  }
+  .sign-card.is-on .sign-body { background: #F7FAFF; }
+  .sign-name { font-size: 28px; font-weight: 800; color: var(--s-dark); }
+  .sign-desc { font-size: 18px; font-weight: 600; color: var(--s-ink2); line-height: 1.45; }
+
+  .rl-demo {
+    position: absolute; left: 44px; top: 566px; width: 1192px; height: 118px;
+    padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    background: var(--s-dark); color: #FFFFFF; border: 3px solid var(--s-dark); border-radius: 6px;
+  }
+  .rl-demo-left { display: flex; align-items: center; gap: 18px; flex: 1; }
+  .rl-demo-tag {
+    padding: 6px 14px; border-radius: 4px; font-size: 18px; font-weight: 800; white-space: nowrap;
+  }
+  .rl-demo-tag.v-green { background: var(--s-green); color: #FFFFFF; }
+  .rl-demo-tag.v-yellow { background: var(--s-yellow); color: var(--s-dark); }
+  .rl-demo-tag.v-red { background: var(--s-red); color: #FFFFFF; }
+  .rl-demo-ex { font-size: 20px; font-weight: 700; color: #FFFFFF; line-height: 1.4; }
+  .rl-demo-tip { font-size: 18px; font-weight: 600; color: #CBD5E1; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div id="app" class="s-app">
+    <header class="s-top" data-box="top">
+      <div class="s-top-left">
+        <span class="s-code">RULE · M-01</span>
+        <h1 class="s-title">사례마다 먼저 손을 들고, 수를 잠가야 판정이 열립니다</h1>
+      </div>
+      <div class="s-top-right"><span class="s-top-meta">진행 규칙 · 표지 셋</span></div>
+    </header>
+
+    <section class="s-plate rl-steps" data-box="steps">
+      <div class="rl-step"><span class="rl-num">1</span><span class="rl-st-txt">사례 읽고 방 전체가 손 들기</span></div>
+      <span class="rl-arr" aria-hidden="true">→</span>
+      <div class="rl-step"><span class="rl-num">2</span><span class="rl-st-txt">표지별 손 수 적고 잠그기</span></div>
+      <span class="rl-arr" aria-hidden="true">→</span>
+      <div class="rl-step"><span class="rl-num">3</span><span class="rl-st-txt">가림막 열고 낱말 하나 바꾸기</span></div>
+    </section>
+
+    <section id="sign-cards" class="rl-signs" data-box="signs">
+      <button type="button" id="sign-green" class="sign-card" data-sign="green">
+        <div class="sign-band"><span>초록 동그라미 · 가능</span><span class="s-code is-dark">S-OK</span></div>
+        <div class="sign-body">
+          <div id="ico-g"></div>
+          <div class="sign-name">업무 범위 안 가능</div>
+          <div class="sign-desc">네 가지 판단 기준을 모두 지킨 상태입니다. 별도 동의 없이 업무대로 진행합니다.</div>
+        </div>
+      </button>
+      <button type="button" id="sign-yellow" class="sign-card" data-sign="yellow">
+        <div class="sign-band"><span>노란 세모 · 조건부</span><span class="s-code is-dark">W-COND</span></div>
+        <div class="sign-body">
+          <div id="ico-y"></div>
+          <div class="sign-name">따로 동의·조치 필요</div>
+          <div class="sign-desc">목적 밖이거나 제3자 제공입니다. 알리고 따로 동의를 받아야 진행할 수 있습니다.</div>
+        </div>
+      </button>
+      <button type="button" id="sign-red" class="sign-card" data-sign="red">
+        <div class="sign-band"><span>빨간 금지 원 · 불가</span><span class="s-code is-dark">P-NO</span></div>
+        <div class="sign-body">
+          <div id="ico-r"></div>
+          <div class="sign-name">지금 상태로는 불가</div>
+          <div class="sign-desc">무관자 노출·식별 노출·보관 만료 방치 상태입니다. 즉시 멈추고 시정합니다.</div>
+        </div>
+      </button>
+    </section>
+
+    <section id="rule-demo" class="rl-demo" data-box="demo">
+      <div class="rl-demo-left">
+        <span id="demo-tag" class="rl-demo-tag v-green">가능 예시</span>
+        <span id="demo-ex" class="rl-demo-ex"></span>
+      </div>
+      <span class="rl-demo-tip">표지를 눌러 예시 보기</span>
+    </section>
+  </div>
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+(function () {
+  var EXAMPLES = {
+    green: { tag: "가능 예시", cls: "v-green", text: "계약된 시공 자재를 보내려고 위탁 배송 기사에게 고객 연락처를 전달한다." },
+    yellow: { tag: "조건부 예시", cls: "v-yellow", text: "입주 가구 홍보를 위해 제휴 대리점에 고객 명단을 넘기려면 따로 동의를 받는다." },
+    red: { tag: "불가 예시", cls: "v-red", text: "시공과 무관한 직원까지 들어 있는 45명 대화방에 고객 전화번호를 올린다." }
+  };
+
+  document.getElementById("ico-g").innerHTML = D63.signSvg("green", 104);
+  document.getElementById("ico-y").innerHTML = D63.signSvg("yellow", 104);
+  document.getElementById("ico-r").innerHTML = D63.signSvg("red", 104);
+
+  var S = { sign: "green" };
+  window.S = S;
+
+  var box = document.getElementById("sign-cards");
+  var cards = box.querySelectorAll(".sign-card");
+  var elTag = document.getElementById("demo-tag");
+  var elEx = document.getElementById("demo-ex");
+
+  function render() {
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle("is-on", cards[i].getAttribute("data-sign") === S.sign);
+    }
+    var ex = EXAMPLES[S.sign];
+    elTag.className = "rl-demo-tag " + ex.cls;
+    elTag.textContent = ex.tag;
+    elEx.textContent = ex.text;
+  }
+
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest(".sign-card");
+    if (!b) { return; }
+    S.sign = b.getAttribute("data-sign");
+    render();
+  });
+
+  D63._zero = function () { S.sign = "green"; render(); };
+  D63._probe = function () { return "page=2;sign=" + S.sign; };
+  PH.onShow(render);
+  render();
+}());
+</script>
+</body>
+</html>

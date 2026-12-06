@@ -1,0 +1,376 @@
+/* Deck 071: D05 Dark Code Editor & Terminal Design System */
+:root {
+  --ed-bg: #0D1117;
+  --ed-panel: #161B22;
+  --ed-elev: #1E2530;
+  --ed-gutter: #11161E;
+  --ed-border: #303A4A;
+  --ed-border-hi: #4B5A70;
+  --ed-ink: #F0F4F8;
+  --ed-ink2: #B6C2D2;
+  --ed-ink-muted: #8B9BB0;
+  --ed-amber: #F5A623;
+  --ed-amber-bg: #2B2212;
+  --ed-red: #FF6B6B;
+  --ed-red-bg: #2C1619;
+  --ed-green: #4ADE80;
+  --ed-green-bg: #12291D;
+  --ed-cyan: #56C2FF;
+  --ed-cyan-bg: #122433;
+  --ed-purple: #C792EA;
+  --ed-sans: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --ed-mono: "Consolas", "Noto Sans KR", "Malgun Gothic", monospace;
+}
+
+html, body {
+  width: 1280px;
+  height: 720px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ed-bg);
+  color: var(--ed-ink);
+  font-family: var(--ed-sans);
+  font-size: 18px;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+.slide-root {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: var(--ed-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top IDE Chrome (15px allowed exception) */
+.ed-chrome {
+  height: 42px;
+  flex: 0 0 42px;
+  background: var(--ed-gutter);
+  border-bottom: 1px solid var(--ed-border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--ed-mono);
+  font-size: 15px;
+  color: var(--ed-ink2);
+}
+
+.ed-chrome-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ed-dots {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.ed-dots i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ed-border-hi);
+}
+
+.ed-dots i:first-child { background: #6E363B; }
+.ed-dots i:nth-child(2) { background: #6A5226; }
+.ed-dots i:nth-child(3) { background: #26593C; }
+
+.ed-tab {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 16px;
+  background: var(--ed-bg);
+  border-left: 1px solid var(--ed-border);
+  border-right: 1px solid var(--ed-border);
+  border-top: 2px solid var(--ed-amber);
+  color: var(--ed-ink);
+  font-size: 15px;
+  font-family: var(--ed-mono);
+}
+
+.ed-chrome-right {
+  font-family: var(--ed-mono);
+  font-size: 15px;
+  color: var(--ed-ink2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header / Conclusion H1 */
+.ed-head {
+  flex: 0 0 68px;
+  padding: 14px 48px 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ed-title {
+  margin: 0;
+  font-family: var(--ed-sans);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ed-ink);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.ed-title em {
+  font-style: normal;
+  color: var(--ed-amber);
+}
+
+/* Main Stage */
+.ed-stage {
+  flex: 1 1 auto;
+  padding: 12px 48px 14px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Bottom IDE Status Bar (15px allowed exception) */
+.ed-status {
+  height: 34px;
+  flex: 0 0 34px;
+  background: var(--ed-gutter);
+  border-top: 1px solid var(--ed-border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--ed-mono);
+  font-size: 15px;
+  color: var(--ed-ink2);
+}
+
+.ed-status-left, .ed-status-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 15px;
+}
+
+/* Panels & Surfaces */
+.panel {
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-border);
+  border-radius: 6px;
+}
+
+.panel-hi {
+  background: var(--ed-panel);
+  border: 1.5px solid var(--ed-border-hi);
+  border-radius: 6px;
+}
+
+/* Typography utilities */
+.mono {
+  font-family: var(--ed-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-family: var(--ed-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.c-amber { color: var(--ed-amber); }
+.c-red { color: var(--ed-red); }
+.c-green { color: var(--ed-green); }
+.c-cyan { color: var(--ed-cyan); }
+.c-purple { color: var(--ed-purple); }
+.c-ink2 { color: var(--ed-ink2); }
+.c-muted { color: var(--ed-ink-muted); }
+
+/* Buttons (no opacity for disabled; use explicit colors with >= 4.5:1 contrast) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 5px;
+  border: 1px solid var(--ed-border-hi);
+  background: var(--ed-elev);
+  color: var(--ed-ink);
+  font-family: var(--ed-sans);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 120ms ease-out;
+}
+
+.btn:hover:not(:disabled) {
+  background: #283241;
+  border-color: var(--ed-amber);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--ed-amber);
+  border-color: var(--ed-amber);
+  color: #0D1117;
+  font-weight: 700;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #FFB843;
+  border-color: #FFB843;
+  color: #0D1117;
+}
+
+.btn-danger {
+  background: var(--ed-red-bg);
+  border-color: var(--ed-red);
+  color: var(--ed-red);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #3E1D21;
+  border-color: var(--ed-red);
+}
+
+.btn-ok {
+  background: var(--ed-green-bg);
+  border-color: var(--ed-green);
+  color: var(--ed-green);
+}
+
+.btn-on {
+  background: var(--ed-amber-bg);
+  border-color: var(--ed-amber);
+  color: var(--ed-amber);
+}
+
+.btn-sm {
+  height: 36px;
+  padding: 0 13px;
+  font-size: 18px;
+}
+
+.btn:disabled {
+  background: #131820;
+  border-color: #252E3B;
+  color: var(--ed-ink-muted);
+  cursor: default;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: 700;
+  border: 1px solid var(--ed-border-hi);
+  background: var(--ed-elev);
+  color: var(--ed-ink);
+  white-space: nowrap;
+}
+
+.badge-red {
+  background: var(--ed-red-bg);
+  border-color: var(--ed-red);
+  color: var(--ed-red);
+}
+
+.badge-green {
+  background: var(--ed-green-bg);
+  border-color: var(--ed-green);
+  color: var(--ed-green);
+}
+
+.badge-amber {
+  background: var(--ed-amber-bg);
+  border-color: var(--ed-amber);
+  color: var(--ed-amber);
+}
+
+.badge-cyan {
+  background: var(--ed-cyan-bg);
+  border-color: var(--ed-cyan);
+  color: var(--ed-cyan);
+}
+
+/* Code editor gutter line numbers (15px allowed exception) */
+.ed-lineno {
+  display: inline-block;
+  width: 36px;
+  text-align: right;
+  padding-right: 12px;
+  color: var(--ed-ink-muted);
+  font-family: var(--ed-mono);
+  font-size: 15px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+/* Inputs */
+.ed-input {
+  height: 44px;
+  padding: 0 14px;
+  background: var(--ed-bg);
+  border: 1.5px solid var(--ed-border-hi);
+  border-radius: 5px;
+  color: var(--ed-ink);
+  font-family: var(--ed-mono);
+  font-size: 20px;
+  outline: none;
+}
+
+.ed-input:focus {
+  border-color: var(--ed-amber);
+}
+
+/* Table reset for Mac quirks safety */
+table {
+  font: inherit;
+  color: inherit;
+  border-collapse: collapse;
+}
+
+/* Blinking cursor (small element only, pauses in ph-lite) */
+@keyframes ed-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.ed-cursor {
+  display: inline-block;
+  width: 11px;
+  height: 22px;
+  background: var(--ed-amber);
+  vertical-align: -3px;
+  margin-left: 6px;
+  animation: ed-blink 800ms steps(2, end) infinite;
+}
+
+html.ph-lite .ed-cursor {
+  animation: none;
+  opacity: 1;
+}

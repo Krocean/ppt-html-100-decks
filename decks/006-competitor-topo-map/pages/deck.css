@@ -1,0 +1,390 @@
+/* Deck 006: 경쟁사 지형도 공통 스타일 (D19 지도·지형도) */
+:root {
+  --m-bg: #F3F4EF;
+  --m-surface: #FAFBF7;
+  --m-bg2: #E7EAE1;
+  --m-line: #C8CEC2;
+  --m-line-strong: #8A9689;
+  --m-contour: #CFD6C7;
+  --m-zone-win: #E4EFE1;
+  --m-zone-lose: #F5E5DF;
+  --m-zone-warn: #F4ECD8;
+
+  --m-ink: #1A231E;
+  --m-ink2: #435048;
+  --m-ink3: #59665E;
+  --m-disabled: #647069;
+
+  --m-us: #B8321A;
+  --m-comp: #24475B;
+  --m-win: #1D6B42;
+  --m-lose: #A8331E;
+  --m-mid: #7E560E;
+}
+
+html, body {
+  width: 1280px;
+  height: 720px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--m-bg);
+  color: var(--m-ink);
+  font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.45;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+table { font: inherit; color: inherit; border-collapse: collapse; }
+button {
+  font-family: inherit;
+  font-size: 18px;
+  color: inherit;
+  cursor: pointer;
+  border: 1px solid var(--m-line);
+  background: var(--m-surface);
+  border-radius: 6px;
+  padding: 0;
+  line-height: 1.3;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+button:focus-visible {
+  outline: 2px solid var(--m-comp);
+  outline-offset: 2px;
+}
+button:disabled {
+  background: var(--m-bg2);
+  color: var(--m-disabled);
+  border-color: var(--m-line);
+  cursor: default;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+/* 전체 도엽 프레임 */
+.sheet {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  padding: 18px 36px 8px 36px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 도엽 머리글 */
+.sheet-head {
+  height: 76px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--m-line);
+  flex-shrink: 0;
+}
+.head-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.map-meta {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--m-ink3);
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+.sheet-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--m-ink);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.sheet-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--m-surface);
+  border: 1px solid var(--m-line);
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.sheet-badge .pg-num {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--m-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 본문 영역 (y: 106..678 = 572px) */
+.sheet-main {
+  height: 572px;
+  margin-top: 12px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* 도엽 바닥글 */
+.sheet-foot {
+  height: 28px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+/* 공통 카드·배지 */
+.card {
+  background: var(--m-surface);
+  border: 1px solid var(--m-line);
+  border-radius: 6px;
+}
+.card-tint {
+  background: var(--m-bg2);
+  border: 1px solid var(--m-line);
+  border-radius: 6px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.badge-win { background: var(--m-zone-win); color: var(--m-win); border: 1px solid #B5D2B0; }
+.badge-lose { background: var(--m-zone-lose); color: var(--m-lose); border: 1px solid #DFB7AC; }
+.badge-mid { background: var(--m-zone-warn); color: var(--m-mid); border: 1px solid #D9C496; }
+.badge-comp { background: #E3ECF1; color: var(--m-comp); border: 1px solid #B6CAD6; }
+
+/* 지형도 컴포넌트 */
+.topo-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--m-surface);
+  border: 1px solid var(--m-line);
+  border-radius: 6px;
+}
+.topo-topaxis {
+  height: 30px;
+  flex-shrink: 0;
+  padding: 6px 14px 0 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topo-ytitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--m-win);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.topo-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.topo-yaxis {
+  width: 58px;
+  flex-shrink: 0;
+  position: relative;
+}
+.topo-yticks {
+  position: absolute;
+  inset: 0;
+}
+.topo-yticks .tick-num {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+}
+.tick-num {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--m-ink3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+.topo-plot-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 14px 0 0;
+  min-width: 0;
+}
+.topo-plot {
+  position: relative;
+  flex: 1;
+  border: 1px solid var(--m-line-strong);
+  background: #F6F7F2;
+  overflow: hidden;
+}
+.topo-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.quad-tag {
+  position: absolute;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--m-ink2);
+  pointer-events: none;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.quad-tr { top: 8px; right: 10px; }
+.quad-bl { bottom: 8px; left: 10px; }
+
+.topo-xaxis {
+  height: 54px;
+  flex-shrink: 0;
+  padding: 5px 14px 6px 58px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.topo-xticks {
+  position: relative;
+  height: 16px;
+}
+.topo-xticks .tick-num {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+.topo-xtitle {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--m-comp);
+  line-height: 1.25;
+}
+
+/* 봉우리 점 (.peak) — FLIP/transform 전용 이동 */
+.peak {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  overflow: visible;
+  transition: transform 420ms cubic-bezier(.2, .8, .2, 1);
+  z-index: 2;
+}
+.peak.is-us { z-index: 4; }
+.peak.is-sel { z-index: 5; }
+
+.peak-dot {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--m-comp);
+  border: 2px solid #FAFBF7;
+  display: block;
+}
+.peak.is-us .peak-dot {
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+}
+.peak.is-us .peak-dot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 20px;
+  background: var(--m-us);
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+.peak.is-leader .peak-ring,
+.peak.is-sel .peak-ring {
+  position: absolute;
+  left: -17px;
+  top: -17px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid var(--m-win);
+  pointer-events: none;
+}
+.peak.is-sel .peak-ring {
+  border-color: var(--m-us);
+}
+
+.peak-lbl {
+  position: absolute;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(250, 251, 247, 0.94);
+  border: 1px solid var(--m-line);
+  color: var(--m-ink);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.peak.is-us .peak-lbl {
+  color: var(--m-us);
+  border-color: var(--m-us);
+  background: #FFF9F7;
+}
+.peak.is-sel .peak-lbl {
+  border-color: var(--m-comp);
+  background: #EDF4F7;
+}
+.peak.is-us.is-sel .peak-lbl {
+  border-color: var(--m-us);
+  background: var(--m-zone-lose);
+}
+
+/* 이름표 8방위 앵커 (JS가 겹침 0이 되게 자동 배정) */
+.peak.pos-r .peak-lbl  { left: 14px; top: -13px; }
+.peak.pos-l .peak-lbl  { right: 14px; top: -13px; }
+.peak.pos-t .peak-lbl  { left: 0; top: -38px; transform: translateX(-50%); }
+.peak.pos-b .peak-lbl  { left: 0; top: 14px; transform: translateX(-50%); }
+.peak.pos-tr .peak-lbl { left: 10px; top: -36px; }
+.peak.pos-tl .peak-lbl { right: 10px; top: -36px; }
+.peak.pos-br .peak-lbl { left: 10px; top: 12px; }
+.peak.pos-bl .peak-lbl { right: 10px; top: 12px; }
+
+/* View Transitions (3장·4장 카드 전환, W0) */
+::view-transition-old(dossier-card),
+::view-transition-new(dossier-card),
+::view-transition-old(seg-card),
+::view-transition-new(seg-card) {
+  animation-duration: 240ms;
+  animation-timing-function: ease-out;
+}

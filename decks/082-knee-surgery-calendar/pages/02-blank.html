@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>세 가지 길과 그날</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Calendar (x 40..332, y 104..452) */
+  #cal {
+    position: absolute;
+    left: 40px;
+    top: 104px;
+    width: 292px;
+    height: 348px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-line);
+    border-radius: 8px;
+    padding: 0 5px;
+  }
+
+  .cal-hd {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .cal-hd button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  #calTitle {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--k-ink);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .cal-wd {
+    display: grid;
+    grid-template-columns: repeat(7, 40px);
+    height: 28px;
+    align-items: center;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--k-ink2);
+  }
+
+  #calGrid {
+    display: grid;
+    grid-template-columns: repeat(7, 40px);
+    grid-template-rows: repeat(6, 40px);
+    height: 240px;
+  }
+
+  .day-empty {
+    width: 40px;
+    height: 40px;
+  }
+
+  #cal .day {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid var(--k-line);
+    background: var(--k-surface);
+    color: var(--k-ink);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  #cal .day:disabled {
+    border: 1px solid transparent;
+    background: var(--k-surface);
+    color: var(--k-mute);
+    font-weight: 400;
+  }
+
+  #cal .day.is-today {
+    padding-bottom: 5px;
+  }
+
+  #cal .day.is-today::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: var(--k-ink);
+  }
+
+  #cal .day.is-on {
+    background: var(--k-ink);
+    color: var(--k-surface);
+    border-color: var(--k-ink);
+    font-weight: 700;
+  }
+
+  .cal-ft {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+    font-size: 18px;
+    color: var(--k-ink2);
+    line-height: 1;
+  }
+
+  .today-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--k-ink);
+    flex-shrink: 0;
+  }
+
+  /* Path labels (x 356..520) */
+  .path-lbl {
+    position: absolute;
+    left: 356px;
+    width: 164px;
+    height: 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .path-lbl.row-a { top: 186px; }
+  .path-lbl.row-b { top: 250px; }
+  .path-lbl.row-c { top: 314px; }
+
+  .path-name {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 24px;
+    color: var(--k-ink);
+    white-space: nowrap;
+  }
+
+  .path-sub {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var(--k-ink2);
+    white-space: nowrap;
+  }
+
+  /* Timeline plot (x 528..1240, width 712px = 364 days) */
+  #plot {
+    position: absolute;
+    left: 528px;
+    top: 104px;
+    width: 712px;
+    height: 280px;
+  }
+
+  #months {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 712px;
+    height: 34px;
+  }
+
+  .mon {
+    position: absolute;
+    top: 0;
+    height: 34px;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid var(--k-line);
+    border-radius: 0;
+    background: var(--k-surface);
+    color: var(--k-ink);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 32px;
+    white-space: nowrap;
+  }
+
+  .mon:first-child { border-radius: 8px 0 0 8px; }
+  .mon:last-child { border-radius: 0 8px 8px 0; }
+
+  .mon.is-on {
+    background: var(--k-ink);
+    color: var(--k-surface);
+    border-color: var(--k-ink);
+    font-weight: 700;
+    z-index: 2;
+  }
+
+  /* Bands (y 186..230, 250..294, 314..358 => top 82, 146, 210 in #plot) */
+  .band {
+    position: absolute;
+    left: 0;
+    width: 712px;
+    height: 44px;
+  }
+
+  #bandA { top: 82px; }
+  #bandB { top: 146px; }
+  #bandC { top: 210px; }
+
+  .band.is-swap {
+    animation: swap 200ms ease-out;
+  }
+
+  .segs {
+    position: relative;
+    width: 712px;
+    height: 44px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .seg {
+    position: absolute;
+    top: 0;
+    height: 44px;
+    border-right: 1px solid #FFFFFF;
+  }
+
+  .seg:last-child {
+    border-right: 0;
+  }
+
+  .marks {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 712px;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .mk-op {
+    position: absolute;
+    top: -12px;
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 9px solid var(--k-ink);
+    transform: translateX(-50%);
+  }
+
+  .mk-shot {
+    position: absolute;
+    top: -11px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--k-ink);
+    transform: translateX(-50%);
+  }
+
+  /* Vertical line & flag (#dayline) */
+  #dayline {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 254px;
+    pointer-events: none;
+    z-index: 6;
+    transition: transform 300ms cubic-bezier(.2, .7, .2, 1);
+  }
+
+  #dayline[hidden] {
+    display: none;
+  }
+
+  #dayline.no-slide {
+    transition: none;
+  }
+
+  #dayline .stroke {
+    position: absolute;
+    left: -1.5px;
+    top: 68px;
+    width: 3px;
+    height: 186px;
+    background: var(--k-ink);
+    transform-origin: top;
+  }
+
+  #dayline .stroke.is-draw {
+    animation: draw 450ms cubic-bezier(.2, .7, .2, 1);
+  }
+
+  #flag {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    right: auto;
+    height: 28px;
+    line-height: 24px;
+    padding: 0 10px;
+    background: var(--k-surface);
+    border: 2px solid var(--k-ink);
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--k-ink);
+    white-space: nowrap;
+  }
+
+  #flag.is-left {
+    left: auto;
+    right: 0;
+  }
+
+  /* Year row (y 366..384 => top 262 in #plot) */
+  .year-row {
+    position: absolute;
+    left: 0;
+    top: 262px;
+    width: 712px;
+    height: 22px;
+  }
+
+  .year-rule {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 712px;
+    height: 1px;
+    background: var(--k-line);
+  }
+
+  .year-tick {
+    position: absolute;
+    left: 397px;
+    top: 0;
+    width: 1px;
+    height: 6px;
+    background: var(--k-ink2);
+  }
+
+  .year-lbl {
+    position: absolute;
+    top: 4px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 18px;
+    color: var(--k-ink2);
+    white-space: nowrap;
+  }
+
+  .year-lbl.y2030 { left: 0; }
+  .year-lbl.y2031 { left: 397px; }
+
+  #daymark {
+    position: absolute;
+    top: -8px;
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 9px solid var(--k-ink);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  #daymark[hidden] {
+    display: none;
+  }
+
+  /* Legend (y 396..452, x 356..1240) */
+  .legend {
+    position: absolute;
+    left: 356px;
+    top: 396px;
+    width: 884px;
+    height: 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--k-ink);
+  }
+
+  .leg-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    white-space: nowrap;
+  }
+
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .leg-sym {
+    display: inline-block;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--k-ink);
+  }
+
+  /* Result cards & guide (y 468..660) */
+  #guide {
+    position: absolute;
+    left: 40px;
+    top: 468px;
+    width: 1200px;
+    height: 192px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-line);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  #guide[hidden] {
+    display: none;
+  }
+
+  .guide-main {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--k-ink);
+  }
+
+  .guide-sub {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--k-ink2);
+  }
+
+  #cards {
+    position: absolute;
+    left: 40px;
+    top: 468px;
+    width: 1200px;
+    height: 192px;
+    display: flex;
+    gap: 24px;
+  }
+
+  #cards[hidden] {
+    display: none;
+  }
+
+  .card {
+    position: relative;
+    width: 384px;
+    height: 192px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-line);
+    border-radius: 8px;
+    overflow: hidden;
+    padding: 14px 16px 12px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card.is-rise {
+    animation: rise 320ms ease-out backwards;
+  }
+
+  #rd-A.is-rise { animation-delay: 0ms; }
+  #rd-B.is-rise { animation-delay: 120ms; }
+  #rd-C.is-rise { animation-delay: 240ms; }
+
+  .card-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+  }
+
+  .card-pic {
+    width: 56px;
+    height: 56px;
+  }
+
+  .card-pic svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .card-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .card-path {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 25px;
+    color: var(--k-ink);
+    white-space: nowrap;
+  }
+
+  .card-why {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 24px;
+    color: var(--k-ink2);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .card-hd {
+    margin-top: 12px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 34px;
+    letter-spacing: -0.02em;
+    color: var(--k-ink);
+    white-space: nowrap;
+  }
+
+  .card-sub {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 25px;
+    color: var(--k-ink2);
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="crumb">열두계단정형외과의원 · 무릎 수술 시기 상담 · 2030. 6. 12. · 2/4</div>
+  <h1 id="h1">결혼식 날을 달력에서 찍으면 세 가지 길의 그날이 나옵니다</h1>
+
+  <div class="hdr-acts">
+    <div class="btn-group">
+      <button type="button" id="viewDay" class="btn-hdr">그날</button>
+      <button type="button" id="viewYear" class="btn-hdr">1년 뒤</button>
+    </div>
+    <button type="button" id="reset" class="btn-hdr">처음으로</button>
+  </div>
+
+  <!-- Calendar (x 40..332, y 104..452) -->
+  <section id="cal" aria-label="날짜 선택 달력">
+    <div class="cal-hd">
+      <button type="button" id="calPrev" aria-label="이전 달">◀</button>
+      <div id="calTitle">2030년 6월</div>
+      <button type="button" id="calNext" aria-label="다음 달">▶</button>
+    </div>
+    <div class="cal-wd">
+      <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+    </div>
+    <div id="calGrid"></div>
+    <div class="cal-ft"><span class="today-dot" aria-hidden="true"></span><span>오늘(진료일)</span></div>
+  </section>
+
+  <!-- Path labels (x 356..520) -->
+  <div class="path-lbl row-a">
+    <div class="path-name">A 지금 수술</div>
+    <div class="path-sub">6월 26일 수술</div>
+  </div>
+  <div class="path-lbl row-b">
+    <div class="path-name">B 결혼식 뒤 수술</div>
+    <div class="path-sub" id="opBtxt">수술 날 미정</div>
+  </div>
+  <div class="path-lbl row-c">
+    <div class="path-name">C 주사와 운동</div>
+    <div class="path-sub">13주마다 주사</div>
+  </div>
+
+  <!-- Timeline plot (x 528..1240) -->
+  <div id="plot">
+    <div id="months"></div>
+
+    <div id="bandA" class="band">
+      <div class="segs"></div>
+      <div class="marks"></div>
+    </div>
+    <div id="bandB" class="band">
+      <div class="segs"></div>
+      <div class="marks"></div>
+    </div>
+    <div id="bandC" class="band">
+      <div class="segs"></div>
+      <div class="marks"></div>
+    </div>
+
+    <div id="dayline" hidden>
+      <div id="flag"></div>
+      <div class="stroke"></div>
+    </div>
+
+    <div class="year-row">
+      <div class="year-rule"></div>
+      <div class="year-tick"></div>
+      <div class="year-lbl y2030">2030년</div>
+      <div class="year-lbl y2031">2031년</div>
+      <div id="daymark" hidden></div>
+    </div>
+  </div>
+
+  <!-- Legend (y 396..452, x 356..1240) -->
+  <div class="legend">
+    <div class="leg-row">
+      <span class="leg-item"><span class="swatch tone-hard" aria-hidden="true"></span>지금처럼 아픈 때</span>
+      <span class="leg-item"><span class="swatch tone-r1" aria-hidden="true"></span>수술 뒤 도움이 필요한 때</span>
+      <span class="leg-item"><span class="swatch tone-mid" aria-hidden="true"></span>나아지는 중이거나 효과가 흐려지는 때</span>
+    </div>
+    <div class="leg-row">
+      <span class="leg-item"><span class="swatch tone-good" aria-hidden="true"></span>걷기 편한 때, 주사 효과를 기대하는 때</span>
+      <span class="leg-item"><span class="leg-sym" aria-hidden="true">▼</span>수술</span>
+      <span class="leg-item"><span class="leg-sym" aria-hidden="true">●</span>주사</span>
+      <span class="leg-item"><span class="leg-sym" aria-hidden="true">▲</span>찍은 날</span>
+    </div>
+  </div>
+
+  <!-- Initial guide (y 468..660) -->
+  <div id="guide">
+    <div class="guide-main">달력에서 날짜를 찍으면, 세 가지 길에서 그날이 어떤 때인지 여기에 나란히 나옵니다.</div>
+    <div class="guide-sub">환자분께 날짜를 여쭙니다.</div>
+  </div>
+
+  <!-- Result cards (y 468..660) -->
+  <div id="cards" hidden>
+    <article id="rd-A" class="card">
+      <div class="card-bar" id="barA"></div>
+      <div class="card-top">
+        <div class="pic-tile card-pic" id="picA"></div>
+        <div class="card-meta">
+          <div class="card-path" id="nameA">A 지금 수술</div>
+          <div class="card-why" id="whyA"></div>
+        </div>
+      </div>
+      <div class="card-hd" id="hdA"></div>
+      <div class="card-sub" id="subA"></div>
+    </article>
+
+    <article id="rd-B" class="card">
+      <div class="card-bar" id="barB"></div>
+      <div class="card-top">
+        <div class="pic-tile card-pic" id="picB"></div>
+        <div class="card-meta">
+          <div class="card-path" id="nameB">B 결혼식 뒤 수술</div>
+          <div class="card-why" id="whyB"></div>
+        </div>
+      </div>
+      <div class="card-hd" id="hdB"></div>
+      <div class="card-sub" id="subB"></div>
+    </article>
+
+    <article id="rd-C" class="card">
+      <div class="card-bar" id="barC"></div>
+      <div class="card-top">
+        <div class="pic-tile card-pic" id="picC"></div>
+        <div class="card-meta">
+          <div class="card-path" id="nameC">C 주사와 운동</div>
+          <div class="card-why" id="whyC"></div>
+        </div>
+      </div>
+      <div class="card-hd" id="hdC"></div>
+      <div class="card-sub" id="subC"></div>
+    </article>
+  </div>
+
+  <div class="foot">지어낸 예시이며 진료 자료가 아닙니다. 띠는 일반적인 범위를 주 단위로 잡은 것이고 회복은 사람마다 다릅니다. 주사(스테로이드 관절 주사)는 13주 간격 예시입니다. 참고: NHS·OrthoInfo(AAOS)·NICE NG226</div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var YMS = [
+  "2030-06", "2030-07", "2030-08", "2030-09", "2030-10", "2030-11", "2030-12",
+  "2031-01", "2031-02", "2031-03", "2031-04", "2031-05", "2031-06"
+];
+
+var savedDate = PH.kept("date", "");
+if (!D82.valid(savedDate)) { savedDate = ""; }
+
+var S = {
+  date: savedDate,
+  ym: savedDate ? savedDate.slice(0, 7) : "2030-06",
+  view: "day"
+};
+
+D82.shSet("date", S.date);
+
+var elH1 = document.getElementById("h1");
+var elViewDay = document.getElementById("viewDay");
+var elViewYear = document.getElementById("viewYear");
+var elReset = document.getElementById("reset");
+var elCalPrev = document.getElementById("calPrev");
+var elCalNext = document.getElementById("calNext");
+var elCalTitle = document.getElementById("calTitle");
+var elCalGrid = document.getElementById("calGrid");
+var elOpBtxt = document.getElementById("opBtxt");
+var elMonths = document.getElementById("months");
+var elBandA = document.getElementById("bandA");
+var elBandB = document.getElementById("bandB");
+var elBandC = document.getElementById("bandC");
+var elDayline = document.getElementById("dayline");
+var elStroke = elDayline.querySelector(".stroke");
+var elFlag = document.getElementById("flag");
+var elDaymark = document.getElementById("daymark");
+var elGuide = document.getElementById("guide");
+var elCards = document.getElementById("cards");
+var cardEls = {
+  A: {
+    box: document.getElementById("rd-A"),
+    bar: document.getElementById("barA"),
+    pic: document.getElementById("picA"),
+    name: document.getElementById("nameA"),
+    why: document.getElementById("whyA"),
+    hd: document.getElementById("hdA"),
+    sub: document.getElementById("subA")
+  },
+  B: {
+    box: document.getElementById("rd-B"),
+    bar: document.getElementById("barB"),
+    pic: document.getElementById("picB"),
+    name: document.getElementById("nameB"),
+    why: document.getElementById("whyB"),
+    hd: document.getElementById("hdB"),
+    sub: document.getElementById("subB")
+  },
+  C: {
+    box: document.getElementById("rd-C"),
+    bar: document.getElementById("barC"),
+    pic: document.getElementById("picC"),
+    name: document.getElementById("nameC"),
+    why: document.getElementById("whyC"),
+    hd: document.getElementById("hdC"),
+    sub: document.getElementById("subC")
+  }
+};
+
+function buildMonthButtons() {
+  var ms = D82.DATA.months;
+  var html = "", i, left, right;
+  for (i = 0; i < ms.length; i++) {
+    left = (i === 0) ? 0 : D82.x(ms[i].start);
+    right = (i + 1 < ms.length) ? D82.x(ms[i + 1].start) : 712;
+    html += '<button type="button" class="mon" id="m-' + ms[i].ym + '" data-ym="' + ms[i].ym +
+      '" style="left:' + left + 'px;width:' + (right - left) + 'px">' + ms[i].label + "</button>";
+  }
+  elMonths.innerHTML = html;
+}
+
+function buildSegments(path, dateDn) {
+  var D0 = D82.DATA.D0;
+  var END = D82.DATA.END;
+  var segs = [], cur = null, d, s;
+  for (d = D0; d < END; d++) {
+    s = D82.stage(path, d, dateDn);
+    if (!cur || cur.s !== s) {
+      cur = { s: s, start: d, end: d + 1 };
+      segs.push(cur);
+    } else {
+      cur.end = d + 1;
+    }
+  }
+  return segs;
+}
+
+function renderBand(el, path, dateDn) {
+  var segs = buildSegments(path, dateDn);
+  var html = "", i, l, r;
+  for (i = 0; i < segs.length; i++) {
+    l = D82.x(segs[i].start);
+    r = D82.x(segs[i].end);
+    html += '<div class="seg tone-' + segs[i].s + '" data-s="' + segs[i].s +
+      '" style="left:' + l + 'px;width:' + (r - l) + 'px"></div>';
+  }
+  el.querySelector(".segs").innerHTML = html;
+
+  var mHtml = "";
+  if (path === "A") {
+    mHtml = '<span class="mk-op" style="left:' + D82.x(D82.DATA.OPA) + 'px"></span>';
+  } else if (path === "B") {
+    var op = D82.opB(dateDn);
+    if (op !== null && op >= D82.DATA.D0 && op < D82.DATA.END) {
+      mHtml = '<span class="mk-op" style="left:' + D82.x(op) + 'px"></span>';
+    }
+  } else if (path === "C") {
+    var list = D82.shots(dateDn);
+    for (i = 0; i < list.length; i++) {
+      mHtml += '<span class="mk-shot" style="left:' + D82.x(list[i]) + 'px"></span>';
+    }
+  }
+  el.querySelector(".marks").innerHTML = mHtml;
+}
+
+function renderCalendar() {
+  var idx = YMS.indexOf(S.ym);
+  if (idx < 0) { S.ym = "2030-06"; idx = 0; }
+  var y = Number(S.ym.slice(0, 4));
+  var m = Number(S.ym.slice(5, 7));
+  elCalTitle.textContent = y + "년 " + m + "월";
+  elCalPrev.disabled = (idx <= 0);
+  elCalNext.disabled = (idx >= YMS.length - 1);
+
+  var firstDn = Math.floor(Date.UTC(y, m - 1, 1) / 86400000);
+  var nextDn = Math.floor(Date.UTC(y, m, 1) / 86400000);
+  var daysInMonth = nextDn - firstDn;
+  var startWd = D82.wd(firstDn);
+
+  var html = "", i, d, dIso, ok, cls;
+  for (i = 0; i < 42; i++) {
+    if (i < startWd || i >= startWd + daysInMonth) {
+      html += '<div class="day-empty" aria-hidden="true"></div>';
+    } else {
+      d = firstDn + (i - startWd);
+      dIso = D82.iso(d);
+      ok = D82.valid(dIso);
+      cls = "day";
+      if (dIso === D82.DATA.D0_ISO) { cls += " is-today"; }
+      if (dIso === S.date) { cls += " is-on"; }
+      html += '<button type="button" class="' + cls + '" id="d-' + dIso + '" data-iso="' + dIso + '"' +
+        (ok ? "" : " disabled") + ">" + (i - startWd + 1) + "</button>";
+    }
+  }
+  elCalGrid.innerHTML = html;
+
+  var mons = elMonths.querySelectorAll(".mon");
+  for (i = 0; i < mons.length; i++) {
+    PH.toggle(mons[i], "is-on", mons[i].getAttribute("data-ym") === S.ym);
+  }
+}
+
+function flagText(atDn, isYear) {
+  var dt = new Date(atDn * 86400000);
+  var y = dt.getUTCFullYear();
+  var m = dt.getUTCMonth() + 1;
+  var d = dt.getUTCDate();
+  var w = D82.WK[dt.getUTCDay()];
+  if (isYear) {
+    return "1년 뒤 · " + y + "년 " + m + "월 " + d + "일 (" + w + ")";
+  }
+  if (y !== 2030) {
+    return y + "년 " + m + "월 " + d + "일 (" + w + ")";
+  }
+  return m + "월 " + d + "일 (" + w + ")";
+}
+
+function replay(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+var lastBandsDate = null;
+var lastLineVisible = false;
+
+function render(motion) {
+  var dateDn = S.date ? D82.dn(S.date) : null;
+  var atIso = (S.view === "year") ? D82.DATA.END_ISO : S.date;
+  var atDn = atIso ? D82.dn(atIso) : null;
+  var op = D82.opB(dateDn);
+
+  /* Header & view buttons */
+  if (dateDn !== null) {
+    elH1.textContent = D82.md(dateDn) + ", 어머니는 걸어서 식장에 들어갈 수 있을까";
+  } else {
+    elH1.textContent = "결혼식 날을 달력에서 찍으면 세 가지 길의 그날이 나옵니다";
+  }
+  PH.toggle(elViewDay, "is-on", S.view === "day");
+  PH.toggle(elViewYear, "is-on", S.view === "year");
+
+  /* Path B sub label */
+  elOpBtxt.textContent = (op !== null) ? (D82.md(op) + " 수술") : "수술 날 미정";
+
+  /* Calendar & month highlight */
+  renderCalendar();
+
+  /* Bands (always match dateDn) */
+  var bandsChanged = (lastBandsDate !== S.date);
+  if (bandsChanged) {
+    renderBand(elBandA, "A", dateDn);
+    renderBand(elBandB, "B", dateDn);
+    renderBand(elBandC, "C", dateDn);
+    lastBandsDate = S.date;
+  }
+
+  /* Daymark ▲ on year row (both views whenever S.date exists) */
+  if (dateDn !== null) {
+    elDaymark.hidden = false;
+    elDaymark.style.left = D82.x(dateDn) + "px";
+  } else {
+    elDaymark.hidden = true;
+  }
+
+  /* Vertical line & flag */
+  var wasLineVisible = lastLineVisible;
+  if (atDn !== null) {
+    var px = D82.x(atDn);
+    var shouldSlide = (motion === "slide" && wasLineVisible && !PH.still());
+    if (!shouldSlide) {
+      elDayline.classList.add("no-slide");
+    } else {
+      elDayline.classList.remove("no-slide");
+    }
+    elDayline.hidden = false;
+    elDayline.style.transform = "translateX(" + px + "px)";
+    elFlag.textContent = flagText(atDn, S.view === "year");
+    PH.toggle(elFlag, "is-left", px > 356);
+    if (!shouldSlide) {
+      void elDayline.offsetWidth;
+      elDayline.classList.remove("no-slide");
+    }
+    lastLineVisible = true;
+  } else {
+    elDayline.hidden = true;
+    lastLineVisible = false;
+  }
+
+  /* Guide vs Result cards */
+  if (atDn === null) {
+    elGuide.hidden = false;
+    elCards.hidden = true;
+  } else {
+    elGuide.hidden = true;
+    elCards.hidden = false;
+    var suffix = (S.view === "year") ? " · 1년 뒤" : "";
+    var keys = ["A", "B", "C"], i, k, stId, st, c;
+    for (i = 0; i < keys.length; i++) {
+      k = keys[i];
+      stId = D82.stage(k, atDn, dateDn);
+      st = D82.DATA.stages[stId];
+      c = cardEls[k];
+      c.bar.className = "card-bar tone-" + stId;
+      c.pic.innerHTML = D82.pic(st.pic);
+      c.name.textContent = D82.DATA.paths[k].name + suffix;
+      c.why.textContent = D82.why(k, atDn, dateDn);
+      c.hd.textContent = st.hd;
+      c.sub.textContent = st.sub;
+    }
+  }
+
+  /* Motion (show only, never in PH.still()) */
+  if (!PH.still() && motion) {
+    if (motion === "pick") {
+      replay(elStroke, "is-draw");
+      if (bandsChanged) {
+        replay(elBandB, "is-swap");
+        replay(elBandC, "is-swap");
+      }
+      replay(cardEls.A.box, "is-rise");
+      replay(cardEls.B.box, "is-rise");
+      replay(cardEls.C.box, "is-rise");
+    } else if (motion === "slide") {
+      if (!wasLineVisible) { replay(elStroke, "is-draw"); }
+      replay(cardEls.A.box, "is-rise");
+      replay(cardEls.B.box, "is-rise");
+      replay(cardEls.C.box, "is-rise");
+    }
+  } else if (PH.still()) {
+    elStroke.classList.remove("is-draw");
+    elBandB.classList.remove("is-swap");
+    elBandC.classList.remove("is-swap");
+    cardEls.A.box.classList.remove("is-rise");
+    cardEls.B.box.classList.remove("is-rise");
+    cardEls.C.box.classList.remove("is-rise");
+  }
+}
+
+/* Event handlers */
+elCalGrid.addEventListener("click", function (e) {
+  var btn = e.target.closest("button.day");
+  if (!btn || btn.disabled) { return; }
+  var dIso = btn.getAttribute("data-iso");
+  if (!D82.valid(dIso)) { return; }
+  S.date = dIso;
+  S.view = "day";
+  PH.keep("date", S.date);
+  D82.shSet("date", S.date);
+  render("pick");
+});
+
+elMonths.addEventListener("click", function (e) {
+  var btn = e.target.closest("button.mon");
+  if (!btn) { return; }
+  var ym = btn.getAttribute("data-ym");
+  if (YMS.indexOf(ym) >= 0) {
+    S.ym = ym;
+    render();
+  }
+});
+
+elCalPrev.addEventListener("click", function () {
+  var idx = YMS.indexOf(S.ym);
+  if (idx > 0) {
+    S.ym = YMS[idx - 1];
+    render();
+  }
+});
+
+elCalNext.addEventListener("click", function () {
+  var idx = YMS.indexOf(S.ym);
+  if (idx >= 0 && idx < YMS.length - 1) {
+    S.ym = YMS[idx + 1];
+    render();
+  }
+});
+
+elViewDay.addEventListener("click", function () {
+  if (S.view === "day") { return; }
+  S.view = "day";
+  render(S.date ? "slide" : null);
+});
+
+elViewYear.addEventListener("click", function () {
+  if (S.view === "year") { return; }
+  var hadLine = lastLineVisible;
+  S.view = "year";
+  render(hadLine ? "slide" : "pick");
+});
+
+elReset.addEventListener("click", function () {
+  S.date = "";
+  S.ym = "2030-06";
+  S.view = "day";
+  PH.keep("date", null);
+  D82.shSet("date", "");
+  render();
+});
+
+/* D82 page API */
+D82.pick = function (iso) {
+  if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) { return false; }
+  var ym = iso.slice(0, 7);
+  if (YMS.indexOf(ym) >= 0) {
+    S.ym = ym;
+    render();
+  }
+  return D82.tap("d-" + iso);
+};
+
+D82.probe = function () {
+  var dateDn = S.date ? D82.dn(S.date) : null;
+  var atIso = (S.view === "year") ? D82.DATA.END_ISO : S.date;
+  var atDn = atIso ? D82.dn(atIso) : null;
+  var op = D82.opB(dateDn);
+  var ss = D82.shots(dateDn).map(D82.sd).join(",");
+  return "date=" + S.date +
+    ";ym=" + S.ym +
+    ";view=" + S.view +
+    ";x=" + (atDn !== null ? D82.x(atDn) : "") +
+    ";opB=" + (op !== null ? D82.iso(op) : "") +
+    ";shots=" + ss +
+    ";A=" + (atDn !== null ? D82.stage("A", atDn, dateDn) : "") +
+    ";B=" + (atDn !== null ? D82.stage("B", atDn, dateDn) : "") +
+    ";C=" + (atDn !== null ? D82.stage("C", atDn, dateDn) : "");
+};
+
+D82.set = function (obj) {
+  obj = obj || {};
+  if (obj.hasOwnProperty("date")) {
+    S.date = D82.valid(obj.date) ? obj.date : "";
+    if (S.date && !obj.hasOwnProperty("ym")) {
+      S.ym = S.date.slice(0, 7);
+    }
+  }
+  if (obj.hasOwnProperty("ym")) {
+    S.ym = (YMS.indexOf(obj.ym) >= 0) ? obj.ym : "2030-06";
+  }
+  if (obj.hasOwnProperty("view")) {
+    S.view = (obj.view === "year") ? "year" : "day";
+  }
+  render();
+};
+
+D82.zero = function () {
+  PH.keep("date", null);
+  D82.shSet("date", "");
+  S.date = "";
+  S.ym = "2030-06";
+  S.view = "day";
+  lastBandsDate = null;
+  lastLineVisible = false;
+  render();
+};
+
+buildMonthButtons();
+render();
+PH.onShow(function () { render(); });
+</script>
+</body>
+</html>

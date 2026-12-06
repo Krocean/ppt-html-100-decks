@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘 본 집 셋</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .b-title { font-size: 27px; margin-bottom: 4px; }
+  .ledger-3col {
+    height: 454px;
+    margin-bottom: 10px;
+    display: flex;
+    overflow: hidden;
+  }
+  .prop-col {
+    flex: 1 1 0%;
+    width: 406px;
+    height: 450px;
+    border-right: 2px solid var(--b-ink);
+    display: flex;
+    flex-direction: column;
+    background: var(--b-paper);
+    transition: background-color .15s ease;
+  }
+  .prop-col:last-child { border-right: 0; }
+  .prop-col.is-picked { background: var(--b-mark-soft); }
+  .col-head {
+    height: 40px;
+    padding: 0 14px;
+    background: var(--b-head);
+    border-bottom: 2px solid var(--b-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .col-type { font-size: 18px; font-weight: 700; color: var(--b-ink); }
+  .col-name {
+    height: 44px;
+    line-height: 44px;
+    padding: 0 14px;
+    font-family: var(--b-serif);
+    font-size: 21px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--b-ink);
+    white-space: nowrap;
+  }
+  .spec-table { width: 100%; table-layout: fixed; }
+  .spec-table tr { height: 42px; border-bottom: 1px solid var(--b-line-soft); }
+  .spec-table th {
+    width: 124px;
+    padding: 0 10px 0 14px;
+    text-align: left;
+    font-weight: 700;
+    color: var(--b-ink2);
+    background: var(--b-muted-bg);
+    border-right: 1px solid var(--b-line-soft);
+    white-space: nowrap;
+  }
+  .spec-table td {
+    padding: 0 14px 0 10px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .clue-band {
+    height: 44px;
+    line-height: 42px;
+    padding: 0 14px;
+    background: var(--b-blue-soft);
+    border-top: 1px solid var(--b-line);
+    border-bottom: 1px solid var(--b-line);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-blue);
+    white-space: nowrap;
+  }
+  .clue-band.is-warn {
+    background: var(--b-red-soft);
+    color: var(--b-red-ink);
+  }
+  .col-foot {
+    flex: 1 1 auto;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .col-foot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+  }
+  .col-teaser {
+    height: 46px;
+    font-size: 18px;
+    line-height: 23px;
+    color: var(--b-ink2);
+    overflow: hidden;
+  }
+  .col-goto-row {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .goto-btn {
+    height: 34px;
+    padding: 0 12px;
+    background: var(--b-muted-bg);
+    color: var(--b-ink);
+    border: 1px solid var(--b-ink);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 32px;
+  }
+  .goto-btn:hover { background: var(--b-head); }
+
+  .dep-bar {
+    height: 64px;
+    margin-bottom: 8px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .dep-echo {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--b-blue);
+    min-width: 144px;
+    font-variant-numeric: tabular-nums;
+  }
+  .dep-err {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-red-ink);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+  <header class="b-top">
+    <div class="b-top-left">
+      <span class="b-top-tag">전세 안전성 브리핑 · 2026. 12. 06.</span>
+      <span class="b-top-office">새샘공인중개사사무소 · 공인중개사 박정우</span>
+    </div>
+    <div class="b-top-right">
+      <span class="b-page-no">서류 1 / 7</span>
+      <button type="button" class="b-reset-btn" id="btn-reset">처음으로</button>
+    </div>
+  </header>
+
+  <main class="b-main">
+    <h1 class="b-title">등기부등본 세 통 가운데 계약해도 되는 집은 하나입니다</h1>
+    <p class="b-sub">오늘 본 세 집은 모두 전세 2억 3,000만 원입니다. 겉조건만 보면 신축 빌라가 앞서지만 등기부가 답을 가릅니다.</p>
+
+    <section class="b-sheet ledger-3col" aria-label="오늘 본 매물 셋 비교 대장">
+      <!-- 매물 A -->
+      <article class="prop-col" id="col-A">
+        <div class="col-head">
+          <span class="col-type">매물 A · 다가구</span>
+          <span class="b-deco" data-deco="1">고유 9901-2019-004812</span>
+        </div>
+        <div class="col-name">솔빛빌 다가구 302호</div>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>제시 보증금</th><td>2억 3,000만 원</td></tr>
+            <tr><th>전용 면적</th><td>46㎡ (약 14평)</td></tr>
+            <tr><th>새샘역 거리</th><td>도보 6분</td></tr>
+            <tr><th>겉조건 특징</th><td>역세권 · 리모델링</td></tr>
+          </tbody>
+        </table>
+        <div class="clue-band is-warn ph-frag">확인할 점: 등기부 밖 선순위 세입자</div>
+        <div class="col-foot">
+          <div class="col-foot-top">
+            <button type="button" class="b-btn prop-pick" data-prop="A">등기부 예고 보기</button>
+            <span class="b-stamp is-muted" id="stamp-A">열람 전</span>
+          </div>
+          <div class="col-teaser" id="teaser-A">가상시 새샘구 들꽃로 42길 18 · 4층 건물 중 3층 (총 8가구)</div>
+          <div class="col-goto-row">
+            <button type="button" class="goto-btn" data-goto="3">3장 다가구 검증 →</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 매물 B -->
+      <article class="prop-col" id="col-B">
+        <div class="col-head">
+          <span class="col-type">매물 B · 아파트</span>
+          <span class="b-deco" data-deco="1">고유 9901-2016-011205</span>
+        </div>
+        <div class="col-name">푸른들아파트 104동 1102호</div>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>제시 보증금</th><td>2억 3,000만 원</td></tr>
+            <tr><th>전용 면적</th><td>59㎡ (약 18평)</td></tr>
+            <tr><th>새샘역 거리</th><td>도보 11분</td></tr>
+            <tr><th>겉조건 특징</th><td>대단지 · 역 다소 멀음</td></tr>
+          </tbody>
+        </table>
+        <div class="clue-band ph-frag">확인할 점: 붉은 말소선과 유효 근저당</div>
+        <div class="col-foot">
+          <div class="col-foot-top">
+            <button type="button" class="b-btn prop-pick" data-prop="B">등기부 예고 보기</button>
+            <span class="b-stamp is-muted" id="stamp-B">열람 전</span>
+          </div>
+          <div class="col-teaser" id="teaser-B">가상시 새샘구 버들로 105 · 15층 중 11층 (구분건물)</div>
+          <div class="col-goto-row">
+            <button type="button" class="goto-btn" data-goto="4">4장 아파트 검증 →</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 매물 C -->
+      <article class="prop-col" id="col-C">
+        <div class="col-head">
+          <span class="col-type">매물 C · 신축 빌라</span>
+          <span class="b-deco" data-deco="1">고유 9901-2025-073901</span>
+        </div>
+        <div class="col-name">하늘채 다세대 401호</div>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>제시 보증금</th><td>2억 3,000만 원</td></tr>
+            <tr><th>전용 면적</th><td>49㎡ (약 15평)</td></tr>
+            <tr><th>새샘역 거리</th><td>도보 4분</td></tr>
+            <tr><th>겉조건 특징</th><td>첫 입주 · 풀옵션</td></tr>
+          </tbody>
+        </table>
+        <div class="clue-band is-warn ph-frag">확인할 점: 을구 공란 · 갑구 '신탁'</div>
+        <div class="col-foot">
+          <div class="col-foot-top">
+            <button type="button" class="b-btn prop-pick" data-prop="C">등기부 예고 보기</button>
+            <span class="b-stamp is-muted" id="stamp-C">열람 전</span>
+          </div>
+          <div class="col-teaser" id="teaser-C">가상시 새샘구 은하로 19 · 5층 중 4층 (신축 다세대)</div>
+          <div class="col-goto-row">
+            <button type="button" class="goto-btn" data-goto="5">5장 신탁 검증 →</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="b-sheet dep-bar" aria-label="부부 보증금 설정">
+      <div class="ctrl-group">
+        <label class="ctrl-label" for="dep-in">우리 부부 보증금</label>
+        <input id="dep-in" class="dep-input" type="text" inputmode="numeric" maxlength="6" autocomplete="off" spellcheck="false" value="23000">
+        <span class="ctrl-label">만 원</span>
+        <strong class="dep-echo" id="dep-echo">2억 3,000만 원</strong>
+      </div>
+      <div class="ctrl-group">
+        <button type="button" class="b-btn preset-btn" data-dep="15000">1억 5천</button>
+        <button type="button" class="b-btn preset-btn is-on" data-dep="23000">2억 3천</button>
+        <button type="button" class="b-btn preset-btn" data-dep="30000">3억</button>
+        <span class="dep-err" id="dep-err"></span>
+      </div>
+      <div class="ctrl-group">
+        <button type="button" class="b-btn is-primary" id="btn-next-slide" data-next>다음 서류 열기 →</button>
+      </div>
+    </section>
+
+    <footer class="b-notice">※ 매물·주소·인물·시세·낙찰가율은 지어낸 예시이며, 실제 계약은 전문가·관할 기관 확인이 필요합니다.</footer>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var shInit = B86.loadShared();
+var S = {
+  deposit: shInit.deposit,
+  picked: String(PH.kept("picked1", "")),
+  err: ""
+};
+if (S.picked !== "A" && S.picked !== "B" && S.picked !== "C") { S.picked = ""; }
+
+var TEASER_DEFAULT = {
+  A: "가상시 새샘구 들꽃로 42길 18 · 4층 건물 중 3층 (총 8가구)",
+  B: "가상시 새샘구 버들로 105 · 15층 중 11층 (구분건물)",
+  C: "가상시 새샘구 은하로 19 · 5층 중 4층 (신축 다세대)"
+};
+var TEASER_PICKED = {
+  A: "을구 근저당 4억 8천 + 미기재 선순위 세입자 → 3장에서 검증",
+  B: "을구 말소 1건 제외 · 유효 근저당 6천만 원 → 4장에서 검증",
+  C: "을구는 비었으나 갑구 2번 '신탁' 등기 기재 → 5장에서 검증"
+};
+
+function render() {
+  var depIn = document.getElementById("dep-in");
+  if (document.activeElement !== depIn) { depIn.value = String(S.deposit); }
+  document.getElementById("dep-echo").textContent = B86.fmtKRW(S.deposit);
+  document.getElementById("dep-err").textContent = S.err;
+
+  var presets = document.querySelectorAll(".preset-btn");
+  for (var i = 0; i < presets.length; i++) {
+    presets[i].classList.toggle("is-on", Number(presets[i].getAttribute("data-dep")) === S.deposit);
+  }
+
+  var keys = ["A", "B", "C"];
+  for (var k = 0; k < keys.length; k++) {
+    var key = keys[k];
+    var on = S.picked === key;
+    document.getElementById("col-" + key).classList.toggle("is-picked", on);
+    var st = document.getElementById("stamp-" + key);
+    st.textContent = on ? "선택됨" : "열람 전";
+    st.className = "b-stamp " + (on ? (key === "B" ? "is-safe" : "") : "is-muted");
+    document.getElementById("teaser-" + key).textContent = on ? TEASER_PICKED[key] : TEASER_DEFAULT[key];
+    var btn = document.querySelector(".prop-pick[data-prop='" + key + "']");
+    btn.classList.toggle("is-on", on);
+  }
+}
+
+function setDeposit(v, syncBox) {
+  S.deposit = B86.clampDeposit(v);
+  S.err = "";
+  B86.saveShared({ deposit: S.deposit }, true);
+  if (syncBox) { document.getElementById("dep-in").value = String(S.deposit); }
+  render();
+}
+
+B86.bindDepositInput(document.getElementById("dep-in"), function (val, isBlur) {
+  if (val === null) {
+    document.getElementById("dep-in").value = String(S.deposit);
+    S.err = "";
+    render();
+  } else {
+    setDeposit(val, isBlur);
+  }
+}, function (errMsg) {
+  S.err = errMsg;
+  render();
+});
+
+var pBtns = document.querySelectorAll(".preset-btn");
+for (var p = 0; p < pBtns.length; p++) {
+  pBtns[p].addEventListener("click", function () {
+    setDeposit(Number(this.getAttribute("data-dep")), true);
+  });
+}
+
+var pickBtns = document.querySelectorAll(".prop-pick");
+for (var q = 0; q < pickBtns.length; q++) {
+  pickBtns[q].addEventListener("click", function () {
+    var val = this.getAttribute("data-prop");
+    S.picked = (S.picked === val) ? "" : val;
+    PH.keep("picked1", S.picked);
+    render();
+  });
+}
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.deposit = B86.DATA.defaults.deposit;
+  S.picked = "";
+  S.err = "";
+  PH.keep("picked1", null);
+  B86.saveShared({ deposit: S.deposit }, true);
+  document.getElementById("dep-in").value = String(S.deposit);
+  render();
+});
+
+PH.onShow(function () {
+  var sh = B86.loadShared();
+  S.deposit = sh.deposit;
+  render();
+});
+
+B86.probe = function () {
+  return "dep=" + S.deposit + ";picked=" + S.picked + ";err=" + S.err;
+};
+B86.zero = function () {
+  B86.clearShared();
+  PH.keep("picked1", null);
+  S.deposit = 23000; S.picked = ""; S.err = "";
+  document.getElementById("dep-in").value = "23000";
+  render();
+};
+B86.go = function (st) {
+  if (st.deposit !== undefined) { S.deposit = B86.clampDeposit(st.deposit); }
+  if (st.picked !== undefined) { S.picked = st.picked; }
+  S.err = "";
+  document.getElementById("dep-in").value = String(S.deposit);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

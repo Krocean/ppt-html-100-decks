@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>급여 명세서: 30명 한 번에 발송</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .step-btn {
+    padding: 12px 14px;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    color: var(--c-ink2);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .step-btn.is-on {
+    background: var(--c-picked);
+    border-color: var(--c-accent);
+    color: var(--c-accent-tx);
+  }
+
+  .step-btn.is-done {
+    background: var(--c-done);
+    border-color: var(--c-teal);
+    color: var(--c-teal);
+  }
+
+  .step-pane {
+    flex: 1;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .branch-row3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .branch-mini {
+    background: var(--c-tile);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .branch-mini.is-sent {
+    background: var(--c-done);
+    border-color: var(--c-teal);
+  }
+
+  .bm-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--c-ink);
+  }
+
+  .bm-cnt {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--c-accent-tx);
+  }
+
+  .branch-mini.is-sent .bm-cnt { color: var(--c-teal); }
+
+  .slip-box {
+    background: var(--c-tile);
+    border: 1px solid var(--c-line2);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .slip-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 19px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .slip-line:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .pane-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 05 · 명세서</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 05</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">다음 고민 (8장) →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“급여 명세서를 엑셀로 만든다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">월말 하루 걸리던 명세서 30건이 세 번 눌러 10분에 끝납니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">월말 하루 → 10분</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stepper" id="s7-stepper">
+        <button type="button" class="step-btn is-on" data-step="1">1. 30명 기록 집계</button>
+        <button type="button" class="step-btn" data-step="2">2. 명세서 미리보기</button>
+        <button type="button" class="step-btn" data-step="3">3. 30명 일괄 발송</button>
+      </div>
+
+      <div id="s7-pane" class="step-pane"></div>
+
+      <div class="stage-box pane-foot">
+        <span id="s7-note">엑셀 복사·붙여넣기 없이 3단계로 30명 명세서를 마칩니다.</span>
+        <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { step: 1, sent: 0, total: 42600000 };
+var ansFrame = D21.mountAnswerChrome("t05", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && typeof k.step === "number") {
+      S.step = k.step;
+      S.sent = k.sent || 0;
+    }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { step: S.step, sent: S.sent }); } catch (e) {}
+}
+
+function render() {
+  var ctx = ansFrame.sync();
+  var stores = ctx.ind.stores;
+
+  var btns = document.querySelectorAll("#s7-stepper button[data-step]");
+  for (var i = 0; i < btns.length; i++) {
+    var n = Number(btns[i].getAttribute("data-step"));
+    var cls = "step-btn";
+    if (n === S.step) { cls += " is-on"; }
+    else if (n < S.step || S.sent === 30) { cls += " is-done"; }
+    btns[i].className = cls;
+  }
+
+  var pane = document.getElementById("s7-pane");
+  if (S.step === 1) {
+    var cards = stores.map(function (st) {
+      return '<div class="branch-mini"><span class="bm-name">' + st.name + '</span>'
+        + '<span class="bm-cnt tnum">' + st.count + '명</span>'
+        + '<span class="stage-note">기록 집계 완료 ✓</span></div>';
+    }).join("");
+    pane.innerHTML = '<div><h2 class="stage-title">2027년 5월 30명 근무 기록 자동 집계 (지어낸 예시)</h2></div>'
+      + '<div class="branch-row3">' + cards + '</div>'
+      + '<div class="pane-foot">'
+      + '<span class="pill pill-accent tnum">예시 총액 ' + D21.fmtWon(S.total) + ' · 검토 필요 0건</span>'
+      + '<button type="button" id="act-to2" class="btn-accent">2단계 미리보기 →</button>'
+      + '</div>';
+  } else if (S.step === 2) {
+    pane.innerHTML = '<div><h2 class="stage-title">대표 1인 명세서 미리보기 · 박서연 (' + stores[0].name + ')</h2></div>'
+      + '<div class="slip-box tnum">'
+      + '<div class="slip-line"><span>기본 근무 (80시간 × 11,000원)</span><strong>880,000원</strong></div>'
+      + '<div class="slip-line"><span>연장 근무 예시 (4시간 × 16,500원)</span><strong>66,000원</strong></div>'
+      + '<div class="slip-line"><span>주휴 환산 예시 (16시간 × 11,000원)</span><strong>176,000원</strong></div>'
+      + '<div class="slip-line"><span>예시 세전 합계</span><strong style="color:var(--c-accent-tx);font-size:24px;">1,122,000원</strong></div>'
+      + '</div>'
+      + '<div class="pane-foot">'
+      + '<span class="stage-note">직원 30명 모두 같은 계산식 형식으로 자동 생성됩니다.</span>'
+      + '<button type="button" id="act-to3" class="btn-accent">3단계 일괄 발송 →</button>'
+      + '</div>';
+  } else {
+    var isSent = S.sent === 30;
+    var sCards = stores.map(function (st) {
+      return '<div class="branch-mini' + (isSent ? " is-sent" : "") + '"><span class="bm-name">' + st.name + '</span>'
+        + '<span class="bm-cnt tnum">' + (isSent ? (st.count + " / " + st.count + "명") : ("0 / " + st.count + "명")) + '</span>'
+        + '<span class="stage-note">' + (isSent ? "모바일 발송 완료 ✓" : "발송 대기") + '</span></div>';
+    }).join("");
+    pane.innerHTML = '<div><h2 class="stage-title">' + (isSent ? "30명 전원에게 명세서를 보냈습니다 ✓" : "30명 명세서 발송 준비가 끝났습니다") + '</h2></div>'
+      + '<div class="branch-row3">' + sCards + '</div>'
+      + '<div class="pane-foot">'
+      + '<span class="pill ' + (isSent ? "pill-teal" : "pill-accent") + ' tnum">발송 ' + S.sent + ' / 30명</span>'
+      + '<button type="button" id="act-send-all" class="' + (isSent ? "btn-teal" : "btn-accent") + '"' + (isSent ? " disabled" : "") + '>'
+      + (isSent ? "30명 발송 완료 ✓" : "30명에게 한 번에 보내기") + '</button>'
+      + '</div>';
+  }
+}
+
+document.getElementById("s7-stepper").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-step]");
+  if (!b) { return; }
+  S.step = Number(b.getAttribute("data-step"));
+  saveDemo();
+  render();
+});
+
+document.getElementById("s7-pane").addEventListener("click", function (e) {
+  if (e.target.closest("#act-to2")) { S.step = 2; saveDemo(); render(); }
+  else if (e.target.closest("#act-to3")) { S.step = 3; saveDemo(); render(); }
+  else if (e.target.closest("#act-send-all")) { S.sent = 30; saveDemo(); render(); }
+});
+
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.step = 1; S.sent = 0;
+  try { PH.keep("demo", null); } catch (e) {}
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.probe = function () {
+  return "step=" + S.step + ";sent=" + S.sent + ";total=" + S.total + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.step = 1; S.sent = 0;
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

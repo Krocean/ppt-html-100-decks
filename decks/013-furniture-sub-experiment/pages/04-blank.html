@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>천 번 돌리기: 3년 손익 분포</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p4-grid { display: flex; gap: 24px; height: 100%; }
+  .p4-ctrl { width: 404px; flex: 0 0 404px; display: flex; flex-direction: column; }
+  .p4-viz { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+
+  .preset-row { display: flex; gap: 8px; }
+  .preset-row .btn { flex: 1 1 0; height: 40px; padding: 0 8px; font-size: 18px; }
+
+  .param-list { margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
+  .param-box {
+    background: var(--e-surface);
+    border: 1px solid var(--e-line);
+    border-radius: 4px;
+    padding: 8px 12px;
+    height: 82px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .param-top { display: flex; justify-content: space-between; align-items: center; }
+  .param-name { font-weight: 700; font-size: 18px; color: var(--e-ink); }
+  .param-unit { font-size: 18px; color: var(--e-ink2); }
+  .param-inputs { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .pair { display: flex; align-items: center; gap: 4px; }
+  .tilde { font-weight: 700; color: var(--e-ink2); padding: 0 2px; }
+
+  .act-row { margin-top: 10px; display: flex; gap: 8px; }
+  .act-row #run-sim { flex: 1 1 auto; height: 44px; font-size: 19px; }
+  .act-row #reseed-sim { width: 132px; height: 44px; }
+
+  .gate-row { margin-top: 8px; }
+  .gate-row #gate-toggle { width: 100%; height: 44px; }
+
+  .meta-row { margin-top: 8px; display: flex; justify-content: space-between; align-items: center; height: 36px; }
+  .meta-row #reset-p4 { height: 36px; padding: 0 12px; font-size: 18px; }
+
+  .viz-head { display: flex; justify-content: space-between; align-items: center; height: 32px; }
+  .legend { display: flex; align-items: center; gap: 14px; font-size: 18px; color: var(--e-ink); }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .dot-good { background: var(--e-good); }
+  .dot-gate { background: var(--e-gate-dot); }
+  .dot-bad { background: var(--e-bad); }
+
+  .canvas-wrap {
+    margin-top: 6px;
+    height: 344px;
+    background: var(--e-surface);
+    border: 1px solid var(--e-line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .canvas-wrap canvas { display: block; width: 754px; height: 342px; }
+
+  .kpi-row { margin-top: 10px; display: flex; gap: 12px; }
+  .kpi-box {
+    flex: 1 1 0;
+    height: 88px;
+    background: var(--e-surface);
+    border: 1px solid var(--e-line);
+    border-radius: 4px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .kpi-lbl { font-size: 18px; color: var(--e-ink2); line-height: 1.2; }
+  .kpi-val { font-family: var(--e-serif); font-size: 27px; font-weight: 700; line-height: 1.15; color: var(--e-ink); }
+  .kpi-val.is-good { color: var(--e-good); }
+  .kpi-val.is-bad { color: var(--e-bad); }
+  .kpi-val.is-gate { color: var(--e-gate); }
+
+  .verdict-bar {
+    margin-top: 10px;
+    height: 66px;
+    background: var(--e-tint);
+    border: 1px solid var(--e-line);
+    border-left: 4px solid var(--e-accent);
+    border-radius: 4px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--e-ink);
+    line-height: 1.35;
+  }
+  .verdict-bar.is-gate {
+    background: var(--e-gate-soft);
+    border-left-color: var(--e-gate-dot);
+    color: var(--e-gate);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="run-head">
+    <span>EXP-2027-01 · 나무결 신사업 실험 계획서</span>
+    <span>§ 04 / 07 · 2026. 12. 10.</span>
+  </header>
+
+  <div class="slide-head">
+    <h1>가정 범위를 넣고 천 번 돌리면, 3년 손익 분포가 드러납니다</h1>
+  </div>
+
+  <main class="stage">
+    <div class="p4-grid">
+      <section class="p4-ctrl">
+        <div class="preset-row">
+          <button id="preset-base" type="button" class="btn is-on" data-preset="base">기본 범위</button>
+          <button id="preset-cfo" type="button" class="btn" data-preset="cfo">해지율 2배</button>
+          <button id="preset-sales" type="button" class="btn" data-preset="sales">단가 하락</button>
+        </div>
+
+        <div class="param-list">
+          <div class="param-box">
+            <div class="param-top">
+              <span class="param-name" data-tip="1단계 6개월 월 신규 계약 수. 2단계(7~36개월)는 영업 확대 2.5배 적용.">월 신규 계약</span>
+              <span class="param-unit">개사/월</span>
+            </div>
+            <div class="param-inputs">
+              <div class="pair">
+                <button type="button" class="step-btn" data-k="newMin" data-d="-0.5">−</button>
+                <input id="new-min" type="text" inputmode="decimal" class="num-inp" value="1.5" aria-label="월 신규 계약 최소">
+                <button type="button" class="step-btn" data-k="newMin" data-d="0.5">+</button>
+              </div>
+              <span class="tilde">~</span>
+              <div class="pair">
+                <button type="button" class="step-btn" data-k="newMax" data-d="-0.5">−</button>
+                <input id="new-max" type="text" inputmode="decimal" class="num-inp" value="5.5" aria-label="월 신규 계약 최대">
+                <button type="button" class="step-btn" data-k="newMax" data-d="0.5">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="param-box">
+            <div class="param-top">
+              <span class="param-name" data-tip="월간 구독 해지율. 재무 임원 요청 시 3.0~9.0%(2배)로 확장해 검증.">월 구독 해지율</span>
+              <span class="param-unit">%/월</span>
+            </div>
+            <div class="param-inputs">
+              <div class="pair">
+                <button type="button" class="step-btn" data-k="churnMin" data-d="-0.5">−</button>
+                <input id="churn-min" type="text" inputmode="decimal" class="num-inp" value="1.5" aria-label="해지율 최소">
+                <button type="button" class="step-btn" data-k="churnMin" data-d="0.5">+</button>
+              </div>
+              <span class="tilde">~</span>
+              <div class="pair">
+                <button type="button" class="step-btn" data-k="churnMax" data-d="-0.5">−</button>
+                <input id="churn-max" type="text" inputmode="decimal" class="num-inp" value="4.5" aria-label="해지율 최대">
+                <button type="button" class="step-btn" data-k="churnMax" data-d="0.5">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="param-box">
+            <div class="param-top">
+              <span class="param-name" data-tip="12인 표준 사무실 세트 실청구 월액(할인 차감 후). 월 유지비 7만 원 별도 차감.">월 구독료</span>
+              <span class="param-unit">만 원/월</span>
+            </div>
+            <div class="param-inputs">
+              <div class="pair">
+                <button type="button" class="step-btn" data-k="priceMin" data-d="-5">−</button>
+                <input id="price-min" type="text" inputmode="decimal" class="num-inp" value="60" aria-label="월 구독료 최소">
+                <button type="button" class="step-btn" data-k="priceMin" data-d="5">+</button>
+              </div>
+              <span class="tilde">~</span>
+              <div class="pair">
+                <button type="button" class="step-btn" data-k="priceMax" data-d="-5">−</button>
+                <input id="price-max" type="text" inputmode="decimal" class="num-inp" value="80" aria-label="월 구독료 최대">
+                <button type="button" class="step-btn" data-k="priceMax" data-d="5">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="param-box">
+            <div class="param-top">
+              <span class="param-name" data-tip="2단계 해지 발생 시 수거·세척·부품 교체 실비. 1단계 물류비는 3억 예산에 포함.">회수·재정비비</span>
+              <span class="param-unit">만 원/건</span>
+            </div>
+            <div class="param-inputs">
+              <div class="pair">
+                <button type="button" class="step-btn" data-k="refurbMin" data-d="-10">−</button>
+                <input id="refurb-min" type="text" inputmode="decimal" class="num-inp" value="60" aria-label="재정비비 최소">
+                <button type="button" class="step-btn" data-k="refurbMin" data-d="10">+</button>
+              </div>
+              <span class="tilde">~</span>
+              <div class="pair">
+                <button type="button" class="step-btn" data-k="refurbMax" data-d="-10">−</button>
+                <input id="refurb-max" type="text" inputmode="decimal" class="num-inp" value="120" aria-label="재정비비 최대">
+                <button type="button" class="step-btn" data-k="refurbMax" data-d="10">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="act-row">
+          <button id="run-sim" type="button" class="btn btn-primary">천 번 돌리기</button>
+          <button id="reseed-sim" type="button" class="btn">새 씨앗</button>
+        </div>
+
+        <div class="gate-row">
+          <button id="gate-toggle" type="button" class="btn">6개월 철수 관문: 꺼짐</button>
+        </div>
+
+        <div class="meta-row">
+          <span id="seed-label" class="seed-meta">씨앗 #20261205 · n=1,000</span>
+          <button id="reset-p4" type="button" class="btn btn-sm">처음으로</button>
+        </div>
+      </section>
+
+      <section class="p4-viz">
+        <div class="viz-head">
+          <span class="fig-title">그림 1. 3년 누적 현금 손익 분포 (n = 1,000)</span>
+          <div class="legend">
+            <span class="legend-item"><i class="dot dot-good"></i>흑자(≥0)</span>
+            <span class="legend-item"><i class="dot dot-gate"></i>3억 내 손실</span>
+            <span class="legend-item"><i class="dot dot-bad"></i>3억 초과</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="sim-canvas" width="754" height="342"></canvas>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <span class="kpi-lbl">중앙값 (50%)</span>
+            <span id="stat-median" class="kpi-val tnum">+0.0억</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-lbl">3억 초과 손실</span>
+            <span id="stat-loss3" class="kpi-val tnum">0.0%</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-lbl">최대 손실 (최악)</span>
+            <span id="stat-worst" class="kpi-val tnum">-0.0억</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-lbl">흑자 확률 (≥0)</span>
+            <span id="stat-profit" class="kpi-val tnum">0.0%</span>
+          </div>
+        </div>
+
+        <div id="sim-verdict" class="verdict-bar"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="run-foot">
+    <span>주식회사 나무결 신사업 TF · 3년 말 보유 가구 잔존가치는 보수적으로 0원 처리</span>
+    <span>4 / 7 · 천 번 돌리기</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var BOUNDS = {
+  newMin: [0.5, 10.0, 1], newMax: [0.5, 10.0, 1],
+  churnMin: [0.5, 15.0, 1], churnMax: [0.5, 15.0, 1],
+  priceMin: [40, 120, 0], priceMax: [40, 120, 0],
+  refurbMin: [20, 250, 0], refurbMax: [20, 250, 0]
+};
+var INPUT_MAP = {
+  newMin: "new-min", newMax: "new-max",
+  churnMin: "churn-min", churnMax: "churn-max",
+  priceMin: "price-min", priceMax: "price-max",
+  refurbMin: "refurb-min", refurbMax: "refurb-max"
+};
+
+function loadInitial() {
+  var saved = PH.kept("assumptions", null);
+  var base = D13.defaultAssumptions();
+  if (saved && typeof saved === "object" && isFinite(saved.newMin)) {
+    for (var k in base) {
+      if (base.hasOwnProperty(k) && saved.hasOwnProperty(k)) { base[k] = saved[k]; }
+    }
+  }
+  base.gateOn = !!PH.kept("p4gate", false);
+  return base;
+}
+
+var S = loadInitial();
+var R = null;
+var prevR = null;
+var anim = { active: false, mode: "drop", elapsed: 0, dur: 950 };
+var canvas = document.getElementById("sim-canvas");
+
+function clampState() {
+  var k, b;
+  for (k in BOUNDS) {
+    if (!BOUNDS.hasOwnProperty(k)) { continue; }
+    b = BOUNDS[k];
+    var v = Number(S[k]);
+    if (!isFinite(v)) { v = D13.defaultAssumptions()[k]; }
+    v = Math.max(b[0], Math.min(b[1], v));
+    S[k] = Number(v.toFixed(b[2]));
+  }
+  if (S.newMin > S.newMax) { S.newMax = S.newMin; }
+  if (S.churnMin > S.churnMax) { S.churnMax = S.churnMin; }
+  if (S.priceMin > S.priceMax) { S.priceMax = S.priceMin; }
+  if (S.refurbMin > S.refurbMax) { S.refurbMax = S.refurbMin; }
+}
+
+function syncInputs(skipId) {
+  var k, el, b;
+  for (k in INPUT_MAP) {
+    if (!INPUT_MAP.hasOwnProperty(k)) { continue; }
+    el = document.getElementById(INPUT_MAP[k]);
+    if (el && el.id !== skipId) {
+      b = BOUNDS[k];
+      el.value = b[2] > 0 ? S[k].toFixed(b[2]) : String(Math.round(S[k]));
+    }
+  }
+}
+
+function getPayload() {
+  return {
+    preset: S.preset, newMin: S.newMin, newMax: S.newMax,
+    churnMin: S.churnMin, churnMax: S.churnMax,
+    priceMin: S.priceMin, priceMax: S.priceMax,
+    refurbMin: S.refurbMin, refurbMax: S.refurbMax,
+    seed: S.seed
+  };
+}
+
+function saveState(persistKeep) {
+  var payload = getPayload();
+  D13.shSet("assumptions", payload);
+  if (persistKeep) {
+    PH.keep("assumptions", payload);
+    PH.keep("p4gate", S.gateOn);
+  }
+}
+
+function computeAndRender(animMode, skipInputId) {
+  clampState();
+  var gate = D13.defaultGate(S.gateOn);
+  prevR = R;
+  R = D13.runMonteCarlo(S, gate);
+
+  syncInputs(skipInputId);
+
+  var btns = document.querySelectorAll(".preset-row .btn");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("is-on", btns[i].getAttribute("data-preset") === S.preset);
+  }
+
+  var gt = document.getElementById("gate-toggle");
+  gt.textContent = S.gateOn ? "6개월 철수 관문: 켜짐 (3억 한도)" : "6개월 철수 관문: 꺼짐";
+  gt.className = S.gateOn ? "btn btn-gate-on" : "btn";
+
+  document.getElementById("seed-label").textContent = "씨앗 #" + S.seed + " · n=1,000";
+
+  var medEl = document.getElementById("stat-median");
+  medEl.textContent = D13.fmtEok(R.medianPnl);
+  medEl.className = "kpi-val tnum " + (R.medianPnl >= 0 ? "is-good" : (R.medianPnl < -3 ? "is-bad" : "is-gate"));
+
+  var lossPct = (R.loss3Count / R.n * 100).toFixed(1) + "%";
+  var lossEl = document.getElementById("stat-loss3");
+  lossEl.textContent = lossPct;
+  lossEl.className = "kpi-val tnum " + (R.loss3Count === 0 ? "is-good" : "is-bad");
+
+  var worstEl = document.getElementById("stat-worst");
+  worstEl.textContent = D13.fmtEok(R.minPnl);
+  worstEl.className = "kpi-val tnum " + (R.minPnl >= -3.0 - 1e-9 ? "is-gate" : "is-bad");
+
+  var profEl = document.getElementById("stat-profit");
+  profEl.textContent = (R.profitCount / R.n * 100).toFixed(1) + "%";
+  profEl.className = "kpi-val tnum is-good";
+
+  var vb = document.getElementById("sim-verdict");
+  if (S.gateOn) {
+    vb.className = "verdict-bar is-gate";
+    vb.textContent = "6개월 철수 관문 적용: 미달 " + PH.fmt(R.stoppedCount, 0) + "회가 조기 중단되어, 1,000회 최대 손실이 " + D13.fmtEok(R.minPnl) + " 원(3억 한도 이내)에서 멈춥니다.";
+  } else {
+    vb.className = "verdict-bar";
+    vb.textContent = "관문 없이 본사업을 강행하면 1,000회 중 " + PH.fmt(R.loss3Count, 0) + "회가 3억 원을 넘는 손실(최대 " + D13.fmtEok(R.minPnl) + " 원)로 이어집니다.";
+  }
+
+  if (animMode && !PH.still()) {
+    anim.active = true;
+    anim.mode = animMode;
+    anim.elapsed = 0;
+    anim.dur = (animMode === "morph") ? 450 : 950;
+    D13.drawBeadChart(canvas, { result: R, prev: prevR, gateOn: S.gateOn, progress: 0, mode: anim.mode });
+  } else {
+    anim.active = false;
+    D13.drawBeadChart(canvas, { result: R, gateOn: S.gateOn, progress: 1, mode: "drop" });
+  }
+}
+
+/* Events */
+document.querySelector(".preset-row").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-preset]");
+  if (!b) { return; }
+  var id = b.getAttribute("data-preset");
+  var pr = D13.DATA.presets[id];
+  if (!pr) { return; }
+  S.preset = id;
+  S.newMin = pr.newMin; S.newMax = pr.newMax;
+  S.churnMin = pr.churnMin; S.churnMax = pr.churnMax;
+  S.priceMin = pr.priceMin; S.priceMax = pr.priceMax;
+  S.refurbMin = pr.refurbMin; S.refurbMax = pr.refurbMax;
+  saveState(true);
+  computeAndRender("drop");
+});
+
+document.querySelector(".param-list").addEventListener("click", function (e) {
+  var b = e.target.closest("button.step-btn");
+  if (!b) { return; }
+  var k = b.getAttribute("data-k");
+  var d = Number(b.getAttribute("data-d"));
+  S[k] = Number(S[k]) + d;
+  S.preset = "custom";
+  saveState(true);
+  computeAndRender("drop");
+});
+
+function bindInput(k, id) {
+  var el = document.getElementById(id);
+  function commit() {
+    var raw = String(el.value).trim();
+    var num = Number(raw);
+    if (raw === "" || !isFinite(num)) {
+      syncInputs();
+      return;
+    }
+    S[k] = num;
+    S.preset = "custom";
+    saveState(true);
+    computeAndRender("drop");
+  }
+  el.addEventListener("change", commit);
+  el.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { commit(); el.blur(); } });
+}
+for (var key in INPUT_MAP) { if (INPUT_MAP.hasOwnProperty(key)) { bindInput(key, INPUT_MAP[key]); } }
+
+document.getElementById("run-sim").addEventListener("click", function () {
+  saveState(true);
+  computeAndRender("drop");
+});
+
+document.getElementById("reseed-sim").addEventListener("click", function () {
+  S.seed = S.seed + 1;
+  saveState(true);
+  computeAndRender("drop");
+});
+
+document.getElementById("gate-toggle").addEventListener("click", function () {
+  S.gateOn = !S.gateOn;
+  saveState(true);
+  computeAndRender("morph");
+});
+
+document.getElementById("reset-p4").addEventListener("click", function () {
+  S = D13.defaultAssumptions();
+  S.gateOn = false;
+  PH.keep("assumptions", null);
+  PH.keep("p4gate", null);
+  D13.shSet("assumptions", getPayload());
+  computeAndRender("drop");
+});
+
+PH.loop(function (t, dt) {
+  if (!anim.active) { return; }
+  anim.elapsed += dt;
+  var p = Math.min(1, anim.elapsed / anim.dur);
+  D13.drawBeadChart(canvas, { result: R, prev: prevR, gateOn: S.gateOn, progress: p, mode: anim.mode });
+  if (p >= 1) { anim.active = false; }
+});
+
+PH.onShow(function () {
+  D13.drawBeadChart(canvas, { result: R, gateOn: S.gateOn, progress: 1, mode: "drop" });
+});
+PH.onResize(function () {
+  D13.drawBeadChart(canvas, { result: R, gateOn: S.gateOn, progress: 1, mode: "drop" });
+});
+
+/* Initial render + publish initial assumptions to shared store */
+D13.shSet("assumptions", getPayload());
+computeAndRender(null);
+
+/* Probe helpers */
+D13.zero = function () {
+  PH.keep("assumptions", null);
+  PH.keep("p4gate", null);
+  D13.shDel("assumptions");
+  S = D13.defaultAssumptions();
+  S.gateOn = false;
+  computeAndRender(null);
+};
+
+D13.probe = function () {
+  if (!S.gateOn) {
+    return "n=" + R.n + ";preset=" + S.preset + ";gate=0;hasTail=" + (R.loss3Count > 0);
+  }
+  return "n=" + R.n + ";preset=" + S.preset + ";gate=1;capped3=" + (R.minPnl >= -3.0 - 1e-9) + ";loss3=" + R.loss3Count;
+};
+</script>
+</body>
+</html>

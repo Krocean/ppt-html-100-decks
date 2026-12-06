@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>상태 넷: 불러오는 중, 비었음, 오류, 품절</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .st-phone {
+    position: absolute;
+    left: 68px; top: 108px; width: 360px; height: 584px;
+  }
+  .st-right {
+    position: absolute;
+    left: 472px; top: 108px; width: 756px; height: 584px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .st-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  .st-tab {
+    height: 56px; padding: 0 10px;
+    font-size: 18px; font-weight: 700;
+  }
+  .spec-card {
+    flex: 1;
+    padding: 22px 24px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .spec-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  }
+  .spec-title { font-size: 26px; font-weight: 800; color: var(--dk-ink); }
+  .spec-code { font-size: 18px; font-weight: 700; color: var(--dk-accent); }
+  .spec-when { font-size: 18px; color: var(--dk-ink2); }
+
+  table.spec-tbl {
+    width: 100%; border-collapse: collapse;
+    font: inherit; color: inherit;
+    margin-top: 4px;
+  }
+  table.spec-tbl th, table.spec-tbl td {
+    padding: 13px 12px;
+    border-top: 1px solid var(--dk-line);
+    font-size: 18px; line-height: 1.4;
+    text-align: left; vertical-align: top;
+  }
+  table.spec-tbl th {
+    width: 172px; font-weight: 700; color: var(--dk-accent);
+  }
+  table.spec-tbl td { color: var(--dk-ink); word-break: keep-all; }
+
+  .live-box {
+    height: 128px;
+    padding: 18px 24px;
+    border-radius: 16px;
+    border: 1px solid var(--dk-line);
+    background: #10141B;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .live-copy { display: flex; flex-direction: column; gap: 6px; }
+  .live-t { font-size: 18px; font-weight: 700; color: var(--dk-accent); }
+  .live-d { font-size: 18px; color: var(--dk-ink); }
+</style>
+</head>
+<body>
+<main class="slide">
+  <div class="spotlight" style="left:-10px;top:40px;width:540px;height:640px;"></div>
+  <header class="topbar">
+    <span class="fig-meta">FIG 04 · 오븐종 리디자인 시안</span>
+    <span class="fig-meta">04 / 10</span>
+  </header>
+  <h1 class="slide-title stage-in">평소 화면보다 예외 상태 넷이 신뢰를 가릅니다</h1>
+
+  <div class="phone st-phone stage-in">
+    <div class="phone-screen" id="phone-screen"></div>
+  </div>
+
+  <section class="st-right stage-in">
+    <div class="st-tabs">
+      <button type="button" class="chip st-tab is-on" id="st-loading">01 불러오는 중</button>
+      <button type="button" class="chip st-tab" id="st-empty">02 비었음</button>
+      <button type="button" class="chip st-tab" id="st-error">03 오류</button>
+      <button type="button" class="chip st-tab" id="st-soldout">04 전체 품절</button>
+    </div>
+
+    <div class="panel spec-card">
+      <div class="spec-head">
+        <span class="spec-title" id="sp-title">불러오는 중</span>
+        <span class="spec-code" id="sp-code">STATE 01 / 04</span>
+      </div>
+      <div class="spec-when" id="sp-when"></div>
+      <table class="spec-tbl">
+        <tr><th>무엇을 보여 주나</th><td id="sp-show"></td></tr>
+        <tr><th>다음 행동 버튼</th><td id="sp-action"></td></tr>
+        <tr><th>개발 전달 조건</th><td id="sp-dev"></td></tr>
+      </table>
+    </div>
+
+    <div class="live-box">
+      <div class="live-copy">
+        <span class="live-t">화면 안에서 직접 시험</span>
+        <span class="live-d" id="st-live-msg">스켈레톤은 실제 카드와 같은 높이를 유지합니다.</span>
+      </div>
+      <button type="button" class="btn btn-ghost" id="st-reset-btn">상태 초기화</button>
+    </div>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function defaultState() {
+  return { state: "loading", recovered: false, alertOn: false, scheduleOpen: false };
+}
+
+var S = defaultState();
+
+function render() {
+  var st = D79.DATA.states[S.state] || D79.DATA.states.loading;
+  D79.renderNewHome(document.getElementById("phone-screen"), {
+    storeKey: "short",
+    photo: true,
+    scale: 100,
+    count: 6,
+    showCats: S.recovered,
+    state: S.state,
+    recovered: S.recovered,
+    alertOn: S.alertOn,
+    scheduleOpen: S.scheduleOpen
+  });
+
+  var keys = ["loading", "empty", "error", "soldout"];
+  for (var i = 0; i < keys.length; i++) {
+    document.getElementById("st-" + keys[i]).classList.toggle("is-on", S.state === keys[i]);
+  }
+  document.getElementById("sp-title").textContent = st.name;
+  document.getElementById("sp-code").textContent = "STATE " + st.code + " / 04";
+  document.getElementById("sp-when").textContent = st.when;
+  document.getElementById("sp-show").textContent = st.show;
+  document.getElementById("sp-action").textContent = st.action;
+  document.getElementById("sp-dev").textContent = st.dev;
+
+  var msg = "스켈레톤은 실제 카드와 같은 높이를 유지합니다.";
+  if (S.state === "empty") {
+    msg = S.scheduleOpen ? "출고 시간표 3줄이 카드 아래로 펼쳐졌습니다." : "폰 안의 '출고 시간표 보기' 버튼을 눌러 보세요.";
+  } else if (S.state === "error") {
+    msg = S.recovered ? "복구됨 · 정상 목록 6종이 그 자리에서 다시 열렸습니다." : "폰 안의 '다시 불러오기'를 누르면 정상 목록으로 복구됩니다.";
+  } else if (S.state === "soldout") {
+    msg = S.alertOn ? "내일 08:30 오픈 알림이 예약되었습니다." : "폰 하단의 '내일 08:30 오픈 알림 받기'를 눌러 보세요.";
+  }
+  document.getElementById("st-live-msg").textContent = msg;
+}
+
+function setSt(k) {
+  S.state = k;
+  S.recovered = false;
+  S.scheduleOpen = false;
+  render();
+}
+
+document.getElementById("st-loading").addEventListener("click", function () { setSt("loading"); });
+document.getElementById("st-empty").addEventListener("click", function () { setSt("empty"); });
+document.getElementById("st-error").addEventListener("click", function () { setSt("error"); });
+document.getElementById("st-soldout").addEventListener("click", function () { setSt("soldout"); });
+document.getElementById("st-reset-btn").addEventListener("click", function () { D79.zero(); });
+
+document.getElementById("phone-screen").addEventListener("click", function (e) {
+  if (e.target.closest("#phone-retry")) { S.recovered = true; render(); return; }
+  if (e.target.closest("#phone-alert")) { S.alertOn = !S.alertOn; render(); return; }
+  if (e.target.closest("#phone-sched")) { S.scheduleOpen = !S.scheduleOpen; render(); return; }
+});
+
+D79.probe = function () {
+  return "state=" + S.state + ";recovered=" + S.recovered + ";alert=" + S.alertOn + ";phoneOverflow=" + D79.phoneOverflowCount();
+};
+
+D79.zero = function () {
+  S = defaultState();
+  render();
+};
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

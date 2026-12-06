@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>지금 무릎</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Allow data-zoom elements to scale freely without ancestor clipping (brief.md 3.1 & 6) */
+  .slide {
+    overflow: visible;
+  }
+
+  /* Film panel (x 40..640, y 104..612) — NO overflow/transform/filter */
+  .film-panel {
+    position: absolute;
+    left: 40px;
+    top: 104px;
+    width: 600px;
+    height: 508px;
+    background: var(--k-film);
+    border-radius: 8px;
+  }
+
+  .knee-box {
+    position: absolute;
+    top: 20px;
+    width: 270px;
+    height: 347px;
+    background: var(--k-film);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 6px;
+  }
+
+  #kneeR { left: 24px; }
+  #kneeL { left: 306px; }
+
+  .knee-box svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .knee-box .mark-layer {
+    display: none;
+  }
+
+  .film-panel.is-marked .knee-box .mark-layer {
+    display: inline;
+  }
+
+  .knee-cap {
+    position: absolute;
+    top: 374px;
+    width: 270px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+
+  .knee-cap.cap-r { left: 24px; }
+  .knee-cap.cap-l { left: 306px; }
+
+  .film-bar {
+    position: absolute;
+    left: 24px;
+    top: 410px;
+    width: 552px;
+  }
+
+  #markBtn {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+
+  #markBtn.is-on {
+    border-color: #FFFFFF;
+  }
+
+  .film-notes {
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 23px;
+    color: #FFFFFF;
+  }
+
+  .film-notes p {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  /* Right panel: things no longer possible (x 664..1240) */
+  .cant-title {
+    position: absolute;
+    left: 664px;
+    top: 104px;
+    width: 576px;
+    height: 36px;
+    line-height: 36px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--k-ink);
+  }
+
+  .cant-grid {
+    position: absolute;
+    left: 664px;
+    top: 148px;
+    width: 576px;
+    height: 352px;
+    display: grid;
+    grid-template-columns: repeat(3, 180px);
+    grid-template-rows: repeat(2, 168px);
+    column-gap: 18px;
+    row-gap: 16px;
+  }
+
+  .cant {
+    position: relative;
+    width: 180px;
+    height: 168px;
+    padding: 16px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    --pic-bg: var(--k-surface);
+  }
+
+  .cant.is-full {
+    border: 1px solid var(--k-line);
+    color: var(--k-ink2);
+    font-weight: 400;
+  }
+
+  .cant-ord {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    border-radius: 50%;
+    background: var(--k-surface);
+    color: var(--k-ink);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    display: none;
+  }
+
+  .cant.is-on .cant-ord {
+    display: block;
+  }
+
+  .cant-pic {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .cant-pic svg {
+    width: 72px;
+    height: 72px;
+    display: block;
+  }
+
+  .cant-lbl {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 26px;
+    max-height: 52px;
+  }
+
+  .cant.is-on .cant-lbl {
+    font-weight: 700;
+  }
+
+  /* Summary & hint under grid (y 512..600) */
+  .cant-summary {
+    position: absolute;
+    left: 664px;
+    top: 512px;
+    width: 576px;
+    height: 94px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  #cantLine {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 28px;
+    color: var(--k-ink);
+  }
+
+  #cantLine.is-empty {
+    font-weight: 400;
+    color: var(--k-ink2);
+  }
+
+  #cantHint {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+    color: var(--k-ink);
+  }
+
+  #cantHint[hidden] {
+    display: none;
+  }
+
+  /* Intake memo bar (y 622..658) */
+  .memo-bar {
+    position: absolute;
+    left: 40px;
+    top: 622px;
+    width: 1200px;
+    height: 36px;
+    line-height: 34px;
+    padding: 0 14px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-line);
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--k-ink2);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="crumb">열두계단정형외과의원 · 무릎 수술 시기 상담 · 2030. 6. 12. · 1/4</div>
+  <h1 id="h1">오른쪽 무릎은 뼈 사이 틈이 거의 남지 않았습니다</h1>
+
+  <div class="hdr-acts">
+    <button type="button" id="reset" class="btn-hdr">처음으로</button>
+  </div>
+
+  <!-- Dark film panel (x 40..640, y 104..612) -->
+  <div class="film-panel" id="filmPanel">
+    <div id="kneeR" class="knee-box" data-zoom aria-label="오른쪽 무릎 말기(4단계) 그림">
+      <svg viewBox="0 0 280 360" width="270" height="347" aria-hidden="true">
+        <path d="M105 0 L100 90 C96 122 78 138 76 162 C76 184 100 190 124 186 C132 185 135 178 140 178 C145 178 148 185 156 186 C180 190 204 189 204 162 C202 138 184 122 180 90 L175 0 Z" fill="#C9D1DA" fill-opacity="0.92"/>
+        <ellipse cx="140" cy="138" rx="31" ry="35" fill="#E6EBF0" fill-opacity="0.28"/>
+        <g transform="rotate(4 140 196)">
+          <path d="M58 216 C68 212 75 220 73 236 L71 420 L56 420 L54 236 C52 226 54 218 58 216 Z" fill="#C9D1DA" fill-opacity="0.7"/>
+          <path d="M78 200 C100 197 124 197 133 195 L140 188 L147 195 C156 192 180 188 202 189 C204 214 190 236 182 262 L178 420 L104 420 L100 262 C92 236 76 214 78 200 Z" fill="#C9D1DA" fill-opacity="0.92"/>
+          <path d="M201 190 L214 196 L201 203 Z" fill="#C9D1DA" fill-opacity="0.92"/>
+        </g>
+        <path d="M203 168 L215 174 L203 181 Z" fill="#C9D1DA" fill-opacity="0.92"/>
+        <path d="M152 187 C168 190 188 189 203 186" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.85" stroke-linecap="round"/>
+        <text x="16" y="30" fill="#FFFFFF" font-size="20" font-weight="700" font-family="Noto Sans KR, Malgun Gothic, sans-serif">R</text>
+        <g class="mark-layer">
+          <ellipse cx="178" cy="188" rx="36" ry="15" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle cx="208" cy="196" r="10" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="209" cy="174" r="10" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="68" y1="84" x2="152" y2="176" stroke="#FFFFFF" stroke-width="1.5"/>
+          <line x1="232" y1="84" x2="213" y2="165" stroke="#FFFFFF" stroke-width="1.5"/>
+          <text x="10" y="54" fill="#FFFFFF" font-size="20" font-weight="700" letter-spacing="-0.03em" font-family="Noto Sans KR, Malgun Gothic, sans-serif">틈이 거의</text>
+          <text x="10" y="78" fill="#FFFFFF" font-size="20" font-weight="700" letter-spacing="-0.03em" font-family="Noto Sans KR, Malgun Gothic, sans-serif">없는 자리</text>
+          <text x="272" y="30" text-anchor="end" fill="#FFFFFF" font-size="20" font-weight="700" letter-spacing="-0.03em" font-family="Noto Sans KR, Malgun Gothic, sans-serif">뼈가</text>
+          <text x="272" y="53" text-anchor="end" fill="#FFFFFF" font-size="20" font-weight="700" letter-spacing="-0.03em" font-family="Noto Sans KR, Malgun Gothic, sans-serif">덧자란</text>
+          <text x="272" y="76" text-anchor="end" fill="#FFFFFF" font-size="20" font-weight="700" letter-spacing="-0.03em" font-family="Noto Sans KR, Malgun Gothic, sans-serif">자리</text>
+        </g>
+      </svg>
+    </div>
+
+    <div id="kneeL" class="knee-box" data-zoom aria-label="왼쪽 무릎 중간(2단계) 그림">
+      <svg viewBox="0 0 280 360" width="270" height="347" aria-hidden="true">
+        <g transform="translate(280,0) scale(-1,1)">
+          <path d="M105 0 L100 90 C96 122 78 138 76 162 C76 184 100 190 124 186 C132 185 135 178 140 178 C145 178 148 185 156 186 C180 190 204 184 204 162 C202 138 184 122 180 90 L175 0 Z" fill="#C9D1DA" fill-opacity="0.92"/>
+          <ellipse cx="140" cy="138" rx="31" ry="35" fill="#E6EBF0" fill-opacity="0.28"/>
+          <path d="M58 216 C68 212 75 220 73 236 L71 420 L56 420 L54 236 C52 226 54 218 58 216 Z" fill="#C9D1DA" fill-opacity="0.7"/>
+          <path d="M78 197 C100 194 124 197 133 195 L140 188 L147 195 C156 197 180 194 202 197 C204 214 190 236 182 262 L178 420 L104 420 L100 262 C92 236 76 214 78 197 Z" fill="#C9D1DA" fill-opacity="0.92"/>
+        </g>
+        <text x="250" y="30" fill="#FFFFFF" font-size="20" font-weight="700" font-family="Noto Sans KR, Malgun Gothic, sans-serif">L</text>
+        <g class="mark-layer">
+          <ellipse cx="102" cy="190" rx="36" ry="15" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5 4"/>
+          <line x1="56" y1="68" x2="94" y2="175" stroke="#FFFFFF" stroke-width="1.5"/>
+          <text x="10" y="38" fill="#FFFFFF" font-size="20" font-weight="700" letter-spacing="-0.03em" font-family="Noto Sans KR, Malgun Gothic, sans-serif">틈이 남아</text>
+          <text x="10" y="62" fill="#FFFFFF" font-size="20" font-weight="700" letter-spacing="-0.03em" font-family="Noto Sans KR, Malgun Gothic, sans-serif">있는 자리</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="knee-cap cap-r">오른쪽 · 말기(4단계)</div>
+    <div class="knee-cap cap-l">왼쪽 · 중간(2단계)</div>
+
+    <div class="film-bar">
+      <button type="button" id="markBtn">닳은 자리 표시</button>
+      <div class="film-notes">
+        <p>그림을 누르면 커집니다. 펜은 오른쪽 아래 구석에 있습니다.</p>
+        <p>실제 사진이 아니라 본떠 그린 그림입니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right side: patient limitations -->
+  <div class="cant-title">요즘 못 하게 된 것 (셋까지)</div>
+  <div class="cant-grid" id="cantGrid"></div>
+
+  <div class="cant-summary">
+    <div id="cantLine" class="is-empty">구영순 님께 여쭙고 누릅니다.</div>
+    <div id="cantHint" hidden>셋까지 고릅니다. 바꾸려면 고른 것을 다시 눌러 뺍니다.</div>
+  </div>
+
+  <div class="memo-bar">67세 · 오른쪽 무릎 퇴행성 관절염 말기 · 약과 물리치료 3년 · 가을에 따님 결혼식(날짜는 진료 때 확인)</div>
+
+  <div class="foot">지어낸 예시이며 진료 자료가 아닙니다. 병원과 환자, 날짜는 지어낸 것이고 그림은 실제 엑스레이가 아닙니다.</div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var CANT_ITEMS = D82.DATA.cant;
+var CANT_MAP = {};
+var CANT_IDS = [];
+(function () {
+  var i;
+  for (i = 0; i < CANT_ITEMS.length; i++) {
+    CANT_MAP[CANT_ITEMS[i].id] = CANT_ITEMS[i];
+    CANT_IDS.push(CANT_ITEMS[i].id);
+  }
+}());
+
+var CIRCLED = ["①", "②", "③"];
+
+function cleanCant(arr) {
+  if (!Array.isArray(arr)) { return []; }
+  var out = [], i, v;
+  for (i = 0; i < arr.length; i++) {
+    v = arr[i];
+    if (CANT_IDS.indexOf(v) >= 0 && out.indexOf(v) < 0) {
+      out.push(v);
+      if (out.length >= 3) { break; }
+    }
+  }
+  return out;
+}
+
+var savedCant = cleanCant(PH.kept("cant", []));
+var savedMark = PH.kept("mark", 0) ? 1 : 0;
+
+var S = {
+  cant: savedCant,
+  mark: savedMark,
+  hint: 0
+};
+
+D82.shSet("cant", S.cant.slice());
+
+var elFilm = document.getElementById("filmPanel");
+var elMarkBtn = document.getElementById("markBtn");
+var elReset = document.getElementById("reset");
+var elCantGrid = document.getElementById("cantGrid");
+var elCantLine = document.getElementById("cantLine");
+var elCantHint = document.getElementById("cantHint");
+
+function buildCantButtons() {
+  var html = "", i, it;
+  for (i = 0; i < CANT_ITEMS.length; i++) {
+    it = CANT_ITEMS[i];
+    html += '<button type="button" class="cant" id="c-' + it.id + '" data-id="' + it.id + '">' +
+      '<span class="cant-ord" aria-hidden="true"></span>' +
+      '<span class="cant-pic">' + D82.pic(it.pic) + '</span>' +
+      '<span class="cant-lbl">' + it.label + '</span>' +
+      '</button>';
+  }
+  elCantGrid.innerHTML = html;
+}
+
+function render() {
+  var i, it, btn, idx, ordEl;
+  var full = S.cant.length >= 3;
+
+  PH.toggle(elFilm, "is-marked", S.mark === 1);
+  PH.toggle(elMarkBtn, "is-on", S.mark === 1);
+  elMarkBtn.textContent = S.mark === 1 ? "닳은 자리 숨기기" : "닳은 자리 표시";
+
+  for (i = 0; i < CANT_ITEMS.length; i++) {
+    it = CANT_ITEMS[i];
+    btn = document.getElementById("c-" + it.id);
+    idx = S.cant.indexOf(it.id);
+    PH.toggle(btn, "is-on", idx >= 0);
+    PH.toggle(btn, "is-full", idx < 0 && full);
+    ordEl = btn.querySelector(".cant-ord");
+    ordEl.textContent = idx >= 0 ? String(idx + 1) : "";
+  }
+
+  if (S.cant.length === 0) {
+    elCantLine.textContent = "구영순 님께 여쭙고 누릅니다.";
+    PH.add(elCantLine, "is-empty");
+  } else {
+    var parts = [];
+    for (i = 0; i < S.cant.length; i++) {
+      parts.push(CIRCLED[i] + " " + CANT_MAP[S.cant[i]].label);
+    }
+    elCantLine.textContent = parts.join(" ");
+    PH.remove(elCantLine, "is-empty");
+  }
+
+  elCantHint.hidden = (S.hint !== 1);
+}
+
+elCantGrid.addEventListener("click", function (e) {
+  var btn = e.target.closest("button.cant");
+  if (!btn) { return; }
+  var id = btn.getAttribute("data-id");
+  var idx = S.cant.indexOf(id);
+  if (idx >= 0) {
+    S.cant.splice(idx, 1);
+    S.hint = 0;
+    PH.keep("cant", S.cant.slice());
+    D82.shSet("cant", S.cant.slice());
+  } else if (S.cant.length < 3) {
+    S.cant.push(id);
+    S.hint = 0;
+    PH.keep("cant", S.cant.slice());
+    D82.shSet("cant", S.cant.slice());
+  } else {
+    S.hint = 1;
+  }
+  render();
+});
+
+elMarkBtn.addEventListener("click", function () {
+  S.mark = S.mark ? 0 : 1;
+  S.hint = 0;
+  PH.keep("mark", S.mark);
+  render();
+});
+
+elReset.addEventListener("click", function () {
+  S.cant = [];
+  S.mark = 0;
+  S.hint = 0;
+  PH.keep("cant", null);
+  PH.keep("mark", null);
+  D82.shSet("cant", []);
+  render();
+});
+
+D82.probe = function () {
+  return "cant=" + S.cant.join(",") + ";mark=" + S.mark + ";hint=" + S.hint;
+};
+
+D82.set = function (obj) {
+  obj = obj || {};
+  if (obj.hasOwnProperty("cant")) { S.cant = cleanCant(obj.cant); }
+  if (obj.hasOwnProperty("mark")) { S.mark = obj.mark ? 1 : 0; }
+  if (obj.hasOwnProperty("hint")) { S.hint = obj.hint ? 1 : 0; }
+  render();
+};
+
+D82.zero = function () {
+  PH.keep("cant", null);
+  PH.keep("mark", null);
+  D82.shSet("cant", []);
+  S.cant = [];
+  S.mark = 0;
+  S.hint = 0;
+  render();
+};
+
+buildCantButtons();
+render();
+PH.onShow(function () { render(); });
+</script>
+</body>
+</html>

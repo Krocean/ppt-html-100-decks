@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>지금, 한 사람의 영수증</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-stage {
+    display: flex;
+    gap: 32px;
+    height: 570px;
+  }
+  .s3-left {
+    width: 620px;
+    flex: 0 0 620px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s3-toolbar {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .s3-sorts {
+    display: flex;
+    gap: 8px;
+  }
+  .s3-summary {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rc-ink2);
+    white-space: nowrap;
+  }
+  .s3-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 200px);
+    grid-template-rows: repeat(8, 56px);
+    gap: 9px 10px;
+    width: 620px;
+    height: 511px;
+  }
+  .m-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 200px;
+    height: 56px;
+    padding: 0 12px;
+    background: var(--rc-paper);
+    border: 1px solid #C8C4B8;
+    border-radius: 4px;
+    color: var(--rc-ink);
+    font-size: 18px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .m-btn:hover {
+    background: var(--rc-paper-alt);
+    border-color: var(--rc-ink);
+  }
+  .m-btn.is-on {
+    background: var(--rc-ink);
+    border-color: var(--rc-ink);
+    color: var(--rc-paper);
+  }
+  .m-name {
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .m-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .m-visits {
+    color: var(--rc-ink2);
+    font-weight: 500;
+  }
+  .m-btn.is-on .m-visits {
+    color: #D8D6CE;
+  }
+  .m-sign {
+    font-weight: 700;
+    width: 14px;
+    text-align: center;
+  }
+  .m-btn.is-on .m-sign.rc-pos { color: #FFB4AE; }
+  .m-btn.is-on .m-sign.rc-neg { color: #9AE6BE; }
+
+  .s3-quick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 200px;
+    height: 56px;
+    padding: 0 10px;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .s3-quick-min {
+    background: var(--rc-green-soft);
+    border: 2px solid var(--rc-green);
+    color: var(--rc-green);
+  }
+  .s3-quick-min:hover {
+    background: var(--rc-green);
+    color: var(--rc-paper);
+  }
+  .s3-quick-max {
+    background: var(--rc-red-soft);
+    border: 2px solid var(--rc-red);
+    color: var(--rc-red);
+  }
+  .s3-quick-max:hover {
+    background: var(--rc-red);
+    color: var(--rc-paper);
+  }
+
+  /* Right receipt */
+  .s3-right {
+    width: 548px;
+    flex: 0 0 548px;
+    height: 570px;
+    display: flex;
+    flex-direction: column;
+  }
+  #person-zoom {
+    height: 100%;
+    padding: 18px 28px 16px;
+    background: var(--rc-paper);
+    display: flex;
+    flex-direction: column;
+  }
+  #person-zoom .rc-dot-rule {
+    margin: 9px 0;
+  }
+  #person-zoom .rc-solid-rule,
+  #person-zoom .rc-double-rule {
+    margin: 8px 0;
+  }
+  .rc-print-inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .p-top-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    color: var(--rc-ink2);
+    margin-bottom: 4px;
+  }
+  .p-top-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+  }
+  #rc-name {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--rc-ink);
+  }
+  #rc-attend {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rc-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .p-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    height: 35px;
+    font-size: 19px;
+    color: var(--rc-ink);
+  }
+  .p-row-label {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .p-row-qty {
+    font-size: 18px;
+    color: var(--rc-ink2);
+    font-variant-numeric: tabular-nums;
+  }
+  .p-row-amt {
+    font-size: 19px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .p-sub-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    height: 42px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--rc-ink);
+  }
+  .p-diff-box {
+    margin-top: 4px;
+    padding: 12px 16px;
+    border-radius: 4px;
+    border: 1px solid #C8C4B8;
+  }
+  .p-diff-box.is-pos {
+    background: var(--rc-red-soft);
+    border-color: #E2B3AF;
+  }
+  .p-diff-box.is-neg {
+    background: var(--rc-green-soft);
+    border-color: #B4D8C4;
+  }
+  .p-diff-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .p-diff-label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rc-ink);
+  }
+  #rc-diff {
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  #rc-verdict {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rc-ink);
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+<div class="rc-page" id="slide-root">
+  <header class="rc-head">
+    <div class="rc-head-left">
+      <p class="rc-eyebrow">03 · 지금 — 회원별 2026년 영수증</p>
+      <h1 class="rc-title">이름을 누르면 올해 낸 돈과 쓰인 돈이 영수증으로 찍힙니다</h1>
+    </div>
+    <div class="rc-head-right">
+      <button type="button" id="mask-btn" class="rc-btn rc-btn-ghost rc-btn-sm">이름 가리기: 꺼짐</button>
+    </div>
+  </header>
+
+  <main class="rc-stage s3-stage">
+    <section class="s3-left" aria-label="회원 명단">
+      <div class="s3-toolbar">
+        <div class="s3-sorts">
+          <button type="button" id="sort-name" class="rc-btn rc-btn-ghost rc-btn-sm is-on">가나다순</button>
+          <button type="button" id="sort-visits" class="rc-btn rc-btn-ghost rc-btn-sm">출석순</button>
+          <button type="button" id="sort-diff" class="rc-btn rc-btn-ghost rc-btn-sm">차액순</button>
+        </div>
+        <span class="s3-summary">더 씀 9명 · 덜 씀 13명</span>
+      </div>
+      <div class="s3-grid" id="member-list"></div>
+    </section>
+
+    <section class="s3-right rc-slip" id="person-receipt" aria-label="개인 영수증">
+      <div id="person-zoom" data-zoom>
+        <div class="rc-print-inner" id="print-inner">
+          <div class="p-top-meta">
+            <span>새벽깃 배드민턴 모임 · 2026 개인 결산</span>
+            <span id="rc-no" class="rc-num">NO.2026-09</span>
+          </div>
+          <div class="p-top-main">
+            <span id="rc-name" data-clip-check>박성민 님</span>
+            <span id="rc-attend" data-clip-check>출석 40회 / 48회 (83%)</span>
+          </div>
+          <hr class="rc-dot-rule">
+          <div class="p-row">
+            <span class="p-row-label">2026년 균등 회비 <span class="p-row-qty">(월 2만 × 12)</span></span>
+            <span class="p-row-amt" id="rc-paid">240,000원</span>
+          </div>
+          <hr class="rc-dot-rule">
+          <div class="p-row">
+            <span class="p-row-label">대관료 <span class="p-row-qty" id="rc-q-court">40회 × 4,000원</span></span>
+            <span class="p-row-amt" id="rc-v-court">160,000원</span>
+          </div>
+          <div class="p-row">
+            <span class="p-row-label">셔틀콕 <span class="p-row-qty" id="rc-q-shuttle">40회 × 3,000원</span></span>
+            <span class="p-row-amt" id="rc-v-shuttle">120,000원</span>
+          </div>
+          <div class="p-row">
+            <span class="p-row-label">회식 <span class="p-row-qty" id="rc-q-dinner">4회 × 20,000원</span></span>
+            <span class="p-row-amt" id="rc-v-dinner">80,000원</span>
+          </div>
+          <div class="p-row">
+            <span class="p-row-label">대회 지원 <span class="p-row-qty" id="rc-q-match">2회 × 30,000원</span></span>
+            <span class="p-row-amt" id="rc-v-match">60,000원</span>
+          </div>
+          <hr class="rc-solid-rule">
+          <div class="p-sub-row">
+            <span>올해 쓰인 돈 합계</span>
+            <span class="rc-num" id="rc-used">420,000원</span>
+          </div>
+          <div class="rc-double-rule"></div>
+          <div class="p-diff-box is-pos" id="rc-diff-box">
+            <div class="p-diff-top">
+              <span class="p-diff-label">낸 돈과 쓰인 돈의 차이</span>
+              <span id="rc-diff" class="rc-pos">+180,000원 더 씀</span>
+            </div>
+            <p id="rc-verdict" data-clip-check>낸 회비 240,000원보다 180,000원 더 쓰였습니다.</p>
+          </div>
+          <div class="rc-barcode-wrap">
+            <div id="rc-barcode"></div>
+            <span class="rc-barcode-code" id="rc-code">NO.2026-M09 · CLICK TO ZOOM</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rc-foot">
+    <span class="rc-foot-guide">이름을 누르면 그 회원의 올해 영수증이 찍힙니다. · 오른쪽 영수증을 누르면 크게 볼 수 있습니다.</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  selId: PH.kept("selId", R98.shGet("selId", "m09")),
+  sort: "name",
+  masked: !!PH.kept("masked", R98.shGet("masked", false))
+};
+
+function validSel(id) {
+  for (var i = 0; i < R98.DATA.members.length; i++) {
+    if (R98.DATA.members[i].id === id) { return id; }
+  }
+  return "m09";
+}
+S.selId = validSel(S.selId);
+
+function sortedMembers() {
+  var list = R98.DATA.members.slice();
+  if (S.sort === "visits") {
+    list.sort(function (a, b) { return b.visits - a.visits || (a.id < b.id ? -1 : 1); });
+  } else if (S.sort === "diff") {
+    list.sort(function (a, b) {
+      var da = Math.abs(R98.memberCalc(a).diff);
+      var db = Math.abs(R98.memberCalc(b).diff);
+      return db - da || (a.id < b.id ? -1 : 1);
+    });
+  }
+  return list;
+}
+
+function triggerPrintTick() {
+  if (PH.still()) { return; }
+  var inner = document.getElementById("print-inner");
+  inner.classList.remove("is-printing");
+  void inner.offsetWidth;
+  inner.classList.add("is-printing");
+}
+
+function renderList() {
+  var grid = document.getElementById("member-list");
+  var list = sortedMembers();
+  var html = "";
+  for (var i = 0; i < list.length; i++) {
+    var m = list[i];
+    var c = R98.memberCalc(m);
+    var on = m.id === S.selId ? " is-on" : "";
+    var signCls = c.diff > 0 ? "rc-pos" : "rc-neg";
+    var signTxt = c.diff > 0 ? "+" : "-";
+    html += '<button type="button" class="m-btn' + on + '" data-id="' + m.id + '" data-clip-check>' +
+      '<span class="m-name">' + R98.displayName(m, S.masked, false) + '</span>' +
+      '<span class="m-meta"><span class="m-visits">' + m.visits + '회</span><span class="m-sign ' + signCls + '">' + signTxt + '</span></span>' +
+      '</button>';
+  }
+  html += '<button type="button" id="pick-min" class="s3-quick s3-quick-min" data-clip-check>최소 3회 보기</button>';
+  html += '<button type="button" id="pick-max" class="s3-quick s3-quick-max" data-clip-check>최다 40회 보기</button>';
+  grid.innerHTML = html;
+}
+
+function renderReceipt() {
+  var m = R98.byId(S.selId);
+  var c = R98.memberCalc(m);
+  var pct = Math.round((m.visits / R98.DATA.sessions) * 100);
+  document.getElementById("rc-no").textContent = "NO.2026-" + m.no;
+  document.getElementById("rc-name").textContent = R98.displayName(m, S.masked, true);
+  document.getElementById("rc-attend").textContent = "출석 " + m.visits + "회 / 48회 (" + pct + "%)";
+  document.getElementById("rc-paid").textContent = R98.won(c.paid);
+  document.getElementById("rc-q-court").textContent = m.visits + "회 × 4,000원";
+  document.getElementById("rc-v-court").textContent = R98.won(c.court);
+  document.getElementById("rc-q-shuttle").textContent = m.visits + "회 × 3,000원";
+  document.getElementById("rc-v-shuttle").textContent = R98.won(c.shuttle);
+  document.getElementById("rc-q-dinner").textContent = m.dinners + "회 × 20,000원";
+  document.getElementById("rc-v-dinner").textContent = R98.won(c.dinner);
+  document.getElementById("rc-q-match").textContent = m.matches + "회 × 30,000원";
+  document.getElementById("rc-v-match").textContent = R98.won(c.match);
+  document.getElementById("rc-used").textContent = R98.won(c.used);
+
+  var box = document.getElementById("rc-diff-box");
+  var diffEl = document.getElementById("rc-diff");
+  var verdEl = document.getElementById("rc-verdict");
+  if (c.diff > 0) {
+    box.className = "p-diff-box is-pos";
+    diffEl.className = "rc-pos";
+    diffEl.textContent = R98.signedWon(c.diff) + " 더 씀";
+    verdEl.textContent = "낸 회비 240,000원보다 " + R98.won(c.diff) + " 더 쓰였습니다.";
+  } else {
+    box.className = "p-diff-box is-neg";
+    diffEl.className = "rc-neg";
+    diffEl.textContent = R98.signedWon(c.diff) + " 덜 씀";
+    verdEl.textContent = "낸 회비 240,000원보다 " + R98.won(Math.abs(c.diff)) + " 덜 쓰였습니다.";
+  }
+
+  document.getElementById("rc-barcode").innerHTML = R98.barcodeSvg(320, 28, parseInt(m.no, 10));
+  document.getElementById("rc-code").textContent = "NO.2026-M" + m.no + " · CLICK TO ZOOM";
+}
+
+function render() {
+  var maskBtn = document.getElementById("mask-btn");
+  maskBtn.textContent = S.masked ? "이름 가리기: 켜짐" : "이름 가리기: 꺼짐";
+  maskBtn.classList.toggle("is-on", S.masked);
+  maskBtn.setAttribute("aria-pressed", String(S.masked));
+
+  document.getElementById("sort-name").classList.toggle("is-on", S.sort === "name");
+  document.getElementById("sort-visits").classList.toggle("is-on", S.sort === "visits");
+  document.getElementById("sort-diff").classList.toggle("is-on", S.sort === "diff");
+
+  renderList();
+  renderReceipt();
+}
+
+function selectMember(id) {
+  S.selId = validSel(id);
+  PH.keep("selId", S.selId);
+  R98.shSet("selId", S.selId);
+  render();
+  triggerPrintTick();
+}
+
+document.getElementById("member-list").addEventListener("click", function (e) {
+  var qMin = e.target.closest("#pick-min");
+  if (qMin) { selectMember("m13"); return; }
+  var qMax = e.target.closest("#pick-max");
+  if (qMax) { selectMember("m09"); return; }
+  var btn = e.target.closest("button.m-btn[data-id]");
+  if (btn) { selectMember(btn.getAttribute("data-id")); }
+});
+
+document.getElementById("mask-btn").addEventListener("click", function () {
+  S.masked = !S.masked;
+  PH.keep("masked", S.masked);
+  R98.shSet("masked", S.masked);
+  render();
+});
+
+document.getElementById("sort-name").addEventListener("click", function () { S.sort = "name"; render(); });
+document.getElementById("sort-visits").addEventListener("click", function () { S.sort = "visits"; render(); });
+document.getElementById("sort-diff").addEventListener("click", function () { S.sort = "diff"; render(); });
+
+PH.onShow(function () {
+  var shMask = R98.shGet("masked", null);
+  if (shMask !== null) { S.masked = !!shMask; }
+  var shSel = R98.shGet("selId", null);
+  if (shSel !== null) { S.selId = validSel(shSel); }
+  render();
+});
+
+R98.probe = function () {
+  var c = R98.memberCalc(R98.byId(S.selId));
+  return "sel=" + S.selId + ";sort=" + S.sort + ";mask=" + (S.masked ? 1 : 0) +
+    ";used=" + c.used + ";diff=" + c.diff + " err=" + window.__ihErr.length;
+};
+
+R98.zero = function () {
+  PH.keep("selId", null);
+  PH.keep("masked", null);
+  R98.shDel("selId");
+  R98.shDel("masked");
+  S.selId = "m09";
+  S.sort = "name";
+  S.masked = false;
+  render();
+};
+
+R98.checkAll22 = function () {
+  var saved = { selId: S.selId, sort: S.sort, masked: S.masked };
+  var bad = [];
+  for (var mIdx = 0; mIdx < R98.DATA.members.length; mIdx++) {
+    var m = R98.DATA.members[mIdx];
+    S.selId = m.id;
+    S.masked = false;
+    render();
+    var r1 = R98.checkLayout(".rc-footnote,.rc-barcode-code");
+    if (r1 !== "ok") { bad.push(m.id + ":0:" + r1); }
+    S.masked = true;
+    render();
+    var r2 = R98.checkLayout(".rc-footnote,.rc-barcode-code");
+    if (r2 !== "ok") { bad.push(m.id + ":1:" + r2); }
+  }
+  S.selId = saved.selId;
+  S.sort = saved.sort;
+  S.masked = saved.masked;
+  render();
+  return bad.length === 0 ? "ok:22" : "bad:" + bad.slice(0, 4).join(";");
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>벽: 받아 적기·묶기·점 투표·벽 떼기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .topbar {
+    position: absolute;
+    left: 24px;
+    top: 14px;
+    width: 1232px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .top-left h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .top-kicker {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--w-surface2);
+  }
+  .stage-tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .stage-tab {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 18px;
+    font-weight: 800;
+    background: var(--w-surface);
+    color: var(--w-ink);
+    border: 1.5px solid var(--w-line-strong);
+  }
+  .stage-tab.is-on {
+    background: var(--w-ink);
+    color: #FFFFFF;
+    border-color: var(--w-ink);
+  }
+
+  /* 1단계: 받아 적기 */
+  #view-collect {
+    position: absolute;
+    left: 24px;
+    top: 76px;
+    width: 1232px;
+    height: 566px;
+  }
+  .collect-bar {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    background: var(--w-surface);
+    border: 1.5px solid var(--w-line);
+    border-radius: 6px;
+  }
+  .grp-picks {
+    display: flex;
+    gap: 4px;
+  }
+  .grp-pick {
+    width: 42px;
+    height: 38px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 800;
+    border-width: 1.5px;
+  }
+  .grp-pick.is-on {
+    border-color: var(--w-ink);
+    box-shadow: inset 0 0 0 1.5px var(--w-ink);
+  }
+  #note-in {
+    width: 210px;
+    height: 38px;
+    padding: 0 10px;
+    border: 1.5px solid var(--w-line-strong);
+    border-radius: 4px;
+    background: var(--w-surface);
+    font-size: 18px;
+    font-weight: 500;
+  }
+  #note-add {
+    height: 38px;
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+  .bar-sep {
+    width: 1.5px;
+    height: 28px;
+    background: var(--w-line);
+    margin: 0 2px;
+  }
+  .quick-note {
+    height: 38px;
+    padding: 0 10px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--w-bg);
+    white-space: nowrap;
+  }
+  #note-total {
+    margin-left: auto;
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  #collect-grid {
+    margin-top: 8px;
+    width: 1232px;
+    height: 504px;
+    display: grid;
+    grid-template-columns: repeat(6, 198px);
+    grid-auto-rows: 56px;
+    column-gap: 8px;
+    row-gap: 7px;
+    align-content: start;
+  }
+  .note-card {
+    position: relative;
+    width: 198px;
+    height: 56px;
+    border-radius: 4px;
+    border-width: 1.5px;
+    border-style: solid;
+    display: flex;
+    align-items: center;
+    padding: 0 24px 0 7px;
+    gap: 4px;
+  }
+  .n-grp {
+    width: 16px;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+    text-align: center;
+  }
+  .n-txt {
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .n-del {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--w-ink2);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .n-del:hover:not(:disabled) {
+    color: var(--w-dot);
+    background: rgba(28, 27, 24, 0.08);
+  }
+
+  /* 2단계(묶기·이름) & 3단계(점 투표·벽 떼기) */
+  #view-clusters {
+    position: absolute;
+    left: 24px;
+    top: 76px;
+    width: 1232px;
+    height: 564px;
+    display: grid;
+    grid-template-columns: repeat(3, 400px);
+    grid-template-rows: repeat(2, 276px);
+    column-gap: 16px;
+    row-gap: 12px;
+  }
+  .cluster {
+    position: relative;
+    width: 400px;
+    height: 276px;
+    background: var(--w-surface);
+    border: 1.5px solid var(--w-line);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .cluster.is-drop {
+    border: 2.5px solid var(--w-ink);
+    background: #FAF8F2;
+  }
+  .cluster.is-top {
+    border: 2px solid var(--w-dot);
+  }
+  .cl-head {
+    height: 44px;
+    flex-shrink: 0;
+    padding: 0 8px;
+    border-bottom: 1.5px solid var(--w-surface2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cl-name {
+    width: 214px;
+    height: 34px;
+    padding: 0 6px;
+    border: 1.5px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .cl-name:hover {
+    border-color: var(--w-line);
+    background: var(--w-bg);
+  }
+  .cl-name:focus {
+    border-color: var(--w-ink);
+    background: var(--w-surface);
+  }
+  .cl-preset {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+    border-color: var(--w-line);
+    background: var(--w-bg);
+    color: var(--w-ink2);
+    white-space: nowrap;
+  }
+  .cl-cnt {
+    margin-left: auto;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--w-ink2);
+    white-space: nowrap;
+  }
+  .cl-rank {
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 4px;
+    background: var(--w-dot);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .cl-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .cl-votes {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .v-sub {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .v-num {
+    min-width: 48px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .v-add {
+    width: 46px;
+    height: 32px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .cl-body {
+    flex: 1;
+    padding: 6px 8px 4px;
+    display: grid;
+    grid-template-columns: repeat(2, 188px);
+    grid-auto-rows: 46px;
+    column-gap: 8px;
+    row-gap: 5px;
+    align-content: start;
+  }
+  .cl-body.is-crowded {
+    padding: 4px 8px 2px;
+    grid-auto-rows: 35px;
+    row-gap: 4px;
+  }
+  .c-note {
+    width: 188px;
+    height: 46px;
+    border-radius: 4px;
+    border-width: 1.5px;
+    border-style: solid;
+    padding: 0 5px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+  }
+  .cl-body.is-crowded .c-note {
+    height: 35px;
+  }
+  .c-note.is-picked {
+    border-color: var(--w-ink);
+    box-shadow: inset 0 0 0 1.5px var(--w-ink);
+  }
+  .c-note.is-static {
+    cursor: default;
+  }
+  .c-txt {
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .cl-dots {
+    height: 24px;
+    flex-shrink: 0;
+    padding: 0 10px 2px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .v-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--w-dot);
+    flex-shrink: 0;
+  }
+  .v-dot-more {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--w-dot-ink);
+  }
+
+  /* 끌기 고스트 */
+  .drag-ghost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 188px;
+    height: 46px;
+    border-radius: 4px;
+    border: 2px solid var(--w-ink);
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+    z-index: 90;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+
+  /* 하단 행동 띠 */
+  .botbar {
+    position: absolute;
+    left: 24px;
+    top: 650px;
+    width: 1232px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #wall-msg {
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--w-ink);
+    word-break: keep-all;
+  }
+  #wall-msg.is-ok { color: var(--w-ok); }
+  #wall-msg.is-warn { color: var(--w-dot-ink); }
+  .bot-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .bot-btn {
+    height: 46px;
+    padding: 0 18px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  #peel-btn {
+    min-width: 224px;
+  }
+
+  .is-hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+<div class="w-stage" id="stage-root">
+  <header class="topbar">
+    <div class="top-left">
+      <span class="top-kicker is-meta">4 / 5 · 벽</span>
+      <h1>벽에서 묶고, 점을 찍고, 벽째로 떼어 갑니다</h1>
+    </div>
+    <nav class="stage-tabs" id="stage-tabs" aria-label="벽 진행 단계">
+      <button type="button" class="stage-tab is-on" data-stage="collect">1. 받아 적기</button>
+      <button type="button" class="stage-tab" data-stage="group">2. 묶기·이름</button>
+      <button type="button" class="stage-tab" data-stage="vote">3. 투표·벽 떼기</button>
+    </nav>
+  </header>
+
+  <section id="view-collect">
+    <div class="collect-bar">
+      <div class="grp-picks" id="grp-picks">
+        <button type="button" class="grp-pick w-g1 w-g1-ink is-on" data-g="g1">가</button>
+        <button type="button" class="grp-pick w-g2 w-g2-ink" data-g="g2">나</button>
+        <button type="button" class="grp-pick w-g3 w-g3-ink" data-g="g3">다</button>
+        <button type="button" class="grp-pick w-g4 w-g4-ink" data-g="g4">라</button>
+      </div>
+      <input id="note-in" type="text" maxlength="10" autocomplete="off" spellcheck="false" placeholder="그만둘 일 (10자 안)">
+      <button type="button" id="note-add" class="w-btn-primary">붙이기</button>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <button type="button" class="quick-note" data-qidx="0">+ 월간 도서퀴즈</button>
+      <button type="button" class="quick-note" data-qidx="1">+ 종이 회원증발급</button>
+      <button type="button" class="quick-note" data-qidx="2">+ 주간 영화게시판</button>
+      <span id="note-total" class="w-num">40 / 48장</span>
+    </div>
+    <div id="collect-grid"></div>
+  </section>
+
+  <section id="view-clusters" class="is-hidden"></section>
+
+  <footer class="botbar">
+    <div id="wall-msg">쪽지 40장 준비됨 · 더 적거나 2단계에서 묶습니다</div>
+    <div class="bot-actions">
+      <button type="button" id="reset-wall" class="bot-btn">기본 40장으로</button>
+      <button type="button" id="go-group" class="bot-btn w-btn-primary">2단계: 묶기로 →</button>
+      <button type="button" id="go-vote" class="bot-btn w-btn-primary is-hidden">3단계: 점 투표로 →</button>
+      <button type="button" id="clear-votes" class="bot-btn is-hidden">표 비우기</button>
+      <button type="button" id="peel-btn" class="bot-btn w-btn-dot is-hidden">벽 떼기 · 새 슬라이드</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = (function initState() {
+  var def = W65.defaultWall();
+  var kept = PH.kept("wall", null);
+  var w = (kept && kept.notes && kept.clusters && kept.votes) ? kept : def;
+  var peelKept = PH.kept("peel", "idle");
+  if (["idle", "sent", "done", "fallback", "fail"].indexOf(peelKept) < 0) { peelKept = "idle"; }
+  return {
+    stage: "collect",
+    pickGroup: "g1",
+    pickedNote: "",
+    armed: "",
+    peel: peelKept,
+    peelShapes: 0,
+    notice: "",
+    noticeTone: "",
+    notes: W65.clone(w.notes),
+    clusters: W65.clone(w.clusters),
+    votes: W65.clone(w.votes),
+    t: w.t || 0,
+    seq: 40
+  };
+}());
+
+(function syncSeq() {
+  var i, num;
+  for (i = 0; i < S.notes.length; i++) {
+    num = parseInt(String(S.notes[i].id).replace(/\D/g, ""), 10) || 0;
+    if (num > S.seq) { S.seq = num; }
+  }
+}());
+
+function wallSnap() {
+  return { v: 1, t: S.t, notes: S.notes, clusters: S.clusters, votes: S.votes };
+}
+
+function saveWall() {
+  S.t = Date.now();
+  var snap = wallSnap();
+  PH.keep("wall", snap);
+  W65.shSet("wall", snap);
+}
+
+W65.shSet("wall", wallSnap());
+if (S.peel === "idle") {
+  W65.shDel("peel");
+} else {
+  W65.shSet("peel", { v: 1, t: S.t, state: S.peel, notes: S.notes.length, shapes: W65.buildWallSpec(wallSnap()).items.length });
+}
+
+var collectEl = document.getElementById("view-collect");
+var collectGrid = document.getElementById("collect-grid");
+var clustersEl = document.getElementById("view-clusters");
+var noteIn = document.getElementById("note-in");
+var noteAdd = document.getElementById("note-add");
+var noteTotal = document.getElementById("note-total");
+var wallMsg = document.getElementById("wall-msg");
+var resetWallBtn = document.getElementById("reset-wall");
+var goGroupBtn = document.getElementById("go-group");
+var goVoteBtn = document.getElementById("go-vote");
+var clearVotesBtn = document.getElementById("clear-votes");
+var peelBtn = document.getElementById("peel-btn");
+
+var clusterDom = {};
+(function buildClusterShells() {
+  W65.DATA.CLUSTERS.forEach(function (c) {
+    var box = document.createElement("div");
+    box.className = "cluster";
+    box.setAttribute("data-cid", c.id);
+
+    var head = document.createElement("div");
+    head.className = "cl-head";
+
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "cl-name";
+    inp.setAttribute("data-cid", c.id);
+    inp.maxLength = 9;
+    inp.autocomplete = "off";
+    inp.spellcheck = false;
+    inp.value = c.name;
+
+    var presetBtn = document.createElement("button");
+    presetBtn.type = "button";
+    presetBtn.className = "cl-preset is-meta";
+    presetBtn.setAttribute("data-cid", c.id);
+    presetBtn.textContent = "이름 바꾸기";
+
+    var cntSpan = document.createElement("span");
+    cntSpan.className = "cl-cnt is-meta w-num";
+
+    var rankSpan = document.createElement("span");
+    rankSpan.className = "cl-rank is-meta is-hidden";
+
+    var titleSpan = document.createElement("span");
+    titleSpan.className = "cl-title is-hidden";
+
+    var vWrap = document.createElement("div");
+    vWrap.className = "cl-votes is-hidden";
+    var vSub = document.createElement("button");
+    vSub.type = "button";
+    vSub.className = "v-sub";
+    vSub.setAttribute("data-cid", c.id);
+    vSub.textContent = "−";
+    var vNum = document.createElement("span");
+    vNum.className = "v-num w-num";
+    var vAdd = document.createElement("button");
+    vAdd.type = "button";
+    vAdd.className = "v-add w-btn-dot";
+    vAdd.setAttribute("data-cid", c.id);
+    vAdd.textContent = "+1";
+    vWrap.appendChild(vSub);
+    vWrap.appendChild(vNum);
+    vWrap.appendChild(vAdd);
+
+    head.appendChild(inp);
+    head.appendChild(presetBtn);
+    head.appendChild(cntSpan);
+    head.appendChild(rankSpan);
+    head.appendChild(titleSpan);
+    head.appendChild(vWrap);
+
+    var body = document.createElement("div");
+    body.className = "cl-body";
+
+    var dots = document.createElement("div");
+    dots.className = "cl-dots is-hidden";
+
+    box.appendChild(head);
+    box.appendChild(body);
+    box.appendChild(dots);
+    clustersEl.appendChild(box);
+
+    clusterDom[c.id] = {
+      box: box, inp: inp, presetBtn: presetBtn, cntSpan: cntSpan,
+      rankSpan: rankSpan, titleSpan: titleSpan, vWrap: vWrap,
+      vSub: vSub, vNum: vNum, vAdd: vAdd, body: body, dots: dots
+    };
+  });
+}());
+
+var disarmTimer = 0;
+function disarm() {
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function armAction(kind) {
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = 0; }
+  S.armed = kind;
+  S.notice = "";
+  render();
+  if (!PH.still()) {
+    disarmTimer = PH.wait(4000, disarm);
+  }
+}
+
+function findCluster(cid) {
+  var i;
+  for (i = 0; i < S.clusters.length; i++) {
+    if (S.clusters[i].id === cid) { return S.clusters[i]; }
+  }
+  return S.clusters[0];
+}
+
+function findNote(nid) {
+  var i;
+  for (i = 0; i < S.notes.length; i++) {
+    if (S.notes[i].id === nid) { return S.notes[i]; }
+  }
+  return null;
+}
+
+function clusterCount(cid) {
+  var i, c = 0;
+  for (i = 0; i < S.notes.length; i++) {
+    if (S.notes[i].cluster === cid) { c++; }
+  }
+  return c;
+}
+
+function addNote(rawText, preferCluster) {
+  var txt = String(rawText || "").trim().slice(0, 10);
+  if (!txt) {
+    S.notice = "쪽지 내용을 한 글자 이상 적으세요";
+    S.noticeTone = "warn";
+    render();
+    return false;
+  }
+  if (S.notes.length >= W65.DATA.MAX_NOTES) {
+    S.notice = "쪽지는 최대 48장까지 붙일 수 있습니다";
+    S.noticeTone = "warn";
+    render();
+    return false;
+  }
+  var cid = preferCluster || "c1";
+  if (clusterCount(cid) >= W65.DATA.MAX_PER_CLUSTER) {
+    var i;
+    for (i = 0; i < S.clusters.length; i++) {
+      if (clusterCount(S.clusters[i].id) < W65.DATA.MAX_PER_CLUSTER) {
+        cid = S.clusters[i].id;
+        break;
+      }
+    }
+  }
+  S.seq++;
+  S.notes.push({
+    id: "n" + S.seq,
+    group: S.pickGroup,
+    cluster: cid,
+    text: txt
+  });
+  S.notice = "'" + txt + "' 쪽지를 붙였습니다 (" + S.notes.length + "장)";
+  S.noticeTone = "ok";
+  saveWall();
+  render();
+  return true;
+}
+
+function removeNote(nid) {
+  if (S.notes.length <= 1) {
+    S.notice = "벽에는 최소 1장 이상 남깁니다";
+    S.noticeTone = "warn";
+    render();
+    return;
+  }
+  S.notes = S.notes.filter(function (n) { return n.id !== nid; });
+  S.notice = "쪽지를 떼어 냈습니다 (" + S.notes.length + "장)";
+  S.noticeTone = "";
+  saveWall();
+  render();
+}
+
+function moveNote(nid, targetCid) {
+  var n = findNote(nid);
+  if (!n) { return false; }
+  if (n.cluster === targetCid) {
+    S.pickedNote = "";
+    render();
+    return false;
+  }
+  if (clusterCount(targetCid) >= W65.DATA.MAX_PER_CLUSTER) {
+    S.notice = "이 묶음은 10장까지 들어갑니다";
+    S.noticeTone = "warn";
+    S.pickedNote = "";
+    render();
+    return false;
+  }
+  n.cluster = targetCid;
+  S.pickedNote = "";
+  S.notice = "'" + n.text + "' 쪽지를 '" + findCluster(targetCid).name + "' 묶음으로 옮겼습니다";
+  S.noticeTone = "ok";
+  saveWall();
+  render();
+  return true;
+}
+
+function changeVote(cid, delta) {
+  var tot = W65.totalVotesOf(S);
+  var cur = Number(S.votes[cid]) || 0;
+  if (delta > 0 && tot >= W65.DATA.MAX_VOTES) { return; }
+  if (delta < 0 && cur <= 0) { return; }
+  S.votes[cid] = cur + delta;
+  S.notice = "";
+  S.noticeTone = "";
+  saveWall();
+  render();
+}
+
+function peelWall() {
+  if (S.peel === "done") { return; }
+  saveWall();
+  var spec = W65.buildWallSpec(wallSnap());
+  S.peelShapes = spec.items.length;
+  var sent = false;
+  try {
+    if (window.pptHtml && typeof window.pptHtml.addShapes === "function") {
+      sent = !!window.pptHtml.addShapes(spec, "new");
+    }
+  } catch (e) { sent = false; }
+
+  if (sent) {
+    S.peel = "sent";
+    S.notice = "새 슬라이드에 쪽지 " + S.notes.length + "장(도형 " + spec.items.length + "개)을 보내는 중입니다...";
+    S.noticeTone = "";
+  } else {
+    S.peel = "fallback";
+    S.notice = "미리보기·웹·Mac에서는 도형이 생기지 않아 쪽지 " + S.notes.length + "장(도형 " + spec.items.length + "개 분량)을 파일에 남겼습니다.";
+    S.noticeTone = "ok";
+    PH.keep("peel", "fallback");
+    W65.shSet("peel", { v: 1, t: Date.now(), state: "fallback", notes: S.notes.length, shapes: spec.items.length });
+  }
+  render();
+}
+
+window.addEventListener("pptshapes", function (e) {
+  var ok = !!(e && e.detail && e.detail.ok);
+  var detail = (e && e.detail && e.detail.text) ? String(e.detail.text) : "";
+  if (ok) {
+    S.peel = "done";
+    S.notice = "완료: 뒤 슬라이드에 쪽지 " + S.notes.length + "장을 도형으로 넣었습니다. 쇼를 끝내고 쪽지를 옮겨 보세요.";
+    S.noticeTone = "ok";
+    PH.keep("peel", "done");
+    W65.shSet("peel", { v: 1, t: Date.now(), state: "done", notes: S.notes.length, shapes: S.peelShapes, detail: detail });
+  } else {
+    S.peel = "fail";
+    S.notice = "도형 생성에 실패했습니다. 벽 상태는 이 슬라이드에 남겼습니다.";
+    S.noticeTone = "warn";
+  }
+  render();
+});
+
+function render() {
+  var tabs = document.querySelectorAll(".stage-tab");
+  var i;
+  for (i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle("is-on", tabs[i].getAttribute("data-stage") === S.stage);
+  }
+
+  var isCollect = S.stage === "collect";
+  var isGroup = S.stage === "group";
+  var isVote = S.stage === "vote";
+
+  collectEl.classList.toggle("is-hidden", !isCollect);
+  clustersEl.classList.toggle("is-hidden", isCollect);
+
+  resetWallBtn.classList.toggle("is-hidden", isVote);
+  goGroupBtn.classList.toggle("is-hidden", !isCollect);
+  goVoteBtn.classList.toggle("is-hidden", !isGroup);
+  clearVotesBtn.classList.toggle("is-hidden", !isVote);
+  peelBtn.classList.toggle("is-hidden", !isVote);
+
+  resetWallBtn.classList.toggle("w-btn-armed", S.armed === "resetWall");
+  resetWallBtn.textContent = S.armed === "resetWall" ? "한 번 더 누르면 40장으로 복구" : "기본 40장으로";
+  clearVotesBtn.classList.toggle("w-btn-armed", S.armed === "clearVotes");
+  clearVotesBtn.textContent = S.armed === "clearVotes" ? "한 번 더 누르면 표 비움" : "표 비우기";
+
+  if (isCollect) {
+    var gp = document.querySelectorAll(".grp-pick");
+    for (i = 0; i < gp.length; i++) {
+      gp[i].classList.toggle("is-on", gp[i].getAttribute("data-g") === S.pickGroup);
+    }
+    var full = S.notes.length >= W65.DATA.MAX_NOTES;
+    noteAdd.disabled = full;
+    var qBtns = document.querySelectorAll(".quick-note");
+    for (i = 0; i < qBtns.length; i++) { qBtns[i].disabled = full; }
+    noteTotal.textContent = S.notes.length + " / " + W65.DATA.MAX_NOTES + "장";
+
+    collectGrid.innerHTML = "";
+    S.notes.forEach(function (n) {
+      var grp = W65.DATA.GROUP_MAP[n.group] || W65.DATA.GROUPS[0];
+      var card = document.createElement("div");
+      card.className = "note-card w-" + n.group;
+      card.setAttribute("data-nid", n.id);
+
+      var gTag = document.createElement("span");
+      gTag.className = "n-grp is-meta w-" + n.group + "-ink";
+      gTag.textContent = grp.short;
+
+      var txt = document.createElement("span");
+      txt.className = "n-txt";
+      txt.textContent = n.text;
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "n-del";
+      del.setAttribute("data-del", n.id);
+      del.setAttribute("aria-label", n.text + " 삭제");
+      del.textContent = "×";
+      if (S.notes.length <= 1) { del.disabled = true; }
+
+      card.appendChild(gTag);
+      card.appendChild(txt);
+      card.appendChild(del);
+      collectGrid.appendChild(card);
+    });
+  } else {
+    var ranked = W65.rankClusters(wallSnap());
+    var totalV = W65.totalVotesOf(S);
+    var rankMap = {};
+    ranked.forEach(function (item, idx) {
+      if (idx < 3 && item.votes > 0) { rankMap[item.id] = idx + 1; }
+    });
+
+    S.clusters.forEach(function (cl) {
+      var dom = clusterDom[cl.id];
+      var cNotes = S.notes.filter(function (n) { return n.cluster === cl.id; });
+      var v = Number(S.votes[cl.id]) || 0;
+      var rk = rankMap[cl.id] || 0;
+
+      dom.box.classList.toggle("is-top", isVote && rk > 0);
+      dom.inp.classList.toggle("is-hidden", !isGroup);
+      dom.presetBtn.classList.toggle("is-hidden", !isGroup);
+      dom.cntSpan.classList.toggle("is-hidden", !isGroup);
+      if (document.activeElement !== dom.inp) { dom.inp.value = cl.name; }
+      dom.cntSpan.textContent = cNotes.length + "장";
+
+      dom.rankSpan.classList.toggle("is-hidden", !(isVote && rk > 0));
+      if (rk > 0) { dom.rankSpan.textContent = rk + "위"; }
+      dom.titleSpan.classList.toggle("is-hidden", !isVote);
+      dom.titleSpan.textContent = cl.name;
+      dom.vWrap.classList.toggle("is-hidden", !isVote);
+      dom.vNum.textContent = v + "표";
+      dom.vSub.disabled = v <= 0;
+      dom.vAdd.disabled = totalV >= W65.DATA.MAX_VOTES;
+
+      dom.body.classList.toggle("is-crowded", cNotes.length > 8);
+      dom.body.innerHTML = "";
+      cNotes.forEach(function (n) {
+        var grp = W65.DATA.GROUP_MAP[n.group] || W65.DATA.GROUPS[0];
+        var el = document.createElement("div");
+        el.className = "c-note w-" + n.group + (isGroup && S.pickedNote === n.id ? " is-picked" : "") + (isVote ? " is-static" : "");
+        el.setAttribute("data-nid", n.id);
+        el.setAttribute("data-cid", cl.id);
+
+        var gTag = document.createElement("span");
+        gTag.className = "n-grp is-meta w-" + n.group + "-ink";
+        gTag.textContent = grp.short;
+
+        var txt = document.createElement("span");
+        txt.className = "c-txt";
+        txt.textContent = n.text;
+
+        el.appendChild(gTag);
+        el.appendChild(txt);
+        dom.body.appendChild(el);
+      });
+
+      dom.dots.classList.toggle("is-hidden", !isVote);
+      if (isVote) {
+        dom.dots.innerHTML = "";
+        var showN = Math.min(v, 14);
+        for (i = 0; i < showN; i++) {
+          var d = document.createElement("span");
+          d.className = "v-dot";
+          dom.dots.appendChild(d);
+        }
+        if (v > 14) {
+          var more = document.createElement("span");
+          more.className = "v-dot-more is-meta w-num";
+          more.textContent = "+" + (v - 14);
+          dom.dots.appendChild(more);
+        }
+      }
+    });
+
+    if (S.peel === "done") {
+      peelBtn.disabled = true;
+      peelBtn.textContent = "벽 떼기 완료 · 슬라이드 생성됨";
+    } else if (S.peel === "sent") {
+      peelBtn.disabled = true;
+      peelBtn.textContent = "새 슬라이드 만드는 중...";
+    } else {
+      peelBtn.disabled = false;
+      peelBtn.textContent = "벽 떼기 · 새 슬라이드";
+    }
+  }
+
+  // 하단 안내 문구
+  var msgText = S.notice;
+  var tone = S.noticeTone;
+  if (!msgText) {
+    if (isCollect) {
+      msgText = "쪽지 " + S.notes.length + "장 준비됨 · 더 적거나 2단계에서 묶습니다";
+    } else if (isGroup) {
+      if (S.pickedNote) {
+        var pn = findNote(S.pickedNote);
+        msgText = "'" + (pn ? pn.text : "") + "' 선택됨 · 옮길 묶음을 누르세요";
+      } else {
+        msgText = "쪽지를 다른 묶음으로 끌어 놓거나, 누른 뒤 옮길 묶음을 누르세요";
+      }
+    } else {
+      var totV = W65.totalVotesOf(S);
+      var rem = W65.DATA.MAX_VOTES - totV;
+      var top3 = W65.rankClusters(wallSnap()).slice(0, 3).map(function (r) { return r.name; }).join(" · ");
+      if (totV === 0) {
+        msgText = "투표 0 / 42표 · 묶음의 +1을 눌러 점 투표를 진행하세요";
+      } else if (rem === 0) {
+        msgText = "투표 42 / 42표 완료 · 상위 3: " + top3 + " · '벽 떼기'를 누르세요";
+        tone = "ok";
+      } else {
+        msgText = "투표 " + totV + " / 42표 (" + rem + "표 남음) · 상위 3: " + top3;
+      }
+    }
+  }
+  wallMsg.textContent = msgText;
+  wallMsg.classList.toggle("is-ok", tone === "ok");
+  wallMsg.classList.toggle("is-warn", tone === "warn");
+}
+
+/* 이벤트 연결 */
+document.getElementById("stage-tabs").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-stage]");
+  if (!b) { return; }
+  S.stage = b.getAttribute("data-stage");
+  S.pickedNote = "";
+  S.armed = "";
+  S.notice = "";
+  S.noticeTone = "";
+  render();
+});
+
+document.getElementById("grp-picks").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-g]");
+  if (!b) { return; }
+  S.pickGroup = b.getAttribute("data-g");
+  render();
+});
+
+noteAdd.addEventListener("click", function () {
+  if (addNote(noteIn.value, "c1")) { noteIn.value = ""; }
+});
+
+noteIn.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+    e.preventDefault();
+    if (addNote(noteIn.value, "c1")) { noteIn.value = ""; }
+  }
+});
+
+document.querySelector(".collect-bar").addEventListener("click", function (e) {
+  var b = e.target.closest("button.quick-note");
+  if (!b) { return; }
+  var q = W65.DATA.QUICK_NOTES[Number(b.getAttribute("data-qidx"))];
+  if (q) { addNote(q.text, q.cluster); }
+});
+
+collectGrid.addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-del]");
+  if (!b) { return; }
+  removeNote(b.getAttribute("data-del"));
+});
+
+clustersEl.addEventListener("input", function (e) {
+  var inp = e.target.closest("input.cl-name");
+  if (!inp || e.isComposing) { return; }
+  var cl = findCluster(inp.getAttribute("data-cid"));
+  var v = inp.value.trim().slice(0, 9);
+  if (v) { cl.name = v; saveWall(); }
+});
+
+clustersEl.addEventListener("compositionend", function (e) {
+  var inp = e.target.closest("input.cl-name");
+  if (!inp) { return; }
+  var cl = findCluster(inp.getAttribute("data-cid"));
+  var v = inp.value.trim().slice(0, 9);
+  if (v) { cl.name = v; saveWall(); }
+});
+
+clustersEl.addEventListener("focusout", function (e) {
+  var inp = e.target.closest("input.cl-name");
+  if (!inp) { return; }
+  var cl = findCluster(inp.getAttribute("data-cid"));
+  var v = inp.value.trim().slice(0, 9);
+  if (!v) {
+    inp.value = cl.name;
+  } else {
+    cl.name = v;
+    saveWall();
+  }
+});
+
+/* 2단계 포인터 끌기(4px 이동 뒤 캡처) + 누르기 병행 */
+var drag = null;
+var skipClickCid = "";
+
+function roJosa(word) {
+  var code = word ? word.charCodeAt(word.length - 1) : 0;
+  if (code < 0xAC00 || code > 0xD7A3) { return "로"; }
+  var jong = (code - 0xAC00) % 28;
+  return (jong === 0 || jong === 8) ? "로" : "으로";
+}
+
+function clearDropMarks() {
+  var boxes = clustersEl.querySelectorAll(".cluster.is-drop");
+  var i;
+  for (i = 0; i < boxes.length; i++) { boxes[i].classList.remove("is-drop"); }
+}
+
+clustersEl.addEventListener("pointerdown", function (e) {
+  skipClickCid = "";
+  if (S.stage !== "group") { return; }
+  var noteEl = e.target.closest(".c-note");
+  if (!noteEl) { return; }
+  drag = {
+    nid: noteEl.getAttribute("data-nid"),
+    fromCid: noteEl.getAttribute("data-cid"),
+    el: noteEl,
+    startX: e.clientX,
+    startY: e.clientY,
+    moved: false,
+    pid: e.pointerId,
+    ghost: null
+  };
+});
+
+document.addEventListener("pointermove", function (e) {
+  if (!drag) { return; }
+  var dx = e.clientX - drag.startX;
+  var dy = e.clientY - drag.startY;
+  if (!drag.moved && (dx * dx + dy * dy) > 16) {
+    drag.moved = true;
+    try { drag.el.setPointerCapture(drag.pid); } catch (err) { }
+    var n = findNote(drag.nid);
+    var g = document.createElement("div");
+    g.className = "drag-ghost w-" + (n ? n.group : "g1");
+    g.textContent = n ? n.text : "";
+    document.body.appendChild(g);
+    drag.ghost = g;
+  }
+  if (drag.moved && drag.ghost) {
+    drag.ghost.style.transform = "translate3d(" + Math.round(e.clientX - 94) + "px," + Math.round(e.clientY - 23) + "px,0)";
+    clearDropMarks();
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    var cl = under ? under.closest(".cluster") : null;
+    if (cl) { cl.classList.add("is-drop"); }
+  }
+});
+
+function finishDrag(e) {
+  if (!drag) { return; }
+  var d = drag;
+  drag = null;
+  if (d.ghost && d.ghost.parentNode) { d.ghost.parentNode.removeChild(d.ghost); }
+  clearDropMarks();
+  var under = document.elementFromPoint(e.clientX, e.clientY);
+  if (d.moved) {
+    var cl = under ? under.closest(".cluster") : null;
+    if (cl) { moveNote(d.nid, cl.getAttribute("data-cid")); }
+    skipClickCid = d.fromCid;
+  } else {
+    var upNote = under ? under.closest(".c-note") : null;
+    var nid = upNote ? upNote.getAttribute("data-nid") : d.nid;
+    S.pickedNote = (S.pickedNote === nid) ? "" : nid;
+    S.notice = "";
+    skipClickCid = d.fromCid;
+    render();
+  }
+}
+
+document.addEventListener("pointerup", finishDrag);
+document.addEventListener("pointercancel", function () {
+  if (!drag) { return; }
+  if (drag.ghost && drag.ghost.parentNode) { drag.ghost.parentNode.removeChild(drag.ghost); }
+  clearDropMarks();
+  drag = null;
+});
+
+clustersEl.addEventListener("click", function (e) {
+  var preset = e.target.closest("button.cl-preset");
+  if (preset) {
+    skipClickCid = "";
+    var cid = preset.getAttribute("data-cid");
+    var cl = findCluster(cid);
+    var meta = W65.clusterMeta(cid);
+    var idx = meta.presets.indexOf(cl.name);
+    cl.name = meta.presets[(idx + 1) % meta.presets.length];
+    S.notice = "묶음 이름을 '" + cl.name + "'" + roJosa(cl.name) + " 바꿨습니다";
+    S.noticeTone = "";
+    saveWall();
+    render();
+    return;
+  }
+  var vAdd = e.target.closest("button.v-add");
+  if (vAdd) { skipClickCid = ""; changeVote(vAdd.getAttribute("data-cid"), 1); return; }
+  var vSub = e.target.closest("button.v-sub");
+  if (vSub) { skipClickCid = ""; changeVote(vSub.getAttribute("data-cid"), -1); return; }
+
+  if (S.stage !== "group") { skipClickCid = ""; return; }
+  if (e.target.closest("input.cl-name")) { skipClickCid = ""; return; }
+
+  var clBox = e.target.closest(".cluster");
+  var hitCid = clBox ? clBox.getAttribute("data-cid") : "";
+  if (skipClickCid && hitCid === skipClickCid) {
+    skipClickCid = "";
+    return;
+  }
+  skipClickCid = "";
+
+  var noteEl = e.target.closest(".c-note");
+  if (noteEl) {
+    var nid = noteEl.getAttribute("data-nid");
+    S.pickedNote = (S.pickedNote === nid) ? "" : nid;
+    S.notice = "";
+    render();
+    return;
+  }
+  if (clBox && S.pickedNote) {
+    moveNote(S.pickedNote, hitCid);
+  }
+});
+
+goGroupBtn.addEventListener("click", function () {
+  S.stage = "group"; S.armed = ""; S.notice = ""; S.pickedNote = ""; render();
+});
+goVoteBtn.addEventListener("click", function () {
+  S.stage = "vote"; S.armed = ""; S.notice = ""; S.pickedNote = ""; render();
+});
+
+resetWallBtn.addEventListener("click", function () {
+  if (S.armed !== "resetWall") { armAction("resetWall"); return; }
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = 0; }
+  var def = W65.defaultWall();
+  S.notes = W65.clone(def.notes);
+  S.clusters = W65.clone(def.clusters);
+  S.votes = W65.clone(def.votes);
+  S.pickedNote = "";
+  S.armed = "";
+  S.peel = "idle";
+  S.seq = 40;
+  S.notice = "기본 쪽지 40장과 묶음으로 되돌렸습니다";
+  S.noticeTone = "";
+  PH.keep("peel", null);
+  W65.shDel("peel");
+  saveWall();
+  render();
+});
+
+clearVotesBtn.addEventListener("click", function () {
+  if (S.armed !== "clearVotes") { armAction("clearVotes"); return; }
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = 0; }
+  S.clusters.forEach(function (c) { S.votes[c.id] = 0; });
+  S.armed = "";
+  S.notice = "모든 표를 비웠습니다 (0 / 42표)";
+  S.noticeTone = "";
+  saveWall();
+  render();
+});
+
+peelBtn.addEventListener("click", peelWall);
+
+document.addEventListener("click", function (e) {
+  if (!S.armed) { return; }
+  if (e.target === resetWallBtn || e.target === clearVotesBtn) { return; }
+  disarm();
+});
+
+PH.onHide(function () { disarm(); });
+PH.onShow(function () { render(); });
+
+/* 확인 식·보기용 사본 도우미 */
+W65.setStage = function (st) {
+  S.stage = st; S.armed = ""; S.pickedNote = ""; S.notice = ""; S.noticeTone = ""; render();
+};
+W65.totalVotes = function () { return W65.totalVotesOf(S); };
+W65.clusterCount = clusterCount;
+W65.fillMaxNotes = function () {
+  var extras = ["월간 도서퀴즈", "종이 회원증발급", "주간 영화게시판", "주말 인형극장", "오전 독서교실", "계절 포토존", "우편 설문엽서", "로비 TV안내"];
+  var i = 0;
+  while (S.notes.length < W65.DATA.MAX_NOTES) {
+    S.pickGroup = W65.DATA.GROUPS[i % 4].id;
+    addNote(extras[i % extras.length], "c" + ((i % 6) + 1));
+    i++;
+  }
+};
+W65.crowdCluster = function (cid, targetN) {
+  var want = Math.min(targetN, W65.DATA.MAX_PER_CLUSTER);
+  var i;
+  for (i = 0; i < S.notes.length && clusterCount(cid) < want; i++) {
+    if (S.notes[i].cluster !== cid) { S.notes[i].cluster = cid; }
+  }
+  S.notice = "";
+  render();
+};
+W65.probe = function () {
+  var top3 = W65.rankClusters(wallSnap()).slice(0, 3).map(function (r) { return r.id; }).join(",");
+  return "stage=" + S.stage + ";notes=" + S.notes.length + ";votes=" + W65.totalVotesOf(S) + ";top3=" + top3 + ";peel=" + S.peel;
+};
+W65.checkData = function () {
+  var gCounts = W65.DATA.GROUPS.map(function (g) {
+    return S.notes.filter(function (n) { return n.group === g.id; }).length;
+  }).join(",");
+  var cCounts = S.clusters.map(function (c) { return clusterCount(c.id); }).join(",");
+  var spec = W65.buildWallSpec(wallSnap());
+  return "notes=" + S.notes.length + ";groups=" + gCounts + ";clusters=" + cCounts + ";votes=" + W65.totalVotesOf(S) + ";spec=" + spec.items.length + ";groupFalse=" + (spec.group === false) + ";inBounds=" + W65.specInBounds(spec);
+};
+W65.zero = function () {
+  var def = W65.defaultWall();
+  S.stage = "collect";
+  S.pickGroup = "g1";
+  S.pickedNote = "";
+  S.armed = "";
+  S.peel = "idle";
+  S.peelShapes = 0;
+  S.notice = "";
+  S.noticeTone = "";
+  S.notes = W65.clone(def.notes);
+  S.clusters = W65.clone(def.clusters);
+  S.votes = W65.clone(def.votes);
+  S.t = 0;
+  S.seq = 40;
+  PH.keep("wall", null);
+  PH.keep("peel", null);
+  W65.shDel("wall");
+  W65.shDel("peel");
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

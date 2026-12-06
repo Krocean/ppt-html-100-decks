@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>둘째 길: 두 노선이 겹치는 환승역</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .pair-meta {
+    display: inline-block;
+    font-size: 18px;
+    color: var(--d-ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+</style>
+</head>
+<body>
+<header class="tr-head">
+  <div class="tr-head-left">
+    <span class="tr-num">04</span>
+    <h1 class="tr-title">두 계열을 누르면 겹치는 환승역만 굵게 남습니다</h1>
+  </div>
+  <span class="tr-tag">둘째 길 · 둘 사이에서 못 정했다</span>
+</header>
+
+<main class="tr-body">
+  <div class="ctrl-strip">
+    <div class="line-grid" id="line-grid"></div>
+  </div>
+
+  <div class="map-box">
+    <svg id="map" viewBox="0 0 1200 454" role="img" aria-label="두 희망 계열의 겹치는 과목 노선도"></svg>
+  </div>
+
+  <footer class="tr-foot">
+    <div class="foot-main">
+      <div class="foot-verdict" id="pair-verdict"></div>
+      <div class="foot-sub" id="pair-chips"></div>
+    </div>
+    <div class="foot-acts">
+      <button type="button" class="tr-btn primary" id="send-s4">6장에 담기 →</button>
+      <button type="button" class="tr-btn" data-goto="1">갈림길</button>
+      <button type="button" class="tr-btn" id="clear-s4">비우기</button>
+      <button type="button" class="tr-btn" id="reset-s4">처음으로</button>
+    </div>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var DEFAULT_PAIR = ["L7", "L8"];
+function cleanPair(arr) {
+  if (!Array.isArray(arr)) { return DEFAULT_PAIR.slice(); }
+  var out = [];
+  arr.forEach(function (id) {
+    if (D58.DATA.lineMap[id] && out.indexOf(id) < 0 && out.length < 2) { out.push(id); }
+  });
+  return out;
+}
+
+var S = {
+  pair: cleanPair(PH.kept("pairPick", DEFAULT_PAIR)),
+  calls: (function () {
+    var v = PH.kept("pairCalls", {});
+    return v && typeof v === "object" ? Object.assign({}, v) : {};
+  })(),
+  focusSt: ""
+};
+D58.shSet("pairCalls", S.calls);
+
+var gridEl = document.getElementById("line-grid");
+var mapEl = document.getElementById("map");
+var verdictEl = document.getElementById("pair-verdict");
+var chipsEl = document.getElementById("pair-chips");
+var sendBtn = document.getElementById("send-s4");
+
+D58.DATA.lines.forEach(function (ln) {
+  var lb = document.createElement("label");
+  lb.className = "line-opt";
+  lb.style.setProperty("--lc", ln.color);
+  var inp = document.createElement("input");
+  inp.type = "checkbox";
+  inp.name = "pline";
+  inp.value = ln.id;
+  inp.addEventListener("change", function () { onToggle(ln.id); });
+  var num = document.createElement("span");
+  num.className = "badge-num";
+  num.textContent = String(ln.num);
+  var txt = document.createElement("span");
+  txt.textContent = ln.name;
+  lb.appendChild(inp);
+  lb.appendChild(num);
+  lb.appendChild(txt);
+  gridEl.appendChild(lb);
+});
+
+function totalCalls() {
+  return Object.keys(S.calls).reduce(function (acc, k) { return acc + (Number(S.calls[k]) || 0); }, 0);
+}
+
+function pairKey(arr) {
+  return arr.slice().sort().join("+");
+}
+
+function onToggle(id) {
+  var idx = S.pair.indexOf(id);
+  if (idx >= 0) {
+    S.pair.splice(idx, 1);
+  } else {
+    if (S.pair.length >= 2) { S.pair.shift(); }
+    S.pair.push(id);
+  }
+  S.focusSt = "";
+  if (S.pair.length === 2) {
+    var k = pairKey(S.pair);
+    S.calls[k] = (S.calls[k] || 0) + 1;
+    PH.keep("pairCalls", S.calls);
+    D58.shSet("pairCalls", S.calls);
+  }
+  PH.keep("pairPick", S.pair);
+  render(true);
+}
+
+function render(animate) {
+  var inputs = gridEl.querySelectorAll("input[name='pline']");
+  for (var i = 0; i < inputs.length; i++) {
+    inputs[i].checked = S.pair.indexOf(inputs[i].value) >= 0;
+  }
+
+  document.documentElement.setAttribute("data-pair-count", String(S.pair.length));
+  document.documentElement.setAttribute("data-pair", pairKey(S.pair));
+
+  D58.renderMap(mapEl, {
+    mode: "pair",
+    activeLines: S.pair,
+    animate: !!animate,
+    onStation: function (st) {
+      S.focusSt = st.id;
+      render(false);
+    }
+  });
+
+  chipsEl.textContent = "";
+
+  if (S.pair.length === 0) {
+    verdictEl.textContent = "위에서 고민 중인 두 계열을 차례로 눌러 주세요";
+    var m0 = document.createElement("span");
+    m0.textContent = "두 노선을 고르면 겹치는 환승역과 갈라지는 학기가 바로 나타납니다.";
+    chipsEl.appendChild(m0);
+    sendBtn.disabled = true;
+    return;
+  }
+
+  if (S.pair.length === 1) {
+    var l1 = D58.DATA.lineMap[S.pair[0]];
+    verdictEl.textContent = l1.name + " 노선을 골랐습니다. 비교할 계열을 하나 더 눌러 주세요";
+    var m1 = document.createElement("span");
+    m1.textContent = "두 번째 계열을 누르는 순간 겹치는 환승역만 흰 고리로 굵게 남습니다.";
+    chipsEl.appendChild(m1);
+    sendBtn.disabled = true;
+    return;
+  }
+
+  var ov = D58.overlap(S.pair[0], S.pair[1]);
+  var la = D58.DATA.lineMap[S.pair[0]];
+  var lb = D58.DATA.lineMap[S.pair[1]];
+  if (ov.splitSem === "네 학기 모두 겹침") {
+    verdictEl.textContent = "네 학기 모두 겹칩니다. 겹치는 역부터 타고 1과목씩만 나누시면 됩니다";
+  } else {
+    verdictEl.textContent = "겹치는 역부터 타고, " + ov.splitSem + "에 다시 정하시면 됩니다";
+  }
+
+  if (S.focusSt && D58.DATA.stMap[S.focusSt]) {
+    var fs = D58.DATA.stMap[S.focusSt];
+    var fChip = document.createElement("span");
+    fChip.className = "st-chip";
+    fChip.textContent = fs.name + " (" + fs.sem + "·" + fs.cr + "학점)";
+    chipsEl.appendChild(fChip);
+    var sumChipF = document.createElement("span");
+    sumChipF.className = "st-chip hi tnum";
+    sumChipF.textContent = "겹침 " + ov.ids.length + "역 · " + ov.credits + "학점";
+    chipsEl.appendChild(sumChipF);
+    var fInfo = document.createElement("span");
+    fInfo.className = "pair-meta";
+    fInfo.textContent = fs.note;
+    chipsEl.appendChild(fInfo);
+  } else {
+    var showMax = ov.ids.length > 3 ? 3 : ov.ids.length;
+    for (var j = 0; j < showMax; j++) {
+      var st = D58.DATA.stMap[ov.ids[j]];
+      var ch = document.createElement("span");
+      ch.className = "st-chip";
+      ch.textContent = (ov.ids.length <= 3 ? st.sem + " " : "") + st.name;
+      chipsEl.appendChild(ch);
+    }
+    if (ov.ids.length > 3) {
+      var more = document.createElement("span");
+      more.className = "st-chip";
+      more.textContent = "외 " + (ov.ids.length - 3) + "역";
+      chipsEl.appendChild(more);
+    }
+    var sumChip = document.createElement("span");
+    sumChip.className = "st-chip hi tnum";
+    sumChip.textContent = "겹침 " + ov.ids.length + "역 · " + ov.credits + "학점";
+    chipsEl.appendChild(sumChip);
+
+    if (totalCalls() > 0) {
+      var cInfo = document.createElement("span");
+      cInfo.className = "pair-meta tnum";
+      cInfo.textContent = la.num + "×" + lb.num + " 기록됨";
+      chipsEl.appendChild(cInfo);
+    }
+  }
+
+  sendBtn.disabled = false;
+}
+
+sendBtn.addEventListener("click", function () {
+  if (S.pair.length !== 2) { return; }
+  var ov = D58.overlap(S.pair[0], S.pair[1]);
+  var la = D58.DATA.lineMap[S.pair[0]];
+  var lb = D58.DATA.lineMap[S.pair[1]];
+  D58.shSet("basket", ov.ids.slice());
+  D58.shSet("basketFrom", "4장 · " + la.name + " × " + lb.name + " 환승역");
+  if (window.pptHtml && pptHtml.gotoSlide) { pptHtml.gotoSlide(6); }
+});
+
+document.getElementById("clear-s4").addEventListener("click", function () {
+  S.pair = [];
+  S.focusSt = "";
+  PH.keep("pairPick", []);
+  render(false);
+});
+
+document.getElementById("reset-s4").addEventListener("click", function () {
+  D58.zero();
+});
+
+D58.probe = function () {
+  var pk = pairKey(S.pair);
+  var ovl = 0, cr = 0, sp = "";
+  if (S.pair.length === 2) {
+    var ov = D58.overlap(S.pair[0], S.pair[1]);
+    ovl = ov.ids.length;
+    cr = ov.credits;
+    sp = ov.splitSem;
+  }
+  return "pair=" + pk + ";ovl=" + ovl + ";cr=" + cr + ";split=" + sp + ";calls=" + totalCalls();
+};
+
+D58.zero = function () {
+  S.pair = DEFAULT_PAIR.slice();
+  S.calls = {};
+  S.focusSt = "";
+  PH.keep("pairPick", null);
+  PH.keep("pairCalls", null);
+  D58.shSet("pairCalls", {});
+  render(false);
+};
+
+render(false);
+PH.onShow(function () { render(true); });
+</script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>대책 시험: 재고·둘째 협력사·대체 포장</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s6-grid { display: flex; gap: 16px; height: 552px; }
+  .s6-left { width: 688px; flex: 0 0 688px; display: flex; flex-direction: column; gap: 10px; }
+  .s6-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: 76px; }
+  .s6-kpi { padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; }
+  .s6-kpi.is-over { background: var(--m-alert-soft); border-color: var(--m-alert); }
+  .s6-kpi.is-good { background: var(--m-safe-soft); border-color: var(--m-safe); }
+  .s6-kpi-k { font-size: 18px; color: var(--m-ink2); line-height: 1.2; }
+  .s6-kpi-v { font-size: 26px; font-weight: 700; color: var(--m-ink); line-height: 1.2; margin-top: 2px; }
+  .s6-kpi.is-over .s6-kpi-v { color: var(--m-alert); }
+  .s6-kpi.is-good .s6-kpi-v { color: var(--m-safe-ink); }
+
+  .s6-map { width: 688px; height: 402px; }
+  .s6-res { height: 54px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: 700; }
+  .s6-res.is-alert-bar { background: var(--m-alert-soft); border-color: var(--m-alert); color: var(--m-alert-ink); }
+  .s6-res.is-safe-bar { background: var(--m-safe-soft); border-color: var(--m-safe); color: var(--m-safe-ink); }
+
+  .s6-right { width: 504px; flex: 0 0 504px; display: flex; flex-direction: column; justify-content: space-between; }
+  .m-list { display: flex; flex-direction: column; gap: 8px; }
+  .m-row { display: flex; gap: 8px; height: 74px; }
+  .msw {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 74px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    text-align: left;
+    border: 1px solid var(--m-line);
+    border-radius: 4px;
+    background: var(--m-surface);
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  .msw:hover { background: var(--m-surface2); }
+  .msw.is-active { background: var(--m-safe-soft); border-color: var(--m-safe); border-width: 2px; }
+  .msw-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .msw-name { font-size: 18px; font-weight: 700; color: var(--m-ink); white-space: nowrap; }
+  .msw-cost { font-size: 18px; font-weight: 700; color: var(--m-route); white-space: nowrap; }
+  .msw.is-active .msw-cost { color: var(--m-safe-ink); }
+  .msw-sub { font-size: 18px; color: var(--m-ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .mtest { width: 84px; flex: 0 0 84px; height: 74px; padding: 0 6px; font-size: 18px; }
+
+  .s6-presets { display: flex; gap: 8px; height: 44px; }
+  .s6-presets .btn { flex: 1 1 0; height: 44px; padding: 0 8px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="map-eyebrow">한끼연구소 · 2026 4분기 리스크 위원회 · 도엽 HK-2026-Q4</span>
+      <span class="map-eyebrow tnum">06 / 07</span>
+    </div>
+    <h1>대책을 켜고 다시 꺼 보면 11.5억 원으로 3대 급소를 모두 막습니다</h1>
+  </header>
+
+  <main class="stage">
+    <div class="s6-grid">
+      <section class="s6-left">
+        <div class="s6-kpis">
+          <div id="kpi-cost" class="panel s6-kpi">
+            <span class="s6-kpi-k">선택 예산 (한도 12.0억)</span>
+            <span id="s6-cost" class="s6-kpi-v tnum">0.0억 원</span>
+          </div>
+          <div id="kpi-min" class="panel s6-kpi">
+            <span class="s6-kpi-k">전사 최단 버티는 날</span>
+            <span id="s6-min" class="s6-kpi-v tnum">4일</span>
+          </div>
+          <div id="kpi-crit" class="panel s6-kpi">
+            <span class="s6-kpi-k">10종+ · 6일 이하 급소</span>
+            <span id="s6-crit" class="s6-kpi-v tnum">3곳</span>
+          </div>
+        </div>
+
+        <div class="map-frame s6-map">
+          <svg id="map6" class="map-svg" aria-label="대책 적용 후 공급망 차단 시험 약도"></svg>
+        </div>
+
+        <div id="s6-res" class="panel s6-res is-alert-bar">
+          <span id="s6-res-l"></span>
+          <span id="s6-res-r" class="tnum"></span>
+        </div>
+      </section>
+
+      <aside class="s6-right">
+        <div id="m-list" class="m-list"></div>
+        <div class="s6-presets">
+          <button type="button" id="btn-rec" class="btn is-safe">추천 3곳 11.5억</button>
+          <button type="button" id="btn-grid" class="btn">격자 상위 10.2억</button>
+          <button type="button" id="btn-reset6" class="btn">처음으로</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="ftr">
+    <span class="map-footnote">녹색 고리: 보강 대책 가동 거점 · 녹색 점선: 대체·분산 우회 경로</span>
+    <span class="map-footnote">6장에서 켠 대책은 7장 의결서에 자동 전달</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var ORDER = ["M01", "M02", "M03", "M04", "M05", "M06"];
+var S = { measures: [], testNode: "N12" };
+
+(function () {
+  var saved = PH.kept("measures", []);
+  if (Array.isArray(saved)) {
+    S.measures = ORDER.filter(function (id) { return saved.indexOf(id) >= 0; });
+  }
+  D20.shSet("measures", S.measures);
+}());
+
+var mapSvg = document.getElementById("map6");
+var mapObj = D20.renderMap(mapSvg, { width: 688, height: 402, labels: true, compact: true });
+
+/* 대책 6개 스위치 목록 사전 렌더 */
+var mList = document.getElementById("m-list");
+mList.innerHTML = D20.MEASURES.map(function (m) {
+  var n = D20.byId(m.nodeId);
+  return "<div class=\"m-row\">" +
+    "<button type=\"button\" class=\"msw\" data-m=\"" + m.id + "\">" +
+      "<div class=\"msw-top\">" +
+        "<span class=\"msw-name\" data-m-label=\"" + m.id + "\">[꺼짐] " + n.short + " · " + m.type + "</span>" +
+        "<span class=\"msw-cost tnum\">" + m.cost.toFixed(1) + "억 · +" + m.addDays + "일</span>" +
+      "</div>" +
+      "<div class=\"msw-sub\">" + m.title + "</div>" +
+    "</button>" +
+    "<button type=\"button\" class=\"btn mtest\" data-n=\"" + m.nodeId + "\">꺼 보기</button>" +
+  "</div>";
+}).join("");
+
+function syncMeasures() {
+  S.measures = ORDER.filter(function (id) { return S.measures.indexOf(id) >= 0; });
+  PH.keep("measures", S.measures.length ? S.measures : null);
+  D20.shSet("measures", S.measures);
+}
+
+function toggleMeasure(mid) {
+  var idx = S.measures.indexOf(mid);
+  if (idx >= 0) { S.measures.splice(idx, 1); }
+  else { S.measures.push(mid); }
+  syncMeasures();
+  render();
+}
+
+function render() {
+  var pf = D20.portfolio(S.measures);
+  var sim = D20.simulate(S.testNode, S.measures);
+
+  /* 상단 KPI */
+  var kCost = document.getElementById("kpi-cost");
+  kCost.className = "panel s6-kpi" + (pf.over ? " is-over" : (S.measures.length ? " is-good" : ""));
+  document.getElementById("s6-cost").textContent = pf.cost.toFixed(1) + "억" + (pf.over ? " 초과" : " / 12.0억");
+
+  var kMin = document.getElementById("kpi-min");
+  kMin.className = "panel s6-kpi" + (pf.minDays >= 6 ? " is-good" : "");
+  document.getElementById("s6-min").textContent = pf.minDays + "일 (" + pf.minNode.short + ")";
+
+  var kCrit = document.getElementById("kpi-crit");
+  kCrit.className = "panel s6-kpi" + (pf.critCount === 0 ? " is-good" : "");
+  document.getElementById("s6-crit").textContent = pf.critCount + "곳";
+
+  /* 약도 간선·거점 갱신 */
+  var shieldedNodes = S.measures.map(function (mid) { return D20.measureById(mid).nodeId; });
+  D20.EDGES.forEach(function (e) {
+    var el = mapObj.edgeEls[e.id];
+    if (sim.edgeWave[e.id]) {
+      el.setAttribute("pathLength", "1");
+      el.setAttribute("class", "edge is-broken");
+    } else if (sim.bypassEdges.indexOf(e.id) >= 0) {
+      el.removeAttribute("pathLength");
+      el.setAttribute("class", "edge is-bypass");
+    } else {
+      el.setAttribute("pathLength", "1");
+      el.setAttribute("class", "edge is-dim");
+    }
+  });
+
+  D20.NODES.forEach(function (n) {
+    var g = mapObj.nodeEls[n.id];
+    var cls = "mnode";
+    if (n.id === S.testNode) {
+      cls += (sim.bypassed && sim.stoppedCount === 0) ? " is-safe" : " is-off";
+    } else if (sim.affectedNodes.indexOf(n.id) >= 0) {
+      cls += " is-hit";
+    } else {
+      cls += " is-dim";
+    }
+    if (shieldedNodes.indexOf(n.id) >= 0) { cls += " has-shield"; }
+    g.setAttribute("class", cls);
+  });
+
+  /* 하단 결과 바 */
+  var resBar = document.getElementById("s6-res");
+  var resL = document.getElementById("s6-res-l");
+  var resR = document.getElementById("s6-res-r");
+  if (sim.bypassed) {
+    resBar.className = "panel s6-res is-safe-bar";
+    resL.textContent = sim.node.short + " 차단(대책 가동): " + sim.baseDays + "일→" + sim.days + "일 (+" + sim.addDays + "일)";
+    resR.textContent = "품절 " + sim.baseStoppedCount + "종→" + sim.stoppedCount + "종";
+  } else {
+    resBar.className = "panel s6-res is-alert-bar";
+    resL.textContent = sim.node.short + " 차단(대책 없음): " + sim.days + "일 뒤 품절";
+    resR.textContent = sim.stoppedCount + "종 · 일손실 " + sim.loss + "백만 원";
+  }
+
+  /* 우측 스위치 상태 */
+  D20.MEASURES.forEach(function (m) {
+    var on = S.measures.indexOf(m.id) >= 0;
+    var n = D20.byId(m.nodeId);
+    var sw = document.querySelector(".msw[data-m='" + m.id + "']");
+    var lbl = document.querySelector("[data-m-label='" + m.id + "']");
+    var tb = document.querySelector(".mtest[data-n='" + m.nodeId + "']");
+    D20.setCls(sw, "is-active", on);
+    lbl.textContent = (on ? "[켜짐] " : "[꺼짐] ") + n.short + " · " + m.type;
+    D20.setCls(tb, "is-alert", S.testNode === m.nodeId && !on);
+    D20.setCls(tb, "is-safe", S.testNode === m.nodeId && on);
+  });
+}
+
+mList.addEventListener("click", function (e) {
+  var sw = D20.up(e.target, "msw");
+  if (sw) { toggleMeasure(sw.getAttribute("data-m")); return; }
+  var tb = D20.up(e.target, "mtest");
+  if (tb) { S.testNode = tb.getAttribute("data-n"); render(); }
+});
+
+mapSvg.addEventListener("click", function (e) {
+  var g = D20.up(e.target, "mnode");
+  if (g) { S.testNode = g.getAttribute("data-id"); render(); }
+});
+
+document.getElementById("btn-rec").addEventListener("click", function () {
+  S.measures = ["M01", "M02", "M03"];
+  syncMeasures();
+  render();
+});
+document.getElementById("btn-grid").addEventListener("click", function () {
+  S.measures = ["M04", "M05"];
+  syncMeasures();
+  render();
+});
+document.getElementById("btn-reset6").addEventListener("click", function () {
+  S.measures = [];
+  S.testNode = "N12";
+  syncMeasures();
+  render();
+});
+
+PH.onShow(render);
+
+D20.probe = function () {
+  var pf = D20.portfolio(S.measures);
+  var sim = D20.simulate(S.testNode, S.measures);
+  return "m=" + S.measures.join(",") +
+    ";cost=" + pf.cost.toFixed(1) +
+    ";min=" + pf.minDays +
+    ";crit=" + pf.critCount +
+    ";node=" + S.testNode +
+    ";ndays=" + sim.days +
+    ";nstop=" + sim.stoppedCount;
+};
+D20.go = function (st) {
+  if (st && Array.isArray(st.measures)) { S.measures = st.measures.slice(); syncMeasures(); }
+  if (st && st.testNode && D20.byId(st.testNode)) { S.testNode = st.testNode; }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

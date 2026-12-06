@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>질문 지도와 보충 표</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s15-grid { display: flex; gap: 28px; height: 570px; }
+  .s15-left { width: 528px; display: flex; flex-direction: column; }
+  .q-grp { font-size: 18px; font-weight: 700; color: var(--s-ink); line-height: 22px; height: 22px; margin: 8px 0 3px 0; border-bottom: 2px solid var(--s-ink); }
+  .q-grp:first-child { margin-top: 0; }
+  .q-btn {
+    width: 100%; height: 37px; margin-bottom: 2px; padding: 0 10px;
+    border: 1px solid var(--s-rule); background: var(--s-bg); color: var(--s-ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    text-align: left; font-size: 18px;
+  }
+  .q-btn-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .q-code { font-weight: 700; color: var(--s-ink2); width: 42px; flex-shrink: 0; }
+  .q-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-sup-tag { font-weight: 700; color: var(--s-muted); flex-shrink: 0; }
+  .q-btn.is-on { background: var(--s-ink); border-color: var(--s-ink); color: #FFFFFF; font-weight: 700; }
+  .q-btn.is-on .q-code, .q-btn.is-on .q-sup-tag { color: #FFFFFF; }
+
+  .s15-right { width: 628px; border-top: 3px solid var(--s-ink); padding: 12px 14px 12px 18px; display: flex; flex-direction: column; justify-content: space-between; }
+  .sup-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .sup-tab { flex: 1; height: 38px; padding: 0 6px; font-size: 18px; font-weight: 700; border: 2px solid var(--s-rule); background: var(--s-bg); color: var(--s-ink2); }
+  .sup-tab.is-on { border-color: var(--s-ink); background: var(--s-ink); color: #FFFFFF; }
+
+  .s15-qbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--s-tint); margin-bottom: 14px; }
+  .s15-qfull { font-size: 18px; font-weight: 700; color: var(--s-ink); line-height: 1.4; }
+  .s15-sup-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .s15-sup-title { font-size: 20px; font-weight: 700; color: var(--s-ink); }
+  .s15-tbl th, .s15-tbl td { padding: 8px 7px; font-size: 18px; }
+  .s15-nw { white-space: nowrap; }
+  .s15-tbl tr.is-hi td:first-child { border-left: 4px solid var(--s-ink); }
+  .s15-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--s-rule); }
+  .s15-foot-note { font-size: 18px; color: var(--s-ink2); }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div id="topbar"></div>
+  <h1 class="slide-h1">예상 질문 열둘을 누르면 보충 표 여섯으로 바로 답하고 본문 장으로 건너뛴다</h1>
+
+  <div class="stage">
+    <div class="s15-grid">
+      <div class="s15-left" id="q-list"></div>
+
+      <div class="spot-box s15-right" id="sup-panel" data-spot-box="s15-S1">
+        <div>
+          <div class="sup-tabs" id="sup-tabs"></div>
+          <div class="s15-qbar">
+            <div class="s15-qfull" id="q-full"></div>
+          </div>
+          <div class="s15-sup-head">
+            <div class="s15-sup-title" id="sup-title"></div>
+            <div class="spot-actions">
+              <span class="spot-badges"></span>
+              <button type="button" class="spot-btn" id="sup-spot-btn" data-spot="s15-S1">+ 지적 찍기</button>
+            </div>
+          </div>
+          <table class="s-table s15-tbl" id="sup-table"></table>
+        </div>
+
+        <div class="s15-foot">
+          <div class="s15-foot-note" id="sup-foot-note">보충 표에도 위원 이름표를 찍어 16장으로 보낼 수 있습니다.</div>
+          <button type="button" class="btn-primary" id="btn-goto-main" data-goto="6">본문 6장(자료)으로 이동 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { q: PH.kept("s15q", "Q01"), sup: PH.kept("s15sup", "S1") };
+
+function findQ(qid) {
+  var list = D43.DATA.QUESTIONS;
+  for (var i = 0; i < list.length; i++) { if (list[i].id === qid) { return list[i]; } }
+  return list[0];
+}
+
+function buildStaticLists() {
+  var groups = ["표본·측정", "모형·내생성", "해석·일반화"];
+  var qHtml = "";
+  for (var g = 0; g < groups.length; g++) {
+    qHtml += '<div class="q-grp">' + groups[g] + '</div>';
+    for (var i = 0; i < D43.DATA.QUESTIONS.length; i++) {
+      var q = D43.DATA.QUESTIONS[i];
+      if (q.group !== groups[g]) { continue; }
+      qHtml += '<button type="button" class="q-btn" data-q="' + q.id + '">' +
+        '<span class="q-btn-main"><span class="q-code num">' + q.id + '</span><span class="q-txt">' + q.short + '</span></span>' +
+        '<span class="q-sup-tag num">' + q.sup + '</span>' +
+      '</button>';
+    }
+  }
+  document.getElementById("q-list").innerHTML = qHtml;
+
+  var supKeys = ["S1", "S2", "S3", "S4", "S5", "S6"];
+  var tHtml = "";
+  for (var s = 0; s < supKeys.length; s++) {
+    tHtml += '<button type="button" class="sup-tab num" data-sup="' + supKeys[s] + '">' + supKeys[s] + '</button>';
+  }
+  document.getElementById("sup-tabs").innerHTML = tHtml;
+}
+
+function render() {
+  var qObj = findQ(S.q);
+  var sup = D43.DATA.SUP_TABLES[S.sup] || D43.DATA.SUP_TABLES.S1;
+
+  var qBtns = document.querySelectorAll(".q-btn[data-q]");
+  for (var i = 0; i < qBtns.length; i++) {
+    qBtns[i].classList.toggle("is-on", qBtns[i].getAttribute("data-q") === qObj.id);
+  }
+  var sTabs = document.querySelectorAll(".sup-tab[data-sup]");
+  for (var j = 0; j < sTabs.length; j++) {
+    sTabs[j].classList.toggle("is-on", sTabs[j].getAttribute("data-sup") === sup.id);
+  }
+
+  document.getElementById("q-full").textContent = qObj.full;
+  document.getElementById("sup-title").textContent = sup.title;
+
+  var panel = document.getElementById("sup-panel");
+  var spotBtn = document.getElementById("sup-spot-btn");
+  panel.setAttribute("data-spot-box", sup.spot);
+  spotBtn.setAttribute("data-spot", sup.spot);
+
+  var isTextLast = (sup.id === "S1" || sup.id === "S4");
+  var lastIdx = sup.cols.length - 1;
+  var thead = "<thead><tr>";
+  for (var c = 0; c < sup.cols.length; c++) {
+    var thCls = "";
+    if (c > 0 && !(isTextLast && c === lastIdx)) { thCls = ' class="r s15-nw"'; }
+    else if (sup.id === "S4" && c === lastIdx) { thCls = ' class="s15-nw"'; }
+    thead += '<th' + thCls + '>' + sup.cols[c] + '</th>';
+  }
+  thead += "</tr></thead>";
+
+  var tbody = "<tbody>";
+  for (var r = 0; r < sup.rows.length; r++) {
+    var hi = (qObj.sup === sup.id && qObj.hiRow === r);
+    tbody += '<tr' + (hi ? ' class="is-hi"' : '') + '>';
+    for (var k = 0; k < sup.rows[r].length; k++) {
+      var tdCls = "";
+      if (k > 0 && !(isTextLast && k === lastIdx)) { tdCls = ' class="r s15-nw"'; }
+      else if (sup.id === "S4" && k === lastIdx) { tdCls = ' class="s15-nw"'; }
+      tbody += '<td' + tdCls + '>' + sup.rows[r][k] + '</td>';
+    }
+    tbody += "</tr>";
+  }
+  tbody += "</tbody>";
+  document.getElementById("sup-table").innerHTML = thead + tbody;
+
+  var goBtn = document.getElementById("btn-goto-main");
+  goBtn.setAttribute("data-goto", String(sup.mainSlide));
+  goBtn.textContent = "본문 " + sup.mainLabel + "으로 이동 →";
+
+  // Refresh spot badge colors after changing data-spot attribute
+  var rev = D43.getRev();
+  var items = D43.getMarks().items;
+  var matched = [];
+  for (var m = 0; m < items.length; m++) {
+    if (items[m].spot === sup.spot) { matched.push(items[m].rev); }
+  }
+  panel.classList.remove("mark-chair", "mark-advisor", "mark-external");
+  if (matched.length > 0) { panel.classList.add("mark-" + matched[matched.length - 1]); }
+  spotBtn.classList.remove("is-stamped-chair", "is-stamped-advisor", "is-stamped-external");
+  if (matched.indexOf(rev) >= 0) {
+    spotBtn.classList.add("is-stamped-" + rev);
+    spotBtn.textContent = D43.DATA.REVIEWERS[rev].short + " 찍힘 ✓";
+  } else {
+    spotBtn.textContent = "+ 지적 찍기";
+  }
+  var bw = panel.querySelector(".spot-badges");
+  if (bw) {
+    var bh = "";
+    for (var b = 0; b < matched.length; b++) {
+      var rv = D43.DATA.REVIEWERS[matched[b]];
+      bh += '<span class="rev-pill rev-' + rv.id + '">' + rv.short + '</span>';
+    }
+    bw.innerHTML = bh;
+  }
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || !t.closest) { return; }
+  var qb = t.closest(".q-btn[data-q]");
+  if (qb) {
+    var qObj = findQ(qb.getAttribute("data-q"));
+    S.q = qObj.id;
+    S.sup = qObj.sup;
+    PH.keep("s15q", S.q);
+    PH.keep("s15sup", S.sup);
+    render();
+    return;
+  }
+  var st = t.closest(".sup-tab[data-sup]");
+  if (st) {
+    var sid = st.getAttribute("data-sup");
+    S.sup = sid;
+    for (var i = 0; i < D43.DATA.QUESTIONS.length; i++) {
+      if (D43.DATA.QUESTIONS[i].sup === sid) { S.q = D43.DATA.QUESTIONS[i].id; break; }
+    }
+    PH.keep("s15q", S.q);
+    PH.keep("s15sup", S.sup);
+    render();
+    return;
+  }
+});
+
+buildStaticLists();
+D43._pageZero = function () { S.q = "Q01"; S.sup = "S1"; PH.keep("s15q", null); PH.keep("s15sup", null); };
+D43.init({
+  slide: 15,
+  section: "질문 지도 · 보충 표",
+  render: render,
+  probe: function () {
+    var sup = D43.DATA.SUP_TABLES[S.sup] || D43.DATA.SUP_TABLES.S1;
+    return "slide=15;q=" + S.q + ";sup=" + sup.id + ";goto=" + sup.mainSlide + ";marks=" + D43.getMarks().items.length + ";err=" + D43.errCount();
+  }
+});
+</script>
+</body>
+</html>

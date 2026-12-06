@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>증인 신문: 머리파 대표 세 질문</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s10-wrap { display: flex; gap: 24px; height: 496px; }
+  .s10-left {
+    width: 300px; height: 496px; background: var(--b96-panel);
+    border: 2px solid var(--b96-line); border-radius: 6px; padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .s10-lhead { font-size: 19px; font-weight: 900; color: var(--b96-head-ink); padding: 2px 4px; }
+  .wit-btn {
+    width: 100%; height: 54px; background: var(--b96-card); border: 2px solid var(--b96-line);
+    border-radius: 6px; padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .wit-btn.is-cur { border-color: var(--b96-cyan); background: #143247; }
+  .wit-nm { font-size: 20px; font-weight: 900; color: var(--b96-ink); }
+  .wit-sc { font-size: 18px; font-weight: 700; color: var(--b96-tail); font-variant-numeric: tabular-nums; }
+
+  .s10-right {
+    width: 876px; height: 496px; background: var(--b96-panel);
+    border: 2px solid var(--b96-line-hi); border-radius: 6px; padding: 16px 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s10-plate {
+    height: 54px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid var(--b96-line); padding-bottom: 10px;
+  }
+  #wit-nameplate { font-size: 22px; font-weight: 900; color: var(--b96-tail); }
+
+  .s10-qs { display: flex; flex-direction: column; gap: 10px; }
+  .s10-qrow {
+    background: var(--b96-bg); border: 2px solid var(--b96-line); border-radius: 6px;
+    padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .s10-qtop { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .s10-qtxt { font-size: 19px; font-weight: 700; color: var(--b96-ink); flex: 1; }
+  .s10-qbtns { display: flex; gap: 8px; flex: none; }
+  .s10-qbtns .b96-btn { min-width: 96px; padding: 6px 12px; }
+  .s10-qreact { font-size: 18px; font-weight: 700; color: var(--b96-muted); }
+  .s10-qreact.is-yes { color: var(--b96-tail); }
+  .s10-qreact.is-no { color: var(--b96-ink2); }
+
+  .s10-verdict {
+    height: 62px; background: #0F162B; border: 2px solid var(--b96-line-hi); border-radius: 6px;
+    padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .s10-verdict.is-cracked { background: var(--b96-win-bg); border-color: var(--b96-win); }
+  #wit-score { font-size: 26px; font-weight: 900; color: var(--b96-cyan); font-variant-numeric: tabular-nums; }
+  .s10-verdict.is-cracked #wit-score { color: var(--b96-win); }
+  #wit-verdict-txt { font-size: 20px; font-weight: 700; color: var(--b96-ink); }
+</style>
+</head>
+<body>
+  <div id="b96-bug"></div>
+  <div class="b96-headbar">
+    <div class="b96-headbar-accent"></div>
+    <h1 class="b96-h1">머리파 대표 한 명 나와. 세 질문만 답해 봐</h1>
+  </div>
+
+  <main class="b96-stage">
+    <div class="s10-wrap">
+      <aside class="s10-left">
+        <div id="wit-lhead" class="s10-lhead">증인 지목 (머리파)</div>
+        <div id="wit-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </aside>
+
+      <section class="s10-right">
+        <div class="s10-plate">
+          <div id="wit-nameplate">증인석: 김도현 (#07 · 집주인·머리강경파)</div>
+          <button type="button" id="wit-reset" class="b96-btn">이 증인 초기화</button>
+        </div>
+
+        <div id="wit-qs" class="s10-qs"></div>
+
+        <div id="wit-verdict" class="s10-verdict">
+          <span id="wit-score">흔들림 0 / 3</span>
+          <span id="wit-verdict-txt">철벽 방어 중 · 예/아니오를 눌러 신문해 봐</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="b96-chyron"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+B96.mountChrome({
+  slide: 10, round: "R10", label: "증인 신문",
+  chyronTag: "증인석",
+  chyronText: "머리파 중 한 명을 콕 집어서 세 질문만 던져 봐. '예'가 셋이면 사실상 함락!"
+});
+
+var FRIENDS = B96.DATA.FRIENDS;
+var QS = B96.DATA.WITNESS_QS;
+var kept = PH.kept("witness", null);
+var S = {
+  cur: (kept && kept.cur) ? kept.cur : "f1",
+  ans: (kept && kept.ans) ? kept.ans : {}
+};
+
+function getWitnessPool() {
+  var preObj = B96.readPre();
+  var pre = preObj ? preObj.votes : B96.DATA.DEFAULT_PRE;
+  var heads = FRIENDS.filter(function (f) { return pre[f.id] === "head"; });
+  return heads.length > 0 ? { list: heads, all: false } : { list: FRIENDS.slice(), all: true };
+}
+
+function getAns(fid) {
+  if (!S.ans[fid]) { S.ans[fid] = [null, null, null]; }
+  return S.ans[fid];
+}
+
+function countYes(fid) {
+  var a = getAns(fid), c = 0, i;
+  for (i = 0; i < 3; i++) { if (a[i] === true) { c++; } }
+  return c;
+}
+
+function render() {
+  var pool = getWitnessPool();
+  var exists = pool.list.some(function (f) { return f.id === S.cur; });
+  if (!exists) { S.cur = pool.list[0].id; }
+
+  document.getElementById("wit-lhead").textContent = pool.all ? "머리파 0명 · 전원 지목" : "증인 지목 (머리파 " + pool.list.length + "명)";
+
+  var listHtml = "";
+  pool.list.forEach(function (f) {
+    var y = countYes(f.id);
+    listHtml +=
+      '<button type="button" class="wit-btn' + (f.id === S.cur ? " is-cur" : "") + '" data-id="' + f.id + '">' +
+        '<span class="wit-nm">' + f.name + '</span>' +
+        '<span class="wit-sc">' + y + ' / 3</span>' +
+      '</button>';
+  });
+  document.getElementById("wit-list").innerHTML = listHtml;
+
+  var curF = B96.byId(S.cur);
+  document.getElementById("wit-nameplate").textContent = "증인석: " + curF.name + " (#" + curF.no + " · " + curF.tag + ")";
+
+  var a = getAns(S.cur);
+  var qHtml = "";
+  QS.forEach(function (item, idx) {
+    var val = a[idx];
+    var react = val === true ? item.yes : (val === false ? item.no : "증인의 대답을 눌러 봐.");
+    var rCls = val === true ? "is-yes" : (val === false ? "is-no" : "");
+    qHtml +=
+      '<div class="s10-qrow">' +
+        '<div class="s10-qtop">' +
+          '<span class="s10-qtxt">Q' + (idx + 1) + '. "' + item.q + '"</span>' +
+          '<div class="s10-qbtns">' +
+            '<button type="button" class="b96-btn q-yes' + (val === true ? " is-gold" : "") + '" data-q="' + idx + '">예 (인정)</button>' +
+            '<button type="button" class="b96-btn q-no' + (val === false ? " is-head" : "") + '" data-q="' + idx + '">아니오</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="s10-qreact ' + rCls + '">' + react + '</div>' +
+      '</div>';
+  });
+  document.getElementById("wit-qs").innerHTML = qHtml;
+
+  var yes = countYes(S.cur);
+  var vBox = document.getElementById("wit-verdict");
+  vBox.classList.toggle("is-cracked", yes === 3);
+  document.getElementById("wit-score").textContent = "흔들림 " + yes + " / 3";
+  var msgs = [
+    "철벽 방어 중 · 예/아니오를 눌러 신문해 봐",
+    "약간 찔림! 빈틈이 보이기 시작했다",
+    "전향 직전! 딱 하나만 더 넘으면 꼬리파야",
+    "완전 함락! 13장 재투표에서 꼬리파 확정 각!"
+  ];
+  document.getElementById("wit-verdict-txt").textContent = msgs[yes];
+  B96.setChyron(curF.name + " 증인 신문 결과: 흔들림 " + yes + "/3 — " + msgs[yes]);
+}
+
+document.getElementById("wit-list").addEventListener("click", function (e) {
+  var b = e.target.closest(".wit-btn");
+  if (!b) { return; }
+  S.cur = b.getAttribute("data-id");
+  PH.keep("witness", S);
+  render();
+});
+
+document.getElementById("wit-qs").addEventListener("click", function (e) {
+  var yb = e.target.closest(".q-yes");
+  var nb = e.target.closest(".q-no");
+  if (!yb && !nb) { return; }
+  var q = Number((yb || nb).getAttribute("data-q"));
+  var a = getAns(S.cur);
+  a[q] = !!yb;
+  PH.keep("witness", S);
+  B96.shSet("witness", S.ans);
+  render();
+});
+
+document.getElementById("wit-reset").addEventListener("click", function () {
+  S.ans[S.cur] = [null, null, null];
+  PH.keep("witness", S);
+  B96.shSet("witness", S.ans);
+  render();
+});
+
+PH.onShow(render);
+
+B96.probe = function () {
+  return "cur=" + S.cur + ";yes=" + countYes(S.cur) + "/3";
+};
+
+B96.zero = function () {
+  S.cur = "f1";
+  S.ans = {};
+  PH.keep("witness", null);
+  B96.shDel("witness");
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

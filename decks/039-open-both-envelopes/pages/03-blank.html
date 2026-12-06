@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>같이 열기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #reset {
+    position: absolute;
+    right: 80px;
+    top: 34px;
+    z-index: 10;
+  }
+
+  .h1-slot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1120px;
+    white-space: nowrap;
+  }
+
+  #h1a {
+    opacity: 1;
+    transition: opacity 0.2s var(--e-ease) 0s;
+  }
+
+  #h1b {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--e-ease) 0s;
+  }
+
+  body[data-open="1"] #h1a {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--e-ease) 1.3s;
+  }
+
+  body[data-open="1"] #h1b {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.3s var(--e-ease) 1.5s;
+  }
+
+  /* 두 자리 */
+  .seat {
+    position: absolute;
+    top: 116px;
+    width: 420px;
+    height: 356px;
+  }
+
+  #seat-m { left: 80px; }
+  #seat-c { left: 780px; }
+
+  .who {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 420px;
+    height: 32px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .who-tag {
+    font-family: var(--e-serif);
+    font-weight: 600;
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .who-tag.me { color: var(--e-me); }
+  .who-tag.co { color: var(--e-co); }
+
+  .who-sub {
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--e-ink2);
+  }
+
+  /* 봉투 (두 봉투의 길이와 지연은 한 규칙에서 나온다) */
+  .env {
+    position: absolute;
+    left: 30px;
+    top: 40px;
+    width: 360px;
+    height: 256px;
+    perspective: 900px;
+  }
+
+  .env-back {
+    position: absolute;
+    left: 0;
+    top: 84px;
+    width: 360px;
+    height: 172px;
+    background: var(--e-card);
+    border: 1.5px solid var(--e-ink);
+    z-index: 1;
+  }
+
+  .env-flap {
+    position: absolute;
+    left: 0;
+    top: 84px;
+    width: 360px;
+    height: 80px;
+    transform-origin: 50% 0;
+    transform: rotateX(180deg);
+    z-index: 1;
+    transition: transform 0.2s var(--e-ease) 0s, z-index 0s linear 0.1s;
+  }
+
+  .env-flap svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 360px;
+    height: 80px;
+    display: block;
+  }
+
+  .env-flap .flap-out {
+    opacity: 0;
+    transition: opacity 0s linear 0.1s;
+  }
+
+  .env[data-st="sealed"] .env-flap {
+    transform: rotateX(0deg);
+    z-index: 5;
+    transition: transform 0.5s var(--e-ease) 0s, z-index 0s linear 0.25s;
+  }
+
+  .env[data-st="sealed"] .flap-out {
+    opacity: 1;
+    transition: opacity 0s linear 0.25s;
+  }
+
+  .env[data-st="opened"] .env-flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+    transition: transform 0.5s var(--e-ease) 0.12s, z-index 0s linear 0.37s;
+  }
+
+  .env[data-st="opened"] .flap-out {
+    opacity: 0;
+    transition: opacity 0s linear 0.37s;
+  }
+
+  .env-card {
+    position: absolute;
+    left: 14px;
+    top: 94px;
+    width: 332px;
+    height: 150px;
+    z-index: 2;
+    background: var(--e-card);
+    border: 1px solid var(--e-ink);
+    text-align: center;
+    padding: 12px 14px 0;
+    visibility: hidden;
+    transform: translateY(0);
+    transition: transform 0.2s var(--e-ease) 0s, visibility 0s linear 0.2s;
+  }
+
+  .env[data-st="opened"] .env-card {
+    visibility: visible;
+    transform: translateY(-92px);
+    transition: transform 0.52s var(--e-ease) 0.52s, visibility 0s linear 0.37s;
+  }
+
+  .card-num {
+    font-family: var(--e-serif);
+    font-weight: 600;
+    font-size: 38px;
+    line-height: 48px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .card-num.me { color: var(--e-me); }
+  .card-num.co { color: var(--e-co); }
+
+  .card-num.is-long {
+    font-size: 30px;
+  }
+
+  .card-cap {
+    margin-top: 2px;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--e-ink2);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .env-front {
+    position: absolute;
+    left: 0;
+    top: 84px;
+    width: 360px;
+    height: 172px;
+    z-index: 3;
+    display: block;
+    pointer-events: none;
+  }
+
+  .env-say {
+    position: absolute;
+    left: 20px;
+    top: 190px;
+    width: 320px;
+    height: 56px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--e-ink2);
+  }
+
+  .env-say.is-err {
+    color: var(--e-co);
+    font-weight: 500;
+  }
+
+  .env-seal {
+    position: absolute;
+    left: 158px;
+    top: 136px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    z-index: 6;
+    opacity: 0;
+    transform: scale(.6);
+    pointer-events: none;
+    transition: opacity 0.2s var(--e-ease) 0s, transform 0.2s var(--e-ease) 0s;
+  }
+
+  .env-seal::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 1px solid var(--e-paper);
+    opacity: 0.45;
+  }
+
+  .env-seal.me { background: var(--e-me); }
+  .env-seal.co { background: var(--e-co); }
+
+  .env[data-st="sealed"] .env-seal {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.24s var(--e-ease) 0.38s, transform 0.24s var(--e-ease) 0.38s;
+  }
+
+  .env[data-st="opened"] .env-seal {
+    opacity: 0;
+    transform: scale(.6);
+    transition: opacity 0.24s var(--e-ease) 0s, transform 0.24s var(--e-ease) 0s;
+  }
+
+  .seat.has-pad .env-say,
+  .seat.has-pad .env-seal {
+    visibility: hidden;
+  }
+
+  /* 조작 줄 */
+  .ctl {
+    position: absolute;
+    left: 0;
+    top: 304px;
+    width: 420px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ctl-edit,
+  .ctl-sealed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .ctl-edit.is-hide,
+  .ctl-sealed.is-hide {
+    display: none;
+  }
+
+  .amt-in {
+    width: 150px;
+    height: 48px;
+    padding: 0 8px;
+    background: var(--e-card);
+    border: 1.5px solid var(--e-ink);
+    border-radius: 3px;
+    font-size: 24px;
+    letter-spacing: .12em;
+    text-align: center;
+    color: var(--e-ink);
+    outline: none;
+  }
+
+  .amt-in::placeholder {
+    font-size: 18px;
+    letter-spacing: 0;
+    color: var(--e-ink2);
+  }
+
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
+
+  .unit-lbl,
+  .sealed-lbl {
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--e-ink2);
+    white-space: nowrap;
+  }
+
+  /* 숫자판 */
+  .pad {
+    position: absolute;
+    left: 30px;
+    top: 40px;
+    width: 360px;
+    height: 256px;
+    z-index: 8;
+    background: var(--e-card);
+    border: 1.5px solid var(--e-ink);
+    border-radius: 3px;
+    padding: 9px 14px 10px;
+    display: none;
+  }
+
+  .pad.is-show {
+    display: block;
+  }
+
+  .pad-tip {
+    font-size: 18px;
+    line-height: 24px;
+    height: 24px;
+    margin-bottom: 8px;
+    color: var(--e-ink2);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .pad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .pkey {
+    height: 46px;
+    background: var(--e-paper);
+    border: 1.5px solid var(--e-ink);
+    border-radius: 3px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--e-ink);
+    font-variant-numeric: tabular-nums lining-nums;
+    cursor: pointer;
+  }
+
+  /* 가운데 영역 */
+  #mid {
+    position: absolute;
+    left: 500px;
+    top: 156px;
+    width: 280px;
+    height: 310px;
+    text-align: center;
+  }
+
+  #mid-pre {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 280px;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.2s var(--e-ease) 0s;
+  }
+
+  body[data-open="1"] #mid-pre {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--e-ease) 0s;
+  }
+
+  #open {
+    width: 148px;
+    height: 148px;
+    margin: 62px auto 0;
+    border-radius: 50%;
+    font-family: var(--e-serif);
+    font-weight: 600;
+    font-size: 24px;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  #hint {
+    margin-top: 14px;
+    padding: 0 6px;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--e-ink2);
+  }
+
+  #out {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 280px;
+    padding: 38px 0 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--e-ease) 0s;
+  }
+
+  body[data-open="1"] #out {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.3s var(--e-ease) 1.5s;
+  }
+
+  #out-lab {
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--e-ink2);
+  }
+
+  #out-num {
+    margin-top: 4px;
+    font-family: var(--e-serif);
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 52px;
+    color: var(--e-ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  #out-num.is-long {
+    font-size: 30px;
+  }
+
+  #out-sub {
+    margin-top: 8px;
+    padding: 0 6px;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--e-ink);
+  }
+
+  #to4 {
+    margin-top: 14px;
+  }
+
+  /* 띠 상자 */
+  #band {
+    top: 478px;
+    height: 200px;
+  }
+
+  #lg-m,
+  #lg-c {
+    position: absolute;
+    left: 80px;
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--e-ink2);
+    white-space: nowrap;
+    opacity: 1;
+    transition: opacity 0.2s var(--e-ease) 0s;
+  }
+
+  #lg-m { top: 14px; }
+  #lg-c { top: 116px; }
+
+  body[data-open="1"] #lg-m,
+  body[data-open="1"] #lg-c {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #gapseg {
+    position: absolute;
+    top: 60px;
+    height: 8px;
+    background: var(--e-ink);
+    z-index: 4;
+    opacity: 0;
+    transform: scaleX(0);
+    transition: transform 0.2s var(--e-ease) 0s, opacity 0.2s var(--e-ease) 0s;
+  }
+
+  body[data-open="1"] #gapseg {
+    opacity: 1;
+    transform: scaleX(1);
+    transition: transform 0.5s var(--e-ease) 1.2s, opacity 0.1s var(--e-ease) 1.2s;
+  }
+
+  .dot {
+    position: absolute;
+    top: 64px;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.2s var(--e-ease) 0s, opacity 0.2s var(--e-ease) 0s;
+  }
+
+  #dot-m {
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background: var(--e-me);
+    z-index: 6;
+    transform: scale(0);
+  }
+
+  #dot-c {
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    margin-top: -11px;
+    border: 3px solid var(--e-co);
+    background: transparent;
+    z-index: 5;
+    transform: rotate(45deg) scale(0);
+  }
+
+  body[data-open="1"] #dot-m {
+    opacity: 1;
+    transform: scale(1);
+    transition: transform 0.4s cubic-bezier(.2, 1.4, .4, 1) 0.9s, opacity 0.2s var(--e-ease) 0.9s;
+  }
+
+  body[data-open="1"] #dot-c {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+    transition: transform 0.4s cubic-bezier(.2, 1.4, .4, 1) 0.9s, opacity 0.2s var(--e-ease) 0.9s;
+  }
+
+  .flag {
+    position: absolute;
+    font-size: 18px;
+    line-height: 28px;
+    height: 28px;
+    white-space: nowrap;
+    z-index: 6;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--e-ease) 0s;
+  }
+
+  #flag-m { top: 8px; color: var(--e-me); }
+  #flag-c { top: 111px; color: var(--e-co); }
+
+  .flag .f-val {
+    font-size: 22px;
+  }
+
+  #stem-m {
+    position: absolute;
+    top: 39px;
+    width: 1.5px;
+    height: 10px;
+    margin-left: -0.75px;
+    background: var(--e-me);
+    z-index: 4;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--e-ease) 0s;
+  }
+
+  body[data-open="1"] .flag,
+  body[data-open="1"] #stem-m {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.3s var(--e-ease) 0.9s;
+  }
+
+  #legend {
+    position: absolute;
+    left: 80px;
+    top: 152px;
+    width: 1120px;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--e-ink2);
+  }
+</style>
+</head>
+<body data-open="0">
+  <div class="frame" aria-hidden="true"></div>
+  <div class="eyebrow" data-box>연봉 면담 · 2026. 12. 17. · 같이 열기</div>
+  <button type="button" id="reset" class="btn btn-s ph-noedit" data-box>처음으로</button>
+  <h1>
+    <span id="h1a" class="h1-slot ph-noedit" data-box>숫자 둘을 봉투에 따로 넣고, 같이 엽니다</span>
+    <span id="h1b" class="h1-slot ph-noedit" data-box></span>
+  </h1>
+
+  <!-- 제 숫자 자리 -->
+  <div class="seat" id="seat-m">
+    <div class="who" data-box>
+      <span class="who-tag me">제 숫자</span>
+      <span class="who-sub">서나윤 · 고객 성공 매니저 4년 차</span>
+    </div>
+    <div class="env" id="env-m" data-st="empty">
+      <div class="env-back"></div>
+      <div class="env-flap">
+        <svg class="flap-in" viewBox="0 0 360 80" width="360" height="80" aria-hidden="true">
+          <polygon points="0.75,0 359.25,0 180,79" fill="var(--e-me)" stroke="var(--e-ink)" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+        <svg class="flap-out" viewBox="0 0 360 80" width="360" height="80" aria-hidden="true">
+          <polygon points="0.75,0 359.25,0 180,79" fill="var(--e-env)" stroke="var(--e-ink)" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="env-card ph-noedit" id="card-m" data-box data-whole>
+        <div class="card-num me" id="num-m"></div>
+        <div class="card-cap" id="cap-m"></div>
+      </div>
+      <svg class="env-front" viewBox="0 0 360 172" width="360" height="172" aria-hidden="true">
+        <path d="M0.75,0.75 L180,64 L359.25,0.75 L359.25,171.25 L0.75,171.25 Z" fill="var(--e-env)" stroke="var(--e-ink)" stroke-width="1.5" stroke-linejoin="round"/>
+        <line x1="1" y1="171" x2="160" y2="58" stroke="var(--e-line)" stroke-width="1"/>
+        <line x1="359" y1="171" x2="200" y2="58" stroke="var(--e-line)" stroke-width="1"/>
+      </svg>
+      <div class="env-say ph-noedit" id="say-m" data-box>비어 있음</div>
+      <div class="env-seal me" aria-hidden="true"></div>
+    </div>
+    <div class="pad ph-noedit" id="pad-m" data-box data-whole>
+      <div class="pad-tip">누르는 동안 상대는 화면을 보지 않습니다</div>
+      <div class="pad-grid">
+        <button type="button" class="pkey" id="k-m-1" data-p="m" data-k="1">1</button>
+        <button type="button" class="pkey" id="k-m-2" data-p="m" data-k="2">2</button>
+        <button type="button" class="pkey" id="k-m-3" data-p="m" data-k="3">3</button>
+        <button type="button" class="pkey" id="k-m-4" data-p="m" data-k="4">4</button>
+        <button type="button" class="pkey" id="k-m-5" data-p="m" data-k="5">5</button>
+        <button type="button" class="pkey" id="k-m-6" data-p="m" data-k="6">6</button>
+        <button type="button" class="pkey" id="k-m-7" data-p="m" data-k="7">7</button>
+        <button type="button" class="pkey" id="k-m-8" data-p="m" data-k="8">8</button>
+        <button type="button" class="pkey" id="k-m-9" data-p="m" data-k="9">9</button>
+        <button type="button" class="pkey" id="k-m-del" data-p="m" data-k="del">지움</button>
+        <button type="button" class="pkey" id="k-m-0" data-p="m" data-k="0">0</button>
+        <button type="button" class="pkey" id="k-m-close" data-p="m" data-k="close">닫기</button>
+      </div>
+    </div>
+    <div class="ctl" id="ctl-m">
+      <div class="ctl-edit" id="edit-m">
+        <input type="password" id="in-m" class="amt-in" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="만 원 단위" data-box>
+        <span class="unit-lbl" data-box>만 원</span>
+        <button type="button" id="seal-m" class="btn ph-noedit" data-box>봉하기</button>
+        <button type="button" id="padbtn-m" class="btn ph-noedit" data-box>숫자판</button>
+      </div>
+      <div class="ctl-sealed is-hide" id="sealed-m">
+        <span class="sealed-lbl" data-box>봉했습니다</span>
+        <button type="button" id="redo-m" class="btn btn-s ph-noedit" data-box>다시 넣기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 가운데 열기 / 결과 -->
+  <div id="mid">
+    <div id="mid-pre">
+      <button type="button" id="open" class="btn is-off ph-noedit" data-box>같이 열기</button>
+      <div id="hint" class="ph-noedit" data-box>두 봉투를 모두 봉하면 열 수 있습니다</div>
+    </div>
+    <div id="out" class="ph-noedit" data-box data-whole>
+      <div id="out-lab"></div>
+      <div id="out-num"></div>
+      <div id="out-sub"></div>
+      <button type="button" id="to4" class="btn ph-noedit" data-next>간격 다루기</button>
+    </div>
+  </div>
+
+  <!-- 회사의 숫자 자리 -->
+  <div class="seat" id="seat-c">
+    <div class="who" data-box>
+      <span class="who-tag co">회사의 숫자</span>
+      <span class="who-sub">곽도현 대표님 · 임채원 님</span>
+    </div>
+    <div class="env" id="env-c" data-st="empty">
+      <div class="env-back"></div>
+      <div class="env-flap">
+        <svg class="flap-in" viewBox="0 0 360 80" width="360" height="80" aria-hidden="true">
+          <polygon points="0.75,0 359.25,0 180,79" fill="var(--e-co)" stroke="var(--e-ink)" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+        <svg class="flap-out" viewBox="0 0 360 80" width="360" height="80" aria-hidden="true">
+          <polygon points="0.75,0 359.25,0 180,79" fill="var(--e-env)" stroke="var(--e-ink)" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="env-card ph-noedit" id="card-c" data-box data-whole>
+        <div class="card-num co" id="num-c"></div>
+        <div class="card-cap" id="cap-c"></div>
+      </div>
+      <svg class="env-front" viewBox="0 0 360 172" width="360" height="172" aria-hidden="true">
+        <path d="M0.75,0.75 L180,64 L359.25,0.75 L359.25,171.25 L0.75,171.25 Z" fill="var(--e-env)" stroke="var(--e-ink)" stroke-width="1.5" stroke-linejoin="round"/>
+        <line x1="1" y1="171" x2="160" y2="58" stroke="var(--e-line)" stroke-width="1"/>
+        <line x1="359" y1="171" x2="200" y2="58" stroke="var(--e-line)" stroke-width="1"/>
+      </svg>
+      <div class="env-say ph-noedit" id="say-c" data-box>비어 있음</div>
+      <div class="env-seal co" aria-hidden="true"></div>
+    </div>
+    <div class="pad ph-noedit" id="pad-c" data-box data-whole>
+      <div class="pad-tip">누르는 동안 상대는 화면을 보지 않습니다</div>
+      <div class="pad-grid">
+        <button type="button" class="pkey" id="k-c-1" data-p="c" data-k="1">1</button>
+        <button type="button" class="pkey" id="k-c-2" data-p="c" data-k="2">2</button>
+        <button type="button" class="pkey" id="k-c-3" data-p="c" data-k="3">3</button>
+        <button type="button" class="pkey" id="k-c-4" data-p="c" data-k="4">4</button>
+        <button type="button" class="pkey" id="k-c-5" data-p="c" data-k="5">5</button>
+        <button type="button" class="pkey" id="k-c-6" data-p="c" data-k="6">6</button>
+        <button type="button" class="pkey" id="k-c-7" data-p="c" data-k="7">7</button>
+        <button type="button" class="pkey" id="k-c-8" data-p="c" data-k="8">8</button>
+        <button type="button" class="pkey" id="k-c-9" data-p="c" data-k="9">9</button>
+        <button type="button" class="pkey" id="k-c-del" data-p="c" data-k="del">지움</button>
+        <button type="button" class="pkey" id="k-c-0" data-p="c" data-k="0">0</button>
+        <button type="button" class="pkey" id="k-c-close" data-p="c" data-k="close">닫기</button>
+      </div>
+    </div>
+    <div class="ctl" id="ctl-c">
+      <div class="ctl-edit" id="edit-c">
+        <input type="password" id="in-c" class="amt-in" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="만 원 단위" data-box>
+        <span class="unit-lbl" data-box>만 원</span>
+        <button type="button" id="seal-c" class="btn ph-noedit" data-box>봉하기</button>
+        <button type="button" id="padbtn-c" class="btn ph-noedit" data-box>숫자판</button>
+      </div>
+      <div class="ctl-sealed is-hide" id="sealed-c">
+        <span class="sealed-lbl" data-box>봉했습니다</span>
+        <button type="button" id="redo-c" class="btn btn-s ph-noedit" data-box>다시 넣기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 시장 범위 띠 -->
+  <div class="band" id="band">
+    <div id="lg-m" data-box><span class="mk-m">●</span> 제 숫자는 열면 띠 위에 찍힙니다</div>
+    <div id="flag-m" class="flag ph-noedit" data-box></div>
+    <div id="stem-m" aria-hidden="true"></div>
+    <div class="zone"></div>
+    <div class="track"></div>
+    <div class="tick" style="left: 267px;"></div>
+    <div class="tick now" style="left: 379px;"></div>
+    <div class="tick mid" style="left: 528px;"></div>
+    <div class="tick" style="left: 789px;"></div>
+    <div id="gapseg" aria-hidden="true"></div>
+    <div class="dot" id="dot-m" aria-hidden="true"></div>
+    <div class="dot" id="dot-c" aria-hidden="true"></div>
+    <div class="tl tl-l" style="left: 80px;" data-box>4,000</div>
+    <div class="tl" style="left: 267px;" data-box>4,500</div>
+    <div class="tl now" style="left: 379px;" data-box>지금 4,800</div>
+    <div class="tl" style="left: 528px;" data-box>5,200</div>
+    <div class="tl" style="left: 789px;" data-box>5,900</div>
+    <div class="tl tl-r" style="left: 1200px;" data-box>7,000</div>
+    <div id="lg-c" data-box><span class="mk-c">◆</span> 회사의 숫자는 열면 띠 아래에 찍힙니다</div>
+    <div id="flag-c" class="flag ph-noedit" data-box></div>
+    <div id="legend" data-box>색 띠는 같은 직무·연차 공고 41건의 가운데 절반(4,500만~5,900만 원), 굵은 눈금은 가운데 값, 점선은 지금 기본급입니다. 단위 만 원.</div>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var km = E39.clean(PH.kept("m", null));
+var kc = E39.clean(PH.kept("c", null));
+var ko = (PH.kept("open", 0) === 1 && km !== null && kc !== null) ? 1 : 0;
+var kr = PH.kept("round", 0);
+kr = (typeof kr === "number" && kr >= 0 && Math.floor(kr) === kr) ? kr : 0;
+
+var S = {
+  m: km,
+  c: kc,
+  open: ko,
+  round: kr,
+  pad: "",
+  err: { m: "", c: "" },
+  armed: ""
+};
+
+function stage() {
+  if (S.open) { return 3; }
+  return (S.m !== null ? 1 : 0) + (S.c !== null ? 1 : 0);
+}
+
+function publish() {
+  shSet("pair", S.open
+    ? { v: 1, open: 1, m: S.m, c: S.c, r: S.round }
+    : { v: 1, open: 0 });
+}
+
+var el = {
+  h1a: document.getElementById("h1a"),
+  h1b: document.getElementById("h1b"),
+  reset: document.getElementById("reset"),
+  seatM: document.getElementById("seat-m"),
+  seatC: document.getElementById("seat-c"),
+  envM: document.getElementById("env-m"),
+  envC: document.getElementById("env-c"),
+  numM: document.getElementById("num-m"),
+  capM: document.getElementById("cap-m"),
+  numC: document.getElementById("num-c"),
+  capC: document.getElementById("cap-c"),
+  sayM: document.getElementById("say-m"),
+  sayC: document.getElementById("say-c"),
+  padM: document.getElementById("pad-m"),
+  padC: document.getElementById("pad-c"),
+  editM: document.getElementById("edit-m"),
+  editC: document.getElementById("edit-c"),
+  sealedM: document.getElementById("sealed-m"),
+  sealedC: document.getElementById("sealed-c"),
+  inM: document.getElementById("in-m"),
+  inC: document.getElementById("in-c"),
+  padbtnM: document.getElementById("padbtn-m"),
+  padbtnC: document.getElementById("padbtn-c"),
+  openBtn: document.getElementById("open"),
+  hint: document.getElementById("hint"),
+  outLab: document.getElementById("out-lab"),
+  outNum: document.getElementById("out-num"),
+  outSub: document.getElementById("out-sub"),
+  to4: document.getElementById("to4"),
+  dotM: document.getElementById("dot-m"),
+  dotC: document.getElementById("dot-c"),
+  gapseg: document.getElementById("gapseg"),
+  flagM: document.getElementById("flag-m"),
+  flagC: document.getElementById("flag-c"),
+  stemM: document.getElementById("stem-m")
+};
+
+function errText(code) {
+  if (code === "empty") { return "숫자를 넣어야 봉할 수 있습니다"; }
+  if (code === "range") { return "1,000에서 30,000 사이로 넣어 주세요"; }
+  return "";
+}
+
+function renderSide(p) {
+  var seat = p === "m" ? el.seatM : el.seatC;
+  var env = p === "m" ? el.envM : el.envC;
+  var say = p === "m" ? el.sayM : el.sayC;
+  var pad = p === "m" ? el.padM : el.padC;
+  var edit = p === "m" ? el.editM : el.editC;
+  var sealed = p === "m" ? el.sealedM : el.sealedC;
+  var padbtn = p === "m" ? el.padbtnM : el.padbtnC;
+  var hasVal = S[p] !== null;
+  var st = S.open ? "opened" : (hasVal ? "sealed" : "empty");
+
+  env.setAttribute("data-st", st);
+  if (S.open) {
+    say.textContent = "";
+    say.classList.remove("is-err");
+  } else if (hasVal) {
+    say.textContent = "봉함";
+    say.classList.remove("is-err");
+  } else if (S.err[p]) {
+    say.textContent = errText(S.err[p]);
+    say.classList.add("is-err");
+  } else {
+    say.textContent = "비어 있음";
+    say.classList.remove("is-err");
+  }
+
+  var padOn = !S.open && !hasVal && S.pad === p;
+  pad.classList.toggle("is-show", padOn);
+  seat.classList.toggle("has-pad", padOn);
+  padbtn.classList.toggle("is-on", padOn);
+
+  edit.classList.toggle("is-hide", S.open || hasVal);
+  sealed.classList.toggle("is-hide", S.open || !hasVal);
+}
+
+function placeFlag(flagEl, x) {
+  var w = flagEl.offsetWidth;
+  var left = Math.round(Math.max(80, Math.min(1200 - w, x - w / 2)));
+  flagEl.style.left = left + "px";
+}
+
+function render() {
+  var st = stage();
+  document.body.setAttribute("data-open", S.open ? "1" : "0");
+
+  /* 처음으로 단추 */
+  if (S.armed === "reset") {
+    el.reset.textContent = "한 번 더 누르면 비웁니다";
+    el.reset.classList.add("is-on");
+  } else {
+    el.reset.textContent = "처음으로";
+    el.reset.classList.remove("is-on");
+  }
+
+  /* 제목 (열기 전) */
+  if (st === 0) {
+    el.h1a.textContent = "숫자 둘을 봉투에 따로 넣고, 같이 엽니다";
+  } else if (st === 1) {
+    el.h1a.textContent = S.m !== null
+      ? "제 숫자는 봉투에 넣었습니다. 대표님 숫자도 넣어 주세요"
+      : "회사의 숫자가 먼저 들어왔습니다. 제 숫자를 넣겠습니다";
+  } else if (st === 2) {
+    el.h1a.textContent = "두 봉투를 봉했습니다. 같이 엽니다";
+  }
+
+  /* 양쪽 봉투와 조작 줄 */
+  renderSide("m");
+  renderSide("c");
+
+  /* 가운데 열기 단추 */
+  var canOpen = st === 2;
+  el.openBtn.classList.toggle("is-on", canOpen);
+  el.openBtn.classList.toggle("is-off", !canOpen);
+  el.hint.textContent = canOpen
+    ? "누르면 두 봉투가 한꺼번에 열립니다"
+    : "두 봉투를 모두 봉하면 열 수 있습니다";
+
+  /* 열기 전에는 어떤 숫자도 DOM에 쓰지 않는다 */
+  if (!S.open) {
+    el.h1b.textContent = "";
+    el.numM.textContent = "";
+    el.capM.textContent = "";
+    el.numC.textContent = "";
+    el.capC.textContent = "";
+    el.outLab.textContent = "";
+    el.outNum.textContent = "";
+    el.outSub.textContent = "";
+    el.flagM.textContent = "";
+    el.flagC.textContent = "";
+    el.numM.classList.remove("is-long");
+    el.numC.classList.remove("is-long");
+    el.outNum.classList.remove("is-long");
+    return;
+  }
+
+  /* 열린 상태 */
+  var p = E39.calc(S.m, S.c);
+  var wm = E39.won(S.m);
+  var wc = E39.won(S.c);
+  var wg = E39.won(p.gap);
+  var wmid = E39.won(p.mid);
+
+  el.numM.textContent = wm;
+  el.numM.classList.toggle("is-long", wm.length >= 9);
+  el.capM.textContent = E39.delta(p.dm);
+
+  el.numC.textContent = wc;
+  el.numC.classList.toggle("is-long", wc.length >= 9);
+  el.capC.textContent = E39.delta(p.dc);
+
+  var outBig = "";
+  if (p.kind === "apart") {
+    el.h1b.textContent = "두 숫자의 간격은 " + wg + "입니다";
+    el.outLab.textContent = "간격";
+    outBig = wg;
+    el.outSub.textContent = "가운데 값은 " + wmid + "입니다";
+    el.to4.textContent = "간격 다루기";
+  } else if (p.kind === "over") {
+    el.h1b.textContent = "회사의 숫자가 제 숫자보다 " + wg + " 높습니다";
+    el.outLab.textContent = "회사의 숫자가 더 높습니다";
+    outBig = wg;
+    el.outSub.textContent = "가운데 값 " + wmid + "을 제안합니다";
+    el.to4.textContent = "다음 단계 정하기";
+  } else {
+    el.h1b.textContent = "두 숫자가 같습니다. " + wm + "입니다";
+    el.outLab.textContent = "두 숫자가 같습니다";
+    outBig = wm;
+    el.outSub.textContent = "이 숫자로 정하면 됩니다";
+    el.to4.textContent = "다음 단계 정하기";
+  }
+  el.outNum.textContent = outBig;
+  el.outNum.classList.toggle("is-long", outBig.length >= 9);
+
+  /* 띠 위의 점, 막대, 깃발 */
+  var pm = E39.pos(S.m);
+  var pc = E39.pos(S.c);
+  el.dotM.style.left = pm.x + "px";
+  el.dotC.style.left = pc.x + "px";
+
+  var x1 = Math.min(pm.x, pc.x);
+  var x2 = Math.max(pm.x, pc.x);
+  el.gapseg.style.left = x1 + "px";
+  el.gapseg.style.width = (x2 - x1) + "px";
+  el.gapseg.style.transformOrigin = "0 50%";
+
+  el.flagM.innerHTML = (pm.pin === "lo" ? "◂ " : "")
+    + "● 제 숫자 <span class=\"num f-val\">" + wm + "</span>"
+    + (pm.pin === "hi" ? " ▸" : "");
+  el.flagC.innerHTML = (pc.pin === "lo" ? "◂ " : "")
+    + "◆ 회사의 숫자 <span class=\"num f-val\">" + wc + "</span>"
+    + (pc.pin === "hi" ? " ▸" : "");
+
+  placeFlag(el.flagM, pm.x);
+  placeFlag(el.flagC, pc.x);
+  el.stemM.style.left = pm.x + "px";
+}
+
+function seal(p) {
+  if (S.open) { return; }
+  var input = p === "m" ? el.inM : el.inC;
+  var raw = input.value;
+  var v = E39.clean(raw);
+  if (v === null) {
+    S.err[p] = E39.why(raw);
+    render();
+    return;
+  }
+  S[p] = v;
+  S.err[p] = "";
+  if (S.pad === p) { S.pad = ""; }
+  S.armed = "";
+  PH.keep(p, v);
+  input.value = "";
+  input.blur();
+  publish();
+  render();
+}
+
+function redo(p) {
+  if (S.open) { return; }
+  S[p] = null;
+  S.err[p] = "";
+  S.armed = "";
+  PH.keep(p, null);
+  publish();
+  render();
+}
+
+function bindInput(p) {
+  var input = p === "m" ? el.inM : el.inC;
+  input.addEventListener("input", function () {
+    var cleaned = input.value.replace(/\D/g, "").slice(0, 5);
+    if (input.value !== cleaned) { input.value = cleaned; }
+    if (S.err[p]) {
+      S.err[p] = "";
+      render();
+    }
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      seal(p);
+    }
+  });
+}
+
+bindInput("m");
+bindInput("c");
+
+document.getElementById("seal-m").addEventListener("click", function () { seal("m"); });
+document.getElementById("seal-c").addEventListener("click", function () { seal("c"); });
+document.getElementById("redo-m").addEventListener("click", function () { redo("m"); });
+document.getElementById("redo-c").addEventListener("click", function () { redo("c"); });
+
+el.padbtnM.addEventListener("click", function () {
+  if (S.open || S.m !== null) { return; }
+  S.armed = "";
+  S.pad = S.pad === "m" ? "" : "m";
+  render();
+});
+el.padbtnC.addEventListener("click", function () {
+  if (S.open || S.c !== null) { return; }
+  S.armed = "";
+  S.pad = S.pad === "c" ? "" : "c";
+  render();
+});
+
+document.querySelectorAll(".pkey").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var p = btn.getAttribute("data-p");
+    var k = btn.getAttribute("data-k");
+    var input = p === "m" ? el.inM : el.inC;
+    if (k === "close") {
+      S.pad = "";
+      render();
+      return;
+    }
+    if (k === "del") {
+      input.value = input.value.slice(0, -1);
+    } else if (input.value.length < 5) {
+      input.value += k;
+    }
+    if (S.err[p]) {
+      S.err[p] = "";
+      render();
+    }
+  });
+});
+
+el.openBtn.addEventListener("click", function () {
+  if (stage() !== 2) { return; }
+  S.open = 1;
+  S.round += 1;
+  S.pad = "";
+  S.armed = "";
+  PH.keep("open", 1);
+  PH.keep("round", S.round);
+  publish();
+  render();
+});
+
+el.reset.addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render();
+    return;
+  }
+  S.m = null;
+  S.c = null;
+  S.open = 0;
+  S.err = { m: "", c: "" };
+  S.pad = "";
+  S.armed = "";
+  PH.keep("m", null);
+  PH.keep("c", null);
+  PH.keep("open", null);
+  el.inM.value = "";
+  el.inC.value = "";
+  publish();
+  render();
+});
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide") { return; }
+  if (S.armed && t !== el.reset && !el.reset.contains(t)) {
+    S.armed = "";
+    render();
+  }
+});
+
+PH.onShow(function () {
+  publish();
+  render();
+});
+
+PH.onHide(function () {
+  if (S.armed || S.pad) {
+    S.armed = "";
+    S.pad = "";
+    render();
+  }
+});
+
+/* 확인 식 도우미 */
+E39.probe = function () {
+  var p = S.open ? E39.calc(S.m, S.c) : null;
+  return "st=" + stage()
+    + ";m=" + (S.open ? S.m : (S.m !== null ? 1 : 0))
+    + ";c=" + (S.open ? S.c : (S.c !== null ? 1 : 0))
+    + ";open=" + S.open
+    + ";kind=" + (p ? p.kind : "")
+    + ";gap=" + (p ? p.gap : "")
+    + ";mid=" + (p ? p.mid : "");
+};
+
+E39.demo = function (st, key, first) {
+  var pair = E39.CASE[key] || E39.CASE.apart;
+  S.pad = "";
+  S.err = { m: "", c: "" };
+  S.armed = "";
+  el.inM.value = "";
+  el.inC.value = "";
+  if (st === 0) {
+    S.m = null; S.c = null; S.open = 0;
+  } else if (st === 1) {
+    if (first === "c") { S.m = null; S.c = pair[1]; }
+    else { S.m = pair[0]; S.c = null; }
+    S.open = 0;
+  } else if (st === 2) {
+    S.m = pair[0]; S.c = pair[1]; S.open = 0;
+  } else {
+    S.m = pair[0]; S.c = pair[1]; S.open = 1;
+  }
+  render();
+};
+
+E39.pic = function () {
+  if (!S.open) { return "m=;c="; }
+  function read(dotEl, flagEl) {
+    var r = dotEl.getBoundingClientRect();
+    var x = Math.round(r.left + r.width / 2);
+    var t = flagEl.textContent || "";
+    var pin = t.indexOf("\u25c2") >= 0 ? "lo" : (t.indexOf("\u25b8") >= 0 ? "hi" : "");
+    return x + pin;
+  }
+  return "m=" + read(el.dotM, el.flagM) + ";c=" + read(el.dotC, el.flagC);
+};
+
+E39.words = function () {
+  var ids = ["h1b", "num-m", "cap-m", "num-c", "cap-c", "out-lab", "out-num", "out-sub", "to4"];
+  return ids.map(function (id) { return document.getElementById(id).textContent.trim(); }).join(" / ");
+};
+
+E39.leak = function () {
+  if (S.open) { return "leak=open"; }
+  var needles = [];
+  if (S.m !== null) { needles.push(String(S.m), E39.comma(S.m)); }
+  if (S.c !== null) { needles.push(String(S.c), E39.comma(S.c)); }
+  if (!needles.length) { return "leak=0"; }
+  var all = document.body.querySelectorAll("*");
+  var cnt = 0, i, j, k, node, txt;
+  for (i = 0; i < all.length; i++) {
+    node = all[i];
+    if (node.tagName === "SCRIPT" || node.tagName === "STYLE") { continue; }
+    txt = "";
+    if (node.tagName === "INPUT") {
+      txt = node.value || "";
+    } else {
+      for (j = 0; j < node.childNodes.length; j++) {
+        if (node.childNodes[j].nodeType === 3) { txt += node.childNodes[j].nodeValue; }
+      }
+    }
+    if (node.getAttribute("title")) { txt += " " + node.getAttribute("title"); }
+    if (!txt) { continue; }
+    for (k = 0; k < needles.length; k++) {
+      if (txt.indexOf(needles[k]) >= 0) { cnt++; break; }
+    }
+  }
+  return "leak=" + cnt;
+};
+
+E39.sweep = function () {
+  var mc = 0, mo = 0, ms = 0, mf = 0, n = 0;
+  function check() {
+    var m = E39.clash().match(/clash=(\d+),out=(\d+)/);
+    var c = Number(m[1]), o = Number(m[2]);
+    var sm = E39.small(), ft = E39.fit();
+    if (c > mc) { mc = c; }
+    if (o > mo) { mo = o; }
+    if (sm > ms) { ms = sm; }
+    if (ft > mf) { mf = ft; }
+    n++;
+  }
+  E39.demo(0, "apart"); check();
+  E39.demo(1, "apart"); check();
+  E39.demo(1, "apart", "c"); check();
+  E39.demo(2, "apart"); check();
+  Object.keys(E39.CASE).forEach(function (k) {
+    E39.demo(3, k); check();
+  });
+  return "clash=" + mc + ",out=" + mo + ",small=" + ms + ",fit=" + mf + ",n=" + n;
+};
+
+publish();
+render();
+</script>
+</body>
+</html>

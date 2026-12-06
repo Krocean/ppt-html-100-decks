@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>붙임: 점이 움직이는 규칙</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #rules { position: absolute; left: 40px; top: 128px; width: 500px; height: 392px; z-index: 2; }
+  .rlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .rlist li { font-size: 20px; line-height: 1.4; color: var(--m-ink); font-variant-numeric: tabular-nums; display: flex; gap: 8px; }
+  .rlist .rn { font-weight: 600; flex: 0 0 22px; }
+
+  #card { position: absolute; left: 580px; top: 128px; width: 660px; height: 332px; border: 1px solid var(--m-ink); background: var(--m-bg); padding: 14px 20px; z-index: 2; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; }
+  .c-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--m-ink); }
+  #c-rank { font-size: 24px; font-weight: 800; line-height: 36px; color: var(--m-ink); max-width: 310px; }
+  .c-nav { display: flex; align-items: center; gap: 4px; }
+  #page #prev, #page #next { width: 46px; height: 38px; padding: 0; font-size: 18px; font-weight: 600; }
+  .jump { min-width: 40px; height: 38px; padding: 0 6px !important; font-size: 18px; }
+
+  .c-stats { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
+  .cs-row { display: flex; justify-content: space-between; font-size: 20px; line-height: 26px; }
+  .cs-val { font-weight: 600; text-align: right; }
+
+  #calc { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--m-hair); font-size: 24px; font-weight: 600; line-height: 30px; color: var(--m-ink); }
+  #c-fate { margin-top: 4px; font-size: 20px; line-height: 26px; color: var(--m-ink); }
+  #c-now { margin-top: 4px; font-size: 20px; font-weight: 600; line-height: 26px; color: var(--m-ink); }
+  #c-mark { margin-top: 4px; font-size: 20px; font-weight: 600; line-height: 26px; color: var(--m-ink); min-height: 26px; }
+
+  #pctrl { position: absolute; left: 580px; top: 468px; width: 660px; height: 48px; display: flex; align-items: center; gap: 8px; z-index: 2; }
+  .p-lab { font-size: 18px; font-weight: 600; color: var(--m-ink); margin-right: 4px; }
+  #page .pstep { width: 56px; height: 44px; padding: 0; font-size: 18px; font-weight: 600; }
+  #pv { width: 92px; text-align: center; font-size: 32px; font-weight: 800; line-height: 44px; font-variant-numeric: tabular-nums; color: var(--m-ink); }
+
+  #redLab7 { position: absolute; left: 326px; top: 526px; height: 22px; font-size: 18px; font-weight: 600; line-height: 22px; color: var(--m-red); white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
+  #margLab7 { position: absolute; left: 606px; top: 526px; height: 22px; font-size: 18px; font-weight: 600; line-height: 22px; color: var(--m-ink); white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
+
+  #bandWrap { position: absolute; left: 40px; top: 552px; width: 1200px; height: 36px; border: 1px solid var(--m-hair); background: var(--m-bg); z-index: 2; }
+  #bandSvg { display: block; width: 1200px; height: 36px; cursor: pointer; }
+
+  #redLine7 { position: absolute; left: 318px; top: 540px; width: 2px; height: 60px; background: var(--m-red); pointer-events: none; z-index: 4; }
+  #margLine7 { position: absolute; left: 598px; top: 540px; width: 0; height: 60px; border-left: 1px dashed var(--m-ink); pointer-events: none; z-index: 4; }
+
+  #ruler { position: absolute; left: 40px; top: 592px; width: 1200px; height: 22px; font-size: 18px; line-height: 22px; color: var(--m-ink2); font-variant-numeric: tabular-nums; z-index: 2; }
+  #ruler span { position: absolute; top: 0; }
+
+  #legend7 { position: absolute; left: 40px; top: 626px; width: 1200px; height: 24px; font-size: 18px; line-height: 24px; color: var(--m-ink2); display: flex; align-items: center; gap: 6px; z-index: 2; }
+  .dot-solid { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--m-ink); }
+  .dot-ring { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--m-ink); background: var(--m-bg); }
+</style>
+</head>
+<body>
+<main id="page">
+  <div class="m-grid" aria-hidden="true"></div>
+  <header class="m-top">
+    <span class="m-kicker">의견서 · 모아봄 요금 조정안 · 붙임 · 점이 움직이는 규칙</span>
+    <span class="m-pagenum">7 / 7</span>
+  </header>
+  <h1 id="h1">붙임: 부른 숫자는 '몇 명'을, 규칙은 '누구'를 정합니다</h1>
+
+  <section id="rules" aria-label="표본과 계산 규칙">
+    <ol class="rlist">
+      <li><span class="rn">1.</span><span>점 300개는 유료 회원 30,000명을 100명씩 묶은 지어낸 표본입니다.</span></li>
+      <li><span class="rn">2.</span><span>부른 숫자는 떠나는 사람의 수만 정합니다. 손익 선에 닿는지는 수에만 달려 있습니다.</span></li>
+      <li><span class="rn">3.</span><span>누가 먼저 떠나는지는 붙는 힘으로 정했습니다: 기록한 날 × 4 + 연결한 계좌·카드 × 10 + 가입 개월(36까지).</span></li>
+      <li><span class="rn">4.</span><span>떠나는 회원 가운데 30일에 8일 이상 기록한 회원은 무료판으로, 나머지는 해지로 보았습니다.</span></li>
+      <li><span class="rn">5.</span><span>손익 선은 월 매출 기준 23.3%입니다. 남는 값 기준으로는 46.5%입니다.</span></li>
+      <li><span class="rn">6.</span><span>새 가입과 평소의 해지는 넣지 않았습니다.</span></li>
+    </ol>
+  </section>
+
+  <section id="card" aria-label="선택한 회원 한 점">
+    <div class="c-top">
+      <div id="c-rank" class="fit"></div>
+      <div class="c-nav">
+        <button type="button" id="prev">앞</button>
+        <button type="button" id="next">뒤</button>
+        <button type="button" class="jump" data-r="1">1</button>
+        <button type="button" class="jump" data-r="70">70</button>
+        <button type="button" class="jump" data-r="140">140</button>
+        <button type="button" class="jump" data-r="300">300</button>
+      </div>
+    </div>
+    <div class="c-stats">
+      <div class="cs-row"><span>최근 30일 가운데 기록한 날</span><span class="cs-val" id="vDays"></span></div>
+      <div class="cs-row"><span>연결한 계좌·카드</span><span class="cs-val" id="vAccts"></span></div>
+      <div class="cs-row"><span>유료 가입</span><span class="cs-val" id="vMonths"></span></div>
+    </div>
+    <div id="calc" class="fit"></div>
+    <div id="c-fate" class="fit"></div>
+    <div id="c-now" class="fit"></div>
+    <div id="c-mark" class="fit"></div>
+  </section>
+
+  <div id="pctrl">
+    <span class="p-lab">이탈</span>
+    <button type="button" class="pstep" id="dn10">−10</button>
+    <button type="button" class="pstep" id="dn">−1</button>
+    <span id="pv">23%</span>
+    <button type="button" class="pstep" id="up">+1</button>
+    <button type="button" class="pstep" id="up10">+10</button>
+  </div>
+
+  <div id="redLab7">손익 선 23.3% (매출 기준)</div>
+  <div id="margLab7">46.5% (남는 값 기준)</div>
+
+  <div id="bandWrap">
+    <svg id="bandSvg" viewBox="0 0 1200 36" aria-label="회원 300점 이탈 순서"></svg>
+  </div>
+  <div id="redLine7" aria-hidden="true"></div>
+  <div id="margLine7" aria-hidden="true"></div>
+  <div id="ruler" aria-hidden="true"></div>
+  <div id="legend7"><i class="dot-solid"></i> 해지 <i class="dot-ring"></i> 무료판 · 회색은 남는 회원 · 왼쪽부터 떠나는 순서</div>
+  <div id="fiction">이 덱의 회사와 인물, 숫자는 지어낸 예시입니다.</div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { p: 23, sel: 70 };
+
+(function () {
+  "use strict";
+  var NS_SVG = "http://www.w3.org/2000/svg";
+  var svg = document.getElementById("bandSvg");
+  var rulerEl = document.getElementById("ruler");
+  var prevBtn = document.getElementById("prev");
+  var nextBtn = document.getElementById("next");
+  var jumpBtns = document.querySelectorAll("button.jump");
+  var cRank = document.getElementById("c-rank");
+  var vDays = document.getElementById("vDays");
+  var vAccts = document.getElementById("vAccts");
+  var vMonths = document.getElementById("vMonths");
+  var calcEl = document.getElementById("calc");
+  var cFate = document.getElementById("c-fate");
+  var cNow = document.getElementById("c-now");
+  var cMark = document.getElementById("c-mark");
+  var pvEl = document.getElementById("pv");
+
+  /* Ruler 0..100 */
+  (function () {
+    var t, sp;
+    for (t = 0; t <= 10; t++) {
+      sp = document.createElement("span");
+      sp.textContent = String(t * 10);
+      if (t === 0) { sp.style.left = "0px"; }
+      else if (t === 10) { sp.style.right = "0px"; }
+      else { sp.style.left = (t * 120) + "px"; sp.style.transform = "translateX(-50%)"; }
+      rulerEl.appendChild(sp);
+    }
+  }());
+
+  /* Build 300 SVG circles once + selection box */
+  var circles = [];
+  var selBox;
+  (function () {
+    var i, o, cx, cy, c;
+    for (i = 0; i < 300; i++) {
+      o = MB.O[i];
+      cx = 6 + 12 * Math.floor(i / 3);
+      cy = 6 + 12 * (i % 3);
+      c = document.createElementNS(NS_SVG, "circle");
+      c.setAttribute("cx", String(cx));
+      c.setAttribute("cy", String(cy));
+      c.setAttribute("r", "4");
+      c.setAttribute("data-r", String(o.rank));
+      svg.appendChild(c);
+      circles.push(c);
+    }
+    selBox = document.createElementNS(NS_SVG, "rect");
+    selBox.setAttribute("width", "12");
+    selBox.setAttribute("height", "12");
+    selBox.setAttribute("fill", "none");
+    selBox.setAttribute("stroke", "#111111");
+    selBox.setAttribute("stroke-width", "1.5");
+    selBox.setAttribute("pointer-events", "none");
+    svg.appendChild(selBox);
+  }());
+
+  window.render = function render() {
+    var o = MB.O[S.sel - 1];
+    var leave = 3 * S.p;
+    var i, item, c, col;
+
+    cRank.textContent = "떠나는 순서 " + o.rank + "번째 / 300";
+    vDays.textContent = o.d + "일";
+    vAccts.textContent = o.a + "개";
+    vMonths.textContent = o.m + "개월";
+    calcEl.textContent = o.d + "\u00d74 + " + o.a + "\u00d710 + " + Math.min(o.m, 36) + " = " + o.s;
+    cFate.textContent = "이탈이 " + o.at + "% 이상이면 떠납니다 · " + (o.kind === "free" ? "무료판" : "해지");
+    cNow.textContent = "이탈 " + S.p + "%에서는 " + (o.rank <= leave ? "떠납니다" : "남습니다");
+
+    if (o.rank === 70) {
+      cMark.textContent = "이 회원이 떠나는 순간부터 월 매출이 줄어듭니다.";
+      cMark.classList.add("m-red");
+    } else if (o.rank === 140) {
+      cMark.textContent = "남는 값 기준으로는 이 회원부터 손해입니다.";
+      cMark.classList.remove("m-red");
+    } else {
+      cMark.textContent = "";
+      cMark.classList.remove("m-red");
+    }
+
+    prevBtn.disabled = (S.sel <= 1);
+    nextBtn.disabled = (S.sel >= 300);
+    for (i = 0; i < jumpBtns.length; i++) {
+      jumpBtns[i].classList.toggle("is-on", parseInt(jumpBtns[i].getAttribute("data-r"), 10) === S.sel);
+    }
+
+    pvEl.textContent = S.p + "%";
+
+    for (i = 0; i < 300; i++) {
+      item = MB.O[i];
+      c = circles[i];
+      if (item.rank <= leave) {
+        col = item.rank >= 70 ? "#D0021B" : "#111111";
+        if (item.kind === "free") {
+          c.setAttribute("r", "3.25");
+          c.setAttribute("fill", "#FFFFFF");
+          c.setAttribute("stroke", col);
+          c.setAttribute("stroke-width", "1.5");
+        } else {
+          c.setAttribute("r", "4");
+          c.setAttribute("fill", col);
+          c.setAttribute("stroke", "none");
+        }
+      } else {
+        c.setAttribute("r", "4");
+        c.setAttribute("fill", "#BDBDBD");
+        c.setAttribute("stroke", "none");
+      }
+    }
+
+    var sx = 12 * Math.floor((S.sel - 1) / 3);
+    var sy = 12 * ((S.sel - 1) % 3);
+    selBox.setAttribute("x", String(sx));
+    selBox.setAttribute("y", String(sy));
+  };
+
+  prevBtn.addEventListener("click", function () { if (S.sel > 1) { MB.pick(S.sel - 1); } });
+  nextBtn.addEventListener("click", function () { if (S.sel < 300) { MB.pick(S.sel + 1); } });
+
+  document.querySelector(".c-nav").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button.jump") : null;
+    if (!b) { return; }
+    MB.pick(parseInt(b.getAttribute("data-r"), 10));
+  });
+
+  document.getElementById("dn10").addEventListener("click", function () { MB.set(S.p - 10); });
+  document.getElementById("dn").addEventListener("click", function () { MB.set(S.p - 1); });
+  document.getElementById("up").addEventListener("click", function () { MB.set(S.p + 1); });
+  document.getElementById("up10").addEventListener("click", function () { MB.set(S.p + 10); });
+
+  svg.addEventListener("click", function (e) {
+    var rAttr = e.target && e.target.getAttribute ? e.target.getAttribute("data-r") : null;
+    if (rAttr) {
+      MB.pick(parseInt(rAttr, 10));
+      return;
+    }
+    var rect = svg.getBoundingClientRect();
+    var col = Math.max(0, Math.min(99, Math.floor((e.clientX - rect.left) / 12)));
+    var row = Math.max(0, Math.min(2, Math.floor((e.clientY - rect.top) / 12)));
+    MB.pick(col * 3 + row + 1);
+  });
+
+  MB.pick = function (rank) {
+    var r = Math.max(1, Math.min(300, Math.round(Number(rank))));
+    S.sel = r;
+    render();
+  };
+
+  MB.set = function (p) {
+    var v = Math.max(0, Math.min(100, Math.round(Number(p))));
+    S.p = v;
+    render();
+  };
+
+  MB.state = function () {
+    var o = MB.O[S.sel - 1];
+    return "p=" + S.p + ";sel=" + S.sel + ";id=" + o.id + ";s=" + o.s + ";at=" + o.at + ";kind=" + o.kind;
+  };
+
+  MB.dots = function () {
+    var leave = 3 * S.p;
+    var red = leave >= 70 ? leave - 69 : 0;
+    return "leave=" + leave + ";red=" + red;
+  };
+
+  MB.sweep = function () {
+    var bad = [], r;
+    for (r = 1; r <= 300; r++) {
+      MB.pick(r);
+      if (MB.fit() !== 0) { bad.push(r); }
+    }
+    MB.pick(70);
+    return bad.length ? "bad=" + bad.join(",") : "bad=0";
+  };
+
+  render();
+}());
+</script>
+</body>
+</html>

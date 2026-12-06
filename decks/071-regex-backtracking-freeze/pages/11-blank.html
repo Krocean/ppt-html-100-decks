@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>되돌아가지 않는 엔진은 상태를 묶어 입력 길이에 비례해 끝냅니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .len-bar {
+    flex: 0 0 64px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .len-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .eng-grid {
+    flex: 0 0 282px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .eng-card {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .eng-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .eng-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ed-ink);
+  }
+  .eng-sub {
+    font-size: 18px;
+    color: var(--ed-ink2);
+  }
+  .eng-num-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .eng-big-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .eng-big {
+    font-family: var(--ed-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .eng-unit {
+    font-size: 20px;
+    color: var(--ed-ink2);
+    font-weight: 600;
+  }
+  .state-chip {
+    padding: 10px 14px;
+    border-radius: 5px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border);
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    color: var(--ed-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .trade-grid {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    min-height: 0;
+  }
+  .trade-card {
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .trade-card.is-gain { border-color: var(--ed-green); background: #102018; }
+  .trade-card.is-give { border-color: var(--ed-amber); background: #1D1810; }
+  .trade-title {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .trade-list {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 18px;
+    color: var(--ed-ink);
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">11-thompson-nfa.engine</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 11 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title">되돌아가지 않는 엔진은 <em>상태를 묶어</em> 입력 길이에 비례해 끝냅니다</h1>
+    <button type="button" class="btn btn-sm" id="btn-reset">처음으로</button>
+  </div>
+
+  <div class="ed-stage">
+    <div class="panel len-bar">
+      <span class="c-ink2">사고 정규식 그대로 입력 길이만 늘려 비교:</span>
+      <div class="len-btns" id="len-btns">
+        <button type="button" class="btn btn-sm len-btn" data-n="5">a 5개</button>
+        <button type="button" class="btn btn-sm len-btn" data-n="10">a 10개</button>
+        <button type="button" class="btn btn-sm len-btn" data-n="13">a 13개</button>
+        <button type="button" class="btn btn-sm len-btn" data-n="15">a 15개</button>
+        <button type="button" class="btn btn-sm len-btn" data-n="25">a 25개</button>
+      </div>
+    </div>
+
+    <div class="eng-grid">
+      <div class="panel eng-card" style="border-color:var(--ed-red);">
+        <div class="eng-head">
+          <span class="eng-name">되돌아가는 엔진 (Backtracking)</span>
+          <span class="badge badge-red mono">최악 O(2^n)</span>
+        </div>
+        <div class="eng-sub">한 갈래씩 파고들다 실패하면 스택에서 꺼내 되감음</div>
+        <div class="eng-num-row">
+          <div class="eng-big-wrap">
+            <span class="eng-big c-red" id="t-bt-steps">4,094</span>
+            <span class="eng-unit">단계</span>
+          </div>
+          <span class="mono c-ink2" id="t-bt-bt">되돌아가기 3,069회</span>
+        </div>
+        <div class="state-chip" style="color:var(--ed-red);">
+          <span>입력: "a"×<span id="t-len-l">10</span> + "!"</span>
+          <span id="t-bt-note">폭발 구간</span>
+        </div>
+      </div>
+
+      <div class="panel eng-card" style="border-color:var(--ed-green);">
+        <div class="eng-head">
+          <span class="eng-name">상태 집합 엔진 (Thompson NFA)</span>
+          <span class="badge badge-green mono">항상 O(n×m)</span>
+        </div>
+        <div class="eng-sub">글자마다 가능한 다음 상태를 집합 하나로 합쳐 중복 제거</div>
+        <div class="eng-num-row">
+          <div class="eng-big-wrap">
+            <span class="eng-big c-green" id="t-th-steps">31</span>
+            <span class="eng-unit">상태 검사</span>
+          </div>
+          <span class="mono c-green">되돌아가기 0회</span>
+        </div>
+        <div class="state-chip">
+          <span id="t-th-set">활성 상태 최대 3개: {로컬, 점, @}</span>
+          <span class="c-green">선형 종료</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="trade-grid">
+      <div class="panel trade-card is-gain">
+        <div class="trade-title c-green">얻는 것 — 예측 가능한 선형 시간</div>
+        <ul class="trade-list">
+          <li>어떤 정규식·입력 조합이 들어와도 입력 길이에 비례해 끝납니다.</li>
+          <li>RE2 계열 및 선형 시간 정규식 엔진이 채택한 원리입니다.</li>
+        </ul>
+      </div>
+
+      <div class="panel trade-card is-give">
+        <div class="trade-title c-amber">포기하는 것 — 일부 문법과 교체 비용</div>
+        <ul class="trade-list">
+          <li>역참조(\1)와 임의 전후방 탐색 같은 문법은 지원하지 않습니다.</li>
+          <li>언어 기본 엔진이 되돌아가기 방식이면 별도 라이브러리 도입이 필요합니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>Backtracking NFA vs Thompson NFA</span>
+      <span>Live Dual Simulation</span>
+    </div>
+    <div class="ed-status-right">
+      <span>서도현 · 마루예약</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var BAD_C = R71.compile(R71.DATA.BAD_RE);
+var ALLOWED = [5, 10, 13, 15, 25];
+
+function clampLen(v) {
+  var n = parseInt(v, 10);
+  return ALLOWED.indexOf(n) >= 0 ? n : 10;
+}
+
+var S = { n: clampLen(PH.kept("n", 10)) };
+
+function render() {
+  var str = "";
+  for (var i = 0; i < S.n; i++) { str += "a"; }
+  str += "!";
+
+  var rBt = R71.runBacktrack(BAD_C, str, { maxSteps: 50000 });
+  var rTh = R71.runThompson(BAD_C, str);
+
+  document.getElementById("t-bt-steps").textContent = rBt.aborted ? "50,000+" : R71.fmt(rBt.checks);
+  document.getElementById("t-bt-bt").textContent = "되돌아가기 " + R71.fmt(rBt.backtracks) + (rBt.aborted ? "+회" : "회");
+  document.getElementById("t-len-l").textContent = String(S.n);
+  document.getElementById("t-bt-note").textContent = rBt.aborted ? "안전 상한 차단" : "지수 증가 중";
+
+  document.getElementById("t-th-steps").textContent = R71.fmt(rTh.stateOps);
+  document.getElementById("t-th-set").textContent = "활성 상태 최대 " + rTh.maxStates + "개 유지: {로컬, 점, @}";
+
+  var btns = document.querySelectorAll(".len-btn");
+  for (var b = 0; b < btns.length; b++) {
+    var bn = parseInt(btns[b].getAttribute("data-n"), 10);
+    btns[b].className = bn === S.n ? "btn btn-sm len-btn btn-on" : "btn btn-sm len-btn";
+  }
+}
+
+document.getElementById("len-btns").addEventListener("click", function (e) {
+  var b = e.target.closest("button.len-btn");
+  if (!b) { return; }
+  S.n = clampLen(b.getAttribute("data-n"));
+  PH.keep("n", S.n);
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.n = 10;
+  PH.keep("n", null);
+  render();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

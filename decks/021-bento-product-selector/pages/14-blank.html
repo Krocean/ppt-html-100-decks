@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>기본 기록 묶음: 기간별 한 번에 정리</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .doc-grid4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .rec-card {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .rec-card.is-ready {
+    background: var(--c-done);
+    border-color: var(--c-teal);
+  }
+
+  .rec-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .rec-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c-ink);
+  }
+
+  .rec-num {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--c-accent-tx);
+  }
+
+  .rec-card.is-ready .rec-num { color: var(--c-teal); }
+
+  .rec-sub {
+    font-size: 18px;
+    color: var(--c-ink2);
+  }
+
+  .bundle-bar {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line2);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .s14-note {
+    font-size: 18px;
+    color: var(--c-ink3);
+    background: var(--c-muted-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 12 · 기록묶음</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 12</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">2장 고민 벽으로 →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“점검이 나오면 낼 서류가 없다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">기간만 고르면 근무·급여 기본 기록 묶음이 한 번에 모입니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">하루 찾기 → 한 번에 정리</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stage-head">
+        <div class="stage-actions" id="scope-chips">
+          <button type="button" class="btn-chip is-on" data-scope="one" id="chip-one">성수 본점 (12명)</button>
+          <button type="button" class="btn-chip" data-scope="all">전체 3곳 (30명)</button>
+        </div>
+        <div class="stage-actions" id="span-chips">
+          <button type="button" class="btn-chip tnum" data-span="1">1개월</button>
+          <button type="button" class="btn-chip is-on tnum" data-span="3">3개월</button>
+          <button type="button" class="btn-chip tnum" data-span="12">1년</button>
+        </div>
+      </div>
+
+      <div id="doc-grid4" class="doc-grid4"></div>
+
+      <div class="bundle-bar">
+        <span id="s14-sum" class="stage-title tnum">선택 묶음 총 786건</span>
+        <div class="stage-actions">
+          <button type="button" id="act-bundle" class="btn-accent">기본 기록 묶음 정리하기</button>
+          <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+        </div>
+      </div>
+
+      <div class="s14-note">자주 찾는 기본 기록 예시이며, 사업장별 추가 서류는 관할 안내에 맞춰 보완합니다.</div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { scope: "one", span: 3, bundled: 0, total: 786 };
+var ansFrame = D21.mountAnswerChrome("t12", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && typeof k === "object") {
+      S.scope = k.scope === "all" ? "all" : "one";
+      S.span = (k.span === 1 || k.span === 3 || k.span === 12) ? k.span : 3;
+      S.bundled = k.bundled ? 1 : 0;
+    }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { scope: S.scope, span: S.span, bundled: S.bundled }); } catch (e) {}
+}
+
+function render() {
+  var ctx = ansFrame.sync();
+  var store0 = ctx.ind.stores[0].name;
+  document.getElementById("chip-one").textContent = store0 + " (12명)";
+
+  var headcount = S.scope === "all" ? 30 : 12;
+  var months = S.span;
+  var cContracts = headcount;
+  var cAttend = headcount * 20 * months;
+  var cPayslip = headcount * months;
+  var cLeave = Math.round(headcount * 0.5 * months);
+  S.total = cContracts + cAttend + cPayslip + cLeave;
+
+  var sc = document.querySelectorAll("#scope-chips button[data-scope]");
+  for (var i = 0; i < sc.length; i++) {
+    sc[i].className = sc[i].getAttribute("data-scope") === S.scope ? "btn-chip is-on" : "btn-chip";
+  }
+  var sp = document.querySelectorAll("#span-chips button[data-span]");
+  for (var j = 0; j < sp.length; j++) {
+    sp[j].className = Number(sp[j].getAttribute("data-span")) === S.span ? "btn-chip is-on tnum" : "btn-chip tnum";
+  }
+
+  var items = [
+    { title: "근로계약서 보관본", n: cContracts, sub: "재직 인원 기준 보관 사본" },
+    { title: "출퇴근·근무 기록부", n: cAttend, sub: "월 평균 20회 × " + months + "개월 예시" },
+    { title: "급여 산정 내역", n: cPayslip, sub: "월별 항목·계산식 포함" },
+    { title: "휴가 사용 기록", n: cLeave, sub: "신청·승인 일시 기록" }
+  ];
+
+  var html = "";
+  for (var k = 0; k < items.length; k++) {
+    var it = items[k];
+    html += '<article class="rec-card' + (S.bundled ? " is-ready" : "") + '">'
+      + '<div class="rec-top"><span class="rec-title">' + it.title + '</span>'
+      + '<span class="pill ' + (S.bundled ? "pill-teal" : "") + '">' + (S.bundled ? "준비 완료 ✓" : "집계됨") + '</span></div>'
+      + '<div class="rec-num tnum">' + D21.fmtNum(it.n) + '건</div>'
+      + '<div class="rec-sub">' + it.sub + '</div>'
+      + '</article>';
+  }
+  document.getElementById("doc-grid4").innerHTML = html;
+
+  document.getElementById("s14-sum").textContent = S.bundled
+    ? ("총 " + D21.fmtNum(S.total) + "건 한 묶음 정리 완료 ✓")
+    : ("선택 묶음 총 " + D21.fmtNum(S.total) + "건");
+
+  var bBtn = document.getElementById("act-bundle");
+  bBtn.className = S.bundled ? "btn-teal" : "btn-accent";
+  bBtn.textContent = S.bundled ? "묶음 정리 완료 ✓" : "기본 기록 묶음 정리하기";
+}
+
+document.getElementById("scope-chips").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-scope]");
+  if (!b) { return; }
+  S.scope = b.getAttribute("data-scope");
+  S.bundled = 0;
+  saveDemo();
+  render();
+});
+
+document.getElementById("span-chips").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-span]");
+  if (!b) { return; }
+  S.span = Number(b.getAttribute("data-span"));
+  S.bundled = 0;
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-bundle").addEventListener("click", function () {
+  S.bundled = 1;
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.scope = "one"; S.span = 3; S.bundled = 0;
+  try { PH.keep("demo", null); } catch (e) {}
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.probe = function () {
+  return "scope=" + S.scope + ";span=" + S.span + ";total=" + S.total + ";bundled=" + S.bundled + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.scope = "one"; S.span = 3; S.bundled = 0;
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

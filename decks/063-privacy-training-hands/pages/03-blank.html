@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>판단의 네 물음</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .dg-grid {
+    position: absolute; left: 44px; top: 84px; width: 1192px; height: 392px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+  }
+  .q-col {
+    background: var(--s-plate); border: 3px solid var(--s-dark); border-radius: 6px;
+    box-shadow: 4px 4px 0 var(--s-dark); padding: 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .q-col.is-off { background: var(--s-off-bg); border-color: var(--s-red); box-shadow: 4px 4px 0 var(--s-red); }
+  .q-head { display: flex; align-items: center; justify-content: space-between; }
+  .q-ico {
+    width: 56px; height: 56px; border-radius: 6px; background: var(--s-bg);
+    border: 2px solid var(--s-dark); display: flex; align-items: center; justify-content: center;
+  }
+  .q-col.is-off .q-ico { background: var(--s-plate); border-color: var(--s-red); }
+  .q-title { font-size: 24px; font-weight: 800; color: var(--s-dark); margin: 4px 0 0 0; }
+  .q-rule { font-size: 18px; font-weight: 600; color: var(--s-dark); line-height: 1.42; margin: 0; flex: 1; }
+  .q-risk {
+    font-size: 18px; font-weight: 600; color: var(--s-ink2); line-height: 1.38;
+    padding-top: 10px; border-top: 2px solid var(--s-line); margin: 0; min-height: 62px;
+  }
+  .q-toggle {
+    width: 100%; height: 48px; border-radius: 4px; border: 2px solid var(--s-dark);
+    font-size: 18px; font-weight: 800; text-align: center;
+    background: var(--s-green); color: #FFFFFF;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .q-col.is-off .q-toggle { background: var(--s-red); color: #FFFFFF; }
+
+  .dg-console {
+    position: absolute; left: 44px; top: 496px; width: 1192px; height: 188px;
+    padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .dg-left { width: 520px; display: flex; flex-direction: column; gap: 14px; }
+  .dg-guide { font-size: 19px; font-weight: 700; color: var(--s-dark); line-height: 1.4; margin: 0; }
+  .dg-presets { display: flex; align-items: center; gap: 10px; }
+  .dg-presets .s-btn { height: 44px; padding: 0 14px; }
+
+  .dg-right {
+    flex: 1; height: 148px; padding: 14px 20px; border-radius: 6px; border: 3px solid var(--s-green);
+    background: var(--s-green-bg); display: flex; align-items: center; gap: 20px;
+  }
+  .dg-right.v-yellow { background: var(--s-yellow-bg); border-color: #B47B00; }
+  .dg-right.v-red { background: var(--s-red-bg); border-color: var(--s-red); }
+  .dg-sign { width: 96px; height: 96px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .dg-res { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .dg-res-top { display: flex; align-items: center; justify-content: space-between; }
+  .dg-word { font-size: 32px; font-weight: 800; line-height: 1.05; color: var(--s-green-ink); white-space: nowrap; }
+  .dg-sub { font-size: 19px; font-weight: 700; color: var(--s-dark); white-space: nowrap; }
+  .dg-right.v-yellow .dg-word { color: var(--s-yellow-ink); }
+  .dg-right.v-red .dg-word { color: var(--s-red-ink); }
+  .dg-desc { font-size: 18px; font-weight: 600; color: var(--s-dark); line-height: 1.38; margin: 0; }
+</style>
+</head>
+<body>
+  <div id="app" class="s-app">
+    <header class="s-top" data-box="top">
+      <div class="s-top-left">
+        <span class="s-code">CHECK · M-02</span>
+        <h1 class="s-title">판정은 느낌이 아니라 네 물음의 켜짐과 꺼짐으로 갈립니다</h1>
+      </div>
+      <div class="s-top-right"><span class="s-top-meta">실시간 판단 시험대</span></div>
+    </header>
+
+    <section id="q-grid" class="dg-grid" data-box="switches"></section>
+
+    <section class="s-plate dg-console" data-box="console">
+      <div class="dg-left">
+        <p class="dg-guide">위 스위치 하나를 눌러 꺼 보세요. 어느 물음이 꺼지느냐에 따라 판정 표지가 바로 바뀝니다.</p>
+        <div class="dg-presets">
+          <button type="button" id="pre-all" class="s-btn is-green">모두 켜기</button>
+          <button type="button" id="pre-q2" class="s-btn is-yellow">② 상대만 끄기</button>
+          <button type="button" id="pre-q3" class="s-btn is-red">③ 보호 끄기</button>
+        </div>
+      </div>
+      <div id="dg-out" class="dg-right v-green">
+        <div id="dg-sign" class="dg-sign"></div>
+        <div class="dg-res">
+          <div class="dg-res-top">
+            <span id="dg-word" class="dg-word">가능</span>
+            <span id="dg-sub" class="dg-sub">네 기준 모두 충족</span>
+            <span id="dg-off" class="s-pill v-green s-num">꺼짐 0/4</span>
+          </div>
+          <p id="dg-desc" class="dg-desc"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+(function () {
+  var S = { lamps: [1, 1, 1, 1] };
+  window.S = S;
+
+  var grid = document.getElementById("q-grid");
+  var html = "";
+  for (var i = 0; i < D63.QUESTIONS.length; i++) {
+    var q = D63.QUESTIONS[i];
+    html += '<div class="q-col" data-q="' + i + '">' +
+      '<div class="q-head">' +
+        '<span class="s-code is-green" id="qc-' + i + '">' + q.code + ' · ' + q.short + '</span>' +
+        '<span class="q-ico">' + D63.iconSvg(q.icon, 32) + '</span>' +
+      '</div>' +
+      '<h2 class="q-title">' + q.title + '</h2>' +
+      '<p class="q-rule">' + q.rule + '</p>' +
+      '<p class="q-risk">' + q.risk + '</p>' +
+      '<button type="button" id="qt-' + i + '" class="q-toggle" data-q="' + i + '">충족 · 켜짐</button>' +
+    '</div>';
+  }
+  grid.innerHTML = html;
+
+  var cols = grid.querySelectorAll(".q-col");
+  var btns = grid.querySelectorAll(".q-toggle");
+  var elOut = document.getElementById("dg-out");
+  var elSign = document.getElementById("dg-sign");
+  var elWord = document.getElementById("dg-word");
+  var elSub = document.getElementById("dg-sub");
+  var elOff = document.getElementById("dg-off");
+  var elDesc = document.getElementById("dg-desc");
+
+  function render() {
+    for (var i = 0; i < 4; i++) {
+      var on = !!S.lamps[i];
+      cols[i].classList.toggle("is-off", !on);
+      btns[i].textContent = on ? "충족 · 켜짐" : "어긋남 · 꺼짐";
+      var cd = document.getElementById("qc-" + i);
+      cd.className = "s-code " + (on ? "is-green" : "is-red");
+    }
+    var r = D63.diagVerdict(S.lamps);
+    var vm = D63.VERDICT_META[r.verdict];
+    elOut.className = "dg-right " + vm.cls;
+    elSign.innerHTML = D63.signSvg(r.verdict, 92);
+    elWord.textContent = vm.word;
+    elSub.textContent = r.sub;
+    elOff.className = "s-pill " + vm.cls + " s-num";
+    elOff.textContent = "꺼짐 " + r.off + "/4";
+    elDesc.textContent = r.desc;
+  }
+
+  grid.addEventListener("click", function (e) {
+    var b = e.target.closest(".q-toggle");
+    if (!b) { return; }
+    var idx = Number(b.getAttribute("data-q"));
+    S.lamps[idx] = S.lamps[idx] ? 0 : 1;
+    render();
+  });
+
+  document.getElementById("pre-all").addEventListener("click", function () { S.lamps = [1, 1, 1, 1]; render(); });
+  document.getElementById("pre-q2").addEventListener("click", function () { S.lamps = [1, 0, 1, 1]; render(); });
+  document.getElementById("pre-q3").addEventListener("click", function () { S.lamps = [1, 1, 0, 1]; render(); });
+
+  D63._zero = function () { S.lamps = [1, 1, 1, 1]; render(); };
+  D63._probe = function () {
+    var r = D63.diagVerdict(S.lamps);
+    return "page=3;lamps=" + S.lamps.join(",") + ";verdict=" + r.verdict + ";off=" + r.off;
+  };
+  PH.onShow(render);
+  render();
+}());
+</script>
+</body>
+</html>

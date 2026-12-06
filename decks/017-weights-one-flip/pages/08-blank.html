@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>결정 기록</title>
+<link rel="stylesheet" href="../kit/theme-snow.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #recTbl {
+    position: absolute;
+    left: 48px;
+    top: 128px;
+    width: 680px;
+    height: 348px;
+    table-layout: fixed;
+  }
+  #recTbl th,
+  #recTbl td {
+    font-size: 18px;
+    line-height: 1.3;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+  #recTbl thead tr {
+    height: 40px;
+    border-bottom: 2px solid var(--ink);
+  }
+  #recTbl th {
+    font-weight: 700;
+    color: var(--ink2);
+    text-align: right;
+  }
+  #recTbl th.c-nm {
+    text-align: left;
+    padding-left: 0;
+  }
+  #recTbl th.c-top {
+    text-align: left;
+    padding-left: 16px;
+  }
+  #recTbl tbody tr {
+    height: 44px;
+    border-bottom: 1px solid var(--hair);
+  }
+  #recTbl td.c-nm {
+    text-align: left;
+    padding-left: 0;
+  }
+  #recTbl tr.is-base td.c-nm {
+    font-weight: 700;
+  }
+  #recTbl td.c-num {
+    text-align: right;
+  }
+  #recTbl td.c-top {
+    text-align: left;
+    padding-left: 16px;
+    font-weight: 700;
+  }
+  #recTbl td.is-empty {
+    color: var(--ink3);
+    font-weight: 400;
+  }
+  #recTbl td.is-flip {
+    color: var(--flip);
+  }
+
+  #sum {
+    position: absolute;
+    left: 48px;
+    top: 492px;
+    width: 680px;
+    height: 32px;
+    line-height: 32px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  #sum.is-empty {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--ink2);
+  }
+  #to5 {
+    position: absolute;
+    left: 48px;
+    top: 528px;
+    width: 120px;
+    height: 48px;
+  }
+
+  #decBox {
+    position: absolute;
+    left: 760px;
+    top: 128px;
+    width: 472px;
+    height: 564px;
+  }
+  .dlab {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 28px;
+    margin-bottom: 12px;
+  }
+  .dgrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    width: 472px;
+  }
+  .dc {
+    width: 228px;
+    height: 72px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .dhint {
+    margin-top: 16px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--ink2);
+  }
+
+  #stamp {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 472px;
+    height: 126px;
+    border: 3px solid var(--ink);
+    padding: 12px 16px;
+    background: var(--bg);
+  }
+  .st-head {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink2);
+    margin-bottom: 4px;
+  }
+  #stBody {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.34;
+    word-break: keep-all;
+    color: var(--ink);
+  }
+
+  .nlab {
+    position: absolute;
+    left: 0;
+    top: 136px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 28px;
+  }
+  #next {
+    position: absolute;
+    left: 0;
+    top: 168px;
+    width: 472px;
+    height: 280px;
+  }
+  .nline {
+    font-size: 18px;
+    line-height: 1.48;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hair);
+    word-break: keep-all;
+    color: var(--ink);
+  }
+  #redo {
+    position: absolute;
+    left: 0;
+    top: 500px;
+    width: 160px;
+    height: 48px;
+  }
+</style>
+</head>
+<body>
+  <div class="over">결정 기록</div>
+  <div class="pg" data-hold data-tip="길게 누르면 장을 고릅니다">8 / 8</div>
+  <h1>오늘의 결정과 그 근거를 이 파일에 남깁니다</h1>
+  <div class="rule"></div>
+
+  <table id="recTbl">
+    <colgroup>
+      <col style="width:200px">
+      <col style="width:64px">
+      <col style="width:64px">
+      <col style="width:64px">
+      <col style="width:64px">
+      <col style="width:64px">
+      <col style="width:160px">
+    </colgroup>
+    <thead>
+      <tr>
+        <th class="c-nm">이름</th>
+        <th>투자비</th>
+        <th>기간</th>
+        <th>위험</th>
+        <th>유지비</th>
+        <th>적응</th>
+        <th class="c-top">1위</th>
+      </tr>
+    </thead>
+    <tbody id="recBody"></tbody>
+  </table>
+
+  <div id="sum"></div>
+  <button type="button" class="btn" id="to5" data-goto="5">5장으로</button>
+
+  <div id="decBox" data-view="ask">
+    <div id="askView">
+      <div class="dlab">결론</div>
+      <div class="dgrid">
+        <button type="button" class="btn dc" data-d="A">A안 전면 재구축</button>
+        <button type="button" class="btn dc" data-d="B">B안 단계 전환</button>
+        <button type="button" class="btn dc" data-d="C">C안 묶음 제품 도입</button>
+        <button type="button" class="btn dc" data-d="H">보류</button>
+      </div>
+      <div class="dhint">결론을 누르면 이 파일에 남습니다.</div>
+    </div>
+    <div id="doneView" hidden>
+      <div id="stamp">
+        <div class="st-head">2026. 12. 15. 경영회의 결정</div>
+        <div id="stBody"></div>
+      </div>
+      <div class="nlab">다음 30일</div>
+      <div id="next"></div>
+      <button type="button" class="btn" id="redo">결정 고치기</button>
+    </div>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="data.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var startAttr = document.documentElement.getAttribute('data-start');
+
+var S = { rec: {}, dec: '', src: 'none', given: null };
+
+function validDec(d) {
+  return d === 'A' || d === 'B' || d === 'C' || d === 'H';
+}
+
+function syncRec() {
+  if (startAttr !== null) {
+    var parts = startAttr.split(';');
+    if (parts[0] === 'demo') {
+      S.rec = DD.demo();
+      S.src = 'local';
+    } else {
+      S.rec = {};
+      S.src = 'none';
+    }
+    return;
+  }
+  var v = shGet('rec', null);
+  if (v !== null) {
+    S.rec = DD.cleanRec(v);
+    S.src = 'local';
+  } else if (S.given !== null) {
+    S.rec = DD.cleanRec(S.given);
+    S.src = 'local';
+  } else {
+    var k = PH.kept('rec', null);
+    if (k !== null) {
+      S.rec = DD.cleanRec(k);
+      S.src = 'kept';
+    } else {
+      S.rec = {};
+      S.src = 'none';
+    }
+  }
+}
+
+(function initDec() {
+  if (startAttr !== null) {
+    var parts = startAttr.split(';');
+    if (parts[1] && validDec(parts[1])) { S.dec = parts[1]; }
+  } else {
+    var kd = PH.kept('dec', '');
+    if (validDec(kd)) { S.dec = kd; }
+  }
+  syncRec();
+})();
+
+function take(obj) {
+  S.given = DD.cleanRec(obj);
+  S.rec = S.given;
+  S.src = 'local';
+  render();
+}
+
+function zero() {
+  S.dec = '';
+  S.given = null;
+  PH.keep('dec', null);
+  PH.keep('rec', null);
+  syncRec();
+  render();
+}
+
+function probe() {
+  return 'rec=' + DD.recLine(S.rec) + ';dec=' + S.dec + ';src=' + S.src;
+}
+
+function topCellText(tp) {
+  if (tp.indexOf('=') >= 0) {
+    return tp.split('=').join('안 · ') + '안 동점';
+  }
+  return tp + '안';
+}
+
+function render() {
+  /* Table */
+  var tb = document.getElementById('recBody');
+  var h = '<tr class="is-base"><td class="c-nm">정보전략팀 안</td>';
+  var k, i, p, w, tp;
+  for (k = 0; k < 5; k++) {
+    h += '<td class="c-num">' + DD.W0[k] + '</td>';
+  }
+  h += '<td class="c-top">' + topCellText(DD.top(DD.W0)) + '</td></tr>';
+
+  for (i = 0; i < DATA.people.length; i++) {
+    p = DATA.people[i];
+    w = S.rec[p.id];
+    h += '<tr><td class="c-nm">' + p.full + '</td>';
+    if (w) {
+      for (k = 0; k < 5; k++) {
+        h += '<td class="c-num">' + w[k] + '</td>';
+      }
+      tp = DD.top(w);
+      h += '<td class="c-top' + (tp === 'C' ? ' is-flip' : '') + '">' + topCellText(tp) + '</td>';
+    } else {
+      for (k = 0; k < 5; k++) {
+        h += '<td class="c-num is-empty">—</td>';
+      }
+      h += '<td class="c-top is-empty">기록 없음</td>';
+    }
+    h += '</tr>';
+  }
+  tb.innerHTML = h;
+
+  /* Summary */
+  var sumEl = document.getElementById('sum');
+  var to5El = document.getElementById('to5');
+  var tally = DD.tallyText(S.rec);
+  if (tally) {
+    sumEl.textContent = tally + '입니다.';
+    sumEl.classList.remove('is-empty');
+    to5El.hidden = true;
+  } else {
+    sumEl.textContent = '5장에서 임원 이름을 누르면 그때의 가중치가 여기에 남습니다.';
+    sumEl.classList.add('is-empty');
+    to5El.hidden = false;
+  }
+
+  /* Decision box */
+  var decBox = document.getElementById('decBox');
+  var askView = document.getElementById('askView');
+  var doneView = document.getElementById('doneView');
+  if (S.dec && DATA.next[S.dec]) {
+    var info = DATA.next[S.dec];
+    decBox.setAttribute('data-view', 'done');
+    askView.hidden = true;
+    doneView.hidden = false;
+    document.getElementById('stBody').textContent = info.stamp;
+    var nh = '';
+    for (i = 0; i < info.lines.length; i++) {
+      nh += '<div class="nline">' + info.lines[i] + '</div>';
+    }
+    document.getElementById('next').innerHTML = nh;
+  } else {
+    decBox.setAttribute('data-view', 'ask');
+    askView.hidden = false;
+    doneView.hidden = true;
+  }
+}
+
+document.getElementById('decBox').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('.dc') : null;
+  if (!b) { return; }
+  S.dec = b.getAttribute('data-d');
+  PH.keep('dec', S.dec);
+  PH.keep('rec', S.rec);
+  render();
+});
+
+document.getElementById('redo').addEventListener('click', function () {
+  S.dec = '';
+  PH.keep('dec', null);
+  render();
+});
+
+PH.onShow(function () {
+  syncRec();
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>거울: 영어 순서로 뒤집기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .mirror-stage {
+    position: absolute;
+    left: 40px;
+    top: 104px;
+    width: 1200px;
+    height: 458px;
+    border: 2px solid var(--c-border);
+    border-radius: 6px;
+    background-color: rgba(24, 40, 56, 0.55);
+    overflow: hidden;
+  }
+
+  .zone-subject {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 242px;
+    height: 100%;
+    background-color: var(--c-panel);
+    border-right: 2px dashed var(--c-border-bright);
+  }
+
+  .zone-mirror {
+    position: absolute;
+    left: 244px;
+    top: 0;
+    width: 956px;
+    height: 100%;
+  }
+
+  .mirror-axis {
+    position: absolute;
+    left: 730px;
+    top: 38px;
+    height: 372px;
+    width: 0;
+    border-left: 2px dashed var(--c-border-bright);
+    pointer-events: none;
+  }
+
+  .zone-cap {
+    position: absolute;
+    top: 7px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .zone-cap.is-s {
+    left: 14px;
+    color: var(--c-role-s);
+  }
+
+  .zone-cap.is-m {
+    left: 276px;
+    color: var(--c-ink-sub);
+  }
+
+  .zone-cap-bot {
+    position: absolute;
+    left: 276px;
+    bottom: 7px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--c-ink-sub);
+  }
+
+  .ghost-slot {
+    position: absolute;
+    width: 212px;
+    height: 120px;
+    border: 2px dashed var(--c-border-bright);
+    border-radius: 4px;
+    background-color: rgba(29, 49, 68, 0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .ghost-num {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ghost-word {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-ink-sub);
+  }
+
+  #x-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1200px;
+    height: 454px;
+    pointer-events: none;
+  }
+
+  #x-svg .sline {
+    fill: none;
+    stroke: var(--c-role-s);
+    stroke-width: 3.5;
+    stroke-dasharray: 8 6;
+    opacity: 0;
+    transition: opacity 280ms ease;
+  }
+
+  #x-svg .xline {
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 560ms ease-out 120ms, stroke 200ms ease, opacity 200ms ease;
+  }
+
+  html[data-mode="en"] #x-svg .sline {
+    opacity: 1;
+  }
+
+  html[data-mode="en"] #x-svg .xline {
+    stroke-dashoffset: 0;
+  }
+
+  html[data-mode="en"][data-pair="outer"] #x-svg .xline.inner {
+    stroke: #4A647D;
+    stroke-width: 3;
+  }
+
+  html[data-mode="en"][data-pair="inner"] #x-svg .xline.outer {
+    stroke: #4A647D;
+    stroke-width: 3;
+  }
+
+  .x-badge {
+    position: absolute;
+    left: 674px;
+    top: 204px;
+    width: 112px;
+    height: 40px;
+    border-radius: 20px;
+    background-color: var(--c-cream2);
+    border: 2px solid var(--c-role-s);
+    color: var(--c-ink-dark);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 3px 4px 0 var(--c-shadow);
+    opacity: 0;
+    transform: scale(0.85);
+    pointer-events: none;
+    transition: opacity 220ms ease 460ms, transform 220ms ease 460ms;
+  }
+
+  html[data-mode="en"] .x-badge {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .mcard {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 212px;
+    height: 120px;
+    padding: 9px 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 620ms cubic-bezier(.22, .85, .28, 1), border-color 200ms ease;
+  }
+
+  .mcard.is-dim {
+    background-color: #C7D5E2;
+    border-color: #6B849C;
+  }
+
+  .mcard-role {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--c-ink-dark2);
+  }
+
+  .mcard-en {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--c-ink-dark);
+    word-break: keep-all;
+  }
+
+  .mcard-ko {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--c-ink-dark2);
+  }
+
+  .pin-dot {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--c-alert-bg);
+    border: 2px solid var(--c-cream2);
+    pointer-events: none;
+  }
+
+  .readout-bar {
+    position: absolute;
+    left: 40px;
+    top: 568px;
+    width: 1200px;
+    height: 56px;
+    padding: 0 20px;
+    background-color: var(--c-recess);
+    border: 2px solid var(--c-border);
+    border-left: 8px solid var(--c-role-s);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c-ink-light);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .ctrl-bar {
+    position: absolute;
+    left: 40px;
+    top: 636px;
+    width: 1120px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #btn-flip {
+    width: 280px;
+    height: 52px;
+    font-size: 20px;
+  }
+
+  .btn-sm {
+    height: 46px;
+    padding: 0 14px;
+    font-size: 18px;
+  }
+</style>
+</head>
+<body>
+<main class="mat-page" id="page-root">
+  <header class="deck-head">
+    <div class="head-top">
+      <div class="head-meta">
+        <span class="slide-tag">3/6 · 거울 규칙</span>
+        <span class="school-label">물빛중학교 1학년 2반 영어</span>
+      </div>
+      <nav class="slide-dots" aria-label="슬라이드 이동">
+        <button type="button" class="slide-dot" data-goto-slide="1">1</button>
+        <button type="button" class="slide-dot" data-goto-slide="2">2</button>
+        <button type="button" class="slide-dot is-now" data-goto-slide="3">3</button>
+        <button type="button" class="slide-dot" data-goto-slide="4">4</button>
+        <button type="button" class="slide-dot" data-goto-slide="5">5</button>
+        <button type="button" class="slide-dot" data-goto-slide="6">6</button>
+      </nav>
+    </div>
+    <h1 class="deck-title">주어만 제자리에 두고 뒤 네 조각을 뒤집으면 영어가 됩니다</h1>
+  </header>
+
+  <section class="mirror-stage" id="mirror-stage" aria-label="우리말과 영어 어순 거울 무대">
+    <div class="zone-subject"></div>
+    <div class="zone-mirror"></div>
+    <div class="mirror-axis" aria-hidden="true"></div>
+    <span class="zone-cap is-s">주어 · 제자리 고정</span>
+    <span class="zone-cap is-m">뒤 네 조각 · 거울 대칭 구간 (2↔5, 3↔4)</span>
+    <span class="zone-cap-bot" id="stage-sub">우리말 순서에서 단추를 눌러 영어 순서로 뒤집어 보세요.</span>
+
+    <!-- 윗줄: 우리말 자리 틀 -->
+    <div class="ghost-slot" id="gt-0" style="left:14px; top:40px;"></div>
+    <div class="ghost-slot" id="gt-1" style="left:276px; top:40px;"></div>
+    <div class="ghost-slot" id="gt-2" style="left:508px; top:40px;"></div>
+    <div class="ghost-slot" id="gt-3" style="left:740px; top:40px;"></div>
+    <div class="ghost-slot" id="gt-4" style="left:972px; top:40px;"></div>
+
+    <!-- 아랫줄: 영어 자리 틀 -->
+    <div class="ghost-slot" id="gb-0" style="left:14px; top:288px;"><span class="ghost-num">1번 자리</span><span class="ghost-word">누가 (주어)</span></div>
+    <div class="ghost-slot" id="gb-1" style="left:276px; top:288px;"><span class="ghost-num">2번 자리</span><span class="ghost-word">했다 (동사)</span></div>
+    <div class="ghost-slot" id="gb-2" style="left:508px; top:288px;"><span class="ghost-num">3번 자리</span><span class="ghost-word">무엇을</span></div>
+    <div class="ghost-slot" id="gb-3" style="left:740px; top:288px;"><span class="ghost-num">4번 자리</span><span class="ghost-word">어디서</span></div>
+    <div class="ghost-slot" id="gb-4" style="left:972px; top:288px;"><span class="ghost-num">5번 자리</span><span class="ghost-word">언제</span></div>
+
+    <!-- X자 교차선 SVG -->
+    <svg id="x-svg" viewBox="0 0 1200 454" aria-hidden="true">
+      <path id="line-s" class="sline" d="M 120 160 L 120 288"></path>
+      <path id="line-t" class="xline outer" pathLength="1" stroke="#D7C4FF" d="M 382 160 L 1078 288"></path>
+      <path id="line-v" class="xline outer" pathLength="1" stroke="#FFAE9B" d="M 1078 160 L 382 288"></path>
+      <path id="line-p" class="xline inner" pathLength="1" stroke="#AEEFD0" d="M 614 160 L 846 288"></path>
+      <path id="line-o" class="xline inner" pathLength="1" stroke="#B2E0FF" d="M 846 160 L 614 288"></path>
+    </svg>
+
+    <div class="x-badge" id="x-badge">거울 X</div>
+
+    <!-- 움직이는 5장의 색종이 카드 -->
+    <div class="paper-card mcard role-s" id="mc-s" data-role="s"><span class="tape" aria-hidden="true"></span><span class="pin-dot" aria-hidden="true"></span><span class="mcard-role"></span><span class="mcard-en"></span><span class="mcard-ko"></span></div>
+    <div class="paper-card mcard role-t" id="mc-t" data-role="t"><span class="tape" aria-hidden="true"></span><span class="mcard-role"></span><span class="mcard-en"></span><span class="mcard-ko"></span></div>
+    <div class="paper-card mcard role-p" id="mc-p" data-role="p"><span class="tape" aria-hidden="true"></span><span class="mcard-role"></span><span class="mcard-en"></span><span class="mcard-ko"></span></div>
+    <div class="paper-card mcard role-o" id="mc-o" data-role="o"><span class="tape" aria-hidden="true"></span><span class="mcard-role"></span><span class="mcard-en"></span><span class="mcard-ko"></span></div>
+    <div class="paper-card mcard role-v" id="mc-v" data-role="v"><span class="tape" aria-hidden="true"></span><span class="mcard-role"></span><span class="mcard-en"></span><span class="mcard-ko"></span></div>
+  </section>
+
+  <div class="readout-bar" id="readout3"></div>
+
+  <div class="ctrl-bar" id="bar3">
+    <div class="ctrl-group">
+      <button type="button" class="btn btn-primary" id="btn-flip">영어 순서로 뒤집기 ⇄</button>
+    </div>
+    <div class="ctrl-group" role="group" aria-label="교차 쌍 보기">
+      <button type="button" class="btn btn-sm is-active" id="pair-all">전체 X</button>
+      <button type="button" class="btn btn-sm" id="pair-outer">바깥 X</button>
+      <button type="button" class="btn btn-sm" id="pair-inner">안쪽 X</button>
+    </div>
+    <div class="ctrl-group" role="group" aria-label="문장 고르기">
+      <button type="button" class="btn btn-sm is-active" id="src-class">2장 문장</button>
+      <button type="button" class="btn btn-sm" id="src-ex1">예문 2</button>
+      <button type="button" class="btn btn-sm" id="src-ex2">예문 3</button>
+    </div>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D55.renderRuler(document.getElementById("page-root"));
+D55.wireNavDots();
+
+var COL_X = [14, 276, 508, 740, 972];
+var KO_POS = { s: { x: COL_X[0], y: 40, rot: -1.3 }, t: { x: COL_X[1], y: 40, rot: 1.4 }, p: { x: COL_X[2], y: 40, rot: -1.1 }, o: { x: COL_X[3], y: 40, rot: 1.2 }, v: { x: COL_X[4], y: 40, rot: -1.4 } };
+var EN_POS = { s: { x: COL_X[0], y: 288, rot: -0.7 }, v: { x: COL_X[1], y: 288, rot: 1.1 }, o: { x: COL_X[2], y: 288, rot: -0.9 }, p: { x: COL_X[3], y: 288, rot: 1.0 }, t: { x: COL_X[4], y: 288, rot: -1.1 } };
+
+function readClassPick() {
+  var shared = D55.shGet("cur", null);
+  var kept = PH.kept("cur", null);
+  var best = D55.pickNewest(kept, shared);
+  if (best) { return D55.sanitizePick(best); }
+  return D55.sanitizePick(D55.DATA.DEFAULT_PICK);
+}
+
+var S = {
+  mode: "ko",
+  pair: "all",
+  src: "class",
+  pick: readClassPick()
+};
+
+function render() {
+  var built = D55.build(S.pick);
+  var htmlEl = document.documentElement;
+  htmlEl.setAttribute("data-mode", S.mode);
+  htmlEl.setAttribute("data-pair", S.pair);
+
+  for (var i = 0; i < 5; i++) {
+    var part = built.koOrder[i];
+    var gt = document.getElementById("gt-" + i);
+    gt.innerHTML = '<span class="ghost-num">' + (i + 1) + ' ' + part.label + '</span><span class="ghost-word">' + part.ko + '</span>';
+
+    var card = document.getElementById("mc-" + part.role);
+    var pos = S.mode === "en" ? EN_POS[part.role] : KO_POS[part.role];
+    card.style.transform = "translate3d(" + pos.x + "px, " + pos.y + "px, 0) rotate(" + pos.rot + "deg)";
+    var num = S.mode === "en" ? D55.DATA.ROLES[part.role].enPos : D55.DATA.ROLES[part.role].koPos;
+    card.querySelector(".mcard-role").textContent = num + " " + part.label;
+    card.querySelector(".mcard-en").textContent = part.en;
+    card.querySelector(".mcard-ko").textContent = part.ko;
+
+    var dimmed = false;
+    if (S.mode === "en" && S.pair === "outer" && (part.role === "p" || part.role === "o")) { dimmed = true; }
+    if (S.mode === "en" && S.pair === "inner" && (part.role === "t" || part.role === "v")) { dimmed = true; }
+    card.classList.toggle("is-dim", dimmed);
+  }
+
+  var ro = document.getElementById("readout3");
+  var flipBtn = document.getElementById("btn-flip");
+  var sub = document.getElementById("stage-sub");
+  if (S.mode === "en") {
+    ro.textContent = "영어 순서: " + built.en;
+    flipBtn.textContent = "우리말 순서로 되돌리기 ⇄";
+    sub.textContent = "주어는 제자리, 뒤 네 조각은 한가운데를 지나 거울처럼 뒤집혔습니다.";
+  } else {
+    ro.textContent = "우리말 순서: " + built.ko;
+    flipBtn.textContent = "영어 순서로 뒤집기 ⇄";
+    sub.textContent = "우리말 순서에서 단추를 눌러 영어 순서로 뒤집어 보세요.";
+  }
+
+  document.getElementById("pair-all").classList.toggle("is-active", S.pair === "all");
+  document.getElementById("pair-outer").classList.toggle("is-active", S.pair === "outer");
+  document.getElementById("pair-inner").classList.toggle("is-active", S.pair === "inner");
+
+  document.getElementById("src-class").classList.toggle("is-active", S.src === "class");
+  document.getElementById("src-ex1").classList.toggle("is-active", S.src === "ex1");
+  document.getElementById("src-ex2").classList.toggle("is-active", S.src === "ex2");
+}
+
+document.getElementById("btn-flip").addEventListener("click", function () {
+  if (S.mode === "ko") {
+    S.mode = "en";
+  } else {
+    S.mode = "ko";
+    S.pair = "all";
+  }
+  render();
+});
+
+document.getElementById("pair-all").addEventListener("click", function () {
+  S.pair = "all";
+  if (S.mode === "ko") { S.mode = "en"; }
+  render();
+});
+
+document.getElementById("pair-outer").addEventListener("click", function () {
+  S.pair = "outer";
+  if (S.mode === "ko") { S.mode = "en"; }
+  render();
+});
+
+document.getElementById("pair-inner").addEventListener("click", function () {
+  S.pair = "inner";
+  if (S.mode === "ko") { S.mode = "en"; }
+  render();
+});
+
+document.getElementById("src-class").addEventListener("click", function () {
+  S.src = "class";
+  S.pick = readClassPick();
+  S.mode = "ko";
+  S.pair = "all";
+  render();
+});
+
+document.getElementById("src-ex1").addEventListener("click", function () {
+  S.src = "ex1";
+  S.pick = D55.sanitizePick(D55.DATA.SLIDE3_PRESETS.ex1);
+  S.mode = "ko";
+  S.pair = "all";
+  render();
+});
+
+document.getElementById("src-ex2").addEventListener("click", function () {
+  S.src = "ex2";
+  S.pick = D55.sanitizePick(D55.DATA.SLIDE3_PRESETS.ex2);
+  S.mode = "ko";
+  S.pair = "all";
+  render();
+});
+
+PH.onShow(function () {
+  S.src = "class";
+  S.pick = readClassPick();
+  S.mode = "ko";
+  S.pair = "all";
+  render();
+});
+
+D55.probe = function () {
+  return "mode=" + S.mode + ";pair=" + S.pair + ";src=" + S.src + ";key=" + D55.keyOf(S.pick);
+};
+
+D55.zero = function () {
+  D55.shDel("cur");
+  PH.keep("cur", null);
+  S.mode = "ko";
+  S.pair = "all";
+  S.src = "class";
+  S.pick = D55.sanitizePick(D55.DATA.DEFAULT_PICK);
+  render();
+};
+
+D55.go = function (opts) {
+  opts = opts || {};
+  if (opts.pick) { S.pick = D55.sanitizePick(opts.pick); }
+  if (opts.src) { S.src = opts.src; }
+  if (opts.mode) { S.mode = opts.mode; }
+  if (opts.pair) { S.pair = opts.pair; }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>내원 당시: 열흘째 고열과 발진</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .emr-main { padding: 12px 28px; }
+  .s2-grid { width: 1224px; height: 552px; display: flex; gap: 20px; }
+
+  .s2-left {
+    width: 744px; flex: 0 0 744px; height: 552px;
+    background: var(--c-sheet); border: 1px solid var(--c-line); border-radius: 6px;
+    padding: 12px 16px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .chart-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 38px; }
+  .chart-hd-t { font-size: 20px; font-weight: 700; color: var(--c-navy); white-space: nowrap; flex: 0 0 auto; }
+  .mile-row { display: flex; gap: 6px; flex: 0 0 auto; }
+  .mile-btn {
+    height: 34px; padding: 0 11px; border-radius: 4px;
+    border: 1px solid var(--c-line-strong); background: var(--c-tint);
+    color: var(--c-ink); font-size: 18px; font-weight: 500; white-space: nowrap;
+  }
+  .mile-btn.is-on { background: var(--c-blue); border-color: var(--c-blue); color: #FFFFFF; font-weight: 700; }
+
+  .zoom-box {
+    width: 710px; height: 292px;
+    background: #FFFFFF; border: 1px solid var(--c-grid); border-radius: 4px;
+    padding: 4px;
+  }
+  .zoom-box svg { width: 100%; height: 100%; display: block; }
+
+  .day-chips { display: flex; gap: 5px; height: 36px; }
+  .d-chip {
+    flex: 1 1 0; height: 36px; padding: 0; border-radius: 4px;
+    border: 1px solid var(--c-line); background: var(--c-tint);
+    color: var(--c-ink); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .d-chip:hover { border-color: var(--c-blue); }
+  .d-chip.is-on { background: var(--c-navy); border-color: var(--c-navy); color: #FFFFFF; }
+
+  .day-note {
+    height: 112px; background: var(--c-tint); border: 1px solid var(--c-line);
+    border-left: 4px solid var(--c-red); border-radius: 0 5px 5px 0;
+    padding: 12px 16px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  }
+  .dn-hd { font-size: 20px; font-weight: 700; color: var(--c-red); font-variant-numeric: tabular-nums; }
+  .dn-txt { font-size: 18px; color: var(--c-ink); line-height: 1.38; }
+
+  .s2-right { width: 460px; flex: 0 0 460px; height: 552px; display: flex; flex-direction: column; gap: 10px; }
+  .vital-card {
+    height: 168px; flex: 0 0 168px;
+    background: var(--c-sheet); border: 1px solid var(--c-line); border-top: 4px solid var(--c-navy);
+    border-radius: 6px; padding: 10px 14px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .vc-hd { font-size: 18px; font-weight: 700; color: var(--c-navy); line-height: 1.2; }
+  .vc-row { display: flex; gap: 8px; }
+  .vc-cell {
+    flex: 1 1 0; padding: 5px 8px; border-radius: 4px;
+    background: var(--c-tint); border: 1px solid var(--c-grid);
+    display: flex; flex-direction: column; gap: 1px; line-height: 1.2;
+  }
+  .vc-cell.is-abn { background: var(--c-red-bg); border-color: var(--c-red-bd); }
+  .vc-lbl { font-size: 14px; color: var(--c-ink2); font-weight: 500; line-height: 1.2; }
+  .vc-val { font-size: 18px; font-weight: 700; color: var(--c-ink); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.2; }
+  .vc-cell.is-abn .vc-val { color: var(--c-red); }
+
+  .note-card {
+    height: 320px; flex: 0 0 320px;
+    background: var(--c-sheet); border: 1px solid var(--c-line); border-radius: 6px;
+    padding: 12px 16px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .nc-hd { font-size: 18px; font-weight: 700; color: var(--c-navy); padding-bottom: 6px; border-bottom: 1px solid var(--c-line); }
+  .nc-rows { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; justify-content: space-around; }
+  .nc-row { display: flex; gap: 10px; align-items: baseline; }
+  .nc-k { width: 82px; flex: 0 0 82px; font-size: 18px; font-weight: 700; color: var(--c-ink2); }
+  .nc-v { flex: 1 1 auto; font-size: 18px; color: var(--c-ink); line-height: 1.35; }
+  .nc-miss { color: var(--c-red); font-weight: 700; }
+
+  .s2-cta { height: 44px; flex: 0 0 44px; width: 100%; }
+</style>
+</head>
+<body>
+<div class="emr-shell">
+  <header class="emr-top" id="emr-top"></header>
+  <div class="emr-head">
+    <div class="emr-head-l">
+      <span class="emr-code micro">CHART 02 · 내원 기록</span>
+      <h1 class="emr-title">늦가을 열흘째 39℃ 고열과 발진, 경구 항생제에는 반응이 없었습니다</h1>
+    </div>
+  </div>
+  <main class="emr-main">
+    <div class="s2-grid">
+      <section class="s2-left" aria-label="발열 경과 체온 곡선">
+        <div class="chart-hd">
+          <span class="chart-hd-t">내원 전 10일 체온 곡선</span>
+          <div class="mile-row">
+            <button type="button" class="mile-btn" data-day="1">D1 시작</button>
+            <button type="button" class="mile-btn" data-day="3">D3 항생제</button>
+            <button type="button" class="mile-btn" data-day="6">D6 발진</button>
+            <button type="button" class="mile-btn" data-day="10">D10 내원</button>
+          </div>
+        </div>
+        <div class="zoom-box" id="temp-zoom" data-zoom>
+          <svg id="temp-svg" viewBox="0 0 700 284" aria-label="10일간 체온 추이 그래프"></svg>
+        </div>
+        <div class="day-chips" id="day-chips"></div>
+        <div class="day-note" id="day-note">
+          <div class="dn-hd" id="dn-hd"></div>
+          <div class="dn-txt" id="dn-txt"></div>
+        </div>
+      </section>
+
+      <aside class="s2-right">
+        <div class="vital-card">
+          <div class="vc-hd">내원 당일 활력 징후 (2026.11.09 · HD #1)</div>
+          <div class="vc-row">
+            <div class="vc-cell"><span class="vc-lbl micro">혈압 (mmHg)</span><span class="vc-val">118 / 74</span></div>
+            <div class="vc-cell is-abn"><span class="vc-lbl micro">맥박 (빈맥)</span><span class="vc-val">104 회/분</span></div>
+            <div class="vc-cell"><span class="vc-lbl micro">호흡</span><span class="vc-val">20 회/분</span></div>
+          </div>
+          <div class="vc-row">
+            <div class="vc-cell is-abn"><span class="vc-lbl micro">체온 (고열)</span><span class="vc-val">39.1 ℃</span></div>
+            <div class="vc-cell"><span class="vc-lbl micro">산소포화도 (실내 공기)</span><span class="vc-val">SpO₂ 98%</span></div>
+          </div>
+        </div>
+
+        <div class="note-card">
+          <div class="nc-hd">응급실 초진 병력·신체 진찰 기록</div>
+          <div class="nc-rows">
+            <div class="nc-row"><span class="nc-k">현병력</span><span class="nc-v">오한·두통·근육통·마른기침. 7일 전 아목시실린 5일 복용 후 무반응.</span></div>
+            <div class="nc-row"><span class="nc-k">과거·직업</span><span class="nc-v">고혈압·당뇨 없음. 사무직. 최근 해외여행력 없음.</span></div>
+            <div class="nc-row"><span class="nc-k">초진 소견</span><span class="nc-v">의식 명료. 폐음 깨끗, 복부 압통 없음. 몸통·팔다리에 붉은 반구진 발진.</span></div>
+            <div class="nc-row"><span class="nc-k">기록 공백</span><span class="nc-v nc-miss">접히는 부위 피부 진찰 및 주말 야외 활동 기록 없음.</span></div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-pri s2-cta" data-goto="3">3장 검사 주문판 열기 →</button>
+      </aside>
+    </div>
+  </main>
+  <footer class="emr-foot micro">
+    <span>※ 차트 본체를 누르면 확대됩니다. 아래 D1~D10 단추로 날짜별 경과를 확인합니다.</span>
+    <span>청솔수련병원 EMR · 2 / 8</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D83.renderChrome(2);
+
+var S = { day: 10 };
+
+function xOf(idx) { return 76 + idx * 64; }
+function yOf(temp) { return 240 - ((temp - 36.5) / 3.3) * 204; }
+
+function buildChips() {
+  var box = document.getElementById("day-chips");
+  var arr = D83.DATA.preTemp;
+  var html = "";
+  for (var i = 0; i < arr.length; i++) {
+    html += '<button type="button" class="d-chip micro" data-day="' + arr[i].d + '">D' + arr[i].d + '</button>';
+  }
+  box.innerHTML = html;
+}
+
+function drawChart() {
+  var svg = document.getElementById("temp-svg");
+  var arr = D83.DATA.preTemp;
+  var out = [];
+
+  /* Clinical blue graph grid */
+  var yTicks = [36.5, 37.0, 37.5, 38.0, 38.5, 39.0, 39.5];
+  for (var i = 0; i < yTicks.length; i++) {
+    var tv = yTicks[i];
+    var y = yOf(tv);
+    var isThresh = tv === 37.5;
+    out.push('<line x1="54" y1="' + y.toFixed(1) + '" x2="674" y2="' + y.toFixed(1) + '" stroke="' + (isThresh ? "#B91C1C" : "#DCE7F3") + '" stroke-width="' + (isThresh ? "1.5" : "1") + '"' + (isThresh ? ' stroke-dasharray="5 4"' : '') + '/>');
+    out.push('<text x="48" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="13" fill="' + (isThresh ? "#B91C1C" : "#3E5066") + '" class="micro">' + tv.toFixed(1) + '</text>');
+  }
+  out.push('<text x="674" y="' + (yOf(37.5) - 6).toFixed(1) + '" text-anchor="end" font-size="13" font-weight="700" fill="#B91C1C" class="micro">발열 기준 37.5℃</text>');
+
+  /* Vertical day grid & X labels */
+  var pts = [];
+  for (var j = 0; j < arr.length; j++) {
+    var it = arr[j];
+    var x = xOf(j);
+    var py = yOf(it.t);
+    pts.push(x.toFixed(1) + "," + py.toFixed(1));
+    out.push('<line x1="' + x + '" y1="24" x2="' + x + '" y2="242" stroke="#EDF3FA" stroke-width="1"/>');
+    out.push('<text x="' + x + '" y="257" text-anchor="middle" font-size="13" font-weight="' + (it.d === S.day ? "700" : "500") + '" fill="' + (it.d === S.day ? "#0052A3" : "#3E5066") + '" class="micro">D' + it.d + '</text>');
+    out.push('<text x="' + x + '" y="277" text-anchor="middle" font-size="12" fill="#56687D" class="micro">' + it.date + '</text>');
+  }
+
+  /* Fever polyline */
+  out.push('<polyline fill="none" stroke="#B91C1C" stroke-width="3" points="' + pts.join(" ") + '"/>');
+
+  /* Points & milestone tags */
+  for (var k = 0; k < arr.length; k++) {
+    var p = arr[k];
+    var cx = xOf(k);
+    var cy = yOf(p.t);
+    var sel = p.d === S.day;
+    if (sel) {
+      out.push('<circle cx="' + cx + '" cy="' + cy.toFixed(1) + '" r="11" fill="#EBF4FF" stroke="#0052A3" stroke-width="2.5"/>');
+    }
+    out.push('<circle cx="' + cx + '" cy="' + cy.toFixed(1) + '" r="' + (sel ? "6" : "4.5") + '" fill="' + (sel ? "#0052A3" : "#B91C1C") + '" stroke="#FFFFFF" stroke-width="1.5"/>');
+    if (p.tag || sel) {
+      var lbl = sel ? p.t.toFixed(1) + "℃" : p.tag;
+      var lx = (k === 0 && sel) ? (cx + 8) : cx;
+      var ly = cy - (sel ? 16 : 12);
+      out.push('<text x="' + lx + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="700" fill="' + (sel ? "#0052A3" : "#B91C1C") + '" class="micro">' + lbl + '</text>');
+    }
+  }
+  svg.innerHTML = out.join("");
+}
+
+function render() {
+  if (S.day < 1 || S.day > 10) { S.day = 10; }
+  var item = D83.DATA.preTemp[S.day - 1];
+  drawChart();
+  var btns = document.querySelectorAll("[data-day]");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("is-on", Number(btns[i].getAttribute("data-day")) === S.day);
+  }
+  document.getElementById("dn-hd").textContent = "D" + item.d + " (" + item.date + ") · 최고 체온 " + item.t.toFixed(1) + "℃" + (item.tag ? " · " + item.tag : "");
+  document.getElementById("dn-txt").textContent = item.note;
+}
+
+buildChips();
+render();
+
+document.querySelector(".s2-left").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-day]");
+  if (!b) { return; }
+  S.day = Number(b.getAttribute("data-day"));
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D83.probe = function () {
+  var it = D83.DATA.preTemp[S.day - 1];
+  return "day=" + S.day + ";temp=" + it.t.toFixed(1);
+};
+
+D83.zero = function () {
+  S.day = 10;
+  render();
+};
+</script>
+</body>
+</html>

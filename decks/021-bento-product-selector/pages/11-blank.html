@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>인건비 관리: 오늘까지의 비율 보기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .gauge-card {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line2);
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .gauge-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .gauge-num {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--c-ink);
+  }
+
+  .bar-wrap {
+    position: relative;
+    height: 30px;
+    background: var(--c-raised);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transition: transform 0.28s cubic-bezier(.2,.8,.2,1), background-color 0.24s ease;
+    background: var(--c-amber);
+  }
+
+  .bar-fill.is-ok { background: var(--c-teal); }
+  .bar-fill.is-warn { background: var(--c-rose); }
+
+  .bar-target {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--c-ink);
+  }
+
+  .bar-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--c-ink3);
+  }
+
+  .num-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .num-box {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .num-k { font-size: 18px; color: var(--c-ink2); }
+  .num-v { font-size: 26px; font-weight: 800; color: var(--c-ink); }
+
+  .trim-bar {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 09 · 인건비</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 09</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">다음 고민 (12장) →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“인건비 비율을 월말에야 안다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">오늘까지 쌓인 인건비와 매출 비율을 매일 확인합니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">월말 확인 → 매일 확인</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stage-head">
+        <div class="stage-actions" id="period-chips">
+          <button type="button" class="btn-chip is-on" data-period="mtd">5월 18일 누적</button>
+          <button type="button" class="btn-chip" data-period="eom">5월 말 예상</button>
+        </div>
+        <div class="stage-actions" id="target-chips">
+          <button type="button" class="btn-chip tnum" data-target="26">목표 26%</button>
+          <button type="button" class="btn-chip is-on tnum" data-target="28">목표 28%</button>
+          <button type="button" class="btn-chip tnum" data-target="30">목표 30%</button>
+        </div>
+      </div>
+
+      <div class="gauge-card">
+        <div class="gauge-top">
+          <div>
+            <div id="s11-lbl" style="font-size:18px;color:var(--c-ink2);margin-bottom:6px;">성수 본점 · 5월 18일 누적 인건비 비율 (예시)</div>
+            <div id="s11-ratio" class="gauge-num tnum">29.0%</div>
+          </div>
+          <span id="s11-diff" class="pill pill-amber tnum">+1.0%p 초과 · 점검</span>
+        </div>
+        <div>
+          <div class="bar-wrap">
+            <div id="s11-fill" class="bar-fill" style="transform:scaleX(0.725);"></div>
+            <div id="s11-tline" class="bar-target" style="left:70%;"></div>
+          </div>
+          <div class="bar-axis tnum" style="margin-top:8px;">
+            <span>0%</span>
+            <span id="s11-tcap">목표선 28%</span>
+            <span>40%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="num-pair tnum">
+        <div class="num-box">
+          <span id="s11-sales-k" class="num-k">누적 매출 (예시)</span>
+          <span id="s11-sales-v" class="num-v">30,000,000원</span>
+        </div>
+        <div class="num-box">
+          <span id="s11-labor-k" class="num-k">누적 인건비 (예시)</span>
+          <span id="s11-labor-v" class="num-v">8,700,000원</span>
+        </div>
+      </div>
+
+      <div class="trim-bar">
+        <span id="s11-trim-txt" style="font-size:18px;color:var(--c-ink2);">피크 외 1교대 조정 효과를 미리 셈해 봅니다.</span>
+        <div class="stage-actions">
+          <button type="button" id="act-trim" class="btn-accent">1교대 조정 미리보기</button>
+          <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { period: "mtd", target: 28, trim: false, ratio: "29.0" };
+var ansFrame = D21.mountAnswerChrome("t09", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && typeof k === "object") {
+      S.period = k.period === "eom" ? "eom" : "mtd";
+      S.target = (k.target === 26 || k.target === 28 || k.target === 30) ? k.target : 28;
+      S.trim = !!k.trim;
+    }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { period: S.period, target: S.target, trim: S.trim }); } catch (e) {}
+}
+
+function render() {
+  var ctx = ansFrame.sync();
+  var store0 = ctx.ind.stores[0].name;
+
+  var sales = S.period === "mtd" ? 30000000 : 50000000;
+  var labor = S.period === "mtd" ? (S.trim ? 8100000 : 8700000) : (S.trim ? 13500000 : 14500000);
+  var pct = (labor / sales) * 100;
+  S.ratio = pct.toFixed(1);
+  var diff = pct - S.target;
+
+  var pChips = document.querySelectorAll("#period-chips button[data-period]");
+  for (var i = 0; i < pChips.length; i++) {
+    pChips[i].className = pChips[i].getAttribute("data-period") === S.period ? "btn-chip is-on" : "btn-chip";
+  }
+  var tChips = document.querySelectorAll("#target-chips button[data-target]");
+  for (var j = 0; j < tChips.length; j++) {
+    tChips[j].className = Number(tChips[j].getAttribute("data-target")) === S.target ? "btn-chip is-on tnum" : "btn-chip tnum";
+  }
+
+  document.getElementById("s11-lbl").textContent = store0 + " · " + (S.period === "mtd" ? "5월 18일 누적" : "5월 말 예상") + " 인건비 비율 (예시)";
+  document.getElementById("s11-ratio").textContent = S.ratio + "%";
+
+  var diffEl = document.getElementById("s11-diff");
+  var fillEl = document.getElementById("s11-fill");
+  fillEl.style.transform = "scaleX(" + Math.min(pct / 40, 1).toFixed(4) + ")";
+  if (diff <= 0) {
+    diffEl.className = "pill pill-teal tnum";
+    diffEl.textContent = diff.toFixed(1) + "%p 여유 · 안정";
+    fillEl.className = "bar-fill is-ok";
+  } else if (diff <= 1.5) {
+    diffEl.className = "pill pill-amber tnum";
+    diffEl.textContent = "+" + diff.toFixed(1) + "%p 초과 · 점검";
+    fillEl.className = "bar-fill";
+  } else {
+    diffEl.className = "pill pill-rose tnum";
+    diffEl.textContent = "+" + diff.toFixed(1) + "%p 초과 · 주의";
+    fillEl.className = "bar-fill is-warn";
+  }
+
+  document.getElementById("s11-tline").style.left = ((S.target / 40) * 100).toFixed(1) + "%";
+  document.getElementById("s11-tcap").textContent = "목표선 " + S.target + "%";
+
+  document.getElementById("s11-sales-k").textContent = S.period === "mtd" ? "누적 매출 (예시)" : "월말 예상 매출 (예시)";
+  document.getElementById("s11-sales-v").textContent = D21.fmtWon(sales);
+  document.getElementById("s11-labor-k").textContent = S.period === "mtd" ? "누적 인건비 (예시)" : "월말 예상 인건비 (예시)";
+  document.getElementById("s11-labor-v").textContent = D21.fmtWon(labor);
+
+  var trimBtn = document.getElementById("act-trim");
+  trimBtn.className = S.trim ? "btn-teal" : "btn-accent";
+  trimBtn.textContent = S.trim ? "1교대 조정 적용됨 ✓" : "1교대 조정 미리보기";
+  document.getElementById("s11-trim-txt").textContent = S.trim
+    ? ("조정 반영: 인건비 " + (S.period === "mtd" ? "−600,000원" : "−1,000,000원") + " 절감 예시")
+    : "피크 외 1교대 조정 효과를 미리 셈해 봅니다.";
+}
+
+document.getElementById("period-chips").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-period]");
+  if (!b) { return; }
+  S.period = b.getAttribute("data-period");
+  saveDemo();
+  render();
+});
+
+document.getElementById("target-chips").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-target]");
+  if (!b) { return; }
+  S.target = Number(b.getAttribute("data-target"));
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-trim").addEventListener("click", function () {
+  S.trim = !S.trim;
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.period = "mtd"; S.target = 28; S.trim = false;
+  try { PH.keep("demo", null); } catch (e) {}
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.probe = function () {
+  return "period=" + S.period + ";target=" + S.target + ";trim=" + (S.trim ? 1 : 0) + ";ratio=" + S.ratio + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.period = "mtd"; S.target = 28; S.trim = false;
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>계약 전 확인 순서</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .b-title { font-size: 26px; margin-bottom: 10px; }
+  .s7-grid {
+    display: flex;
+    gap: 18px;
+    height: 554px;
+    margin-bottom: 8px;
+  }
+  .chk-sheet {
+    width: 810px;
+    height: 554px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .chk-head {
+    height: 44px;
+    padding: 0 16px;
+    background: var(--b-head);
+    border-bottom: 2px solid var(--b-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .chk-list {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .chk-row {
+    width: 100%;
+    height: 72px;
+    padding: 6px 14px;
+    background: var(--b-paper);
+    border: 0;
+    border-bottom: 1px solid var(--b-line-soft);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    transition: background-color .15s ease;
+  }
+  .chk-row:last-child { border-bottom: 0; }
+  .chk-row:hover { background: var(--b-muted-bg); }
+  .chk-row.is-done { background: var(--b-blue-soft); }
+
+  .chk-box {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border: 2px solid var(--b-ink);
+    background: var(--b-paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .chk-row.is-done .chk-box {
+    border-color: var(--b-blue);
+    background: var(--b-blue);
+  }
+  .chk-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .chk-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-ink);
+    line-height: 24px;
+    white-space: nowrap;
+  }
+  .chk-desc {
+    font-size: 18px;
+    color: var(--b-ink2);
+    line-height: 24px;
+    white-space: nowrap;
+  }
+  .chk-status { flex: 0 0 auto; }
+
+  .s7-right {
+    width: 396px;
+    height: 554px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sum-block {
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--b-ink);
+  }
+  .block-title {
+    font-family: var(--b-serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-ink);
+    margin-bottom: 6px;
+  }
+  .sum-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    line-height: 28px;
+  }
+  .sum-line strong { font-variant-numeric: tabular-nums; color: var(--b-blue); }
+
+  .pick-block {
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--b-ink);
+  }
+  .pick-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pick-house {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    background: var(--b-paper);
+    border: 2px solid var(--b-ink);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pick-house:hover { background: var(--b-muted-bg); }
+  .pick-house.is-on {
+    background: var(--b-blue);
+    color: #FFFFFF;
+    border-color: var(--b-blue);
+  }
+
+  .seal-area {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .prog-bars {
+    display: flex;
+    gap: 4px;
+    height: 12px;
+  }
+  .prog-seg {
+    flex: 1 1 0%;
+    background: var(--b-line-soft);
+    border: 1px solid var(--b-line);
+  }
+  .prog-seg.is-on { background: var(--b-blue); border-color: var(--b-blue); }
+
+  .seal-box {
+    height: 152px;
+    padding: 12px 14px;
+    border: 2px dashed var(--b-ink-muted);
+    background: var(--b-muted-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+  }
+  .seal-box.is-ready { border-color: var(--b-blue); background: var(--b-blue-soft); }
+  .seal-box.is-sealed { border: 2px solid var(--b-red); background: var(--b-paper); }
+  .seal-msg { font-size: 18px; color: var(--b-ink2); line-height: 1.35; }
+
+  .s7-actions {
+    display: flex;
+    gap: 8px;
+    height: 42px;
+  }
+  .s7-actions .b-btn { padding: 0 10px; white-space: nowrap; }
+  #btn-check-all { flex: 0 0 108px; }
+  #btn-clear { flex: 1 1 auto; }
+</style>
+</head>
+<body>
+  <header class="b-top">
+    <div class="b-top-left">
+      <span class="b-top-tag">전세 안전성 브리핑 · 2026. 12. 06.</span>
+      <span class="b-top-office">새샘공인중개사사무소</span>
+    </div>
+    <div class="b-top-right">
+      <span class="b-page-no">서류 7 / 7</span>
+      <button type="button" class="b-reset-btn" id="btn-reset">처음으로</button>
+    </div>
+  </header>
+
+  <main class="b-main">
+    <h1 class="b-title">계약서 도장 전, 이 일곱 가지를 빠짐없이 확인하고 남깁니다</h1>
+
+    <div class="s7-grid">
+      <section class="b-sheet chk-sheet" aria-label="임대차 계약 전 필수 확인 순서">
+        <div class="chk-head">
+          <span>임대차 계약 전 필수 확인 순서 (눌러서 확인 표시)</span>
+          <span class="tnum" id="chk-count">확인: 0 / 7</span>
+        </div>
+        <div class="chk-list" id="chk-list"></div>
+      </section>
+
+      <aside class="b-sheet s7-right" aria-label="브리핑 결과 요약 및 확인 도장">
+        <div class="sum-block">
+          <div class="block-title">브리핑 기준 요약</div>
+          <div class="sum-line"><span>기준 보증금</span><strong id="sum-dep">2억 3,000만 원</strong></div>
+          <div class="sum-line"><span>가정 낙찰가율</span><strong id="sum-rate">75%</strong></div>
+          <div class="sum-line"><span>안전 판정 집</span><strong id="sum-safe">푸른들아파트</strong></div>
+        </div>
+
+        <div class="pick-block">
+          <div class="block-title">계약 검토 집 고르기</div>
+          <div class="pick-btns">
+            <button type="button" class="pick-house" data-house="A"><span>A. 솔빛빌 다가구</span><span id="ph-A">선택</span></button>
+            <button type="button" class="pick-house" data-house="B"><span>B. 푸른들아파트</span><span id="ph-B">선택</span></button>
+            <button type="button" class="pick-house" data-house="C"><span>C. 하늘채 신축 빌라</span><span id="ph-C">선택</span></button>
+          </div>
+        </div>
+
+        <div class="seal-area">
+          <div class="prog-bars" id="prog-bars">
+            <div class="prog-seg"></div><div class="prog-seg"></div><div class="prog-seg"></div>
+            <div class="prog-seg"></div><div class="prog-seg"></div><div class="prog-seg"></div>
+            <div class="prog-seg"></div>
+          </div>
+          <div class="seal-box" id="seal-box"></div>
+        </div>
+
+        <div class="s7-actions">
+          <button type="button" class="b-btn" id="btn-check-all">전체 확인</button>
+          <button type="button" class="b-btn" id="btn-clear">기록 비우기</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="b-notice">※ 이 덱은 지어낸 예시이며, 실제 임대차 계약과 권리 분석은 반드시 공인중개사·법률 전문가·관할 기관에서 확인하십시오.</footer>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+function emptyChecks() { return [false, false, false, false, false, false, false]; }
+function cleanChecks(arr) {
+  var out = emptyChecks();
+  if (Array.isArray(arr)) {
+    for (var i = 0; i < 7; i++) { out[i] = !!arr[i]; }
+  }
+  return out;
+}
+
+var shInit = B86.loadShared();
+var keptChosen = PH.kept("chosen7", "");
+var S = {
+  deposit: shInit.deposit,
+  rate: shInit.rate,
+  checked: cleanChecks(PH.kept("checked7", null)),
+  chosen: (keptChosen === "A" || keptChosen === "B" || keptChosen === "C") ? keptChosen : (shInit.candidate || ""),
+  sealed: !!PH.kept("sealed", false),
+  armed: false
+};
+var chosenByUser = !!(keptChosen === "A" || keptChosen === "B" || keptChosen === "C");
+var armTimer = 0;
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  if (S.armed) { S.armed = false; render(); }
+}
+
+function buildRows() {
+  var list = document.getElementById("chk-list");
+  var items = B86.DATA.checklist;
+  var html = "";
+  for (var i = 0; i < items.length; i++) {
+    html +=
+      "<button type=\"button\" class=\"chk-row\" data-idx=\"" + i + "\">" +
+        "<span class=\"chk-box\" id=\"cbox-" + i + "\"></span>" +
+        "<span class=\"chk-text\">" +
+          "<div class=\"chk-title\">" + items[i].title + "</div>" +
+          "<div class=\"chk-desc\">" + items[i].desc + "</div>" +
+        "</span>" +
+        "<span class=\"chk-status b-badge is-muted\" id=\"cst-" + i + "\">미확인</span>" +
+      "</button>";
+  }
+  list.innerHTML = html;
+}
+
+function countChecked() {
+  var n = 0;
+  for (var i = 0; i < 7; i++) { if (S.checked[i]) { n++; } }
+  return n;
+}
+
+function render() {
+  var n = countChecked();
+  document.getElementById("chk-count").textContent = "확인: " + n + " / 7";
+
+  var rows = document.querySelectorAll(".chk-row");
+  var segs = document.querySelectorAll(".prog-seg");
+  for (var i = 0; i < 7; i++) {
+    var done = !!S.checked[i];
+    rows[i].classList.toggle("is-done", done);
+    document.getElementById("cbox-" + i).innerHTML = done
+      ? "<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M3 10 L8 15 L17 5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+      : "";
+    var st = document.getElementById("cst-" + i);
+    st.textContent = done ? "확인" : "미확인";
+    st.className = "chk-status b-badge " + (done ? "is-blue" : "is-muted");
+    segs[i].classList.toggle("is-on", done);
+  }
+
+  /* Summary synced from shared deposit & rate */
+  var rA = B86.calc("A", S.deposit, S.rate);
+  var rB = B86.calc("B", S.deposit, S.rate);
+  var safeNames = [];
+  if (rA.verdict === "safe") { safeNames.push("솔빛빌 다가구"); }
+  if (rB.verdict === "safe") { safeNames.push("푸른들아파트"); }
+
+  document.getElementById("sum-dep").textContent = B86.fmtKRW(S.deposit);
+  document.getElementById("sum-rate").textContent = S.rate + "%";
+  document.getElementById("sum-safe").textContent = safeNames.length ? safeNames.join(", ") : "없음 (조건 재검토)";
+
+  var hBtns = document.querySelectorAll(".pick-house");
+  for (var h = 0; h < hBtns.length; h++) {
+    var hk = hBtns[h].getAttribute("data-house");
+    var isOn = S.chosen === hk;
+    hBtns[h].classList.toggle("is-on", isOn);
+    document.getElementById("ph-" + hk).textContent = isOn ? "선택됨" : "선택";
+  }
+
+  /* Seal box */
+  var box = document.getElementById("seal-box");
+  if (S.sealed) {
+    box.className = "seal-box is-sealed";
+    box.innerHTML =
+      "<div class=\"b-stamp anim-stamp\">계약 전 확인 완료<br>2026. 12. 06.</div>" +
+      "<div class=\"seal-msg\">PowerPoint를 저장하면 파일에 남습니다.</div>";
+  } else if (n === 7) {
+    box.className = "seal-box is-ready";
+    box.innerHTML =
+      "<div class=\"seal-msg\" style=\"font-weight:700; color:var(--b-blue);\">일곱 가지 확인을 모두 마쳤습니다.</div>" +
+      "<button type=\"button\" class=\"b-btn is-on\" id=\"btn-seal\">확인 완료 도장 찍기</button>";
+    document.getElementById("btn-seal").addEventListener("click", function () {
+      disarm();
+      S.sealed = true;
+      PH.keep("sealed", true);
+      render();
+    });
+  } else {
+    box.className = "seal-box";
+    box.innerHTML =
+      "<div class=\"seal-msg\" style=\"font-weight:700; color:var(--b-ink);\">남은 확인 항목 " + (7 - n) + "개</div>" +
+      "<div class=\"seal-msg\">일곱 가지를 모두 확인하면 완료 도장을 찍을 수 있습니다.</div>";
+  }
+
+  var clearBtn = document.getElementById("btn-clear");
+  clearBtn.textContent = S.armed ? "한 번 더 눌러 비우기" : "기록 비우기";
+  clearBtn.className = "b-btn" + (S.armed ? " is-danger" : "");
+}
+
+buildRows();
+
+document.getElementById("chk-list").addEventListener("click", function (e) {
+  var btn = e.target.closest(".chk-row");
+  if (!btn) { return; }
+  disarm();
+  var idx = Number(btn.getAttribute("data-idx"));
+  S.checked[idx] = !S.checked[idx];
+  if (countChecked() < 7 && S.sealed) {
+    S.sealed = false;
+    PH.keep("sealed", false);
+  }
+  PH.keep("checked7", S.checked);
+  render();
+});
+
+var houseBtns = document.querySelectorAll(".pick-house");
+for (var k = 0; k < houseBtns.length; k++) {
+  houseBtns[k].addEventListener("click", function () {
+    disarm();
+    var v = this.getAttribute("data-house");
+    S.chosen = (S.chosen === v) ? "" : v;
+    chosenByUser = !!S.chosen;
+    PH.keep("chosen7", S.chosen);
+    render();
+  });
+}
+
+document.getElementById("btn-check-all").addEventListener("click", function () {
+  disarm();
+  S.checked = [true, true, true, true, true, true, true];
+  PH.keep("checked7", S.checked);
+  render();
+});
+
+document.getElementById("btn-clear").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (!S.armed) {
+    S.armed = true;
+    render();
+    if (!PH.still()) {
+      armTimer = PH.wait(4000, disarm);
+    }
+    return;
+  }
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  S.checked = emptyChecks();
+  S.chosen = "";
+  S.sealed = false;
+  S.armed = false;
+  chosenByUser = false;
+  PH.keep("checked7", null);
+  PH.keep("chosen7", null);
+  PH.keep("sealed", null);
+  render();
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && !e.target.closest("#btn-clear")) { disarm(); }
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  S.checked = emptyChecks();
+  S.chosen = "";
+  S.sealed = false;
+  S.armed = false;
+  chosenByUser = false;
+  PH.keep("checked7", null);
+  PH.keep("chosen7", null);
+  PH.keep("sealed", null);
+  render();
+});
+
+PH.onShow(function () {
+  var sh = B86.loadShared();
+  S.deposit = sh.deposit;
+  S.rate = sh.rate;
+  if (!chosenByUser) { S.chosen = sh.candidate || ""; }
+  render();
+});
+PH.onHide(disarm);
+
+B86.probe = function () {
+  return "dep=" + S.deposit + ";rate=" + S.rate + ";chk=" + countChecked() + ";chosen=" + S.chosen + ";sealed=" + String(S.sealed) + ";armed=" + String(S.armed);
+};
+B86.zero = function () {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  B86.clearShared();
+  PH.keep("checked7", null);
+  PH.keep("chosen7", null);
+  PH.keep("sealed", null);
+  S.deposit = 23000; S.rate = 75;
+  S.checked = emptyChecks();
+  S.chosen = ""; S.sealed = false; S.armed = false; chosenByUser = false;
+  render();
+};
+B86.go = function (st) {
+  if (st.checked) { S.checked = cleanChecks(st.checked); }
+  if (st.chosen !== undefined) { S.chosen = st.chosen; chosenByUser = !!st.chosen; }
+  if (st.sealed !== undefined) { S.sealed = !!st.sealed; }
+  if (st.armed !== undefined) { S.armed = !!st.armed; }
+  render();
+};
+B86.setShared = function (obj) {
+  var sh = B86.cleanShared(obj);
+  S.deposit = sh.deposit; S.rate = sh.rate;
+  if (!chosenByUser) { S.chosen = sh.candidate || ""; }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

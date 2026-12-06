@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>휴가를 부르면 다시 짭니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #panel {
+    position: absolute;
+    left: 784px;
+    top: 128px;
+    width: 448px;
+    height: 492px;
+    background: var(--b4-drawer);
+    border: 1px solid var(--b4-line);
+    border-radius: 8px;
+    padding: 20px 22px;
+    display: none;
+    flex-direction: column;
+    z-index: 15;
+  }
+  #panel.open { display: flex; }
+  .panel-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+    margin-bottom: 14px;
+  }
+  .panel-hd h2 {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 28px;
+    color: var(--b4-ink);
+  }
+  #panelX {
+    height: 38px;
+    line-height: 36px;
+    padding: 0 16px;
+  }
+  .rule-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+  .rule {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-top: 1px solid var(--b4-line);
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .rule-l {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--b4-ink);
+    white-space: nowrap;
+  }
+  .rule-num {
+    color: var(--b4-ink2);
+    font-weight: 600;
+    flex: 0 0 auto;
+  }
+  .rule-v {
+    flex: 0 0 auto;
+    min-width: 28px;
+    text-align: right;
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--b4-mint);
+  }
+  .rule-v.bad { color: var(--b4-red); }
+  .panel-note {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--b4-line);
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--b4-ink2);
+    white-space: nowrap;
+  }
+  .board.dark .cell { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div id="bar">
+    <div id="barFill"></div>
+    <span class="bar-tick t1"></span>
+    <span class="bar-tick t2"></span>
+  </div>
+
+  <h1 class="title" data-fit>아무 날이나 휴가를 불러 주세요. 근무표를 다시 짭니다</h1>
+
+  <button type="button" id="clock" data-fit>
+    <span id="clockL">남은 시간</span>
+    <span id="clockT">2:20</span>
+  </button>
+
+  <p id="sub" class="sub" data-fit>가 병동 · 간호사 12명 · 2027년 11월 1일(월)~28일(일)</p>
+
+  <div id="aside" data-fit>
+    <div id="asideDef" class="aside-slot aside-def on">
+      <div class="legend">
+        <span class="lg-item"><span class="lg-chip c-D">D</span>데이</span>
+        <span class="lg-item"><span class="lg-chip c-E">E</span>이브닝</span>
+        <span class="lg-item"><span class="lg-chip c-N">N</span>나이트</span>
+        <span class="lg-item"><span class="lg-chip c-L">휴</span>휴가</span>
+        <span>· 빈칸은 휴무</span>
+      </div>
+    </div>
+    <div id="asideNote" class="aside-slot">
+      <span id="noteT"></span>
+      <button type="button" id="hold">넘기지 않기</button>
+    </div>
+    <div id="asideAgain" class="aside-slot aside-again">한 번 더 누르면 3:00으로 되돌립니다</div>
+  </div>
+
+  <div id="board" data-fit></div>
+
+  <div id="panel" role="region" aria-label="이 병동의 규칙">
+    <div class="panel-hd">
+      <h2>이 병동의 규칙</h2>
+      <button type="button" class="btn" id="panelX">닫기</button>
+    </div>
+    <div class="rule-list" id="ruleList"></div>
+    <p class="panel-note">법이 아니라 이 병동이 정한 규칙입니다</p>
+  </div>
+
+  <div class="bar-l" data-fit>
+    <div class="stat">
+      <span class="stat-l">규칙 위반</span>
+      <span id="violN" class="stat-n ok">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-l">휴가</span>
+      <span id="leavesN" class="stat-n2">0</span>
+      <span class="stat-u">건</span>
+    </div>
+  </div>
+
+  <div class="bar-m" data-fit>
+    <div id="msg1" class="msg1"></div>
+    <div id="msg2" class="msg2"></div>
+  </div>
+
+  <div class="bar-r" data-fit>
+    <button type="button" class="btn" id="undo" disabled>되돌리기</button>
+    <button type="button" class="btn" id="reset" disabled>처음 표로</button>
+    <button type="button" class="btn" id="rules">규칙 보기</button>
+  </div>
+
+  <div class="foot" data-fit>
+    <span>법이 아니라 이 병동이 정한 여섯 가지 규칙으로 짭니다</span>
+    <span id="ms"></span>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  reqs: [],
+  grid: B4.baseGrid(),
+  pins: {},
+  prev: null,
+  last: { kind: '', why: '', n: -1, day: 0, moved: [], who: [], chips: [], was: '' },
+  view: 'final',
+  panel: false,
+  seq: 0,
+  ms: '',
+  motion: ''
+};
+
+var boardEl = document.getElementById('board');
+var BD = B4.board(boardEl, { skin: 'dark', prefix: 'c' });
+
+/* 규칙 창 6줄 생성 */
+var NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+var ruleVals = [];
+(function buildRules() {
+  var list = document.getElementById('ruleList'), i, row, left, num, txt, val;
+  for (i = 0; i < B4.RULES.length; i++) {
+    row = document.createElement('div');
+    row.className = 'rule';
+    left = document.createElement('div');
+    left.className = 'rule-l';
+    num = document.createElement('span');
+    num.className = 'rule-num';
+    num.textContent = NUMS[i];
+    txt = document.createElement('span');
+    txt.textContent = B4.RULES[i];
+    left.appendChild(num);
+    left.appendChild(txt);
+    val = document.createElement('span');
+    val.className = 'rule-v';
+    val.textContent = '0';
+    row.appendChild(left);
+    row.appendChild(val);
+    list.appendChild(row);
+    ruleVals.push(val);
+  }
+}());
+
+var violEl = document.getElementById('violN');
+var leavesEl = document.getElementById('leavesN');
+var msg1El = document.getElementById('msg1');
+var msg2El = document.getElementById('msg2');
+var msEl = document.getElementById('ms');
+var undoBtn = document.getElementById('undo');
+var resetBtn = document.getElementById('reset');
+var rulesBtn = document.getElementById('rules');
+var panelEl = document.getElementById('panel');
+var panelXBtn = document.getElementById('panelX');
+
+function emptyLast() {
+  return { kind: '', why: '', n: -1, day: 0, moved: [], who: [], chips: [], was: '' };
+}
+
+var activeVT = null;
+
+function clearVTNames() {
+  var n, d;
+  for (n = 0; n < 12; n++) {
+    for (d = 0; d < 28; d++) {
+      if (BD.chips[n][d].style.viewTransitionName) {
+        BD.chips[n][d].style.viewTransitionName = '';
+      }
+    }
+  }
+}
+
+function stopVT() {
+  if (activeVT) {
+    try { activeVT.skipTransition(); } catch (e) { }
+    activeVT = null;
+  }
+  clearVTNames();
+}
+
+function pulseViol() {
+  if (PH.still()) { return; }
+  violEl.classList.remove('pulse');
+  void violEl.offsetWidth;
+  violEl.classList.add('pulse');
+}
+
+function popCell(n, day) {
+  if (PH.still()) { return; }
+  var cell = BD.cells[n][day - 1];
+  cell.classList.remove('pop');
+  void cell.offsetWidth;
+  cell.classList.add('pop');
+}
+
+function render() {
+  var isGap = S.view === 'gap' && S.prev !== null && S.last.kind === 'ok';
+  var g = isGap ? S.prev : S.grid;
+  var movedMap = {};
+  var i, n, d, day, sh, wk, k, pinned, cls, txt, offCnt, workCnt;
+
+  if (!isGap && S.last.kind === 'ok') {
+    for (i = 0; i < S.last.moved.length; i++) {
+      movedMap[B4.key(S.last.moved[i][0], S.last.moved[i][1] - 1)] = 1;
+    }
+  }
+
+  for (n = 0; n < 12; n++) {
+    offCnt = 0;
+    for (d = 0; d < 28; d++) {
+      day = d + 1;
+      sh = g[n][d];
+      if (sh === 'O') { offCnt++; }
+      wk = (d % 7) >= 5;
+      k = B4.key(n, d);
+      pinned = !!S.pins[k];
+      if (isGap && n === S.last.n && day === S.last.day) {
+        pinned = false;
+      }
+
+      cls = 'cell' + (wk ? ' wknd' : '') + ' s-' + sh;
+      if (pinned) {
+        cls += ' lv';
+        txt = '휴';
+      } else {
+        txt = sh === 'O' ? '' : sh;
+      }
+      if (isGap && n === S.last.n && day === S.last.day) {
+        cls += ' lift';
+      } else if (!isGap && S.last.kind === 'ok' && movedMap[k]) {
+        cls += ' chg';
+      } else if (!isGap && S.last.kind === 'no' && n === S.last.n && day === S.last.day) {
+        cls += ' no';
+      }
+
+      BD.cells[n][d].className = cls;
+      if (BD.chips[n][d].textContent !== txt) {
+        BD.chips[n][d].textContent = txt;
+      }
+    }
+    BD.offs[n].textContent = String(offCnt);
+  }
+
+  for (d = 0; d < 28; d++) {
+    day = d + 1;
+    workCnt = 0;
+    for (n = 0; n < 12; n++) {
+      if (g[n][d] !== 'O') { workCnt++; }
+    }
+    if (isGap && day === S.last.day) {
+      workCnt = 7;
+    }
+    BD.foots[d].textContent = String(workCnt);
+    BD.foots[d].className = 'b-fnum' + ((d % 7) >= 5 ? ' wknd' : '') + (workCnt < 8 ? ' bad' : '');
+  }
+
+  var viols = B4.violations(S.grid);
+  var vSum = viols[0] + viols[1] + viols[2] + viols[3] + viols[4] + viols[5];
+  var dispV = isGap ? 1 : vSum;
+  violEl.textContent = String(dispV);
+  violEl.className = 'stat-n ' + (dispV === 0 ? 'ok' : 'bad');
+
+  leavesEl.textContent = String(S.reqs.length);
+  undoBtn.disabled = S.reqs.length === 0;
+  resetBtn.disabled = S.reqs.length === 0;
+
+  for (i = 0; i < 6; i++) {
+    var rv = (isGap && i === 0) ? 1 : viols[i];
+    ruleVals[i].textContent = String(rv);
+    ruleVals[i].className = 'rule-v' + (rv > 0 ? ' bad' : '');
+  }
+
+  panelEl.className = S.panel ? 'open' : '';
+  rulesBtn.textContent = S.panel ? '규칙 닫기' : '규칙 보기';
+  msEl.textContent = S.ms ? ('계산 ' + S.ms + '밀리초') : '';
+
+  var m1 = '', m2 = '';
+  if (isGap) {
+    m1 = B4.dayLabel(S.last.day) + ' ' + B4.SHIFT_SUBJ[S.last.was] + ' 한 명 모자랍니다';
+    m2 = '번표가 다시 짭니다';
+  } else if (S.last.kind === '') {
+    m1 = '간호사와 날짜가 만나는 칸을 누르면 그날을 휴가로 넣습니다';
+    m2 = '나머지 칸은 번표가 이 병동의 규칙에 맞춰 다시 짭니다';
+  } else if (S.last.kind === 'ok') {
+    if (S.last.moved.length === 0) {
+      m1 = B4.NAMES[S.last.n] + ' 간호사, ' + B4.dayLabel(S.last.day) + '은 원래 쉬는 날입니다';
+      m2 = '휴가로 고정했습니다 · 바뀐 칸 0개';
+    } else {
+      m1 = B4.NAMES[S.last.n] + ' 간호사, ' + B4.dayLabel(S.last.day) + ' 휴가를 넣었습니다';
+      m2 = '바뀐 칸 ' + S.last.moved.length + '개 · 함께 바뀐 사람 ' + S.last.who.map(function (idx) { return B4.NAMES[idx]; }).join(', ');
+    }
+  } else if (S.last.kind === 'no') {
+    if (S.last.why === 'full') {
+      m1 = B4.dayLabel(S.last.day) + '은 휴가를 네 명까지 넣을 수 있습니다';
+      m2 = '하루 여덟 명이 병동을 지켜야 합니다 · 넣지 않았습니다';
+    } else if (S.last.why === 'rules') {
+      m1 = B4.NAMES[S.last.n] + ' 간호사, ' + B4.dayLabel(S.last.day) + ' 휴가는 넣지 못했습니다';
+      m2 = '규칙을 지키며 바꿀 자리를 찾지 못했습니다 · 표는 그대로입니다';
+    } else {
+      m1 = B4.NAMES[S.last.n] + ' 간호사는 ' + B4.dayLabel(S.last.day) + '이 이미 휴가입니다';
+      m2 = '표는 그대로입니다';
+    }
+  } else if (S.last.kind === 'undo') {
+    m1 = '마지막 휴가를 되돌렸습니다';
+    m2 = '지금 휴가 ' + S.reqs.length + '건 · 규칙 위반 ' + vSum;
+  }
+  msg1El.textContent = m1;
+  msg2El.textContent = m2;
+}
+
+function parseReqs(list) {
+  if (!list) { return []; }
+  if (Array.isArray(list)) { return list; }
+  var str = String(list).trim();
+  if (!str) { return []; }
+  var parts = str.split(','), out = [], i, p, a, b;
+  for (i = 0; i < parts.length; i++) {
+    p = parts[i].trim().split('-');
+    if (p.length !== 2) { out.push([-1, -1]); continue; }
+    a = Number(p[0]); b = Number(p[1]);
+    if (isNaN(a) || isNaN(b)) { out.push([-1, -1]); continue; }
+    out.push([a, b]);
+  }
+  return out;
+}
+
+function applyRequest(n, day, animate) {
+  stopVT();
+  if (S.view === 'gap') {
+    S.view = 'final';
+    render();
+  }
+  S.seq++;
+  var mySeq = S.seq;
+  var t0 = performance.now();
+  var res = B4.solve(S.grid, S.pins, n, day - 1);
+  var dt = performance.now() - t0;
+
+  if (!res.ok) {
+    S.last = { kind: 'no', why: res.why, n: n, day: day, moved: [], who: [], chips: [], was: S.grid[n][day - 1] };
+    S.view = 'final';
+    S.ms = animate ? Math.max(1, Math.ceil(dt)) : '';
+    if (animate) { S.motion = PH.still() ? 'still' : 'plain'; }
+    render();
+    return;
+  }
+
+  var prev = S.grid;
+  var moved = B4.diff(prev, res.grid);
+  var chips = B4.chips(prev, res.grid);
+  var who = B4.whoFromDiff(moved, n);
+  var was = prev[n][day - 1];
+
+  S.prev = prev;
+  S.reqs = S.reqs.concat([[n, day]]);
+  S.grid = res.grid;
+  S.pins = res.pins;
+  S.last = { kind: 'ok', why: '', n: n, day: day, moved: moved, who: who, chips: chips, was: was };
+  S.ms = animate ? Math.max(1, Math.ceil(dt)) : '';
+
+  if (!animate || PH.still()) {
+    if (animate) { S.motion = 'still'; }
+    S.view = 'final';
+    render();
+    return;
+  }
+
+  if (moved.length === 0) {
+    S.motion = 'plain';
+    S.view = 'final';
+    render();
+    popCell(n, day);
+    return;
+  }
+
+  S.view = 'gap';
+  render();
+
+  PH.wait(350, function () {
+    if (S.seq !== mySeq) { return; }
+    var usedVT = false, i, j, ch;
+    if (typeof document.startViewTransition === 'function') {
+      try {
+        clearVTNames();
+        for (i = 0; i < S.last.chips.length; i++) {
+          ch = S.last.chips[i];
+          BD.chips[ch[2]][ch[0] - 1].style.viewTransitionName = 'chip' + i;
+        }
+        var vt = document.startViewTransition(function () {
+          if (S.seq !== mySeq) { return; }
+          clearVTNames();
+          S.view = 'final';
+          render();
+          for (j = 0; j < S.last.chips.length; j++) {
+            ch = S.last.chips[j];
+            BD.chips[ch[3]][ch[0] - 1].style.viewTransitionName = 'chip' + j;
+          }
+        });
+        activeVT = vt;
+        usedVT = true;
+        S.motion = 'vt';
+        vt.finished.then(function () {
+          if (activeVT === vt) { activeVT = null; }
+          if (S.seq !== mySeq) { return; }
+          clearVTNames();
+          pulseViol();
+        }, function () {
+          if (activeVT === vt) { activeVT = null; }
+          if (S.seq !== mySeq) { return; }
+          clearVTNames();
+        });
+      } catch (e) {
+        clearVTNames();
+        usedVT = false;
+      }
+    }
+    if (!usedVT) {
+      S.motion = 'plain';
+      S.view = 'final';
+      render();
+      pulseViol();
+    }
+  });
+}
+
+B4.go = function (list) {
+  stopVT();
+  S.seq++;
+  var f = B4.fold(parseReqs(list));
+  S.reqs = f.reqs;
+  S.grid = f.grid;
+  S.pins = f.pins;
+  S.prev = f.prev;
+  S.view = 'final';
+  S.ms = '';
+  if (f.lastReq) {
+    var moved = B4.diff(f.prev, f.grid);
+    S.last = {
+      kind: 'ok', why: '',
+      n: f.lastReq[0], day: f.lastReq[1],
+      moved: moved,
+      who: B4.whoFromDiff(moved, f.lastReq[0]),
+      chips: B4.chips(f.prev, f.grid),
+      was: f.prev[f.lastReq[0]][f.lastReq[1] - 1]
+    };
+  } else {
+    S.last = emptyLast();
+  }
+  render();
+};
+
+B4.ask = function (n, day) {
+  applyRequest(n, day, false);
+};
+
+B4.showGap = function (n, day) {
+  applyRequest(n, day, false);
+  if (S.last.kind === 'ok' && S.last.moved.length > 0) {
+    S.view = 'gap';
+    render();
+  }
+};
+
+B4.motion = function () { return S.motion; };
+
+B4.probe = function () {
+  var rStr = S.reqs.map(function (r) { return r[0] + '-' + r[1]; }).join(',');
+  var wStr = S.last.who.map(function (i) { return B4.NAMES[i]; }).join(',');
+  return 'reqs=' + rStr + ';leaves=' + S.reqs.length + ';last=' + S.last.kind + ';why=' + S.last.why +
+    ';moved=' + S.last.moved.length + ';who=' + wStr + ';viol=' + B4.violSum(S.grid) + ';sig=' + B4.sig(S.grid);
+};
+
+B4.fitAll = function () {
+  var snap = B4.clock.snapshot();
+  var savedReqs = S.reqs.slice();
+  var savedPanel = S.panel;
+  var bad = 0, first = '', n, d;
+
+  function check(tag) {
+    var f = B4.fit();
+    if (f !== 'ok') { bad++; if (!first) { first = tag + ':' + f; } return; }
+    var b = B4.checkBoardBounds('dark');
+    if (b !== 'ok') { bad++; if (!first) { first = tag + ':' + b; } }
+  }
+
+  S.panel = false;
+  B4.go(''); check('init');
+  for (n = 0; n < 12; n++) {
+    for (d = 1; d <= 28; d++) {
+      B4.go([[n, d]]); check('s-' + n + '-' + d);
+    }
+  }
+  B4.go('8-4,3-3'); check('three');
+  B4.go('5-5,5-4,10-26,3-4'); check('six');
+  B4.go('0-3,1-8,2-12,3-5,4-21,5-19,6-28,7-9,8-24,9-15,10-17,11-26'); check('many');
+  B4.go('4-17,5-17,8-17,9-17'); B4.ask(10, 17); check('full');
+  B4.go('2-2,0-13,8-15'); B4.ask(11, 15); check('rules');
+  B4.go('10-17'); B4.ask(10, 17); check('dup');
+  B4.go('10-17,7-9'); undoBtn.click(); check('undo');
+  B4.go(''); B4.showGap(10, 17); check('gap1');
+  B4.go(''); B4.showGap(0, 2); check('gap2');
+  B4.go('10-17'); S.panel = true; render(); check('panel');
+  S.panel = false; render();
+  B4.clock.freeze(20.5); check('note');
+  B4.clock.set('again', true); check('again');
+
+  S.panel = savedPanel;
+  B4.go(savedReqs);
+  B4.clock.restore(snap);
+  return bad === 0 ? 'bad=0' : ('bad=' + bad + ':' + first);
+};
+
+boardEl.addEventListener('click', function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest('button.cell') : null;
+  if (!btn) { return; }
+  applyRequest(Number(btn.getAttribute('data-n')), Number(btn.getAttribute('data-day')), true);
+});
+
+undoBtn.addEventListener('click', function () {
+  if (!S.reqs.length) { return; }
+  stopVT();
+  S.seq++;
+  var nextReqs = S.reqs.slice(0, S.reqs.length - 1);
+  var f = B4.fold(nextReqs);
+  S.reqs = f.reqs;
+  S.grid = f.grid;
+  S.pins = f.pins;
+  S.prev = f.prev;
+  S.last = { kind: 'undo', why: '', n: -1, day: 0, moved: [], who: [], chips: [], was: '' };
+  S.view = 'final';
+  S.ms = '';
+  render();
+});
+
+resetBtn.addEventListener('click', function () {
+  if (!S.reqs.length) { return; }
+  stopVT();
+  S.seq++;
+  S.reqs = [];
+  S.grid = B4.baseGrid();
+  S.pins = {};
+  S.prev = null;
+  S.last = emptyLast();
+  S.view = 'final';
+  S.ms = '';
+  render();
+});
+
+rulesBtn.addEventListener('click', function () {
+  S.panel = !S.panel;
+  render();
+});
+
+panelXBtn.addEventListener('click', function () {
+  S.panel = false;
+  render();
+});
+
+B4.clock.init(2);
+
+var startAttr = document.documentElement.getAttribute('data-start');
+if (startAttr) {
+  B4.go(startAttr);
+} else {
+  render();
+}
+
+PH.onShow(function () {
+  stopVT();
+  if (!PH.preloading()) { S.view = 'final'; }
+  render();
+});
+
+PH.onHide(function () {
+  stopVT();
+  S.seq++;
+});
+</script>
+</body>
+</html>

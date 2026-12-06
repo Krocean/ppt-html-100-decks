@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>폐회 및 공고문 생성</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .close-grid {
+    display: flex;
+    gap: 20px;
+    height: 564px;
+  }
+  .notice-sheet {
+    width: 836px;
+    height: 564px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .nt-hd {
+    height: 48px;
+    background: var(--n-blue);
+    color: #FFFFFF;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .nt-docno {
+    background: var(--n-yellow);
+    color: var(--n-line-b);
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .nt-title-top {
+    font-size: 20px;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+  .nt-meta {
+    height: 36px;
+    background: var(--n-tint);
+    border-bottom: 1.5px solid var(--n-line-b);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--n-ink);
+    flex-shrink: 0;
+  }
+  .nt-rows {
+    height: 416px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .nt-row {
+    flex: 1 0 auto;
+    min-height: 92px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--n-line);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .nt-row:last-child { border-bottom: none; }
+  .nt-no {
+    width: 72px;
+    height: 44px;
+    background: var(--n-blue);
+    color: #FFFFFF;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .nt-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .nt-ag-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink);
+    line-height: 1.18;
+    word-break: keep-all;
+  }
+  .nt-amd-tag {
+    display: inline-block;
+    background: var(--n-warn-bg);
+    color: var(--n-warn-ink);
+    border: 1px solid var(--n-warn);
+    border-radius: 4px;
+    padding: 0 6px;
+    margin-right: 6px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .nt-tally {
+    font-size: 18px;
+    color: var(--n-ink2);
+    line-height: 1.2;
+  }
+  .nt-stamp {
+    width: 112px;
+    height: 46px;
+    font-size: 19px;
+  }
+  .nt-ftr {
+    height: 60px;
+    border-top: 2px solid var(--n-line-b);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--n-sheet);
+    flex-shrink: 0;
+  }
+  .nt-sign {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--n-ink);
+  }
+  .nt-seal {
+    width: 82px;
+    height: 38px;
+    border: 2.5px solid var(--n-red);
+    background: #FFF5F5;
+    color: var(--n-red-ink);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .close-panel {
+    width: 360px;
+    height: 564px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cp-sum {
+    height: 94px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .cp-box {
+    background: var(--n-sheet);
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .cp-lbl { font-size: 18px; font-weight: 700; color: var(--n-ink2); }
+  .cp-num { font-size: 32px; font-weight: 700; line-height: 1.1; }
+  .cp-num-pass { color: var(--n-red-ink); }
+  .cp-num-fail { color: var(--n-ink2); }
+  .cp-num-idle { color: var(--n-muted); }
+
+  .cp-chk {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .cp-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+  }
+  .cp-line strong { color: var(--n-blue); }
+
+  .btn-close-main {
+    height: 70px;
+    width: 100%;
+    background: var(--n-blue);
+    color: #FFFFFF;
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    font-size: 20px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .btn-close-main:hover:not(:disabled) { background: var(--n-blue-d); }
+  .btn-close-main:disabled {
+    background: var(--n-dis-bg);
+    color: var(--n-dis-ink);
+    border-color: #94A3B8;
+  }
+
+  .emit-box {
+    flex: 1;
+    padding: 12px 14px;
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--n-ink);
+    background: var(--n-tint);
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .emit-box.is-done { background: var(--n-teal-bg); border-color: var(--n-teal); color: var(--n-teal-ink); }
+  .emit-box.is-fallback { background: var(--n-yes-bg); border-color: var(--n-yes); color: var(--n-yes-ink); }
+  .emit-box.is-fail { background: var(--n-red-bg); border-color: var(--n-red); color: var(--n-red-ink); }
+
+  .btn-reopen {
+    height: 46px;
+    width: 100%;
+    background: var(--n-sheet);
+    color: var(--n-ink);
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .btn-reopen.is-armed {
+    background: var(--n-warn-bg);
+    color: var(--n-warn-ink);
+    border-color: var(--n-warn);
+  }
+  .btn-reopen:disabled {
+    background: var(--n-dis-bg);
+    color: var(--n-dis-ink);
+    border-color: #CBD5E1;
+  }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div id="hdr-slot"></div>
+  <main class="stage">
+    <div class="close-grid">
+      <section class="sheet notice-sheet" id="notice-sheet">
+        <div class="nt-hd">
+          <span class="nt-docno">공고 제2026-11호</span>
+          <span class="nt-title-top">도담숲아파트 입주자대표회의 의결 결과 공고</span>
+        </div>
+        <div class="nt-meta tnum" id="nt-meta">2026. 11. 19.(목) 19:30 · 출석 9/9명 · 방청 발언 0건</div>
+        <div class="nt-rows" id="nt-rows"></div>
+        <div class="nt-ftr">
+          <div class="nt-sign">2026년 11월 20일 · 도담숲아파트 입주자대표회의 회장 강석원</div>
+          <div class="nt-seal">직 인</div>
+        </div>
+      </section>
+
+      <aside class="close-panel" id="close-panel">
+        <div class="cp-sum">
+          <div class="cp-box"><span class="cp-lbl">가결</span><span class="cp-num cp-num-pass tnum" id="sum-pass">0</span></div>
+          <div class="cp-box"><span class="cp-lbl">부결</span><span class="cp-num cp-num-fail tnum" id="sum-fail">0</span></div>
+          <div class="cp-box"><span class="cp-lbl">미의결</span><span class="cp-num cp-num-idle tnum" id="sum-idle">4</span></div>
+        </div>
+
+        <div class="sheet cp-chk">
+          <div class="cp-line"><span>동대표 출석</span><strong class="tnum" id="chk-att">9 / 9명</strong></div>
+          <div class="cp-line"><span>의결 완료</span><strong class="tnum" id="chk-done">0 / 4건</strong></div>
+          <div class="cp-line"><span>제4호 문구</span><strong id="chk-a4">원안 유지</strong></div>
+          <div class="cp-line"><span>방청 발언</span><strong class="tnum" id="chk-sp">0건 접수</strong></div>
+        </div>
+
+        <button type="button" class="btn-close-main" id="btn-close-ppt">폐회 및 공고문 슬라이드 생성</button>
+
+        <div class="emit-box" id="emit-status">누르면 의결 결과를 저장하고 11번 슬라이드에 고칠 수 있는 공고문을 만듭니다.</div>
+
+        <button type="button" class="btn-reopen" id="btn-reopen" disabled>폐회 해제</button>
+      </aside>
+    </div>
+  </main>
+  <footer class="ftr">
+    <div class="ftr-note">이 덱의 단지·인물·금액·규약 기준은 지어낸 예시이며, 실제 의결·공고는 우리 단지 관리규약과 관계 법령을 따릅니다.</div>
+    <button type="button" class="btn-reset-sm" id="btn-reset">처음으로</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D100.renderHeader({
+  tag: "10장 · 폐회",
+  title: "폐회를 누르면 내일 승강기에 붙일 공고문 슬라이드가 생깁니다",
+  icon: "notice",
+  page: 10
+});
+
+var S = {
+  closed: Boolean(PH.kept("closed", false)),
+  shape: PH.kept("shape", ""),
+  snap: PH.kept("snap", null) || D100.collectSnapshot(),
+  armed: ""
+};
+
+var btnClose = document.getElementById("btn-close-ppt");
+var btnReopen = document.getElementById("btn-reopen");
+var emitBox = document.getElementById("emit-status");
+var disarmTimer = null;
+
+function countResults(snap) {
+  var pass = 0, fail = 0, idle = 0;
+  for (var i = 0; i < snap.rows.length; i++) {
+    var st = snap.rows[i].tally.status;
+    if (st === "pass") { pass++; }
+    else if (st === "fail") { fail++; }
+    else { idle++; }
+  }
+  return { pass: pass, fail: fail, idle: idle };
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function render() {
+  var snap = S.snap || D100.collectSnapshot();
+  var c = countResults(snap);
+
+  document.getElementById("nt-meta").textContent =
+    "2026. 11. 19.(목) 19:30 · 출석 " + snap.attCount + "/9명 · 방청 발언 " + snap.spDone + "건";
+
+  var html = "";
+  for (var i = 0; i < snap.rows.length; i++) {
+    var row = snap.rows[i];
+    var t = row.tally;
+    var stClass = "is-" + t.status;
+    var stText = t.status === "pass" ? "가 결" : t.status === "fail" ? "부 결" : t.label;
+    html +=
+      '<div class="nt-row" data-agenda="' + row.no + '">' +
+        '<div class="nt-no">제' + row.no + '호</div>' +
+        '<div class="nt-body">' +
+          '<div class="nt-ag-title">' +
+            (row.amended ? '<span class="nt-amd-tag">수정안</span>' : '') +
+            escapeHtml(row.title) +
+          '</div>' +
+          '<div class="nt-tally tnum">재적 9명 · 출석 ' + t.eligible + '명 · 찬성 ' + t.yes + ' · 반대 ' + t.no + ' · 기권 ' + t.abs + '</div>' +
+        '</div>' +
+        '<div class="stamp nt-stamp ' + stClass + '">' + stText + '</div>' +
+      '</div>';
+  }
+  document.getElementById("nt-rows").innerHTML = html;
+
+  document.getElementById("sum-pass").textContent = c.pass;
+  document.getElementById("sum-fail").textContent = c.fail;
+  document.getElementById("sum-idle").textContent = c.idle;
+
+  document.getElementById("chk-att").textContent = snap.attCount + " / 9명";
+  document.getElementById("chk-done").textContent = (c.pass + c.fail) + " / 4건";
+  document.getElementById("chk-a4").textContent = snap.a4Amended ? "수정안 반영" : "원안 유지";
+  document.getElementById("chk-sp").textContent = snap.spDone + "건 접수";
+
+  btnClose.disabled = S.closed || S.shape === "done";
+  btnClose.textContent = S.closed ? "폐회 선언 완료" : "폐회 및 공고문 슬라이드 생성";
+
+  emitBox.className = "emit-box" + (S.shape ? " is-" + S.shape : "");
+  if (!S.closed) {
+    emitBox.textContent = "누르면 의결 결과를 파일에 저장하고, 11번 슬라이드에 고칠 수 있는 공고문을 만듭니다.";
+  } else if (S.shape === "done") {
+    emitBox.textContent = "11번 슬라이드에 공고문이 생겼습니다. 쇼를 마친 뒤 그대로 인쇄해 게시합니다.";
+  } else if (S.shape === "sent") {
+    emitBox.textContent = "11번 공고문 슬라이드 생성 요청을 보냈습니다. 완료 응답을 기다립니다.";
+  } else if (S.shape === "fail") {
+    emitBox.textContent = "슬라이드 생성에 실패해 왼쪽 공고문만 파일에 보관했습니다.";
+  } else {
+    emitBox.textContent = "폐회 확정 · 이 환경은 슬라이드 자동 생성을 지원하지 않아 왼쪽 공고문을 파일에 보관했습니다.";
+  }
+
+  btnReopen.disabled = !S.closed;
+  btnReopen.className = "btn-reopen" + (S.armed === "reopen" ? " is-armed" : "");
+  btnReopen.textContent = S.armed === "reopen" ? "한 번 더 누르면 폐회를 풉니다" : "폐회 해제";
+}
+
+function disarm() {
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = null; }
+  S.armed = "";
+  render();
+}
+
+btnClose.addEventListener("click", function () {
+  if (S.closed || S.shape === "done") { return; }
+  S.snap = D100.collectSnapshot();
+  S.closed = true;
+  S.armed = "";
+  var spec = D100.buildNoticeSpec(S.snap);
+  var sent = (window.pptHtml && typeof pptHtml.addShapes === "function")
+    ? pptHtml.addShapes(spec, "new")
+    : false;
+  S.shape = sent ? "sent" : "fallback";
+  PH.keep("closed", true);
+  PH.keep("snap", S.snap);
+  PH.keep("shape", S.shape);
+  render();
+});
+
+window.addEventListener("pptshapes", function (e) {
+  if (!e || !e.detail) { return; }
+  S.shape = e.detail.ok ? "done" : "fail";
+  PH.keep("shape", S.shape);
+  render();
+});
+
+btnReopen.addEventListener("click", function () {
+  if (!S.closed) { return; }
+  if (S.armed === "reopen") {
+    if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = null; }
+    S.closed = false;
+    S.shape = "";
+    S.armed = "";
+    PH.keep("closed", null);
+    PH.keep("shape", null);
+    PH.keep("snap", null);
+    S.snap = D100.collectSnapshot();
+    render();
+    return;
+  }
+  S.armed = "reopen";
+  render();
+  if (!PH.still()) {
+    disarmTimer = PH.wait(4000, disarm);
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed === "reopen" && !e.target.closest("#btn-reopen")) {
+    disarm();
+  }
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.closed = false;
+  S.shape = "";
+  S.armed = "";
+  PH.keep("closed", null);
+  PH.keep("shape", null);
+  PH.keep("snap", null);
+  S.snap = D100.collectSnapshot();
+  render();
+});
+
+PH.onShow(function () {
+  if (!S.closed) {
+    S.snap = D100.collectSnapshot();
+  }
+  render();
+});
+
+PH.onHide(function () {
+  if (S.armed) { disarm(); }
+});
+
+window.probe = function () {
+  var snap = S.snap || D100.collectSnapshot();
+  var c = countResults(snap);
+  return "closed=" + Boolean(S.closed) + ";shape=" + S.shape + ";pass=" + c.pass + ";fail=" + c.fail + ";idle=" + c.idle + ";att=" + snap.attCount + ";sp=" + snap.spDone;
+};
+
+window.zero = function () {
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = null; }
+  S.closed = false;
+  S.shape = "";
+  S.armed = "";
+  PH.keep("closed", null);
+  PH.keep("shape", null);
+  PH.keep("snap", null);
+  D100.clearShared();
+  S.snap = D100.collectSnapshot();
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

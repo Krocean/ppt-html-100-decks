@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>올해의 달력 — 약정 채우기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-top {
+    position: absolute;
+    left: 48px;
+    top: 72px;
+    width: 1184px;
+    height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s3-title-wrap {
+    width: 720px;
+  }
+  .s3-h1 {
+    font-family: var(--mc-serif);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s3-banner {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 26px;
+    color: var(--mc-coral-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s3-banner.is-done {
+    color: var(--mc-m11-ink);
+  }
+  .s3-kpis {
+    display: flex;
+    gap: 12px;
+    width: 452px;
+  }
+  .s3-kpi {
+    width: 220px;
+    height: 70px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .s3-kpi-lbl {
+    font-size: 18px;
+    line-height: 22px;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+  }
+  .s3-kpi-val {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 30px;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s3-kpi-val.is-accent {
+    color: var(--mc-coral-ink);
+  }
+  .s3-kpi-val.is-done {
+    color: var(--mc-m11-ink);
+  }
+
+  /* 좌측 12달 달력 무대 (x: 48..808, y: 156..664) */
+  .s3-cal {
+    position: absolute;
+    left: 48px;
+    top: 156px;
+    width: 760px;
+    height: 508px;
+  }
+  .s3-secured-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    width: 760px;
+    height: 158px;
+  }
+  .s3-sec-card {
+    width: 181px;
+    height: 74px;
+    padding: 8px 12px;
+    background: var(--mc-sage-soft);
+    border: 1.5px solid var(--mc-sage-line);
+    border-radius: 5px;
+    box-shadow: 2px 2px 0 rgba(38, 33, 28, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s3-sec-m {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 24px;
+    color: var(--mc-sage-ink);
+  }
+  .s3-sec-tag {
+    font-size: 18px;
+    line-height: 22px;
+    color: var(--mc-sage-ink);
+  }
+
+  .s3-divider {
+    margin: 10px 0;
+    height: 32px;
+    padding: 0 14px;
+    border-top: 2px dashed var(--mc-coral);
+    border-bottom: 2px dashed var(--mc-coral);
+    background: var(--mc-coral-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-coral-ink);
+    white-space: nowrap;
+  }
+  .s3-divider.is-done {
+    border-color: var(--mc-m11);
+    background: var(--mc-m11-soft);
+    color: var(--mc-m11-ink);
+  }
+
+  .s3-target-grid {
+    display: flex;
+    gap: 12px;
+    width: 760px;
+    height: 298px;
+  }
+  .s3-mcard {
+    position: relative;
+    width: 181px;
+    height: 298px;
+    padding: 10px 10px;
+    background: var(--mc-card);
+    border: 2px dashed var(--mc-line);
+    border-radius: 6px;
+    box-shadow: var(--mc-shadow-sm);
+    display: flex;
+    flex-direction: column;
+  }
+  .s3-mcard.is-active {
+    border-style: solid;
+    border-color: var(--m-color);
+  }
+  .s3-mcard.is-lit {
+    border-style: solid;
+    border-color: var(--m-color);
+    background: var(--m-soft);
+    box-shadow: var(--mc-shadow);
+  }
+  .s3-mhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+    margin-bottom: 8px;
+  }
+  .s3-mname {
+    font-family: var(--mc-serif);
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s3-mbadge {
+    height: 28px;
+    line-height: 28px;
+    padding: 0 9px;
+    border-radius: 4px;
+    background: var(--mc-paper-deep);
+    color: var(--mc-ink-sub);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .s3-mcard.is-active .s3-mbadge {
+    background: var(--m-soft);
+    color: var(--m-ink);
+  }
+  .s3-mcard.is-lit .s3-mbadge {
+    background: var(--m-badge-bg);
+    color: var(--m-on);
+  }
+
+  .s3-well {
+    position: relative;
+    width: 157px;
+    height: 172px;
+    border-radius: 5px;
+    border: 2px dashed var(--mc-line);
+    background: var(--mc-paper);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s3-mcard.is-lit .s3-well {
+    border-style: solid;
+    border-color: var(--m-color);
+  }
+  .paper-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    background: var(--m-color);
+    transform-origin: 50% 100%;
+    transform: scaleY(0);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .paper-edge {
+    position: absolute;
+    left: 0;
+    top: -6px;
+    width: 157px;
+    height: 8px;
+    pointer-events: none;
+  }
+  .s3-win-slot {
+    position: relative;
+    z-index: 2;
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s3-ring-svg {
+    position: absolute;
+    left: 7px;
+    top: 14px;
+    width: 140px;
+    height: 140px;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .s3-mcard.is-lit .s3-ring-svg {
+    opacity: 1;
+  }
+
+  .s3-mfoot {
+    margin-top: 8px;
+    height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .s3-mamt {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 26px;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s3-mrem {
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+  }
+  .s3-mcard.is-lit .s3-mrem {
+    color: var(--m-ink);
+    font-weight: 700;
+  }
+
+  /* 우측 사회자 약정 입력판 (x: 832..1232, y: 158..674) */
+  .s3-panel {
+    position: absolute;
+    left: 832px;
+    top: 158px;
+    width: 400px;
+    height: 516px;
+    padding: 12px 20px;
+  }
+  .s3-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 24px;
+    margin-bottom: 6px;
+  }
+  .s3-sec-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-ink);
+  }
+  .s3-sec-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-coral-ink);
+  }
+  .s3-tbl-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    width: 360px;
+    height: 108px;
+  }
+  .s3-tbtn {
+    position: relative;
+    width: 84px;
+    height: 32px;
+    padding-right: 6px;
+    border-radius: 5px;
+    border: 1.5px solid var(--mc-line-strong);
+    background: var(--mc-paper);
+    color: var(--mc-ink);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 29px;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .s3-tbtn:hover {
+    background: var(--mc-paper-deep);
+  }
+  .s3-tbtn.is-on {
+    background: var(--mc-ink);
+    border-color: var(--mc-ink);
+    color: var(--mc-card);
+  }
+  .s3-tbtn.has-pledge::after {
+    content: "";
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mc-coral);
+  }
+  .s3-tbtn.is-on.has-pledge::after {
+    background: var(--mc-amber);
+  }
+
+  .s3-amt-sec {
+    margin-top: 8px;
+  }
+  .s3-amt-sec .s3-sec-head {
+    margin-bottom: 5px;
+  }
+  .s3-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    width: 360px;
+    height: 70px;
+  }
+  .s3-chip {
+    width: 114px;
+    height: 32px;
+    border-radius: 5px;
+    border: 1.5px solid var(--mc-line-strong);
+    background: var(--mc-card);
+    color: var(--mc-ink);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 29px;
+    transition: background-color 0.14s ease;
+  }
+  .s3-chip:hover {
+    background: var(--mc-paper-deep);
+  }
+  .s3-chip.is-on {
+    background: var(--mc-amber-soft);
+    border-color: var(--mc-m10-ink);
+    color: var(--mc-m10-ink);
+  }
+
+  .s3-input-row {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+  }
+  .s3-step-btn {
+    width: 58px;
+    height: 38px;
+    border-radius: 5px;
+    border: 1.5px solid var(--mc-line-strong);
+    background: var(--mc-paper);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .s3-step-btn:hover {
+    background: var(--mc-paper-deep);
+  }
+  .s3-input {
+    width: 162px;
+    height: 38px;
+    padding: 0 12px;
+    border: 2px solid var(--mc-ink);
+    border-radius: 5px;
+    background: var(--mc-card);
+    font-size: 22px;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .s3-unit {
+    width: 58px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+  }
+  .s3-err {
+    height: 22px;
+    line-height: 22px;
+    margin-top: 2px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-coral-ink);
+    white-space: nowrap;
+  }
+
+  .s3-add-btn {
+    margin-top: 4px;
+    width: 360px;
+    height: 42px;
+    font-size: 20px;
+  }
+
+  .s3-recent {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1.5px dashed var(--mc-line);
+    height: 80px;
+  }
+  .s3-recent-head {
+    display: flex;
+    justify-content: space-between;
+    height: 22px;
+    line-height: 22px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-ink-sub);
+  }
+  .s3-recent-list {
+    margin-top: 3px;
+    height: 46px;
+    overflow: hidden;
+  }
+  .s3-rec-row {
+    height: 23px;
+    line-height: 23px;
+    font-size: 18px;
+    color: var(--mc-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s3-rec-row.is-mute {
+    color: var(--mc-ink-mute);
+  }
+
+  .s3-foot-btns {
+    margin-top: 9px;
+    display: flex;
+    gap: 8px;
+    height: 36px;
+  }
+  .s3-foot-btns button {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 18px;
+  }
+  #btnUndo {
+    width: 122px;
+  }
+  #btnReset {
+    width: 230px;
+  }
+  #btnReset.is-armed {
+    background: var(--mc-coral-soft);
+    border-color: var(--mc-coral);
+    color: var(--mc-coral-ink);
+  }
+</style>
+</head>
+<body>
+  <header class="mc-head" id="mcHeader" data-box></header>
+
+  <section class="s3-top" data-box>
+    <div class="s3-title-wrap">
+      <h1 class="s3-h1" id="pageTitle">올해의 달력: 지금 8월에서 멈춰 있습니다</h1>
+      <p class="s3-banner" id="liveBanner">테이블 번호와 약정 금액을 넣으면 9월 칸부터 색종이가 채워집니다.</p>
+    </div>
+    <div class="s3-kpis">
+      <div class="mc-card s3-kpi">
+        <span class="s3-kpi-lbl">열린 달</span>
+        <span class="s3-kpi-val mc-num" id="openMonthsVal">8 / 12달</span>
+      </div>
+      <div class="mc-card s3-kpi">
+        <span class="s3-kpi-lbl" id="totalSubVal">약정 (목표 2,560만)</span>
+        <span class="s3-kpi-val mc-num is-accent" id="totalAmtVal">0만 원</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="s3-cal" data-box>
+    <div class="s3-secured-grid" id="securedGrid"></div>
+    <div class="s3-divider" id="calDivider">8월 31일 종료 · 아래 넉 달(각 640만 원)을 오늘 밤 채웁니다</div>
+    <div class="s3-target-grid" id="targetGrid"></div>
+  </main>
+
+  <aside class="mc-card s3-panel" data-box>
+    <div class="s3-sec-head">
+      <span class="s3-sec-lbl">1. 테이블 고르기</span>
+      <span class="s3-sec-val" id="selTableLbl">선택: 1번</span>
+    </div>
+    <div class="s3-tbl-grid" id="tableGrid"></div>
+
+    <div class="s3-amt-sec">
+      <div class="s3-sec-head">
+        <span class="s3-sec-lbl">2. 약정 금액 (만 원)</span>
+        <span class="s3-sec-val" style="color:var(--mc-ink-sub);">한 달 640만</span>
+      </div>
+      <div class="s3-chip-grid" id="chipGrid">
+        <button type="button" class="s3-chip mc-num" data-chip="30">30만</button>
+        <button type="button" class="s3-chip mc-num" data-chip="50">50만</button>
+        <button type="button" class="s3-chip mc-num is-on" data-chip="100">100만</button>
+        <button type="button" class="s3-chip mc-num" data-chip="200">200만</button>
+        <button type="button" class="s3-chip mc-num" data-chip="320">320만</button>
+        <button type="button" class="s3-chip mc-num" data-chip="640">640만</button>
+      </div>
+      <div class="s3-input-row">
+        <button type="button" class="s3-step-btn mc-num" id="btnMinus">−10</button>
+        <input id="amtInput" class="s3-input" type="text" inputmode="numeric" maxlength="5" value="100" autocomplete="off" spellcheck="false" aria-label="약정 금액 만 원">
+        <span class="s3-unit">만 원</span>
+        <button type="button" class="s3-step-btn mc-num" id="btnPlus">+10</button>
+      </div>
+      <div class="s3-err" id="amtError" role="status"></div>
+    </div>
+
+    <button type="button" class="mc-btn-primary s3-add-btn" id="btnAddPledge">달력에 색종이 붙이기</button>
+
+    <div class="s3-recent">
+      <div class="s3-recent-head">
+        <span>최근 약정</span>
+        <span class="mc-num" id="pledgeCountVal">0건</span>
+      </div>
+      <div class="s3-recent-list" id="recentList"></div>
+    </div>
+
+    <div class="s3-foot-btns">
+      <button type="button" class="mc-btn-ghost" id="btnUndo" disabled>직전 취소</button>
+      <button type="button" class="mc-btn-ghost" id="btnReset">처음으로</button>
+    </div>
+  </aside>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+MC.renderHeader(3);
+
+var S = {
+  table: 1,
+  amountStr: "100",
+  pledges: MC.sanitize(PH.kept("pledges", [])),
+  armed: "",
+  error: "",
+  lastMsg: ""
+};
+MC.shSet("pledges", S.pledges);
+
+var armTimer = 0;
+
+function buildStatic() {
+  var sg = document.getElementById("securedGrid");
+  var sHtml = "";
+  for (var m = 1; m <= 8; m++) {
+    sHtml += '<div class="s3-sec-card">'
+      + '<div><div class="s3-sec-m mc-num">' + m + '월</div><div class="s3-sec-tag">확보</div></div>'
+      + MC.windowSvg(true, 46, "#255336")
+      + '</div>';
+  }
+  sg.innerHTML = sHtml;
+
+  var tg = document.getElementById("targetGrid");
+  var tHtml = "";
+  var ms = [9, 10, 11, 12];
+  for (var i = 0; i < ms.length; i++) {
+    var mo = MC.DATA.monthsInfo[ms[i]];
+    tHtml += '<div class="s3-mcard" id="mCard' + mo.m + '" style="--m-color:' + mo.color + ';--m-badge-bg:' + (mo.badgeBg || mo.color) + ';--m-ink:' + mo.ink + ';--m-soft:' + mo.soft + ';--m-on:' + mo.onFill + ';">'
+      + '<div class="s3-mhead">'
+      + '<span class="s3-mname mc-num">' + mo.m + '월</span>'
+      + '<span class="s3-mbadge" id="mBadge' + mo.m + '">대기</span>'
+      + '</div>'
+      + '<div class="s3-well">'
+      + '<div class="paper-fill" id="mFill' + mo.m + '">'
+      + '<svg class="paper-edge" viewBox="0 0 157 8" preserveAspectRatio="none" aria-hidden="true">'
+      + '<polygon points="0,8 0,3 14,1 28,4 42,1 57,4 72,1 86,4 101,1 116,4 131,1 144,4 157,2 157,8" fill="' + mo.color + '"/>'
+      + '</svg></div>'
+      + '<div class="s3-win-slot" id="mWin' + mo.m + '">' + MC.windowSvg(false, 92, mo.ink) + '</div>'
+      + '<svg class="s3-ring-svg" viewBox="0 0 140 140" aria-hidden="true">'
+      + '<path class="mc-rough-stroke" pathLength="1" d="M72,9 C108,8 132,35 130,72 C128,108 100,132 66,130 C30,128 8,99 10,64 C12,30 41,7 77,11" stroke="#FFFDF8" stroke-width="3.2"/>'
+      + '<path class="mc-rough-stroke" pathLength="1" d="M65,12 C102,11 129,37 128,70 C127,104 99,129 68,128 C34,127 11,100 13,68 C15,34 43,12 72,13" stroke="rgba(255,253,248,0.68)" stroke-width="1.8"/>'
+      + '</svg>'
+      + '</div>'
+      + '<div class="s3-mfoot">'
+      + '<div class="s3-mamt mc-num" id="mAmt' + mo.m + '">0 / 640만</div>'
+      + '<div class="s3-mrem mc-num" id="mRem' + mo.m + '">640만 남음</div>'
+      + '</div>'
+      + '</div>';
+  }
+  tg.innerHTML = tHtml;
+
+  var tblGrid = document.getElementById("tableGrid");
+  var bHtml = "";
+  for (var t = 1; t <= 12; t++) {
+    bHtml += '<button type="button" class="s3-tbtn mc-num" data-table="' + t + '">' + t + '번</button>';
+  }
+  tblGrid.innerHTML = bHtml;
+}
+
+function parseAmount(raw) {
+  var cleaned = String(raw || "").replace(/[\s,]/g, "");
+  if (!/^\d+$/.test(cleaned)) { return 0; }
+  var n = Number(cleaned);
+  if (!isFinite(n) || n < 1 || n > 2560) { return 0; }
+  return n;
+}
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function saveState() {
+  PH.keep("pledges", S.pledges);
+  MC.shSet("pledges", S.pledges);
+}
+
+function addPledge(table, amount) {
+  var prev = MC.calc(S.pledges);
+  var nextId = S.pledges.length ? (S.pledges[S.pledges.length - 1].id + 1) : 1;
+  S.pledges.push({ id: nextId, table: table, amount: amount });
+  S.error = "";
+  S.armed = "";
+  var cur = MC.calc(S.pledges);
+  if (cur.litCount > prev.litCount) {
+    var newlyLit = [];
+    for (var i = prev.litCount; i < cur.litCount; i++) {
+      newlyLit.push(MC.DATA.targetMonths[i] + "월");
+    }
+    S.lastMsg = table + "번 테이블 약정으로 " + newlyLit.join("·") + " 창에 불이 켜졌습니다! 박수 부탁드립니다!";
+  } else if (cur.litCount === 4) {
+    S.lastMsg = table + "번 테이블 " + MC.fmt(amount) + "만 원 추가 약정! 내년 1월 예비금 +" + MC.fmt(cur.extra) + "만 원.";
+  } else {
+    var activeM = cur.months[cur.litCount];
+    S.lastMsg = table + "번 테이블 " + MC.fmt(amount) + "만 원 약정! " + activeM.month + "월이 " + activeM.pct + "% 채워졌습니다.";
+  }
+  saveState();
+  render();
+}
+
+function render() {
+  var r = MC.calc(S.pledges);
+
+  var titleMap = [
+    "올해의 달력: 지금 8월에서 멈춰 있습니다",
+    "9월 창에 불이 켜졌습니다 — 이제 10월을 채웁니다",
+    "10월까지 열렸습니다 — 이제 두 달 남았습니다",
+    "11월까지 열렸습니다 — 12월 한 칸 남았습니다",
+    "열두 달 모두 불이 켜졌습니다 — 올해 끝까지 엽니다"
+  ];
+  document.getElementById("pageTitle").textContent = titleMap[r.litCount];
+
+  var banner = document.getElementById("liveBanner");
+  if (S.lastMsg) {
+    banner.textContent = S.lastMsg;
+  } else if (r.count === 0) {
+    banner.textContent = "테이블 번호와 약정 금액을 넣으면 9월 칸부터 색종이가 채워집니다.";
+  } else if (r.litCount === 4) {
+    banner.textContent = "열두 달이 모두 채워졌습니다! 참여해 주신 " + r.activeTables + "개 테이블에 감사드립니다.";
+  } else {
+    var curM = r.months[r.litCount];
+    banner.textContent = "지금까지 " + r.activeTables + "개 테이블 참여 · " + curM.month + "월 " + MC.fmt(curM.remain) + "만 원 남았습니다.";
+  }
+  banner.classList.toggle("is-done", r.litCount === 4);
+
+  var openEl = document.getElementById("openMonthsVal");
+  openEl.textContent = r.openMonths + " / 12달";
+  openEl.classList.toggle("is-done", r.litCount === 4);
+
+  document.getElementById("totalAmtVal").textContent = MC.fmt(r.total) + "만 원";
+  document.getElementById("totalSubVal").textContent = r.extra > 0
+    ? "예비 +" + MC.fmt(r.extra) + "만 원"
+    : "약정 (목표 2,560만)";
+
+  var divEl = document.getElementById("calDivider");
+  if (r.litCount === 4) {
+    divEl.textContent = r.extra > 0
+      ? "9~12월 넉 달 모두 열림 · 내년 1월 예비 운영비 +" + MC.fmt(r.extra) + "만 원"
+      : "9~12월 넉 달이 모두 열렸습니다 · 올해 끝까지 문을 엽니다";
+    divEl.classList.add("is-done");
+  } else {
+    divEl.textContent = "8월 31일 종료 · 아래 넉 달(각 640만 원)을 오늘 밤 채웁니다";
+    divEl.classList.remove("is-done");
+  }
+
+  for (var i = 0; i < 4; i++) {
+    var mInfo = r.months[i];
+    var mo = MC.DATA.monthsInfo[mInfo.month];
+    var card = document.getElementById("mCard" + mInfo.month);
+    var badge = document.getElementById("mBadge" + mInfo.month);
+    var fill = document.getElementById("mFill" + mInfo.month);
+    var winSlot = document.getElementById("mWin" + mInfo.month);
+    var amtEl = document.getElementById("mAmt" + mInfo.month);
+    var remEl = document.getElementById("mRem" + mInfo.month);
+    var isCurrent = (!mInfo.lit && i === r.litCount);
+
+    var wasLit = card.classList.contains("is-lit");
+    card.classList.toggle("is-lit", mInfo.lit);
+    card.classList.toggle("is-active", isCurrent);
+
+    badge.textContent = mInfo.lit ? "열림!" : (isCurrent && mInfo.filled > 0 ? mInfo.pct + "%" : (isCurrent ? "차례" : "대기"));
+    fill.style.transform = "scaleY(" + mInfo.ratio.toFixed(4) + ")";
+
+    if (wasLit !== mInfo.lit) {
+      winSlot.innerHTML = MC.windowSvg(mInfo.lit, 92, mo.ink);
+      var ringPaths = card.querySelectorAll(".s3-ring-svg path");
+      for (var rp = 0; rp < ringPaths.length; rp++) {
+        ringPaths[rp].classList.remove("mc-draw-anim");
+        if (mInfo.lit && !PH.still()) {
+          void ringPaths[rp].getBoundingClientRect();
+          ringPaths[rp].classList.add("mc-draw-anim");
+        }
+      }
+    }
+
+    amtEl.textContent = MC.fmt(mInfo.filled) + " / 640만";
+    remEl.textContent = mInfo.lit ? "창에 불 켜짐" : (MC.fmt(mInfo.remain) + "만 남음");
+  }
+
+  document.getElementById("selTableLbl").textContent = "선택: " + S.table + "번";
+  var tBtns = document.querySelectorAll("#tableGrid .s3-tbtn");
+  for (var j = 0; j < tBtns.length; j++) {
+    var tn = Number(tBtns[j].getAttribute("data-table"));
+    tBtns[j].classList.toggle("is-on", tn === S.table);
+    tBtns[j].classList.toggle("has-pledge", r.byTable[tn - 1].count > 0);
+  }
+
+  var chips = document.querySelectorAll("#chipGrid .s3-chip");
+  for (var k = 0; k < chips.length; k++) {
+    chips[k].classList.toggle("is-on", chips[k].getAttribute("data-chip") === String(S.amountStr).trim());
+  }
+
+  document.getElementById("amtError").textContent = S.error;
+  document.getElementById("pledgeCountVal").textContent = r.count + "건";
+
+  var rec = document.getElementById("recentList");
+  if (r.count === 0) {
+    rec.innerHTML = '<div class="s3-rec-row is-mute">아직 들어온 약정이 없습니다.</div>';
+  } else if (r.count <= 2) {
+    var h1 = "";
+    for (var p = S.pledges.length - 1; p >= 0; p--) {
+      h1 += '<div class="s3-rec-row mc-num">' + S.pledges[p].table + '번 테이블 · ' + MC.fmt(S.pledges[p].amount) + '만 원</div>';
+    }
+    rec.innerHTML = h1;
+  } else {
+    var latest = S.pledges[S.pledges.length - 1];
+    rec.innerHTML = '<div class="s3-rec-row mc-num">' + latest.table + '번 테이블 · ' + MC.fmt(latest.amount) + '만 원</div>'
+      + '<div class="s3-rec-row is-mute">외 ' + (r.count - 1) + '건 (5장 약정 기록 전체 보기)</div>';
+  }
+
+  document.getElementById("btnUndo").disabled = (r.count === 0);
+  var resetBtn = document.getElementById("btnReset");
+  resetBtn.classList.toggle("is-armed", S.armed === "reset");
+  resetBtn.textContent = S.armed === "reset" ? "한 번 더 누르면 초기화" : "처음으로";
+}
+
+buildStatic();
+render();
+
+var amtInput = document.getElementById("amtInput");
+amtInput.addEventListener("focus", function () {
+  try { amtInput.select(); } catch (e) { }
+});
+amtInput.addEventListener("input", function (e) {
+  if (!e.isComposing) {
+    S.amountStr = amtInput.value;
+    S.error = "";
+    render();
+  }
+});
+amtInput.addEventListener("compositionend", function () {
+  S.amountStr = amtInput.value;
+  S.error = "";
+  render();
+});
+amtInput.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && !e.isComposing) {
+    e.preventDefault();
+    document.getElementById("btnAddPledge").click();
+  }
+});
+
+document.getElementById("tableGrid").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-table]");
+  if (!b) { return; }
+  S.table = Number(b.getAttribute("data-table"));
+  disarm();
+  render();
+});
+
+document.getElementById("chipGrid").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-chip]");
+  if (!b) { return; }
+  S.amountStr = b.getAttribute("data-chip");
+  amtInput.value = S.amountStr;
+  S.error = "";
+  disarm();
+  render();
+});
+
+document.getElementById("btnMinus").addEventListener("click", function () {
+  var cur = parseAmount(amtInput.value) || 0;
+  var next = Math.max(10, cur - 10);
+  S.amountStr = String(next);
+  amtInput.value = S.amountStr;
+  S.error = "";
+  disarm();
+  render();
+});
+
+document.getElementById("btnPlus").addEventListener("click", function () {
+  var cur = parseAmount(amtInput.value) || 0;
+  var next = Math.min(2560, cur + 10);
+  S.amountStr = String(next);
+  amtInput.value = S.amountStr;
+  S.error = "";
+  disarm();
+  render();
+});
+
+document.getElementById("btnAddPledge").addEventListener("click", function () {
+  disarm();
+  var val = parseAmount(amtInput.value);
+  if (!val) {
+    S.error = "1만 ~ 2,560만 원 숫자를 입력하세요";
+    render();
+    return;
+  }
+  addPledge(S.table, val);
+});
+
+document.getElementById("btnUndo").addEventListener("click", function () {
+  disarm();
+  if (!S.pledges.length) { return; }
+  var removed = S.pledges.pop();
+  S.lastMsg = removed.table + "번 테이블 " + MC.fmt(removed.amount) + "만 원 약정을 취소했습니다.";
+  saveState();
+  render();
+});
+
+document.getElementById("btnReset").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) {
+      armTimer = PH.wait(4000, disarm);
+    }
+    return;
+  }
+  disarm();
+  S.pledges = [];
+  S.lastMsg = "달력을 처음 상태(8월 확보)로 되돌렸습니다.";
+  S.error = "";
+  PH.keep("pledges", null);
+  MC.shSet("pledges", []);
+  render();
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target.closest || !e.target.closest("#btnReset"))) {
+    disarm();
+  }
+});
+
+PH.onShow(function () {
+  S.pledges = MC.sanitize(PH.kept("pledges", S.pledges));
+  MC.shSet("pledges", S.pledges);
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+MC.addDirect = function (table, amount) {
+  var t = Math.max(1, Math.min(12, Math.floor(Number(table) || 1)));
+  var a = Math.max(1, Math.min(2560, Math.floor(Number(amount) || 100)));
+  S.table = t;
+  S.amountStr = String(a);
+  amtInput.value = S.amountStr;
+  addPledge(t, a);
+};
+
+MC.seed = function (key) {
+  var preset = MC.PRESETS[key] || [];
+  S.pledges = MC.sanitize(preset.map(function (x) {
+    return { id: x.id, table: x.table, amount: x.amount };
+  }));
+  S.error = "";
+  S.armed = "";
+  var r = MC.calc(S.pledges);
+  var prev = S.pledges.length ? MC.calc(S.pledges.slice(0, S.pledges.length - 1)) : MC.calc([]);
+  if (r.count === 0) {
+    S.lastMsg = "";
+  } else if (r.litCount === 4) {
+    S.lastMsg = r.activeTables + "개 테이블이 올해 열두 달 창에 모두 불을 켰습니다! 박수 부탁드립니다!";
+  } else if (r.litCount > prev.litCount) {
+    var lastP = S.pledges[S.pledges.length - 1];
+    var newlyLit = [];
+    for (var li = prev.litCount; li < r.litCount; li++) {
+      newlyLit.push(MC.DATA.targetMonths[li] + "월");
+    }
+    S.lastMsg = lastP.table + "번 테이블 약정으로 " + newlyLit.join("·") + " 창에 불이 켜졌습니다! 박수 부탁드립니다!";
+  } else {
+    var lp = S.pledges[S.pledges.length - 1];
+    var am = r.months[r.litCount];
+    S.lastMsg = lp.table + "번 테이블 " + MC.fmt(lp.amount) + "만 원 약정! " + am.month + "월이 " + am.pct + "% 채워졌습니다.";
+  }
+  saveState();
+  render();
+};
+</script>
+</body>
+</html>

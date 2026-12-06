@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>기존 신청서는 평균 17분 걸리고 10명 중 6명이 반려됐어요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 552px;
+  }
+  .s2-top {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    height: 86px;
+    flex: 0 0 86px;
+  }
+  .s2-kpi {
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-left: 5px solid var(--c-navy);
+  }
+  .s2-kpi.is-bad {
+    border-left-color: var(--c-red);
+  }
+  .s2-kl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink);
+  }
+  .s2-ks {
+    font-size: 18px;
+    color: var(--c-muted);
+  }
+  .s2-kv {
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--c-navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .s2-kpi.is-bad .s2-kv {
+    color: var(--c-red-ink);
+  }
+  .s2-cols {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 636px 556px;
+    gap: 16px;
+  }
+  .s2-pane {
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .rej-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rej-row {
+    width: 100%;
+    height: 58px;
+    padding: 8px 14px;
+    background: var(--c-subtle);
+    border: 1.5px solid var(--c-line);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    text-align: left;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .rej-row:hover {
+    border-color: var(--c-navy);
+  }
+  .rej-row.is-on {
+    background: var(--c-navy-soft);
+    border-color: var(--c-navy);
+  }
+  .rej-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+  .rej-cnt {
+    font-weight: 700;
+    color: var(--c-red-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .rej-row.is-minor .rej-cnt {
+    color: var(--c-navy);
+  }
+  .rej-track {
+    width: 100%;
+    height: 10px;
+    background: var(--c-line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .rej-fill {
+    height: 100%;
+    background: var(--c-red);
+    border-radius: 2px;
+  }
+  .rej-row.is-minor .rej-fill {
+    background: var(--c-navy);
+  }
+  #rej-quote {
+    height: 98px;
+    padding: 12px 16px;
+    background: var(--c-red-soft);
+    border-left: 5px solid var(--c-red);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .q-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink);
+    line-height: 1.35;
+  }
+  .q-who {
+    font-size: 18px;
+    color: var(--c-sub);
+  }
+  .time-chart {
+    position: relative;
+    height: 318px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 6px 0 4px 0;
+  }
+  .t-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+  }
+  .t-name {
+    width: 196px;
+    flex: 0 0 196px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-ink);
+    white-space: nowrap;
+  }
+  .t-track {
+    flex: 1 1 0;
+    height: 24px;
+    background: var(--c-subtle);
+    border: 1px solid var(--c-line);
+    position: relative;
+  }
+  .t-bar {
+    height: 100%;
+    background: var(--c-navy);
+  }
+  .t-bar.is-hi {
+    background: var(--c-red);
+  }
+  .t-val {
+    width: 68px;
+    flex: 0 0 68px;
+    text-align: right;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .t-avg-line {
+    position: absolute;
+    top: 0;
+    bottom: 28px;
+    left: calc(206px + 1px + (100% - 286px) * 0.68);
+    border-left: 2px dashed var(--c-red);
+    pointer-events: none;
+  }
+  .t-axis {
+    position: relative;
+    height: 22px;
+    margin-left: 206px;
+    margin-right: 78px;
+    border-top: 1px solid var(--c-line-strong);
+  }
+  .chart-axis {
+    position: absolute;
+    top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .chart-axis.is-mid {
+    transform: translateX(-50%);
+  }
+  .s2-note {
+    padding: 10px 14px;
+    background: var(--c-subtle);
+    border: 1px solid var(--c-line);
+    border-radius: 4px;
+    font-size: 18px;
+    color: var(--c-sub);
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+<div class="slide-shell">
+  <header class="tpl-header">
+    <div class="tpl-brand" id="hdr-brand"></div>
+    <div class="tpl-sec">Ⅰ. 문제</div>
+  </header>
+
+  <div class="tpl-title">
+    <div class="tpl-bar"></div>
+    <h1>기존 신청서는 평균 17분 걸리고 10명 중 6명이 반려됐어요</h1>
+  </div>
+
+  <main class="tpl-body">
+    <div class="s2-wrap">
+      <section class="s2-top">
+        <div class="card s2-kpi">
+          <div><div class="s2-kl">평균 작성 시간</div><div class="s2-ks">청년 30명 대면 실험</div></div>
+          <div class="s2-kv" id="kpi-time">17.0분</div>
+        </div>
+        <div class="card s2-kpi is-bad">
+          <div><div class="s2-kl">서류 반려 비율</div><div class="s2-ks" id="kpi-rej-sub">30명 중 18명 재제출</div></div>
+          <div class="s2-kv" id="kpi-rej">60.0%</div>
+        </div>
+        <div class="card s2-kpi is-bad">
+          <div><div class="s2-kl">평균 틀린·누락 칸</div><div class="s2-ks">한 장당 오기·빈칸</div></div>
+          <div class="s2-kv" id="kpi-err">3.5칸</div>
+        </div>
+      </section>
+
+      <section class="s2-cols">
+        <div class="card s2-pane">
+          <div class="sec-h">□ 반려 18건 중 13건(72.2%)이 불필요한 칸 때문이에요</div>
+          <div class="rej-list" id="rej-list"></div>
+          <div id="rej-quote">
+            <div class="q-text" id="q-text"></div>
+            <div class="q-who" id="q-who"></div>
+          </div>
+        </div>
+
+        <div class="card s2-pane">
+          <div class="sec-h">□ 조건이 겹칠수록 22분 넘게 걸렸어요</div>
+          <div class="time-chart" id="time-chart"></div>
+          <div class="s2-note">○ 점선은 전체 평균 17.0분이에요. 10분 안에 끝낸 사람은 한 명도 없었어요.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="tpl-footer">
+    <div class="tpl-foot-left">가람시 행정혁신과 지정 양식 · 팀 「여섯 칸」</div>
+    <div class="tpl-foot-page">2 / 8</div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+document.getElementById("hdr-brand").innerHTML =
+  D49.logoSvg(24) + "<span>2027 가람시 공공 서식 다시 쓰기 대학생 공모전 · 본선 발표</span>";
+
+var S = { rej: "r1" };
+var stAll = D49.pilotStats("ALL");
+document.getElementById("kpi-time").textContent = stAll.tBefore + "분";
+document.getElementById("kpi-rej").textContent = stAll.rejBeforePct + "%";
+document.getElementById("kpi-rej-sub").textContent = "30명 중 " + stAll.rejBefore + "명 재제출";
+document.getElementById("kpi-err").textContent = stAll.errBefore + "칸";
+
+(function buildChart() {
+  var wrap = document.getElementById("time-chart");
+  var html = '<div class="t-avg-line" aria-hidden="true"></div>';
+  D49.DATA.pilot.forEach(function (g) {
+    var ps = D49.pilotStats(g.id);
+    var v = parseFloat(ps.tBefore);
+    var w = Math.min(100, (v / 25) * 100).toFixed(1);
+    html +=
+      '<div class="t-row">' +
+        '<div class="t-name">' + g.name + '</div>' +
+        '<div class="t-track"><div class="t-bar' + (v >= 19 ? ' is-hi' : '') + '" style="width:' + w + '%"></div></div>' +
+        '<div class="t-val">' + ps.tBefore + '분</div>' +
+      '</div>';
+  });
+  html += '<div class="t-axis">' +
+    '<span class="chart-axis" data-tick="0" style="left:0">0분</span>' +
+    '<span class="chart-axis is-mid" data-tick="5" style="left:20%">5</span>' +
+    '<span class="chart-axis is-mid" data-tick="10" style="left:40%">10</span>' +
+    '<span class="chart-axis is-mid" data-tick="15" style="left:60%">15</span>' +
+    '<span class="chart-axis is-mid" data-tick="20" style="left:80%">20</span>' +
+    '<span class="chart-axis" data-tick="25" style="right:0">25분</span>' +
+    '</div>';
+  wrap.innerHTML = html;
+})();
+
+var rejList = document.getElementById("rej-list");
+D49.DATA.rejections.forEach(function (r) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "rej-row" + (r.core ? "" : " is-minor");
+  b.setAttribute("data-id", r.id);
+  var w = ((r.count / 18) * 100).toFixed(1);
+  b.innerHTML =
+    '<div class="rej-top"><span>' + r.label + '</span><span class="rej-cnt">' + r.count + '건 (' + r.pct + ')</span></div>' +
+    '<div class="rej-track"><div class="rej-fill" style="width:' + w + '%"></div></div>';
+  rejList.appendChild(b);
+});
+
+function render() {
+  var rows = rejList.querySelectorAll(".rej-row");
+  for (var i = 0; i < rows.length; i++) {
+    rows[i].classList.toggle("is-on", rows[i].getAttribute("data-id") === S.rej);
+  }
+  var cur = D49.DATA.rejections.filter(function (x) { return x.id === S.rej; })[0];
+  document.getElementById("q-text").textContent = cur.quote;
+  document.getElementById("q-who").textContent = cur.who;
+}
+
+rejList.addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-id]");
+  if (!b) { return; }
+  S.rej = b.getAttribute("data-id");
+  render();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>첫 해에 닿는 범위</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-h1 {
+    top: 38px;
+    width: 1120px;
+    font-size: 38px;
+    line-height: 1.3;
+  }
+
+  #h1n {
+    vertical-align: -2px;
+    margin: 0 4px;
+  }
+
+  /* 왼쪽 원 셋 (x 104~444, y 164~504) */
+  #circles {
+    position: absolute;
+    left: 104px;
+    top: 158px;
+    width: 340px;
+    height: 352px;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  /* 원 이름표 단추 셋 (x 104~444, y 510~562) */
+  .s4-tiers {
+    position: absolute;
+    left: 104px;
+    top: 510px;
+    width: 340px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .s4-tier {
+    position: relative;
+    width: 108px;
+    height: 52px;
+    padding: 4px 4px 0;
+    font-size: 18px;
+    overflow: hidden;
+  }
+
+  .s4-tier::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 6px;
+    pointer-events: none;
+  }
+
+  .s4-t1::before { background: var(--n-blue); }
+  .s4-t2::before { background: var(--n-pencil); }
+  .s4-t3::before { background: var(--n-red); }
+
+  #scale-cap {
+    position: absolute;
+    left: 104px;
+    top: 568px;
+    width: 348px;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--n-pencil2);
+    line-height: 20px;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  #scale {
+    position: absolute;
+    left: 104px;
+    top: 604px;
+    width: 340px;
+    height: 52px;
+    font-size: 19px;
+  }
+
+  /* 가운데 설명 칸 (x 476~888) */
+  #ti-name {
+    position: absolute;
+    left: 476px;
+    top: 154px;
+    width: 412px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--n-pencil);
+    line-height: 1.3;
+  }
+
+  #ti-num {
+    position: absolute;
+    left: 476px;
+    top: 192px;
+    max-width: 412px;
+    min-height: 66px;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  #ti-num.is-plain {
+    align-items: center;
+    font-family: var(--n-serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--n-pencil2);
+    line-height: 1.3;
+  }
+
+  .s4-calc {
+    position: absolute;
+    left: 476px;
+    width: 412px;
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--n-pencil);
+    line-height: 1.35;
+  }
+
+  #c1 { top: 284px; }
+  #c2 { top: 340px; }
+  #c3 { top: 396px; }
+
+  .s4-row-t3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .s4-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .s4-step {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+    font-size: 20px;
+  }
+
+  .s4-val {
+    display: inline-block;
+    min-width: 44px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--n-print);
+  }
+
+  .s4-mul-txt {
+    font-size: 18px;
+    color: var(--n-pencil2);
+    white-space: nowrap;
+  }
+
+  .s4-res {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--n-red-ink);
+    white-space: nowrap;
+  }
+
+  .s4-plain-line {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    font-size: 19px;
+    color: var(--n-pencil);
+    line-height: 1.35;
+  }
+
+  #c2-strike {
+    display: inline-block;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--n-blue);
+  }
+
+  #c4 {
+    position: absolute;
+    left: 476px;
+    top: 444px;
+    width: 412px;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--n-pencil2);
+    line-height: 1.36;
+  }
+
+  #c4.is-warn {
+    font-weight: 700;
+    color: var(--n-red-ink);
+  }
+
+  #c5 {
+    position: absolute;
+    left: 476px;
+    top: 504px;
+    width: 412px;
+    font-size: 19px;
+    font-weight: 400;
+    color: var(--n-pencil);
+    line-height: 1.48;
+  }
+
+  /* 오른쪽 고정 HTML: 오늘 듣고 싶은 조언 (x 912~1240, y 152~576) */
+  .s4-advice {
+    position: absolute;
+    left: 912px;
+    top: 150px;
+    width: 328px;
+    height: 432px;
+    padding-left: 18px;
+    border-left: 1px solid var(--n-rule);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .s4-adv-h {
+    margin: 0;
+    font-family: var(--n-serif);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--n-print);
+    line-height: 1.25;
+  }
+
+  .s4-adv-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .s4-adv-q {
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--n-print);
+    line-height: 1.36;
+  }
+
+  .advice-line {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--n-pencil2);
+    line-height: 1.35;
+    padding: 3px 2px 5px;
+    border-bottom: 1px dashed var(--n-ghost);
+  }
+
+  /* 아래 칸 각주 · 처음 값으로 · 이전 */
+  #src4 {
+    position: absolute;
+    left: 476px;
+    top: 604px;
+    width: 422px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  #reset4 {
+    position: absolute;
+    left: 912px;
+    top: 604px;
+    width: 160px;
+    height: 44px;
+  }
+
+  #b-prev {
+    left: 1128px;
+    width: 112px;
+  }
+</style>
+</head>
+<body>
+<div class="nb-page">
+  <h1 class="nb-h1 s4-h1" data-box>첫 해에 닿을 수 있는 회사는 <span id="h1n" class="ph-noedit"></span>입니다</h1>
+
+  <!-- 왼쪽: 손으로 그린 원 셋 -->
+  <svg id="circles" class="ph-noedit" viewBox="0 0 340 352" width="340" height="352" aria-hidden="true"></svg>
+
+  <div class="s4-tiers ph-noedit">
+    <button type="button" id="t1" class="n-btn s4-tier s4-t1" data-box>조사 기관</button>
+    <button type="button" id="t2" class="n-btn s4-tier s4-t2" data-box>이 방</button>
+    <button type="button" id="t3" class="n-btn s4-tier s4-t3" data-box>첫 해</button>
+  </div>
+
+  <p id="scale-cap" class="ph-noedit" data-box></p>
+
+  <!-- 가운데: 고른 원의 설명 (스크립트가 다시 그리므로 ph-noedit) -->
+  <div id="explain" class="ph-noedit">
+    <div id="ti-name" data-box></div>
+    <div id="ti-num" data-box></div>
+
+    <div id="c1" class="s4-calc" data-box>
+      <div id="c1-t3" class="s4-row-t3">
+        <span class="s4-ctrl">
+          <span>배달원</span>
+          <button type="button" id="k-m" class="n-btn s4-step" aria-label="배달원 줄이기" data-box>−</button>
+          <span id="k-val" class="s4-val"></span>
+          <button type="button" id="k-p" class="n-btn s4-step" aria-label="배달원 늘리기" data-box>+</button>
+          <span class="s4-mul-txt">× 한 사람 8곳</span>
+        </span>
+        <span id="c-comp" class="s4-res"></span>
+      </div>
+      <div id="c1-plain" class="s4-plain-line" hidden></div>
+    </div>
+
+    <div id="c2" class="s4-calc" data-box>
+      <div id="c2-t3" class="s4-row-t3">
+        <span class="s4-ctrl">
+          <span>회사 한 곳</span>
+          <button type="button" id="m-m" class="n-btn s4-step" aria-label="회사 인원 줄이기" data-box>−</button>
+          <span id="m-val" class="s4-val"></span>
+          <button type="button" id="m-p" class="n-btn s4-step" aria-label="회사 인원 늘리기" data-box>+</button>
+        </span>
+        <span id="c-meals" class="s4-res"></span>
+      </div>
+      <div id="c2-plain" class="s4-plain-line" hidden></div>
+      <div id="c2-t1" class="s4-plain-line" hidden><span id="c2-strike" class="n-mark-host"></span></div>
+    </div>
+
+    <div id="c3" class="s4-calc" data-box>
+      <div id="c3-t3" class="s4-row-t3">
+        <span id="c3-mul"></span>
+        <span id="c-won" class="s4-res"></span>
+      </div>
+      <div id="c3-plain" class="s4-plain-line" hidden></div>
+    </div>
+
+    <p id="c4" data-box></p>
+
+    <div id="c5" data-box>
+      <div id="c-over-line">처음 그 1%(<span id="c-one-txt"></span>)의 <strong id="c-over" class="nb-red-ink"></strong></div>
+      <div id="c-share-line">오늘 이 방이 센 시장의 <strong id="c-share" class="nb-pencil"></strong></div>
+    </div>
+  </div>
+
+  <!-- 오른쪽: 고정 HTML (render()가 절대 건드리지 않음 · 연필 도구로 편집 가능) -->
+  <aside class="s4-advice" aria-label="오늘 듣고 싶은 조언">
+    <h2 class="s4-adv-h" data-box>오늘 듣고 싶은 조언</h2>
+    <div class="s4-adv-item">
+      <p class="s4-adv-q" data-box>첫 해 회사 24곳, 한 동네에 몰아야 합니까, 흩어야 합니까</p>
+      <p class="advice-line" data-box>연필 도구로 여기에 적습니다</p>
+    </div>
+    <div class="s4-adv-item">
+      <p class="s4-adv-q" data-box>8,900원은 무엇을 보고 정해야 합니까</p>
+      <p class="advice-line" data-box>연필 도구로 여기에 적습니다</p>
+    </div>
+    <div class="s4-adv-item">
+      <p class="s4-adv-q" data-box>다음에는 어느 방에서 손을 세어야 합니까</p>
+      <p class="advice-line" data-box>연필 도구로 여기에 적습니다</p>
+    </div>
+  </aside>
+
+  <!-- 아래 칸 -->
+  <div class="nb-foot"></div>
+  <button type="button" id="scale" class="n-btn ph-noedit" data-box>넓이를 금액에 맞추기</button>
+  <p id="src4" class="nb-footnote ph-noedit" data-box></p>
+  <button type="button" id="reset4" class="n-btn n-btn-sm ph-noedit" data-box>처음 값으로</button>
+  <button type="button" id="b-prev" class="n-btn ph-noedit" data-prev data-box>이전</button>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function clampI(v, lo, hi, dflt) {
+  v = Number(v);
+  if (!isFinite(v)) { return dflt; }
+  v = Math.round(v);
+  return v < lo ? lo : (v > hi ? hi : v);
+}
+
+function makeInitial(fromKept) {
+  if (!fromKept) {
+    return { k: 3, m: 10, tier: 3, scale: 0 };
+  }
+  return {
+    k: clampI(PH.kept("k", 3), 1, 8, 3),
+    m: clampI(PH.kept("m", 10), 2, 30, 10),
+    tier: clampI(PH.kept("tier", 3), 1, 3, 3),
+    scale: clampI(PH.kept("scale", 0), 0, 1, 0)
+  };
+}
+
+var S = makeInitial(true);
+var prevCirclesKey = "";
+var prevStrikeKey = "";
+
+function persist() {
+  PH.keep("k", S.k);
+  PH.keep("m", S.m);
+  PH.keep("tier", S.tier);
+  PH.keep("scale", S.scale);
+}
+
+function compute() {
+  var rm = D5.readRoom();
+  var f = D5.F;
+  var c = rm.c, d = rm.d;
+  var comp = S.k * 8;
+  var meals = comp * S.m;
+  var cap = false;
+  if (meals > 240) {
+    cap = true;
+    comp = Math.floor(240 / S.m);
+    meals = comp * S.m;
+  }
+  var won = meals * c * d;
+
+  var hasM = typeof f.M === "number";
+  var big = hasM ? f.M : 0;
+  var oneVal = hasM ? big * 0.01 : 0;
+  var over = (hasM && won > 0 && won < oneVal) ? (D5.comma(Math.round(oneVal / won)) + "분의 1") : "";
+
+  var roomRes = rm.counted ? D5.calc({ n: rm.n, h: rm.h, c: c, d: d }, f) : null;
+  var hasRoomVal = !!(roomRes && roomRes.won > 0);
+  var roomWon = hasRoomVal ? roomRes.won : 0;
+  var share = (hasRoomVal && won > 0) ? D5.sharePct(won / roomWon) : "";
+
+  var v1 = hasM ? big : 0;
+  var v2 = hasRoomVal ? roomWon : 0;
+  var v3 = won;
+  var d1 = 0, d2 = 0, d3 = 0;
+  if (S.scale === 0) {
+    d1 = v1 > 0 ? 340 : 0;
+    d2 = v2 > 0 ? 230 : 0;
+    d3 = v3 > 0 ? 120 : 0;
+  } else {
+    var maxV = Math.max(v1, v2, v3);
+    if (maxV > 0) {
+      d1 = v1 > 0 ? Math.max(4, Math.round(340 * Math.sqrt(v1 / maxV))) : 0;
+      d2 = v2 > 0 ? Math.max(4, Math.round(340 * Math.sqrt(v2 / maxV))) : 0;
+      d3 = v3 > 0 ? Math.max(4, Math.round(340 * Math.sqrt(v3 / maxV))) : 0;
+    }
+  }
+
+  return {
+    rm: rm, f: f, c: c, d: d,
+    comp: comp, meals: meals, cap: cap, won: won,
+    hasM: hasM, big: big, oneVal: oneVal, over: over,
+    roomRes: roomRes, hasRoomVal: hasRoomVal, roomWon: roomWon, share: share,
+    dia: [d1, d2, d3]
+  };
+}
+
+function setPlainTiNum(el, text) {
+  el.removeAttribute("data-ink-size");
+  el.removeAttribute("data-ink-color");
+  el.removeAttribute("data-ink-w");
+  el.removeAttribute("aria-label");
+  PH.remove(el, "n-ink");
+  PH.add(el, "is-plain");
+  el.textContent = text;
+  el.setAttribute("data-v", "");
+}
+
+function setInkTiNum(el, text, color) {
+  PH.remove(el, "is-plain");
+  D5.ink(el, text, 56, color);
+}
+
+function drawCircles(st) {
+  var key = st.dia.join(",") + "|" + S.tier + "|" + S.scale;
+  if (key === prevCirclesKey) { return; }
+  prevCirclesKey = key;
+
+  var svg = document.getElementById("circles");
+  while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+
+  var cx = 170, bot = 346;
+  var colors = ["var(--n-blue)", "var(--n-pencil)", "var(--n-red)"];
+  var baseDia = [340, 230, 120];
+  var i, dia, r, active;
+
+  for (i = 0; i < 3; i++) {
+    dia = st.dia[i];
+    active = (S.tier === i + 1);
+    if (S.scale === 0) {
+      if (dia > 0) {
+        r = dia / 2;
+        D5.roughCircle(svg, cx, bot - r, r, colors[i], { sw: active ? 3.4 : 2.1 });
+      } else {
+        r = baseDia[i] / 2;
+        D5.roughCircle(svg, cx, bot - r, r, "var(--n-ghost)", { dashed: true, sw: 2 });
+      }
+    } else if (dia > 0) {
+      r = dia / 2;
+      D5.roughCircle(svg, cx, bot - r, r, colors[i], {
+        dot: (i === 2 && dia <= 5),
+        sw: active ? 3.4 : 2.1
+      });
+    }
+  }
+}
+
+function renderFootnote(f) {
+  var m = D5.FACTS.meta;
+  var hasP = typeof f.P === "number";
+  var hasM = typeof f.M === "number";
+  var has1 = typeof f.s1 === "number";
+  var has2 = typeof f.s2 === "number";
+  var srcParts = [];
+  if (hasP || hasM) {
+    var kostat = [];
+    if (hasP) { kostat.push(m.P.survey + "(" + m.P.year + ")"); }
+    if (hasM) { kostat.push(m.M.survey + "(" + m.M.year + ")"); }
+    srcParts.push("국가데이터처 · " + kostat.join(" · "));
+  }
+  if (has1) { srcParts.push(m.s1.agency + " · " + m.s1.survey + "(" + m.s1.year + ")"); }
+  if (has2) { srcParts.push(m.s2.agency + " · " + m.s2.survey + "(" + m.s2.year + ")"); }
+  var prefix = srcParts.length ? ("출처: " + srcParts.join(" / ") + ". ") : "";
+  document.getElementById("src4").textContent = prefix + D5.DATA.disclaimer;
+}
+
+function render() {
+  var st = compute();
+  var rm = st.rm, f = st.f;
+
+  /* h1 붉은 잉크 숫자 */
+  D5.ink(document.getElementById("h1n"), st.comp + "곳", 40, "var(--n-red)");
+
+  /* 원 셋 */
+  drawCircles(st);
+
+  /* 이름표 단추 셋 */
+  for (var t = 1; t <= 3; t++) {
+    var btn = document.getElementById("t" + t);
+    var on = (S.tier === t);
+    PH.toggle(btn, "is-on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+
+  /* 넓이 안내와 전환 단추 */
+  document.getElementById("scale-cap").textContent = S.scale === 0
+    ? "겹친 원의 크기는 금액과 다릅니다."
+    : "넓이를 금액에 맞췄습니다. 첫 해는 점입니다.";
+  document.getElementById("scale").textContent = S.scale === 0
+    ? "넓이를 금액에 맞추기"
+    : "보기 좋게 겹치기";
+
+  /* 가운데 설명 칸 */
+  var tiName = document.getElementById("ti-name");
+  var tiNum = document.getElementById("ti-num");
+  var c1 = document.getElementById("c1");
+  var c2 = document.getElementById("c2");
+  var c3 = document.getElementById("c3");
+  var c4 = document.getElementById("c4");
+  var c5 = document.getElementById("c5");
+
+  var c1T3 = document.getElementById("c1-t3");
+  var c1Pl = document.getElementById("c1-plain");
+  var c2T3 = document.getElementById("c2-t3");
+  var c2Pl = document.getElementById("c2-plain");
+  var c2T1 = document.getElementById("c2-t1");
+  var c3T3 = document.getElementById("c3-t3");
+  var c3Pl = document.getElementById("c3-plain");
+  var strikeEl = document.getElementById("c2-strike");
+
+  var isT3 = S.tier === 3;
+  var isT2 = S.tier === 2;
+  var isT1 = S.tier === 1;
+
+  c1T3.hidden = !isT3;
+  c2T3.hidden = !isT3;
+  c3T3.hidden = !isT3;
+  c1Pl.hidden = isT3;
+  c2Pl.hidden = !isT2;
+  c2T1.hidden = !isT1;
+  c3Pl.hidden = isT3;
+
+  if (isT3) {
+    tiName.textContent = "첫 해에 닿는 범위";
+    tiName.className = "nb-red-ink";
+    setInkTiNum(tiNum, D5.won(st.won), "var(--n-red)");
+
+    c1.hidden = false;
+    c2.hidden = false;
+    c3.hidden = false;
+    c4.hidden = false;
+
+    document.getElementById("k-val").textContent = S.k + "명";
+    document.getElementById("m-val").textContent = S.m + "명";
+
+    var km = document.getElementById("k-m");
+    var kp = document.getElementById("k-p");
+    var mm = document.getElementById("m-m");
+    var mp = document.getElementById("m-p");
+    if (S.k <= 1) { km.setAttribute("aria-disabled", "true"); } else { km.removeAttribute("aria-disabled"); }
+    if (S.k >= 8) { kp.setAttribute("aria-disabled", "true"); } else { kp.removeAttribute("aria-disabled"); }
+    if (S.m <= 2) { mm.setAttribute("aria-disabled", "true"); } else { mm.removeAttribute("aria-disabled"); }
+    if (S.m >= 30) { mp.setAttribute("aria-disabled", "true"); } else { mp.removeAttribute("aria-disabled"); }
+
+    var compEl = document.getElementById("c-comp");
+    compEl.textContent = st.comp + "곳";
+    compEl.setAttribute("data-v", st.comp + "곳");
+
+    var mealsEl = document.getElementById("c-meals");
+    mealsEl.textContent = "하루 " + st.meals + "끼";
+    mealsEl.setAttribute("data-v", st.meals + "끼");
+
+    document.getElementById("c3-mul").textContent = "× " + D5.comma(st.c) + "원 × " + st.d + "일";
+    var wonEl = document.getElementById("c-won");
+    var wonStr = D5.won(st.won);
+    wonEl.textContent = wonStr;
+    wonEl.setAttribute("data-v", wonStr);
+
+    PH.toggle(c4, "is-warn", st.cap);
+    c4.textContent = st.cap
+      ? ("주방 한 곳은 하루 240끼까지입니다. 회사를 " + st.comp + "곳으로 줄였습니다.")
+      : "배달은 열두 시 앞뒤 40분, 한 사람이 8곳입니다.";
+
+    var showOver = !!(st.hasM && st.over);
+    var showShare = !!(st.hasRoomVal && st.share);
+    c5.hidden = !(showOver || showShare);
+
+    var overLine = document.getElementById("c-over-line");
+    var overEl = document.getElementById("c-over");
+    overLine.hidden = !showOver;
+    if (showOver) {
+      document.getElementById("c-one-txt").textContent = D5.won(st.oneVal);
+      overEl.textContent = st.over;
+      overEl.setAttribute("data-v", st.over);
+    } else {
+      overEl.textContent = "";
+      overEl.setAttribute("data-v", "");
+    }
+
+    var shareLine = document.getElementById("c-share-line");
+    var shareEl = document.getElementById("c-share");
+    shareLine.hidden = !showShare;
+    if (showShare) {
+      shareEl.textContent = st.share;
+      shareEl.setAttribute("data-v", st.share);
+    } else {
+      shareEl.textContent = "";
+      shareEl.setAttribute("data-v", "");
+    }
+
+    D5.clearMark(strikeEl);
+    prevStrikeKey = "";
+  } else if (isT2) {
+    tiName.textContent = "이 방에서 센 시장";
+    tiName.className = "nb-pencil";
+    c5.hidden = true;
+    D5.clearMark(strikeEl);
+    prevStrikeKey = "";
+
+    if (rm.counted && st.roomRes) {
+      var pVal = typeof f.P === "number" ? f.P : D5.FIX.P;
+      setInkTiNum(tiNum, D5.won(st.roomRes.won), "var(--n-pencil)");
+      c1.hidden = false;
+      c2.hidden = false;
+      c3.hidden = false;
+      c4.hidden = false;
+      c1Pl.textContent = "이 방 " + rm.n + "명 가운데 ③ " + rm.h[2] + "명";
+      c2Pl.textContent = "× 전국 사무 종사자 " + D5.people(pVal) + " = " + D5.people(st.roomRes.people);
+      c3Pl.textContent = "× " + D5.comma(st.c) + "원 × " + st.d + "일";
+      PH.add(c4, "is-warn");
+      c4.textContent = "손 하나가 " + D5.won(st.roomRes.hand) + "입니다. 표본이 아닙니다.";
+    } else {
+      setPlainTiNum(tiNum, "아직 세지 않았습니다");
+      c1.hidden = true;
+      c2.hidden = true;
+      c3.hidden = true;
+      c4.hidden = true;
+    }
+  } else {
+    tiName.textContent = "조사 기관의 큰 숫자";
+    tiName.className = "nb-blue";
+    c4.hidden = true;
+    c5.hidden = true;
+
+    if (st.hasM) {
+      var oneStr = D5.won(st.oneVal);
+      setInkTiNum(tiNum, D5.won(st.big), "var(--n-blue)");
+      c1.hidden = false;
+      c2.hidden = false;
+      c1Pl.textContent = D5.FACTS.meta.M.subtitle + " · " + D5.FACTS.meta.M.agency;
+      if (prevStrikeKey !== oneStr || !strikeEl.querySelector(".n-mark-svg")) {
+        strikeEl.textContent = "1%만 가져와도 " + oneStr;
+        D5.mark(strikeEl, "strike", "var(--n-red)");
+        prevStrikeKey = oneStr;
+      }
+      if (st.over) {
+        c3.hidden = false;
+        c3Pl.textContent = "첫 해는 그 " + st.over + "입니다";
+      } else {
+        c3.hidden = true;
+      }
+    } else {
+      setPlainTiNum(tiNum, "확인하지 못했습니다");
+      c1.hidden = true;
+      c2.hidden = true;
+      c3.hidden = true;
+      D5.clearMark(strikeEl);
+      prevStrikeKey = "";
+    }
+  }
+
+  renderFootnote(f);
+}
+
+/* 이벤트 연결 (클릭 처리기에서만 PH.keep 보관) */
+PH.on(document.getElementById("t1"), "click", function () { S.tier = 1; persist(); render(); });
+PH.on(document.getElementById("t2"), "click", function () { S.tier = 2; persist(); render(); });
+PH.on(document.getElementById("t3"), "click", function () { S.tier = 3; persist(); render(); });
+
+PH.on(document.getElementById("scale"), "click", function () {
+  S.scale = S.scale === 0 ? 1 : 0;
+  persist();
+  render();
+});
+
+PH.on(document.getElementById("k-m"), "click", function () {
+  if (S.k <= 1) { return; }
+  S.k = clampI(S.k - 1, 1, 8, 3);
+  persist();
+  render();
+});
+
+PH.on(document.getElementById("k-p"), "click", function () {
+  if (S.k >= 8) { return; }
+  S.k = clampI(S.k + 1, 1, 8, 3);
+  persist();
+  render();
+});
+
+PH.on(document.getElementById("m-m"), "click", function () {
+  if (S.m <= 2) { return; }
+  S.m = clampI(S.m - 1, 2, 30, 10);
+  persist();
+  render();
+});
+
+PH.on(document.getElementById("m-p"), "click", function () {
+  if (S.m >= 30) { return; }
+  S.m = clampI(S.m + 1, 2, 30, 10);
+  persist();
+  render();
+});
+
+PH.on(document.getElementById("reset4"), "click", function () {
+  S.k = 3;
+  S.m = 10;
+  S.tier = 3;
+  S.scale = 0;
+  persist();
+  render();
+});
+
+PH.onShow(function () {
+  render();
+});
+
+D5.attach({
+  render: render,
+  onFeed: render,
+  zero: function () {
+    shDel("room");
+    S = makeInitial(false);
+    prevCirclesKey = "";
+    prevStrikeKey = "";
+    render();
+  },
+  probe: function () {
+    var st = compute();
+    return "k=" + S.k + ";m=" + S.m + ";comp=" + st.comp + ";meals=" + st.meals +
+      ";cap=" + (st.cap ? 1 : 0) + ";won=" + D5.won(st.won) + ";over=" + st.over + ";share=" + st.share;
+  },
+  pic: function () {
+    var st = compute();
+    var bigStr = st.hasM ? D5.won(st.big) : "";
+    var oneStr = st.hasM ? D5.won(st.oneVal) : "";
+    var roomStr = st.hasRoomVal ? D5.won(st.roomWon) : "";
+    return "tier=" + S.tier + ";scale=" + S.scale + ";dia=" + st.dia.join(",") +
+      ";big=" + bigStr + ";one=" + oneStr + ";room=" + roomStr;
+  }
+});
+
+render();
+</script>
+</body>
+</html>

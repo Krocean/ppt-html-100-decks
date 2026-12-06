@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>신규 온보딩: 첫 출근 안내 자동 발송</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .onb-grid {
+    display: grid;
+    grid-template-columns: 356px 1fr;
+    gap: 18px;
+    flex: 1;
+  }
+
+  .onb-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .day-btn {
+    width: 100%;
+    text-align: left;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .day-btn.is-on {
+    background: var(--c-picked);
+    border: 2px solid var(--c-accent);
+  }
+
+  .day-k { font-size: 18px; font-weight: 800; color: var(--c-accent-tx); }
+  .day-t { font-size: 19px; font-weight: 700; color: var(--c-ink); }
+  .day-d { font-size: 18px; color: var(--c-ink2); }
+
+  .phone-frame {
+    background: var(--c-bg);
+    border: 2px solid var(--c-line2);
+    border-radius: 22px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .phone-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .phone-card {
+    background: var(--c-tile);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .phone-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .phone-list li {
+    background: var(--c-raised);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 18px;
+    color: var(--c-ink);
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 08 · 온보딩</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 08</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">다음 고민 (11장) →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“새 알바에게 같은 설명을 반복한다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">입사 등록 한 번이면 첫 출근 안내가 휴대폰으로 차례대로 갑니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">반복 설명 40분 → 5분</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stage-head">
+        <h2 class="stage-title">신규 입사자 ‘한소영’ 안내 일정</h2>
+        <div class="stage-actions">
+          <button type="button" id="act-auto" class="btn-accent">3단계 자동 발송 켜기</button>
+          <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+        </div>
+      </div>
+
+      <div class="onb-grid">
+        <div class="onb-left" id="day-list">
+          <button type="button" class="day-btn is-on" data-day="d3">
+            <span class="day-k">D-3 · 출근 3일 전</span>
+            <span class="day-t">준비물·복장·위치 안내</span>
+            <span class="day-d">오전 10시 자동 발송</span>
+          </button>
+          <button type="button" class="day-btn" data-day="d1">
+            <span class="day-k">D-1 · 출근 전날</span>
+            <span class="day-t">첫 출근 시각·출퇴근 체크법</span>
+            <span class="day-d">오후 2시 자동 발송</span>
+          </button>
+          <button type="button" class="day-btn" data-day="dday">
+            <span class="day-k">D-day · 출근 당일</span>
+            <span class="day-t">첫날 할 일 3가지·비상 연락</span>
+            <span class="day-d">출근 1시간 전 자동 발송</span>
+          </button>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-top">
+            <span id="ph-sender" class="stage-title">밀결 베이커리 카페</span>
+            <span id="ph-badge" class="pill pill-accent">D-3 미리보기</span>
+          </div>
+          <div class="phone-card">
+            <div id="ph-heading" style="font-size:20px;font-weight:700;color:var(--c-ink);">한소영님, 첫 출근 준비물 안내입니다</div>
+            <ul id="ph-items" class="phone-list"></ul>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <span id="ph-auto-st" class="stage-note">자동 발송 대기 중</span>
+            <span class="pill tnum">예시 40분 → 5분</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { day: "d3", auto: false };
+var ansFrame = D21.mountAnswerChrome("t08", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && typeof k === "object") {
+      S.day = k.day || "d3";
+      S.auto = !!k.auto;
+    }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { day: S.day, auto: S.auto }); } catch (e) {}
+}
+
+function render() {
+  var ctx = ansFrame.sync();
+  var ind = ctx.ind;
+  var store0 = ind.stores[0].name;
+
+  var btns = document.querySelectorAll("#day-list button[data-day]");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].className = btns[i].getAttribute("data-day") === S.day ? "day-btn is-on" : "day-btn";
+  }
+
+  var autoBtn = document.getElementById("act-auto");
+  autoBtn.className = S.auto ? "btn-teal" : "btn-accent";
+  autoBtn.textContent = S.auto ? "3단계 자동 발송 켜짐 ✓" : "3단계 자동 발송 켜기";
+
+  document.getElementById("ph-sender").textContent = ind.client;
+  var badge = document.getElementById("ph-badge");
+  var head = document.getElementById("ph-heading");
+  var items;
+  if (S.day === "d3") {
+    badge.textContent = "D-3 미리보기";
+    head.textContent = "한소영님, 첫 출근 준비물 안내입니다";
+    items = ind.prep;
+  } else if (S.day === "d1") {
+    badge.textContent = "D-1 미리보기";
+    head.textContent = "내일 " + store0 + " 첫 출근 안내입니다";
+    items = [
+      "출근 시각: 09:00 (" + ind.shifts[0] + " 교대)",
+      "담당자: 윤소라 점장 (" + store0 + ")",
+      "도착 후 시프트노트 앱에서 ‘출근’ 단추 1회 누르기"
+    ];
+  } else {
+    badge.textContent = "D-day 미리보기";
+    head.textContent = "오늘 첫 출근 환영합니다 — 할 일 3가지";
+    items = [
+      "1. 출근 체크 후 " + ind.unitPlace + " 동선 5분 안내받기",
+      "2. 휴게 시간(12:30~13:00) 및 보관함 위치 확인",
+      "3. 궁금한 점은 담당자 윤소라 점장에게 바로 문의"
+    ];
+  }
+
+  document.getElementById("ph-items").innerHTML = items.map(function (t) {
+    return "<li>" + t + "</li>";
+  }).join("");
+
+  var stEl = document.getElementById("ph-auto-st");
+  stEl.textContent = S.auto ? "3단계 자동 발송 예약됨 ✓" : "켜기 누르면 자동 발송";
+  stEl.style.color = S.auto ? "var(--c-teal)" : "var(--c-ink3)";
+}
+
+document.getElementById("day-list").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-day]");
+  if (!b) { return; }
+  S.day = b.getAttribute("data-day");
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-auto").addEventListener("click", function () {
+  S.auto = !S.auto;
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.day = "d3"; S.auto = false;
+  try { PH.keep("demo", null); } catch (e) {}
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.probe = function () {
+  return "day=" + S.day + ";auto=" + (S.auto ? 1 : 0) + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.day = "d3"; S.auto = false;
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

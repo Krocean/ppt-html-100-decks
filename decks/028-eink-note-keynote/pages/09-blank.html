@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>궁금한 곳을 부르시면 돌려 보여 드립니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #stage9 {
+    position: absolute;
+    left: 56px;
+    top: 144px;
+    width: 720px;
+    height: 454px;
+  }
+  .s9-side {
+    position: absolute;
+    left: 804px;
+    top: 144px;
+    width: 420px;
+    height: 454px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .qa-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .qa-btn {
+    height: 68px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--kn-surface);
+    border: 1px solid var(--kn-line);
+    border-radius: 9px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--kn-ink);
+  }
+  .qa-btn.is-on {
+    background: var(--kn-surface2);
+    border: 2px solid var(--kn-accent);
+    color: var(--kn-accent);
+    font-weight: 700;
+  }
+  .qa-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid var(--kn-ink-dim);
+    background: transparent;
+    flex: 0 0 auto;
+  }
+  .qa-btn.is-seen .qa-dot {
+    background: var(--kn-cool);
+    border-color: var(--kn-cool);
+  }
+  .qa-btn.is-on .qa-dot {
+    background: var(--kn-accent);
+    border-color: var(--kn-accent);
+  }
+
+  #qa-card {
+    height: 120px;
+    padding: 14px 18px;
+    background: var(--kn-surface);
+    border: 1px solid var(--kn-line);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  #qa-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--kn-accent);
+  }
+  #qa-body {
+    font-size: 18px;
+    color: var(--kn-ink);
+    line-height: 1.4;
+  }
+
+  .qfin-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .qfin-lbl {
+    font-size: 18px;
+    color: var(--kn-ink2);
+  }
+  .qfin-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .qfin {
+    height: 46px;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--kn-surface);
+    border: 1px solid var(--kn-line);
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--kn-ink);
+  }
+  .qfin.is-on {
+    border: 2px solid var(--kn-accent);
+    background: var(--kn-surface2);
+    color: var(--kn-accent);
+    font-weight: 700;
+  }
+  .qfin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid #5B6170;
+    flex: 0 0 auto;
+  }
+  .s9-disc {
+    font-size: 18px;
+    color: var(--kn-ink-dim);
+  }
+  #qa-seen {
+    font-size: 18px;
+    color: var(--kn-ink2);
+  }
+</style>
+</head>
+<body>
+<div class="kn-slide">
+  <header class="kn-top">
+    <div class="kn-kicker kn-tnum"><i></i>09 / 질문과 시연</div>
+    <div class="kn-brand">서엽 5.9</div>
+  </header>
+  <h1 class="kn-h1">궁금한 곳을 말씀해 주세요. 바로 돌려 보여 드립니다</h1>
+
+  <section id="stage9" class="kn-stage" aria-label="서엽 5.9 질문 시연 3D 무대">
+    <div id="stage9-status" class="kn-stage-badge kn-tnum">먹돌 · 닫힘 · 5.90 mm</div>
+    <div class="kn-stage-hint">끌어 회전 · 벌림 시 겹 눌러 꺼내기</div>
+  </section>
+
+  <aside class="s9-side chk-box">
+    <div class="qa-grid">
+      <button type="button" id="qa-port" class="qa-btn" data-qa="port"><span>충전 단자</span><i class="qa-dot"></i></button>
+      <button type="button" id="qa-back" class="qa-btn" data-qa="back"><span>뒷면 마감</span><i class="qa-dot"></i></button>
+      <button type="button" id="qa-glass" class="qa-btn" data-qa="glass"><span>화면 질감</span><i class="qa-dot"></i></button>
+      <button type="button" id="qa-pen" class="qa-btn" data-qa="pen"><span>펜 감응판</span><i class="qa-dot"></i></button>
+      <button type="button" id="qa-bat" class="qa-btn" data-qa="bat"><span>배터리</span><i class="qa-dot"></i></button>
+      <button type="button" id="qa-close" class="qa-btn is-on" data-qa="close"><span>한 장 닫기</span></button>
+    </div>
+
+    <div id="qa-card" class="chk-box">
+      <div id="qa-title">서엽 5.9 · 전체 모습</div>
+      <div id="qa-body">두께 5.90 mm · 무게 348 g · 기본 549,000원 · 오늘 오후 4시 예약</div>
+    </div>
+
+    <div class="qfin-wrap">
+      <div class="qfin-lbl">마감 바로 바꾸기</div>
+      <div class="qfin-row" id="qfin-row"></div>
+    </div>
+  </aside>
+
+  <footer class="kn-bar">
+    <div class="s9-disc">이 발표의 회사와 제품, 수치는 지어낸 예시입니다.</div>
+    <div class="kn-bar-group">
+      <span id="qa-seen" class="kn-tnum">확인한 자리 0 / 5</span>
+      <button type="button" id="btn-reset9" class="kn-btn is-ghost">처음으로</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var QA = {
+  port:  { title: "하단 USB-C 충전 단자", body: "95분 완전 충전 · 5.9 mm 본체 프레임 일체 가공", spread: 0, layer: 0, rx: 52, ry: 0, track: true },
+  back:  { title: "6000계 알루미늄 뒷판", body: "통째로 깎은 일체형 뒷판 · 지문이 덜 묻는 무광 마감", spread: 0, layer: 0, rx: 8, ry: 180, track: true },
+  glass: { title: "1겹 · 무광 미세 에칭 유리", body: "두께 0.55 mm · 반사율 4.2% · 거칠기 Ra 1.4 µm", spread: 100, layer: 1, rx: 56, ry: 0, track: true },
+  pen:   { title: "4겹 · 전자기 필기 감응판", body: "두께 0.45 mm · 4096 필압 · 지연 14 ms · 무충전 붓대", spread: 100, layer: 4, rx: 56, ry: 0, track: true },
+  bat:   { title: "6겹 · 대면적 얇은 배터리", body: "두께 2.10 mm (35.6%) · 3,800 mAh · 하루 2시간 21일(3주)", spread: 100, layer: 6, rx: 56, ry: 0, track: true },
+  close: { title: "서엽 5.9 · 전체 모습", body: "두께 5.90 mm · 무게 348 g · 기본 549,000원 · 오늘 오후 4시 예약", spread: 0, layer: 0, rx: 16, ry: -24, track: false }
+};
+
+function cleanSeen(arr) {
+  var out = [];
+  if (Array.isArray(arr)) {
+    arr.forEach(function (k) {
+      if (QA[k] && QA[k].track && out.indexOf(k) < 0) { out.push(k); }
+    });
+  }
+  return out;
+}
+
+var keptFin = PH.kept("finish", "");
+var S = {
+  finish: keptFin ? K28.validFinish(keptFin) : K28.validFinish(K28.shGet("finish", "obsidian")),
+  rx: 16,
+  ry: -24,
+  spread: 0,
+  layer: 0,
+  qa: "close",
+  seen: cleanSeen(PH.kept("seen", [])),
+  finishPicked: keptFin ? 1 : 0
+};
+
+var qfinRow = document.getElementById("qfin-row");
+var qfinBtns = [];
+K28.DATA.FINISH_ORDER.forEach(function (k) {
+  var f = K28.DATA.FINISHES[k];
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "qfin";
+  b.setAttribute("data-fin", k);
+  b.innerHTML = '<span class="qfin-dot" style="background:' + f.swatch + '"></span><span>' + f.name + '</span>';
+  b.addEventListener("click", function () {
+    S.finish = k;
+    S.finishPicked = 1;
+    PH.keep("finish", S.finish);
+    render();
+  });
+  qfinRow.appendChild(b);
+  qfinBtns.push(b);
+});
+
+var rig = K28.buildRig(document.getElementById("stage9"), {
+  onDrag: function (dx, dy) {
+    if (S.spread === 0) {
+      S.ry = K28.normYaw(S.ry + dx * 0.45);
+      S.rx = Math.max(-55, Math.min(55, S.rx - dy * 0.35));
+      render();
+    }
+  },
+  onPlateClick: function (id) {
+    S.spread = 100;
+    S.layer = S.layer === id ? 0 : id;
+    if (S.layer === 1) { markSeen("glass"); S.qa = "glass"; }
+    else if (S.layer === 4) { markSeen("pen"); S.qa = "pen"; }
+    else if (S.layer === 6) { markSeen("bat"); S.qa = "bat"; }
+    else { S.qa = ""; }
+    render();
+  }
+});
+
+var qaBtns = document.querySelectorAll(".qa-btn");
+var statusEl = document.getElementById("stage9-status");
+var titleEl = document.getElementById("qa-title");
+var bodyEl = document.getElementById("qa-body");
+var seenEl = document.getElementById("qa-seen");
+
+function markSeen(key) {
+  if (QA[key] && QA[key].track && S.seen.indexOf(key) < 0) {
+    S.seen.push(key);
+    PH.keep("seen", S.seen);
+  }
+}
+
+function callQA(key) {
+  var item = QA[key];
+  if (!item) { return; }
+  S.qa = key;
+  S.spread = item.spread;
+  S.layer = item.layer;
+  S.rx = item.rx;
+  S.ry = item.ry;
+  markSeen(key);
+  render();
+}
+
+for (var i = 0; i < qaBtns.length; i++) {
+  (function (b) {
+    b.addEventListener("click", function () { callQA(b.getAttribute("data-qa")); });
+  }(qaBtns[i]));
+}
+
+function render() {
+  var fin = K28.DATA.FINISHES[K28.validFinish(S.finish)];
+  rig.apply({ rx: S.rx, ry: S.ry, spread: S.spread, layer: S.layer, finish: S.finish });
+
+  if (S.spread > 0 && S.layer > 0) {
+    var ly = K28.DATA.LAYERS[S.layer - 1];
+    statusEl.textContent = fin.name + " · 7겹 벌림 · " + ly.id + "겹 꺼냄";
+    titleEl.textContent = ly.id + "겹 · " + ly.name;
+    bodyEl.textContent = "두께 " + ly.mm.toFixed(2) + " mm (" + ly.share + ") · " + ly.spec;
+  } else if (S.spread > 0) {
+    statusEl.textContent = fin.name + " · 7겹 벌림 · 5.90 mm";
+    titleEl.textContent = "일곱 겹 합계 5.90 mm";
+    bodyEl.textContent = "궁금한 겹을 직접 누르거나 오른쪽 질문 단추를 누르세요.";
+  } else {
+    var cur = QA[S.qa] || QA.close;
+    statusEl.textContent = fin.name + " · 닫힘 · 5.90 mm";
+    titleEl.textContent = cur.title;
+    bodyEl.textContent = cur.body;
+  }
+
+  for (var j = 0; j < qaBtns.length; j++) {
+    var k = qaBtns[j].getAttribute("data-qa");
+    qaBtns[j].classList.toggle("is-on", k === S.qa);
+    qaBtns[j].classList.toggle("is-seen", S.seen.indexOf(k) >= 0);
+  }
+  for (var m = 0; m < qfinBtns.length; m++) {
+    qfinBtns[m].classList.toggle("is-on", qfinBtns[m].getAttribute("data-fin") === S.finish);
+  }
+  seenEl.textContent = "확인한 자리 " + S.seen.length + " / 5";
+}
+
+document.getElementById("btn-reset9").addEventListener("click", function () {
+  S.rx = 16;
+  S.ry = -24;
+  S.spread = 0;
+  S.layer = 0;
+  S.qa = "close";
+  S.seen = [];
+  S.finishPicked = 0;
+  PH.keep("seen", null);
+  PH.keep("finish", null);
+  S.finish = K28.validFinish(K28.shGet("finish", "obsidian"));
+  render();
+});
+
+PH.onShow(function () {
+  if (S.finishPicked === 0) {
+    S.finish = K28.validFinish(K28.shGet("finish", "obsidian"));
+  }
+  render();
+});
+PH.onHide(function () { rig.cancelDrag(); });
+
+K28.probe = function () {
+  return "fin=" + S.finish + ";sp=" + S.spread + ";ly=" + S.layer + ";qa=" + S.qa + ";seen=" + S.seen.length + ";ry=" + Math.round(S.ry);
+};
+K28.zero = function () {
+  S.rx = 16;
+  S.ry = -24;
+  S.spread = 0;
+  S.layer = 0;
+  S.qa = "close";
+  S.seen = [];
+  S.finishPicked = 0;
+  S.finish = "obsidian";
+  PH.keep("seen", null);
+  PH.keep("finish", null);
+  K28.shDel("finish");
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

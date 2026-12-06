@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>확정: 그만둘 셋과 관장 보고</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .topbar {
+    position: absolute;
+    left: 40px;
+    top: 22px;
+    width: 1200px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .top-pill {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--w-surface2);
+  }
+
+  .status-strip {
+    position: absolute;
+    left: 40px;
+    top: 82px;
+    width: 1200px;
+    height: 54px;
+    padding: 0 20px;
+    background: var(--w-surface);
+    border: 1.5px solid var(--w-line);
+    border-left: 6px solid var(--w-ink);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .status-strip.is-done {
+    border-left-color: var(--w-ok);
+    background: var(--w-ok-soft);
+    border-color: var(--w-ok);
+  }
+  #wall-link-status {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-ink);
+  }
+  .status-strip.is-done #wall-link-status {
+    color: var(--w-ok);
+  }
+  #vote-summary {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--w-dot);
+    white-space: nowrap;
+  }
+
+  .top-grid {
+    position: absolute;
+    left: 40px;
+    top: 150px;
+    width: 1200px;
+    height: 402px;
+    display: grid;
+    grid-template-columns: repeat(3, 388px);
+    column-gap: 18px;
+  }
+  .top-card {
+    height: 402px;
+    background: var(--w-surface);
+    border: 1.5px solid var(--w-line);
+    border-top: 6px solid var(--w-dot);
+    border-radius: 6px;
+    padding: 16px 20px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .tc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tc-rank {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--w-dot);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .tc-votes {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--w-ink2);
+  }
+  .tc-name {
+    margin-top: 10px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--w-ink);
+  }
+  .tc-notes {
+    margin-top: 10px;
+    min-height: 76px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+  }
+  .mini-note {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 4px;
+    border-width: 1.5px;
+    border-style: solid;
+    display: inline-flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .tc-sep {
+    height: 1.5px;
+    background: var(--w-surface2);
+    margin: 10px 0 12px;
+  }
+  .field-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .field-lbl {
+    width: 48px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--w-ink2);
+    flex-shrink: 0;
+  }
+  .pick-owner {
+    flex: 1;
+    height: 38px;
+    padding: 0 10px;
+    border: 1.5px solid var(--w-line-strong);
+    border-radius: 4px;
+    background: var(--w-surface);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .due-chips {
+    flex: 1;
+    display: flex;
+    gap: 6px;
+  }
+  .pick-due {
+    flex: 1;
+    height: 36px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .pick-due.is-on {
+    background: var(--w-ink);
+    color: #FFFFFF;
+    border-color: var(--w-ink);
+  }
+  .act-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .act-head span {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--w-ink2);
+  }
+  .act-cycle {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--w-bg);
+    border-color: var(--w-line);
+    color: var(--w-ink2);
+  }
+  option {
+    font-weight: 500;
+  }
+  .pick-action {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border: 1.5px solid var(--w-line-strong);
+    border-radius: 4px;
+    background: var(--w-surface);
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .report-bar {
+    position: absolute;
+    left: 40px;
+    top: 568px;
+    width: 1200px;
+    height: 84px;
+    padding: 0 20px;
+    background: var(--w-surface);
+    border: 2px solid var(--w-ink);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .report-bar.is-confirmed {
+    border-color: var(--w-ok);
+    background: var(--w-ok-soft);
+  }
+  .rep-title {
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .rep-dates {
+    display: flex;
+    gap: 6px;
+  }
+  .pick-report {
+    height: 42px;
+    padding: 0 12px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .pick-report.is-on {
+    background: var(--w-ink);
+    color: #FFFFFF;
+    border-color: var(--w-ink);
+  }
+  #reporter {
+    width: 180px;
+    height: 42px;
+    padding: 0 10px;
+    border: 1.5px solid var(--w-line-strong);
+    border-radius: 4px;
+    background: var(--w-surface);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .rep-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+  }
+  #confirm-btn {
+    min-width: 214px;
+    height: 46px;
+    padding: 0 18px;
+  }
+  #reset-btn {
+    height: 46px;
+    padding: 0 14px;
+  }
+
+  .w-footer {
+    left: 40px;
+    right: 40px;
+  }
+</style>
+</head>
+<body>
+<div class="w-stage">
+  <header class="topbar">
+    <h1>내년에 그만둘 일 셋과 관장 보고 일정을 확정합니다</h1>
+    <span class="top-pill is-meta">5 / 5 · 확정 (20분)</span>
+  </header>
+
+  <div class="status-strip" id="status-strip">
+    <div id="wall-link-status">4장 투표 상위 3개가 자동 반영되었습니다. 4장에서 '벽 떼기'를 누르면 도형 슬라이드가 생깁니다.</div>
+    <div id="vote-summary" class="w-num">총 39 / 42표 반영</div>
+  </div>
+
+  <main class="top-grid" id="top-grid"></main>
+
+  <section class="report-bar" id="report-bar">
+    <span class="rep-title">최병호 관장 보고</span>
+    <div class="rep-dates" id="rep-dates"></div>
+    <select id="reporter" aria-label="대표 보고자"></select>
+    <div class="rep-actions">
+      <button type="button" id="confirm-btn" class="w-btn-primary">확정하고 남기기</button>
+      <button type="button" id="reset-btn">초기화</button>
+    </div>
+  </section>
+
+  <footer class="w-footer">
+    <span class="is-meta">쇼가 끝나면 PowerPoint 저장을 누른 뒤 새 슬라이드에서 쪽지 하나를 옮겨 보이고 사서 14명에게 공유합니다.</span>
+    <span class="is-meta">이 덱의 도서관과 인물, 사업 목록은 지어낸 예시입니다.</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = (function init() {
+  var saved = PH.kept("plan", null);
+  var keptWall = PH.kept("wallCopy", null);
+  var keptPeel = PH.kept("peelCopy", null);
+  return {
+    wall: (keptWall && keptWall.notes) ? keptWall : W65.defaultWall(),
+    peel: (keptPeel && keptPeel.state) ? keptPeel : { v: 1, t: 0, state: "idle", notes: 40, shapes: 100 },
+    overrides: (saved && saved.overrides) ? W65.clone(saved.overrides) : {},
+    reportDate: (saved && saved.reportDate) ? saved.reportDate : W65.DATA.REPORT_DATES[0],
+    reporter: (saved && saved.reporter) ? saved.reporter : "서윤아 · 진행자",
+    confirmed: !!(saved && saved.confirmed)
+  };
+}());
+
+var statusStrip = document.getElementById("status-strip");
+var linkStatus = document.getElementById("wall-link-status");
+var voteSummary = document.getElementById("vote-summary");
+var topGrid = document.getElementById("top-grid");
+var repDatesEl = document.getElementById("rep-dates");
+var reporterSel = document.getElementById("reporter");
+var reportBar = document.getElementById("report-bar");
+var confirmBtn = document.getElementById("confirm-btn");
+var resetBtn = document.getElementById("reset-btn");
+
+(function buildStaticControls() {
+  W65.DATA.REPORT_DATES.forEach(function (d) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pick-report w-num";
+    b.setAttribute("data-rdate", d);
+    b.textContent = d;
+    repDatesEl.appendChild(b);
+  });
+
+  var opt0 = document.createElement("option");
+  opt0.value = "서윤아 · 진행자";
+  opt0.textContent = "서윤아 · 진행자";
+  reporterSel.appendChild(opt0);
+  W65.DATA.PEOPLE.forEach(function (p) {
+    var o = document.createElement("option");
+    o.value = p.name + " · " + p.dept;
+    o.textContent = p.name + " (" + p.dept + ")";
+    reporterSel.appendChild(o);
+  });
+}());
+
+var cardDom = [];
+(function buildCards() {
+  var rank;
+  for (rank = 1; rank <= 3; rank++) {
+    var card = document.createElement("article");
+    card.className = "top-card";
+    card.setAttribute("data-rank", String(rank));
+
+    var head = document.createElement("div");
+    head.className = "tc-head";
+    var rBadge = document.createElement("span");
+    rBadge.className = "tc-rank";
+    rBadge.textContent = "그만둘 일 " + rank;
+    var vTxt = document.createElement("span");
+    vTxt.className = "tc-votes w-num";
+    head.appendChild(rBadge);
+    head.appendChild(vTxt);
+
+    var nameEl = document.createElement("h2");
+    nameEl.className = "tc-name";
+
+    var notesEl = document.createElement("div");
+    notesEl.className = "tc-notes";
+
+    var sep = document.createElement("div");
+    sep.className = "tc-sep";
+
+    var rowOwner = document.createElement("div");
+    rowOwner.className = "field-row";
+    var lblOwner = document.createElement("span");
+    lblOwner.className = "field-lbl";
+    lblOwner.textContent = "담당";
+    var selOwner = document.createElement("select");
+    selOwner.className = "pick-owner";
+    selOwner.setAttribute("aria-label", "담당 사서 " + rank);
+    W65.DATA.PEOPLE.forEach(function (p) {
+      var o = document.createElement("option");
+      o.value = p.id;
+      o.textContent = p.name + " (" + p.dept + ")";
+      selOwner.appendChild(o);
+    });
+    rowOwner.appendChild(lblOwner);
+    rowOwner.appendChild(selOwner);
+
+    var rowDue = document.createElement("div");
+    rowDue.className = "field-row";
+    var lblDue = document.createElement("span");
+    lblDue.className = "field-lbl";
+    lblDue.textContent = "기한";
+    var dueWrap = document.createElement("div");
+    dueWrap.className = "due-chips";
+    W65.DATA.DUE_OPTIONS.forEach(function (d) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pick-due w-num";
+      b.setAttribute("data-due", d);
+      b.textContent = d;
+      dueWrap.appendChild(b);
+    });
+    rowDue.appendChild(lblDue);
+    rowDue.appendChild(dueWrap);
+
+    var actHead = document.createElement("div");
+    actHead.className = "act-head";
+    var actLbl = document.createElement("span");
+    actLbl.textContent = "관장 보고 한 줄";
+    var actCycle = document.createElement("button");
+    actCycle.type = "button";
+    actCycle.className = "act-cycle";
+    actCycle.textContent = "다른 문구";
+    actHead.appendChild(actLbl);
+    actHead.appendChild(actCycle);
+
+    var actIn = document.createElement("input");
+    actIn.type = "text";
+    actIn.className = "pick-action";
+    actIn.maxLength = 24;
+    actIn.autocomplete = "off";
+    actIn.spellcheck = false;
+
+    card.appendChild(head);
+    card.appendChild(nameEl);
+    card.appendChild(notesEl);
+    card.appendChild(sep);
+    card.appendChild(rowOwner);
+    card.appendChild(rowDue);
+    card.appendChild(actHead);
+    card.appendChild(actIn);
+    topGrid.appendChild(card);
+
+    cardDom.push({
+      card: card, vTxt: vTxt, nameEl: nameEl, notesEl: notesEl,
+      selOwner: selOwner, dueWrap: dueWrap, actCycle: actCycle, actIn: actIn, cid: ""
+    });
+  }
+}());
+
+function getField(cid, key) {
+  if (S.overrides[cid] && S.overrides[cid].hasOwnProperty(key)) {
+    return S.overrides[cid][key];
+  }
+  return W65.clusterMeta(cid)[key];
+}
+
+function setField(cid, key, val) {
+  if (!S.overrides[cid]) { S.overrides[cid] = {}; }
+  S.overrides[cid][key] = val;
+  savePlan();
+}
+
+function savePlan() {
+  PH.keep("plan", {
+    overrides: S.overrides,
+    reportDate: S.reportDate,
+    reporter: S.reporter,
+    confirmed: S.confirmed
+  });
+  PH.keep("wallCopy", S.wall);
+  PH.keep("peelCopy", S.peel);
+}
+
+function render() {
+  var ranked = W65.rankClusters(S.wall);
+  var top3 = ranked.slice(0, 3);
+  var totalV = W65.totalVotesOf(S.wall);
+
+  var isDone = S.peel && S.peel.state === "done";
+  var isFb = S.peel && S.peel.state === "fallback";
+  statusStrip.classList.toggle("is-done", isDone);
+  if (isDone) {
+    linkStatus.textContent = "✓ 4장 벽 떼기 완료 — 쇼를 끝낸 뒤 새 슬라이드에서 쪽지 하나를 옮겨 보이고 파일을 공유하세요.";
+  } else if (isFb) {
+    linkStatus.textContent = "4장 벽 상태(쪽지 " + S.wall.notes.length + "장)가 보관되었습니다. Windows 최신 PowerPoint 쇼에서 도형 슬라이드가 생성됩니다.";
+  } else {
+    linkStatus.textContent = "4장 투표 상위 3개가 자동 반영되었습니다. 4장에서 '벽 떼기'를 누르면 벽 전체가 도형 슬라이드로 생깁니다.";
+  }
+  voteSummary.textContent = totalV > 0 ? ("총 " + totalV + " / 42표 반영") : "아직 투표 전 (0 / 42표)";
+
+  top3.forEach(function (cl, idx) {
+    var d = cardDom[idx];
+    d.cid = cl.id;
+    d.card.setAttribute("data-cid", cl.id);
+    d.vTxt.textContent = cl.votes + "표 · " + cl.count + "장";
+    d.nameEl.textContent = cl.name;
+
+    d.notesEl.innerHTML = "";
+    var sample = S.wall.notes.filter(function (n) { return n.cluster === cl.id; }).slice(0, 3);
+    sample.forEach(function (n) {
+      var chip = document.createElement("span");
+      chip.className = "mini-note w-" + n.group;
+      chip.textContent = n.text;
+      d.notesEl.appendChild(chip);
+    });
+
+    d.selOwner.value = getField(cl.id, "owner");
+    var dueVal = getField(cl.id, "due");
+    var dueBtns = d.dueWrap.querySelectorAll(".pick-due");
+    var i;
+    for (i = 0; i < dueBtns.length; i++) {
+      dueBtns[i].classList.toggle("is-on", dueBtns[i].getAttribute("data-due") === dueVal);
+    }
+    var actVal = getField(cl.id, "action");
+    if (document.activeElement !== d.actIn) { d.actIn.value = actVal; }
+  });
+
+  var rBtns = repDatesEl.querySelectorAll(".pick-report");
+  var j;
+  for (j = 0; j < rBtns.length; j++) {
+    rBtns[j].classList.toggle("is-on", rBtns[j].getAttribute("data-rdate") === S.reportDate);
+  }
+  reporterSel.value = S.reporter;
+
+  reportBar.classList.toggle("is-confirmed", S.confirmed);
+  confirmBtn.textContent = S.confirmed ? "확정 완료 · 다시 고치기" : "확정하고 남기기";
+  confirmBtn.classList.toggle("w-btn-ok", S.confirmed);
+  confirmBtn.classList.toggle("w-btn-primary", !S.confirmed);
+}
+
+function refresh(wallOverride, peelOverride) {
+  var shW = wallOverride || W65.shGet("wall", null);
+  var keptW = PH.kept("wallCopy", null);
+  var w = S.wall;
+  if (shW && shW.notes && (!keptW || (shW.t || 0) >= (keptW.t || 0))) {
+    w = W65.clone(shW);
+  } else if (keptW && keptW.notes) {
+    w = W65.clone(keptW);
+  }
+  S.wall = w;
+
+  var shP = peelOverride || W65.shGet("peel", null);
+  var keptP = PH.kept("peelCopy", null);
+  var p = S.peel;
+  if (shP && shP.state && (!keptP || (shP.t || 0) >= (keptP.t || 0))) {
+    p = W65.clone(shP);
+  } else if (keptP && keptP.state) {
+    p = W65.clone(keptP);
+  }
+  S.peel = p;
+
+  render();
+}
+
+topGrid.addEventListener("change", function (e) {
+  var sel = e.target.closest("select.pick-owner");
+  if (!sel) { return; }
+  var card = sel.closest(".top-card");
+  if (card) { setField(card.getAttribute("data-cid"), "owner", sel.value); }
+});
+
+topGrid.addEventListener("click", function (e) {
+  var due = e.target.closest("button.pick-due");
+  if (due) {
+    var card = due.closest(".top-card");
+    if (card) { setField(card.getAttribute("data-cid"), "due", due.getAttribute("data-due")); render(); }
+    return;
+  }
+  var cyc = e.target.closest("button.act-cycle");
+  if (cyc) {
+    var c2 = cyc.closest(".top-card");
+    if (!c2) { return; }
+    var cid = c2.getAttribute("data-cid");
+    var presets = W65.clusterMeta(cid).actionPresets;
+    var cur = getField(cid, "action");
+    var next = presets[(presets.indexOf(cur) + 1) % presets.length];
+    setField(cid, "action", next);
+    render();
+  }
+});
+
+topGrid.addEventListener("input", function (e) {
+  var inp = e.target.closest("input.pick-action");
+  if (!inp || e.isComposing) { return; }
+  var card = inp.closest(".top-card");
+  if (card) { setField(card.getAttribute("data-cid"), "action", inp.value.trim().slice(0, 24)); }
+});
+
+topGrid.addEventListener("compositionend", function (e) {
+  var inp = e.target.closest("input.pick-action");
+  if (!inp) { return; }
+  var card = inp.closest(".top-card");
+  if (card) { setField(card.getAttribute("data-cid"), "action", inp.value.trim().slice(0, 24)); }
+});
+
+repDatesEl.addEventListener("click", function (e) {
+  var b = e.target.closest("button.pick-report");
+  if (!b) { return; }
+  S.reportDate = b.getAttribute("data-rdate");
+  savePlan();
+  render();
+});
+
+reporterSel.addEventListener("change", function () {
+  S.reporter = reporterSel.value;
+  savePlan();
+});
+
+confirmBtn.addEventListener("click", function () {
+  S.confirmed = !S.confirmed;
+  savePlan();
+  render();
+});
+
+resetBtn.addEventListener("click", function () {
+  S.overrides = {};
+  S.reportDate = W65.DATA.REPORT_DATES[0];
+  S.reporter = "서윤아 · 진행자";
+  S.confirmed = false;
+  PH.keep("plan", null);
+  render();
+});
+
+PH.onShow(function () { refresh(); });
+
+W65.refresh = refresh;
+
+W65.probe = function () {
+  var top3 = W65.rankClusters(S.wall).slice(0, 3).map(function (r) { return r.id; }).join(",");
+  return "top3=" + top3 + ";votes=" + W65.totalVotesOf(S.wall) + ";peel=" + (S.peel ? S.peel.state : "idle") + ";confirmed=" + S.confirmed;
+};
+
+W65.zero = function () {
+  S.wall = W65.defaultWall();
+  S.peel = { v: 1, t: 0, state: "idle", notes: 40, shapes: 100 };
+  S.overrides = {};
+  S.reportDate = W65.DATA.REPORT_DATES[0];
+  S.reporter = "서윤아 · 진행자";
+  S.confirmed = false;
+  PH.keep("plan", null);
+  PH.keep("wallCopy", null);
+  PH.keep("peelCopy", null);
+  render();
+};
+
+refresh();
+</script>
+</body>
+</html>

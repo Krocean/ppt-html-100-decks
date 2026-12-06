@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>첫 주 달력 · 21기 결산</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .end-body {
+    height: 644px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 552px 1fr;
+    gap: 20px;
+    overflow: hidden;
+  }
+  .end-left {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 612px;
+  }
+  .end-right {
+    display: flex;
+    flex-direction: column;
+    height: 612px;
+  }
+  .card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(22,48,43,0.05);
+  }
+
+  #week-card {
+    height: 256px;
+    padding: 14px 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink);
+    margin: 0;
+  }
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .day-btn {
+    height: 66px;
+    border-radius: 10px;
+    background: var(--c-bg);
+    border: 1.5px solid var(--c-line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .day-btn:hover { background: var(--c-accent-soft); border-color: var(--c-accent); }
+  .day-btn.is-on {
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+    color: #FFFFFF;
+  }
+  .day-d {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .day-s {
+    font-size: 15px;
+    color: var(--c-muted);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+  .day-btn.is-on .day-s { color: #E3F2EC; }
+
+  #day-detail {
+    margin-top: 12px;
+    height: 112px;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  .day-line { font-size: 18px; color: var(--c-ink); line-height: 1.38; margin: 0; }
+  .day-who { font-size: 18px; font-weight: 700; color: var(--c-accent-ink); margin: 2px 0 0; }
+
+  #summary-card {
+    height: 340px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sum-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .tab-group { display: flex; gap: 6px; }
+  .tab-pill {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 99px;
+    background: var(--c-bg);
+    border: 1.5px solid var(--c-line);
+    color: var(--c-ink2);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .tab-pill.is-on {
+    background: var(--c-accent-soft);
+    border-color: var(--c-accent);
+    color: var(--c-accent-ink);
+  }
+  .sum-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .sum-row {
+    height: 42px;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: var(--c-bg);
+    display: grid;
+    grid-template-columns: 28px 136px 1fr 78px;
+    align-items: center;
+    gap: 10px;
+  }
+  .sum-rk { font-size: 18px; font-weight: 700; color: var(--c-accent-ink); text-align: center; font-variant-numeric: tabular-nums; }
+  .sum-name { font-size: 18px; font-weight: 700; color: var(--c-ink); white-space: nowrap; }
+  .sum-val { font-size: 18px; font-weight: 700; color: var(--c-ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .sum-empty {
+    margin: auto 0;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--c-bg);
+    font-size: 18px;
+    color: var(--c-ink2);
+    line-height: 1.5;
+    text-align: center;
+  }
+  #commit-msg {
+    margin-top: auto;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-accent-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #hw-card {
+    height: 582px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .hw-title { font-size: 20px; font-weight: 700; color: var(--c-ink); margin: 0 0 4px; }
+  .hw-sub { font-size: 18px; color: var(--c-ink2); line-height: 1.4; margin: 0 0 10px; }
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .q-preset {
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: var(--c-amber-soft);
+    border: 1.5px solid var(--c-amber-line);
+    color: var(--c-amber-ink);
+    font-size: 18px;
+    font-weight: 700;
+    transition: background-color 140ms ease;
+  }
+  .q-preset:hover { background: var(--c-amber-hover); }
+  .q-preset:disabled {
+    background: var(--c-disabled-bg);
+    border-color: var(--c-line);
+    color: var(--c-muted);
+    cursor: default;
+  }
+  .q-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  #q-input {
+    flex: 1;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--c-line);
+    background: var(--c-bg);
+    font-size: 18px;
+    color: var(--c-ink);
+  }
+  #q-input:disabled {
+    background: var(--c-disabled-bg);
+    border-color: var(--c-line);
+    color: var(--c-muted);
+    cursor: default;
+  }
+  #q-input:disabled::placeholder {
+    color: var(--c-muted);
+    opacity: 1;
+  }
+  #q-add { width: 82px; height: 44px; }
+  #q-warn {
+    height: 24px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-amber-ink);
+    margin: 0 0 6px;
+  }
+  #q-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .q-item {
+    min-height: 48px;
+    padding: 6px 10px 6px 12px;
+    border-radius: 10px;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .q-txt {
+    font-size: 18px;
+    color: var(--c-ink);
+    line-height: 1.3;
+    word-break: keep-all;
+  }
+  .q-del {
+    flex-shrink: 0;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    color: var(--c-ink2);
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .q-del:hover { background: #FEE2E2; border-color: #B91C1C; color: #7F1D1D; }
+  #q-empty {
+    margin: auto 0;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--c-bg);
+    font-size: 18px;
+    color: var(--c-muted);
+    text-align: center;
+    line-height: 1.48;
+  }
+  .end-right .fiction-note { margin-top: auto; text-align: right; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <main class="stage">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="meta-role">21기 첫 주 일정 · 이번 기수 결산</span>
+        <h1>첫 주 일정과 21기 결산 — 남은 질문은 인사팀이 내일 답합니다</h1>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="commit-btn">22기 표지에 남기기</button>
+      </div>
+    </header>
+    <div class="end-body">
+      <section class="end-left">
+        <div class="card" id="week-card" aria-label="21기 첫 주 달력">
+          <h2 class="card-title">21기 첫 주 달력 (12.07 ~ 12.11)</h2>
+          <div class="week-grid" id="week-grid"></div>
+          <div id="day-detail"></div>
+        </div>
+
+        <div class="card" id="summary-card" aria-label="가장 많이 손 든 말">
+          <div class="sum-head">
+            <h2 class="card-title">가장 많이 손 든 말</h2>
+            <div class="tab-group">
+              <button type="button" class="tab-pill is-on" id="tab-all">누적 Top 5</button>
+              <button type="button" class="tab-pill" id="tab-today">오늘 21기</button>
+            </div>
+          </div>
+          <div class="sum-list" id="sum-list"></div>
+          <div id="commit-msg"></div>
+        </div>
+      </section>
+
+      <section class="end-right">
+        <div class="card" id="hw-card" aria-label="인사팀 숙제">
+          <h2 class="hw-title">아직 답이 없는 질문 (인사팀 숙제)</h2>
+          <p class="hw-sub">오늘 다 못 다룬 질문은 내일 오전 '곳간톡'으로 답해 드립니다.</p>
+          <div class="preset-grid" id="preset-grid"></div>
+          <div class="q-input-row">
+            <input id="q-input" type="text" maxlength="36" autocomplete="off" spellcheck="false" placeholder="직접 질문을 적어 주세요">
+            <button type="button" class="btn btn-primary" id="q-add">추가</button>
+          </div>
+          <div id="q-warn"></div>
+          <div id="q-list"></div>
+        </div>
+        <p class="fiction-note">이 덱의 회사와 인물, 숫자는 지어낸 예시입니다.</p>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+(function () {
+  var S8 = { day: 0, tab: "all", draft: "", warn: "" };
+  var weekGrid = document.getElementById("week-grid");
+  var dayDetail = document.getElementById("day-detail");
+  var sumList = document.getElementById("sum-list");
+  var tabAll = document.getElementById("tab-all");
+  var tabToday = document.getElementById("tab-today");
+  var commitBtn = document.getElementById("commit-btn");
+  var commitMsg = document.getElementById("commit-msg");
+  var presetGrid = document.getElementById("preset-grid");
+  var qInput = document.getElementById("q-input");
+  var qAdd = document.getElementById("q-add");
+  var qWarn = document.getElementById("q-warn");
+  var qList = document.getElementById("q-list");
+
+  var wHtml = "";
+  O61.DATA.week.forEach(function (w, i) {
+    wHtml += '<button type="button" class="day-btn" data-day="' + i + '">' +
+      '<span class="day-d">' + w.day + '</span><span class="day-s meta-role">' + w.short + '</span></button>';
+  });
+  weekGrid.innerHTML = wHtml;
+
+  var pHtml = "";
+  O61.DATA.presets.forEach(function (pr) {
+    pHtml += '<button type="button" class="q-preset" data-q="' + pr.text + '">+ ' + pr.label + '</button>';
+  });
+  presetGrid.innerHTML = pHtml;
+
+  function render() {
+    O61.renderRail(8);
+    var dBtns = weekGrid.querySelectorAll(".day-btn");
+    for (var i = 0; i < dBtns.length; i++) {
+      dBtns[i].classList.toggle("is-on", i === S8.day);
+    }
+    var w = O61.DATA.week[S8.day] || O61.DATA.week[0];
+    dayDetail.innerHTML = '<p class="day-line">' + w.items[0] + '</p>' +
+      '<p class="day-line">' + w.items[1] + '</p>' +
+      '<p class="day-who">함께하는 분: ' + w.who + '</p>';
+
+    tabAll.classList.toggle("is-on", S8.tab === "all");
+    tabToday.classList.toggle("is-on", S8.tab === "today");
+
+    var ranked = O61.rank(S8.tab).slice(0, 5);
+    var today = O61.todayTotal();
+    var total = O61.priorTotal() + today;
+    if (S8.tab === "today" && ranked.length === 0) {
+      sumList.innerHTML = '<div class="sum-empty">아직 21기가 손 든 말이 없습니다.<br>3~6장 방에서 노란 말을 눌러 보세요.</div>';
+    } else {
+      var maxV = ranked.length ? (S8.tab === "today" ? ranked[0].hands : ranked[0].total) : 1;
+      var sHtml = "";
+      ranked.forEach(function (item, idx) {
+        var val = S8.tab === "today" ? item.hands : item.total;
+        var ratio = Math.max(0.08, val / maxV).toFixed(3);
+        sHtml += '<div class="sum-row">' +
+          '<span class="sum-rk">' + (idx + 1) + '</span>' +
+          '<span class="sum-name">' + item.term + '</span>' +
+          '<span class="bar-track"><span class="bar-fill' + (item.hands > 0 ? ' is-amber' : '') + '" style="transform:scaleX(' + ratio + ')"></span></span>' +
+          '<span class="sum-val">' + val + '회</span>' +
+        '</div>';
+      });
+      sumList.innerHTML = sHtml;
+    }
+
+    if (S.committedAt > 0) {
+      commitMsg.textContent = "22기 표지용으로 저장했습니다 · 21기 " + today + "회 (누적 " + total + "회)";
+      commitBtn.textContent = "22기 표지 저장됨";
+    } else {
+      commitMsg.textContent = "21기 총 " + today + "회 · 18~21기 누적 " + total + "회";
+      commitBtn.textContent = "22기 표지에 남기기";
+    }
+
+    var full = S.questions.length >= 4;
+    qInput.disabled = full;
+    qInput.placeholder = full ? "숙제는 4개까지 적을 수 있습니다" : "직접 질문을 적어 주세요";
+    qAdd.disabled = full;
+    var pBtns = presetGrid.querySelectorAll(".q-preset");
+    for (var j = 0; j < pBtns.length; j++) {
+      var pq = pBtns[j].getAttribute("data-q");
+      pBtns[j].disabled = full || S.questions.indexOf(pq) >= 0;
+    }
+    qWarn.textContent = S8.warn || (full ? "숙제는 4개까지 적을 수 있습니다." : "");
+    if (S.questions.length === 0) {
+      qList.innerHTML = '<div id="q-empty">아직 남은 질문이 없습니다.<br>위 단추를 누르거나 적어 두세요.</div>';
+    } else {
+      var qh = "";
+      S.questions.forEach(function (q, idx) {
+        qh += '<div class="q-item"><span class="q-txt">' + q.replace(/</g, "&lt;") + '</span>' +
+          '<button type="button" class="q-del" data-del="' + idx + '">삭제</button></div>';
+      });
+      qList.innerHTML = qh;
+    }
+  }
+
+  function addQuestion(text) {
+    var clean = String(text || "").trim().slice(0, 36);
+    if (!clean) {
+      S8.warn = "질문 내용을 한 글자 이상 적어 주세요.";
+      render();
+      return false;
+    }
+    if (S.questions.length >= 4) {
+      S8.warn = "숙제는 4개까지 적을 수 있습니다.";
+      render();
+      return false;
+    }
+    if (S.questions.indexOf(clean) >= 0) {
+      S8.warn = "이미 숙제에 적혀 있는 질문입니다.";
+      render();
+      return false;
+    }
+    S.questions.push(clean);
+    S8.warn = "";
+    O61.saveState(true);
+    render();
+    return true;
+  }
+
+  weekGrid.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".day-btn") : null;
+    if (!b) { return; }
+    S8.day = parseInt(b.getAttribute("data-day"), 10) || 0;
+    render();
+  });
+
+  tabAll.addEventListener("click", function () { S8.tab = "all"; render(); });
+  tabToday.addEventListener("click", function () { S8.tab = "today"; render(); });
+
+  presetGrid.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".q-preset") : null;
+    if (b) { addQuestion(b.getAttribute("data-q")); }
+  });
+
+  qInput.addEventListener("input", function (e) {
+    if (!e.isComposing) { S8.draft = qInput.value; }
+  });
+  qInput.addEventListener("compositionend", function () {
+    S8.draft = qInput.value;
+  });
+  qInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      if (addQuestion(qInput.value)) { qInput.value = ""; S8.draft = ""; }
+    }
+  });
+
+  qAdd.addEventListener("click", function () {
+    if (addQuestion(qInput.value)) { qInput.value = ""; S8.draft = ""; }
+  });
+
+  qList.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".q-del") : null;
+    if (!b) { return; }
+    var idx = parseInt(b.getAttribute("data-del"), 10);
+    if (!isNaN(idx) && idx >= 0 && idx < S.questions.length) {
+      S.questions.splice(idx, 1);
+      S8.warn = "";
+      O61.saveState(true);
+      render();
+    }
+  });
+
+  commitBtn.addEventListener("click", function () {
+    S.committedAt = Date.now();
+    O61.saveState(true);
+    render();
+  });
+
+  O61.registerPage({
+    render: render,
+    onZero: function () { S8.day = 0; S8.tab = "all"; S8.draft = ""; S8.warn = ""; qInput.value = ""; },
+    probe: function () {
+      var list = O61.rank(S8.tab);
+      var top1 = list.length ? list[0].id : "";
+      return "day=" + S8.day + ";tab=" + S8.tab + ";top1=" + top1 + ";today=" + O61.todayTotal() +
+        ";qCount=" + S.questions.length + ";committed=" + (S.committedAt > 0 ? 1 : 0);
+    }
+  });
+
+  O61.sync();
+  render();
+  PH.onShow(function () { O61.sync(); render(); });
+}());
+</script>
+</body>
+</html>

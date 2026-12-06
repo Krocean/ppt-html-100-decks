@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>표 다섯 장: 고르면 그 시연 장으로 가요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .flt-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .flt {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: var(--t-desk-card);
+    border: 1.5px solid var(--t-desk-line);
+    color: var(--t-desk-ink);
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .flt:hover { border-color: #6B7B95; }
+  .flt.is-on {
+    background: var(--t-accent);
+    border-color: var(--t-accent);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .cat-grid {
+    position: absolute;
+    left: 36px;
+    top: 90px;
+    width: 1208px;
+    height: 582px;
+    display: grid;
+    grid-template-columns: repeat(3, 389px);
+    grid-template-rows: repeat(2, 281px);
+    gap: 20px;
+  }
+
+  .tkt {
+    width: 389px;
+    height: 281px;
+    border-radius: 10px;
+    background: var(--t-paper);
+    border: 2px solid transparent;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  }
+  .tkt:hover { border-color: var(--t-accent); }
+  .tkt.is-match { background: var(--t-surface); border-color: var(--t-accent); }
+  .tkt.is-dim { background: #CFD5DF; border-color: #9BA4B4; }
+  .tkt.is-dim .tkt-head { background: #4B5361; }
+  .tkt.is-dim .tkt-title,
+  .tkt.is-dim .tkt-sum { color: #3D4552; }
+
+  .tkt-head {
+    height: 44px;
+    padding: 0 16px;
+    background: #111419;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .tkt-head-r { color: #CBD5E1; font-weight: 600; }
+
+  .tkt-body {
+    flex: 1;
+    padding: 14px 16px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tkt-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--t-ink);
+    line-height: 1.25;
+  }
+  .tkt-sum {
+    margin-top: 6px;
+    font-size: 18px;
+    color: var(--t-ink2);
+    line-height: 1.35;
+  }
+
+  .tkt-foot {
+    height: 68px;
+    padding: 0 16px;
+    border-top: 2px dashed var(--t-perf);
+    background: #E8ECF2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .tkt.is-dim .tkt-foot { background: #C4CBD6; }
+  .tkt-foot::before,
+  .tkt-foot::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--t-desk);
+  }
+  .tkt-foot::before { left: -10px; }
+  .tkt-foot::after { right: -10px; }
+
+  .tkt-stamp {
+    padding: 4px 12px;
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: 800;
+    border: 2px solid var(--t-perf);
+    color: var(--t-muted-ink);
+    background: var(--t-muted-bg);
+    white-space: nowrap;
+  }
+  .tkt-stamp.is-pass {
+    border-color: var(--t-pass);
+    color: var(--t-pass);
+    background: var(--t-pass-soft);
+    transform: rotate(-4deg);
+  }
+  .tkt-stamp.is-fail {
+    border-color: var(--t-fail);
+    color: var(--t-fail);
+    background: var(--t-fail-soft);
+    transform: rotate(-4deg);
+  }
+
+  /* Cell 6: Summary & Quick Nav Tile */
+  .sum-tile {
+    width: 389px;
+    height: 281px;
+    padding: 18px 20px;
+    border-radius: 10px;
+    background: var(--t-desk-card);
+    border: 2px solid var(--t-desk-line);
+    color: var(--t-desk-ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sum-k { font-size: 18px; font-weight: 600; color: var(--t-desk-sub); }
+  .sum-big { margin-top: 6px; font-size: 28px; font-weight: 800; color: #FFFFFF; }
+  .sum-big .c-pass { color: #34D399; }
+  .sum-big .c-fail { color: #F87171; }
+  .sum-sub { margin-top: 4px; font-size: 18px; color: var(--t-desk-sub); }
+  .flt-empty {
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #3A2A10;
+    color: #FDE68A;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .sum-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .sum-btns .btn-desk { height: 46px; padding: 0 10px; }
+</style>
+</head>
+<body>
+<main id="stage-root">
+  <header class="top-bar">
+    <div class="top-left">
+      <button type="button" class="btn-desk" data-goto="1">← 표지</button>
+      <h1 class="top-title">표 다섯 장: 고르면 그 시연 장으로 가요</h1>
+    </div>
+    <div class="top-right">
+      <div class="flt-group" id="fltGroup">
+        <button type="button" class="flt is-on tnum" data-flt="all">전체 5</button>
+        <button type="button" class="flt tnum" data-flt="pass">수락 0</button>
+        <button type="button" class="flt tnum" data-flt="fail">반려 0</button>
+        <button type="button" class="flt tnum" data-flt="none">미판정 5</button>
+      </div>
+      <button type="button" class="btn-desk is-accent" id="btnToReceipt" data-goto="9">영수증 →</button>
+    </div>
+  </header>
+
+  <section class="cat-grid" id="catGrid"></section>
+
+  <footer class="deck-foot" data-deco-text>
+    <span>티켓을 누르면 해당 시연 장(3~7장)으로 바로 이동하고, 찍힌 도장이 실시간 반영돼요.</span>
+    <span>2 / 9</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  flt: "all",
+  stories: D77.store.getAll().stories,
+  injected: false
+};
+
+function countMatch() {
+  var m = 0;
+  for (var i = 0; i < D77.STORIES.length; i++) {
+    var st = S.stories[D77.STORIES[i].id] || { stamp: "none", ac: ["idle", "idle", "idle"] };
+    if (S.flt === "all" || st.stamp === S.flt) { m++; }
+  }
+  return m;
+}
+
+function render() {
+  var sum = D77.calcSummary(S.stories, "WL-106");
+  var flts = document.querySelectorAll("#fltGroup .flt");
+  var labels = {
+    all: "전체 5",
+    pass: "수락 " + sum.passCnt,
+    fail: "반려 " + sum.failCnt,
+    none: "미판정 " + sum.noneCnt
+  };
+  for (var f = 0; f < flts.length; f++) {
+    var k = flts[f].getAttribute("data-flt");
+    flts[f].textContent = labels[k];
+    flts[f].classList.toggle("is-on", k === S.flt);
+  }
+
+  var matched = countMatch();
+  var html = "";
+  for (var i = 0; i < D77.STORIES.length; i++) {
+    var meta = D77.STORIES[i];
+    var st = S.stories[meta.id] || { stamp: "none", ac: ["idle", "idle", "idle"] };
+    var isMatch = (S.flt === "all" || st.stamp === S.flt);
+    var tCls = "tkt" + (S.flt !== "all" ? (isMatch ? " is-match" : " is-dim") : "");
+
+    var passAc = 0, failAc = 0;
+    for (var j = 0; j < 3; j++) {
+      if (st.ac[j] === "pass") { passAc++; }
+      else if (st.ac[j] === "fail") { failAc++; }
+    }
+    var acPillCls = failAc > 0 ? "pill-fail" : (passAc === 3 ? "pill-pass" : "pill-muted");
+    var acTxt = failAc > 0 ? ("빨간 조건 " + failAc) : ("조건 " + passAc + "/3");
+
+    var stCls = "tkt-stamp" + (st.stamp === "pass" ? " is-pass" : (st.stamp === "fail" ? " is-fail" : ""));
+    var stTxt = st.stamp === "pass" ? "수락" : (st.stamp === "fail" ? "반려" : "미판정");
+
+    html += '<button type="button" class="' + tCls + '" data-id="' + meta.id + '" data-goto="' + meta.slide + '">' +
+      '<div class="tkt-head tnum">' +
+        '<span>' + meta.code + ' · ' + meta.sp + ' SP</span>' +
+        '<span class="tkt-head-r">' + meta.owner + ' · ' + meta.slide + '장 →</span>' +
+      '</div>' +
+      '<div class="tkt-body">' +
+        '<div>' +
+          '<div class="tkt-title">' + D77.esc(meta.title) + '</div>' +
+          '<div class="tkt-sum">' + D77.esc(meta.summary) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tkt-foot">' +
+        '<span class="pill tnum ' + acPillCls + '">' + acTxt + '</span>' +
+        '<span class="' + stCls + '">' + stTxt + '</span>' +
+      '</div>' +
+    '</button>';
+  }
+
+  var emptyHtml = (S.flt !== "all" && matched === 0)
+    ? '<div class="flt-empty" id="fltEmpty">해당 상태의 표가 아직 없어요.</div>'
+    : '';
+
+  html += '<div class="sum-tile" id="summaryTile">' +
+    '<div>' +
+      '<div class="sum-k">지금까지 PO 판정 현황</div>' +
+      '<div class="sum-big tnum"><span class="c-pass">수락 ' + sum.passCnt + '</span> · <span class="c-fail">반려 ' + sum.failCnt + '</span></div>' +
+      '<div class="sum-sub tnum">미판정 ' + sum.noneCnt + '건 · 수락 포인트 ' + sum.passSp + ' / 17 SP (' + sum.pct + '%)</div>' +
+      emptyHtml +
+    '</div>' +
+    '<div class="sum-btns">' +
+      '<button type="button" class="btn-desk" data-goto="8">못 한 것(8장)</button>' +
+      '<button type="button" class="btn-desk is-accent" data-goto="9">영수증(9장)</button>' +
+    '</div>' +
+  '</div>';
+
+  document.getElementById("catGrid").innerHTML = html;
+}
+
+document.getElementById("fltGroup").addEventListener("click", function (e) {
+  var b = e.target.closest(".flt");
+  if (!b) { return; }
+  S.flt = b.getAttribute("data-flt");
+  render();
+});
+
+function refreshFromStore() {
+  if (!S.injected) {
+    S.stories = D77.store.getAll().stories;
+  }
+  render();
+}
+
+refreshFromStore();
+PH.onShow(function () {
+  S.injected = false;
+  refreshFromStore();
+});
+
+window.P77 = {
+  probe: function () {
+    var sum = D77.calcSummary(S.stories, "WL-106");
+    return "flt=" + S.flt + ";pass=" + sum.passCnt + ";fail=" + sum.failCnt +
+      ";none=" + sum.noneCnt + ";match=" + countMatch();
+  },
+  zero: function () {
+    S.flt = "all";
+    S.injected = true;
+    S.stories = {
+      s1: { rev: 0, stamp: "none", ac: ["idle", "idle", "idle"] },
+      s2: { rev: 0, stamp: "none", ac: ["idle", "idle", "idle"] },
+      s3: { rev: 0, stamp: "none", ac: ["idle", "idle", "idle"] },
+      s4: { rev: 0, stamp: "none", ac: ["idle", "idle", "idle"] },
+      s5: { rev: 0, stamp: "none", ac: ["idle", "idle", "idle"] }
+    };
+    render();
+  },
+  inject: function (map) {
+    S.injected = true;
+    var ids = ["s1", "s2", "s3", "s4", "s5"];
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      if (map && map[id]) {
+        S.stories[id] = {
+          rev: 1,
+          stamp: map[id].stamp || "none",
+          ac: map[id].ac || ["idle", "idle", "idle"]
+        };
+      }
+    }
+    render();
+  }
+};
+</script>
+</body>
+</html>

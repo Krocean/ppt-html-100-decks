@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다섯 가정의 1호점 근거</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .m5-grid { display: flex; gap: 20px; width: 1208px; height: 564px; }
+  .m5-left { width: 688px; height: 564px; display: flex; flex-direction: column; overflow: hidden; }
+  .m5-right { width: 500px; height: 564px; display: flex; flex-direction: column; gap: 14px; }
+
+  .ev-tbl thead th { padding: 9px 12px; border-top: none; }
+  .ev-tbl tbody td { padding: 10px 12px; height: 95px; vertical-align: middle; }
+  .ev-sub { display: block; font-size: 18px; color: var(--s-muted); margin-top: 2px; }
+
+  .ev-chart-panel { height: 294px; display: flex; flex-direction: column; }
+  .ev-chart-panel .panel-head { padding: 8px 14px; height: 40px; align-items: center; }
+
+  .ev-det { height: 256px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .ev-det-top { display: flex; justify-content: space-between; align-items: center; }
+  .ev-p { font-size: 18px; color: var(--s-ink); line-height: 1.45; }
+  .ev-box {
+    padding: 10px 12px; background: var(--s-head); border-left: 3px solid var(--s-accent);
+    font-size: 18px; color: var(--s-ink2); line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="doc-meta">필라테스 스튜디오 '숨결' 2호점 여신 심사 자료 · 신청액 8,000만 원</span>
+      <span class="doc-meta">SK-2026-01 · 2026. 12. 04. · 5 / 9</span>
+    </div>
+    <h1>다섯 가정은 모두 1호점 3년 실적의 하단값에서 보수적으로 잡았습니다</h1>
+  </header>
+
+  <main class="main">
+    <div class="m5-grid">
+      <section class="panel m5-left">
+        <div class="panel-head">
+          <span class="panel-title">5대 가정과 1호점 실측 대조 (행을 눌러 월별 추이 확인)</span>
+          <span class="tbl-unit">(2025.12~2026.11 실측)</span>
+        </div>
+        <table class="fin-tbl ev-tbl" id="ev-table">
+          <thead>
+            <tr>
+              <th>가정 항목</th>
+              <th class="r">1호점 실적</th>
+              <th class="r">2호점 채택</th>
+              <th class="r">보수 조정</th>
+            </tr>
+          </thead>
+          <tbody id="ev-tbody"></tbody>
+        </table>
+      </section>
+
+      <aside class="m5-right">
+        <div class="panel ev-chart-panel">
+          <div class="panel-head">
+            <span class="panel-title" id="evc-title">월 평균 객단가 12개월 실측</span>
+            <span class="tbl-unit" id="evc-unit">(단위 : 만 원)</span>
+          </div>
+          <svg id="ev-chart" width="498" height="252" viewBox="0 0 498 252"></svg>
+        </div>
+
+        <div class="panel ev-det" id="ev-detail">
+          <div class="ev-det-top">
+            <span class="panel-title" id="evd-title">객단가 근거</span>
+            <span class="badge is-ok" id="evd-badge" data-tip="1호점 최근 12개월 통장 입금 실측 기준">채택 22.0만 원</span>
+          </div>
+          <p class="ev-p" id="evd-src"></p>
+          <div class="ev-box" id="evd-note"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var SPECS = D01.DATA.specs;
+var MONTHS = D01.DATA.evMonths;
+var S = { sel: "price" };
+
+function getSpec(k) {
+  for (var i = 0; i < SPECS.length; i++) {
+    if (SPECS[i].key === k) { return SPECS[i]; }
+  }
+  return SPECS[0];
+}
+
+function drawChart(sp) {
+  var svg = document.getElementById("ev-chart");
+  while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+
+  var W = 498, H = 252;
+  var padL = 50, padR = 14, padT = 34, padB = 28;
+  var pw = W - padL - padR, ph = H - padT - padB;
+  var minV = sp.evMin, maxV = sp.evMax;
+  var adopt = D01.DATA.base[sp.key];
+
+  function yOf(v) { return padT + ((maxV - v) / (maxV - minV)) * ph; }
+
+  // Gridlines (clean integer ticks from spec)
+  var ticks = sp.evTicks || [minV, maxV];
+  for (var g = 0; g < ticks.length; g++) {
+    var gv = ticks[g];
+    var gy = yOf(gv);
+    svg.appendChild(D01.svgEl("line", {
+      x1: padL, y1: gy, x2: padL + pw, y2: gy,
+      stroke: g === 0 ? "#111827" : "#E5E7EB", "stroke-width": g === 0 ? "1.5" : "1"
+    }));
+    svg.appendChild(D01.svgEl("text", {
+      x: padL - 8, y: gy + 5, "text-anchor": "end", "class": "chart-tick"
+    }, String(gv)));
+  }
+
+  // 12 monthly bars
+  var slot = pw / 12;
+  var bw = 22;
+  for (var i = 0; i < 12; i++) {
+    var val = sp.evSeries[i];
+    var cx = padL + slot * i + slot / 2;
+    var by = yOf(val);
+    var bh = Math.max(2, yOf(minV) - by);
+    var isWorst = (sp.dir === "down" && val <= adopt + 0.01) || (sp.dir === "up" && val >= adopt - 0.01);
+    svg.appendChild(D01.svgEl("rect", {
+      x: cx - bw / 2, y: by, width: bw, height: bh, rx: "2",
+      fill: isWorst ? "#1B365D" : "#94A8C2"
+    }));
+    svg.appendChild(D01.svgEl("text", {
+      x: cx, y: H - 8, "text-anchor": "middle", "class": "chart-tick"
+    }, MONTHS[i]));
+  }
+
+  // Adopted reference line
+  var ay = yOf(adopt);
+  svg.appendChild(D01.svgEl("line", {
+    x1: padL, y1: ay, x2: padL + pw, y2: ay,
+    stroke: "#B91C1C", "stroke-width": "2", "stroke-dasharray": "6 4"
+  }));
+  // Legend callout in clean top area above all bars (never overlaps bars)
+  svg.appendChild(D01.svgEl("line", {
+    x1: padL, y1: 17, x2: padL + 24, y2: 17,
+    stroke: "#B91C1C", "stroke-width": "2.5", "stroke-dasharray": "5 3"
+  }));
+  svg.appendChild(D01.svgEl("text", {
+    x: padL + 32, y: 23, "text-anchor": "start", "class": "chart-lbl is-neg"
+  }, "2호점 채택 " + sp.evAdopt));
+}
+
+function render() {
+  var spSel = getSpec(S.sel);
+  S.sel = spSel.key;
+
+  var tbody = document.getElementById("ev-tbody");
+  var html = "";
+  for (var i = 0; i < SPECS.length; i++) {
+    var sp = SPECS[i];
+    var on = sp.key === S.sel;
+    html += '<tr class="is-click' + (on ? ' is-on' : '') + '" data-k="' + sp.key + '">' +
+      '<td><strong>' + sp.label + '</strong><span class="ev-sub">한계선 ' + sp.limitText + '</span></td>' +
+      '<td class="r">' + sp.evActual + '</td>' +
+      '<td class="r accent">' + sp.evAdopt + '</td>' +
+      '<td class="r">' + sp.evGap + '</td>' +
+    '</tr>';
+  }
+  tbody.innerHTML = html;
+
+  document.getElementById("evc-title").textContent = spSel.label + " — 1호점 최근 12개월";
+  document.getElementById("evc-unit").textContent = "(단위 : " + spSel.unit + ")";
+  document.getElementById("evd-title").textContent = spSel.label + " 산출 근거";
+  var badge = document.getElementById("evd-badge");
+  badge.textContent = "채택 " + spSel.evAdopt;
+  badge.setAttribute("data-tip", spSel.evTip);
+  document.getElementById("evd-src").textContent = spSel.evSource;
+  document.getElementById("evd-note").textContent = spSel.evNote;
+
+  drawChart(spSel);
+}
+
+document.getElementById("ev-tbody").addEventListener("click", function (e) {
+  var tr = e.target.closest("tr[data-k]");
+  if (!tr) { return; }
+  S.sel = tr.getAttribute("data-k");
+  render();
+});
+
+render();
+
+D01.zero = function () {
+  S.sel = "price";
+  render();
+};
+
+D01.probe = function () {
+  var sp = getSpec(S.sel);
+  return "sel=" + sp.key + ";adopt=" + D01.DATA.base[sp.key] + ";actual=" + sp.evActualNum;
+};
+</script>
+</body>
+</html>

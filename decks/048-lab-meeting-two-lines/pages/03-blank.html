@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>03 원인 — 두 줄 되돌림 실험</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Slide 3 layout */
+  .ctrl-card {
+    position: absolute;
+    left: 40px;
+    width: 556px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .ctrl-aug {
+    top: 140px;
+    height: 106px;
+  }
+
+  .ctrl-data {
+    top: 254px;
+    height: 92px;
+  }
+
+  .ctrl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ctrl-key {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--key);
+    white-space: nowrap;
+  }
+
+  .sw-grp {
+    display: flex;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .sw-btn {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    font-family: var(--font-mono);
+    font-size: 18px;
+  }
+
+  .sw-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+
+  .ctrl-cap {
+    font-size: 18px;
+    line-height: 1.28;
+    color: var(--ink-dim);
+  }
+
+  /* 2x2 Matrix (x 40..596, y 356..548) */
+  .mat-pane {
+    position: absolute;
+    left: 40px;
+    top: 356px;
+    width: 556px;
+    height: 192px;
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 100px 1fr 1fr;
+    grid-template-rows: 24px 1fr 1fr;
+    gap: 6px;
+    align-items: stretch;
+  }
+
+  .mat-corner {
+    font-size: 16px;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+  }
+
+  .mat-col {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: var(--ink-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .mat-row {
+    font-size: 18px;
+    line-height: 1.25;
+    color: var(--ink-dim);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .mat-row small {
+    font-size: 18px;
+    color: var(--ink-dim);
+  }
+
+  .cell {
+    appearance: none;
+    background: var(--bg-raise);
+    border: 2px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 80ms ease;
+  }
+
+  .cell:hover {
+    border-color: var(--line2);
+  }
+
+  .cell:active {
+    transform: scale(0.96);
+  }
+
+  .cell.is-here {
+    border-color: var(--accent);
+    background: var(--bg);
+  }
+
+  .cell-top {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    width: 100%;
+    white-space: nowrap;
+  }
+
+  .cell .v {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cell.is-here .v {
+    color: var(--accent);
+  }
+
+  .cell-d {
+    font-size: 18px;
+    color: var(--ink-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cell-d.is-good {
+    color: var(--ok);
+  }
+
+  .cell-nm {
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+
+  .cell.is-here .cell-nm {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Right curve pane (x 620..1240, y 140..548) */
+  .plot3-pane {
+    position: absolute;
+    left: 620px;
+    top: 140px;
+    width: 620px;
+    height: 408px;
+    overflow: hidden;
+  }
+
+  .plot3-hd {
+    height: 76px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .run-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .run-meta {
+    font-size: 18px;
+    color: var(--ink-dim);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .run-meta b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  #run-delta.is-good { color: var(--ok); }
+  #run-delta.is-zero { color: var(--ink-dim); }
+
+  #plot3 {
+    width: 618px;
+    height: 308px;
+    margin-top: 12px;
+  }
+
+  /* Bottom takeaway (y 560..690) */
+  .say-box {
+    position: absolute;
+    left: 40px;
+    top: 564px;
+    width: 1000px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #run-say {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .say-fixed {
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--ink-dim);
+  }
+
+  .back-wrap {
+    position: absolute;
+    right: 40px;
+    top: 564px;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="tabs" aria-label="슬라이드 이동">
+      <button type="button" class="tab" data-goto="1">01 이번 주</button>
+      <button type="button" class="tab" data-goto="2">02 주차</button>
+      <button type="button" class="tab is-here" aria-current="page">03 원인</button>
+      <button type="button" class="tab" data-goto="4">04 다음 주</button>
+    </nav>
+    <div class="top-meta">말소리 연구실 · 민가온 · 9주 2026-11-03</div>
+  </header>
+
+  <h1 class="title">증강을 다시 켜면 0.08, 데이터를 되돌리면 0.02 내려갑니다</h1>
+  <p class="sub">달라진 두 줄을 하나씩 6주 값으로 되돌려 40 에폭씩 다시 돌렸습니다.</p>
+
+  <section class="pane ctrl-card ctrl-aug" aria-label="spec_augment 되돌림 스위치">
+    <div class="ctrl-top">
+      <span class="ctrl-key">spec_augment</span>
+      <div class="sw-grp" role="group" aria-label="spec_augment 설정 선택">
+        <button type="button" id="aug0" class="btn sw-btn" aria-pressed="true">지금 · false</button>
+        <button type="button" id="aug1" class="btn sw-btn" aria-pressed="false">6주 · true</button>
+      </div>
+    </div>
+    <p class="ctrl-cap">7주 지시 ①(손실이 큰 발화 찾기)을 하느라 8주에 껐고, 다시 켜지 않았습니다.</p>
+  </section>
+
+  <section class="pane ctrl-card ctrl-data" aria-label="train_manifest 되돌림 스위치">
+    <div class="ctrl-top">
+      <span class="ctrl-key">train_manifest</span>
+      <div class="sw-grp" role="group" aria-label="train_manifest 설정 선택">
+        <button type="button" id="data0" class="btn sw-btn" aria-pressed="true">지금 · train_v2</button>
+        <button type="button" id="data1" class="btn sw-btn" aria-pressed="false">6주 · train_v1</button>
+      </div>
+    </div>
+    <p class="ctrl-cap">6주 지시 ①대로 7주에 통화 음성 90시간을 더했습니다.</p>
+  </section>
+
+  <section class="pane mat-pane" aria-label="설정 조합별 최저 검증 손실 비교표">
+    <div class="mat-corner">설정</div>
+    <div class="mat-col">train_v2 (지금)</div>
+    <div class="mat-col">train_v1 (6주)</div>
+
+    <div class="mat-row"><span>증강 끔</span><small>(지금)</small></div>
+    <button type="button" id="cellD" class="cell is-here" data-run="D">
+      <div class="cell-top"><b class="v mono">0.41</b><span class="cell-d">기준</span></div>
+      <span class="cell-nm">지금</span>
+    </button>
+    <button type="button" id="cellB" class="cell" data-run="B">
+      <div class="cell-top"><b class="v mono">0.39</b><span class="cell-d is-good">지금보다 −0.02</span></div>
+      <span class="cell-nm">데이터만 되돌림</span>
+    </button>
+
+    <div class="mat-row"><span>증강 켬</span><small>(6주)</small></div>
+    <button type="button" id="cellC" class="cell" data-run="C">
+      <div class="cell-top"><b class="v mono">0.33</b><span class="cell-d is-good">지금보다 −0.08</span></div>
+      <span class="cell-nm">증강만 되돌림</span>
+    </button>
+    <button type="button" id="cellA" class="cell" data-run="A">
+      <div class="cell-top"><b class="v mono">0.31</b><span class="cell-d is-good">지금보다 −0.10</span></div>
+      <span class="cell-nm">둘 다 되돌림</span>
+    </button>
+  </section>
+
+  <section class="pane plot3-pane" aria-label="실험별 손실 곡선">
+    <div class="plot3-hd">
+      <div id="run-name" class="run-name">지금 설정 그대로</div>
+      <div class="run-meta">최저 <b id="run-best" class="mono">0.41</b> · <span id="run-ep" class="mono">16</span>/40 에폭 · CER <span id="run-cer" class="mono">13.1</span>% · 지금보다 <b id="run-delta" class="mono is-zero">0.00</b></div>
+    </div>
+    <svg id="plot3" class="plot-svg" viewBox="0 0 620 308" role="img" aria-label="설정 조합별 검증 손실과 학습 손실 비교 곡선">
+      <defs>
+        <clipPath id="clip-plot3">
+          <rect x="52" y="12" width="552" height="262"/>
+        </clipPath>
+      </defs>
+      <g id="plot-grid-layer"></g>
+      <g id="plot-curves">
+        <path id="g-now" class="curve-ghost is-hide" clip-path="url(#clip-plot3)"/>
+      </g>
+      <g class="plot-legend">
+        <line x1="400" y1="22" x2="424" y2="22" class="curve-val"/>
+        <text x="432" y="28" class="plot-legend-txt">검증 손실(이 실험)</text>
+        <line x1="400" y1="48" x2="424" y2="48" class="curve-train"/>
+        <text x="432" y="54" class="plot-legend-txt">학습 손실(이 실험)</text>
+        <g id="leg-now" class="is-hide">
+          <line x1="400" y1="74" x2="424" y2="74" class="curve-ghost"/>
+          <text x="432" y="80" class="plot-legend-txt">검증 손실(지금 설정)</text>
+        </g>
+        <g id="leg-w6">
+          <line x1="400" y1="100" x2="424" y2="100" class="curve-w6"/>
+          <text x="432" y="106" class="plot-legend-txt">검증 손실(6주의 기록)</text>
+        </g>
+      </g>
+    </svg>
+  </section>
+
+  <div class="say-box">
+    <p id="run-say">검증 손실은 16 에폭에서 0.41 을 찍고 다시 오릅니다. 학습 손실은 0.08 까지 내려갑니다.</p>
+    <p class="say-fixed">증강을 끈 두 실험만 16~18 에폭 뒤로 검증 손실이 다시 오릅니다. 남은 0.02 는 v2 전사 오류로 보고 있습니다(들어 본 40개 가운데 11개).</p>
+  </div>
+
+  <div class="back-wrap">
+    <button type="button" id="back3" class="btn" hidden aria-label="지금 설정인 실험 D로 돌아가기">지금 설정으로</button>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { data: 0, aug: 0 };
+
+var SVG_NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs) {
+  var el = document.createElementNS(SVG_NS, tag);
+  for (var k in attrs) {
+    if (attrs.hasOwnProperty(k)) { el.setAttribute(k, attrs[k]); }
+  }
+  return el;
+}
+
+var plotGrid = document.getElementById("plot-grid-layer");
+var plotCurves = document.getElementById("plot-curves");
+var gNowEl = document.getElementById("g-now");
+var legNowEl = document.getElementById("leg-now");
+var legW6El = document.getElementById("leg-w6");
+var runGroups = {};
+var RUN_KEYS = ["D", "B", "C", "A"];
+var CELL_SHORT = { D: "지금", B: "데이터만 되돌림", C: "증강만 되돌림", A: "둘 다 되돌림" };
+
+(function buildChartAndCells() {
+  var yVals = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2];
+  for (var i = 0; i < yVals.length; i++) {
+    var yv = yVals[i];
+    var yy = LAB.Y(yv).toFixed(1);
+    plotGrid.appendChild(svgEl("line", {
+      x1: "52", y1: yy, x2: "604", y2: yy,
+      "class": yv === 0 ? "plot-axis" : "plot-grid"
+    }));
+    var yt = svgEl("text", {
+      x: "44", y: (LAB.Y(yv) + 5).toFixed(1),
+      "text-anchor": "end", "class": "plot-tick"
+    });
+    yt.textContent = yv.toFixed(1);
+    plotGrid.appendChild(yt);
+  }
+
+  var xVals = [0, 10, 20, 30, 40];
+  for (var j = 0; j < xVals.length; j++) {
+    var xv = xVals[j];
+    var xx = LAB.X(xv).toFixed(1);
+    plotGrid.appendChild(svgEl("line", {
+      x1: xx, y1: "12", x2: xx, y2: "274",
+      "class": xv === 0 ? "plot-axis" : "plot-grid"
+    }));
+    if (xv < 40) {
+      var xt = svgEl("text", {
+        x: xx, y: "295",
+        "text-anchor": "middle", "class": "plot-tick"
+      });
+      xt.textContent = String(xv);
+      plotGrid.appendChild(xt);
+    }
+  }
+
+  var xt40 = svgEl("text", {
+    x: "616", y: "295",
+    "text-anchor": "end", "class": "plot-tick"
+  });
+  xt40.textContent = "40 에폭";
+  plotGrid.appendChild(xt40);
+
+  var baseBest = LAB.best(LAB.RUNS.D.val);
+  gNowEl.setAttribute("d", LAB.path(LAB.RUNS.D.val));
+
+  for (var r = 0; r < RUN_KEYS.length; r++) {
+    var rk = RUN_KEYS[r];
+    var runObj = LAB.RUNS[rk];
+    var b = LAB.best(runObj.val);
+    var bx = LAB.X(b.e).toFixed(1);
+    var by = LAB.Y(b.v).toFixed(1);
+
+    var g = svgEl("g", { "class": "plot-grp run", "data-run": rk });
+    g.appendChild(svgEl("path", { "class": "curve-train", d: LAB.path(runObj.train), "clip-path": "url(#clip-plot3)" }));
+    g.appendChild(svgEl("path", { "class": "curve-val", d: LAB.path(runObj.val), "clip-path": "url(#clip-plot3)" }));
+    g.appendChild(svgEl("line", { "class": "best-drop", x1: bx, y1: by, x2: bx, y2: "274" }));
+    g.appendChild(svgEl("circle", { "class": "best-dot", cx: bx, cy: by, r: "6" }));
+    plotCurves.appendChild(g);
+    runGroups[rk] = g;
+
+    /* Populate 2x2 cell values from LAB.RUNS */
+    var cell = document.getElementById("cell" + rk);
+    cell.querySelector(".v").textContent = LAB.f2(b.v);
+    var cd = cell.querySelector(".cell-d");
+    var dStr = LAB.dispDelta(b.v, baseBest.v);
+    if (rk === "D") {
+      cd.textContent = "기준";
+      cd.classList.remove("is-good");
+    } else {
+      cd.textContent = "지금보다 " + dStr;
+      cd.classList.add("is-good");
+    }
+    cell.querySelector(".cell-nm").textContent = CELL_SHORT[rk];
+    cell.setAttribute("aria-label", "실험 " + rk + ", " + runObj.name + ", 최저 검증 손실 " + LAB.f2(b.v) + (rk === "D" ? ", 기준" : ", 지금보다 " + dStr));
+  }
+
+  /* #g-w6 placed AFTER g.run groups so week-6 dotted line stays visible on top */
+  plotCurves.appendChild(svgEl("path", {
+    id: "g-w6",
+    "class": "curve-w6",
+    d: LAB.path(LAB.week(6).val),
+    "clip-path": "url(#clip-plot3)"
+  }));
+})();
+
+var aug0El = document.getElementById("aug0");
+var aug1El = document.getElementById("aug1");
+var data0El = document.getElementById("data0");
+var data1El = document.getElementById("data1");
+var runNameEl = document.getElementById("run-name");
+var runBestEl = document.getElementById("run-best");
+var runEpEl = document.getElementById("run-ep");
+var runCerEl = document.getElementById("run-cer");
+var runDeltaEl = document.getElementById("run-delta");
+var runSayEl = document.getElementById("run-say");
+var back3El = document.getElementById("back3");
+
+function pick(data, aug) {
+  if ((data !== 0 && data !== 1) || (aug !== 0 && aug !== 1)) { return; }
+  S.data = data;
+  S.aug = aug;
+  render();
+}
+
+function render() {
+  var rk = LAB.runOf(S.data, S.aug);
+  var runObj = LAB.RUNS[rk];
+  var isD = (rk === "D");
+  var b = LAB.best(runObj.val);
+  var baseB = LAB.best(LAB.RUNS.D.val);
+  var dRaw = LAB.delta(b.v, baseB.v);
+
+  aug0El.setAttribute("aria-pressed", String(S.aug === 0));
+  aug1El.setAttribute("aria-pressed", String(S.aug === 1));
+  data0El.setAttribute("aria-pressed", String(S.data === 0));
+  data1El.setAttribute("aria-pressed", String(S.data === 1));
+
+  for (var i = 0; i < RUN_KEYS.length; i++) {
+    var k = RUN_KEYS[i];
+    document.getElementById("cell" + k).classList.toggle("is-here", k === rk);
+    runGroups[k].classList.toggle("is-on", k === rk);
+  }
+
+  gNowEl.classList.toggle("is-hide", isD);
+  legNowEl.classList.toggle("is-hide", isD);
+  legW6El.setAttribute("transform", isD ? "translate(0,-26)" : "");
+  back3El.hidden = isD;
+
+  runNameEl.textContent = runObj.name;
+  runBestEl.textContent = LAB.f2(b.v);
+  runEpEl.textContent = String(b.e);
+  runCerEl.textContent = runObj.cer.toFixed(1);
+  runDeltaEl.textContent = dRaw.replace("-", "\u2212");
+  runDeltaEl.className = "mono " + (dRaw.charAt(0) === "-" ? "is-good" : "is-zero");
+  runSayEl.textContent = runObj.say;
+}
+
+function probe() {
+  var data = data1El.getAttribute("aria-pressed") === "true" ? 1 : 0;
+  var aug = aug1El.getAttribute("aria-pressed") === "true" ? 1 : 0;
+  var rk = LAB.runOf(data, aug);
+  var b = LAB.best(LAB.RUNS[rk].val);
+  var baseB = LAB.best(LAB.RUNS.D.val);
+  var onEl = document.querySelector("g.run.is-on");
+  var cellEl = document.querySelector(".cell.is-here");
+  return "run=" + rk +
+    ";data=" + data +
+    ";aug=" + aug +
+    ";best=" + LAB.txt("#run-best") + "@" + LAB.txt("#run-ep") +
+    ";delta=" + LAB.delta(b.v, baseB.v) +
+    ";cer=" + LAB.txt("#run-cer") +
+    ";on=" + (onEl ? onEl.dataset.run : "") +
+    ";cell=" + (cellEl ? cellEl.dataset.run : "");
+}
+
+aug0El.addEventListener("click", function () { pick(S.data, 0); });
+aug1El.addEventListener("click", function () { pick(S.data, 1); });
+data0El.addEventListener("click", function () { pick(0, S.aug); });
+data1El.addEventListener("click", function () { pick(1, S.aug); });
+
+for (var ci = 0; ci < RUN_KEYS.length; ci++) {
+  (function (k) {
+    document.getElementById("cell" + k).addEventListener("click", function () {
+      pick(LAB.RUNS[k].data, LAB.RUNS[k].aug);
+    });
+  })(RUN_KEYS[ci]);
+}
+
+back3El.addEventListener("click", function () { pick(0, 0); });
+
+render();
+</script>
+</body>
+</html>

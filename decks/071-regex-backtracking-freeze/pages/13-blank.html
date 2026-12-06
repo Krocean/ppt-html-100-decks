@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>돌아가서 내 코드의 정규식을 확인하는 다섯 줄 점검표입니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .chk-card {
+    flex: 1 1 auto;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 0;
+  }
+  .chk-top {
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ed-border);
+  }
+  .chk-top-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .chk-count {
+    font-family: var(--ed-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ed-amber);
+  }
+  .chk-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .chk-list {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .chk-row {
+    width: 100%;
+    height: 82px;
+    padding: 0 18px;
+    border-radius: 6px;
+    border: 1px solid var(--ed-border);
+    background: var(--ed-bg);
+    color: var(--ed-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 140ms ease-out, background-color 140ms ease-out;
+  }
+  .chk-row:hover { border-color: var(--ed-border-hi); background: var(--ed-elev); }
+  .chk-row.is-done {
+    background: var(--ed-green-bg);
+    border-color: var(--ed-green);
+  }
+  .chk-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .chk-box {
+    font-family: var(--ed-mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ed-ink2);
+    width: 44px;
+    flex-shrink: 0;
+  }
+  .chk-row.is-done .chk-box { color: var(--ed-green); }
+  .chk-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ed-ink);
+    white-space: nowrap;
+  }
+  .chk-row.is-done .chk-title { color: var(--ed-ink2); }
+  .chk-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    font-family: var(--ed-mono);
+    font-size: 18px;
+  }
+  .pill-bad {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--ed-red-bg);
+    border: 1px solid var(--ed-red);
+    color: var(--ed-red);
+    white-space: nowrap;
+  }
+  .pill-good {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--ed-green-bg);
+    border: 1px solid var(--ed-green);
+    color: var(--ed-green);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">13-regex-audit-checklist.md</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 13 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title">돌아가서 내 코드의 정규식을 확인하는 <em>다섯 줄 점검표</em>입니다</h1>
+  </div>
+
+  <div class="ed-stage">
+    <div class="panel-hi chk-card">
+      <div class="chk-top">
+        <div class="chk-top-left">
+          <span class="chk-count" id="chk-count">확인한 항목 0 / 5</span>
+          <span class="badge badge-green" id="chk-done-badge" style="display:none;">다섯 항목 모두 확인 완료</span>
+        </div>
+        <div class="chk-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="chk-all">모두 표시</button>
+          <button type="button" class="btn btn-sm" id="chk-reset">초기화</button>
+        </div>
+      </div>
+
+      <div class="chk-list" id="chk-list"></div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>Takeaway Audit Card</span>
+      <span>PH.keep saved</span>
+    </div>
+    <div class="ed-status-right">
+      <span>서도현 · 마루예약</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var ITEMS = R71.DATA.CHECKLIST;
+
+function normChecks(v) {
+  if (!Array.isArray(v) || v.length !== ITEMS.length) { return [0, 0, 0, 0, 0]; }
+  return v.map(function (x) { return x ? 1 : 0; });
+}
+
+var S = { checks: normChecks(PH.kept("checks", [0, 0, 0, 0, 0])) };
+
+var listEl = document.getElementById("chk-list");
+var ROW_ELS = [];
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+for (var i = 0; i < ITEMS.length; i++) {
+  var it = ITEMS[i];
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "chk-row";
+  btn.setAttribute("data-i", String(i));
+  btn.innerHTML =
+    '<div class="chk-left">' +
+    '<span class="chk-box">[ ]</span>' +
+    '<span class="chk-title">' + esc(it.title) + '</span>' +
+    '</div>' +
+    '<div class="chk-right">' +
+    '<span class="pill-bad">' + esc(it.bad) + '</span>' +
+    '<span class="c-ink2">→</span>' +
+    '<span class="pill-good">' + esc(it.good) + '</span>' +
+    '</div>';
+  listEl.appendChild(btn);
+  ROW_ELS.push(btn);
+}
+
+function render() {
+  var done = 0;
+  for (var i = 0; i < ROW_ELS.length; i++) {
+    var on = S.checks[i] === 1;
+    if (on) { done++; }
+    ROW_ELS[i].className = on ? "chk-row is-done" : "chk-row";
+    ROW_ELS[i].querySelector(".chk-box").textContent = on ? "[✓]" : "[ ]";
+  }
+  document.getElementById("chk-count").textContent = "확인한 항목 " + done + " / " + ITEMS.length;
+  document.getElementById("chk-done-badge").style.display = done === ITEMS.length ? "inline-flex" : "none";
+}
+
+listEl.addEventListener("click", function (e) {
+  var r = e.target.closest("button.chk-row");
+  if (!r) { return; }
+  e.stopPropagation();
+  var idx = parseInt(r.getAttribute("data-i"), 10);
+  S.checks[idx] = S.checks[idx] ? 0 : 1;
+  PH.keep("checks", S.checks);
+  render();
+});
+
+document.getElementById("chk-all").addEventListener("click", function (e) {
+  e.stopPropagation();
+  S.checks = [1, 1, 1, 1, 1];
+  PH.keep("checks", S.checks);
+  render();
+});
+
+document.getElementById("chk-reset").addEventListener("click", function (e) {
+  e.stopPropagation();
+  S.checks = [0, 0, 0, 0, 0];
+  PH.keep("checks", null);
+  render();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

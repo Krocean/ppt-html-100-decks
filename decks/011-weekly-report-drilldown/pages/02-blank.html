@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>지표 표</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* 2장: 지표 표 (결정적 장면) */
+  #crumbs {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 36px;
+    max-width: 1060px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .crumb {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    color: #595959;
+    font-size: 18px;
+    font-weight: 400;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .crumb:first-child {
+    padding-left: 0;
+  }
+
+  .crumb:hover {
+    background: #FFF8E5;
+    color: #222222;
+  }
+
+  .crumb.is-cur {
+    color: #222222;
+    font-weight: 700;
+  }
+
+  .crumb-pct {
+    margin-left: 5px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
+    color: #595959;
+  }
+
+  .crumb-pct.red {
+    color: #C00000;
+    font-weight: 700;
+  }
+
+  .crumb-sep {
+    margin: 0 4px;
+    color: #7F7F7F;
+    font-size: 18px;
+    user-select: none;
+  }
+
+  .crumb-flip {
+    animation: flipCrumb 260ms cubic-bezier(0, 0, .32, 1) both;
+  }
+
+  /* 메인 지표 표: y 44 ~ 390 (border-collapse 바깥선 포함 1200px 안쪽) */
+  #tbl {
+    position: absolute;
+    left: 1px;
+    top: 44px;
+    width: 1198px;
+  }
+
+  #tbl thead th.th-num {
+    text-align: right;
+    padding: 0 16px;
+  }
+
+  #tbl thead th.th-hw {
+    padding: 0 8px 0 10px;
+  }
+
+  #tbl tbody tr {
+    height: 44px;
+    background: #FFFFFF;
+  }
+
+  #tbl tbody tr.row-in {
+    animation: rowIn 200ms ease-out both;
+  }
+
+  #tbl tbody tr:hover td,
+  #tbl tbody tr:focus-within td {
+    background: #FFF8E5;
+  }
+
+  #tbl tbody td {
+    height: 44px;
+    padding: 0;
+  }
+
+  #tbl td.col-name {
+    padding: 0 12px;
+    font-size: 20px;
+    color: #222222;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .row-label {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    vertical-align: middle;
+  }
+
+  .unit {
+    margin-left: 6px;
+    font-size: 18px;
+    color: #595959;
+    font-weight: 400;
+  }
+
+  button.term {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #222222;
+    font-size: 20px;
+    font-weight: 400;
+    cursor: help;
+    vertical-align: middle;
+  }
+
+  button.term[data-tip] {
+    border-bottom: 0;
+  }
+
+  button.term span {
+    border-bottom: 1px dashed #7F7F7F;
+    line-height: 1.2;
+  }
+
+  button.term:hover span {
+    border-bottom-color: #5B3A29;
+  }
+
+  /* 숫자 칸 단추: 칸 전체 (170 x 44) */
+  button.num {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    height: 44px;
+    padding: 0 16px;
+    border: 0;
+    background: transparent;
+    font-size: 20px;
+    font-weight: 400;
+    color: #222222;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  button.num.red {
+    color: #C00000;
+    font-weight: 700;
+  }
+
+  button.num.drillable span {
+    border-bottom: 1px dashed #7F7F7F;
+    line-height: 1.25;
+  }
+
+  button.num.red.drillable span {
+    border-bottom-color: #C00000;
+  }
+
+  /* 숙제 칸 */
+  #tbl td.col-hw {
+    padding: 0 4px 0 8px;
+  }
+
+  .hw-wrap {
+    display: flex;
+    align-items: center;
+    height: 44px;
+  }
+
+  button.hwb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 106px;
+    height: 36px;
+    padding: 0 6px;
+    border: 1px solid #BFBFBF;
+    border-radius: 2px;
+    background: #FFFFFF;
+    color: #595959;
+    font-size: 18px;
+    font-weight: 400;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  button.hwb:hover {
+    border-color: #7F7F7F;
+    color: #222222;
+  }
+
+  button.hwb.is-stamped {
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  .sub-hw {
+    margin-left: 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #C00000;
+    white-space: nowrap;
+  }
+
+  /* 원인 / 안내 영역: y 400 ~ 470 */
+  #cause {
+    position: absolute;
+    left: 0;
+    top: 400px;
+    width: 1200px;
+    height: 70px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .cause-bar {
+    width: 6px;
+    height: 62px;
+    background: #C00000;
+    flex-shrink: 0;
+    margin-right: 14px;
+    transform-origin: top center;
+  }
+
+  .cause-bar.is-anim {
+    animation: barGrow 200ms ease-out both;
+  }
+
+  .cause-txt {
+    font-size: 22px;
+    font-weight: 700;
+    color: #222222;
+    line-height: 1.4;
+  }
+
+  .cause-txt.is-anim {
+    animation: fadeIn 240ms ease-out 120ms both;
+  }
+
+  #guide {
+    font-size: 20px;
+    color: #595959;
+    line-height: 1.45;
+  }
+
+  /* 아래 제어 줄: y 484 ~ 528 (오른쪽 1040~1200 비움) */
+  #up {
+    position: absolute;
+    left: 0;
+    top: 484px;
+    width: 150px;
+    height: 44px;
+  }
+
+  #clear {
+    position: absolute;
+    left: 162px;
+    top: 484px;
+    width: 130px;
+    height: 44px;
+  }
+
+  #hwn {
+    position: absolute;
+    left: 308px;
+    top: 484px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 18px;
+    color: #595959;
+    white-space: nowrap;
+  }
+
+  #hwn.has-hw {
+    color: #222222;
+    font-weight: 700;
+  }
+
+  #def {
+    position: absolute;
+    left: 470px;
+    top: 484px;
+    width: 560px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 18px;
+    color: #595959;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <nav id="crumbs" aria-label="탐색 경로"></nav>
+
+  <table id="tbl" class="rpt-tbl">
+    <colgroup>
+      <col style="width:329px">
+      <col style="width:170px">
+      <col style="width:170px">
+      <col style="width:170px">
+      <col style="width:170px">
+      <col style="width:189px">
+    </colgroup>
+    <thead>
+      <tr>
+        <th id="th-name">지표</th>
+        <th class="th-num">48주차</th>
+        <th class="th-num">49주차</th>
+        <th class="th-num">증감</th>
+        <th class="th-num">증감률</th>
+        <th class="th-hw">숙제</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <div id="cause"></div>
+
+  <button type="button" id="up" class="btn">&#9664; 한 단계 위로</button>
+  <button type="button" id="clear" class="btn">숙제 지우기</button>
+  <div id="hwn">숙제 0건</div>
+  <div id="def"></div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var TIPS = {
+  "구독 시작": "요금제를 고르고 ‘구독 시작’을 누른 횟수입니다.",
+  "결제 시도": "결제 단추를 누른 횟수입니다. 카드와 간편결제를 합칩니다.",
+  "간편결제 승인": "간편결제로 낸 결제 가운데 승인이 난 건수입니다.",
+  "자연 유입": "검색 결과와 주소를 직접 쳐서 들어온 방문입니다.",
+  "원두가 남음": "지난 배송분을 다 마시지 못했다는 해지 사유입니다."
+};
+
+function cleanHw(raw) {
+  if (!Array.isArray(raw)) { return []; }
+  var out = [], seen = {}, i, k;
+  for (i = 0; i < raw.length; i++) {
+    k = raw[i];
+    if (typeof k === "string" && k !== "" && WK.node(k) && !seen[k]) {
+      seen[k] = true;
+      out.push(k);
+      if (out.length >= 5) { break; }
+    }
+  }
+  return out;
+}
+
+var S = {
+  at: "",
+  hw: cleanHw(PH.kept("hw", [])),
+  arm: 0
+};
+
+shSet("hw", S.hw);
+
+var uiMsg = "";
+var pendingFlip = null;
+var animRows = false;
+var animCause = false;
+var stampedKey = "";
+
+function colHeader(at) {
+  if (!at) { return "지표"; }
+  if (at === "visit" || at === "new") { return "유입 경로"; }
+  if (at === "churn") { return "해지 사유"; }
+  if (at === "active" || at === "rev") { return "요금제"; }
+  var segs = at.split("/");
+  if (segs[0] === "new" && segs.length === 2) { return "결제 단계"; }
+  return "요일";
+}
+
+function subHwCount(key) {
+  var prefix = key + "/", c = 0, i;
+  for (i = 0; i < S.hw.length; i++) {
+    if (S.hw[i].indexOf(prefix) === 0) { c++; }
+  }
+  return c;
+}
+
+function makeCrumbChain(at) {
+  var chain = [""], segs, cur, i;
+  if (at) {
+    segs = at.split("/");
+    cur = "";
+    for (i = 0; i < segs.length; i++) {
+      cur = cur ? cur + "/" + segs[i] : segs[i];
+      chain.push(cur);
+    }
+  }
+  return chain;
+}
+
+function render() {
+  var curNode = WK.node(S.at) || WK.node("");
+  S.at = curNode.key;
+
+  /* 1. 길 (#crumbs) */
+  var crumbsEl = document.getElementById("crumbs");
+  crumbsEl.textContent = "";
+  var chain = makeCrumbChain(S.at);
+  var i, ck, cn, cb, cp, sep, lastBtn = null;
+
+  for (i = 0; i < chain.length; i++) {
+    if (i > 0) {
+      sep = document.createElement("span");
+      sep.className = "crumb-sep";
+      sep.textContent = "\u203A";
+      crumbsEl.appendChild(sep);
+    }
+    ck = chain[i];
+    cn = WK.node(ck);
+    cb = document.createElement("button");
+    cb.type = "button";
+    cb.id = "c-" + i;
+    cb.className = "crumb" + (i === chain.length - 1 ? " is-cur" : "");
+    cb.setAttribute("data-go", ck);
+    cb.appendChild(document.createTextNode(cn.label));
+    if (i > 0) {
+      cp = WK.parts(ck);
+      var pctSpan = document.createElement("span");
+      pctSpan.className = "crumb-pct" + (cp.red ? " red" : "");
+      pctSpan.textContent = cp.pStr;
+      cb.appendChild(pctSpan);
+    }
+    crumbsEl.appendChild(cb);
+    lastBtn = cb;
+  }
+
+  /* FLIP 애니메이션 (내려갈 때만) */
+  if (pendingFlip && lastBtn && !PH.still()) {
+    var toRect = lastBtn.getBoundingClientRect();
+    var dx = Math.round(pendingFlip.left - toRect.left);
+    var dy = Math.round(pendingFlip.top - toRect.top);
+    lastBtn.style.setProperty("--dx", dx + "px");
+    lastBtn.style.setProperty("--dy", dy + "px");
+    lastBtn.classList.add("crumb-flip");
+  }
+  pendingFlip = null;
+
+  /* 2. 표 (#tbl) */
+  document.getElementById("th-name").textContent = colHeader(S.at);
+  var tbody = document.getElementById("tbody");
+  tbody.textContent = "";
+
+  var kids = curNode.kids;
+  for (i = 0; i < kids.length; i++) {
+    var k = kids[i];
+    var kn = WK.node(k);
+    var kp = WK.parts(k);
+    var kidId = WK.id(k);
+    var drillable = kn.kids.length > 0;
+    var stamped = S.hw.indexOf(k) >= 0;
+    var subCnt = subHwCount(k);
+
+    var tr = document.createElement("tr");
+    tr.id = "r-" + kidId;
+    if (animRows) {
+      tr.className = "row-in";
+      tr.style.animationDelay = (i * 30) + "ms";
+    }
+
+    /* 이름 칸 */
+    var tdName = document.createElement("td");
+    tdName.className = "col-name";
+    if (Object.prototype.hasOwnProperty.call(TIPS, kn.label)) {
+      var termBtn = document.createElement("button");
+      termBtn.type = "button";
+      termBtn.className = "term";
+      termBtn.setAttribute("data-tip", TIPS[kn.label]);
+      var tSpan = document.createElement("span");
+      tSpan.textContent = kn.label;
+      termBtn.appendChild(tSpan);
+      tdName.appendChild(termBtn);
+    } else {
+      var lblSpan = document.createElement("span");
+      lblSpan.className = "row-label";
+      lblSpan.textContent = kn.label;
+      tdName.appendChild(lblSpan);
+    }
+    var uSpan = document.createElement("span");
+    uSpan.className = "unit";
+    uSpan.textContent = "(" + kn.unit + ")";
+    tdName.appendChild(uSpan);
+    tr.appendChild(tdName);
+
+    /* 숫자 칸 4개 (48주차, 49주차, 증감, 증감률) */
+    var vals = [kp.aStr, kp.bStr, kp.dStr, kp.pStr];
+    var colIdx, tdNum, btnNum, numSpan, isRedCell;
+    for (colIdx = 0; colIdx < 4; colIdx++) {
+      tdNum = document.createElement("td");
+      btnNum = document.createElement("button");
+      btnNum.type = "button";
+      isRedCell = kp.red && colIdx >= 1;
+      btnNum.className = "num tnum" + (isRedCell ? " red" : "") + (drillable ? " drillable" : "");
+      btnNum.setAttribute("data-k", k);
+      if (colIdx === 1) { btnNum.id = "n-" + kidId; }
+      if (colIdx === 3) { btnNum.id = "p-" + kidId; }
+      numSpan = document.createElement("span");
+      numSpan.textContent = vals[colIdx];
+      btnNum.appendChild(numSpan);
+      tdNum.appendChild(btnNum);
+      tr.appendChild(tdNum);
+    }
+
+    /* 숙제 칸 */
+    var tdHw = document.createElement("td");
+    tdHw.className = "col-hw";
+    var wrap = document.createElement("div");
+    wrap.className = "hw-wrap";
+    var hwBtn = document.createElement("button");
+    hwBtn.type = "button";
+    hwBtn.id = "h-" + kidId;
+    hwBtn.className = "hwb" + (stamped ? " is-stamped" : "");
+    hwBtn.setAttribute("data-h", k);
+    if (stamped) {
+      var stSpan = document.createElement("span");
+      stSpan.className = "stamp" + (stampedKey === k ? " stamp-pop" : "");
+      stSpan.textContent = "숙제";
+      hwBtn.appendChild(stSpan);
+    } else {
+      hwBtn.textContent = "숙제로";
+    }
+    wrap.appendChild(hwBtn);
+
+    if (subCnt > 0) {
+      var subSpan = document.createElement("span");
+      subSpan.className = "sub-hw";
+      subSpan.textContent = "아래 " + subCnt + "건";
+      wrap.appendChild(subSpan);
+    }
+    tdHw.appendChild(wrap);
+    tr.appendChild(tdHw);
+
+    tbody.appendChild(tr);
+  }
+
+  animRows = false;
+  stampedKey = "";
+
+  /* 3. 원인 / 안내 (#cause) */
+  var causeEl = document.getElementById("cause");
+  causeEl.textContent = "";
+  var causeText = WK.cause(S.at);
+  if (causeText) {
+    var cBar = document.createElement("div");
+    cBar.className = "cause-bar" + (animCause ? " is-anim" : "");
+    var cTxt = document.createElement("p");
+    cTxt.className = "cause-txt" + (animCause ? " is-anim" : "");
+    cTxt.textContent = causeText;
+    causeEl.appendChild(cBar);
+    causeEl.appendChild(cTxt);
+  } else {
+    var gEl = document.createElement("p");
+    gEl.id = "guide";
+    gEl.textContent = "숫자를 누르면 한 단계 내려갑니다. 더 내려갈 곳이 없는 숫자를 누르면 ‘숙제’가 찍힙니다.";
+    causeEl.appendChild(gEl);
+  }
+  animCause = false;
+
+  /* 4. 아래 제어 줄 (#up, #clear, #hwn, #def) */
+  var upBtn = document.getElementById("up");
+  upBtn.disabled = (S.at === "");
+
+  var clearBtn = document.getElementById("clear");
+  clearBtn.disabled = (S.hw.length === 0);
+  if (S.arm === 1 && S.hw.length > 0) {
+    clearBtn.textContent = "정말 지우기";
+    clearBtn.className = "btn is-warn";
+  } else {
+    clearBtn.textContent = "숙제 지우기";
+    clearBtn.className = "btn";
+  }
+
+  var hwnEl = document.getElementById("hwn");
+  hwnEl.textContent = "숙제 " + S.hw.length + "건";
+  hwnEl.className = S.hw.length > 0 ? "has-hw" : "";
+
+  document.getElementById("def").textContent = uiMsg;
+}
+
+WK.go = function (key, fromRect) {
+  var prevAt = S.at;
+  var n = WK.node(key);
+  var target;
+  if (!n) {
+    target = "";
+  } else if (n.kids.length === 0) {
+    target = WK.parent(key) || "";
+  } else {
+    target = key;
+  }
+  S.at = target;
+  S.arm = 0;
+  uiMsg = "";
+
+  var prevDepth = prevAt ? prevAt.split("/").length : 0;
+  var nextDepth = target ? target.split("/").length : 0;
+  if (target !== prevAt) {
+    animRows = true;
+    animCause = !!WK.cause(target);
+    if (fromRect && nextDepth > prevDepth) {
+      pendingFlip = fromRect;
+    } else {
+      pendingFlip = null;
+    }
+  }
+  render();
+};
+
+WK.stamp = function (key) {
+  var n = WK.node(key);
+  if (!n || key === "") { return; }
+  S.arm = 0;
+  var idx = S.hw.indexOf(key);
+  if (idx >= 0) {
+    S.hw.splice(idx, 1);
+    uiMsg = "";
+    PH.keep("hw", S.hw);
+    shSet("hw", S.hw);
+  } else if (S.hw.length >= 5) {
+    uiMsg = "숙제는 다섯 개까지 남깁니다.";
+  } else {
+    S.hw.push(key);
+    uiMsg = "";
+    stampedKey = key;
+    PH.keep("hw", S.hw);
+    shSet("hw", S.hw);
+  }
+  render();
+};
+
+WK.press = function (key, fromRect) {
+  var n = WK.node(key);
+  if (!n) { return; }
+  if (n.kids.length > 0) {
+    WK.go(key, fromRect);
+  } else {
+    WK.stamp(key);
+  }
+};
+
+WK.probe = function () {
+  var curNode = WK.node(S.at) || WK.node("");
+  var kids = curNode.kids;
+  var reds = [], i, k;
+  for (i = 0; i < kids.length; i++) {
+    k = kids[i];
+    if (WK.red(k)) {
+      reds.push(k.split("/").pop());
+    }
+  }
+  var atStr = S.at ? S.at : "-";
+  var redStr = reds.length ? reds.join(",") : "-";
+  var hwStr = S.hw.length ? S.hw.join(",") : "-";
+  var causeFlag = WK.cause(S.at) ? 1 : 0;
+  return "at=" + atStr + ";rows=" + kids.length + ";red=" + redStr + ";hw=" + hwStr + ";cause=" + causeFlag;
+};
+
+/* 이벤트 처리 */
+document.getElementById("crumbs").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-go]");
+  if (!btn) { return; }
+  WK.go(btn.getAttribute("data-go"));
+});
+
+document.getElementById("tbody").addEventListener("click", function (e) {
+  var term = e.target.closest("button.term");
+  if (term) {
+    S.arm = 0;
+    uiMsg = term.getAttribute("data-tip") || "";
+    render();
+    return;
+  }
+  var numBtn = e.target.closest("button.num");
+  if (numBtn) {
+    var k = numBtn.getAttribute("data-k");
+    var tr = numBtn.closest("tr");
+    var rect = tr ? tr.getBoundingClientRect() : null;
+    WK.press(k, rect);
+    return;
+  }
+  var hwBtn = e.target.closest("button.hwb");
+  if (hwBtn) {
+    WK.stamp(hwBtn.getAttribute("data-h"));
+  }
+});
+
+document.getElementById("up").addEventListener("click", function () {
+  if (!S.at) { return; }
+  WK.go(WK.parent(S.at) || "");
+});
+
+document.getElementById("clear").addEventListener("click", function () {
+  if (!S.hw.length) { return; }
+  if (S.arm === 0) {
+    S.arm = 1;
+    uiMsg = "한 번 더 누르면 숙제 " + S.hw.length + "건을 지웁니다.";
+    render();
+  } else {
+    S.hw = [];
+    S.arm = 0;
+    uiMsg = "";
+    PH.keep("hw", null);
+    shSet("hw", []);
+    render();
+  }
+});
+
+PH.onHide(function () {
+  if (S.arm) {
+    S.arm = 0;
+    uiMsg = "";
+    render();
+  }
+});
+
+PH.onShow(function () {
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

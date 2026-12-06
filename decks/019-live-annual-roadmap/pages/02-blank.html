@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>올해 돌아보기: 약속 여덟 가운데 지킨 다섯</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-gauge {
+    position: absolute; left: 36px; top: 100px; width: 1208px; height: 94px;
+    background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 8px;
+    padding: 14px 22px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .g2-num { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
+  .g2-big { font-size: 44px; font-weight: 700; color: var(--d-ink); line-height: 1; }
+  .g2-pct { font-size: 24px; font-weight: 700; color: var(--d-mkt-hi); }
+  .g2-segs { flex: 1; display: flex; gap: 8px; height: 48px; }
+  .g2-seg {
+    flex: 1; border-radius: 6px; border: 1px solid transparent;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; cursor: pointer; padding: 0;
+  }
+  .g2-seg.is-done { background: var(--d-ops); border-color: var(--d-ops-hi); color: #FFFFFF; }
+  .g2-seg.is-miss { background: var(--d-alert-bar); border-color: var(--d-bad-bd); color: #FFFFFF; }
+  .g2-seg.is-sel { box-shadow: 0 0 0 2px #FFFFFF; }
+
+  .s2-tabs {
+    position: absolute; left: 36px; top: 206px; width: 1208px; height: 46px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .s2-tabs button { height: 42px; padding: 0 18px; }
+
+  .s2-body {
+    position: absolute; left: 36px; top: 264px; width: 1208px; height: 422px;
+    display: flex; gap: 24px;
+  }
+  .s2-tbl-box {
+    width: 748px; height: 422px;
+    background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 8px;
+    padding: 10px 16px;
+  }
+  .p2-tbl { width: 100%; }
+  .p2-tbl th {
+    height: 36px; text-align: left; font-size: 18px; font-weight: 700;
+    color: var(--d-ink2); border-bottom: 2px solid var(--d-line2); padding: 0 8px;
+  }
+  .p2-tbl td {
+    height: 44px; font-size: 18px; color: var(--d-ink);
+    border-bottom: 1px solid #22304A; padding: 0 8px; white-space: nowrap; cursor: pointer;
+  }
+  .p2-tbl tr:hover td { background: #1E2B42; }
+  .p2-tbl tr.is-sel td { background: #223352; font-weight: 700; }
+
+  .s2-side {
+    width: 436px; height: 422px;
+    background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 8px;
+    padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s2-stitle { font-size: 22px; font-weight: 700; color: var(--d-ink); line-height: 1.3; margin-top: 8px; }
+  .s2-smetric { font-size: 20px; font-weight: 700; color: var(--d-accent-hi); margin-top: 6px; }
+  .s2-sdesc { font-size: 18px; color: var(--d-ink2); line-height: 1.55; margin-top: 12px; }
+  .s2-lesson {
+    padding: 14px 16px; border-radius: 6px;
+    background: var(--d-bad-bg); border: 1px solid var(--d-bad-bd);
+    color: var(--d-bad-ink); font-size: 18px; line-height: 1.45;
+  }
+  .s2-lesson strong { display: block; color: #FFFFFF; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+  <header class="d-head">
+    <div class="d-head-top">
+      <span class="t-meta">02 / 13 · 2027 연간 사업 계획 · 포근</span>
+      <span class="t-meta">2026년 연간 약속 이행 회고</span>
+    </div>
+    <h1>올해 약속 여덟 가운데 다섯을 지켰고, 세 건은 인력 겹침으로 밀렸습니다</h1>
+  </header>
+
+  <section class="s2-gauge">
+    <div class="g2-num">
+      <span class="g2-big num">5 / 8</span>
+      <span class="g2-pct num">이행률 62.5%</span>
+    </div>
+    <div class="g2-segs" id="g2-segs"></div>
+  </section>
+
+  <nav class="s2-tabs" id="s2-tabs">
+    <button type="button" class="tab is-on" data-f="all">전체 보기 (8)</button>
+    <button type="button" class="tab" data-f="done">지킨 약속 (5)</button>
+    <button type="button" class="tab" data-f="miss">못 지킨 약속·원인 (3)</button>
+  </nav>
+
+  <main class="s2-body">
+    <div class="s2-tbl-box">
+      <table class="p2-tbl">
+        <thead>
+          <tr>
+            <th style="width:296px">2026년 약속</th>
+            <th style="width:118px">팀</th>
+            <th style="width:112px">결과</th>
+            <th style="width:186px">핵심 결과</th>
+          </tr>
+        </thead>
+        <tbody id="t2-body"></tbody>
+      </table>
+    </div>
+
+    <aside class="s2-side">
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span class="badge" id="s2-badge">못 지킴</span>
+          <span class="num" id="s2-team" style="color:var(--d-ink2)">개발팀</span>
+        </div>
+        <div class="s2-stitle" id="s2-title"></div>
+        <div class="s2-smetric num" id="s2-metric"></div>
+        <p class="s2-sdesc" id="s2-desc"></p>
+      </div>
+      <div class="s2-lesson">
+        <strong>2026년 핵심 교훈</strong>
+        4월 긴급 투입 한 번이 개발팀 겹침을 만들어 11주 연쇄 지연과 3건 이월을 불렀습니다.
+      </div>
+    </aside>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var LIST = D19.DATA.PROMISES_2026;
+var TEAMS = D19.DATA.TEAMS;
+
+var S = { filter: "all", sel: 6 };
+
+function filtered() {
+  if (S.filter === "done") { return LIST.filter(function (x) { return x.done; }); }
+  if (S.filter === "miss") { return LIST.filter(function (x) { return !x.done; }); }
+  return LIST;
+}
+
+function render() {
+  var rows = filtered();
+  var hasSel = rows.some(function (x) { return x.id === S.sel; });
+  if (!hasSel && rows.length) { S.sel = rows[0].id; }
+
+  var segs = document.getElementById("g2-segs");
+  segs.innerHTML = LIST.map(function (x) {
+    return '<button type="button" class="g2-seg num ' + (x.done ? 'is-done' : 'is-miss') + (x.id === S.sel ? ' is-sel' : '') + '" data-id="' + x.id + '" data-tip="' + x.title + '">0' + x.id + '</button>';
+  }).join("");
+
+  var tabs = document.querySelectorAll("#s2-tabs .tab");
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle("is-on", tabs[i].getAttribute("data-f") === S.filter);
+  }
+
+  var tb = document.getElementById("t2-body");
+  tb.innerHTML = rows.map(function (x) {
+    return '<tr data-id="' + x.id + '" class="' + (x.id === S.sel ? 'is-sel' : '') + '">' +
+      '<td>' + x.title + '</td>' +
+      '<td><span style="display:inline-flex;align-items:center;gap:6px"><span class="tdot tdot-' + x.team + '"></span>' + TEAMS[x.team].name + '</span></td>' +
+      '<td><span class="badge ' + (x.done ? 'badge-ok' : 'badge-bad') + '">' + (x.done ? '지킴' : '못 지킴') + '</span></td>' +
+      '<td class="num">' + x.metric + '</td>' +
+    '</tr>';
+  }).join("");
+
+  var cur = LIST.filter(function (x) { return x.id === S.sel; })[0] || LIST[0];
+  var bd = document.getElementById("s2-badge");
+  bd.className = "badge " + (cur.done ? "badge-ok" : "badge-bad");
+  bd.textContent = cur.done ? "지킨 약속" : "못 지킨 약속";
+  document.getElementById("s2-team").textContent = TEAMS[cur.team].name + " · " + TEAMS[cur.team].head + " 본부장";
+  document.getElementById("s2-title").textContent = cur.title;
+  document.getElementById("s2-metric").textContent = cur.metric;
+  document.getElementById("s2-desc").textContent = cur.detail;
+}
+
+document.getElementById("s2-tabs").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest(".tab") : null;
+  if (b) { S.filter = b.getAttribute("data-f"); render(); }
+});
+document.getElementById("t2-body").addEventListener("click", function (e) {
+  var tr = e.target.closest ? e.target.closest("tr[data-id]") : null;
+  if (tr) { S.sel = Number(tr.getAttribute("data-id")); render(); }
+});
+document.getElementById("g2-segs").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest(".g2-seg") : null;
+  if (b) { S.filter = "all"; S.sel = Number(b.getAttribute("data-id")); render(); }
+});
+
+render();
+</script>
+</body>
+</html>

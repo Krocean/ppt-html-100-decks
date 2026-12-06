@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>여러분이 부른 정규식도 그 자리에서 한 단계씩 돌려 봅니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .lab-top {
+    flex: 0 0 144px;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .in-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .in-re { flex: 1 1 460px; min-width: 0; }
+  .in-str { flex: 0 0 268px; min-width: 0; }
+  .pre-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .pre-lbl {
+    font-size: 18px;
+    color: var(--ed-ink2);
+    font-weight: 600;
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  .syntax-note {
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    color: var(--ed-ink2);
+    white-space: nowrap;
+  }
+  .lab-grid {
+    flex: 1 1 auto;
+    display: flex;
+    gap: 20px;
+    min-height: 0;
+  }
+  .verdict-pane {
+    flex: 0 0 468px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .v-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .v-badge {
+    font-size: 24px;
+    padding: 6px 16px;
+  }
+  .v-nums {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 5px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border);
+  }
+  .v-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .v-k { font-size: 18px; color: var(--ed-ink2); }
+  .v-steps {
+    font-family: var(--ed-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--ed-amber);
+  }
+  .v-steps.is-red { color: var(--ed-red); }
+  .v-steps.is-green { color: var(--ed-green); }
+  .v-bt {
+    font-family: var(--ed-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ed-ink);
+  }
+  .v-err {
+    font-size: 18px;
+    color: var(--ed-red);
+    line-height: 1.4;
+    min-height: 26px;
+  }
+  .v-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--ed-border);
+  }
+  .trace-pane {
+    flex: 1 1 auto;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+  .trace-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mini-tape {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 12px;
+    border-radius: 5px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border);
+    overflow: hidden;
+    min-height: 76px;
+  }
+  .mt-cell {
+    width: 36px;
+    height: 50px;
+    border-radius: 4px;
+    border: 1px solid var(--ed-border);
+    background: var(--ed-panel);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--ed-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ed-ink);
+    flex-shrink: 0;
+  }
+  .mt-cell.is-ok { border-color: var(--ed-green); background: var(--ed-green-bg); color: var(--ed-green); }
+  .mt-cell.is-fail { border-color: var(--ed-red); background: var(--ed-red-bg); color: var(--ed-red); }
+  .mt-cell.is-start { border-color: var(--ed-amber); background: var(--ed-amber-bg); color: var(--ed-amber); }
+  .trace-msg {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ed-ink);
+    line-height: 1.45;
+    min-height: 60px;
+  }
+  .trace-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--ed-ink2);
+  }
+  .trace-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">08-audience-lab.js</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 08 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title">여러분이 부른 정규식도 <em>그 자리에서 한 단계씩</em> 돌려 봅니다</h1>
+    <button type="button" class="btn btn-sm" id="btn-reset">처음으로</button>
+  </div>
+
+  <div class="ed-stage">
+    <div class="panel lab-top">
+      <div class="in-row">
+        <input id="re-in" class="ed-input in-re" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="정규식 입력 (예: ^(a+)+$)" aria-label="정규식">
+        <input id="str-in" class="ed-input in-str" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="테스트 입력" aria-label="테스트 문자열">
+        <button type="button" class="btn btn-primary" id="btn-run">실행</button>
+        <button type="button" class="btn" id="btn-save">목록에 기록</button>
+      </div>
+      <div class="pre-row" id="pre-row">
+        <span class="pre-lbl">예시:</span>
+        <button type="button" class="btn btn-sm pre-btn" data-p="0">이메일 사고식</button>
+        <button type="button" class="btn btn-sm pre-btn" data-p="1">중첩 반복</button>
+        <button type="button" class="btn btn-sm pre-btn" data-p="2">겹치는 선택지</button>
+        <button type="button" class="btn btn-sm pre-btn" data-p="3">URL 슬러그</button>
+        <button type="button" class="btn btn-sm pre-btn" data-p="4">안전한 이메일</button>
+      </div>
+      <div class="syntax-note">지원 문법: ^ $ . [a-z] [^@] () | + * ? {m,n} \d \w \. · 안전 상한 50,000단계</div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="panel verdict-pane">
+        <div class="v-head">
+          <span class="badge v-badge badge-red" id="lab-verdict">폭발 위험</span>
+          <span class="badge mono" id="lab-match">불일치</span>
+        </div>
+
+        <div class="v-nums">
+          <div class="v-row">
+            <span class="v-k">총 검사 단계</span>
+            <span class="v-steps is-red" id="lab-steps">4,094</span>
+          </div>
+          <div class="v-row">
+            <span class="v-k">총 되돌아가기</span>
+            <span class="v-bt" id="lab-bt">3,069회</span>
+          </div>
+        </div>
+
+        <div class="v-err" id="lab-err"></div>
+
+        <div class="v-foot">
+          <span class="c-ink2" id="lab-saved-n">질문 목록에 0건 기록됨</span>
+          <button type="button" class="btn btn-sm" data-goto="14">14장 목록 보기</button>
+        </div>
+      </div>
+
+      <div class="panel trace-pane">
+        <div class="trace-head">
+          <span class="badge badge-amber mono" id="l-step-badge">추적 0 / 400</span>
+          <span class="badge badge-cyan mono" id="l-stack-badge">스택 0개</span>
+        </div>
+
+        <div class="mini-tape" id="lab-tape"></div>
+
+        <div class="trace-msg" id="lab-step-msg"></div>
+
+        <div class="trace-meta">
+          <span id="lab-trace-note">처음 400단계까지 한 단계씩 되감기 가능</span>
+        </div>
+
+        <div class="trace-btns">
+          <button type="button" class="btn btn-sm" id="l-first">처음</button>
+          <button type="button" class="btn btn-sm" id="l-prev">◀ 되감기</button>
+          <button type="button" class="btn btn-primary btn-sm" id="l-play">▶ 재생</button>
+          <button type="button" class="btn btn-sm" id="l-next">전진 ▶</button>
+          <button type="button" class="btn btn-sm" id="l-nextbt">다음 되돌아가기 ▶▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>Live Regex Lab</span>
+      <span>Trace Cap: 400 frames</span>
+      <span>Step Cap: 50,000</span>
+    </div>
+    <div class="ed-status-right">
+      <span>서도현 · 마루예약</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var PRESETS = R71.DATA.PRESETS;
+var reBox = document.getElementById("re-in");
+var strBox = document.getElementById("str-in");
+
+function validList(x) {
+  return Array.isArray(x) ? x.slice(0, 8) : [];
+}
+
+var keptList = validList(PH.kept("audList", []));
+var rawStored = shGet("audList", null);
+var initList = Array.isArray(rawStored) ? validList(rawStored) : keptList;
+
+var S = {
+  pattern: String(PH.kept("pattern", PRESETS[0].pattern)),
+  input: String(PH.kept("input", PRESETS[0].input)),
+  step: parseInt(PH.kept("step", 0), 10) || 0,
+  playing: false,
+  audList: initList
+};
+
+/* Sync kept list to shared storage only when storage had no list yet */
+if (rawStored === null && S.audList.length > 0) {
+  shSet("audList", S.audList);
+}
+
+/* Fill inputs once at load without focusing */
+reBox.value = S.pattern;
+strBox.value = S.input;
+
+var RUN = null;
+
+function executeCurrent() {
+  var p = S.pattern.trim();
+  if (!p) {
+    RUN = { ok: false, error: "정규식을 입력하거나 아래 예시를 눌러 보세요.", checks: 0, backtracks: 0, matched: false, aborted: false, trace: [] };
+  } else {
+    RUN = R71.runBacktrack(p, S.input, { maxSteps: 50000, trace: true, traceLimit: 400 });
+  }
+  var maxS = RUN.trace.length > 0 ? RUN.trace.length - 1 : 0;
+  if (S.step < 0 || S.step > maxS) { S.step = 0; }
+}
+
+function render() {
+  if (!RUN) { executeCurrent(); }
+  var r = RUN;
+  var clsInfo = R71.classifyResult(r);
+
+  var vEl = document.getElementById("lab-verdict");
+  vEl.textContent = clsInfo.label;
+  vEl.className = "badge v-badge " + clsInfo.cls;
+
+  var mEl = document.getElementById("lab-match");
+  if (!r.ok) {
+    mEl.textContent = "실행 안 됨";
+    mEl.className = "badge mono";
+  } else if (r.aborted) {
+    mEl.textContent = "상한 차단";
+    mEl.className = "badge badge-red mono";
+  } else if (r.matched) {
+    mEl.textContent = "일치";
+    mEl.className = "badge badge-green mono";
+  } else {
+    mEl.textContent = "불일치";
+    mEl.className = "badge badge-amber mono";
+  }
+
+  var stepsEl = document.getElementById("lab-steps");
+  var btEl = document.getElementById("lab-bt");
+  var errEl = document.getElementById("lab-err");
+
+  if (!r.ok) {
+    stepsEl.textContent = "-";
+    stepsEl.className = "v-steps is-red";
+    btEl.textContent = "-";
+    errEl.textContent = r.error;
+  } else {
+    stepsEl.textContent = r.aborted ? "50,000+" : R71.fmt(r.checks);
+    stepsEl.className = "v-steps " + (clsInfo.tone === "red" ? "is-red" : (clsInfo.tone === "green" ? "is-green" : ""));
+    btEl.textContent = R71.fmt(r.backtracks) + (r.aborted ? "+회" : "회");
+    errEl.textContent = r.aborted ? "안전 상한(50,000단계)에서 강제 중단했습니다." : "";
+  }
+
+  document.getElementById("lab-saved-n").textContent = "질문 목록에 " + S.audList.length + "건 기록됨";
+  document.getElementById("btn-save").disabled = !r.ok;
+
+  /* Highlight matching preset chip */
+  var preBtns = document.querySelectorAll(".pre-btn");
+  for (var i = 0; i < preBtns.length; i++) {
+    var pr = PRESETS[i];
+    var same = (S.pattern === pr.pattern && S.input === pr.input);
+    preBtns[i].className = same ? "btn btn-sm pre-btn btn-on" : "btn btn-sm pre-btn";
+  }
+
+  /* Trace panel */
+  var maxS = r.trace.length > 0 ? r.trace.length - 1 : 0;
+  var tape = document.getElementById("lab-tape");
+  if (!r.ok || r.trace.length === 0) {
+    document.getElementById("l-step-badge").textContent = "추적 0 / 0";
+    document.getElementById("l-stack-badge").textContent = "스택 0개";
+    tape.innerHTML = '<span class="c-ink2">유효한 정규식을 실행하면 문자열 커서가 여기 표시됩니다.</span>';
+    document.getElementById("lab-step-msg").textContent = r.error || "실행 대기 중입니다.";
+  } else {
+    var f = r.trace[S.step];
+    document.getElementById("l-step-badge").textContent = "추적 " + S.step + " / " + maxS;
+    document.getElementById("l-stack-badge").textContent = "스택 " + f.stackLen + "개";
+    document.getElementById("lab-step-msg").textContent = f.msg;
+
+    var str = S.input;
+    var winStart = Math.max(0, Math.min(f.pos - 6, Math.max(0, str.length - 14)));
+    var winEnd = Math.min(str.length, winStart + 15);
+    var html = "";
+    for (var p = winStart; p <= winEnd; p++) {
+      var ch = p < str.length ? str[p] : "$";
+      var esc = ch === "<" ? "&lt;" : (ch === ">" ? "&gt;" : (ch === "&" ? "&amp;" : ch));
+      var cls = "mt-cell";
+      if (p === f.pos) {
+        if (f.kind === "start") { cls += " is-start"; }
+        else if (f.ok) { cls += " is-ok"; }
+        else { cls += " is-fail"; }
+      }
+      html += '<div class="' + cls + '">' + esc + '</div>';
+    }
+    tape.innerHTML = html;
+  }
+
+  document.getElementById("l-first").disabled = (!r.ok || S.step <= 0);
+  document.getElementById("l-prev").disabled = (!r.ok || S.step <= 0);
+  document.getElementById("l-next").disabled = (!r.ok || S.step >= maxS);
+  document.getElementById("l-nextbt").disabled = (!r.ok || S.step >= maxS);
+  document.getElementById("l-play").disabled = (!r.ok || maxS === 0);
+  document.getElementById("l-play").textContent = S.playing ? "❚❚ 정지" : "▶ 재생";
+  document.getElementById("l-play").className = S.playing ? "btn btn-danger btn-sm" : "btn btn-primary btn-sm";
+}
+
+function runAndStore() {
+  S.playing = false;
+  S.step = 0;
+  executeCurrent();
+  PH.keep("pattern", S.pattern);
+  PH.keep("input", S.input);
+  PH.keep("step", S.step);
+  render();
+}
+
+reBox.addEventListener("input", function (e) {
+  if (!e.isComposing) { S.pattern = reBox.value.slice(0, 64); }
+});
+reBox.addEventListener("compositionend", function () {
+  S.pattern = reBox.value.slice(0, 64);
+});
+strBox.addEventListener("input", function (e) {
+  if (!e.isComposing) { S.input = strBox.value.slice(0, 40); }
+});
+strBox.addEventListener("compositionend", function () {
+  S.input = strBox.value.slice(0, 40);
+});
+
+document.getElementById("btn-run").addEventListener("click", function () {
+  S.pattern = reBox.value.slice(0, 64);
+  S.input = strBox.value.slice(0, 40);
+  runAndStore();
+});
+
+document.getElementById("pre-row").addEventListener("click", function (e) {
+  var b = e.target.closest("button.pre-btn");
+  if (!b) { return; }
+  var idx = parseInt(b.getAttribute("data-p"), 10);
+  var pr = PRESETS[idx];
+  if (!pr) { return; }
+  reBox.blur();
+  strBox.blur();
+  S.pattern = pr.pattern;
+  S.input = pr.input;
+  reBox.value = pr.pattern;
+  strBox.value = pr.input;
+  runAndStore();
+});
+
+document.getElementById("btn-save").addEventListener("click", function () {
+  if (!RUN || !RUN.ok) { return; }
+  var c = R71.classifyResult(RUN);
+  var entry = {
+    id: "aud-" + S.pattern + "::" + S.input,
+    pattern: S.pattern,
+    input: S.input,
+    checks: RUN.checks,
+    backtracks: RUN.backtracks,
+    aborted: RUN.aborted,
+    matched: RUN.matched,
+    verdict: c.label,
+    tone: c.tone
+  };
+  var next = [entry];
+  for (var i = 0; i < S.audList.length; i++) {
+    if (S.audList[i].id !== entry.id && next.length < 8) {
+      next.push(S.audList[i]);
+    }
+  }
+  S.audList = next;
+  PH.keep("audList", S.audList);
+  shSet("audList", S.audList);
+  render();
+});
+
+function setTraceStep(n) {
+  var maxS = RUN && RUN.trace.length > 0 ? RUN.trace.length - 1 : 0;
+  S.step = Math.max(0, Math.min(maxS, n));
+  if (S.step >= maxS) { S.playing = false; }
+  PH.keep("step", S.step);
+  render();
+}
+
+document.getElementById("l-first").addEventListener("click", function () { S.playing = false; setTraceStep(0); });
+document.getElementById("l-prev").addEventListener("click", function () { S.playing = false; setTraceStep(S.step - 1); });
+document.getElementById("l-next").addEventListener("click", function () { S.playing = false; setTraceStep(S.step + 1); });
+document.getElementById("l-nextbt").addEventListener("click", function () {
+  S.playing = false;
+  if (!RUN || !RUN.trace.length) { return; }
+  for (var i = S.step + 1; i < RUN.trace.length; i++) {
+    if (RUN.trace[i].kind === "fail-bt" || RUN.trace[i].kind === "fail-end") {
+      setTraceStep(i);
+      return;
+    }
+  }
+  setTraceStep(RUN.trace.length - 1);
+});
+
+document.getElementById("l-play").addEventListener("click", function () {
+  var maxS = RUN && RUN.trace.length > 0 ? RUN.trace.length - 1 : 0;
+  if (S.step >= maxS) { S.step = 0; }
+  S.playing = !S.playing;
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.playing = false;
+  S.pattern = PRESETS[0].pattern;
+  S.input = PRESETS[0].input;
+  S.step = 0;
+  S.audList = [];
+  reBox.value = S.pattern;
+  strBox.value = S.input;
+  PH.keep("pattern", null);
+  PH.keep("input", null);
+  PH.keep("step", null);
+  PH.keep("audList", null);
+  shSet("audList", []);
+  executeCurrent();
+  render();
+});
+
+var accMs = 0;
+PH.loop(function (t, dt) {
+  if (!S.playing || PH.still() || !RUN || !RUN.trace.length) { return; }
+  accMs += dt;
+  if (accMs >= 350) {
+    accMs = 0;
+    if (S.step < RUN.trace.length - 1) {
+      S.step++;
+      render();
+    } else {
+      S.playing = false;
+      render();
+    }
+  }
+});
+
+PH.onHide(function () {
+  S.playing = false;
+  accMs = 0;
+});
+
+PH.onShow(function () {
+  var insp = shGet("inspect", null);
+  if (insp && typeof insp.pattern === "string") {
+    S.pattern = insp.pattern.slice(0, 64);
+    S.input = String(insp.input || "").slice(0, 40);
+    S.step = 0;
+    reBox.value = S.pattern;
+    strBox.value = S.input;
+    shDel("inspect");
+    executeCurrent();
+  }
+  var latest = shGet("audList", null);
+  if (Array.isArray(latest)) {
+    S.audList = latest.slice(0, 8);
+  }
+  render();
+});
+
+executeCurrent();
+render();
+</script>
+</body>
+</html>

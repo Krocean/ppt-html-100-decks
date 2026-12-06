@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>논제 정의: 어디까지가 머리인가</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #var-stage {
+    position: relative; width: 1200px; height: 300px;
+    background: var(--b96-panel); border: 2px solid var(--b96-line-hi); border-radius: 6px;
+    overflow: hidden; touch-action: none; user-select: none;
+  }
+  .var-badge {
+    position: absolute; top: 14px; padding: 6px 14px; border-radius: 4px;
+    font-size: 18px; font-weight: 900; pointer-events: none;
+  }
+  .var-badge.is-l { left: 18px; background: var(--b96-head-bg); color: #FFFFFF; }
+  .var-badge.is-r { right: 18px; background: var(--b96-tail); color: #0B1020; }
+
+  #var-line {
+    position: absolute; left: 0; top: 0; width: 44px; height: 254px;
+    margin-left: -22px; cursor: ew-resize; touch-action: none;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .var-beam { width: 4px; flex: 1; background: var(--b96-cyan); }
+  .var-knob {
+    background: var(--b96-cyan); color: #0B1020; font-size: 18px; font-weight: 900;
+    padding: 5px 10px; border-radius: 4px; white-space: nowrap;
+    border: 2px solid #0B1020; font-variant-numeric: tabular-nums;
+  }
+  #var-line.is-locked .var-beam { background: var(--b96-win); }
+  #var-line.is-locked .var-knob { background: var(--b96-win); }
+
+  .s3-bottom {
+    position: absolute; left: 0; top: 316px; width: 1200px; height: 180px;
+    display: flex; gap: 20px;
+  }
+  .s3-ctrl {
+    width: 620px; background: var(--b96-panel); border: 2px solid var(--b96-line);
+    border-radius: 6px; padding: 16px 18px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s3-row { display: flex; gap: 10px; flex-wrap: nowrap; align-items: center; }
+  .s3-row .b96-btn { flex: 1; padding: 10px 8px; }
+
+  .s3-stats {
+    flex: 1; display: flex; gap: 14px;
+  }
+  .s3-stat {
+    flex: 1; background: var(--b96-panel); border: 2px solid var(--b96-line);
+    border-radius: 6px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s3-stat.is-head { border-top: 4px solid var(--b96-head-bg); }
+  .s3-stat.is-tail { border-top: 4px solid var(--b96-tail); }
+  .s3-stat.is-cyan { border-top: 4px solid var(--b96-cyan); }
+  .s3-slabel { font-size: 18px; font-weight: 700; color: var(--b96-ink2); }
+  .s3-sval { font-size: 32px; font-weight: 900; color: var(--b96-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .s3-ssub { font-size: 18px; font-weight: 500; color: var(--b96-muted); }
+</style>
+</head>
+<body>
+  <div id="b96-bug"></div>
+  <div class="b96-headbar">
+    <div class="b96-headbar-accent"></div>
+    <h1 class="b96-h1">어디까지가 머리야? 이 선부터 먼저 합의하자</h1>
+  </div>
+
+  <main class="b96-stage">
+    <div id="var-stage" aria-label="VAR 붕어빵 머리·꼬리 경계선 판독기">
+      <svg width="1200" height="300" viewBox="0 0 1200 300">
+        <!-- Fish span: x = 100..1100 (width = 1000px = 100% = 12.0cm) -->
+        <rect id="tint-head" x="100" y="0" width="450" height="252" fill="rgba(200,35,56,0.22)"/>
+        <rect id="tint-tail" x="550" y="0" width="550" height="252" fill="rgba(255,184,28,0.18)"/>
+
+        <!-- Grid verticals every 10% -->
+        <line x1="200" y1="0" x2="200" y2="252" stroke="#243154" stroke-width="1"/>
+        <line x1="300" y1="0" x2="300" y2="252" stroke="#243154" stroke-width="1"/>
+        <line x1="400" y1="0" x2="400" y2="252" stroke="#243154" stroke-width="1"/>
+        <line x1="500" y1="0" x2="500" y2="252" stroke="#243154" stroke-width="1"/>
+        <line x1="600" y1="0" x2="600" y2="252" stroke="#334166" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="700" y1="0" x2="700" y2="252" stroke="#243154" stroke-width="1"/>
+        <line x1="800" y1="0" x2="800" y2="252" stroke="#243154" stroke-width="1"/>
+        <line x1="900" y1="0" x2="900" y2="252" stroke="#243154" stroke-width="1"/>
+        <line x1="1000" y1="0" x2="1000" y2="252" stroke="#243154" stroke-width="1"/>
+
+        <!-- Bungeoppang Silhouette (100..1100, center y=132) -->
+        <path d="M100 132 C120 48, 340 24, 620 52 C740 66, 845 96, 905 108 L1100 36 L1046 132 L1100 228 L905 156 C845 168, 740 198, 620 212 C340 240, 120 216, 100 132 Z"
+              fill="#352817" stroke="#FFB81C" stroke-width="4"/>
+        <!-- Red Bean Pocket (15%..75% -> x = 250..850) -->
+        <path d="M250 132 C265 82, 410 68, 600 84 C730 96, 825 112, 850 132 C825 152, 730 168, 600 180 C410 196, 265 182, 250 132 Z"
+              fill="#A82438" stroke="#FF5C6C" stroke-width="2.5"/>
+        <!-- Eye & Gill & Fin details -->
+        <circle cx="205" cy="106" r="14" fill="#0B1020" stroke="#FFB81C" stroke-width="3"/>
+        <path d="M350 74 Q374 132 350 190" fill="none" stroke="#FFB81C" stroke-width="3" stroke-dasharray="6 5"/>
+        <line x1="940" y1="106" x2="1058" y2="70" stroke="#FFB81C" stroke-width="2.5"/>
+        <line x1="940" y1="158" x2="1058" y2="194" stroke="#FFB81C" stroke-width="2.5"/>
+
+        <text x="540" y="140" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="900">팥 분포 구역 (15% ~ 75%)</text>
+        <text x="985" y="139" text-anchor="middle" fill="#FFB81C" font-size="20" font-weight="900">바삭 꼬리</text>
+
+        <!-- Bottom Ruler (y=252..300) -->
+        <rect x="0" y="252" width="1200" height="48" fill="#0F162B"/>
+        <line x1="100" y1="252" x2="1100" y2="252" stroke="#4B5E91" stroke-width="2"/>
+        <text x="100" y="284" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">0 cm</text>
+        <text x="350" y="284" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">3.0 cm</text>
+        <text x="600" y="284" text-anchor="middle" fill="#F5F7FA" font-size="18" font-weight="900">6.0 cm (정중앙)</text>
+        <text x="850" y="284" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">9.0 cm</text>
+        <text x="1100" y="284" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">12.0 cm</text>
+      </svg>
+
+      <div class="var-badge is-l">VAR 판독 · 머리 구역</div>
+      <div class="var-badge is-r">꼬리 구역 (지어낸 12cm 모델)</div>
+
+      <div id="var-line" role="slider" aria-label="머리·꼬리 경계선" aria-valuemin="20" aria-valuemax="80" aria-valuenow="45">
+        <div class="var-knob" id="var-knob">45%</div>
+        <div class="var-beam"></div>
+      </div>
+    </div>
+
+    <div class="s3-bottom">
+      <div class="s3-ctrl">
+        <div class="s3-row">
+          <button type="button" id="cut-35" class="b96-btn" data-pct="35">아가미 35%</button>
+          <button type="button" id="cut-45" class="b96-btn" data-pct="45">기본 45%</button>
+          <button type="button" id="cut-50" class="b96-btn" data-pct="50">정중앙 50%</button>
+          <button type="button" id="cut-70" class="b96-btn" data-pct="70">지느러미 70%</button>
+        </div>
+        <div class="s3-row">
+          <button type="button" id="cut-minus" class="b96-btn">−5% 왼쪽</button>
+          <button type="button" id="cut-plus" class="b96-btn">+5% 오른쪽</button>
+          <button type="button" id="cut-lock" class="b96-btn is-gold">합의 확정</button>
+          <button type="button" id="cut-reset" class="b96-btn">처음으로</button>
+        </div>
+      </div>
+
+      <div class="s3-stats">
+        <div class="s3-stat is-head">
+          <div class="s3-slabel">머리 구역</div>
+          <div class="s3-sval" id="st-head-cm">5.4 cm</div>
+          <div class="s3-ssub" id="st-head-bean">팥 비중 50%</div>
+        </div>
+        <div class="s3-stat is-tail">
+          <div class="s3-slabel">꼬리 구역</div>
+          <div class="s3-sval" id="st-tail-cm">6.6 cm</div>
+          <div class="s3-ssub" id="st-tail-bean">팥 비중 50%</div>
+        </div>
+        <div class="s3-stat is-cyan">
+          <div class="s3-slabel">VAR 합의</div>
+          <div class="s3-sval" id="st-pct">45%</div>
+          <div class="s3-ssub" id="st-lock">선 끌어서 조정</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="b96-chyron"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+B96.mountChrome({
+  slide: 3, round: "R03", label: "논제 정의 · VAR",
+  chyronTag: "VAR 판독", tagTone: "cyan",
+  chyronText: "딱 공평한 선이야. 이제 여기서부터 승부 본다."
+});
+
+var kept = PH.kept("cut", null);
+var S = {
+  pct: (kept && typeof kept.pct === "number") ? kept.pct : 45,
+  locked: !!(kept && kept.locked)
+};
+
+function clampPct(v) {
+  var n = Math.round(v);
+  if (n < 20) { n = 20; }
+  if (n > 80) { n = 80; }
+  return n;
+}
+
+function calcBean(pct) {
+  var ratio = (pct - 15) / 60;
+  if (ratio < 0) { ratio = 0; }
+  if (ratio > 1) { ratio = 1; }
+  return Math.round(ratio * 100);
+}
+
+var stage = document.getElementById("var-stage");
+var lineEl = document.getElementById("var-line");
+var knobEl = document.getElementById("var-knob");
+var tintHead = document.getElementById("tint-head");
+var tintTail = document.getElementById("tint-tail");
+
+function render() {
+  S.pct = clampPct(S.pct);
+  var x = 100 + S.pct * 10; /* 100..1100 */
+  var hCm = (12 * S.pct / 100).toFixed(1);
+  var tCm = (12 * (100 - S.pct) / 100).toFixed(1);
+  var hBean = calcBean(S.pct);
+  var tBean = 100 - hBean;
+
+  lineEl.style.transform = "translate3d(" + x + "px,0,0)";
+  lineEl.classList.toggle("is-locked", S.locked);
+  lineEl.setAttribute("aria-valuenow", String(S.pct));
+  knobEl.textContent = S.pct + "%";
+
+  tintHead.setAttribute("width", String(x - 100));
+  tintTail.setAttribute("x", String(x));
+  tintTail.setAttribute("width", String(1100 - x));
+
+  document.getElementById("st-head-cm").textContent = hCm + " cm";
+  document.getElementById("st-head-bean").textContent = "팥 비중 " + hBean + "%";
+  document.getElementById("st-tail-cm").textContent = tCm + " cm";
+  document.getElementById("st-tail-bean").textContent = "팥 비중 " + tBean + "%";
+  document.getElementById("st-pct").textContent = S.pct + "%";
+  document.getElementById("st-lock").textContent = S.locked ? "합의 확정됨" : "선 끌어서 조정";
+
+  var lockBtn = document.getElementById("cut-lock");
+  lockBtn.textContent = S.locked ? "합의 해제" : "합의 확정";
+  lockBtn.className = "b96-btn " + (S.locked ? "is-win" : "is-gold");
+
+  var presets = document.querySelectorAll("button[data-pct]");
+  for (var i = 0; i < presets.length; i++) {
+    var p = Number(presets[i].getAttribute("data-pct"));
+    presets[i].disabled = S.locked;
+    presets[i].className = "b96-btn" + (S.locked ? " is-off" : (p === S.pct ? " is-cyan" : ""));
+  }
+  document.getElementById("cut-minus").disabled = S.locked || S.pct <= 20;
+  document.getElementById("cut-plus").disabled = S.locked || S.pct >= 80;
+
+  if (S.pct < 40) {
+    B96.setChyron("아가미만 머리라고? 꼬리파에 개이득인데, 콜!");
+  } else if (S.pct <= 55) {
+    B96.setChyron("딱 공평한 선이야. 이제 여기서부터 승부 본다.");
+  } else {
+    B96.setChyron("지느러미만 꼬리라고 쳐도 돼. 그 끝이 제일 바삭하거든.");
+  }
+}
+
+function setPct(v) {
+  if (S.locked) { return; }
+  S.pct = clampPct(v);
+  PH.keep("cut", { pct: S.pct, locked: S.locked });
+  render();
+}
+
+document.querySelector(".s3-ctrl").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b || b.disabled) { return; }
+  if (b.hasAttribute("data-pct")) { setPct(Number(b.getAttribute("data-pct"))); }
+  else if (b.id === "cut-minus") { setPct(S.pct - 5); }
+  else if (b.id === "cut-plus") { setPct(S.pct + 5); }
+  else if (b.id === "cut-lock") {
+    S.locked = !S.locked;
+    PH.keep("cut", { pct: S.pct, locked: S.locked });
+    render();
+  } else if (b.id === "cut-reset") {
+    S.pct = 45; S.locked = false;
+    PH.keep("cut", null);
+    render();
+  }
+});
+
+var dragging = false;
+function moveFromPointer(clientX) {
+  var r = stage.getBoundingClientRect();
+  var rel = clientX - r.left - 100;
+  S.pct = clampPct(rel / 10);
+  render();
+}
+lineEl.addEventListener("pointerdown", function (e) {
+  if (S.locked) { return; }
+  dragging = true;
+  try { lineEl.setPointerCapture(e.pointerId); } catch (err) { }
+});
+window.addEventListener("pointermove", function (e) {
+  if (!dragging || S.locked) { return; }
+  moveFromPointer(e.clientX);
+});
+window.addEventListener("pointerup", function () {
+  if (!dragging) { return; }
+  dragging = false;
+  PH.keep("cut", { pct: S.pct, locked: S.locked });
+});
+window.addEventListener("pointercancel", function () {
+  dragging = false;
+});
+
+B96.probe = function () {
+  return "pct=" + S.pct + ";hBean=" + calcBean(S.pct) + ";lock=" + S.locked;
+};
+
+B96.zero = function () {
+  S.pct = 45;
+  S.locked = false;
+  PH.keep("cut", null);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

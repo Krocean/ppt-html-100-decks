@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>하루 출고가 몇 건입니까</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .np-page { padding: 16px 36px 18px; }
+
+  .cover-head {
+    height: 72px;
+    flex-shrink: 0;
+    border-top: 3px solid var(--n-ink);
+    border-bottom: 2px solid var(--n-ink);
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 4px 0;
+  }
+
+  .cover-head::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 2px;
+    height: 1px;
+    background: var(--n-ink);
+  }
+
+  .ch-left {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink2);
+  }
+
+  .ch-title {
+    font-family: var(--n-serif);
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    color: var(--n-ink);
+    line-height: 1;
+    padding-left: 0.16em;
+  }
+
+  .ch-right {
+    text-align: right;
+  }
+
+  .cover-main {
+    margin-top: 18px;
+    height: 540px;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 504px 1fr;
+    gap: 28px;
+  }
+
+  .cover-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .cl-kicker {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-crimson);
+  }
+
+  .cl-h1 {
+    font-family: var(--n-serif);
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.24;
+    letter-spacing: -0.025em;
+    color: var(--n-ink);
+    margin: 10px 0 0;
+  }
+
+  .cl-lead {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.48;
+    color: var(--n-ink2);
+    margin: 14px 0 0;
+  }
+
+  .cl-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .stat-box {
+    background: var(--n-sheet);
+    border: 1px solid var(--n-rule);
+    border-top: 3px solid var(--n-ink);
+    padding: 12px 10px;
+    text-align: center;
+  }
+
+  .stat-v {
+    font-family: var(--n-serif);
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--n-navy);
+    line-height: 1.2;
+  }
+
+  .stat-k {
+    font-size: 18px;
+    color: var(--n-ink2);
+    margin-top: 4px;
+    line-height: 1.25;
+  }
+
+  #go-s2 {
+    width: 100%;
+    height: 52px;
+    font-size: 20px;
+  }
+
+  #cover-preview {
+    height: 82px;
+    background: var(--n-sheet);
+    border: 1px solid var(--n-rule);
+    border-left: 4px solid var(--n-navy);
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .pv-meta {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-navy);
+    line-height: 1.3;
+  }
+
+  .pv-hl {
+    font-size: 18px;
+    color: var(--n-ink);
+    line-height: 1.35;
+  }
+
+  /* 9년 치 가판대 3x3 */
+  #stand {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .stand-card {
+    background: var(--n-sheet);
+    border: 1px solid var(--n-rule);
+    border-top: 3px solid var(--n-ink);
+    border-radius: 2px;
+    padding: 10px 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .stand-card:hover { background: var(--n-tint); }
+
+  .stand-card.is-on {
+    background: var(--n-navy-soft);
+    border: 2px solid var(--n-navy);
+    border-top-width: 4px;
+    padding: 9px 11px;
+  }
+
+  .sc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--n-rule);
+    padding-bottom: 4px;
+  }
+
+  .sc-yr {
+    font-family: var(--n-serif);
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--n-ink);
+  }
+
+  .sc-vol {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-crimson);
+  }
+
+  .stand-card.is-on .sc-vol { color: var(--n-navy); }
+
+  .sc-hl {
+    font-family: var(--n-serif);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--n-ink);
+  }
+
+  .sc-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sc-co {
+    font-size: 18px;
+    color: var(--n-ink2);
+    white-space: nowrap;
+  }
+
+  .np-mini-line {
+    flex: 1;
+    height: 8px;
+    border-top: 2px solid var(--n-rule);
+    border-bottom: 1px solid var(--n-rule);
+  }
+
+  .cover-foot {
+    margin-top: 14px;
+    height: 36px;
+    flex-shrink: 0;
+    border-top: 1px solid var(--n-ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 18px;
+    color: var(--n-ink2);
+  }
+</style>
+</head>
+<body>
+<main class="np-page">
+  <header class="cover-head">
+    <div class="ch-left num">창간 2018.03 · 전 9권</div>
+    <div class="ch-title">현장일보</div>
+    <div class="ch-right"><span class="np-folio-orn">2026.12.14 · 운영 총괄 면접판</span></div>
+  </header>
+
+  <section class="cover-main">
+    <div class="cover-left">
+      <div>
+        <div class="cl-kicker">물류센터 운영 9년 차 · 세 회사 · 강도윤</div>
+        <h1 class="cl-h1">하루 출고가 몇 건입니까?<br>그해의 제 1면을 펴겠습니다</h1>
+        <p class="cl-lead">9년을 순서대로 읊지 않겠습니다. 귀사의 지금 물량과 내년 목표에서 시작합니다.</p>
+      </div>
+
+      <div class="cl-stats">
+        <div class="stat-box">
+          <div class="stat-v num">9년</div>
+          <div class="stat-k num">2018–2026</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-v num">1.5천→3만</div>
+          <div class="stat-k">일 출고 건수</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-v num">정정 3회</div>
+          <div class="stat-k">틀린 판단 공개</div>
+        </div>
+      </div>
+
+      <button type="button" class="np-btn np-btn-dark" id="go-s2" data-goto="2">2면 1면 넘기기로 이동 →</button>
+
+      <div id="cover-preview">
+        <div class="pv-meta" id="pv-meta">가판대 미리보기</div>
+        <div class="pv-hl" id="pv-hl">오른쪽 가판대에서 해를 누르면 그해의 머리기사를 미리 봅니다.</div>
+      </div>
+    </div>
+
+    <div id="stand" aria-label="9년 치 1면 가판대"></div>
+  </section>
+
+  <footer class="cover-foot">
+    <span>이 덱의 인물, 회사, 운영 수치는 지어낸 예시입니다.</span>
+    <span>쪽 번호를 길게 누르면 원하는 면으로 건너뜁니다.</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { sel: 0 };
+var standEl = document.getElementById("stand");
+var pvMetaEl = document.getElementById("pv-meta");
+var pvHlEl = document.getElementById("pv-hl");
+
+(function buildStand() {
+  var html = "";
+  var ys = D36.DATA.years;
+  for (var i = 0; i < ys.length; i++) {
+    var y = ys[i];
+    html += '<button type="button" class="stand-card" data-year="' + y.year + '">' +
+      '<div class="sc-top"><span class="sc-yr num">' + y.year + '</span><span class="sc-vol num">' + D36.fmt(y.vol) + '건</span></div>' +
+      '<div class="sc-hl">' + y.headline + '</div>' +
+      '<div class="sc-foot"><span class="sc-co">' + y.company + '</span><span class="np-mini-line" aria-hidden="true"></span></div>' +
+      '</button>';
+  }
+  standEl.innerHTML = html;
+})();
+
+var cardEls = standEl.querySelectorAll(".stand-card");
+
+function render() {
+  for (var i = 0; i < cardEls.length; i++) {
+    var yr = parseInt(cardEls[i].getAttribute("data-year"), 10);
+    cardEls[i].className = "stand-card" + (S.sel === yr ? " is-on" : "");
+  }
+  if (S.sel) {
+    var d = D36.getYear(S.sel);
+    pvMetaEl.textContent = d.year + "년 · 일 " + D36.fmt(d.vol) + "건 · " + d.company + " (" + d.role + ")";
+    pvHlEl.textContent = d.headline + " — " + d.kpi;
+  } else {
+    pvMetaEl.textContent = "가판대 미리보기";
+    pvHlEl.textContent = "오른쪽 가판대에서 해를 누르면 그해의 머리기사를 미리 봅니다.";
+  }
+}
+
+standEl.addEventListener("click", function (e) {
+  var b = D36.closest(e.target, ".stand-card");
+  if (!b) return;
+  var yr = parseInt(b.getAttribute("data-year"), 10);
+  S.sel = (S.sel === yr) ? 0 : yr;
+  render();
+});
+
+D36.probe = function () { return "sel=" + S.sel; };
+D36.zero = function () { S.sel = 0; render(); };
+D36.go = function (yr) { S.sel = yr | 0; render(); };
+
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

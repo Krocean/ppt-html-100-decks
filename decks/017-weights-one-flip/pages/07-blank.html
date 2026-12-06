@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>판단</title>
+<link rel="stylesheet" href="../kit/theme-snow.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #order {
+    position: absolute;
+    left: 48px;
+    top: 128px;
+    width: 1184px;
+    height: 100px;
+    background: var(--wash);
+    border-left: 6px solid var(--ink);
+    padding: 14px 24px;
+  }
+  .olab {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink2);
+    margin-bottom: 4px;
+  }
+  .otxt {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  #reasons {
+    position: absolute;
+    left: 48px;
+    top: 244px;
+    width: 1184px;
+    height: 288px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rs {
+    width: 1184px;
+    height: 88px;
+    border-bottom: 1px solid var(--hair);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .rs-n {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.3;
+    width: 40px;
+    flex-shrink: 0;
+  }
+  .rs-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .rs-main {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.32;
+    margin-bottom: 4px;
+  }
+  .rs-sub {
+    font-size: 18px;
+    line-height: 1.38;
+    color: var(--ink2);
+  }
+  .rs-go {
+    width: 160px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+
+  #wrong {
+    position: absolute;
+    left: 48px;
+    top: 560px;
+    width: 1184px;
+    height: 32px;
+    line-height: 32px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--flip);
+  }
+
+  #today {
+    position: absolute;
+    left: 48px;
+    top: 608px;
+    width: 1184px;
+    height: 34px;
+    line-height: 34px;
+    font-size: 20px;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+  <div class="over">검토 의견</div>
+  <div class="pg" data-hold data-tip="길게 누르면 장을 고릅니다">7 / 8</div>
+  <h1>판단: 단계 전환(B안)으로 정해 주십시오. 이유는 셋입니다</h1>
+  <div class="rule"></div>
+
+  <div id="order">
+    <div class="olab">판단</div>
+    <div class="otxt" id="orderTxt"></div>
+  </div>
+
+  <div id="reasons">
+    <div class="rs">
+      <div class="rs-n">1</div>
+      <div class="rs-body">
+        <div class="rs-main">다섯 기준 가운데 넷에서 B안이 가장 낫습니다.</div>
+        <div class="rs-sub" id="sub1"></div>
+      </div>
+      <button type="button" class="btn rs-go" data-goto="3">3장에서 보기</button>
+    </div>
+    <div class="rs">
+      <div class="rs-n">2</div>
+      <div class="rs-body">
+        <div class="rs-main">추천이 뒤집히는 곳은 초기 투자비가 절반을 넘을 때 하나입니다. 발표자의 비율이면 58%를 넘을 때입니다.</div>
+        <div class="rs-sub" id="sub2"></div>
+      </div>
+      <button type="button" class="btn rs-go" data-goto="5">5장에서 보기</button>
+    </div>
+    <div class="rs">
+      <div class="rs-n">3</div>
+      <div class="rs-body">
+        <div class="rs-main">B안의 약점 셋은 단계별 승인과 관문으로 묶입니다.</div>
+        <div class="rs-sub">단계마다 승인 · 밤마다 자동 대사 · 범위 줄이기와 부분 연장 지원</div>
+      </div>
+      <button type="button" class="btn rs-go" data-goto="6">6장에서 보기</button>
+    </div>
+  </div>
+
+  <div id="wrong"></div>
+  <div id="today" hidden></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="data.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var startAttr = document.documentElement.getAttribute('data-start');
+
+(function fillStatic() {
+  document.getElementById('orderTxt').textContent = DATA.text.order;
+  document.getElementById('wrong').textContent = DATA.text.wrong;
+
+  var bestParts = [], k, i, id, bid, bsc;
+  for (k = 0; k < 5; k++) {
+    bid = 'A'; bsc = -1;
+    for (i = 0; i < DD.IDS.length; i++) {
+      id = DD.IDS[i];
+      if (DD.SC[id][k] > bsc) { bsc = DD.SC[id][k]; bid = id; }
+    }
+    bestParts.push(DATA.crit[k].name + ' ' + bid + '안');
+  }
+  document.getElementById('sub1').textContent = bestParts.join(' · ');
+
+  var c = DD.census().split(',');
+  document.getElementById('sub2').textContent = '5% 단위로 나눈 ' + Number(c[0]).toLocaleString('en-US')
+    + '가지 가운데 C안이 1위인 것은 ' + Number(c[2]).toLocaleString('en-US') + '가지입니다.';
+})();
+
+var S = { rec: {}, src: 'none', given: null };
+
+function syncRec() {
+  if (startAttr === 'demo') {
+    S.rec = DD.demo();
+    S.src = 'local';
+    return;
+  }
+  var v = shGet('rec', null);
+  if (v !== null) {
+    S.rec = DD.cleanRec(v);
+    S.src = 'local';
+  } else if (S.given !== null) {
+    S.rec = DD.cleanRec(S.given);
+    S.src = 'local';
+  } else {
+    S.rec = {};
+    S.src = 'none';
+  }
+}
+
+function take(obj) {
+  S.given = DD.cleanRec(obj);
+  S.rec = S.given;
+  S.src = 'local';
+  render();
+}
+
+function zero() {
+  S.given = null;
+  syncRec();
+  render();
+}
+
+function probe() {
+  return 'rec=' + DD.recLine(S.rec) + ';src=' + S.src;
+}
+
+function render() {
+  var el = document.getElementById('today');
+  var txt = DD.tallyText(S.rec);
+  if (txt) {
+    el.hidden = false;
+    el.textContent = '오늘 ' + txt + '입니다.';
+  } else {
+    el.hidden = true;
+    el.textContent = '';
+  }
+}
+
+PH.onShow(function () {
+  syncRec();
+  render();
+});
+
+syncRec();
+render();
+</script>
+</body>
+</html>

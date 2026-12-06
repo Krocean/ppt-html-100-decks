@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>추천안: 첫 2주 안 두 번째 주문</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .day-bar {
+    display: flex;
+    gap: 16px;
+    height: 94px;
+  }
+  .day-step {
+    flex: 1 1 0%;
+    height: 90px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: 1.5px solid #CBD5E1;
+    background: var(--nb-sheet);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .day-step:hover { border-color: var(--nb-blue); }
+  .day-step.is-on {
+    border-color: var(--nb-blue);
+    background: var(--nb-blue-soft);
+    box-shadow: inset 0 -4px 0 var(--nb-blue);
+  }
+  .ds-top {
+    font-family: var(--nb-serif);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--nb-ink);
+  }
+  .day-step.is-on .ds-top { color: var(--nb-blue); }
+  .ds-sub {
+    font-size: 18px;
+    color: var(--nb-pencil);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .detail-grid {
+    margin-top: 14px;
+    display: flex;
+    gap: 24px;
+    height: 446px;
+  }
+  .phone-panel {
+    width: 540px;
+    height: 446px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .phone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.5px dashed #94A3B8;
+    padding-bottom: 8px;
+  }
+  .phone-head h2 {
+    font-family: var(--nb-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--nb-ink);
+  }
+  .phone-screen {
+    flex: 1 1 auto;
+    margin-top: 12px;
+    padding: 16px 18px;
+    border-radius: 8px;
+    border: 2px solid var(--nb-ink);
+    background: var(--nb-paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .app-bar {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nb-pencil);
+    border-bottom: 1px solid var(--nb-rule);
+    padding-bottom: 6px;
+  }
+  .app-prompt {
+    font-family: var(--nb-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--nb-ink);
+    margin: 10px 0 8px 0;
+  }
+  .taste-row {
+    display: flex;
+    gap: 10px;
+    margin: 8px 0;
+  }
+  .taste-btn {
+    flex: 1 1 0%;
+    height: 42px;
+    padding: 0 8px;
+    border-radius: 5px;
+    border: 1.5px solid #94A3B8;
+    background: var(--nb-sheet);
+    color: var(--nb-ink);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .taste-btn.is-on {
+    border-color: var(--nb-blue);
+    background: var(--nb-blue);
+    color: #FFFFFF;
+  }
+  .swap-card {
+    padding: 12px 14px;
+    border-radius: 5px;
+    background: var(--nb-hi);
+    border: 1.5px solid #D97706;
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--nb-ink);
+  }
+  .app-foot {
+    font-size: 18px;
+    color: var(--nb-pencil);
+    margin-top: 8px;
+  }
+
+  .explain-panel {
+    width: 612px;
+    height: 446px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .status-banner {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 5px;
+    background: var(--nb-blue-soft);
+    border: 1.5px solid #93C5FD;
+    color: var(--nb-blue);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .status-banner.is-red {
+    background: var(--nb-red-soft);
+    border-color: var(--nb-red);
+    color: var(--nb-red);
+  }
+  .exp-block {
+    margin-top: 10px;
+  }
+  .exp-block h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nb-pencil);
+    margin-bottom: 3px;
+  }
+  .exp-block p {
+    font-size: 18px;
+    line-height: 1.42;
+    color: var(--nb-ink);
+  }
+  .sync-box {
+    margin-top: 8px;
+    padding: 10px 14px;
+    border-radius: 5px;
+    background: var(--nb-margin-bg);
+    border: 1.5px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .sync-box b {
+    font-family: var(--nb-serif);
+    font-size: 22px;
+    color: var(--nb-blue);
+  }
+  .sync-box.is-red b { color: var(--nb-red); }
+</style>
+</head>
+<body>
+<div class="nb-shell">
+  <div class="nb-margin-rule"></div>
+  <div class="nb-hole h1"></div>
+  <div class="nb-hole h2"></div>
+  <div class="nb-hole h3"></div>
+
+  <header class="nb-head">
+    <div class="nb-head-top">
+      <span class="nb-meta">식탁이웃 · 사흘 과제 풀이 공책 · 지원자 박서윤</span>
+      <div class="nb-head-right">
+        <span id="syncPill" class="nb-sync-pill nb-meta">초기 추정 판</span>
+        <span class="nb-meta">4 / 9 · 추천안 자세히</span>
+      </div>
+    </div>
+    <h1 class="nb-title">첫 배송 3일 뒤 10초 평가로 2회 차 반찬 1종을 바꿉니다</h1>
+  </header>
+
+  <main class="nb-stage">
+    <div class="day-bar" id="dayBar">
+      <button type="button" class="day-step" data-step="0">
+        <span class="ds-top">D+0 · 첫 배송 도착</span>
+        <span class="ds-sub">표준 반찬 5종 수령</span>
+      </button>
+      <button type="button" class="day-step" data-step="1">
+        <span class="ds-top">D+3 · 10초 평가</span>
+        <span class="ds-sub">짰어요·싱거워요·남았어요</span>
+      </button>
+      <button type="button" class="day-step" data-step="2">
+        <span class="ds-top">D+6 · 1종 무료 교체</span>
+        <span class="ds-sub">싫은 반찬 자동 교체</span>
+      </button>
+      <button type="button" class="day-step" data-step="3">
+        <span class="ds-top">D+14 · 2회 차 안착</span>
+        <span class="ds-sub">취향 저장 → 석 달 유지</span>
+      </button>
+    </div>
+
+    <div class="detail-grid">
+      <section class="nb-card phone-panel">
+        <div class="phone-head">
+          <h2 id="mockHead">앱 화면 손그림 · D+3 평가</h2>
+          <span class="nb-tag nb-tag-blue">눌러서 미리 보기</span>
+        </div>
+        <div class="phone-screen">
+          <div>
+            <div id="appBar" class="app-bar">식탁이웃 앱 · 첫 배송 3일 차 알림</div>
+            <div id="appPrompt" class="app-prompt"></div>
+            <div id="tasteRow" class="taste-row">
+              <button type="button" class="taste-btn" data-taste="salty">짰어요</button>
+              <button type="button" class="taste-btn" data-taste="bland">싱거워요</button>
+              <button type="button" class="taste-btn" data-taste="left">남았어요</button>
+            </div>
+          </div>
+          <div>
+            <div id="swapCard" class="swap-card"></div>
+            <div id="appFoot" class="app-foot"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="nb-card explain-panel">
+        <div>
+          <div id="statusBanner" class="status-banner"></div>
+          <div class="exp-block">
+            <h3>이 단계에서 이탈을 막는 장치</h3>
+            <p id="expMech"></p>
+          </div>
+          <div class="exp-block">
+            <h3>조리·운영 부담 통제</h3>
+            <p id="expOps"></p>
+          </div>
+          <div class="exp-block">
+            <h3>기대 전환과 확인 지표</h3>
+            <p id="expMetric"></p>
+          </div>
+        </div>
+        <div id="syncBox" class="sync-box tnum">
+          <span>3장 연동 · 안 A 예상 순효과</span>
+          <b id="syncVal">+310만 원 (유지 110명)</b>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="nb-foot">
+    <div class="nb-foot-left">
+      <button type="button" id="toLedger4" class="nb-btn-ghost" data-goto="3">← 3장 가정 장부로</button>
+      <button type="button" id="toExp4" class="nb-btn-ghost" data-goto="6">6장 4주 실험 보기 →</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var TASTES = {
+  salty: {
+    swap: "자동 제안: 멸치볶음 제외 → 저염 두부조림 무료 교체 (추가금 0원)",
+    foot: "다음 주부터 국물·조림 간을 '약간 싱겁게'로 기본 설정합니다."
+  },
+  bland: {
+    swap: "자동 제안: 애호박나물 제외 → 매콤 제육볶음 무료 교체 (추가금 0원)",
+    foot: "다음 주부터 메인 반찬 1종을 양념 중심 메뉴로 우선 배정합니다."
+  },
+  left: {
+    swap: "자동 제안: 나물 2종 축소 → 소포장 달걀장조림 무료 교체 (추가금 0원)",
+    foot: "1~2인 가구 소용량 포장 기준을 2회 차 배송부터 적용합니다."
+  }
+};
+
+var STEPS = [
+  {
+    head: "앱 화면 손그림 · D+0 첫 배송",
+    bar: "식탁이웃 앱 · 1회 차 배송 완료",
+    prompt: "첫 반찬 5종이 도착했습니다. 사흘 뒤 입맛을 여쭤볼게요.",
+    mech: "첫 배송 상자 안에 '2회 차 1종 무료 교체권' 안내 종이를 넣어, 첫 주에 안 맞아도 바로 해지하지 않고 한 번 더 맞춰 볼 이유를 줍니다.",
+    ops: "표준 5종 구성은 그대로 유지해 첫 배송 주방 작업에는 변화가 없습니다.",
+    metric: "확인 지표: 첫 배송 수령 후 48시간 내 즉시 해지율 감소 여부."
+  },
+  {
+    head: "앱 화면 손그림 · D+3 10초 평가",
+    bar: "식탁이웃 앱 · 첫 배송 3일 차 알림",
+    prompt: "이번 주 반찬 어땠나요? 한 번만 눌러 주세요.",
+    mech: "긴 설문 대신 '짰어요 · 싱거워요 · 남았어요' 단추 3개만 띄워 10초 안에 불만 사유를 수집하고 곧바로 2회 차 교체안을 보여 줍니다.",
+    ops: "기존 인기 반찬 3종(두부조림·제육볶음·장조림) 풀 안에서만 교체해 신규 레시피 개발 없이 운영합니다.",
+    metric: "확인 지표: D+3 알림 응답률 45% 이상, 응답자 중 교체 신청률 60% 이상."
+  },
+  {
+    head: "앱 화면 손그림 · D+6 무료 교체",
+    bar: "식탁이웃 앱 · 2회 차 결제 24시간 전",
+    prompt: "선택하신 취향대로 2회 차 반찬 1종을 바꿔 두었습니다.",
+    mech: "2회 차 자동결제 하루 전에 '내가 직접 고친 구성'을 확인시켜 해지 버튼을 누르려던 고객의 마음을 붙잡습니다.",
+    ops: "교체 1건당 추가 조리·소분 원가를 0.6만 원(6천 원) 안쪽으로 묶습니다. 0.89만 원을 넘으면 중단합니다.",
+    metric: "확인 지표: 결제 24시간 전 해지 전환율 감소 및 건당 실원가 추적."
+  },
+  {
+    head: "앱 화면 손그림 · D+14 두 번째 주문",
+    bar: "식탁이웃 앱 · 2회 차 배송 완료",
+    prompt: "취향이 저장되었습니다. 3회 차부터는 이 기준으로 챙겨 드립니다.",
+    mech: "두 번째 주문을 넘긴 고객은 취향 기록이 쌓여 다른 앱으로 옮길 번거로움이 생깁니다. 메뉴 불만 이탈군의 절반을 석 달 유지로 연결합니다.",
+    ops: "3회 차부터는 무료 교체권 없이 저장된 취향 태그만으로 기존 식단을 배정해 추가 원가가 들지 않습니다.",
+    metric: "확인 지표: 2주 차 재주문율 +6%p 이상 상승 및 90일 유지율 추적."
+  }
+];
+
+var S = {
+  led: NB.readLedger(false),
+  step: 1,
+  taste: "salty"
+};
+
+function render() {
+  var res = NB.calc(S.led.vals);
+  NB.updateHeaderSync(S.led);
+
+  var btns = document.querySelectorAll(".day-step"), i;
+  for (i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("is-on", Number(btns[i].getAttribute("data-step")) === S.step);
+  }
+  var tBtns = document.querySelectorAll(".taste-btn");
+  for (i = 0; i < tBtns.length; i++) {
+    tBtns[i].classList.toggle("is-on", tBtns[i].getAttribute("data-taste") === S.taste);
+  }
+
+  var st = STEPS[S.step];
+  var ts = TASTES[S.taste];
+  document.getElementById("mockHead").textContent = st.head;
+  document.getElementById("appBar").textContent = st.bar;
+  document.getElementById("appPrompt").textContent = st.prompt;
+  document.getElementById("swapCard").textContent = ts.swap;
+  document.getElementById("appFoot").textContent = ts.foot;
+
+  document.getElementById("expMech").textContent = st.mech;
+  document.getElementById("expOps").textContent = st.ops;
+  document.getElementById("expMetric").textContent = st.metric;
+
+  var sb = document.getElementById("statusBanner");
+  var sbox = document.getElementById("syncBox");
+  if (res.status === "hold") {
+    sb.className = "status-banner";
+    sb.textContent = "현재 3장 기준 1위 추천안 · 2회 차 교체 원가 " + res.vals.a5.toFixed(1) + "만 원";
+    sbox.classList.remove("is-red");
+  } else if (res.status === "flip") {
+    sb.className = "status-banner is-red";
+    sb.textContent = "※ 3장 정정 기준: 지금 숫자는 " + NB.DATA.PROPOSALS[res.winner].shortName + " 우세";
+    sbox.classList.add("is-red");
+  } else {
+    sb.className = "status-banner is-red";
+    sb.textContent = "※ 3장 정정 기준: 전 안 적자 (실행 보류 구간)";
+    sbox.classList.add("is-red");
+  }
+  document.getElementById("syncVal").textContent = NB.fmtWon(res.netA) + " (유지 " + NB.fmtNum(res.savedA) + "명)";
+}
+
+document.getElementById("dayBar").addEventListener("click", function (e) {
+  var b = e.target && e.target.closest ? e.target.closest(".day-step") : null;
+  if (!b) { return; }
+  S.step = Number(b.getAttribute("data-step"));
+  render();
+});
+
+document.getElementById("tasteRow").addEventListener("click", function (e) {
+  var b = e.target && e.target.closest ? e.target.closest(".taste-btn") : null;
+  if (!b) { return; }
+  S.taste = b.getAttribute("data-taste");
+  render();
+});
+
+document.getElementById("toLedger4").addEventListener("click", function () { NB.goto(3); });
+document.getElementById("toExp4").addEventListener("click", function () { NB.goto(6); });
+
+NB.probe = function () {
+  var r = NB.calc(S.led.vals);
+  return "step=" + S.step + ";taste=" + S.taste + ";win=" + r.winner;
+};
+
+NB.zero = function () {
+  NB.shDel("ledger");
+  S.led = NB.makeDefaultLedger();
+  S.step = 1;
+  S.taste = "salty";
+  render();
+};
+
+render();
+
+PH.onShow(function () {
+  S.led = NB.readLedger(false);
+  render();
+});
+</script>
+</body>
+</html>

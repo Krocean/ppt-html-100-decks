@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다매장 관리: 세 매장 한 화면 보기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .kpi-box {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .kpi-box.is-alert {
+    border-color: var(--c-rose);
+    background: #2B151B;
+  }
+
+  .kpi-box.is-ok {
+    border-color: var(--c-teal);
+    background: var(--c-done);
+  }
+
+  .kpi-k { font-size: 18px; color: var(--c-ink2); }
+  .kpi-v { font-size: 28px; font-weight: 800; color: var(--c-ink); }
+  .kpi-box.is-alert .kpi-v { color: var(--c-rose); }
+  .kpi-box.is-ok .kpi-v { color: var(--c-teal); }
+
+  .store-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    flex: 1;
+  }
+
+  .st-card {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .st-card.is-hi {
+    border: 2px solid var(--c-accent);
+    background: var(--c-picked);
+  }
+
+  .st-card.is-muted {
+    background: var(--c-muted-bg);
+    border-color: var(--c-line);
+  }
+
+  .st-card.is-muted .st-name,
+  .st-card.is-muted .st-row { color: var(--c-ink3); }
+
+  .st-name {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--c-ink);
+  }
+
+  .st-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--c-ink2);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .st-row:last-child { border-bottom: none; }
+
+  .s9-foot {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 07 · 다매장</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 07</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">다음 고민 (10장) →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“매장마다 방식이 다르다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">매장 세 곳의 출근·결원·근무표를 한 화면에서 봅니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">3곳 취합 → 한 화면</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stage-head">
+        <div class="stage-actions" id="s9-filters"></div>
+        <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+      </div>
+
+      <div class="kpi-strip tnum">
+        <div class="kpi-box"><span class="kpi-k">전체 인원</span><span id="k-staff" class="kpi-v">30명</span></div>
+        <div class="kpi-box"><span class="kpi-k">오늘 출근</span><span id="k-in" class="kpi-v">19명</span></div>
+        <div id="k-gap-box" class="kpi-box is-alert"><span class="kpi-k">현재 결원</span><span id="k-gap" class="kpi-v">1명</span></div>
+      </div>
+
+      <div id="s9-cards" class="store-cards"></div>
+
+      <div class="s9-foot">
+        <span id="s9-foot-msg">2호점 결원 단추를 누르면 본점 예비 인원과 바로 연결합니다.</span>
+        <span class="pill tnum">2027. 05. 18 오후 2시 예시</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { filter: -1, covered: false, staff: 30, inToday: 19, gap: 1 };
+var ansFrame = D21.mountAnswerChrome("t07", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && typeof k === "object") {
+      S.filter = typeof k.filter === "number" ? k.filter : -1;
+      S.covered = !!k.covered;
+    }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { filter: S.filter, covered: S.covered }); } catch (e) {}
+}
+
+function render() {
+  var ctx = ansFrame.sync();
+  var stores = ctx.ind.stores;
+
+  var fHtml = '<button type="button" class="btn-chip' + (S.filter === -1 ? " is-on" : "") + '" data-flt="-1">전체 3곳</button>';
+  for (var f = 0; f < stores.length; f++) {
+    fHtml += '<button type="button" class="btn-chip' + (S.filter === f ? " is-on" : "") + '" data-flt="' + f + '">' + stores[f].name + '</button>';
+  }
+  document.getElementById("s9-filters").innerHTML = fHtml;
+
+  var totStaff = 0, totIn = 0, totGap = 0;
+  for (var i = 0; i < stores.length; i++) {
+    if (S.filter !== -1 && S.filter !== i) { continue; }
+    totStaff += stores[i].count;
+    totIn += stores[i].inToday;
+    var g = (i === 1 && S.covered) ? 0 : stores[i].gap;
+    totGap += g;
+  }
+  S.staff = totStaff; S.inToday = totIn; S.gap = totGap;
+
+  document.getElementById("k-staff").textContent = totStaff + "명";
+  document.getElementById("k-in").textContent = totIn + "명";
+  document.getElementById("k-gap").textContent = totGap + "명";
+  document.getElementById("k-gap-box").className = totGap > 0 ? "kpi-box is-alert" : "kpi-box is-ok";
+
+  var cHtml = "";
+  for (var j = 0; j < stores.length; j++) {
+    var st = stores[j];
+    var gNow = (j === 1 && S.covered) ? 0 : st.gap;
+    var cls = "st-card";
+    if (S.filter === j) { cls += " is-hi"; }
+    else if (S.filter !== -1) { cls += " is-muted"; }
+
+    var actionHtml;
+    if (j === 1 && !S.covered) {
+      actionHtml = '<button type="button" id="act-cover" class="btn-accent" style="width:100%;">' + stores[0].name + ' 지원 연결</button>';
+    } else if (j === 1 && S.covered) {
+      actionHtml = '<button type="button" id="act-cover" class="btn-teal" style="width:100%;">지원 연결 확정 ✓</button>';
+    } else {
+      actionHtml = '<span class="pill pill-teal" style="justify-content:center;">정상 운영 중 ✓</span>';
+    }
+
+    cHtml += '<article class="' + cls + '">'
+      + '<div class="st-name">' + st.name + '</div>'
+      + '<div class="tnum">'
+      + '<div class="st-row"><span>전체</span><strong>' + st.count + '명</strong></div>'
+      + '<div class="st-row"><span>오늘 출근</span><strong>' + st.inToday + '명</strong></div>'
+      + '<div class="st-row"><span>결원</span><strong style="color:' + (gNow > 0 ? "var(--c-rose)" : "var(--c-teal)") + ';">' + gNow + '명</strong></div>'
+      + '<div class="st-row"><span>근무표</span><strong>' + (gNow > 0 ? "확인 중" : "확정") + '</strong></div>'
+      + '</div>'
+      + actionHtml
+      + '</article>';
+  }
+  document.getElementById("s9-cards").innerHTML = cHtml;
+
+  document.getElementById("s9-foot-msg").textContent = S.covered
+    ? (stores[0].name + " 예비 인원이 " + stores[1].name + " " + ctx.ind.shifts[1] + " 결원을 채웠습니다 ✓")
+    : (stores[1].name + " 결원 1명 — " + stores[0].name + " 예비 인원과 연결해 보세요.");
+}
+
+document.getElementById("s9-filters").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-flt]");
+  if (!b) { return; }
+  S.filter = Number(b.getAttribute("data-flt"));
+  saveDemo();
+  render();
+});
+
+document.getElementById("s9-cards").addEventListener("click", function (e) {
+  if (e.target.closest("#act-cover")) {
+    S.covered = !S.covered;
+    saveDemo();
+    render();
+  }
+});
+
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.filter = -1; S.covered = false;
+  try { PH.keep("demo", null); } catch (e) {}
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.probe = function () {
+  return "staff=" + S.staff + ";in=" + S.inToday + ";gap=" + S.gap + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.filter = -1; S.covered = false;
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

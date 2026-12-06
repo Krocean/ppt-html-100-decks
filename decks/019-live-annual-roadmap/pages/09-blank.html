@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>살아 있는 일정판: 당기면 무엇이 겹치고 몇 주 밀리는지 본다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s9-head {
+    position: absolute; left: 32px; top: 10px; width: 1216px; height: 58px;
+    border-bottom: 1px solid var(--d-line);
+    display: flex; flex-direction: column; justify-content: flex-start; gap: 2px;
+  }
+  .s9-head-top { display: flex; justify-content: space-between; align-items: center; height: 18px; }
+  .s9-head h1 {
+    font-size: 26px; font-weight: 700; line-height: 1.25; color: var(--d-ink);
+    letter-spacing: -0.02em; white-space: nowrap; overflow: hidden;
+  }
+
+  .s9-bar {
+    position: absolute; left: 32px; top: 74px; width: 1216px; height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .warn-tile {
+    width: 676px; height: 56px; padding: 0 14px;
+    border-radius: 8px; border: 1px solid var(--d-line2);
+    background: var(--d-surface);
+    display: flex; align-items: center; gap: 12px;
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  .warn-tile[data-status="ok"] {
+    background: var(--d-surface); border-color: var(--d-line2);
+  }
+  .warn-tile[data-status="resolved"] {
+    background: var(--d-ok-bg); border-color: var(--d-ok-bd);
+  }
+  .warn-tile[data-status="alert"] {
+    background: var(--d-alert-bar); border-color: var(--d-bad-bd);
+  }
+  .warn-badge {
+    padding: 4px 10px; border-radius: 5px; font-size: 18px; font-weight: 700;
+    line-height: 1.15; white-space: nowrap; flex-shrink: 0;
+    background: var(--d-surface2); color: var(--d-ink); border: 1px solid var(--d-line2);
+  }
+  .warn-tile[data-status="resolved"] .warn-badge {
+    background: #022C22; color: var(--d-ok-ink); border-color: var(--d-ok-bd);
+  }
+  .warn-tile[data-status="alert"] .warn-badge {
+    background: #450A0A; color: #FFFFFF; border-color: #FCA5A5;
+  }
+  #warn-text {
+    font-size: 19px; font-weight: 700; line-height: 1.25; color: #FFFFFF;
+    white-space: nowrap; overflow: hidden;
+  }
+  .warn-tile[data-status="ok"] #warn-text { color: var(--d-ink); }
+  .warn-tile[data-status="resolved"] #warn-text { color: var(--d-ok-ink); }
+
+  .s9-ctrls {
+    display: flex; align-items: center; gap: 8px; height: 56px;
+  }
+  .s9-ctrls button {
+    height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700;
+  }
+  #btn-left, #btn-right { width: 88px; }
+  #btn-demo-pull { width: 118px; background: var(--d-accent); border-color: var(--d-accent-hi); color: #FFFFFF; }
+  #btn-demo-pull:hover:not(:disabled) { background: #0284C7; }
+  #btn-demo-fix { width: 118px; background: var(--d-ok-bg); border-color: var(--d-ok-bd); color: var(--d-ok-ink); }
+  #btn-demo-fix:hover:not(:disabled) { background: #065F46; }
+  #btn-reset { width: 84px; }
+
+  /* Gantt Board */
+  .gantt-box {
+    position: absolute; left: 32px; top: 138px; width: 1216px; height: 368px;
+    background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 8px;
+    overflow: hidden;
+  }
+  .g-head {
+    display: flex; height: 26px; background: #131C2E; border-bottom: 1px solid var(--d-line);
+  }
+  .g-head-lbl {
+    width: 230px; padding: 0 12px; display: flex; align-items: center;
+    border-right: 1px solid var(--d-line); color: var(--d-ink2);
+  }
+  .g-head-months { display: flex; width: 984px; }
+  .g-mcell {
+    width: 82px; display: flex; align-items: center; justify-content: center;
+    border-right: 1px solid #22304A; color: var(--d-ink3);
+  }
+  .g-mcell:nth-child(3n) { border-right-color: var(--d-line2); }
+  .g-mcell:last-child { border-right: none; }
+
+  .g-body { display: flex; height: 341px; }
+  .g-labels { width: 230px; border-right: 1px solid var(--d-line); }
+  .g-row-lbl {
+    width: 230px; height: 31px; padding: 0 8px 0 0;
+    border: none; border-bottom: 1px solid #22304A; border-radius: 0;
+    background: transparent; color: var(--d-ink);
+    display: flex; align-items: center; gap: 8px; text-align: left;
+    font-size: 18px; font-weight: 500;
+  }
+  .g-row-lbl:last-child { border-bottom: none; }
+  .g-row-lbl:hover { background: #1E2B42; }
+  .g-row-lbl.is-sel { background: #223352; color: #FFFFFF; font-weight: 700; }
+  .g-stripe { width: 5px; height: 30px; flex-shrink: 0; }
+  .g-rname { white-space: nowrap; overflow: hidden; }
+
+  .g-track {
+    position: relative; width: 984px; height: 341px; overflow: hidden;
+    background: repeating-linear-gradient(
+      to right,
+      transparent 0, transparent 81px,
+      #22304A 81px, #22304A 82px
+    );
+  }
+  .g-qline {
+    position: absolute; top: 0; bottom: 0; width: 1px; background: var(--d-line2);
+    pointer-events: none;
+  }
+  .g-row-bg {
+    position: absolute; left: 0; right: 0; height: 31px;
+    border-bottom: 1px solid #1E2B42; pointer-events: none;
+  }
+  .g-row-bg.is-sel { background: rgba(56, 189, 248, 0.08); }
+
+  #dep-svg {
+    position: absolute; left: 0; top: 0; width: 984px; height: 341px;
+    pointer-events: none; z-index: 2;
+  }
+
+  .gbar {
+    position: absolute; left: 0; height: 24px;
+    border-radius: 5px; border: 1.5px solid transparent;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 6px; user-select: none; touch-action: none;
+    cursor: grab; z-index: 3;
+    transition: transform 280ms cubic-bezier(0, 0, 0.32, 1), border-color 180ms ease;
+  }
+  .gbar.is-drag { transition: none; cursor: grabbing; z-index: 6; }
+  .gbar.is-sel { box-shadow: 0 0 0 2px #FFFFFF; z-index: 5; }
+  .gbar.is-victim { box-shadow: 0 0 0 2px #FCA5A5; }
+  .gbar span { white-space: nowrap; overflow: hidden; pointer-events: none; }
+
+  /* Headcount Matrix */
+  .mat-box {
+    position: absolute; left: 32px; top: 514px; width: 1216px; height: 170px;
+    background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 8px;
+    overflow: hidden;
+  }
+  .m-head {
+    display: flex; height: 24px; background: #131C2E; border-bottom: 1px solid var(--d-line);
+  }
+  .m-head-lbl {
+    width: 230px; padding: 0 12px; display: flex; align-items: center;
+    border-right: 1px solid var(--d-line); color: var(--d-ink2);
+  }
+  .m-row {
+    display: flex; height: 36px; border-bottom: 1px solid #22304A;
+  }
+  .m-row:last-child { border-bottom: none; }
+  .m-lbl {
+    width: 230px; padding: 0 12px; border-right: 1px solid var(--d-line);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 18px; font-weight: 700; color: var(--d-ink);
+  }
+  .m-lbl-l { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .m-cap { font-size: 18px; font-weight: 500; color: var(--d-ink2); white-space: nowrap; }
+  .m-cells { display: flex; width: 984px; }
+  .m-cell {
+    width: 82px; height: 36px; border-right: 1px solid #22304A;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: var(--d-ink);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  .m-cell:nth-child(3n) { border-right-color: var(--d-line2); }
+  .m-cell:last-child { border-right: none; }
+  .m-cell.is-zero { color: var(--d-ink3); font-weight: 400; }
+  .m-cell.is-full { background: var(--d-warn-bg); color: var(--d-warn-ink); }
+  .m-cell.is-over {
+    background: var(--d-bad-bg); color: var(--d-bad-ink);
+    box-shadow: inset 0 0 0 2px var(--d-bad-bd);
+  }
+
+  #hint-9 {
+    position: absolute; left: 32px; top: 690px; width: 1216px; height: 22px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <header class="s9-head">
+    <div class="s9-head-top">
+      <span class="t-meta">09 / 13 · 2027 연간 사업 계획 · 포근</span>
+      <span class="t-meta" id="sel-meta">선택: 해외 진출 (5~6월 · 상품팀 3명)</span>
+    </div>
+    <h1>막대를 끌어 당기면 딸린 일정과 인력 충돌이 그 자리에서 계산됩니다</h1>
+  </header>
+
+  <section class="s9-bar">
+    <div class="warn-tile" id="warn-tile" data-status="ok">
+      <span class="warn-badge" id="warn-badge">정상</span>
+      <span id="warn-text">기준안 정상 — 전 팀 월별 정원 내 배치 (충돌 0건)</span>
+    </div>
+    <div class="s9-ctrls">
+      <button type="button" id="btn-left">◀ 당김</button>
+      <button type="button" id="btn-right">미룸 ▶</button>
+      <button type="button" id="btn-demo-pull">해외 3월로</button>
+      <button type="button" id="btn-demo-fix">자사몰 6월</button>
+      <button type="button" id="btn-reset">기준안</button>
+    </div>
+  </section>
+
+  <section class="gantt-box">
+    <div class="g-head">
+      <div class="g-head-lbl t-axis">과제 11개 · 팀별 일정</div>
+      <div class="g-head-months" id="g-months"></div>
+    </div>
+    <div class="g-body">
+      <div class="g-labels" id="g-labels"></div>
+      <div class="g-track" id="g-track">
+        <div class="g-qline" style="left:246px"></div>
+        <div class="g-qline" style="left:492px"></div>
+        <div class="g-qline" style="left:738px"></div>
+        <div id="g-row-bgs"></div>
+        <svg id="dep-svg" viewBox="0 0 984 341" width="984" height="341"></svg>
+        <div id="g-bars"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mat-box">
+    <div class="m-head">
+      <div class="m-head-lbl t-axis">팀별 월 투입 / 정원</div>
+      <div class="g-head-months" id="m-months"></div>
+    </div>
+    <div id="m-rows"></div>
+  </section>
+
+  <div id="hint-9" class="t-meta">
+    <span id="hint-msg">막대를 끌거나 선택한 뒤 ◀ 당김 / 미룸 ▶ 단추로 1개월씩 옮깁니다 · 변경은 자동 보관되어 10·11·13장에 반영됩니다</span>
+    <span>세로 눈금 1칸 = 1개월 · 총 정원 17명</span>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var COL_W = 82;
+var ROW_H = 31;
+var TASKS = D19.DATA.TASKS;
+var TASK_MAP = D19.DATA.TASK_MAP;
+var TEAMS = D19.DATA.TEAMS;
+var TEAM_ORDER = D19.DATA.TEAM_ORDER;
+
+var initSch = D19.readSchedule();
+var S = {
+  starts: initSch.starts,
+  lastMoved: initSch.lastMoved || "",
+  sel: "T06",
+  notice: ""
+};
+
+/* Sync initial kept schedule to localStorage so slides 10/11/13 see it */
+if (initSch.src === "kept") {
+  D19.writeSchedule(S.starts, S.lastMoved, false);
+}
+
+/* Build static DOM once (no DOM recreation on drag/click) */
+var lblEls = {}, bgEls = {}, barEls = {}, barTxtEls = {}, cellEls = {};
+
+(function buildStatic() {
+  var gm = document.getElementById("g-months");
+  var mm = document.getElementById("m-months");
+  var m, i, t, tid;
+  for (m = 1; m <= 12; m++) {
+    var c1 = document.createElement("div");
+    c1.className = "g-mcell t-axis";
+    c1.textContent = m + "월";
+    gm.appendChild(c1);
+    var c2 = document.createElement("div");
+    c2.className = "g-mcell t-axis";
+    c2.textContent = m + "월";
+    mm.appendChild(c2);
+  }
+
+  var gl = document.getElementById("g-labels");
+  var gb = document.getElementById("g-row-bgs");
+  var gbars = document.getElementById("g-bars");
+
+  for (i = 0; i < TASKS.length; i++) {
+    t = TASKS[i];
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "g-row-lbl";
+    btn.setAttribute("data-id", t.id);
+    btn.innerHTML = '<span class="g-stripe" style="background:' + TEAMS[t.team].hi + '"></span><span class="g-rname">' + t.short + '</span>';
+    gl.appendChild(btn);
+    lblEls[t.id] = btn;
+
+    var rbg = document.createElement("div");
+    rbg.className = "g-row-bg";
+    rbg.style.top = (i * ROW_H) + "px";
+    gb.appendChild(rbg);
+    bgEls[t.id] = rbg;
+
+    var bar = document.createElement("div");
+    bar.className = "gbar tbar-" + t.team;
+    bar.setAttribute("data-id", t.id);
+    bar.style.top = (i * ROW_H + 3) + "px";
+    bar.style.width = (t.dur * COL_W - 6) + "px";
+    bar.setAttribute("data-tip", t.name + " · " + TEAMS[t.team].name + " " + t.need + "명" + (t.dep ? " · 선행: " + TASK_MAP[t.dep].short : ""));
+    var sp = document.createElement("span");
+    sp.className = "t-axis";
+    bar.appendChild(sp);
+    gbars.appendChild(bar);
+    barEls[t.id] = bar;
+    barTxtEls[t.id] = sp;
+  }
+
+  var mr = document.getElementById("m-rows");
+  for (i = 0; i < TEAM_ORDER.length; i++) {
+    tid = TEAM_ORDER[i];
+    var tm = TEAMS[tid];
+    var row = document.createElement("div");
+    row.className = "m-row";
+    var lb = document.createElement("div");
+    lb.className = "m-lbl";
+    lb.innerHTML = '<span class="m-lbl-l"><span class="tdot tdot-' + tid + '"></span>' + tm.name + '</span><span class="m-cap num">' + tm.cap + '명</span>';
+    row.appendChild(lb);
+
+    var cells = document.createElement("div");
+    cells.className = "m-cells";
+    for (m = 1; m <= 12; m++) {
+      var ce = document.createElement("div");
+      ce.className = "m-cell num";
+      ce.setAttribute("data-cell", tid + "-" + m);
+      cells.appendChild(ce);
+      cellEls[tid + "-" + m] = ce;
+    }
+    row.appendChild(cells);
+    mr.appendChild(row);
+  }
+}());
+
+function drawArrows(starts, activeChain) {
+  var svg = document.getElementById("dep-svg");
+  var idxMap = {};
+  var i, t;
+  for (i = 0; i < TASKS.length; i++) { idxMap[TASKS[i].id] = i; }
+  var out = ['<defs><marker id="arr-n" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#64748B"/></marker><marker id="arr-hi" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#38BDF8"/></marker></defs>'];
+  for (i = 0; i < TASKS.length; i++) {
+    t = TASKS[i];
+    if (!t.dep) { continue; }
+    var p = TASK_MAP[t.dep];
+    var pIdx = idxMap[p.id];
+    var cIdx = i;
+    var px = (starts[p.id] - 1) * COL_W + (t.link === "follow" ? Math.round(COL_W * 0.5) : p.dur * COL_W - 6);
+    var py = pIdx * ROW_H + 15;
+    var cx = (starts[t.id] - 1) * COL_W + 3;
+    var cy = cIdx * ROW_H + 15;
+    var midX = Math.max(px + 8, cx - 10);
+    var d = "M" + px + "," + py + " L" + px + "," + cy + " L" + cx + "," + cy;
+    if (t.link === "after") {
+      d = "M" + px + "," + py + " L" + midX + "," + py + " L" + midX + "," + cy + " L" + cx + "," + cy;
+    }
+    var hi = activeChain && activeChain[t.id];
+    var stroke = hi ? "#38BDF8" : "#64748B";
+    var dash = t.link === "after" ? ' stroke-dasharray="4 3"' : "";
+    out.push('<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="' + (hi ? "2.2" : "1.5") + '"' + dash + ' marker-end="url(#' + (hi ? "arr-hi" : "arr-n") + ')"/>');
+  }
+  svg.innerHTML = out.join("");
+}
+
+function render(previewStarts) {
+  var stMap = previewStarts || S.starts;
+  var res = D19.calc(stMap, S.lastMoved);
+  var i, m, t, tid;
+
+  /* Warning tile */
+  var wt = document.getElementById("warn-tile");
+  wt.setAttribute("data-status", res.warning.status);
+  document.getElementById("warn-badge").textContent = res.warning.badge;
+  document.getElementById("warn-text").textContent = res.warning.text;
+
+  /* Selected meta & step buttons */
+  var selT = TASK_MAP[S.sel];
+  var selStart = stMap[S.sel];
+  var selEnd = selStart + selT.dur - 1;
+  document.getElementById("sel-meta").textContent =
+    "선택: " + selT.short + " (" + selStart + "~" + selEnd + "월 · " + TEAMS[selT.team].name + " " + selT.need + "명)";
+
+  var lo = D19.minStartFor(stMap, S.sel);
+  var hi = D19.maxStartFor(S.sel);
+  document.getElementById("btn-left").disabled = (selStart <= lo);
+  document.getElementById("btn-right").disabled = (selStart >= hi);
+
+  /* Task rows & bars */
+  for (i = 0; i < TASKS.length; i++) {
+    t = TASKS[i];
+    var sMonth = stMap[t.id];
+    var eMonth = sMonth + t.dur - 1;
+    var x = (sMonth - 1) * COL_W + 3;
+    var bar = barEls[t.id];
+    bar.style.transform = "translateX(" + x + "px)";
+    bar.classList.toggle("is-sel", t.id === S.sel);
+    bar.classList.toggle("is-victim", res.warning.victim === t.id);
+    barTxtEls[t.id].textContent = sMonth + "~" + eMonth + "월 · " + t.need + "명";
+    lblEls[t.id].classList.toggle("is-sel", t.id === S.sel);
+    bgEls[t.id].classList.toggle("is-sel", t.id === S.sel);
+  }
+
+  /* Dependency arrows */
+  var chain = {};
+  if (S.sel === "T06") { chain = { T07: 1, T08: 1, T09: 1 }; }
+  else if (S.sel === "T07") { chain = { T09: 1 }; }
+  drawArrows(stMap, chain);
+
+  /* Headcount matrix */
+  for (i = 0; i < TEAM_ORDER.length; i++) {
+    tid = TEAM_ORDER[i];
+    for (m = 1; m <= 12; m++) {
+      var info = res.matrix[tid][m];
+      var cel = cellEls[tid + "-" + m];
+      cel.textContent = info.load === 0 ? "-" : (info.load + "/" + info.cap);
+      cel.classList.toggle("is-zero", info.load === 0);
+      cel.classList.toggle("is-full", info.load > 0 && info.load === info.cap);
+      cel.classList.toggle("is-over", info.over > 0);
+    }
+  }
+
+  var hm = document.getElementById("hint-msg");
+  hm.textContent = S.notice || "막대를 끌거나 선택한 뒤 ◀ 당김 / 미룸 ▶ 단추로 1개월씩 옮깁니다 · 변경은 자동 보관되어 10·11·13장에 반영됩니다";
+}
+
+function commitMove(id, targetStart) {
+  var mv = D19.moveTask(S.starts, id, targetStart);
+  if (mv.blocked) {
+    S.notice = "선행 과제(" + TASK_MAP[mv.blocked].short + ")보다 앞설 수 없습니다";
+    render();
+    return;
+  }
+  S.notice = "";
+  S.starts = mv.starts;
+  S.lastMoved = id;
+  S.sel = id;
+  D19.writeSchedule(S.starts, S.lastMoved, true);
+  render();
+}
+
+/* Pointer Drag with 4px threshold before setPointerCapture (deck-rules.md 5절) */
+var drag = null;
+var suppressClick = false;
+var trackEl = document.getElementById("g-track");
+
+trackEl.addEventListener("pointerdown", function (e) {
+  suppressClick = false;
+  var bar = e.target.closest ? e.target.closest(".gbar[data-id]") : null;
+  if (!bar) { return; }
+  var id = bar.getAttribute("data-id");
+  drag = {
+    id: id,
+    bar: bar,
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    origStart: S.starts[id],
+    moved: false,
+    previewStarts: null,
+    targetStart: S.starts[id]
+  };
+});
+
+window.addEventListener("pointermove", function (e) {
+  if (!drag || e.pointerId !== drag.pointerId) { return; }
+  var dx = e.clientX - drag.startX;
+  if (!drag.moved) {
+    if (Math.abs(dx) < 4) { return; }
+    drag.moved = true;
+    drag.bar.classList.add("is-drag");
+    try { drag.bar.setPointerCapture(drag.pointerId); } catch (err) { }
+  }
+  var deltaMonths = Math.round(dx / COL_W);
+  var raw = drag.origStart + deltaMonths;
+  var mv = D19.moveTask(S.starts, drag.id, raw);
+  if (mv.blocked) {
+    S.notice = "선행 과제(" + TASK_MAP[mv.blocked].short + ")보다 앞설 수 없습니다";
+  } else {
+    S.notice = "";
+    drag.previewStarts = mv.starts;
+    drag.targetStart = mv.starts[drag.id];
+  }
+  S.sel = drag.id;
+  S.lastMoved = drag.id;
+  render(drag.previewStarts || S.starts);
+});
+
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.pointerId) { return; }
+  var d = drag;
+  drag = null;
+  d.bar.classList.remove("is-drag");
+  try { d.bar.releasePointerCapture(d.pointerId); } catch (err) { }
+  if (!d.moved) {
+    S.sel = d.id;
+    S.notice = "";
+    render();
+    return;
+  }
+  suppressClick = true;
+  if (d.previewStarts) {
+    S.starts = d.previewStarts;
+    S.lastMoved = d.id;
+    S.sel = d.id;
+    D19.writeSchedule(S.starts, S.lastMoved, true);
+  }
+  render();
+}
+
+window.addEventListener("pointerup", endDrag);
+window.addEventListener("pointercancel", endDrag);
+
+/* Direct click on bars (synthetic clicks in probes) & labels */
+trackEl.addEventListener("click", function (e) {
+  if (suppressClick) { suppressClick = false; return; }
+  var bar = e.target.closest ? e.target.closest(".gbar[data-id]") : null;
+  if (bar) {
+    S.sel = bar.getAttribute("data-id");
+    S.notice = "";
+    render();
+  }
+});
+
+document.getElementById("g-labels").addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest(".g-row-lbl[data-id]") : null;
+  if (btn) {
+    S.sel = btn.getAttribute("data-id");
+    S.notice = "";
+    render();
+  }
+});
+
+/* Second path buttons & demo buttons */
+document.getElementById("btn-left").addEventListener("click", function () {
+  commitMove(S.sel, S.starts[S.sel] - 1);
+});
+document.getElementById("btn-right").addEventListener("click", function () {
+  commitMove(S.sel, S.starts[S.sel] + 1);
+});
+document.getElementById("btn-demo-pull").addEventListener("click", function () {
+  commitMove("T06", 3);
+});
+document.getElementById("btn-demo-fix").addEventListener("click", function () {
+  commitMove("T04", 6);
+});
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.starts = D19.baseStarts();
+  S.lastMoved = "";
+  S.sel = "T06";
+  S.notice = "";
+  D19.writeSchedule(S.starts, "", true);
+  render();
+});
+
+/* Probe & Lifecycle */
+D19.probe9 = function () {
+  var c = D19.calc(S.starts, S.lastMoved);
+  var s = S.starts;
+  return "T06=" + s.T06 + ",T07=" + s.T07 + ",T08=" + s.T08 + ",T09=" + s.T09 + ",T04=" + s.T04 +
+    ";over=" + c.conflicts + ";w=" + c.warning.weeks + ";st=" + c.warning.status;
+};
+
+D19.register({
+  onReset: function () {
+    S.starts = D19.baseStarts();
+    S.lastMoved = "";
+    S.sel = "T06";
+    S.notice = "";
+    render();
+  },
+  onInject: function (starts, lastMoved) {
+    S.starts = starts;
+    S.lastMoved = lastMoved;
+    render();
+  }
+});
+
+PH.onShow(function () {
+  var fresh = D19.readSchedule();
+  if (fresh.t > 0) {
+    S.starts = fresh.starts;
+    S.lastMoved = fresh.lastMoved;
+  }
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

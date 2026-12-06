@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>변인 통제: 높이와 중력만 시간을 바꾼다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-wrap {
+    display: flex;
+    gap: 20px;
+    height: 590px;
+  }
+  .s5-left {
+    width: 712px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s5-stage {
+    width: 712px;
+    height: 492px;
+  }
+  .s5-bar {
+    height: 82px;
+    background: var(--tb-tint);
+    border: 2px solid var(--tb-line);
+    border-radius: 6px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .s5-bar-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .s5-right {
+    width: 460px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .var-panel {
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .var-grp-lbl {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--tb-navy);
+    margin-bottom: 4px;
+  }
+  .var-chips {
+    display: flex;
+    gap: 8px;
+  }
+  .var-chips .tb-chip {
+    flex: 1;
+    height: 38px;
+    padding: 0 8px;
+    font-size: 18px;
+  }
+
+  .s5-log-card {
+    padding: 10px 14px;
+    flex: 1;
+  }
+  .s5-log-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--tb-navy);
+    margin-bottom: 6px;
+  }
+  #log5 {
+    width: 100%;
+    font-size: 18px;
+  }
+  #log5 th {
+    background: var(--tb-tint);
+    color: var(--tb-navy);
+    font-weight: 800;
+    padding: 5px 6px;
+    border-bottom: 2px solid var(--tb-line);
+    text-align: center;
+  }
+  #log5 td {
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--tb-grid-min);
+    text-align: center;
+    font-weight: 700;
+  }
+  .cmp-same { color: var(--tb-teal-ink); font-weight: 800; }
+  .cmp-diff { color: var(--tb-amber-ink); font-weight: 800; }
+
+  .svg-axis-lbl {
+    font-size: 14px;
+    font-weight: 700;
+    fill: #334155;
+  }
+  .svg-note-txt {
+    font-size: 18px;
+    font-weight: 800;
+    fill: #162030;
+  }
+</style>
+</head>
+<body>
+  <header class="tb-ribbon">
+    <div class="tb-ribbon-left">
+      <span class="tb-unit">역학적 시스템 · 중력</span>
+      <span class="tb-ribbon-sep">|</span>
+      <span class="tb-activity">탐구 활동 04 · 변인 통제 실험</span>
+    </div>
+    <div class="tb-ribbon-right">
+      <span id="hdr-class" class="tb-cls-pill">은하수고 1학년 3반</span>
+      <span class="tb-folio deco-mark">p. 96</span>
+    </div>
+  </header>
+
+  <main class="tb-main">
+    <div class="tb-head">
+      <h1 class="tb-h1">낙하 시간을 바꾸는 것은 높이와 중력뿐, 질량은 관계없습니다</h1>
+      <span class="tb-badge tb-badge-blue tb-num">수평 속력 4.0 m/s 고정</span>
+    </div>
+
+    <div class="s5-wrap">
+      <section class="s5-left" data-box>
+        <div class="tb-stage s5-stage">
+          <svg id="var-svg" viewBox="0 0 712 492" width="712" height="492" role="img" aria-label="변인 통제 낙하 실험">
+            <g id="s5-grid"></g>
+            <!-- 기준 궤적 (1.225m, 지구, 100g) -->
+            <path id="s5-base-arc" d="" fill="none" stroke="#8A9BB2" stroke-width="2" stroke-dasharray="5 5"></path>
+
+            <!-- 바닥 -->
+            <line x1="36" y1="446" x2="688" y2="446" stroke="#1F2D40" stroke-width="3"></line>
+
+            <!-- 발사대 기둥(동적 높이) -->
+            <rect id="s5-pillar" x="48" y="348" width="22" height="98" fill="#CBD8EA" stroke="#7A93B5" stroke-width="1.5"></rect>
+            <rect id="s5-cap" x="42" y="342" width="44" height="10" rx="2" fill="#526B8A"></rect>
+
+            <!-- 상단 우측 정보 상자 -->
+            <g id="s5-info-box">
+              <rect x="356" y="12" width="340" height="72" rx="5" fill="#FFFFFF" stroke="#BFD0E8" stroke-width="1.5"></rect>
+              <text id="s5-readout-top" x="372" y="40" class="svg-note-txt tb-num" fill="#143D82">낙하 시간 0.50초 · 거리 2.00 m</text>
+              <text x="372" y="68" class="svg-note-txt" fill="#445368">잔상 간격: 지구 0.1초 · 달 0.2초</text>
+            </g>
+
+            <g id="s5-active-layer"></g>
+
+            <g id="s5-ball-a" transform="translate(76, 446)">
+              <circle cx="0" cy="0" r="9" fill="#C53A14" stroke="#FFFFFF" stroke-width="2"></circle>
+            </g>
+            <g id="s5-ball-b" transform="translate(196, 446)">
+              <circle cx="0" cy="0" r="9" fill="#1652B8" stroke="#FFFFFF" stroke-width="2"></circle>
+            </g>
+          </svg>
+        </div>
+
+        <div class="s5-bar" data-box>
+          <div class="s5-bar-btns">
+            <button type="button" id="btn-run5" class="tb-btn" style="height:46px;">다시 실험</button>
+            <button type="button" id="btn-base5" class="tb-btn tb-btn-ghost" style="height:46px;">기준 조건</button>
+          </div>
+          <span id="verdict5" class="tb-badge tb-badge-teal tb-num">기준 조건 · 0.50초 (2.00 m)</span>
+        </div>
+      </section>
+
+      <aside class="s5-right" data-box>
+        <div class="tb-card var-panel">
+          <div>
+            <div class="var-grp-lbl">1. 발사 높이 h</div>
+            <div class="var-chips">
+              <button type="button" class="tb-chip h-btn tb-num is-on" data-h="1.225">1.225 m</button>
+              <button type="button" class="tb-chip h-btn tb-num" data-h="2.45">2.45 m</button>
+              <button type="button" class="tb-chip h-btn tb-num" data-h="4.90">4.90 m</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="var-grp-lbl">2. 중력 가속도 g</div>
+            <div class="var-chips">
+              <button type="button" class="tb-chip g-btn tb-num is-on" data-g="9.8">지구 9.8 m/s²</button>
+              <button type="button" class="tb-chip g-btn tb-num" data-g="1.6">달 1.6 m/s²</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="var-grp-lbl">3. 공의 질량 m (공기 저항 무시)</div>
+            <div class="var-chips">
+              <button type="button" class="tb-chip m-btn tb-num is-on" data-m="100">100 g</button>
+              <button type="button" class="tb-chip m-btn tb-num" data-m="500">500 g</button>
+              <button type="button" class="tb-chip m-btn tb-num" data-m="2000">2000 g</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tb-card s5-log-card">
+          <div class="s5-log-title">실험 기록표 (최근 4회)</div>
+          <table id="log5" class="tb-num">
+            <thead>
+              <tr>
+                <th>조건</th>
+                <th>시간</th>
+                <th>기준 대비</th>
+              </tr>
+            </thead>
+            <tbody id="log5-body"></tbody>
+          </table>
+        </div>
+
+        <div class="tb-callout-blue" style="font-size:18px;line-height:1.42;">
+          공기 저항이 없을 때 <strong>질량은 시간을 바꾸지 않으며</strong>, 높이와 중력만 낙하 시간을 바꿉니다.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var OX = 76;
+var FY = 446;
+var PX_MX = 60;
+var PX_MY = 80;
+var V0 = G52.DATA.V0;
+var BASE_T = 0.50;
+
+var S = {
+  h: 1.225,
+  g: 9.8,
+  m: 100,
+  rows: [],
+  playing: false,
+  curT: 0.50
+};
+
+function mx(x) { return OX + x * PX_MX; }
+function myFromFloor(alt) { return FY - alt * PX_MY; }
+function hKey(h) { return h === 1.225 ? "1.225" : h.toFixed(2); }
+function massRadius(m) { return m === 2000 ? 14 : (m === 500 ? 11 : 9); }
+
+function buildStatic() {
+  var ns = "http://www.w3.org/2000/svg";
+  function mk(tag, attrs, parent) {
+    var el = document.createElementNS(ns, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) { el.setAttribute(k, attrs[k]); }
+    }
+    if (parent) { parent.appendChild(el); }
+    return el;
+  }
+
+  var grid = document.getElementById("s5-grid");
+  grid.innerHTML = "";
+  for (var x = 0; x <= 10; x++) {
+    var px = mx(x);
+    var maj = (x % 2 === 0);
+    mk("line", {
+      x1: px, y1: 46, x2: px, y2: FY,
+      stroke: maj ? "#BFD0E8" : "#DDE7F5",
+      "stroke-width": maj ? "1.3" : "1"
+    }, grid);
+    if (maj) {
+      var tx = mk("text", {
+        x: px, y: FY + 25, "text-anchor": "middle",
+        "class": "svg-axis-lbl deco-mark"
+      }, grid);
+      tx.textContent = x + "m";
+    }
+  }
+  for (var y = 0; y <= 5; y++) {
+    var py = myFromFloor(y);
+    mk("line", {
+      x1: OX, y1: py, x2: 676, y2: py,
+      stroke: "#BFD0E8", "stroke-width": "1.2"
+    }, grid);
+    var ty = mk("text", {
+      x: 34, y: py + 5, "text-anchor": "end",
+      "class": "svg-axis-lbl deco-mark"
+    }, grid);
+    ty.textContent = y + "m";
+  }
+
+  // 기준 궤적 (1.225m, 지구 9.8)
+  var d = "";
+  for (var i = 0; i <= 30; i++) {
+    var tt = BASE_T * (i / 30);
+    var alt = Math.max(0, 1.225 - G52.fallY(tt, 9.8));
+    d += (i === 0 ? "M" : "L") + mx(V0 * tt).toFixed(1) + " " + myFromFloor(alt).toFixed(1);
+  }
+  document.getElementById("s5-base-arc").setAttribute("d", d);
+}
+
+function recordRow(h, g, m) {
+  var t = G52.fallTime(h, g);
+  var r = V0 * t;
+  var key = hKey(h) + "|" + g.toFixed(1) + "|" + m;
+  for (var i = 0; i < S.rows.length; i++) {
+    if (S.rows[i].key === key) {
+      var found = S.rows.splice(i, 1)[0];
+      S.rows.unshift(found);
+      return;
+    }
+  }
+  S.rows.unshift({ key: key, h: h, g: g, m: m, t: t, r: r });
+  if (S.rows.length > 4) { S.rows.pop(); }
+}
+
+function renderBalls() {
+  var tTot = G52.fallTime(S.h, S.g);
+  var ct = Math.min(S.curT, tTot);
+  var alt = Math.max(0, S.h - G52.fallY(ct, S.g));
+  var rad = massRadius(S.m);
+
+  var ba = document.getElementById("s5-ball-a");
+  var bb = document.getElementById("s5-ball-b");
+  ba.setAttribute("transform", "translate(" + mx(0).toFixed(1) + "," + myFromFloor(alt).toFixed(1) + ")");
+  bb.setAttribute("transform", "translate(" + mx(V0 * ct).toFixed(1) + "," + myFromFloor(alt).toFixed(1) + ")");
+  ba.firstElementChild.setAttribute("r", String(rad));
+  bb.firstElementChild.setAttribute("r", String(rad));
+}
+
+function render() {
+  var st = G52.sync();
+  G52.updateHeaderClass(st.activeClass);
+
+  var tTot = G52.fallTime(S.h, S.g);
+  var rTot = V0 * tTot;
+  var startY = myFromFloor(S.h);
+
+  document.getElementById("s5-pillar").setAttribute("y", startY.toFixed(1));
+  document.getElementById("s5-pillar").setAttribute("height", (FY - startY).toFixed(1));
+  document.getElementById("s5-cap").setAttribute("y", (startY - 6).toFixed(1));
+
+  var hBtns = document.querySelectorAll(".h-btn");
+  for (var hi = 0; hi < hBtns.length; hi++) {
+    hBtns[hi].classList.toggle("is-on", hBtns[hi].getAttribute("data-h") === hKey(S.h));
+  }
+  var gBtns = document.querySelectorAll(".g-btn");
+  for (var gi = 0; gi < gBtns.length; gi++) {
+    gBtns[gi].classList.toggle("is-on", parseFloat(gBtns[gi].getAttribute("data-g")) === S.g);
+  }
+  var mBtns = document.querySelectorAll(".m-btn");
+  for (var mi = 0; mi < mBtns.length; mi++) {
+    mBtns[mi].classList.toggle("is-on", parseInt(mBtns[mi].getAttribute("data-m"), 10) === S.m);
+  }
+
+  document.getElementById("s5-readout-top").textContent =
+    "낙하 시간 " + tTot.toFixed(2) + "초 · 거리 " + rTot.toFixed(2) + " m";
+
+  var verdict = document.getElementById("verdict5");
+  var dtDiff = Math.round((tTot - BASE_T) * 100) / 100;
+  if (S.h === 1.225 && S.g === 9.8 && S.m === 100) {
+    verdict.className = "tb-badge tb-badge-teal tb-num";
+    verdict.textContent = "기준 조건 · 0.50초 (2.00 m)";
+  } else if (Math.abs(dtDiff) < 0.005) {
+    verdict.className = "tb-badge tb-badge-teal tb-num";
+    verdict.textContent = "질량 변경 · 시간 그대로 0.50초";
+  } else {
+    verdict.className = "tb-badge tb-badge-amber tb-num";
+    verdict.textContent = "시간 바뀜 · 0.50초 → " + tTot.toFixed(2) + "초";
+  }
+
+  // 활성 궤적·잔상 그리기
+  var ns = "http://www.w3.org/2000/svg";
+  function mk(tag, attrs, parent) {
+    var el = document.createElementNS(ns, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) { el.setAttribute(k, attrs[k]); }
+    }
+    if (parent) { parent.appendChild(el); }
+    return el;
+  }
+
+  var layer = document.getElementById("s5-active-layer");
+  layer.innerHTML = "";
+  var d = "";
+  for (var i = 0; i <= 48; i++) {
+    var tt = tTot * (i / 48);
+    var alt = Math.max(0, S.h - G52.fallY(tt, S.g));
+    d += (i === 0 ? "M" : "L") + mx(V0 * tt).toFixed(1) + " " + myFromFloor(alt).toFixed(1);
+  }
+  mk("path", { d: d, fill: "none", stroke: "#1652B8", "stroke-width": "2.8" }, layer);
+
+  var step = S.g < 5 ? 0.2 : 0.1;
+  var nSteps = Math.floor(tTot / step + 0.0001);
+  for (var k = 1; k <= nSteps; k++) {
+    var tk = k * step;
+    if (tk > tTot - 0.02) { break; }
+    var altK = Math.max(0, S.h - G52.fallY(tk, S.g));
+    var pxB = mx(V0 * tk);
+    var pyK = myFromFloor(altK);
+    mk("line", {
+      x1: OX, y1: pyK.toFixed(1), x2: pxB.toFixed(1), y2: pyK.toFixed(1),
+      stroke: "#0D6E6E", "stroke-width": "1.2", "stroke-dasharray": "5 4"
+    }, layer);
+    mk("circle", {
+      cx: OX, cy: pyK.toFixed(1), r: "5",
+      fill: "#F4B8A4", stroke: "#C53A14", "stroke-width": "1.8"
+    }, layer);
+    mk("circle", {
+      cx: pxB.toFixed(1), cy: pyK.toFixed(1), r: "5",
+      fill: "#ABC8F5", stroke: "#1652B8", "stroke-width": "1.8"
+    }, layer);
+  }
+
+  // 기록표 갱신
+  var tbody = document.getElementById("log5-body");
+  tbody.innerHTML = "";
+  for (var ri = 0; ri < S.rows.length; ri++) {
+    var row = S.rows[ri];
+    var diff = Math.round((row.t - BASE_T) * 100) / 100;
+    var gLbl = row.g < 5 ? "달" : "지구";
+    var cmpTxt = Math.abs(diff) < 0.005 ? "그대로" : ("+" + diff.toFixed(2) + "초");
+    var cmpCls = Math.abs(diff) < 0.005 ? "cmp-same" : "cmp-diff";
+    var tr = document.createElement("tr");
+    if (ri === 0) { tr.style.background = "#EAF0F9"; }
+    tr.innerHTML =
+      "<td>" + hKey(row.h) + " m · " + gLbl + " · " + row.m + " g</td>" +
+      "<td>" + row.t.toFixed(2) + "초</td>" +
+      '<td class="' + cmpCls + '">' + cmpTxt + "</td>";
+    tbody.appendChild(tr);
+  }
+
+  renderBalls();
+}
+
+function runCondition() {
+  recordRow(S.h, S.g, S.m);
+  var tTot = G52.fallTime(S.h, S.g);
+  if (PH.still()) {
+    S.curT = tTot;
+    S.playing = false;
+  } else {
+    S.curT = 0;
+    S.playing = true;
+  }
+  render();
+}
+
+var hBtns = document.querySelectorAll(".h-btn");
+for (var hi = 0; hi < hBtns.length; hi++) {
+  hBtns[hi].addEventListener("click", function () {
+    S.h = parseFloat(this.getAttribute("data-h"));
+    runCondition();
+  });
+}
+var gBtns = document.querySelectorAll(".g-btn");
+for (var gi = 0; gi < gBtns.length; gi++) {
+  gBtns[gi].addEventListener("click", function () {
+    S.g = parseFloat(this.getAttribute("data-g"));
+    runCondition();
+  });
+}
+var mBtns = document.querySelectorAll(".m-btn");
+for (var mi = 0; mi < mBtns.length; mi++) {
+  mBtns[mi].addEventListener("click", function () {
+    S.m = parseInt(this.getAttribute("data-m"), 10);
+    runCondition();
+  });
+}
+
+document.getElementById("btn-run5").addEventListener("click", runCondition);
+document.getElementById("btn-base5").addEventListener("click", function () {
+  S.h = 1.225; S.g = 9.8; S.m = 100;
+  runCondition();
+});
+
+PH.loop(function (t, dt) {
+  if (!S.playing) { return; }
+  var tTot = G52.fallTime(S.h, S.g);
+  S.curT += (dt / 1000) * 0.7;
+  if (S.curT >= tTot) {
+    S.curT = tTot;
+    S.playing = false;
+  }
+  renderBalls();
+});
+
+PH.onShow(function () { render(); });
+PH.onHide(function () { S.playing = false; });
+
+G52.zero = function () {
+  S.h = 1.225;
+  S.g = 9.8;
+  S.m = 100;
+  S.rows = [];
+  recordRow(1.225, 9.8, 100);
+  S.playing = false;
+  S.curT = 0.50;
+  render();
+};
+
+G52.probe = function () {
+  var tTot = G52.fallTime(S.h, S.g);
+  var rTot = V0 * tTot;
+  return "h=" + hKey(S.h) +
+    ";g=" + S.g.toFixed(1) +
+    ";m=" + S.m +
+    ";t=" + tTot.toFixed(2) +
+    ";r=" + rTot.toFixed(2) +
+    ";rows=" + S.rows.length +
+    ";err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+buildStatic();
+G52.zero();
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘 모은 오류 열 가지와 숙제 코드 한 줄</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .final-top {
+    height: 62px; padding: 0 24px; background: var(--t-panel);
+    border-bottom: 3px solid var(--t-border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .final-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .clear-tag {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 36px; padding: 0 14px; background: var(--t-mint); color: var(--t-code-bg);
+    font-size: 18px; font-weight: 900; font-family: var(--t-mono);
+  }
+  .final-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .final-count {
+    font-size: 24px; font-weight: 900; color: var(--t-gold);
+    font-variant-numeric: tabular-nums; margin-right: 4px;
+  }
+  .final-right .px-btn { height: 40px; padding: 0 14px; }
+
+  .final-main {
+    height: 658px; padding: 12px 24px 10px 24px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .dex-grid {
+    height: 364px; display: grid; grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(2, 1fr); gap: 10px;
+  }
+  .dex-card {
+    background: var(--t-panel); border: 3px solid var(--t-border);
+    padding: 12px 14px; text-align: left; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .dex-card.is-got { border-color: var(--t-err); background: var(--t-err-bg); }
+  .dex-card.is-preview { border-color: var(--t-cyan); background: var(--t-cyan-bg); }
+  .dex-card.is-selected { border-color: var(--t-gold); }
+  .dc-top { display: flex; align-items: center; justify-content: space-between; }
+  .dc-num { font-size: 18px; font-weight: 900; font-family: var(--t-mono); color: var(--t-dim); }
+  .dex-card.is-got .dc-num, .dex-card.is-preview .dc-num { color: var(--t-gold); }
+  .dc-stat { font-size: 18px; font-weight: 700; color: var(--t-dim); }
+  .dex-card.is-got .dc-stat { color: var(--t-mint); }
+  .dex-card.is-preview .dc-stat { color: var(--t-cyan); }
+  .dc-name { font-size: 20px; font-weight: 900; color: var(--t-dim); line-height: 1.25; }
+  .dex-card.is-got .dc-name, .dex-card.is-preview .dc-name { color: var(--t-ink); }
+  .dc-sub { font-size: 18px; color: var(--t-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dex-card.is-got .dc-sub, .dex-card.is-preview .dc-sub { color: var(--t-muted); }
+
+  .dex-detail {
+    height: 126px; padding: 10px 16px;
+    background: var(--t-panel); border: 3px solid var(--t-gold);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .det-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .det-title { font-size: 20px; font-weight: 900; color: var(--t-gold); }
+  .det-stage { font-size: 18px; color: var(--t-muted); font-weight: 700; }
+  .det-msg {
+    font-family: var(--t-mono); font-size: 19px; font-weight: 700; color: var(--t-err-ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .det-tip { font-size: 18px; color: var(--t-mint); font-weight: 700; }
+
+  .homework {
+    height: 92px; padding: 10px 16px;
+    background: var(--t-mint-bg); border: 3px solid var(--t-mint);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .hw-top { display: flex; align-items: center; gap: 14px; }
+  .hw-badge {
+    padding: 2px 12px; background: var(--t-mint); color: var(--t-code-bg);
+    font-size: 18px; font-weight: 900; flex-shrink: 0;
+  }
+  .hw-code { font-family: var(--t-mono); font-size: 20px; font-weight: 700; color: var(--t-gold); }
+  .hw-q { font-size: 18px; color: var(--t-ink); }
+
+  .final-foot {
+    height: 24px; line-height: 24px; font-size: 18px; color: var(--t-muted);
+    display: flex; justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+<header class="final-top">
+  <div class="final-left">
+    <span class="clear-tag">CLEAR</span>
+    <h1 class="hud-title">오늘 모은 오류 열 가지와 숙제 코드 한 줄</h1>
+  </div>
+  <div class="final-right">
+    <span id="final-count" class="final-count">0 / 10</span>
+    <button type="button" id="dex-fill" class="px-btn">전체 미리보기</button>
+    <button type="button" id="wipe-final" class="px-btn">도감 비우기</button>
+  </div>
+</header>
+
+<main class="final-main">
+  <section id="dex-grid" class="dex-grid"></section>
+
+  <section id="dex-detail" class="dex-detail">
+    <div class="det-head">
+      <span id="det-title" class="det-title"></span>
+      <span id="det-stage" class="det-stage"></span>
+    </div>
+    <div id="det-msg" class="det-msg"></div>
+    <div id="det-tip" class="det-tip"></div>
+  </section>
+
+  <section id="homework" class="homework">
+    <div class="hw-top">
+      <span class="hw-badge">숙제 코드 한 줄</span>
+      <code class="hw-code">for (let i = 0; i &lt; 6; i++) { go(80); turn(60); }</code>
+    </div>
+    <div class="hw-q">다음 주까지 6을 8로, 60을 135로 바꾸면 어떤 모양이 될지 손가락으로 먼저 맞혀 오세요.</div>
+  </section>
+
+  <footer class="final-foot">
+    <span>해오름구 평생학습관 · 퇴근 후 코딩 첫걸음 2주 차</span>
+    <span>이 덱의 학습관·강사·수업 장면은 지어낸 예시입니다.</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+(function () {
+  var S = window.S = { sel: "E01", previewAll: false, armed: "" };
+  var gridEl = document.getElementById("dex-grid");
+  var countEl = document.getElementById("final-count");
+  var fillBtn = document.getElementById("dex-fill");
+  var wipeBtn = document.getElementById("wipe-final");
+  var detTitle = document.getElementById("det-title");
+  var detStage = document.getElementById("det-stage");
+  var detMsg = document.getElementById("det-msg");
+  var detTip = document.getElementById("det-tip");
+
+  function disarm() {
+    S.armed = "";
+    render();
+  }
+
+  function render() {
+    var d = T69.dex.load();
+    var cnt = T69.dex.count(d);
+    countEl.textContent = cnt + " / 10";
+
+    var errs = T69.DATA.ERRORS;
+    if (gridEl.children.length === 0) {
+      var initHtml = "";
+      for (var initI = 0; initI < errs.length; initI++) {
+        var ie = errs[initI];
+        initHtml += '<button type="button" class="dex-card" data-eid="' + ie.id + '">' +
+          '<div class="dc-top"><span class="dc-num">' + ie.num + '</span><span class="dc-stat"></span></div>' +
+          '<div class="dc-name"></div>' +
+          '<div class="dc-sub"></div>' +
+          '</button>';
+      }
+      gridEl.innerHTML = initHtml;
+    }
+    var cardBtns = gridEl.children;
+    for (var i = 0; i < errs.length; i++) {
+      var e = errs[i];
+      var got = !!d.items[e.id];
+      var show = got || S.previewAll;
+      var btn = cardBtns[i];
+      btn.className = "dex-card" + (got ? " is-got" : (S.previewAll ? " is-preview" : "")) + (S.sel === e.id ? " is-selected" : "");
+      btn.querySelector(".dc-stat").textContent = got ? "수집" : (S.previewAll ? "미리보기" : "미수집");
+      btn.querySelector(".dc-name").textContent = show ? e.name : "아직 안 만난 오류";
+      btn.querySelector(".dc-sub").textContent = show ? (e.kind + " · " + e.kindKo) : ("STAGE " + e.stage + " 에서 도전");
+    }
+
+    var cur = T69.DATA.ERR_MAP[S.sel] || errs[0];
+    var rec = d.items[cur.id];
+    var shown = !!rec || S.previewAll;
+    detTitle.textContent = cur.num + " " + (shown ? (cur.name + " (" + cur.kind + ")") : "미수집 오류");
+    detStage.textContent = "주 무대: STAGE " + cur.stage;
+    if (shown) {
+      detMsg.textContent = rec ? rec.msg : cur.sampleMsg;
+      detTip.textContent = "읽기 단서: " + cur.fixHint + " · 예시: " + cur.sampleCode;
+    } else {
+      detMsg.textContent = "아직 수업에서 만나지 않은 오류입니다.";
+      detTip.textContent = "위 '전체 미리보기'를 누르거나 STAGE " + cur.stage + " 에서 직접 내 볼까요?";
+    }
+
+    fillBtn.textContent = S.previewAll ? "미리보기 끄기" : "전체 미리보기";
+    fillBtn.classList.toggle("is-on", S.previewAll);
+    if (S.armed === "wipe") {
+      wipeBtn.textContent = "한 번 더 누르면 비웁니다";
+      wipeBtn.classList.add("is-armed");
+    } else {
+      wipeBtn.textContent = "도감 비우기";
+      wipeBtn.classList.remove("is-armed");
+    }
+  }
+
+  gridEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button.dex-card");
+    if (!b) { return; }
+    S.sel = b.getAttribute("data-eid");
+    T69.dex.save(T69.dex.load());
+    render();
+  });
+
+  fillBtn.addEventListener("click", function () {
+    S.previewAll = !S.previewAll;
+    T69.dex.save(T69.dex.load());
+    render();
+  });
+
+  wipeBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (S.armed === "wipe") {
+      T69.dex.wipe();
+      S.armed = "";
+      render();
+    } else {
+      S.armed = "wipe";
+      render();
+      if (!PH.still()) { PH.wait(4000, disarm); }
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    if (S.armed && e.target !== wipeBtn && !(e.target && e.target.closest && e.target.closest("#ihCmd, #ihShow, #ihHide"))) {
+      disarm();
+    }
+  });
+
+  T69.sweepDex = function () {
+    var cards = document.querySelectorAll(".dex-card");
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].click();
+      if (!T69.checkOverflow() || T69.smallTextCount() > 0 || T69.clippedCount() > 0) {
+        return "bad:" + cards[i].getAttribute("data-eid");
+      }
+    }
+    return "ok:" + cards.length;
+  };
+  T69.probe = function () {
+    return "page=10;dex=" + T69.dex.count() + ";preview=" + S.previewAll + ";sel=" + S.sel + ";armed=" + S.armed;
+  };
+  T69.zero = function () {
+    T69.dex.wipe();
+    PH.keep("dex", null);
+    S.sel = "E01"; S.previewAll = false; S.armed = "";
+    render();
+  };
+
+  render();
+  PH.onShow(render);
+  PH.onHide(disarm);
+})();
+</script>
+</body>
+</html>

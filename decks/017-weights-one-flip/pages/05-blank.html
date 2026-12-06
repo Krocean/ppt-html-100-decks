@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>가중치</title>
+<link rel="stylesheet" href="../kit/theme-snow.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #rows {
+    position: absolute;
+    left: 48px;
+    top: 128px;
+    width: 560px;
+    height: 380px;
+  }
+  .row {
+    position: relative;
+    width: 560px;
+    height: 76px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .rtop {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 560px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+  }
+  .nm {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 28px;
+    margin-right: 12px;
+    white-space: nowrap;
+    cursor: help;
+  }
+  .sc {
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  .sc b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .tag {
+    margin-left: auto;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 28px;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .tag.is-flip {
+    color: var(--flip);
+  }
+  .rbot {
+    position: absolute;
+    left: 0;
+    top: 34px;
+    width: 560px;
+    height: 40px;
+  }
+  .step-btn {
+    position: absolute;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .dn-btn { left: 0; }
+  .up-btn { left: 382px; }
+  .trk {
+    position: absolute;
+    left: 46px;
+    top: 0;
+    width: 330px;
+    height: 40px;
+  }
+  .tline {
+    position: absolute;
+    left: 14px;
+    top: 18px;
+    width: 302px;
+    height: 4px;
+    background: var(--ink);
+    pointer-events: none;
+  }
+  .trk.is-locked .tline {
+    background: var(--bar);
+  }
+  #red0 {
+    position: absolute;
+    top: 14px;
+    height: 12px;
+    background: var(--flip);
+    pointer-events: none;
+  }
+  .rng {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 330px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: none;
+    cursor: pointer;
+  }
+  .rng:disabled {
+    cursor: default;
+  }
+  .rng::-webkit-slider-runnable-track {
+    height: 4px;
+    background: transparent;
+  }
+  .rng::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 3px solid var(--ink);
+    margin-top: -12px;
+    cursor: grab;
+  }
+  .rng:disabled::-webkit-slider-thumb {
+    border-color: var(--bar);
+    cursor: default;
+  }
+  .val {
+    position: absolute;
+    left: 424px;
+    top: 0;
+    width: 74px;
+    height: 40px;
+    line-height: 40px;
+    text-align: right;
+    font-size: 24px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .lock-btn {
+    position: absolute;
+    left: 504px;
+    top: 0;
+    width: 56px;
+    height: 40px;
+    font-size: 18px;
+  }
+
+  #presets {
+    position: absolute;
+    left: 48px;
+    top: 520px;
+    width: 560px;
+    height: 48px;
+    display: flex;
+    gap: 8px;
+  }
+  #find { width: 200px; }
+  #base { width: 104px; }
+  #even { width: 104px; }
+  #reset { width: 128px; }
+
+  #recs {
+    position: absolute;
+    left: 48px;
+    top: 582px;
+    width: 560px;
+  }
+  .rechead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 560px;
+    height: 30px;
+    margin-bottom: 6px;
+  }
+  #rechint {
+    font-size: 18px;
+    line-height: 30px;
+    white-space: nowrap;
+  }
+  #rechint.is-armed {
+    font-weight: 700;
+  }
+  #recsum {
+    font-size: 18px;
+    line-height: 30px;
+    color: var(--ink2);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #chips {
+    display: flex;
+    gap: 6px;
+    width: 560px;
+    height: 56px;
+  }
+  .chip {
+    width: 88px;
+    height: 56px;
+    border: 1px solid var(--bar);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .chip:hover {
+    background: var(--wash);
+  }
+  .chip.is-rec {
+    border: 2px solid var(--ink);
+  }
+  .chip.is-rec.is-flip {
+    border-color: var(--flip);
+  }
+  .chip-n {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .chip-r {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--ink3);
+    white-space: nowrap;
+  }
+  .chip.is-rec .chip-r {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .chip.is-rec.is-flip .chip-r {
+    color: var(--flip);
+    font-weight: 700;
+  }
+
+  #bars {
+    position: absolute;
+    left: 648px;
+    top: 128px;
+    width: 584px;
+    height: 180px;
+  }
+  .optbar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 584px;
+    height: 40px;
+    transition: transform 300ms var(--ease);
+  }
+  .oname {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 190px;
+    height: 40px;
+    line-height: 40px;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+  .oname b {
+    font-weight: 700;
+  }
+  .otrk {
+    position: absolute;
+    left: 198px;
+    top: 0;
+    width: 298px;
+    height: 40px;
+    background: var(--wash);
+  }
+  .fill {
+    width: 100%;
+    height: 100%;
+    background: var(--bar);
+    transform-origin: 0 50%;
+    transition: transform 300ms var(--ease);
+  }
+  .optbar.is-top .fill {
+    background: var(--ink);
+  }
+  .optbar.is-top.is-flip .fill {
+    background: var(--flip);
+  }
+  .oscore {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 80px;
+    height: 40px;
+    line-height: 40px;
+    text-align: right;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .optbar.is-top.is-flip .oscore {
+    color: var(--flip);
+  }
+
+  #margin {
+    position: absolute;
+    left: 648px;
+    top: 312px;
+    width: 584px;
+    height: 30px;
+    line-height: 30px;
+    font-size: 20px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  #margin.is-flip {
+    color: var(--flip);
+    font-weight: 700;
+  }
+  #margin.is-tie {
+    font-weight: 700;
+  }
+
+  .rrule {
+    position: absolute;
+    left: 648px;
+    top: 352px;
+    width: 584px;
+    height: 1px;
+    background: var(--hair);
+  }
+
+  #panel {
+    position: absolute;
+    left: 648px;
+    top: 364px;
+    width: 584px;
+    height: 328px;
+  }
+  #stmt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 584px;
+    height: 68px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.34;
+    word-break: keep-all;
+    color: var(--ink);
+  }
+  #stmt .flip-num {
+    color: var(--flip);
+  }
+
+  #map {
+    position: absolute;
+    left: 0;
+    top: 72px;
+    width: 584px;
+    height: 78px;
+  }
+  #mcap {
+    position: absolute;
+    top: 0;
+    height: 24px;
+    line-height: 24px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--flip);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  #mpin {
+    position: absolute;
+    top: 24px;
+    width: 2px;
+    height: 26px;
+    margin-left: -1px;
+    background: var(--flip);
+    z-index: 2;
+  }
+  .mbar {
+    position: absolute;
+    left: 0;
+    top: 28px;
+    width: 584px;
+    height: 18px;
+    display: flex;
+  }
+  .mb-b {
+    width: 50%;
+    height: 18px;
+    background: var(--ink);
+  }
+  .mb-m {
+    width: 10%;
+    height: 18px;
+    background: repeating-linear-gradient(135deg, var(--ink) 0 3px, var(--bg) 3px 6px);
+  }
+  .mb-c {
+    width: 40%;
+    height: 18px;
+    background: var(--flip);
+  }
+  .mlab-b {
+    position: absolute;
+    right: 50%;
+    top: 50px;
+    padding-right: 6px;
+    font-size: 18px;
+    line-height: 24px;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .mlab-c {
+    position: absolute;
+    left: 60%;
+    top: 50px;
+    padding-left: 6px;
+    font-size: 18px;
+    line-height: 24px;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  #notes {
+    position: absolute;
+    left: 0;
+    top: 152px;
+    width: 584px;
+    height: 118px;
+    font-size: 18px;
+    line-height: 1.5;
+    word-break: keep-all;
+    color: var(--ink);
+  }
+  #panel.is-pre #notes {
+    top: 84px;
+  }
+  #goflip {
+    position: absolute;
+    left: 0;
+    top: 280px;
+    width: 200px;
+    height: 48px;
+  }
+</style>
+</head>
+<body>
+  <div class="over">쟁점 2 · 가중치</div>
+  <div class="pg" data-hold data-tip="길게 누르면 장을 고릅니다">5 / 8</div>
+  <h1>가중치를 마음대로 바꿔 보십시오. 뒤집히는 곳은 한 군데뿐입니다</h1>
+  <div class="rule"></div>
+
+  <div id="rows"></div>
+
+  <div id="presets">
+    <button type="button" class="btn pri" id="find">뒤집히는 곳 찾기</button>
+    <button type="button" class="btn" id="base">발표자 안</button>
+    <button type="button" class="btn" id="even">모두 같게</button>
+    <button type="button" class="btn" id="reset">처음으로</button>
+  </div>
+
+  <div id="recs">
+    <div class="rechead">
+      <div id="rechint"></div>
+      <div id="recsum"></div>
+    </div>
+    <div id="chips"></div>
+  </div>
+
+  <div id="bars">
+    <div class="optbar" id="oA">
+      <div class="oname"><b>A안</b> 전면 재구축</div>
+      <div class="otrk"><div class="fill" id="fA"></div></div>
+      <div class="oscore" id="sA"></div>
+    </div>
+    <div class="optbar" id="oB">
+      <div class="oname"><b>B안</b> 단계 전환</div>
+      <div class="otrk"><div class="fill" id="fB"></div></div>
+      <div class="oscore" id="sB"></div>
+    </div>
+    <div class="optbar" id="oC">
+      <div class="oname"><b>C안</b> 묶음 제품 도입</div>
+      <div class="otrk"><div class="fill" id="fC"></div></div>
+      <div class="oscore" id="sC"></div>
+    </div>
+  </div>
+
+  <div id="margin"></div>
+  <div class="rrule"></div>
+
+  <div id="panel" class="is-pre">
+    <div id="stmt"></div>
+    <div id="map" hidden>
+      <div id="mcap"></div>
+      <div id="mpin"></div>
+      <div class="mbar">
+        <div class="mb-b"></div>
+        <div class="mb-m"></div>
+        <div class="mb-c"></div>
+      </div>
+      <div class="mlab-b" id="mlabB"></div>
+      <div class="mlab-c" id="mlabC"></div>
+    </div>
+    <div id="notes"></div>
+    <button type="button" class="btn" id="goflip" hidden>그곳으로 가 보기</button>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="data.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var startAttr = document.documentElement.getAttribute('data-start');
+var armTimer = 0;
+
+function parseLock(x) {
+  if (Array.isArray(x) && x.length === 5) {
+    return x.map(function (v) { return v ? 1 : 0; });
+  }
+  return [0, 0, 0, 0, 0];
+}
+
+function initState() {
+  var st = {
+    w: DD.W0.slice(),
+    lock: [0, 0, 0, 0, 0],
+    found: 0,
+    rec: {},
+    armed: '',
+    snap: null
+  };
+  if (startAttr !== null) {
+    var parts = startAttr.split(';');
+    if (parts[0]) {
+      var ws = parts[0].split(',').map(Number);
+      if (DD.validW(ws)) { st.w = ws; }
+    }
+    st.found = parts[1] === '1' ? 1 : 0;
+    if (parts[2] && parts[2].length === 5) {
+      st.lock = parts[2].split('').map(function (ch) { return ch === '1' ? 1 : 0; });
+    }
+    if (parts[3] === 'demo') { st.rec = DD.demo(); }
+    return st;
+  }
+  var kw = PH.kept('w', null);
+  if (DD.validW(kw)) { st.w = kw.slice(); }
+  st.lock = parseLock(PH.kept('lock', null));
+  st.found = PH.kept('found', 0) ? 1 : 0;
+  st.rec = DD.cleanRec(PH.kept('rec', {}));
+  shSet('rec', st.rec);
+  return st;
+}
+
+var S = initState();
+
+/* Build rows and chips once */
+(function buildStatic() {
+  var rowsEl = document.getElementById('rows');
+  var k, c, html = '';
+  for (k = 0; k < 5; k++) {
+    c = DATA.crit[k];
+    html += '<div class="row" id="row' + k + '">'
+      + '<div class="rtop">'
+      + '<span class="nm" data-tip="' + c.tip + '">' + c.name + '</span>'
+      + '<span class="sc">A ' + DD.SC.A[k] + ' · <b>B ' + DD.SC.B[k] + '</b> · C ' + DD.SC.C[k] + '</span>'
+      + '<span class="tag' + (k === 0 ? ' is-flip' : '') + '" id="tag' + k + '"></span>'
+      + '</div>'
+      + '<div class="rbot">'
+      + '<button type="button" class="btn step-btn dn-btn" id="dn' + k + '" aria-label="' + c.name + ' 줄이기">−</button>'
+      + '<div class="trk" id="trk' + k + '">'
+      + '<div class="tline"></div>'
+      + (k === 0 ? '<div id="red0" hidden></div>' : '')
+      + '<input type="range" class="rng" id="r' + k + '" min="0" max="100" step="1" value="' + S.w[k] + '" aria-label="' + c.name + '">'
+      + '</div>'
+      + '<button type="button" class="btn step-btn up-btn" id="up' + k + '" aria-label="' + c.name + ' 늘리기">+</button>'
+      + '<div class="val" id="v' + k + '"></div>'
+      + '<button type="button" class="btn lock-btn" id="k' + k + '">고정</button>'
+      + '</div>'
+      + '</div>';
+  }
+  rowsEl.innerHTML = html;
+
+  var chipsEl = document.getElementById('chips');
+  var ch = '', i, p;
+  for (i = 0; i < DATA.people.length; i++) {
+    p = DATA.people[i];
+    ch += '<button type="button" class="chip" id="' + p.id + '" data-id="' + p.id + '">'
+      + '<span class="chip-n">' + p.chip + '</span>'
+      + '<span class="chip-r" id="cr-' + p.id + '">기록 전</span>'
+      + '</button>';
+  }
+  chipsEl.innerHTML = ch;
+})();
+
+var ZONE = DD.zone();
+var CENSUS = DD.census().split(',');
+
+function fmtNum(s) {
+  return Number(s).toLocaleString('en-US');
+}
+
+function clearArmTimer() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+}
+
+function disarm() {
+  clearArmTimer();
+  if (S.armed) {
+    S.armed = '';
+    render();
+  }
+}
+
+function setW(k, v, live) {
+  if (S.lock[k]) { return; }
+  if (S.armed) { clearArmTimer(); S.armed = ''; }
+  if (live) {
+    if (!S.snap) { S.snap = S.w.slice(); }
+    S.w = DD.mix(S.snap, k, v, S.lock);
+    render();
+  } else {
+    S.snap = null;
+    S.w = DD.mix(S.w, k, v, S.lock);
+    PH.keep('w', S.w);
+    render();
+  }
+}
+
+function put(w, found, lock, rec) {
+  clearArmTimer();
+  S.w = w ? w.slice() : DD.W0.slice();
+  S.found = found ? 1 : 0;
+  S.lock = lock ? parseLock(lock) : [0, 0, 0, 0, 0];
+  S.rec = rec ? DD.cleanRec(rec) : {};
+  S.armed = '';
+  S.snap = null;
+  render();
+}
+
+function zero() {
+  clearArmTimer();
+  S.w = DD.W0.slice();
+  S.lock = [0, 0, 0, 0, 0];
+  S.found = 0;
+  S.rec = {};
+  S.armed = '';
+  S.snap = null;
+  PH.keep('w', null);
+  PH.keep('lock', null);
+  PH.keep('found', null);
+  PH.keep('rec', null);
+  shSet('rec', {});
+  render();
+}
+
+function probe() {
+  var t = DD.total(S.w);
+  var sp = DD.span(S.w);
+  return 'w=' + S.w.join(',')
+    + ';lock=' + S.lock.join('')
+    + ';tot=' + [t.A, t.B, t.C].map(DD.fmt).join(',')
+    + ';ord=' + DD.order(S.w).join('')
+    + ';top=' + DD.top(S.w)
+    + ';found=' + (S.found ? 1 : 0)
+    + ';at=' + sp.at
+    + ';hold=' + sp.hold
+    + ';rec=' + DD.recLine(S.rec);
+}
+
+function render() {
+  var k, lockedCnt = 0;
+  for (k = 0; k < 5; k++) { if (S.lock[k]) { lockedCnt++; } }
+  var sp = DD.span(S.w);
+  var t = DD.total(S.w);
+  var ord = DD.order(S.w);
+  var tp = DD.top(S.w);
+  var isTie = tp.indexOf('=') >= 0;
+  var isFlip = tp !== 'B' && !isTie;
+
+  for (k = 0; k < 5; k++) {
+    var immobile = !!S.lock[k] || lockedCnt >= 4;
+    var rEl = document.getElementById('r' + k);
+    var dnEl = document.getElementById('dn' + k);
+    var upEl = document.getElementById('up' + k);
+    var vEl = document.getElementById('v' + k);
+    var kEl = document.getElementById('k' + k);
+    var trkEl = document.getElementById('trk' + k);
+    var tagEl = document.getElementById('tag' + k);
+
+    rEl.value = String(S.w[k]);
+    rEl.disabled = immobile;
+    dnEl.disabled = immobile;
+    upEl.disabled = immobile;
+    trkEl.classList.toggle('is-locked', immobile);
+    vEl.textContent = S.w[k] + '%';
+    kEl.classList.toggle('is-on', !!S.lock[k]);
+
+    if (!S.found) {
+      tagEl.textContent = '';
+    } else if (k === 0) {
+      if (tp === 'C') {
+        tagEl.textContent = sp.hold + '% 이하로 내리면 B안';
+      } else {
+        tagEl.textContent = sp.at + '% 넘으면 C안';
+      }
+    } else {
+      if (tp === 'C') {
+        tagEl.textContent = '';
+      } else {
+        tagEl.textContent = DD.keeps(S.w, k) ? '몰아줘도 B안' : '';
+      }
+    }
+  }
+
+  var red0 = document.getElementById('red0');
+  red0.hidden = !S.found;
+  if (S.found) {
+    var rx = 14 + 3.02 * sp.at;
+    red0.style.left = rx.toFixed(1) + 'px';
+    red0.style.width = Math.max(0, 316 - rx).toFixed(1) + 'px';
+  }
+
+  /* Bars */
+  var mx = t[ord[0]];
+  for (var idx = 0; idx < 3; idx++) {
+    var id = ord[idx];
+    var barEl = document.getElementById('o' + id);
+    var fillEl = document.getElementById('f' + id);
+    var scEl = document.getElementById('s' + id);
+    barEl.style.transform = 'translateY(' + (idx * 60) + 'px)';
+    fillEl.style.transform = 'scaleX(' + (t[id] / 1000).toFixed(4) + ')';
+    scEl.textContent = DD.fmt(t[id]);
+    var topHit = t[id] === mx;
+    barEl.classList.toggle('is-top', topHit);
+    barEl.classList.toggle('is-flip', topHit && isFlip);
+  }
+
+  /* Margin */
+  var mEl = document.getElementById('margin');
+  mEl.classList.toggle('is-flip', isFlip);
+  mEl.classList.toggle('is-tie', isTie);
+  if (isTie) {
+    var tied = tp.split('=');
+    mEl.textContent = tied[0] + '안과 ' + tied[1] + '안이 동점입니다.';
+  } else {
+    var diff = t[ord[0]] - t[ord[1]];
+    mEl.textContent = ord[0] + '안이 ' + ord[1] + '안보다 ' + DD.fmt(diff) + '점 높습니다.';
+  }
+
+  /* Panel */
+  var panelEl = document.getElementById('panel');
+  var stmtEl = document.getElementById('stmt');
+  var mapEl = document.getElementById('map');
+  var notesEl = document.getElementById('notes');
+  var goEl = document.getElementById('goflip');
+
+  panelEl.classList.toggle('is-pre', !S.found);
+  mapEl.hidden = !S.found;
+  goEl.hidden = !S.found;
+
+  if (!S.found) {
+    stmtEl.textContent = '어떤 가중치에서 추천이 바뀌는지 직접 찾아보십시오.';
+    notesEl.innerHTML = '막대를 끌거나 − + 를 누르면 나머지가 지금 비율대로 줄어 합은 늘 100%입니다.<br>'
+      + '고정을 누른 기준은 움직이지 않습니다.<br>'
+      + '다 해 보셨으면 뒤집히는 곳 찾기를 눌러 주십시오.';
+  } else {
+    if (tp === 'B') {
+      stmtEl.innerHTML = '추천이 바뀌는 곳은 한 군데입니다. 초기 투자비가 <span class="flip-num">' + sp.at + '%</span>를 넘으면 C안이 1위가 됩니다.';
+    } else if (tp === 'C') {
+      stmtEl.innerHTML = '지금이 그곳입니다. 초기 투자비를 <span class="flip-num">' + sp.hold + '%</span> 이하로 내리면 B안이 다시 1위입니다.';
+    } else {
+      stmtEl.innerHTML = '지금은 동점입니다. 초기 투자비가 <span class="flip-num">' + sp.at + '%</span>를 넘으면 C안, ' + sp.hold + '% 이하이면 B안이 1위입니다.';
+    }
+
+    var mcap = document.getElementById('mcap');
+    var mpin = document.getElementById('mpin');
+    var capPct = Math.max(22, Math.min(78, sp.at));
+    mcap.textContent = '지금 나머지 비율이면 ' + sp.at + '%';
+    mcap.style.left = capPct + '%';
+    mpin.style.left = sp.at + '%';
+    document.getElementById('mlabB').textContent = '어떻게 나눠도 B안 · ' + ZONE.lo + '%';
+    document.getElementById('mlabC').textContent = ZONE.hi + '% · 어떻게 나눠도 C안';
+
+    notesEl.innerHTML = '나머지 네 기준에는 100%를 몰아줘도 B안입니다.<br>'
+      + '초기 투자비가 ' + ZONE.lo + '% 이하이면 나머지를 어떻게 나눠도 B안이 지지 않고, ' + ZONE.hi + '%를 넘으면 어떻게 나눠도 C안입니다.<br>'
+      + '5% 단위로 나눈 ' + fmtNum(CENSUS[0]) + '가지 가운데 C안이 1위인 것은 ' + fmtNum(CENSUS[2]) + '가지입니다.';
+  }
+
+  /* Records and reset button */
+  var recCnt = 0, i, p, chipEl, crEl, rtp;
+  for (i = 0; i < DATA.people.length; i++) {
+    p = DATA.people[i];
+    chipEl = document.getElementById(p.id);
+    crEl = document.getElementById('cr-' + p.id);
+    if (S.rec[p.id]) {
+      recCnt++;
+      rtp = DD.top(S.rec[p.id]);
+      chipEl.classList.add('is-rec');
+      chipEl.classList.toggle('is-flip', rtp === 'C');
+      if (rtp === 'B') { crEl.textContent = 'B안'; }
+      else if (rtp === 'C') { crEl.textContent = 'C안'; }
+      else if (rtp === 'A') { crEl.textContent = 'A안'; }
+      else { crEl.textContent = '동점'; }
+    } else {
+      chipEl.classList.remove('is-rec', 'is-flip');
+      crEl.textContent = '기록 전';
+    }
+  }
+
+  document.getElementById('recsum').textContent = '기록 ' + recCnt + ' / 6';
+  var hintEl = document.getElementById('rechint');
+  var rstEl = document.getElementById('reset');
+  if (S.armed === 'reset') {
+    rstEl.textContent = '지우기 확정';
+    rstEl.classList.add('is-on');
+    hintEl.classList.add('is-armed');
+    if (recCnt > 0) {
+      hintEl.textContent = '한 번 더 누르면 가중치와 기록 ' + recCnt + '건을 모두 지웁니다.';
+    } else {
+      hintEl.textContent = '한 번 더 누르면 가중치와 고정을 처음으로 되돌립니다.';
+    }
+  } else {
+    rstEl.textContent = '처음으로';
+    rstEl.classList.remove('is-on');
+    hintEl.classList.remove('is-armed');
+    hintEl.innerHTML = '<b>임원별 기록</b> · 이름을 누르면 지금 가중치가 남습니다';
+  }
+}
+
+/* Bind row controls */
+(function bindControls() {
+  var k;
+  function bindRow(idx) {
+    var rEl = document.getElementById('r' + idx);
+    rEl.addEventListener('input', function () {
+      setW(idx, rEl.value, true);
+    });
+    rEl.addEventListener('change', function () {
+      S.snap = null;
+      PH.keep('w', S.w);
+      render();
+    });
+    document.getElementById('dn' + idx).addEventListener('click', function () {
+      setW(idx, S.w[idx] - 1, false);
+    });
+    document.getElementById('up' + idx).addEventListener('click', function () {
+      setW(idx, S.w[idx] + 1, false);
+    });
+    document.getElementById('k' + idx).addEventListener('click', function () {
+      if (S.armed) { clearArmTimer(); S.armed = ''; }
+      S.lock[idx] = S.lock[idx] ? 0 : 1;
+      PH.keep('lock', S.lock);
+      render();
+    });
+  }
+  for (k = 0; k < 5; k++) { bindRow(k); }
+
+  document.getElementById('find').addEventListener('click', function () {
+    if (S.armed) { clearArmTimer(); S.armed = ''; }
+    S.found = 1;
+    PH.keep('found', 1);
+    render();
+  });
+
+  document.getElementById('goflip').addEventListener('click', function () {
+    if (S.armed) { clearArmTimer(); S.armed = ''; }
+    S.lock = [0, 0, 0, 0, 0];
+    S.w = DD.mix(S.w, 0, DD.span(S.w).at + 1, S.lock);
+    PH.keep('lock', S.lock);
+    PH.keep('w', S.w);
+    render();
+  });
+
+  document.getElementById('base').addEventListener('click', function () {
+    if (S.armed) { clearArmTimer(); S.armed = ''; }
+    S.lock = [0, 0, 0, 0, 0];
+    S.w = DD.W0.slice();
+    PH.keep('lock', S.lock);
+    PH.keep('w', S.w);
+    render();
+  });
+
+  document.getElementById('even').addEventListener('click', function () {
+    if (S.armed) { clearArmTimer(); S.armed = ''; }
+    S.lock = [0, 0, 0, 0, 0];
+    S.w = [20, 20, 20, 20, 20];
+    PH.keep('lock', S.lock);
+    PH.keep('w', S.w);
+    render();
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    if (S.armed === 'reset') {
+      zero();
+      return;
+    }
+    clearArmTimer();
+    S.armed = 'reset';
+    render();
+    if (!PH.still()) {
+      armTimer = PH.wait(4000, disarm);
+    }
+  });
+
+  document.getElementById('chips').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.chip') : null;
+    if (!b) { return; }
+    if (S.armed) { clearArmTimer(); S.armed = ''; }
+    var id = b.getAttribute('data-id');
+    S.rec[id] = S.w.slice();
+    PH.keep('rec', S.rec);
+    shSet('rec', S.rec);
+    render();
+  });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || t.id === 'ihCmd' || t.id === 'ihShow' || t.id === 'ihHide') { return; }
+    if (S.armed && !(t.closest && t.closest('#reset'))) {
+      disarm();
+    }
+  }, true);
+})();
+
+PH.onShow(function () {
+  render();
+});
+
+PH.onHide(function () {
+  clearArmTimer();
+  S.armed = '';
+  S.snap = null;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

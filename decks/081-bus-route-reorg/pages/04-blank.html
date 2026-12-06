@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>내 정류장을 누르면 시청·역·병원의 지금과 3월 뒤가 나옵니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-layout {
+    display: flex;
+    gap: 20px;
+    width: 1216px;
+    height: 616px;
+  }
+  .s4-left {
+    width: 696px;
+    height: 616px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s4-bar {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #stop-num {
+    width: 66px;
+    height: 42px;
+    border: 2px solid var(--t-sign);
+    border-radius: 4px;
+    background: var(--t-surface);
+    text-align: center;
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    padding: 0 4px;
+  }
+  #btn-go-num {
+    height: 42px;
+    padding: 0 12px;
+  }
+  .s4-bar .t-chip {
+    height: 42px;
+    padding: 0 9px;
+  }
+  .s4-bar .sep {
+    width: 2px;
+    height: 26px;
+    background: var(--t-line);
+    margin: 0 2px;
+  }
+  #stop-map-wrap {
+    width: 696px;
+    height: 486px;
+    position: relative;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  #stop-map {
+    display: block;
+    width: 692px;
+    height: 482px;
+  }
+  .stop-node {
+    cursor: pointer;
+  }
+  .stop-node .sel-ring {
+    fill: none;
+    stroke: var(--t-sign);
+    stroke-width: 3.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0.7);
+    opacity: 0;
+    transition: transform 180ms cubic-bezier(.2,.7,.2,1), opacity 160ms ease;
+  }
+  .stop-node.is-sel .sel-ring {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  .stop-node.is-sel.is-worse .sel-ring {
+    stroke: var(--t-bad);
+  }
+  .stop-node .dot {
+    fill: #FFFFFF;
+    stroke-width: 3.5;
+    transition: transform 180ms cubic-bezier(.2,.7,.2,1);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .stop-node.is-sel .dot {
+    transform: scale(1.22);
+  }
+  .stop-node.is-dim .dot {
+    fill: #F1F5F9;
+    stroke: #CBD5E1 !important;
+  }
+  .stop-node.is-dim .st-num,
+  .stop-node.is-dim .st-lbl {
+    fill: #94A3B8;
+  }
+  .stop-node .st-num {
+    fill: #0F172A;
+    font-size: 9.5px;
+    font-weight: 800;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  .stop-node .st-lbl {
+    fill: #0F172A;
+    font-size: 11.5px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: #FFFFFF;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .stop-node.is-worse .st-lbl {
+    fill: #991B1B;
+    font-weight: 800;
+  }
+  .stop-node.is-sel .st-lbl {
+    fill: #0B1F3A;
+    font-weight: 800;
+  }
+  .s4-foot {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #num-msg {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--t-ink2);
+    line-height: 1.3;
+    flex: 1;
+  }
+  #num-msg[data-err="1"] {
+    color: var(--t-bad-ink);
+    font-weight: 700;
+  }
+  .s4-foot-btns {
+    display: flex;
+    gap: 8px;
+    flex: none;
+  }
+  .s4-foot-btns .t-btn {
+    height: 44px;
+    padding: 0 12px;
+  }
+  .s4-card {
+    width: 500px;
+    height: 616px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #card-head {
+    background: var(--t-sign);
+    color: #FFFFFF;
+    padding: 10px 16px;
+    flex: none;
+  }
+  #card-head.is-worse {
+    background: var(--t-bad-ink);
+  }
+  .card-h1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #card-id {
+    background: var(--t-yellow);
+    color: var(--t-sign);
+    font-size: 18px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 4px;
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+  #card-name {
+    font-size: 25px;
+    font-weight: 800;
+    color: #FFFFFF;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #card-routes {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 500;
+    color: #E2E8F0;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-mid {
+    padding: 8px 16px 4px;
+    flex: none;
+  }
+  .s4-tbl th {
+    padding: 6px 6px;
+    font-size: 18px;
+  }
+  .s4-tbl td {
+    padding: 7px 6px;
+    font-size: 18px;
+  }
+  .s4-tbl .col-d { width: 122px; font-weight: 700; }
+  .s4-tbl .col-tr { width: 92px; text-align: center; }
+  .s4-tbl .col-tm { width: 146px; text-align: center; }
+  .s4-tbl .col-df { width: 104px; text-align: center; font-weight: 800; }
+  #card-hd {
+    margin-top: 6px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: var(--t-surface2);
+    border: 1px solid var(--t-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  #card-note {
+    margin: 4px 16px 6px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: var(--t-info-bg);
+    border-left: 6px solid var(--t-info);
+    color: var(--t-info-ink);
+    font-size: 18px;
+    line-height: 1.32;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 54px;
+    flex: none;
+  }
+  #card-note.is-worse {
+    background: var(--t-bad-bg);
+    border-left-color: var(--t-bad);
+    color: var(--t-bad-ink);
+    font-weight: 700;
+  }
+  #btn-go-s5 {
+    flex: none;
+    height: 38px;
+    padding: 0 10px;
+    display: none;
+  }
+  #card-note.is-worse #btn-go-s5 {
+    display: inline-flex;
+  }
+  #op-box {
+    margin-top: auto;
+    padding: 10px 16px 10px;
+    background: var(--t-surface2);
+    border-top: 2px solid var(--t-line);
+    flex: none;
+  }
+  .op-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .op-head b {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--t-ink);
+  }
+  #card-op-sum {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--t-sign);
+    background: var(--t-yellow);
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .op-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .op-btn {
+    height: 40px;
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+  .op-btn .op-c {
+    font-variant-numeric: tabular-nums;
+    color: var(--t-info-ink);
+  }
+  .op-btn.has-v {
+    background: var(--t-info-bg);
+    border-color: var(--t-info);
+  }
+  .op-foot {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #op-undo {
+    height: 36px;
+    padding: 0 12px;
+  }
+  #all-op-sum {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--t-sign);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+  <header class="t-head">
+    <span class="t-step-badge">04/09</span>
+    <h1>내 정류장을 누르면 시청·역·병원의 지금과 3월 뒤가 나옵니다</h1>
+    <span class="t-head-meta">솔마루동 주민설명회</span>
+  </header>
+  <div class="t-stripe" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>
+
+  <main class="t-main">
+    <div class="s4-layout">
+      <section class="s4-left">
+        <div class="s4-bar">
+          <input id="stop-num" type="text" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="번호" aria-label="정류장 번호">
+          <button type="button" id="btn-go-num" class="t-btn is-primary">찾기</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" class="t-chip zone-chip is-on" data-zone="all">전체</button>
+          <button type="button" class="t-chip zone-chip" data-zone="A">대로</button>
+          <button type="button" class="t-chip zone-chip" data-zone="B">동부</button>
+          <button type="button" class="t-chip zone-chip" data-zone="C">서부</button>
+          <button type="button" class="t-chip zone-chip" data-zone="D">북서</button>
+          <button type="button" class="t-chip zone-chip" data-zone="E">남부</button>
+          <button type="button" id="btn-worse-only" class="t-chip is-bad-chip">불편 6곳</button>
+        </div>
+
+        <div id="stop-map-wrap" class="board">
+          <svg id="stop-map" viewBox="0 0 680 430" xmlns="http://www.w3.org/2000/svg" aria-label="솔마루동 37개 정류장 노선도">
+            <!-- Region guide tints -->
+            <rect x="14" y="12" width="246" height="122" rx="6" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+            <rect x="274" y="12" width="106" height="400" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+            <rect x="394" y="12" width="272" height="254" rx="6" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1"/>
+            <rect x="14" y="140" width="246" height="272" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+            <rect x="394" y="276" width="272" height="136" rx="6" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+
+            <!-- Region corner captions (deco-small exception) -->
+            <text x="22" y="26" class="deco-small" font-size="11" font-weight="800" fill="#991B1B">북서 언덕권 (D)</text>
+            <text x="535" y="25" class="deco-small" font-size="11" font-weight="800" fill="#0F5A36" text-anchor="middle">동부 주거지 (B)</text>
+            <text x="22" y="154" class="deco-small" font-size="11" font-weight="800" fill="#3E4C5E">서부·시장권 (C)</text>
+            <text x="658" y="291" class="deco-small" font-size="11" font-weight="800" fill="#991B1B" text-anchor="end">남부 골목권 (E)</text>
+
+            <!-- Discontinued route segments (dashed gray) -->
+            <g fill="none" stroke="#94A3B8" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="58,50 146,50 232,50 232,104 310,44"/>
+              <polyline points="74,368 160,368 196,332 196,246 196,150"/>
+              <polyline points="430,382 526,382 618,382 618,312"/>
+            </g>
+
+            <!-- Active post-reorg transit lines -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <!-- 101 Trunk Blue -->
+              <polyline points="232,104 310,44 310,394" stroke="#1558B0" stroke-width="6"/>
+              <!-- 102 Trunk Blue (parallel offset) -->
+              <polyline points="196,246 196,150 302,140 302,352 430,312 310,394" stroke="#1558B0" stroke-width="5"/>
+              <!-- 501 Express Purple -->
+              <polyline points="318,140 318,394" stroke="#5C35A3" stroke-width="4.5"/>
+              <!-- 201 Branch Green (East) -->
+              <polyline points="310,86 470,56 600,56 600,236 470,236 470,114" stroke="#147A4B" stroke-width="5"/>
+              <!-- 202 Branch Green (South) -->
+              <polyline points="310,312 430,312 618,312 526,312 430,382 310,352" stroke="#147A4B" stroke-width="5"/>
+              <!-- 301 Loop Amber -->
+              <polyline points="310,44 470,56 600,56 600,114 470,114 470,236 310,140 196,150 196,198 168,198 168,284 88,284 74,270 74,174 74,132 102,100 146,104 310,44" stroke="#D98A00" stroke-width="4"/>
+              <polyline points="310,140 386,196 386,270 484,270 526,312" stroke="#D98A00" stroke-width="3.5" stroke-dasharray="10 4"/>
+              <!-- 01 Town Teal (West + South) -->
+              <polyline points="74,368 74,174 58,104 196,150 310,140 324,154 386,154 386,338 430,382 618,382" stroke="#0D6E7A" stroke-width="4"/>
+              <!-- 02 Town Teal (NW hill) -->
+              <polyline points="58,50 146,50 232,50 232,104 58,104" stroke="#0D6E7A" stroke-width="4.5"/>
+            </g>
+
+            <!-- Bottom destination arrow -->
+            <text x="310" y="423" class="deco-small" font-size="11.5" font-weight="800" fill="#0B1F3A" text-anchor="middle">▼ 시청 · 미리내역 · 시립병원 방면</text>
+
+            <!-- 37 Stop nodes container -->
+            <g id="stop-nodes"></g>
+          </svg>
+        </div>
+
+        <div class="s4-foot">
+          <div id="num-msg" data-err="0">정류장을 누르거나 번호(01~37)를 입력하세요</div>
+          <div class="s4-foot-btns">
+            <button type="button" id="btn-reset-op" class="t-btn">의견 초기화</button>
+            <button type="button" id="btn-go-s8" class="t-btn is-primary" data-goto="8">8장 회의록 →</button>
+          </div>
+        </div>
+      </section>
+
+      <aside id="stop-card" class="s4-card board-strong vt-panel">
+        <div id="card-head">
+          <div class="card-h1">
+            <span id="card-id">MR-03</span>
+            <span id="card-name" class="no-clip">솔마루환승센터</span>
+            <span id="card-verdict" class="v-badge-inv is-better">개선</span>
+          </div>
+          <div id="card-routes" class="no-clip">전: 101·102·103·104·501 → 후: 101·102·301·501·01</div>
+        </div>
+
+        <div class="card-mid">
+          <table class="t-table s4-tbl">
+            <thead>
+              <tr>
+                <th class="col-d">목적지</th>
+                <th class="col-tr">환승</th>
+                <th class="col-tm">소요시간</th>
+                <th class="col-df">변화</th>
+              </tr>
+            </thead>
+            <tbody id="dest-tbody"></tbody>
+          </table>
+          <div id="card-hd">
+            <span id="hd-main">주 노선 배차: 12분 → 8분 (-4분)</span>
+            <span id="hd-avg" class="num">평균 -4.7분</span>
+          </div>
+        </div>
+
+        <div id="card-note">
+          <span id="card-note-txt"></span>
+          <button type="button" id="btn-go-s5" class="t-btn is-bad-solid" data-goto="5">5장 보완책 →</button>
+        </div>
+
+        <div id="op-box">
+          <div class="op-head">
+            <b>이 정류장 주민 의견 접수</b>
+            <span id="card-op-sum">접수 0건</span>
+          </div>
+          <div class="op-grid" id="op-grid">
+            <button type="button" class="t-btn op-btn" data-type="headway"><span>배차 간격</span><span class="op-c">+0</span></button>
+            <button type="button" class="t-btn op-btn" data-type="transfer"><span>환승 불편</span><span class="op-c">+0</span></button>
+            <button type="button" class="t-btn op-btn" data-type="location"><span>정류장 위치</span><span class="op-c">+0</span></button>
+            <button type="button" class="t-btn op-btn" data-type="other"><span>그 밖</span><span class="op-c">+0</span></button>
+          </div>
+          <div class="op-foot">
+            <button type="button" id="op-undo" class="t-btn" disabled>방금 접수 1건 취소</button>
+            <span id="all-op-sum">강당 총 접수: 0건</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  sel: "03",
+  zone: "all",
+  worseOnly: false,
+  opinions: D81.pickNewestOpinions(PH.kept("opinions", null), D81.store.readOpinions()),
+  history: [],
+  armed: "",
+  msgErr: false,
+  msgText: "정류장을 누르거나 번호(01~37)를 입력하세요"
+};
+
+var DEST_ROWS = [
+  { key: "city", label: "미리내시청" },
+  { key: "stn", label: "미리내역" },
+  { key: "hosp", label: "시립병원" }
+];
+
+function verdictColor(v) {
+  if (v === "worse") { return "#B91C1C"; }
+  if (v === "better") { return "#157347"; }
+  return "#1E40AF";
+}
+
+function buildMapNodes() {
+  var g = document.getElementById("stop-nodes");
+  g.innerHTML = "";
+  var NS_SVG = "http://www.w3.org/2000/svg";
+  D81.DATA.stops.forEach(function (st) {
+    var node = document.createElementNS(NS_SVG, "g");
+    node.setAttribute("class", "stop-node" + (st.verdict === "worse" ? " is-worse" : ""));
+    node.setAttribute("data-stop", st.id);
+    node.setAttribute("data-zone", st.zone);
+    node.setAttribute("transform", "translate(" + st.x + "," + st.y + ")");
+
+    var hit = document.createElementNS(NS_SVG, "circle");
+    hit.setAttribute("r", "18");
+    hit.setAttribute("fill", "transparent");
+    node.appendChild(hit);
+
+    var ring = document.createElementNS(NS_SVG, "circle");
+    ring.setAttribute("class", "sel-ring");
+    ring.setAttribute("r", st.hub ? "16" : "14");
+    node.appendChild(ring);
+
+    var dot = document.createElementNS(NS_SVG, "circle");
+    dot.setAttribute("class", "dot");
+    dot.setAttribute("r", st.hub ? "11" : "9");
+    dot.setAttribute("stroke", verdictColor(st.verdict));
+    node.appendChild(dot);
+
+    var num = document.createElementNS(NS_SVG, "text");
+    num.setAttribute("class", "st-num deco-small");
+    num.setAttribute("y", "3.5");
+    num.textContent = st.id;
+    node.appendChild(num);
+
+    var lbl = document.createElementNS(NS_SVG, "text");
+    lbl.setAttribute("class", "st-lbl deco-small");
+    if (st.lp === "r") {
+      lbl.setAttribute("x", st.hub ? "20" : "14");
+      lbl.setAttribute("y", "4");
+      lbl.setAttribute("text-anchor", "start");
+    } else if (st.lp === "rb") {
+      lbl.setAttribute("x", "13");
+      lbl.setAttribute("y", "17");
+      lbl.setAttribute("text-anchor", "start");
+    } else if (st.lp === "l") {
+      lbl.setAttribute("x", "-14");
+      lbl.setAttribute("y", "4");
+      lbl.setAttribute("text-anchor", "end");
+    } else if (st.lp === "t") {
+      lbl.setAttribute("x", "0");
+      lbl.setAttribute("y", "-14");
+      lbl.setAttribute("text-anchor", "middle");
+    } else {
+      lbl.setAttribute("x", "0");
+      lbl.setAttribute("y", "22");
+      lbl.setAttribute("text-anchor", "middle");
+    }
+    lbl.textContent = st.short;
+    node.appendChild(lbl);
+
+    var opDot = document.createElementNS(NS_SVG, "g");
+    opDot.setAttribute("class", "op-dot");
+    opDot.setAttribute("transform", "translate(11,-11)");
+    opDot.style.display = "none";
+    var opC = document.createElementNS(NS_SVG, "circle");
+    opC.setAttribute("r", "7.5");
+    opC.setAttribute("fill", "#FACC15");
+    opC.setAttribute("stroke", "#0B1F3A");
+    opC.setAttribute("stroke-width", "1.5");
+    var opT = document.createElementNS(NS_SVG, "text");
+    opT.setAttribute("class", "deco-small op-dot-txt");
+    opT.setAttribute("y", "3.2");
+    opT.setAttribute("font-size", "9.5");
+    opT.setAttribute("font-weight", "800");
+    opT.setAttribute("fill", "#0B1F3A");
+    opT.setAttribute("text-anchor", "middle");
+    opT.textContent = "0";
+    opDot.appendChild(opC);
+    opDot.appendChild(opT);
+    node.appendChild(opDot);
+
+    g.appendChild(node);
+  });
+}
+
+function renderCard() {
+  var st = D81.stopById(S.sel) || D81.DATA.stops[2];
+  var c = st.calc;
+  var head = document.getElementById("card-head");
+  head.className = st.verdict === "worse" ? "is-worse" : "";
+  document.getElementById("card-id").textContent = "MR-" + st.id;
+  document.getElementById("card-name").textContent = st.name;
+
+  var vb = document.getElementById("card-verdict");
+  vb.className = "v-badge-inv is-" + st.verdict;
+  vb.textContent = D81.verdictLabel(st.verdict);
+
+  document.getElementById("card-routes").textContent = "전 " + st.r0.join("·") + " → 후 " + st.r1.join("·");
+
+  var tbody = document.getElementById("dest-tbody");
+  var html = "";
+  DEST_ROWS.forEach(function (dr) {
+    var d = st.dest[dr.key];
+    var trDiff = d[2] - d[0];
+    var minDiff = d[3] - d[1];
+    var trCls = trDiff > 0 ? " cell-bad" : (trDiff < 0 ? " cell-good" : "");
+    var dfCls = minDiff > 0 ? " cell-bad" : (minDiff <= -2 ? " cell-good" : " cell-info");
+    var dfTxt = minDiff > 0 ? ("+" + minDiff + "분") : (minDiff + "분");
+    html += '<tr>' +
+      '<td class="col-d">' + dr.label + '</td>' +
+      '<td class="col-tr num' + trCls + '">' + d[0] + '→' + d[2] + '회</td>' +
+      '<td class="col-tm num">' + d[1] + '분 → ' + d[3] + '분</td>' +
+      '<td class="col-df num' + dfCls + '">' + dfTxt + '</td>' +
+    '</tr>';
+  });
+  tbody.innerHTML = html;
+
+  var hdDiff = st.hd1 - st.hd0;
+  var hdSign = hdDiff > 0 ? ("+" + hdDiff) : String(hdDiff);
+  document.getElementById("hd-main").textContent = "주 노선 배차: " + st.hd0 + "분 → " + st.hd1 + "분 (" + hdSign + "분)";
+  var avgEl = document.getElementById("hd-avg");
+  avgEl.textContent = "평균 " + D81.fmtSignedMin(c.deltaAvg);
+  avgEl.style.color = st.verdict === "worse" ? "#991B1B" : (st.verdict === "better" ? "#0F5A36" : "#1E3A8A");
+
+  var note = document.getElementById("card-note");
+  note.className = st.verdict === "worse" ? "is-worse" : "";
+  document.getElementById("card-note-txt").textContent = st.note;
+
+  var row = (S.opinions.items && S.opinions.items[st.id]) || { headway: 0, transfer: 0, location: 0, other: 0 };
+  var selCnt = D81.stopOpinionCount(st.id, S.opinions);
+  var allCnt = D81.totalOpinions(S.opinions);
+  document.getElementById("card-op-sum").textContent = "접수 " + selCnt + "건";
+  document.getElementById("all-op-sum").textContent = "강당 총 접수: " + allCnt + "건";
+
+  var btns = document.querySelectorAll("#op-grid .op-btn");
+  var i, b, tp, val;
+  for (i = 0; i < btns.length; i++) {
+    b = btns[i];
+    tp = b.getAttribute("data-type");
+    val = row[tp] || 0;
+    b.querySelector(".op-c").textContent = "+" + val;
+    PH.toggle(b, "has-v", val > 0);
+  }
+
+  var undo = document.getElementById("op-undo");
+  undo.disabled = S.history.length === 0;
+}
+
+function renderMap() {
+  var nodes = document.querySelectorAll("#stop-nodes .stop-node");
+  var i, n, id, z, isWorse, dim, cnt, od;
+  for (i = 0; i < nodes.length; i++) {
+    n = nodes[i];
+    id = n.getAttribute("data-stop");
+    z = n.getAttribute("data-zone");
+    isWorse = n.classList.contains("is-worse");
+    dim = false;
+    if (S.worseOnly && !isWorse) { dim = true; }
+    if (S.zone !== "all" && z !== S.zone) { dim = true; }
+    PH.toggle(n, "is-sel", id === S.sel);
+    PH.toggle(n, "is-dim", dim && id !== S.sel);
+    cnt = D81.stopOpinionCount(id, S.opinions);
+    od = n.querySelector(".op-dot");
+    if (cnt > 0) {
+      od.style.display = "";
+      od.querySelector(".op-dot-txt").textContent = String(cnt);
+    } else {
+      od.style.display = "none";
+    }
+  }
+}
+
+function renderControls() {
+  var chips = document.querySelectorAll(".zone-chip");
+  var i;
+  for (i = 0; i < chips.length; i++) {
+    PH.toggle(chips[i], "is-on", !S.worseOnly && chips[i].getAttribute("data-zone") === S.zone);
+  }
+  PH.toggle(document.getElementById("btn-worse-only"), "is-on", S.worseOnly);
+
+  var msg = document.getElementById("num-msg");
+  msg.textContent = S.msgText;
+  msg.setAttribute("data-err", S.msgErr ? "1" : "0");
+
+  var rst = document.getElementById("btn-reset-op");
+  if (S.armed === "wipe") {
+    rst.textContent = "한 번 더 누르면 삭제";
+    PH.add(rst, "is-bad-solid");
+  } else {
+    rst.textContent = "의견 초기화";
+    PH.remove(rst, "is-bad-solid");
+  }
+}
+
+function render() {
+  renderMap();
+  renderControls();
+  renderCard();
+}
+
+function selectStop(id, useVT) {
+  var st = D81.stopById(id);
+  if (!st) { return false; }
+  S.sel = st.id;
+  S.armed = "";
+  S.msgErr = false;
+  S.msgText = "선택: MR-" + st.id + " " + st.name + " (" + D81.zoneName(st.zone) + ")";
+  D81.store.writeFocus(st.id);
+  if (useVT) {
+    D81.vt(render);
+  } else {
+    render();
+  }
+  return true;
+}
+
+function persistOpinions() {
+  S.opinions.t = Date.now();
+  PH.keep("opinions", S.opinions);
+  D81.store.writeOpinions(S.opinions);
+}
+
+function addOpinion(type) {
+  S.armed = "";
+  if (!S.opinions.items[S.sel]) {
+    S.opinions.items[S.sel] = { headway: 0, transfer: 0, location: 0, other: 0 };
+  }
+  S.opinions.items[S.sel][type] = (S.opinions.items[S.sel][type] || 0) + 1;
+  S.history.push({ stop: S.sel, type: type });
+  persistOpinions();
+  render();
+}
+
+function undoOpinion() {
+  S.armed = "";
+  if (S.history.length === 0) { return; }
+  var last = S.history.pop();
+  var row = S.opinions.items[last.stop];
+  if (row && row[last.type] > 0) {
+    row[last.type]--;
+    if (D81.stopOpinionCount(last.stop, S.opinions) === 0) {
+      delete S.opinions.items[last.stop];
+    }
+  }
+  persistOpinions();
+  render();
+}
+
+function disarm() {
+  if (S.armed) {
+    S.armed = "";
+    renderControls();
+  }
+}
+
+function handleNumGo() {
+  S.armed = "";
+  var box = document.getElementById("stop-num");
+  var raw = String(box.value || "").trim();
+  var n = Number(raw);
+  if (!raw || isNaN(n) || n < 1 || n > 37 || String(Math.floor(n)) !== String(Number(raw))) {
+    S.msgErr = true;
+    S.msgText = "01~37 사이 번호만 입력할 수 있습니다";
+    renderControls();
+    return;
+  }
+  var id = n < 10 ? ("0" + n) : String(n);
+  box.blur();
+  selectStop(id, true);
+}
+
+document.getElementById("stop-nodes").addEventListener("click", function (e) {
+  var node = e.target.closest ? e.target.closest(".stop-node") : null;
+  if (!node) { return; }
+  selectStop(node.getAttribute("data-stop"), true);
+});
+
+document.getElementById("btn-go-num").addEventListener("click", handleNumGo);
+document.getElementById("stop-num").addEventListener("keydown", function (e) {
+  if (!e.isComposing && e.key === "Enter") { e.preventDefault(); handleNumGo(); }
+});
+
+document.querySelector(".s4-bar").addEventListener("click", function (e) {
+  var chip = e.target.closest ? e.target.closest(".zone-chip") : null;
+  if (!chip) { return; }
+  S.armed = "";
+  S.worseOnly = false;
+  S.zone = chip.getAttribute("data-zone");
+  render();
+});
+
+document.getElementById("btn-worse-only").addEventListener("click", function () {
+  S.armed = "";
+  S.worseOnly = !S.worseOnly;
+  if (S.worseOnly) { S.zone = "all"; }
+  render();
+});
+
+document.getElementById("op-grid").addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest(".op-btn") : null;
+  if (!btn) { return; }
+  addOpinion(btn.getAttribute("data-type"));
+});
+
+document.getElementById("op-undo").addEventListener("click", undoOpinion);
+
+document.getElementById("btn-reset-op").addEventListener("click", function () {
+  if (S.armed === "wipe") {
+    S.armed = "";
+    S.history = [];
+    S.opinions = { v: 1, t: Date.now(), items: {} };
+    PH.keep("opinions", S.opinions);
+    D81.store.writeOpinions(S.opinions);
+    S.msgErr = false;
+    S.msgText = "접수된 의견을 모두 초기화했습니다";
+    render();
+    return;
+  }
+  S.armed = "wipe";
+  renderControls();
+  if (!PH.still()) { PH.wait(4000, disarm); }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target.closest || !e.target.closest("#btn-reset-op"))) {
+    disarm();
+  }
+});
+
+PH.onShow(function () {
+  var merged = D81.pickNewestOpinions(PH.kept("opinions", null), D81.store.readOpinions());
+  S.opinions = merged;
+  if (S.opinions.t > 0) { D81.store.writeOpinions(S.opinions); }
+  var f = D81.store.readFocus();
+  if (f && D81.stopById(f)) { S.sel = f; }
+  render();
+});
+
+PH.onHide(function () {
+  S.armed = "";
+});
+
+D81.probe = function () {
+  var st = D81.stopById(S.sel) || D81.DATA.stops[2];
+  return "sel=" + st.id + ";verdict=" + st.verdict + ";opSel=" + D81.stopOpinionCount(st.id, S.opinions) +
+    ";opAll=" + D81.totalOpinions(S.opinions) + ";zone=" + S.zone + " err=" + window.__ihErr.length;
+};
+
+D81.zero = function () {
+  PH.keep("opinions", null);
+  D81.store.clearAll();
+  S.sel = "03";
+  S.zone = "all";
+  S.worseOnly = false;
+  S.opinions = D81.emptyOpinions();
+  S.history = [];
+  S.armed = "";
+  S.msgErr = false;
+  S.msgText = "정류장을 누르거나 번호(01~37)를 입력하세요";
+  document.getElementById("stop-num").value = "";
+  render();
+};
+
+D81.checkAllStopsOverflow = function () {
+  var saved = S.sel;
+  var ok = 0;
+  var card = document.getElementById("stop-card");
+  D81.DATA.stops.forEach(function (st) {
+    S.sel = st.id;
+    render();
+    if (D81.overflowCheck() === "true" && card.scrollHeight <= card.clientHeight + 2) {
+      ok++;
+    }
+  });
+  S.sel = saved;
+  render();
+  return ok + "/" + D81.DATA.stops.length;
+};
+
+if (S.opinions.t > 0) { D81.store.writeOpinions(S.opinions); }
+buildMapNodes();
+render();
+</script>
+</body>
+</html>

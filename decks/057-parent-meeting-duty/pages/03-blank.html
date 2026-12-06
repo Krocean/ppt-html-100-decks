@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>교통 봉사 나누기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .bar3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    margin-top: 8px;
+    gap: 16px;
+  }
+  .bar3 h1 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--p-ink);
+    white-space: nowrap;
+  }
+  .bar3 h1 #role-name {
+    color: var(--p-green);
+    border-bottom: 2px solid var(--p-green);
+    padding-bottom: 1px;
+  }
+  .bar3-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #btn-deal { width: 152px; height: 40px; }
+  #btn-reset { width: 138px; height: 40px; }
+
+  .main3 {
+    display: flex;
+    gap: 16px;
+    height: 524px;
+    margin-top: 8px;
+  }
+
+  /* 왼쪽 패널 */
+  .left3 {
+    width: 268px;
+    height: 524px;
+    flex: 0 0 268px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #tray-wrap {
+    height: 524px;
+    padding: 10px 10px 8px;
+    display: flex;
+    flex-direction: column;
+  }
+  .tray-head {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .tray-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 8px;
+  }
+  .tray-grid .tag {
+    height: 37px;
+    padding: 0 6px;
+    font-size: 18px;
+  }
+
+  #side-panel {
+    height: 524px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .guide-box {
+    padding: 8px 12px;
+    background: var(--p-mint-soft);
+    border: 1.5px solid var(--p-green);
+    border-radius: 4px;
+  }
+  .guide-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-green);
+    line-height: 1.3;
+    margin-bottom: 2px;
+  }
+  .guide-sub {
+    font-size: 18px;
+    color: var(--p-ink);
+    line-height: 1.3;
+  }
+
+  #sel-box {
+    padding: 10px 12px;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sel-empty {
+    font-size: 18px;
+    color: var(--p-ink2);
+    line-height: 1.38;
+  }
+  .sel-who {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--p-ink);
+    line-height: 1.25;
+  }
+  .sel-date {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-green);
+    line-height: 1.25;
+  }
+  .sel-label {
+    font-size: 18px;
+    color: var(--p-ink2);
+    line-height: 1.25;
+  }
+  .dow-row {
+    display: flex;
+    gap: 6px;
+  }
+  .dow-btn {
+    width: 42px;
+    height: 38px;
+    border-radius: 4px;
+    border: 1.5px solid var(--p-rule);
+    background: var(--p-paper);
+    color: var(--p-ink);
+    font-size: 18px;
+    font-weight: 700;
+    padding: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .dow-btn.is-off {
+    background: var(--p-coral-soft);
+    border-color: var(--p-stamp);
+    color: var(--p-stamp);
+  }
+  #btn-auto-shift {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 18px;
+  }
+  .sel-note {
+    font-size: 18px;
+    color: var(--p-stamp);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  #log-box {
+    padding: 10px 12px;
+    height: 174px;
+    flex: 0 0 174px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .log-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink2);
+    line-height: 1.3;
+  }
+  #move-log {
+    font-size: 18px;
+    color: var(--p-ink);
+    line-height: 1.35;
+  }
+
+  /* 오른쪽 배정 달력 */
+  #board {
+    width: 924px;
+    height: 524px;
+    flex: 0 0 924px;
+    display: flex;
+    flex-direction: column;
+  }
+  .dow-head {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    height: 34px;
+    margin-bottom: 6px;
+  }
+  .dow-head div {
+    background: var(--p-rule-strong);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(5, 90px);
+    gap: 8px;
+  }
+  .cal-cell {
+    position: relative;
+    background: var(--p-paper);
+    border: 1.5px solid var(--p-rule);
+    border-radius: 4px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .cal-cell.is-empty {
+    background: #FAFAF5;
+    border-style: dashed;
+    border-color: var(--p-muted);
+  }
+  .cal-cell.is-over {
+    background: var(--p-mint-soft);
+    border: 2px solid var(--p-green);
+  }
+  .cal-cell.is-holiday {
+    border: 1.5px solid var(--p-rule);
+    cursor: default;
+  }
+  .cell-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 24px;
+  }
+  .cell-date {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink2);
+    font-variant-numeric: tabular-nums;
+  }
+  .cell-flag {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-muted);
+  }
+  .cell-flag.is-warn {
+    color: var(--p-stamp);
+  }
+  .holiday-txt {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink2);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  /* 가정 번호표 */
+  .tag {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 44px;
+    padding: 0;
+    border-radius: 4px;
+    border: 1.5px solid var(--p-rule-strong);
+    background: var(--p-paper);
+    color: var(--p-ink);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .tag-num {
+    color: var(--p-green);
+  }
+  .tag.is-picked {
+    background: var(--p-mint-soft);
+    border: 2.5px solid var(--p-green);
+  }
+  .tag.is-moved {
+    background: var(--p-mint-soft);
+    border: 2px solid var(--p-green);
+  }
+  .tag.is-bumped {
+    background: var(--p-ochre-soft);
+    border: 2px solid var(--p-ochre-ink);
+    color: var(--p-ochre-ink);
+  }
+  .tag.is-bumped .tag-num {
+    color: var(--p-ochre-ink);
+  }
+  .tag.is-conflict {
+    background: var(--p-coral-soft);
+    border: 2px solid var(--p-stamp);
+    color: var(--p-stamp);
+  }
+  .tag.is-conflict .tag-num {
+    color: var(--p-stamp);
+  }
+  .tag.is-dragging {
+    background: var(--p-tint);
+    border-style: dashed;
+    border-color: var(--p-muted);
+    color: var(--p-muted);
+  }
+
+  /* 드래그 유령 조각 (1개만) */
+  #drag-ghost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 162px;
+    height: 44px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 4px;
+    border: 2px solid var(--p-green);
+    background: var(--p-mint-soft);
+    color: var(--p-ink);
+    font-size: 18px;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 900;
+    box-shadow: 0 6px 14px rgba(28, 35, 31, 0.2);
+    will-change: transform;
+  }
+
+  /* 아래쪽 고름 확인 줄 */
+  #fair-strip {
+    height: 54px;
+    margin-top: 10px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #fair-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink);
+    white-space: nowrap;
+  }
+  #fair-text.is-fair {
+    color: var(--p-green);
+  }
+  #fair-pips {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .pip {
+    width: 28px;
+    height: 34px;
+    border-radius: 3px;
+    border: 1px solid var(--p-rule);
+    background: var(--p-paper);
+    color: var(--p-muted);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pip.is-one {
+    background: var(--p-mint-soft);
+    border-color: var(--p-green);
+    color: var(--p-green);
+  }
+</style>
+</head>
+<body>
+<div class="sheet is-tight">
+  <header class="doc-head">
+    <div class="doc-head-left">
+      <span class="doc-serial meta-deco">제 2027-03호</span>
+      <span class="doc-school">달빛내초등학교 가정통신문 · 3학년 2반</span>
+    </div>
+    <div class="doc-head-right">
+      <span class="doc-date">4월 5일(월) ~ 5월 7일(금) · 22가정 1인 1회</span>
+      <span class="doc-page-no meta-deco">3 / 4</span>
+    </div>
+  </header>
+
+  <div class="bar3">
+    <h1><span id="role-name">등굣길 교통 봉사</span> — '수요일은 안 돼요' 한마디에 바로 다시 짜입니다</h1>
+    <div class="bar3-actions">
+      <button type="button" id="btn-deal" class="btn btn-stamp">나누기</button>
+      <button type="button" id="btn-reset" class="btn">처음으로</button>
+    </div>
+  </div>
+
+  <div class="main3">
+    <aside class="left3">
+      <div id="tray-wrap" class="box">
+        <div class="tray-head">
+          <span>대기 번호표</span>
+          <span id="tray-count" class="num">22가정</span>
+        </div>
+        <div id="tray" class="tray-grid"></div>
+      </div>
+
+      <div id="side-panel">
+        <div class="guide-box">
+          <div class="guide-title">안 되는 요일만 말씀해 주세요</div>
+          <div class="guide-sub">표를 끌거나 누른 뒤 날짜 칸을 누르세요.</div>
+        </div>
+        <div id="sel-box" class="box"></div>
+        <div id="log-box" class="box">
+          <div class="log-title">방금 옮긴 기록</div>
+          <div id="move-log">22가정을 1학기 달력에 1회씩 나누었습니다. 예비 빈 날짜는 5/6(목), 5/7(금)입니다.</div>
+        </div>
+      </div>
+    </aside>
+
+    <section id="board" aria-label="1학기 교통 봉사 배정 달력">
+      <div class="dow-head">
+        <div>월</div><div>화</div><div>수</div><div>목</div><div>금</div>
+      </div>
+      <div id="cal-grid" class="cal-grid"></div>
+    </section>
+  </div>
+
+  <footer id="fair-strip" class="box">
+    <div id="fair-text">대기 22가정 · '나누기'를 눌러 배정하세요</div>
+    <div id="fair-pips" aria-label="가정별 배정 횟수"></div>
+  </footer>
+</div>
+
+<div id="drag-ghost" aria-hidden="true"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var DEFAULT_MSG = "대기 중인 22가정의 번호표를 '나누기'로 달력에 배치합니다.";
+
+function loadInitialDuty() {
+  var kept = PH.kept("duty", null);
+  var shared = D57.shGet("duty", null);
+  var picked = null;
+  if (kept && shared) {
+    picked = (kept.ts || 0) >= (shared.ts || 0) ? kept : shared;
+  } else {
+    picked = kept || shared;
+  }
+  if (!picked || !Array.isArray(picked.assign)) {
+    return {
+      round: -1,
+      assign: D57.emptyAssign(),
+      noDays: {},
+      lastMsg: DEFAULT_MSG,
+      ts: 0
+    };
+  }
+  return {
+    round: typeof picked.round === "number" ? picked.round : -1,
+    assign: D57.cleanAssign(picked.assign),
+    noDays: D57.cleanNoDays(picked.noDays),
+    lastMsg: typeof picked.lastMsg === "string" ? picked.lastMsg : DEFAULT_MSG,
+    ts: Number(picked.ts) || 0
+  };
+}
+
+var initDuty = loadInitialDuty();
+var S = {
+  round: initDuty.round,
+  assign: initDuty.assign,
+  noDays: initDuty.noDays,
+  lastMsg: initDuty.lastMsg,
+  ts: initDuty.ts,
+  selFid: 0,
+  movedFid: 0,
+  bumpedFid: 0,
+  armed: "",
+  notice: ""
+};
+
+// 불러올 때 자기 보관값을 공유 저장소에도 내놓는다
+if (S.ts > 0) {
+  D57.shSet("duty", { v: 1, ts: S.ts, round: S.round, assign: S.assign, noDays: S.noDays, lastMsg: S.lastMsg });
+}
+
+var elTrayWrap = document.getElementById("tray-wrap");
+var elTray = document.getElementById("tray");
+var elTrayCount = document.getElementById("tray-count");
+var elSide = document.getElementById("side-panel");
+var elSelBox = document.getElementById("sel-box");
+var elMoveLog = document.getElementById("move-log");
+var elGrid = document.getElementById("cal-grid");
+var elFairText = document.getElementById("fair-text");
+var elFairPips = document.getElementById("fair-pips");
+var elDeal = document.getElementById("btn-deal");
+var elReset = document.getElementById("btn-reset");
+var elGhost = document.getElementById("drag-ghost");
+
+var resetTimer = null;
+var drag = null;
+var suppressClickUntil = 0;
+
+function persistDuty() {
+  S.ts = Date.now();
+  var payload = {
+    v: 1,
+    ts: S.ts,
+    round: S.round,
+    assign: S.assign.slice(),
+    noDays: D57.cleanNoDays(S.noDays),
+    lastMsg: S.lastMsg
+  };
+  PH.keep("duty", payload);
+  D57.shSet("duty", payload);
+}
+
+function disarmReset() {
+  if (resetTimer) { PH.stop(resetTimer); resetTimer = null; }
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+function captureTagRects() {
+  var map = {};
+  if (PH.still()) { return map; }
+  var tags = document.querySelectorAll(".tag[data-fid]");
+  for (var i = 0; i < tags.length; i++) {
+    var r = tags[i].getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      map[tags[i].getAttribute("data-fid")] = { left: r.left, top: r.top };
+    }
+  }
+  return map;
+}
+
+function playFlip(before, opts) {
+  if (PH.still()) { return; }
+  var stagger = opts && opts.stagger ? opts.stagger : 0;
+  var dur = opts && opts.dur ? opts.dur : 340;
+  var onlyFids = opts && opts.fids ? opts.fids : null;
+  var tags = document.querySelectorAll(".tag[data-fid]");
+  var animated = [];
+  for (var i = 0; i < tags.length; i++) {
+    var el = tags[i];
+    var fid = el.getAttribute("data-fid");
+    if (onlyFids && onlyFids.indexOf(Number(fid)) < 0) { continue; }
+    var prev = before[fid];
+    if (!prev) { continue; }
+    var now = el.getBoundingClientRect();
+    var dx = prev.left - now.left;
+    var dy = prev.top - now.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) { continue; }
+    el.style.transition = "none";
+    el.style.transform = "translate3d(" + dx + "px," + dy + "px,0)";
+    animated.push({ el: el, idx: animated.length });
+  }
+  if (!animated.length) { return; }
+  void elGrid.offsetWidth;
+  for (var k = 0; k < animated.length; k++) {
+    var item = animated[k];
+    var delay = stagger ? (item.idx * stagger) : 0;
+    item.el.style.transition = "transform " + dur + "ms cubic-bezier(0, 0, 0.32, 1) " + delay + "ms";
+    item.el.style.transform = "translate3d(0,0,0)";
+  }
+  var totalWait = dur + (stagger * animated.length) + 80;
+  PH.wait(totalWait, function () {
+    for (var j = 0; j < animated.length; j++) {
+      animated[j].el.style.transition = "";
+      animated[j].el.style.transform = "";
+    }
+  });
+}
+
+function makeTagEl(fid) {
+  var fam = D57.getFamily(fid);
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "tag";
+  btn.setAttribute("data-fid", String(fid));
+  var slotIdx = D57.findSlotOf(S.assign, fid);
+  if (S.selFid === fid) { btn.classList.add("is-picked"); }
+  if (S.movedFid === fid) { btn.classList.add("is-moved"); }
+  if (S.bumpedFid === fid) { btn.classList.add("is-bumped"); }
+  if (slotIdx >= 0 && D57.isExcluded(S.noDays, fid, D57.DATA.slots[slotIdx].dow)) {
+    btn.classList.add("is-conflict");
+  }
+  btn.innerHTML = "<span class=\"tag-num\">" + fam.num + "</span><span>" + fam.name + "</span>";
+  return btn;
+}
+
+function renderSelBox() {
+  if (!S.selFid) {
+    elSelBox.innerHTML = "<div class=\"sel-empty\">달력에서 가정 번호표를 누르면 안 되는 요일을 표시하거나 다른 날로 옮길 수 있습니다.</div>";
+    return;
+  }
+  var fam = D57.getFamily(S.selFid);
+  var slotIdx = D57.findSlotOf(S.assign, S.selFid);
+  var curText = slotIdx >= 0 ? D57.formatSlot(slotIdx) : "대기 중";
+  var ex = S.noDays[S.selFid] || [];
+  var conflict = slotIdx >= 0 && D57.isExcluded(S.noDays, S.selFid, D57.DATA.slots[slotIdx].dow);
+
+  var html = "";
+  html += "<div class=\"sel-who\">" + fam.id + "번 " + fam.name + " 가정</div>";
+  html += "<div class=\"sel-date\">현재 배정: " + curText + "</div>";
+  html += "<div class=\"sel-label\">안 되는 요일</div>";
+  html += "<div class=\"dow-row\">";
+  for (var d = 0; d < 5; d++) {
+    var off = ex.indexOf(d) >= 0;
+    html += "<button type=\"button\" class=\"dow-btn" + (off ? " is-off" : "") + "\" data-dow=\"" + d + "\">" + D57.DATA.dows[d] + "</button>";
+  }
+  html += "</div>";
+  if (S.notice) {
+    html += "<div class=\"sel-note\">" + S.notice + "</div>";
+  } else if (conflict) {
+    html += "<button type=\"button\" id=\"btn-auto-shift\" class=\"btn btn-green\">가능한 빈 날짜로 옮기기</button>";
+  } else {
+    html += "<div class=\"sel-empty\">옮길 날짜 칸을 누르거나 표를 끌어 놓으세요.</div>";
+  }
+  elSelBox.innerHTML = html;
+}
+
+function render() {
+  var cnt = D57.counts(S.assign);
+
+  // 버튼 글자
+  elDeal.textContent = cnt.placed > 0 ? "다시 나누기" : "나누기";
+  elReset.textContent = S.armed === "reset" ? "한 번 더 누름" : "처음으로";
+  if (S.armed === "reset") {
+    elReset.classList.add("btn-armed");
+  } else {
+    elReset.classList.remove("btn-armed");
+  }
+
+  // 왼쪽 대기함 vs 사정 조정 패널
+  if (cnt.placed < 22) {
+    elTrayWrap.style.display = "flex";
+    elSide.style.display = "none";
+    elTray.innerHTML = "";
+    var unplaced = 0;
+    for (var f = 1; f <= 22; f++) {
+      if (cnt.map[f] === 0) {
+        unplaced++;
+        elTray.appendChild(makeTagEl(f));
+      }
+    }
+    elTrayCount.textContent = unplaced + "가정";
+  } else {
+    elTrayWrap.style.display = "none";
+    elTray.innerHTML = "";
+    elSide.style.display = "flex";
+    renderSelBox();
+    elMoveLog.textContent = S.lastMsg;
+  }
+
+  // 25칸 달력
+  elGrid.innerHTML = "";
+  for (var i = 0; i < 25; i++) {
+    var sl = D57.DATA.slots[i];
+    var fid = S.assign[i];
+    var cell = document.createElement("div");
+    cell.className = "cal-cell";
+    cell.setAttribute("data-slot", String(i));
+    if (sl.holiday) {
+      cell.classList.add("is-holiday", "holiday-bg");
+      cell.setAttribute("data-holiday", "1");
+      cell.innerHTML = "<div class=\"cell-top\"><span class=\"cell-date\">" + sl.date + "</span><span class=\"cell-flag\">휴교</span></div><div class=\"holiday-txt\">어린이날</div>";
+    } else if (fid) {
+      var ex = S.noDays[fid] || [];
+      var flagText = "";
+      if (ex.length > 0) {
+        var letters = [];
+        for (var e = 0; e < ex.length; e++) { letters.push(D57.DATA.dows[ex[e]]); }
+        flagText = letters.join("") + "✕";
+      }
+      var top = document.createElement("div");
+      top.className = "cell-top";
+      top.innerHTML = "<span class=\"cell-date\">" + sl.date + "</span>" +
+        (flagText ? "<span class=\"cell-flag is-warn\">" + flagText + "</span>" : "");
+      cell.appendChild(top);
+      cell.appendChild(makeTagEl(fid));
+    } else {
+      cell.classList.add("is-empty");
+      cell.innerHTML = "<div class=\"cell-top\"><span class=\"cell-date\">" + sl.date + "</span><span class=\"cell-flag\">빈 날</span></div>";
+    }
+    elGrid.appendChild(cell);
+  }
+
+  // 아래쪽 고름 확인 줄
+  if (cnt.placed === 0) {
+    elFairText.textContent = "대기 22가정 · '나누기'를 눌러 배정하세요";
+    elFairText.classList.remove("is-fair");
+  } else if (cnt.fair) {
+    elFairText.textContent = "배정 22 / 22가정 · 모두 1회씩 (최소 1 · 최대 1) · 고름";
+    elFairText.classList.add("is-fair");
+  } else {
+    elFairText.textContent = "배정 " + cnt.placed + " / 22가정 · 최소 " + cnt.min + "회 · 최대 " + cnt.max + "회";
+    elFairText.classList.remove("is-fair");
+  }
+
+  elFairPips.innerHTML = "";
+  for (var p = 1; p <= 22; p++) {
+    var pip = document.createElement("div");
+    pip.className = "pip" + (cnt.map[p] === 1 ? " is-one" : "");
+    pip.setAttribute("data-fid", String(p));
+    pip.textContent = String(p);
+    elFairPips.appendChild(pip);
+  }
+}
+
+function doDeal() {
+  disarmReset();
+  var before = captureTagRects();
+  S.round = S.round < 0 ? 0 : S.round + 1;
+  S.assign = D57.deal(S.round, S.noDays);
+  S.selFid = 0;
+  S.movedFid = 0;
+  S.bumpedFid = 0;
+  S.notice = "";
+  var spares = [];
+  for (var i = 0; i < 25; i++) {
+    if (i !== 22 && !S.assign[i]) { spares.push(D57.formatSlot(i)); }
+  }
+  S.lastMsg = "22가정을 1학기 달력에 1회씩 나누었습니다. 예비 빈 날짜는 " + spares.join(", ") + "입니다.";
+  persistDuty();
+  render();
+  playFlip(before, { stagger: 24, dur: 340 });
+}
+
+function doMove(srcSlot, dstSlot) {
+  disarmReset();
+  S.notice = "";
+  if (dstSlot === 22) {
+    S.lastMsg = "5월 5일은 어린이날(휴교)이라 배정할 수 없습니다.";
+    S.selFid = 0;
+    render();
+    return;
+  }
+  var before = captureTagRects();
+  var res = D57.move(S.assign, S.noDays, srcSlot, dstSlot);
+  if (!res.changed) { return; }
+  S.assign = res.assign;
+  S.selFid = 0;
+  S.movedFid = res.mover;
+  S.bumpedFid = res.bumped || 0;
+  if (res.bumped && res.bumpedTo >= 0) {
+    if (res.bumpedTo === srcSlot) {
+      S.lastMsg = D57.formatFam(res.mover) + " " + D57.formatSlot(srcSlot) + " → " + D57.formatSlot(dstSlot) +
+        ". " + D57.formatFam(res.bumped) + " 가정과 자리를 맞바꾸었습니다.";
+    } else {
+      var bDow = D57.DATA.slots[res.bumpedTo].dow;
+      var dstDow = D57.DATA.slots[dstSlot].dow;
+      var sameLabel = bDow === dstDow ? ("빈 " + D57.DATA.dows[bDow] + "요일 ") : "빈 날짜 ";
+      S.lastMsg = D57.formatFam(res.mover) + " " + D57.formatSlot(srcSlot) + " → " + D57.formatSlot(dstSlot) +
+        ". 밀려난 " + D57.formatFam(res.bumped) + " 가정이 " + sameLabel + D57.formatSlot(res.bumpedTo) + D57.slotRo(res.bumpedTo) + " 옮겨 갔습니다.";
+    }
+  } else {
+    S.lastMsg = D57.formatFam(res.mover) + " 가정이 " + D57.formatSlot(srcSlot) + "에서 빈 날짜 " + D57.formatSlot(dstSlot) + D57.slotRo(dstSlot) + " 옮겼습니다.";
+  }
+  persistDuty();
+  render();
+  var fids = res.bumped ? [res.mover, res.bumped] : [res.mover];
+  playFlip(before, { stagger: 0, dur: 380, fids: fids });
+}
+
+function doAutoShift() {
+  if (!S.selFid) { return; }
+  var src = D57.findSlotOf(S.assign, S.selFid);
+  if (src < 0) { return; }
+  var ex = S.noDays[S.selFid] || [];
+  var best = -1;
+  for (var i = 0; i < 25; i++) {
+    if (i === 22 || S.assign[i]) { continue; }
+    if (ex.indexOf(D57.DATA.slots[i].dow) < 0) { best = i; break; }
+  }
+  if (best < 0) {
+    for (var j = 0; j < 25; j++) {
+      if (j === 22 || j === src) { continue; }
+      if (ex.indexOf(D57.DATA.slots[j].dow) < 0) { best = j; break; }
+    }
+  }
+  if (best >= 0) { doMove(src, best); }
+}
+
+function handleTagTap(fid) {
+  disarmReset();
+  S.notice = "";
+  if (S.selFid === 0) {
+    S.selFid = fid;
+    render();
+    return;
+  }
+  if (S.selFid === fid) {
+    S.selFid = 0;
+    render();
+    return;
+  }
+  var src = D57.findSlotOf(S.assign, S.selFid);
+  var dst = D57.findSlotOf(S.assign, fid);
+  if (src >= 0 && dst >= 0) {
+    doMove(src, dst);
+  } else {
+    S.selFid = fid;
+    render();
+  }
+}
+
+elDeal.addEventListener("click", doDeal);
+
+elReset.addEventListener("click", function () {
+  if (S.armed === "reset") {
+    if (resetTimer) { PH.stop(resetTimer); resetTimer = null; }
+    S.armed = "";
+    S.round = -1;
+    S.assign = D57.emptyAssign();
+    S.noDays = {};
+    S.selFid = 0;
+    S.movedFid = 0;
+    S.bumpedFid = 0;
+    S.notice = "";
+    S.lastMsg = DEFAULT_MSG;
+    persistDuty();
+    render();
+    return;
+  }
+  S.armed = "reset";
+  render();
+  if (!PH.still()) {
+    resetTimer = PH.wait(4000, disarmReset);
+  }
+});
+
+// 왼쪽 선택 상자 (요일 제외 + 자동 옮기기)
+elSelBox.addEventListener("click", function (e) {
+  var dowBtn = e.target.closest(".dow-btn[data-dow]");
+  if (dowBtn && S.selFid) {
+    disarmReset();
+    var d = Number(dowBtn.getAttribute("data-dow"));
+    var list = (S.noDays[S.selFid] || []).slice();
+    var pos = list.indexOf(d);
+    if (pos >= 0) {
+      list.splice(pos, 1);
+      S.notice = "";
+    } else {
+      if (list.length >= 4) {
+        S.notice = "최소 하루는 비워 두어야 배정할 수 있습니다.";
+        render();
+        return;
+      }
+      list.push(d);
+      list.sort();
+      S.notice = "";
+    }
+    if (list.length > 0) { S.noDays[S.selFid] = list; }
+    else { delete S.noDays[S.selFid]; }
+    persistDuty();
+    render();
+    return;
+  }
+  if (e.target.closest("#btn-auto-shift")) {
+    doAutoShift();
+  }
+});
+
+// 클릭으로 칸/번호표 이동 (접근성·백업 길)
+elGrid.addEventListener("click", function (e) {
+  if (Date.now() < suppressClickUntil) { return; }
+  var cell = e.target.closest(".cal-cell[data-slot]");
+  if (!cell) { return; }
+  var dst = Number(cell.getAttribute("data-slot"));
+  var tag = e.target.closest(".tag[data-fid]");
+  if (S.selFid > 0) {
+    var src = D57.findSlotOf(S.assign, S.selFid);
+    if (src === dst) {
+      S.selFid = 0;
+      render();
+      return;
+    }
+    if (src >= 0) {
+      doMove(src, dst);
+      return;
+    }
+  }
+  if (tag) {
+    handleTagTap(Number(tag.getAttribute("data-fid")));
+  }
+});
+
+// 포인터 끌기 (4px 초과 시에만 setPointerCapture)
+document.addEventListener("pointerdown", function (e) {
+  if (e.button > 0) { return; }
+  var tag = e.target && e.target.closest ? e.target.closest(".tag[data-fid]") : null;
+  if (!tag) { return; }
+  var fid = Number(tag.getAttribute("data-fid"));
+  var src = D57.findSlotOf(S.assign, fid);
+  if (src < 0) { return; }
+  drag = {
+    fid: fid,
+    srcSlot: src,
+    startX: e.clientX,
+    startY: e.clientY,
+    active: false,
+    pointerId: e.pointerId,
+    el: tag,
+    overCell: null
+  };
+});
+
+document.addEventListener("pointermove", function (e) {
+  if (!drag) { return; }
+  var dx = e.clientX - drag.startX;
+  var dy = e.clientY - drag.startY;
+  if (!drag.active && (dx * dx + dy * dy > 16)) {
+    drag.active = true;
+    try { drag.el.setPointerCapture(drag.pointerId); } catch (err) {}
+    drag.el.classList.add("is-dragging");
+    var fam = D57.getFamily(drag.fid);
+    elGhost.innerHTML = "<span class=\"tag-num\">" + fam.num + "</span><span>" + fam.name + "</span>";
+    elGhost.style.display = "flex";
+  }
+  if (!drag.active) { return; }
+  elGhost.style.transform = "translate3d(" + Math.round(e.clientX - 81) + "px," + Math.round(e.clientY - 22) + "px,0)";
+  var hit = document.elementFromPoint(e.clientX, e.clientY);
+  var cell = hit && hit.closest ? hit.closest(".cal-cell[data-slot]") : null;
+  if (cell && cell.getAttribute("data-holiday") === "1") { cell = null; }
+  if (drag.overCell && drag.overCell !== cell) {
+    drag.overCell.classList.remove("is-over");
+  }
+  drag.overCell = cell;
+  if (cell) { cell.classList.add("is-over"); }
+});
+
+function finishPointer(e, cancelled) {
+  if (!drag) { return; }
+  var d = drag;
+  drag = null;
+  if (d.overCell) { d.overCell.classList.remove("is-over"); }
+  d.el.classList.remove("is-dragging");
+  elGhost.style.display = "none";
+  if (d.active) {
+    try { d.el.releasePointerCapture(d.pointerId); } catch (err) {}
+    suppressClickUntil = Date.now() + 80;
+    if (!cancelled) {
+      var hit = document.elementFromPoint(e.clientX, e.clientY);
+      var cell = hit && hit.closest ? hit.closest(".cal-cell[data-slot]") : null;
+      if (cell) {
+        var dst = Number(cell.getAttribute("data-slot"));
+        doMove(d.srcSlot, dst);
+      }
+    }
+  } else if (!cancelled) {
+    suppressClickUntil = Date.now() + 80;
+    handleTagTap(d.fid);
+  }
+}
+
+document.addEventListener("pointerup", function (e) { finishPointer(e, false); });
+document.addEventListener("pointercancel", function (e) { finishPointer(e, true); });
+
+document.addEventListener("click", function (e) {
+  if (S.armed && !(e.target && e.target.closest && e.target.closest("#btn-reset"))) {
+    disarmReset();
+  }
+});
+
+PH.onShow(function () { render(); });
+PH.onHide(function () { disarmReset(); });
+
+// 확인용 도우미
+D57.selectFid = function (fid) {
+  S.selFid = Number(fid) || 0;
+  S.notice = "";
+  render();
+};
+
+D57.zero = function () {
+  if (resetTimer) { PH.stop(resetTimer); resetTimer = null; }
+  S.round = -1;
+  S.assign = D57.emptyAssign();
+  S.noDays = {};
+  S.selFid = 0;
+  S.movedFid = 0;
+  S.bumpedFid = 0;
+  S.armed = "";
+  S.notice = "";
+  S.lastMsg = DEFAULT_MSG;
+  S.ts = 0;
+  PH.keep("duty", null);
+  D57.shDel("duty");
+  render();
+};
+
+D57.probe = function () {
+  var c = D57.counts(S.assign);
+  return "round=" + S.round +
+    ";placed=" + c.placed +
+    ";min=" + c.min +
+    ";max=" + c.max +
+    ";s2=" + (S.assign[2] || 0) +
+    ";s4=" + (S.assign[4] || 0) +
+    ";s23=" + (S.assign[23] || 0) +
+    ";s24=" + (S.assign[24] || 0) +
+    ";err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+render();
+</script>
+</body>
+</html>

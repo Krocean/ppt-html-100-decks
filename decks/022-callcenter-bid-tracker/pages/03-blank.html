@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>요구사항 추적표: 47항목 검색&#183;확약</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="p03.css">
+</head>
+<body>
+<header class="cmd-bar">
+  <span class="cmd-brand mono">REQ 추적표</span>
+  <div class="search-wrap">
+    <input id="req-q" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="번호(1~47) 또는 낱말" aria-label="요구사항 번호 또는 낱말 검색">
+    <button type="button" id="btn-clear-q" aria-label="검색 지우기">×</button>
+  </div>
+  <div class="quick-bar" id="quick-bar">
+    <button type="button" class="quick-num" data-num="31">#31</button>
+    <button type="button" class="quick-num" data-num="14">#14</button>
+    <button type="button" class="quick-num" data-num="27">#27</button>
+    <button type="button" class="quick-num" data-num="45">#45</button>
+    <button type="button" class="quick-num" data-num="46">#46</button>
+  </div>
+  <div id="stat-bar">충족 44 · 대안 1 · 미충족 2 · 확약 0</div>
+</header>
+
+<div class="workspace">
+  <aside class="rail">
+    <div class="flt-bar" id="flt-bar">
+      <button type="button" class="flt is-on" data-f="all">전체 47</button>
+      <button type="button" class="flt" data-f="met">충족 44</button>
+      <button type="button" class="flt" data-f="commit">확약 0</button>
+      <button type="button" class="flt" data-f="alt">대안 1</button>
+      <button type="button" class="flt" data-f="unmet">미충족 2</button>
+    </div>
+    <div id="req-list"></div>
+    <div id="req-empty">
+      <div>일치하는 요구사항이 없습니다.<br>1~47 번호나 필터를 눌러 보십시오.</div>
+      <button type="button" id="btn-empty-reset" class="btn-primary" style="padding:6px 14px">전체 목록 보기</button>
+    </div>
+  </aside>
+
+  <main class="det-pane" id="det-pane">
+    <div class="det-head">
+      <div class="det-meta">
+        <span class="det-code" id="det-code">REQ-001</span>
+        <span class="det-cat" id="det-cat">기능</span>
+        <span class="st-badge st-met" id="det-badge">충족</span>
+        <span class="det-ref" id="det-ref">근거: 4·5장</span>
+      </div>
+      <h1 id="det-title">대표번호 통합 착신</h1>
+    </div>
+
+    <div class="diff-pair">
+      <div class="diff-col diff-req" id="det-req-box">
+        <div class="diff-cap">발주처 요구 원문</div>
+        <p class="diff-txt" id="det-req"></p>
+      </div>
+      <div class="diff-col diff-resp" id="det-resp-box">
+        <div class="diff-cap">제안사 대응 방안</div>
+        <p class="diff-txt" id="det-resp"></p>
+      </div>
+    </div>
+
+    <section class="commit-box">
+      <div class="commit-cap">
+        <span>질의응답 확약 기록</span>
+        <span id="det-commit-state" style="color:var(--w-muted);font-weight:600">미확약</span>
+      </div>
+      <div class="preset-grid" id="preset-grid">
+        <button type="button" class="preset is-on" data-pi="0">추가 비용 없이 사업 범위 내 포함</button>
+        <button type="button" class="preset" data-pi="1">사업 기간(24주) 내 완료</button>
+        <button type="button" class="preset" data-pi="2">대안 방식으로 동일 수준 구현</button>
+        <button type="button" class="preset" data-pi="3">기술 협상 시 세부 수치 확정</button>
+      </div>
+      <input id="commit-note" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="보충 메모 (선택 입력, 비워 두어도 됩니다)" aria-label="확약 보충 메모">
+      <div class="commit-acts">
+        <button type="button" id="btn-commit" class="btn-commit">확약으로 기록</button>
+        <button type="button" id="btn-uncommit" disabled>확약 해제</button>
+      </div>
+    </section>
+  </main>
+
+  <aside class="log-pane">
+    <div class="log-head">
+      <div class="log-title-grp">
+        <h2 class="log-h2">변경 이력</h2>
+        <span class="st-badge st-commit" id="log-count">0건</span>
+      </div>
+      <div class="clock-grp">
+        <span id="qa-clock">14:20:00</span>
+        <button type="button" id="btn-clock">시작</button>
+      </div>
+    </div>
+
+    <div id="log-list"></div>
+
+    <div class="export-box">
+      <button type="button" id="btn-make-slide" disabled>확약 항목을 먼저 기록하십시오</button>
+      <div id="shape-status">확약을 1건 이상 기록하면 제출용 PowerPoint 슬라이드를 생성합니다.</div>
+      <div class="export-sub">
+        <button type="button" id="btn-preview-doc">미리보기</button>
+        <button type="button" id="btn-reset-log">이력 초기화</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<dialog id="dlg-commit" class="commit-dlg">
+  <div class="dlg-head">
+    <h2 id="dlg-title" style="margin:0;font-size:24px;font-weight:700">오늘 말로 약속한 것 0건</h2>
+    <button type="button" id="btn-close-dlg" style="padding:6px 14px;font-weight:700">닫기</button>
+  </div>
+  <div class="dlg-body">
+    <div style="margin-bottom:12px;font-size:18px;color:var(--w-muted)">청솔군청 통합 민원 콜센터 구축 사업 · 해온시스템 주식회사 · 발표일 2026. 12. 10.</div>
+    <table class="dlg-table">
+      <thead>
+        <tr>
+          <th style="width:116px">요구번호</th>
+          <th style="width:220px">요구사항명</th>
+          <th style="width:158px">상태 변경</th>
+          <th>발표 중 확약 내용</th>
+          <th style="width:116px">기록 시각</th>
+        </tr>
+      </thead>
+      <tbody id="dlg-tbody"></tbody>
+    </table>
+    <div class="dlg-foot">기술 협상 및 계약 협의 시 검토·반영할 제안사 확약 기록 (제안 PM 정태훈 · 기술 PL 강서연 확인)</div>
+  </div>
+</dialog>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>PH.deck({ progress: false });</script>
+<script src="p03.js"></script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>말하다 생각이 바뀌면 이름표를 옮깁니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .masthead {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 26px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mast-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--d-ink2);
+    letter-spacing: 0.02em;
+  }
+
+  .issue-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 16px;
+    border: 1px solid var(--d-ink);
+    border-radius: 20px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cover-rule {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 72px;
+  }
+
+  /* 왼쪽 단 (712px) */
+  .col-left {
+    position: absolute;
+    left: 48px;
+    top: 106px;
+    width: 712px;
+    height: 510px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .kicker {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-left);
+  }
+
+  .cover-h1 {
+    margin: 12px 0 0;
+    font-family: var(--d-serif);
+    font-weight: 700;
+    font-size: 48px;
+    line-height: 1.26;
+    letter-spacing: -0.025em;
+    color: var(--d-ink);
+  }
+
+  .short-rule {
+    width: 120px;
+    height: 2px;
+    background: var(--d-left);
+    margin: 22px 0;
+  }
+
+  .thesis-box {
+    background: var(--d-tint);
+    border-left: 4px solid var(--d-left);
+    padding: 20px 26px;
+  }
+
+  .thesis-lbl {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--d-ink2);
+  }
+
+  .thesis-q {
+    margin-top: 8px;
+    font-family: var(--d-serif);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.44;
+    color: var(--d-ink);
+  }
+
+  .meta-grid {
+    display: flex;
+    gap: 16px;
+    padding-top: 18px;
+    border-top: 1px solid var(--d-line);
+  }
+
+  .meta-cell {
+    flex: 1 1 0%;
+  }
+
+  .meta-k {
+    font-size: 18px;
+    color: var(--d-ink2);
+  }
+
+  .meta-v {
+    margin-top: 4px;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--d-ink);
+  }
+
+  /* 오른쪽 단: 책 표지 / 차례 전환 (360px) */
+  .col-right {
+    position: absolute;
+    left: 848px;
+    top: 108px;
+    width: 360px;
+    height: 508px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .book-card {
+    position: relative;
+    width: 360px;
+    height: 432px;
+    background: var(--d-cover);
+    border: 1px solid #1C252E;
+    border-radius: 2px 6px 6px 2px;
+    padding: 34px 28px 28px 46px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--d-bg);
+  }
+
+  .book-spine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 22px;
+    background: #212B35;
+    border-right: 1px solid #3D4E5E;
+  }
+
+  .book-author {
+    font-size: 18px;
+    color: #E6DDD0;
+    letter-spacing: 0.04em;
+  }
+
+  .book-title {
+    margin-top: 12px;
+    font-family: var(--d-serif);
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.22;
+    color: var(--d-bg);
+  }
+
+  .book-band {
+    margin: 0 -28px 0 -24px;
+    padding: 16px 24px 16px 24px;
+    background: var(--d-bg);
+    border-top: 2px solid var(--d-left);
+    border-bottom: 1px solid var(--d-line);
+    font-family: var(--d-serif);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.48;
+    color: var(--d-ink);
+  }
+
+  .book-imprint {
+    font-size: 18px;
+    color: #E6DDD0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .toc-card {
+    display: none;
+    width: 360px;
+    height: 432px;
+    background: var(--d-surface);
+    border: 1px solid var(--d-line);
+    padding: 16px 18px;
+    flex-direction: column;
+  }
+
+  .toc-head {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--d-line);
+  }
+
+  .toc-list {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 54px;
+    padding: 0 12px;
+    border: 1px solid var(--d-line-soft);
+    border-radius: 3px;
+    background: var(--d-bg);
+    color: var(--d-ink);
+    font-family: var(--d-sans);
+    font-size: 18px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .toc-item:hover {
+    background: var(--d-hi);
+    border-color: var(--d-left);
+  }
+
+  .toc-num {
+    font-family: var(--d-serif);
+    font-weight: 700;
+    color: var(--d-left);
+    font-variant-numeric: tabular-nums;
+  }
+
+  html[data-mode="toc"] .book-card { display: none; }
+  html[data-mode="toc"] .toc-card { display: flex; }
+
+  .cover-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .cover-actions .d-btn {
+    flex: 1 1 0%;
+    height: 48px;
+  }
+</style>
+</head>
+<body>
+<div class="d-slide">
+  <div class="masthead">
+    <span class="mast-name">독서 모임 발제지 「한 쪽 건너」</span>
+    <span class="issue-pill">제4호 · 2026. 12.</span>
+  </div>
+  <div class="d-double-rule cover-rule"></div>
+
+  <div class="col-left">
+    <div>
+      <div class="kicker">이달의 토론 · 발제 강소연 (병동 간호사)</div>
+      <h1 class="cover-h1">말하다 생각이 바뀌면<br>이름표를 옮깁니다</h1>
+      <div class="short-rule"></div>
+      <div class="thesis-box">
+        <div class="thesis-lbl">오늘의 논제</div>
+        <div class="thesis-q">“치매 어머니를 요양원에 모시고 다른 도시로 떠난 딸, 떠난 것은 버린 것인가”</div>
+      </div>
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-cell">
+        <div class="meta-k">자리</div>
+        <div class="meta-v">솔바람 책방 안쪽 방</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-k">인원</div>
+        <div class="meta-v">회원 8명 · 2시간</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-k">진행</div>
+        <div class="meta-v">장면 · 문장 · 자리 · 토론</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="book-card" id="book-panel">
+      <div class="book-spine"></div>
+      <div>
+        <div class="book-author">서지민 장편소설</div>
+        <div class="book-title">겨울 정류장</div>
+      </div>
+      <div class="book-band">“버리지 않으려고 떠난다는 말은 문법이 틀렸다.”</div>
+      <div class="book-imprint">도서출판 낮은창 · 268쪽</div>
+    </div>
+
+    <div class="toc-card" id="toc-panel">
+      <div class="toc-head">이달 호 차례 (6쪽)</div>
+      <div class="toc-list" id="toc-list"></div>
+    </div>
+
+    <div class="cover-actions">
+      <button type="button" class="d-btn is-ghost" id="btn-toc">이달 호 차례</button>
+      <button type="button" class="d-btn" id="btn-start" data-next>펼치기 →</button>
+    </div>
+  </div>
+
+  <div class="d-folio">
+    <span class="is-meta">이 덱의 책방, 소설 『겨울 정류장』, 회원과 지난달 기록은 지어낸 예시입니다.</span>
+    <span class="is-meta">01 / 06 · 표지</span>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { mode: "cover" };
+
+function buildToc() {
+  var list = document.getElementById("toc-list"), i, item, btn;
+  for (i = 0; i < D67.TOC_SLIDES.length; i++) {
+    item = D67.TOC_SLIDES[i];
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "toc-item";
+    btn.setAttribute("data-goto", String(item.n));
+    btn.innerHTML = '<span class="toc-num">' + item.tag + '</span><span>' + item.title + '</span>';
+    list.appendChild(btn);
+  }
+}
+
+function render() {
+  document.documentElement.setAttribute("data-mode", S.mode);
+  document.getElementById("btn-toc").textContent = S.mode === "toc" ? "책 표지 보기" : "이달 호 차례";
+}
+
+document.getElementById("btn-toc").addEventListener("click", function () {
+  S.mode = S.mode === "cover" ? "toc" : "cover";
+  render();
+});
+
+D67._onZero = function () {
+  S.mode = "cover";
+  render();
+};
+
+PH.onShow(function () {
+  render();
+});
+
+buildToc();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘 밤 확정: 나흘 일정, 1인 경비, 예약 담당자</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s6-stage {
+    height: 594px;
+    display: flex;
+    gap: 20px;
+  }
+  .lock-badge {
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--dim-bg);
+    color: var(--dim-ink);
+    border: 1px solid var(--dim-line);
+  }
+  .lock-badge.is-locked {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+
+  .s6-left {
+    width: 712px;
+    height: 594px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fday {
+    width: 712px;
+    height: 124px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .fday.is-over {
+    background: var(--over-soft);
+    border: 2px solid var(--over);
+  }
+  .fday-top {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .fday-lbl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .fday-stat {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink2);
+  }
+  .fday.is-over .fday-stat {
+    background: var(--over);
+    color: #FFFFFF;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .fday-route {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.42;
+    color: var(--ink);
+  }
+  .fday-route.is-empty {
+    color: var(--ink2);
+  }
+  .fvote {
+    width: 712px;
+    height: 54px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent-ink);
+  }
+  .fvote.is-pending {
+    background: var(--surface2);
+    border-color: var(--line);
+    color: var(--ink2);
+  }
+
+  .s6-right {
+    width: 476px;
+    height: 594px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .s6-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s6-costs {
+    height: 294px;
+    gap: 8px;
+  }
+  .s6-owners {
+    height: 288px;
+    padding: 10px 14px;
+    gap: 6px;
+  }
+  .s6-box-hdr {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid var(--surface2);
+    padding-bottom: 4px;
+  }
+  .s6-total-val {
+    color: var(--accent-ink);
+  }
+  .crows {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .crow {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--bg);
+  }
+  .crow:last-child { border-bottom: none; }
+  .crow-l {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .crow-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    width: 64px;
+  }
+  .crow-tags {
+    font-size: 18px;
+    color: var(--ink2);
+  }
+  .crow-amt {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .orows {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .orow {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .orow-lbl {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .owner-btn {
+    width: 108px;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 18px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 6px;
+  }
+  .lock-btn {
+    margin-top: 8px;
+    width: 100%;
+    height: 42px;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-frame"></div>
+
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="sheet-code">SHEET 06/06 · JEJU EAST · 단체방 공유용 최종 확정표</div>
+      <h1>오늘 밤 확정: 나흘 일정, 1인 경비, 예약 담당자</h1>
+    </div>
+    <div class="hdr-actions">
+      <span id="lock-badge" class="lock-badge">작성 중</span>
+    </div>
+  </header>
+
+  <main class="stage s6-stage">
+    <section class="s6-left">
+      <div id="final-days"></div>
+      <div id="final-vote" class="fvote is-pending"></div>
+    </section>
+
+    <section class="s6-right">
+      <div class="s6-box s6-costs">
+        <div class="s6-box-hdr">
+          <span>1인 최종 경비 (항공권 별도)</span>
+          <span id="f-total" class="s6-total-val num">2,340,000원</span>
+        </div>
+        <div id="final-costs" class="crows"></div>
+      </div>
+
+      <div class="s6-box s6-owners">
+        <div class="s6-box-hdr">
+          <span id="owners-hdr">예약 담당자 (이름 눌러서 바꿈)</span>
+        </div>
+        <div id="owner-rows" class="orows"></div>
+        <button type="button" id="btn-lock" class="lock-btn btn-accent">오늘 밤 확정! 이대로 파일에 남기기</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="fn-notice">이 덱의 인물, 식당·숙소 이름과 이동 시간·경비는 지어낸 예시(어림)입니다.</div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var keptLocked = !!PH.kept("locked", false);
+var keptOwners = PH.kept("owners", null);
+
+var S = {
+  plan: J93.clone(J93.DATA.defaultPlan),
+  cond: J93.clone(J93.DATA.defaultCond),
+  vote: J93.clone(J93.DATA.defaultVote),
+  owners: keptOwners ? J93.sanitizeOwners(keptOwners) : J93.clone(J93.DATA.defaultOwners),
+  locked: keptLocked,
+  src: "default"
+};
+
+function syncFromSources() {
+  if (S.locked) {
+    var kp = PH.kept("plan", null);
+    var kc = PH.kept("cond", null);
+    var kv = PH.kept("vote", null);
+    if (kp) { S.plan = J93.sanitizePlan(kp); }
+    if (kc) { S.cond = J93.sanitizeCond(kc); }
+    if (kv) { S.vote = J93.sanitizeVote(kv); }
+    S.src = "kept";
+    return;
+  }
+  var fromLocal = J93.shHasLocal("plan") || J93.shHasLocal("cond") || J93.shHasLocal("vote");
+  var lp = J93.shGet("plan", null);
+  var lc = J93.shGet("cond", null);
+  var lv = J93.shGet("vote", null);
+  S.plan = lp ? J93.sanitizePlan(lp) : J93.clone(J93.DATA.defaultPlan);
+  S.cond = lc ? J93.sanitizeCond(lc) : J93.clone(J93.DATA.defaultCond);
+  S.vote = lv ? J93.sanitizeVote(lv) : J93.clone(J93.DATA.defaultVote);
+  S.src = fromLocal ? "local" : "default";
+}
+
+function render() {
+  var badge = document.getElementById("lock-badge");
+  badge.textContent = S.locked ? "확정 완료" : "작성 중";
+  badge.classList.toggle("is-locked", S.locked);
+
+  var daysEl = document.getElementById("final-days");
+  var dHtml = "";
+  for (var d = 0; d < 4; d++) {
+    var cfg = J93.DATA.days[d];
+    var st = J93.dayStats(d, S.plan[d]);
+    var route = S.plan[d].map(function (id) { return J93.getSpot(id).name; }).join(" → ");
+    var statTxt = st.count === 0
+      ? "비어 있음"
+      : (st.overDrive
+          ? ("운전 " + st.drive + "분 · 넘침! 3장 확인")
+          : (st.overTotal
+              ? ("총 " + J93.fmtHM(st.total) + " · 넘침! 3장 확인")
+              : ("운전 " + st.drive + "분 · 총 " + J93.fmtHM(st.total) + " (어림)")));
+    dHtml += '<article class="fday' + (st.over ? " is-over" : "") + '" data-day="' + d + '" style="margin-bottom:' + (d < 3 ? "10px" : "0") + '">'
+      + '<div class="fday-top">'
+      + '  <div class="fday-lbl"><span class="dot" style="background:' + cfg.color + '"></span>' + cfg.label + ' (' + cfg.date + ')</div>'
+      + '  <span class="fday-stat num">' + statTxt + '</span>'
+      + '</div>'
+      + '<div class="fday-route' + (st.count === 0 ? " is-empty" : "") + '">' + (route || "아직 비어 있음 · 3장에서 채우자") + '</div>'
+      + '</article>';
+  }
+  daysEl.innerHTML = dHtml;
+
+  var vs = J93.voteSummary(S.vote);
+  var fv = document.getElementById("final-vote");
+  if (vs.winner === "A") {
+    fv.className = "fvote";
+    fv.innerHTML = '<span>갈린 두 곳 확정: 우도 반나절 투어</span><span class="num">' + vs.aCount + ' : ' + vs.bCount + '</span>';
+  } else if (vs.winner === "B") {
+    fv.className = "fvote";
+    fv.innerHTML = '<span>갈린 두 곳 확정: 다랑쉬오름</span><span class="num">' + vs.bCount + ' : ' + vs.aCount + '</span>';
+  } else {
+    fv.className = "fvote is-pending";
+    fv.innerHTML = '<span>갈린 두 곳: 아직 못 정함 (5장에서 이름표 붙이자)</span><span class="num">' + vs.aCount + ' : ' + vs.bCount + '</span>';
+  }
+
+  var cres = J93.calcCosts(S.cond);
+  document.getElementById("f-total").textContent = J93.fmtWon(cres.totalAll);
+  var cHtml = "";
+  cres.rows.forEach(function (r) {
+    var tags = [];
+    if (r.late) { tags.push("토 합류"); }
+    if (r.sober) { tags.push("무알코올"); }
+    if (r.drive) { tags.push("운전"); }
+    var tagTxt = tags.length > 0 ? tags.join("·") : "기본";
+    cHtml += '<div class="crow">'
+      + '<div class="crow-l"><span class="dot d-' + r.id + '"></span><span class="crow-name">' + r.member.name + '</span><span class="crow-tags">' + tagTxt + '</span></div>'
+      + '<span class="crow-amt num">' + J93.fmtWon(r.total) + '</span>'
+      + '</div>';
+  });
+  document.getElementById("final-costs").innerHTML = cHtml;
+
+  var oHtml = "";
+  J93.DATA.tasks.forEach(function (t) {
+    var m = J93.getMember(S.owners[t.key]);
+    oHtml += '<div class="orow" data-task="' + t.key + '">'
+      + '<span class="orow-lbl">' + t.label + '</span>'
+      + '<button type="button" class="owner-btn m-' + m.id + '" data-task="' + t.key + '"' + (S.locked ? " disabled" : "") + '>'
+      + '<span class="dot d-' + m.id + '"></span>' + m.name + '</button>'
+      + '</div>';
+  });
+  document.getElementById("owner-rows").innerHTML = oHtml;
+
+  document.getElementById("owners-hdr").textContent = S.locked ? "예약 담당자 (확정 완료)" : "예약 담당자 (이름 눌러서 바꿈)";
+  var lbtn = document.getElementById("btn-lock");
+  if (S.locked) {
+    lbtn.textContent = "확정 완료 · 다시 고치려면 누르기";
+    lbtn.className = "lock-btn btn-soft";
+  } else {
+    lbtn.textContent = "오늘 밤 확정! 이대로 파일에 남기기";
+    lbtn.className = "lock-btn btn-accent";
+  }
+}
+
+document.getElementById("owner-rows").addEventListener("click", function (e) {
+  if (S.locked) { return; }
+  var b = e.target.closest(".owner-btn[data-task]");
+  if (!b) { return; }
+  var key = b.getAttribute("data-task");
+  var ids = J93.DATA.members.map(function (m) { return m.id; });
+  var next = ids[(ids.indexOf(S.owners[key]) + 1) % ids.length];
+  S.owners[key] = next;
+  PH.keep("owners", S.owners);
+  render();
+});
+
+document.getElementById("btn-lock").addEventListener("click", function () {
+  S.locked = !S.locked;
+  if (S.locked) {
+    PH.keep("locked", true);
+    PH.keep("plan", S.plan);
+    PH.keep("cond", S.cond);
+    PH.keep("vote", S.vote);
+    PH.keep("owners", S.owners);
+  } else {
+    PH.keep("locked", false);
+    syncFromSources();
+  }
+  render();
+});
+
+PH.onShow(function () {
+  if (S.src !== "inject") {
+    syncFromSources();
+  }
+  render();
+});
+
+J93.inject = function (payload) {
+  if (!payload || typeof payload !== "object") { return; }
+  if (payload.plan) { S.plan = J93.sanitizePlan(payload.plan); }
+  if (payload.cond) { S.cond = J93.sanitizeCond(payload.cond); }
+  if (payload.vote) { S.vote = J93.sanitizeVote(payload.vote); }
+  if (payload.owners) { S.owners = J93.sanitizeOwners(payload.owners); }
+  S.src = "inject";
+  render();
+};
+
+J93.probe = function () {
+  var st = [0, 1, 2, 3].map(function (d) { return J93.dayStats(d, S.plan[d]); });
+  var placed = st[0].count + st[1].count + st[2].count + st[3].count;
+  var over = st.filter(function (x) { return x.over; }).length;
+  var cres = J93.calcCosts(S.cond);
+  var vs = J93.voteSummary(S.vote);
+  return "placed=" + placed + ";over=" + over + ";total=" + cres.totalAll + ";winner=" + vs.winner
+    + ";stay=" + S.owners.stay + ";locked=" + (S.locked ? 1 : 0) + ";src=" + S.src;
+};
+
+J93.zero = function () {
+  S.plan = J93.clone(J93.DATA.defaultPlan);
+  S.cond = J93.clone(J93.DATA.defaultCond);
+  S.vote = J93.clone(J93.DATA.defaultVote);
+  S.owners = J93.clone(J93.DATA.defaultOwners);
+  S.locked = false;
+  S.src = "default";
+  PH.keep("locked", null);
+  PH.keep("plan", null);
+  PH.keep("cond", null);
+  PH.keep("vote", null);
+  PH.keep("owners", null);
+  render();
+};
+
+syncFromSources();
+render();
+</script>
+</body>
+</html>

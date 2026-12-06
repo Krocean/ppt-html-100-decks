@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>수당 계산: 기록에서 계산식 펼치기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .total-bar {
+    background: var(--c-bg);
+    border: 1px solid var(--c-accent);
+    border-radius: 14px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .total-who {
+    font-size: 19px;
+    color: var(--c-ink2);
+    font-weight: 500;
+  }
+
+  .total-val {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--c-accent-tx);
+  }
+
+  .calc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .calc-row {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .calc-row.is-open {
+    border-color: var(--c-accent);
+  }
+
+  .calc-head {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .calc-head:hover {
+    background: var(--c-raised);
+  }
+
+  .calc-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .calc-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--c-ink);
+  }
+
+  .calc-formula {
+    font-size: 18px;
+    color: var(--c-ink2);
+  }
+
+  .calc-amt {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c-ink);
+    white-space: nowrap;
+  }
+
+  .calc-detail {
+    display: none;
+    background: var(--c-muted-bg);
+    border-top: 1px solid var(--c-line);
+    padding: 10px 18px;
+    font-size: 18px;
+    color: var(--c-ink2);
+  }
+
+  .calc-row.is-open .calc-detail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .calc-note {
+    font-size: 18px;
+    color: var(--c-ink3);
+    background: var(--c-muted-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 03 · 수당</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 03</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">다음 고민 (6장) →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“수당 계산이 매번 헷갈린다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">근무 기록에서 시급과 추가 항목이 계산식 그대로 펼쳐집니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">검산 3시간 → 15분</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stage-head">
+        <div class="stage-actions" id="emp-chips">
+          <button type="button" class="btn-chip is-on" data-emp="박서연">박서연 (주 20h)</button>
+          <button type="button" class="btn-chip" data-emp="김도윤">김도윤 (전임)</button>
+          <button type="button" class="btn-chip" data-emp="최하은">최하은 (주말)</button>
+        </div>
+        <div class="stage-actions">
+          <button type="button" id="act-expand-all" class="btn-ghost">근거 모두 펼치기</button>
+          <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+        </div>
+      </div>
+
+      <div class="total-bar">
+        <span id="s5-who" class="total-who">박서연 · 4주 근무 기록 합산 (지어낸 예시)</span>
+        <span id="s5-total" class="total-val tnum">1,122,000원</span>
+      </div>
+
+      <div id="calc-list" class="calc-list"></div>
+
+      <div class="calc-note">지어낸 예시 계산입니다. 실제 요율·지급 요건은 사업장 약정과 노무 확인 기준을 적용합니다.</div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var EMPS = {
+  "박서연": {
+    meta: "박서연 · 4주 기록 (예시 시급 11,000원)",
+    rows: [
+      { id: "r1", name: "기본 근무", formula: "80시간 × 11,000원", amt: 880000, ev1: "4주 출근 16회 × 5시간", ev2: "출퇴근 기록 기준 자동 합산" },
+      { id: "r2", name: "연장 근무 (예시 1.5배)", formula: "4시간 × 16,500원", amt: 66000, ev1: "5/04 (+2h) · 5/14 (+2h)", ev2: "약정 기준 초과분 별도 집계" },
+      { id: "r3", name: "주휴 환산 (예시)", formula: "16시간 × 11,000원", amt: 176000, ev1: "4주 개근 · 주당 4시간 환산", ev2: "사업장 설정 기준 반영" }
+    ]
+  },
+  "김도윤": {
+    meta: "김도윤 · 4주 기록 (예시 시급 12,000원)",
+    rows: [
+      { id: "r1", name: "기본 근무", formula: "160시간 × 12,000원", amt: 1920000, ev1: "4주 출근 20회 × 8시간", ev2: "출퇴근 기록 기준 자동 합산" },
+      { id: "r2", name: "연장 근무 (예시 1.5배)", formula: "6시간 × 18,000원", amt: 108000, ev1: "5/07 (+3h) · 5/15 (+3h)", ev2: "약정 기준 초과분 별도 집계" },
+      { id: "r3", name: "주휴 환산 (예시)", formula: "32시간 × 12,000원", amt: 384000, ev1: "4주 개근 · 주당 8시간 환산", ev2: "사업장 설정 기준 반영" }
+    ]
+  },
+  "최하은": {
+    meta: "최하은 · 4주 기록 (예시 시급 11,000원)",
+    rows: [
+      { id: "r1", name: "기본 근무", formula: "48시간 × 11,000원", amt: 528000, ev1: "주말 8회 × 6시간", ev2: "출퇴근 기록 기준 자동 합산" },
+      { id: "r2", name: "연장 근무 (예시 1.5배)", formula: "0시간 × 16,500원", amt: 0, ev1: "추가 근무 기록 없음", ev2: "예정 시간 내 퇴근" },
+      { id: "r3", name: "주휴 환산 (예시)", formula: "해당 없음 (예시)", amt: 0, ev1: "주 12시간 단시간 예시", ev2: "약정 기준에 따라 자동 구분" }
+    ]
+  }
+};
+
+var S = { emp: "박서연", open: { r1: false, r2: false, r3: false }, total: 1122000 };
+var ansFrame = D21.mountAnswerChrome("t03", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && EMPS[k.emp]) {
+      S.emp = k.emp;
+      S.open = k.open || { r1: false, r2: false, r3: false };
+    }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { emp: S.emp, open: S.open }); } catch (e) {}
+}
+
+function render() {
+  ansFrame.sync();
+  var empData = EMPS[S.emp] || EMPS["박서연"];
+  var sum = 0;
+  for (var i = 0; i < empData.rows.length; i++) { sum += empData.rows[i].amt; }
+  S.total = sum;
+
+  document.getElementById("s5-who").textContent = empData.meta;
+  document.getElementById("s5-total").textContent = D21.fmtWon(sum);
+
+  var chips = document.querySelectorAll("#emp-chips button[data-emp]");
+  for (var c = 0; c < chips.length; c++) {
+    var on = chips[c].getAttribute("data-emp") === S.emp;
+    chips[c].className = on ? "btn-chip is-on" : "btn-chip";
+  }
+
+  var allOpen = S.open.r1 && S.open.r2 && S.open.r3;
+  document.getElementById("act-expand-all").textContent = allOpen ? "근거 모두 접기" : "근거 모두 펼치기";
+
+  var html = "";
+  for (var j = 0; j < empData.rows.length; j++) {
+    var r = empData.rows[j];
+    var isO = !!S.open[r.id];
+    html += '<div class="calc-row' + (isO ? " is-open" : "") + '">'
+      + '<button type="button" class="calc-head" data-row="' + r.id + '">'
+      + '<div class="calc-left"><span class="calc-name">' + r.name + '</span><span class="calc-formula tnum">' + r.formula + '</span></div>'
+      + '<span class="calc-amt tnum">' + D21.fmtWon(r.amt) + (isO ? " ▴" : " ▾") + '</span>'
+      + '</button>'
+      + '<div class="calc-detail"><span>근거: ' + r.ev1 + '</span><span>' + r.ev2 + '</span></div>'
+      + '</div>';
+  }
+  document.getElementById("calc-list").innerHTML = html;
+}
+
+document.getElementById("emp-chips").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-emp]");
+  if (!b) { return; }
+  S.emp = b.getAttribute("data-emp");
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-expand-all").addEventListener("click", function () {
+  var allOpen = S.open.r1 && S.open.r2 && S.open.r3;
+  S.open = { r1: !allOpen, r2: !allOpen, r3: !allOpen };
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.emp = "박서연";
+  S.open = { r1: false, r2: false, r3: false };
+  try { PH.keep("demo", null); } catch (e) {}
+  render();
+});
+
+document.getElementById("calc-list").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-row]");
+  if (!b) { return; }
+  var id = b.getAttribute("data-row");
+  S.open[id] = !S.open[id];
+  saveDemo();
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.probe = function () {
+  return "emp=" + S.emp + ";total=" + S.total + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.emp = "박서연";
+  S.open = { r1: false, r2: false, r3: false };
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

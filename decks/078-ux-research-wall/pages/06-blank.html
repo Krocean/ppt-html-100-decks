@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>제안 셋과 다음 선택</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .status-bar {
+    height: 46px;
+    padding: 0 18px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .status-total {
+    color: var(--flag);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-pick {
+    color: var(--ink);
+  }
+  .status-pick.is-done {
+    color: var(--cta);
+  }
+
+  .prop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 384px);
+    column-gap: 24px;
+    height: 374px;
+    margin-bottom: 10px;
+  }
+  .prop-card {
+    height: 374px;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .prop-card.is-picked {
+    border: 3px solid var(--cta);
+  }
+  .prop-head {
+    height: 82px;
+    padding: 8px 16px;
+    border-bottom: 1.5px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .prop-meta {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .prop-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .prop-body {
+    flex: 1;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .prop-line {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.36;
+    color: var(--ink);
+  }
+  .prop-line strong {
+    color: var(--ink2);
+    font-weight: 700;
+  }
+  .prop-foot {
+    height: 112px;
+    padding: 10px 16px;
+    border-top: 1.5px solid var(--line);
+    background: #FAFAF7;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .vote-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 40px;
+  }
+  .vote-sub {
+    width: 38px;
+    height: 36px;
+    padding: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .vote-add {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--flag-soft);
+    border-color: var(--flag);
+    color: var(--flag-ink);
+  }
+  .dot-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .vote-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .v-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--flag);
+    display: inline-block;
+  }
+  .vote-num {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    margin-left: 4px;
+    white-space: nowrap;
+  }
+  .pick-prop {
+    width: 100%;
+    height: 42px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1.5px solid var(--ink2);
+    color: var(--ink);
+  }
+  .pick-prop.is-on {
+    background: var(--cta);
+    border-color: var(--cta);
+    color: #FFFFFF;
+  }
+
+  /* 결정 기록 상자 */
+  .decision-box {
+    height: 126px;
+    padding: 10px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .decision-box.is-committed {
+    border: 2px solid var(--cta);
+    background: #FFFBF7;
+  }
+  .dec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 48px;
+  }
+  .dec-stage {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .owner-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .owner-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink2);
+  }
+  .owner-chip, .memo-chip {
+    height: 38px;
+    padding: 0 11px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    color: var(--ink);
+  }
+  .owner-chip.is-on, .memo-chip.is-on {
+    background: var(--flag);
+    border-color: var(--flag);
+    color: #FFFFFF;
+  }
+  .dec-left-2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #dec-note {
+    width: 210px;
+    height: 38px;
+    padding: 0 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    font-size: 18px;
+    color: var(--ink);
+  }
+  #dec-note:disabled {
+    background: var(--muted-bg);
+    color: var(--muted-ink);
+    border-color: var(--muted-bd);
+  }
+  .dec-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dec-actions button {
+    height: 42px;
+    padding: 0 16px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .s6-foot {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <header class="board-head">
+    <div class="head-top">
+      <span class="head-kicker">손끝하루 첫 예약 UX 리서치 · 6. 제안 셋과 다음 선택</span>
+      <span class="slide-num">06 / 06</span>
+    </div>
+    <h1 class="board-title">다음 분기에 손댈 단계 하나를 지금 고르고 남깁니다</h1>
+  </header>
+
+  <main class="board-main">
+    <section class="wb-card status-bar">
+      <span class="status-total" id="status-total">점 투표 합계: 0표</span>
+      <span class="status-pick" id="status-pick">선택한 2분기 1순위: 아직 고르지 않음</span>
+    </section>
+
+    <section class="prop-grid" id="prop-grid"></section>
+
+    <section class="wb-card decision-box" id="decision-box">
+      <div class="dec-row">
+        <div class="dec-stage" id="dec-stage"></div>
+        <div class="owner-group" id="owner-group"></div>
+      </div>
+      <div class="dec-row">
+        <div class="dec-left-2">
+          <div id="memo-chips" style="display:flex;gap:6px;"></div>
+          <input id="dec-note" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="한 줄 메모(선택)">
+        </div>
+        <div class="dec-actions">
+          <button type="button" class="btn-ghost" id="btn-reset-6">초기화</button>
+          <button type="button" class="btn-cta" id="btn-commit">결정 남기기</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="s6-foot">
+      <p class="disclosure">이 덱의 서비스(손끝하루), 인터뷰 참여자, 팀원과 수치는 지어낸 예시입니다.</p>
+    </footer>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function defaultDecision() {
+  return {
+    votes: { prop1: 0, prop2: 0, prop3: 0 },
+    pick: "",
+    owner: "",
+    memo: "",
+    committed: false
+  };
+}
+
+function loadDecision() {
+  var kept = PH.kept("decision", null);
+  var ls = D78.store.read("decision", null);
+  var src = (ls && (!kept || (ls.t || 0) > (kept.t || 0))) ? ls : kept;
+  if (!src || typeof src !== "object") { return defaultDecision(); }
+  var d = defaultDecision();
+  if (src.votes) {
+    ["prop1", "prop2", "prop3"].forEach(function (k) {
+      var n = parseInt(src.votes[k], 10);
+      if (!isNaN(n) && n >= 0 && n <= 12) { d.votes[k] = n; }
+    });
+  }
+  if (["prop1", "prop2", "prop3"].indexOf(src.pick) >= 0) { d.pick = src.pick; }
+  if (["pm1", "pm2", "des1", "dev1"].indexOf(src.owner) >= 0) { d.owner = src.owner; }
+  if (typeof src.memo === "string") { d.memo = src.memo.slice(0, 20); }
+  d.committed = !!src.committed && !!d.pick;
+  return d;
+}
+
+var initD = loadDecision();
+var S = {
+  votes: initD.votes,
+  pick: initD.pick,
+  owner: initD.owner,
+  memo: initD.memo,
+  committed: initD.committed,
+  armed: ""
+};
+
+var disarmTimer6 = null;
+var noteInput = document.getElementById("dec-note");
+noteInput.value = S.memo;
+
+function saveDecision() {
+  var payload = {
+    v: 1,
+    t: Date.now(),
+    votes: Object.assign({}, S.votes),
+    pick: S.pick,
+    owner: S.owner,
+    memo: S.memo,
+    committed: S.committed
+  };
+  PH.keep("decision", payload);
+  D78.store.write("decision", payload);
+}
+
+function disarm6() {
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function propById(id) {
+  for (var i = 0; i < D78.DATA.proposals.length; i++) {
+    if (D78.DATA.proposals[i].id === id) { return D78.DATA.proposals[i]; }
+  }
+  return null;
+}
+
+function render() {
+  var totalVotes = S.votes.prop1 + S.votes.prop2 + S.votes.prop3;
+  document.getElementById("status-total").textContent = "점 투표 합계: " + totalVotes + "표";
+
+  var chosen = propById(S.pick);
+  var pickStatus = document.getElementById("status-pick");
+  pickStatus.classList.toggle("is-done", S.committed);
+  if (!chosen) {
+    pickStatus.textContent = "선택한 2분기 1순위: 아직 고르지 않음";
+  } else if (S.committed) {
+    pickStatus.textContent = "확정됨: " + chosen.stageName + " — " + chosen.title;
+  } else {
+    pickStatus.textContent = "선택한 2분기 1순위: " + chosen.stageName;
+  }
+
+  var grid = document.getElementById("prop-grid");
+  var gHtml = "";
+  D78.DATA.proposals.forEach(function (pr) {
+    var v = S.votes[pr.id] || 0;
+    var isPicked = (S.pick === pr.id);
+    var mCnt = D78.usersByProblem(pr.probId, "mentions").length;
+    var dCnt = D78.usersByProblem(pr.probId, "dropoffs").length;
+
+    var shownDots = Math.min(v, 8);
+    var dotsHtml = "";
+    for (var d = 0; d < shownDots; d++) {
+      dotsHtml += '<span class="v-dot"></span>';
+    }
+
+    gHtml +=
+      '<div class="prop-card' + (isPicked ? ' is-picked' : '') + '" data-prop="' + pr.id + '">' +
+        '<div class="prop-head tone-' + pr.stageId + '">' +
+          '<div class="prop-meta tone-accent">' + pr.stageName + ' · 언급 ' + mCnt + '명 · 이탈 ' + dCnt + '명</div>' +
+          '<div class="prop-title">' + pr.title + '</div>' +
+        '</div>' +
+        '<div class="prop-body">' +
+          '<p class="prop-line"><strong>바꿀 것:</strong> ' + pr.change + '</p>' +
+          '<p class="prop-line"><strong>공수:</strong> ' + pr.effort + '</p>' +
+          '<p class="prop-line"><strong>다음 조사:</strong> ' + pr.nextStudy + '</p>' +
+        '</div>' +
+        '<div class="prop-foot">' +
+          '<div class="vote-row">' +
+            '<button type="button" class="vote-sub" data-prop="' + pr.id + '"' + (S.committed || v === 0 ? ' disabled' : '') + '>−</button>' +
+            '<div class="dot-box"><span class="vote-dots">' + dotsHtml + '</span><span class="vote-num">' + v + '표</span></div>' +
+            '<button type="button" class="vote-add" data-prop="' + pr.id + '"' + (S.committed || v >= 12 ? ' disabled' : '') + '>+1 점 투표</button>' +
+          '</div>' +
+          '<button type="button" class="pick-prop' + (isPicked ? ' is-on' : '') + '" data-prop="' + pr.id + '"' + (S.committed ? ' disabled' : '') + '>' +
+            (isPicked ? '1순위 선택됨' : '2분기 1순위로 선택') +
+          '</button>' +
+        '</div>' +
+      '</div>';
+  });
+  grid.innerHTML = gHtml;
+
+  var box = document.getElementById("decision-box");
+  box.classList.toggle("is-committed", S.committed);
+  var decStage = document.getElementById("dec-stage");
+  if (!chosen) {
+    decStage.textContent = "위 제안 중 2027년 2분기에 손댈 단계 하나를 골라 주세요";
+  } else {
+    decStage.textContent = "2027년 2분기 1순위: " + chosen.stageName + " — " + chosen.title;
+  }
+
+  var oHtml = '<span class="owner-lbl">담당:</span>';
+  D78.DATA.owners.forEach(function (o) {
+    oHtml += '<button type="button" class="owner-chip' + (S.owner === o.id ? ' is-on' : '') + '" data-owner="' + o.id + '"' + (S.committed ? ' disabled' : '') + '>' + o.short + '</button>';
+  });
+  document.getElementById("owner-group").innerHTML = oHtml;
+
+  var mHtml = "";
+  D78.DATA.quickMemos.forEach(function (txt) {
+    mHtml += '<button type="button" class="memo-chip' + (S.memo === txt ? ' is-on' : '') + '" data-v="' + txt + '"' + (S.committed ? ' disabled' : '') + '>' + txt + '</button>';
+  });
+  document.getElementById("memo-chips").innerHTML = mHtml;
+
+  noteInput.disabled = S.committed;
+
+  var commitBtn = document.getElementById("btn-commit");
+  if (S.committed) {
+    commitBtn.textContent = "결정 기록됨 · 수정하기";
+    commitBtn.disabled = false;
+    commitBtn.className = "btn-primary";
+  } else {
+    commitBtn.textContent = "결정 남기기";
+    commitBtn.disabled = !S.pick;
+    commitBtn.className = "btn-cta";
+  }
+
+  var resetBtn = document.getElementById("btn-reset-6");
+  if (S.armed === "reset") {
+    resetBtn.textContent = "한 번 더 누르면 초기화";
+    resetBtn.className = "btn-armed";
+  } else {
+    resetBtn.textContent = "초기화";
+    resetBtn.className = "btn-ghost";
+  }
+}
+
+document.getElementById("prop-grid").addEventListener("click", function (e) {
+  if (S.committed) { return; }
+  S.armed = "";
+  var add = e.target.closest("button.vote-add");
+  if (add) {
+    var idA = add.getAttribute("data-prop");
+    if (S.votes[idA] < 12) { S.votes[idA] += 1; saveDecision(); render(); }
+    return;
+  }
+  var sub = e.target.closest("button.vote-sub");
+  if (sub) {
+    var idS = sub.getAttribute("data-prop");
+    if (S.votes[idS] > 0) { S.votes[idS] -= 1; saveDecision(); render(); }
+    return;
+  }
+  var pick = e.target.closest("button.pick-prop");
+  if (pick) {
+    var idP = pick.getAttribute("data-prop");
+    S.pick = (S.pick === idP) ? "" : idP;
+    saveDecision();
+    render();
+  }
+});
+
+document.getElementById("owner-group").addEventListener("click", function (e) {
+  if (S.committed) { return; }
+  var b = e.target.closest("button.owner-chip");
+  if (!b) { return; }
+  S.armed = "";
+  var oid = b.getAttribute("data-owner");
+  S.owner = (S.owner === oid) ? "" : oid;
+  saveDecision();
+  render();
+});
+
+document.getElementById("memo-chips").addEventListener("click", function (e) {
+  if (S.committed) { return; }
+  var b = e.target.closest("button.memo-chip");
+  if (!b) { return; }
+  S.armed = "";
+  var val = b.getAttribute("data-v");
+  S.memo = (S.memo === val) ? "" : val;
+  noteInput.value = S.memo;
+  saveDecision();
+  render();
+});
+
+function setMemoFromInput(val) {
+  S.memo = String(val).trim().slice(0, 20);
+  saveDecision();
+  render();
+}
+noteInput.addEventListener("input", function (e) {
+  if (!e.isComposing) { setMemoFromInput(noteInput.value); }
+});
+noteInput.addEventListener("compositionend", function () {
+  setMemoFromInput(noteInput.value);
+});
+
+document.getElementById("btn-commit").addEventListener("click", function () {
+  if (!S.pick) { return; }
+  S.armed = "";
+  S.committed = !S.committed;
+  saveDecision();
+  render();
+});
+
+document.getElementById("btn-reset-6").addEventListener("click", function () {
+  if (S.armed === "reset") {
+    S.armed = "";
+    var d = defaultDecision();
+    S.votes = d.votes; S.pick = ""; S.owner = ""; S.memo = ""; S.committed = false;
+    noteInput.value = "";
+    saveDecision();
+    render();
+    return;
+  }
+  S.armed = "reset";
+  render();
+  if (!PH.still()) { disarmTimer6 = PH.wait(4000, disarm6); }
+});
+
+document.addEventListener("click", function (e) {
+  if (!S.armed) { return; }
+  if (e.target && e.target.closest && e.target.closest("#btn-reset-6")) { return; }
+  disarm6();
+});
+
+PH.onHide(function () {
+  S.armed = "";
+  if (disarmTimer6) { PH.stop(disarmTimer6); disarmTimer6 = null; }
+});
+
+PH.onShow(function () {
+  var latest = loadDecision();
+  S.votes = latest.votes;
+  S.pick = latest.pick;
+  S.owner = latest.owner;
+  S.memo = latest.memo;
+  S.committed = latest.committed;
+  noteInput.value = S.memo;
+  render();
+});
+
+D78.zero = function () {
+  var d = defaultDecision();
+  S.votes = d.votes;
+  S.pick = "";
+  S.owner = "";
+  S.memo = "";
+  S.committed = false;
+  S.armed = "";
+  noteInput.value = "";
+  PH.keep("decision", null);
+  D78.store.del("decision");
+  render();
+};
+
+D78.go = function (preset) {
+  if (preset === "max8") {
+    S.votes = { prop1: 8, prop2: 3, prop3: 2 };
+    S.pick = "prop1";
+    S.owner = "pm1";
+    S.memo = "4월 1주 착수";
+    S.committed = true;
+    S.armed = "";
+    noteInput.value = S.memo;
+    saveDecision();
+    render();
+  } else if (preset === "committed") {
+    S.votes = { prop1: 5, prop2: 2, prop3: 1 };
+    S.pick = "prop1";
+    S.owner = "pm1";
+    S.memo = "4월 1주 착수";
+    S.committed = true;
+    S.armed = "";
+    noteInput.value = S.memo;
+    saveDecision();
+    render();
+  }
+};
+
+D78.checkCards = function () {
+  var bodies = document.querySelectorAll(".prop-body");
+  if (bodies.length !== 3) { return false; }
+  for (var i = 0; i < bodies.length; i++) {
+    if (bodies[i].scrollHeight > bodies[i].clientHeight + 2) { return false; }
+  }
+  return D78.checkOverflow();
+};
+
+D78.probe = function () {
+  return "votes=" + [S.votes.prop1, S.votes.prop2, S.votes.prop3].join(",") +
+    ";pick=" + S.pick +
+    ";owner=" + S.owner +
+    ";memo=" + S.memo +
+    ";committed=" + (S.committed ? 1 : 0) +
+    ";commitDis=" + document.getElementById("btn-commit").disabled +
+    " err=" + D78.errCount();
+};
+
+render();
+</script>
+</body>
+</html>

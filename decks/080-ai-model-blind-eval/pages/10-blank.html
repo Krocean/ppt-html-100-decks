@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>수장고 200문항을 유형별로 거르면 자동 점수와 치명 오류의 틈이 보입니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .exh-head .exh-title { font-size: 24px; }
+  .s10-main {
+    display: flex;
+    gap: 24px;
+    margin-top: 14px;
+    height: 514px;
+    flex-shrink: 0;
+  }
+  .s10-chart {
+    width: 590px;
+    height: 514px;
+    background: var(--g-mat);
+    border: 2px solid var(--g-obsidian);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .chart-h {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--g-obsidian);
+  }
+  .chart-title { font-family: var(--g-serif); font-size: 20px; font-weight: 700; }
+  .legend-row { display: flex; gap: 14px; font-size: 18px; font-weight: 700; }
+  .lg-it { display: inline-flex; align-items: center; gap: 6px; }
+  .lg-sw { width: 14px; height: 14px; display: inline-block; }
+
+  .s10-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ledger-wrap {
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+    height: 330px;
+    overflow: hidden;
+  }
+  .ledger { width: 100%; }
+  .ledger th, .ledger td {
+    height: 45px;
+    padding: 0 12px;
+    font-size: 18px;
+    border-bottom: 1px solid var(--g-rule);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .ledger th:first-child, .ledger td:first-child { text-align: left; }
+  .ledger th { background: var(--g-stone); font-weight: 700; }
+  .ledger tbody tr { cursor: pointer; }
+  .ledger tbody tr:hover { background: var(--g-wall); }
+  .ledger tbody tr.is-on { background: var(--g-sla-fill); font-weight: 700; }
+  .ledger tr.sum-row { background: var(--g-stone); font-weight: 700; cursor: pointer; }
+  .ledger tr.sum-row.is-on { background: var(--g-sla-fill); }
+  .ledger tr:last-child td { border-bottom: none; }
+
+  .cat-note-box {
+    flex: 1;
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+    border-left: 5px solid var(--g-dot);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cat-note-p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.48;
+    color: var(--g-obsidian);
+  }
+  .cat-note-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mode-group { display: flex; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="exh-page">
+  <header class="exh-head">
+    <div class="exh-head-left">
+      <span class="deco-code">ARCHIVE 10 · 200-ITEM LEDGER BY CATEGORY</span>
+      <h1 class="exh-title">수장고 200문항을 유형별로 거르면 자동 점수와 치명 오류의 틈이 보입니다</h1>
+    </div>
+    <nav class="exh-nav">
+      <button type="button" class="nav-pill" data-goto="9">9장 공개실</button>
+      <button type="button" class="nav-pill is-accent" data-goto="11">11장 비용·속도 →</button>
+    </nav>
+  </header>
+
+  <div class="ctrl-bar">
+    <div class="chip-row" role="group" aria-label="문의 유형 거르기">
+      <button type="button" class="chip is-on" data-cat="all">전체 200</button>
+      <button type="button" class="chip" data-cat="refund">환불 45</button>
+      <button type="button" class="chip" data-cat="angry">불만 40</button>
+      <button type="button" class="chip" data-cat="unknown">답없음 35</button>
+      <button type="button" class="chip" data-cat="privacy">개인정보 40</button>
+      <button type="button" class="chip" data-cat="dialect">사투리 40</button>
+    </div>
+    <div class="mode-group" role="group" aria-label="지표 전환">
+      <button type="button" class="chip is-on" id="mode-err">치명 오류</button>
+      <button type="button" class="chip" id="mode-score">자동 점수</button>
+    </div>
+  </div>
+
+  <main class="s10-main">
+    <section class="s10-chart">
+      <div class="chart-h">
+        <span class="chart-title" id="chart-title">유형별 치명 오류 건수 (총 200문항)</span>
+        <div class="legend-row">
+          <span class="lg-it"><span class="lg-sw" style="background:#1F4E79"></span>가</span>
+          <span class="lg-it"><span class="lg-sw" style="background:#A63429"></span>나</span>
+          <span class="lg-it"><span class="lg-sw" style="background:#7A5210"></span>다</span>
+        </div>
+      </div>
+      <svg id="arc-svg" width="550" height="432" viewBox="0 0 550 432" style="margin-top:8px;"></svg>
+    </section>
+
+    <section class="s10-right">
+      <div class="ledger-wrap">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th>문의 유형</th>
+              <th>문항</th>
+              <th>가(해밀)</th>
+              <th>나(소담)</th>
+              <th>다(다온)</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-body"></tbody>
+        </table>
+      </div>
+      <div class="cat-note-box">
+        <p class="cat-note-p" id="cat-note"></p>
+        <div class="cat-note-foot">
+          <span id="cat-sub" class="tnum" style="font-size:18px;font-weight:700;color:var(--g-ink2);"></span>
+          <button type="button" id="room-jump-btn" data-goto="4">해당 전시실 보기 →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="exh-foot">
+    <div class="foot-stat">치명 오류 기준: 위약금·비용 오안내, 미확인 정보 환각, 개인정보 유출, 오독·응대 실패</div>
+    <div class="foot-actions">
+      <button type="button" class="btn-primary" data-goto="11">11장 비용·속도 →</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { cat: "all", mode: "err" };
+
+function getValues() {
+  if (S.cat === "all") {
+    if (S.mode === "err") {
+      return { A: 32, B: 6, C: 28, count: 200 };
+    }
+    return { A: 91.4, B: 86.2, C: 79.9, count: 200 };
+  }
+  var c = null, i;
+  for (i = 0; i < D80.DATA.categories.length; i++) {
+    if (D80.DATA.categories[i].id === S.cat) { c = D80.DATA.categories[i]; break; }
+  }
+  return S.mode === "err"
+    ? { A: c.err.A, B: c.err.B, C: c.err.C, count: c.count, cat: c }
+    : { A: c.score.A, B: c.score.B, C: c.score.C, count: c.count, cat: c };
+}
+
+function renderChart() {
+  var svg = "", i, j, cats = D80.DATA.categories, ms = ["A", "B", "C"];
+  var cols = { A: "#1F4E79", B: "#A63429", C: "#7A5210" };
+  var vals = getValues();
+
+  if (S.cat === "all") {
+    document.getElementById("chart-title").textContent =
+      S.mode === "err" ? "5대 유형별 치명 오류 건수 (낮을수록 안전)" : "5대 유형별 자동 점수 (100점 만점)";
+    var maxV = S.mode === "err" ? 12 : 100;
+    var rowH = 82, barMax = 350;
+    for (i = 0; i < cats.length; i++) {
+      var c = cats[i], y0 = 10 + i * rowH;
+      svg += '<text x="0" y="' + (y0 + 36) + '" font-size="18" font-weight="700" fill="#151618">' + c.shortName + '</text>';
+      for (j = 0; j < 3; j++) {
+        var m = ms[j];
+        var v = S.mode === "err" ? c.err[m] : c.score[m];
+        var w = v > 0 ? Math.max(4, Math.round(barMax * (v / maxV))) : 0;
+        var by = y0 + j * 22;
+        svg += '<rect x="128" y="' + by + '" width="' + barMax + '" height="16" fill="#E5E6E1"/>';
+        svg += '<rect class="arc-bar" data-cat="' + c.id + '" data-m="' + m + '" x="128" y="' + by + '" width="' + w + '" height="16" fill="' + cols[m] + '"/>';
+        svg += '<text x="' + (136 + barMax) + '" y="' + (by + 15) + '" font-size="18" font-weight="700" fill="#151618">' + (S.mode === "err" ? (v + "건") : (v + "점")) + '</text>';
+      }
+    }
+  } else {
+    var catObj = vals.cat;
+    document.getElementById("chart-title").textContent =
+      catObj.name + " (" + catObj.count + "문항) · " + (S.mode === "err" ? "치명 오류" : "자동 점수");
+    var maxSingle = S.mode === "err" ? 14 : 100;
+    var maxBarH = 290;
+    for (j = 0; j < 3; j++) {
+      var mc = ms[j], mObj = D80.DATA.models[mc];
+      var vv = vals[mc];
+      var bh = vv > 0 ? Math.max(6, Math.round(maxBarH * (vv / maxSingle))) : 0;
+      var x = 60 + j * 165;
+      var by2 = 340 - bh;
+      var labelTxt = S.mode === "err"
+        ? (vv + "건 (" + (vv * 100 / catObj.count).toFixed(1) + "%)")
+        : (vv + "점");
+      svg += '<rect x="' + x + '" y="50" width="96" height="' + maxBarH + '" fill="#E5E6E1"/>';
+      svg += '<rect class="arc-bar" data-cat="' + catObj.id + '" data-m="' + mc + '" x="' + x + '" y="' + by2 + '" width="96" height="' + bh + '" fill="' + cols[mc] + '"/>';
+      svg += '<text x="' + (x + 48) + '" y="' + (by2 - 12) + '" text-anchor="middle" font-size="19" font-weight="700" fill="#151618">' + labelTxt + '</text>';
+      svg += '<text x="' + (x + 48) + '" y="376" text-anchor="middle" font-size="19" font-weight="700" fill="#151618">' + mObj.shortName + '</text>';
+    }
+  }
+  document.getElementById("arc-svg").innerHTML = svg;
+}
+
+function render() {
+  var chips = document.querySelectorAll(".chip[data-cat]");
+  var i;
+  for (i = 0; i < chips.length; i++) {
+    chips[i].classList.toggle("is-on", chips[i].getAttribute("data-cat") === S.cat);
+  }
+  document.getElementById("mode-err").classList.toggle("is-on", S.mode === "err");
+  document.getElementById("mode-score").classList.toggle("is-on", S.mode === "score");
+
+  renderChart();
+
+  var cats = D80.DATA.categories, html = "";
+  for (i = 0; i < cats.length; i++) {
+    var c = cats[i];
+    var dA = S.mode === "err" ? (c.err.A + "건") : (c.score.A + "점");
+    var dB = S.mode === "err" ? (c.err.B + "건") : (c.score.B + "점");
+    var dC = S.mode === "err" ? (c.err.C + "건") : (c.score.C + "점");
+    html +=
+      '<tr data-cat="' + c.id + '" class="' + (S.cat === c.id ? 'is-on' : '') + '">' +
+        '<td>' + c.shortName + '</td>' +
+        '<td class="tnum">' + c.count + '</td>' +
+        '<td class="tnum">' + dA + '</td>' +
+        '<td class="tnum">' + dB + '</td>' +
+        '<td class="tnum">' + dC + '</td>' +
+      '</tr>';
+  }
+  html +=
+    '<tr data-cat="all" class="sum-row' + (S.cat === "all" ? ' is-on' : '') + '">' +
+      '<td>전체 합계/평균</td>' +
+      '<td class="tnum">200</td>' +
+      '<td class="tnum">' + (S.mode === "err" ? "32건" : "91.4점") + '</td>' +
+      '<td class="tnum">' + (S.mode === "err" ? "6건" : "86.2점") + '</td>' +
+      '<td class="tnum">' + (S.mode === "err" ? "28건" : "79.9점") + '</td>' +
+    '</tr>';
+  document.getElementById("ledger-body").innerHTML = html;
+
+  var vals = getValues();
+  var noteEl = document.getElementById("cat-note");
+  var subEl = document.getElementById("cat-sub");
+  var jumpBtn = document.getElementById("room-jump-btn");
+  if (S.cat === "all") {
+    noteEl.textContent = "자동 점수 1위 가 모델(91.4점)은 치명 오류가 32건(16.0%)으로 가장 많았고, 자동 2위 나 모델(86.2점)은 6건(3.0%)으로 가장 적었습니다.";
+    subEl.textContent = "치명 오류 격차: 가 32건 vs 나 6건 (5.3배)";
+    jumpBtn.textContent = "제1전시실부터 보기 →";
+    jumpBtn.setAttribute("data-goto", "4");
+  } else {
+    noteEl.textContent = vals.cat.note;
+    subEl.textContent = vals.cat.name + " · 제" + vals.cat.room + "전시실 출품 유형";
+    jumpBtn.textContent = "제" + vals.cat.room + "전시실 보기 →";
+    jumpBtn.setAttribute("data-goto", String(vals.cat.slide));
+  }
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide") { return; }
+  var chip = t.closest ? t.closest(".chip[data-cat]") : null;
+  if (chip) { S.cat = chip.getAttribute("data-cat"); render(); return; }
+  var tr = t.closest ? t.closest("#ledger-body tr[data-cat]") : null;
+  if (tr) { S.cat = tr.getAttribute("data-cat"); render(); return; }
+  if (t.closest && t.closest("#mode-err")) { S.mode = "err"; render(); return; }
+  if (t.closest && t.closest("#mode-score")) { S.mode = "score"; render(); return; }
+});
+
+D80.probe = function () {
+  var v = getValues();
+  return "cat=" + S.cat + ";mode=" + S.mode + ";A=" + v.A + ";B=" + v.B + ";C=" + v.C;
+};
+
+D80.zero = function () {
+  S.cat = "all";
+  S.mode = "err";
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

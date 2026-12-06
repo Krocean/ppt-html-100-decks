@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>한 달 운영비 640만 원</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-top {
+    position: absolute;
+    left: 48px;
+    top: 78px;
+    width: 1184px;
+    height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s2-h1 {
+    font-family: var(--mc-serif);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.24;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s2-h1 em {
+    font-style: normal;
+    color: var(--mc-coral-ink);
+  }
+  .s2-sub {
+    margin-top: 6px;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+  }
+  .s2-units {
+    display: flex;
+    gap: 12px;
+    width: 336px;
+  }
+  .s2-unit-card {
+    width: 162px;
+    height: 74px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .s2-u-lbl {
+    font-size: 18px;
+    line-height: 22px;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+  }
+  .s2-u-val {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 30px;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+
+  /* 4분할 색종이 가로 막대 (x: 48..1232, y: 178..254) */
+  .s2-bar {
+    position: absolute;
+    left: 48px;
+    top: 178px;
+    width: 1184px;
+    height: 76px;
+    display: flex;
+    gap: 6px;
+  }
+  .s2-seg {
+    height: 76px;
+    padding: 8px 6px;
+    border-radius: 5px;
+    border: 2px solid transparent;
+    box-shadow: var(--mc-shadow-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: transform 0.18s ease-out, border-color 0.15s ease;
+  }
+  .s2-seg:hover {
+    transform: translateY(-2px);
+  }
+  .s2-seg.is-on {
+    border: 3px solid var(--mc-ink);
+    transform: translateY(-4px);
+  }
+  .s2-seg-staff { width: 641px; background: var(--mc-coral); color: var(--mc-card); }
+  .s2-seg-rent  { width: 233px; background: var(--mc-m10); color: var(--mc-ink); }
+  .s2-seg-meal  { width: 175px; background: var(--mc-m11); color: var(--mc-card); }
+  .s2-seg-heat  { width: 117px; background: var(--mc-m12); color: var(--mc-card); }
+
+  .s2-seg-staff.is-removed {
+    background: var(--mc-paper);
+    border: 2px dashed var(--mc-coral-ink);
+    color: var(--mc-coral-ink);
+    box-shadow: none;
+  }
+  .s2-seg-t {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+  .s2-seg-v {
+    font-size: 18px;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+
+  /* 좌측 4항목 색종이 목록 (x: 48..564, y: 278..634) */
+  .s2-list {
+    position: absolute;
+    left: 48px;
+    top: 278px;
+    width: 516px;
+    height: 356px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .s2-row {
+    position: relative;
+    width: 516px;
+    height: 80px;
+    padding: 12px 20px 12px 26px;
+    background: var(--mc-card);
+    border: 2px solid var(--mc-line);
+    border-radius: 6px;
+    box-shadow: var(--mc-shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    transition: transform 0.16s ease-out, border-color 0.15s ease;
+  }
+  .s2-row::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    border-radius: 4px 0 0 4px;
+    background: var(--r-color);
+  }
+  .s2-row:hover {
+    background: var(--mc-paper);
+  }
+  .s2-row.is-on {
+    border: 3px solid var(--mc-ink);
+    background: var(--r-soft);
+    transform: translateX(4px);
+  }
+  .s2-row.is-muted {
+    background: var(--mc-paper);
+    border-style: dashed;
+    border-color: var(--mc-coral-ink);
+  }
+  .s2-rname {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s2-rright {
+    text-align: right;
+  }
+  .s2-ramt {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 28px;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s2-rpct {
+    font-size: 18px;
+    line-height: 22px;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+  }
+
+  /* 우측 세부 영수증 카드 (x: 592..1232, y: 278..634) */
+  .s2-detail {
+    position: absolute;
+    left: 592px;
+    top: 278px;
+    width: 640px;
+    height: 356px;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s2-det-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--mc-ink);
+  }
+  .s2-det-title {
+    font-family: var(--mc-serif);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s2-det-sum {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--mc-coral-ink);
+    white-space: nowrap;
+  }
+  .s2-table {
+    width: 100%;
+    margin-top: 4px;
+  }
+  .s2-table td {
+    height: 44px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--mc-paper-deep);
+    font-size: 18px;
+    vertical-align: middle;
+  }
+  .s2-table td.num {
+    text-align: right;
+    font-weight: 700;
+    font-size: 19px;
+    white-space: nowrap;
+    width: 120px;
+  }
+  .s2-table tr.sum-row td {
+    border-top: 2px solid var(--mc-ink);
+    border-bottom: 0;
+    height: 46px;
+    font-weight: 700;
+  }
+  .s2-principle {
+    margin-top: 8px;
+    padding: 12px 16px;
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 26px;
+  }
+
+  .s2-warn-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: 8px 0;
+  }
+  .s2-warn-p {
+    font-size: 19px;
+    line-height: 30px;
+    color: var(--mc-ink);
+  }
+  .s2-warn-box {
+    padding: 12px 16px;
+    border-radius: 5px;
+    background: var(--mc-coral-soft);
+    border-left: 5px solid var(--mc-coral);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-coral-ink);
+    line-height: 26px;
+  }
+
+  /* 하단 요약 띠 (x: 48..988, y: 650..698 — dock 피함) */
+  .s2-foot {
+    position: absolute;
+    left: 48px;
+    top: 650px;
+    width: 940px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s2-foot-txt {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s2-foot-txt.is-warn {
+    color: var(--mc-coral-ink);
+  }
+  #btnNoStaff {
+    height: 42px;
+    padding: 0 16px;
+  }
+</style>
+</head>
+<body>
+  <header class="mc-head" id="mcHeader" data-box></header>
+
+  <section class="s2-top" data-box>
+    <div>
+      <h1 class="s2-h1">한 달 문을 여는 데 <em>640만 원</em>이 듭니다</h1>
+      <p class="s2-sub">초등학생 20명, 한 달 20일 기준입니다. 선생님 인건비를 숨기지 않습니다.</p>
+    </div>
+    <div class="s2-units">
+      <div class="mc-card s2-unit-card">
+        <span class="s2-u-lbl">하루 운영비</span>
+        <span class="s2-u-val mc-num">32만 원</span>
+      </div>
+      <div class="mc-card s2-unit-card">
+        <span class="s2-u-lbl">아이 1명·한 달</span>
+        <span class="s2-u-val mc-num">32만 원</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="s2-bar" id="segBar" data-box>
+    <button type="button" class="s2-seg s2-seg-staff is-on" id="bar-staff" data-cat="staff">
+      <span class="s2-seg-t" id="barStaffT">선생님·조리사</span>
+      <span class="s2-seg-v mc-num" id="barStaffV">352만 · 55%</span>
+    </button>
+    <button type="button" class="s2-seg s2-seg-rent" id="bar-rent" data-cat="rent">
+      <span class="s2-seg-t">월세·관리비</span>
+      <span class="s2-seg-v mc-num">128만 · 20%</span>
+    </button>
+    <button type="button" class="s2-seg s2-seg-meal" id="bar-meal" data-cat="meal">
+      <span class="s2-seg-t">저녁밥·간식</span>
+      <span class="s2-seg-v mc-num">96만 · 15%</span>
+    </button>
+    <button type="button" class="s2-seg s2-seg-heat" id="bar-heat" data-cat="heat">
+      <span class="s2-seg-t">난방·교재</span>
+      <span class="s2-seg-v mc-num">64만·10%</span>
+    </button>
+  </section>
+
+  <section class="s2-list" id="catList" data-box></section>
+
+  <section class="mc-card s2-detail" id="detailCard" data-box>
+    <span class="mc-tape" aria-hidden="true"></span>
+    <div class="s2-det-head">
+      <h2 class="s2-det-title" id="detTitle">선생님·조리사 인건비</h2>
+      <span class="s2-det-sum mc-num" id="detSum">352만 원</span>
+    </div>
+    <div id="detBody"></div>
+  </section>
+
+  <section class="s2-foot" data-box>
+    <span class="s2-foot-txt mc-num" id="s2FootTxt">9~12월 넉 달 필요 운영비: 640만 원 × 4개월 = 2,560만 원</span>
+    <button type="button" class="mc-btn-ghost" id="btnNoStaff">인건비를 빼 본다면?</button>
+  </section>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+MC.renderHeader(2);
+
+var S = { cat: "staff", noStaff: false };
+
+function buildList() {
+  var listEl = document.getElementById("catList");
+  var html = "";
+  for (var i = 0; i < MC.DATA.budget.length; i++) {
+    var b = MC.DATA.budget[i];
+    html += '<button type="button" class="s2-row" id="row-' + b.id + '" data-cat="' + b.id + '" style="--r-color:' + b.color + ';--r-soft:' + b.soft + ';">'
+      + '<span class="s2-rname">' + b.name + '</span>'
+      + '<span class="s2-rright">'
+      + '<div class="s2-ramt mc-num">' + MC.fmt(b.amount) + '만 원</div>'
+      + '<div class="s2-rpct mc-num">전체의 ' + b.pct + '%</div>'
+      + '</span></button>';
+  }
+  listEl.innerHTML = html;
+}
+
+function getItem(id) {
+  for (var i = 0; i < MC.DATA.budget.length; i++) {
+    if (MC.DATA.budget[i].id === id) { return MC.DATA.budget[i]; }
+  }
+  return MC.DATA.budget[0];
+}
+
+function render() {
+  var item = getItem(S.cat);
+  var i, b, barEl, rowEl;
+  for (i = 0; i < MC.DATA.budget.length; i++) {
+    b = MC.DATA.budget[i];
+    barEl = document.getElementById("bar-" + b.id);
+    rowEl = document.getElementById("row-" + b.id);
+    barEl.classList.toggle("is-on", !S.noStaff && b.id === S.cat);
+    rowEl.classList.toggle("is-on", !S.noStaff && b.id === S.cat);
+  }
+
+  var staffBar = document.getElementById("bar-staff");
+  var staffRow = document.getElementById("row-staff");
+  staffBar.classList.toggle("is-removed", S.noStaff);
+  staffRow.classList.toggle("is-muted", S.noStaff);
+  document.getElementById("barStaffT").textContent = S.noStaff ? "인건비 제외 가정" : "선생님·조리사";
+  document.getElementById("barStaffV").textContent = S.noStaff ? "0원 · 돌봄 어른 0명" : "352만 · 55%";
+
+  var titleEl = document.getElementById("detTitle");
+  var sumEl = document.getElementById("detSum");
+  var bodyEl = document.getElementById("detBody");
+  var footTxt = document.getElementById("s2FootTxt");
+  var noBtn = document.getElementById("btnNoStaff");
+
+  if (S.noStaff) {
+    titleEl.textContent = "인건비를 빼면 월 288만 원이지만";
+    sumEl.textContent = "어른 0명";
+    sumEl.style.color = "var(--mc-coral-ink)";
+    bodyEl.innerHTML =
+      '<div class="s2-warn-body">'
+      + '<p class="s2-warn-p">선생님과 조리 선생님 인건비 352만 원을 빼면 월세·식재료·난방비만 <strong>288만 원</strong>이 남습니다.</p>'
+      + '<p class="s2-warn-p">하지만 매일 오후 4시 아이 스무 명의 문을 열어 주고, 숙제를 살피고, 따뜻한 국을 끓일 어른이 <strong>한 사람도 남지 않습니다</strong>.</p>'
+      + '<div class="s2-warn-box">모퉁이 공부방은 인건비 352만 원(55%)을 숨기지 않고 가장 먼저 지킵니다.</div>'
+      + '</div>';
+    footTxt.textContent = "인건비 제외 시 넉 달 1,152만 원 · 문을 열어 줄 어른 0명";
+    footTxt.classList.add("is-warn");
+    noBtn.textContent = "원래 640만 원 보기";
+  } else {
+    titleEl.textContent = item.name;
+    sumEl.textContent = MC.fmt(item.amount) + "만 원";
+    sumEl.style.color = item.ink;
+    var rowsHtml = "";
+    for (i = 0; i < item.rows.length; i++) {
+      rowsHtml += '<tr><td>' + item.rows[i][0] + '</td><td class="num mc-num">' + item.rows[i][1] + '</td></tr>';
+    }
+    rowsHtml += '<tr class="sum-row"><td>월 소계 (전체의 ' + item.pct + '%)</td><td class="num mc-num" style="color:' + item.ink + ';">' + MC.fmt(item.amount) + '만 원</td></tr>';
+    bodyEl.innerHTML =
+      '<table class="s2-table"><tbody>' + rowsHtml + '</tbody></table>'
+      + '<div class="s2-principle" style="background:' + item.soft + ';color:' + item.ink + ';">' + item.principle + '</div>';
+    footTxt.textContent = "9~12월 넉 달 필요 운영비: 640만 원 × 4개월 = 2,560만 원";
+    footTxt.classList.remove("is-warn");
+    noBtn.textContent = "인건비를 빼 본다면?";
+  }
+}
+
+function pickCat(id) {
+  S.cat = id;
+  S.noStaff = false;
+  render();
+}
+
+function go(cat, noStaff) {
+  S.cat = cat || "staff";
+  S.noStaff = !!noStaff;
+  render();
+}
+
+buildList();
+render();
+
+document.getElementById("segBar").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-cat]");
+  if (b) { pickCat(b.getAttribute("data-cat")); }
+});
+document.getElementById("catList").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-cat]");
+  if (b) { pickCat(b.getAttribute("data-cat")); }
+});
+document.getElementById("btnNoStaff").addEventListener("click", function () {
+  S.noStaff = !S.noStaff;
+  render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다시 안 생기게</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #title {
+    position: absolute; left: 24px; top: 12px; height: 40px; line-height: 40px;
+    font-size: 30px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap;
+  }
+  #done {
+    position: absolute; right: 24px; top: 16px; height: 36px; line-height: 34px;
+    padding: 0 14px; font-size: 18px; font-weight: 600; color: var(--ink2);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    white-space: nowrap;
+  }
+  #done.is-all { color: var(--good); border-color: var(--good); }
+
+  #segs {
+    position: absolute; left: 24px; top: 60px; width: 1232px; height: 104px;
+  }
+  #segHead {
+    position: absolute; left: 16px; top: 10px; height: 26px; line-height: 26px;
+    font-size: 20px; color: var(--ink); white-space: nowrap;
+  }
+  #segBar {
+    position: absolute; left: 16px; top: 44px; width: 1200px; height: 24px;
+    display: flex; gap: 1px; border-radius: 4px; overflow: hidden;
+  }
+  .sg { height: 24px; background: var(--offbar); }
+  .sg.is-hit { background: var(--info); }
+  #segLbls {
+    position: absolute; left: 16px; top: 74px; height: 24px; line-height: 24px;
+    font-size: 18px; color: var(--ink2); white-space: nowrap;
+  }
+  .sl.is-hit { color: var(--info); font-weight: 600; }
+
+  .acard {
+    position: absolute; top: 172px; width: 400px; height: 320px; padding: 12px 16px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    text-align: left; display: flex; flex-direction: column; align-items: stretch;
+    white-space: normal; font-weight: 400; line-height: 1.4;
+  }
+  .acard:hover { border-color: var(--info); }
+  .acard.is-act {
+    border-color: var(--info);
+    box-shadow: inset 0 0 0 2px var(--info);
+  }
+  #a1 { left: 24px; }
+  #a2 { left: 440px; }
+  #a3 { left: 856px; }
+  .a-head {
+    display: flex; justify-content: space-between; align-items: center;
+    height: 26px; font-size: 18px; color: var(--ink2);
+  }
+  .a-ok { display: none; font-size: 18px; font-weight: 600; color: var(--good); }
+  .acard.is-done .a-ok { display: inline; }
+  .a-name {
+    margin-top: 4px; font-size: 24px; font-weight: 700; line-height: 30px; color: var(--ink);
+  }
+  .a-do {
+    margin-top: 6px; min-height: 56px; font-size: 20px; line-height: 28px;
+    letter-spacing: -0.02em; color: var(--ink);
+  }
+  .a-ev {
+    margin-top: 6px; min-height: 52px; font-size: 18px; line-height: 26px;
+    letter-spacing: -0.02em; color: var(--ink2);
+  }
+  .a-aim {
+    margin-top: 6px; font-size: 18px; line-height: 24px; color: var(--ink);
+  }
+  .a-sep {
+    display: block; height: 1px; background: var(--line); margin: 8px 0 6px; width: 100%;
+  }
+  .own, .due {
+    display: block; font-size: 20px; font-weight: 600; line-height: 30px; height: 30px;
+    white-space: nowrap; overflow: hidden; color: var(--ink2);
+  }
+  .own.is-set, .due.is-set { color: var(--ink); }
+
+  #tray {
+    position: absolute; left: 24px; top: 500px; width: 1232px; height: 152px;
+  }
+  #trayHead {
+    position: absolute; left: 16px; top: 10px; height: 26px; line-height: 26px;
+    display: flex; align-items: baseline; gap: 14px; white-space: nowrap;
+  }
+  #trayAct { font-size: 18px; font-weight: 600; color: var(--ink); }
+  .tray-tip { font-size: 18px; color: var(--ink2); }
+
+  #ownRow {
+    position: absolute; left: 16px; top: 44px; height: 44px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  #dueRow {
+    position: absolute; left: 16px; top: 98px; height: 44px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .row-lbl {
+    flex: 0 0 44px; font-size: 18px; color: var(--ink2); white-space: nowrap;
+  }
+  .tgrp { display: flex; align-items: center; gap: 6px; margin-right: 4px; }
+  .team-lbl { font-size: 18px; color: var(--ink2); white-space: nowrap; text-align: right; }
+  .tl-sre { flex: 0 0 60px; }
+  .tl-auth { flex: 0 0 56px; }
+  .tl-plat { flex: 0 0 72px; }
+  .tl-data { flex: 0 0 72px; }
+
+  .ochip {
+    width: 84px; height: 44px; flex: 0 0 84px; padding: 0;
+    font-size: 18px; font-weight: 600; text-align: center;
+  }
+  .dchip {
+    width: 108px; height: 44px; flex: 0 0 108px; padding: 0;
+    font-size: 18px; font-weight: 600; text-align: center;
+  }
+  .ochip.is-on, .dchip.is-on {
+    background: var(--info); border-color: var(--info); color: #0D1117;
+  }
+  .due-note { margin-left: 8px; font-size: 18px; color: var(--ink2); white-space: nowrap; }
+
+  #foot-notice { position: absolute; left: 24px; top: 672px; }
+  #reset { position: absolute; right: 24px; top: 664px; height: 40px; min-width: 184px; }
+</style>
+</head>
+<body>
+  <h1 id="title">다시 안 생기게: 조치 세 건의 담당과 기한을 지금 정합니다</h1>
+  <div id="done" class="num">확정 0 / 3건</div>
+
+  <section id="segs" class="panel">
+    <div id="segHead"></div>
+    <div id="segBar">
+      <div class="sg" data-s="0"></div>
+      <div class="sg" data-s="1"></div>
+      <div class="sg" data-s="2"></div>
+      <div class="sg" data-s="3"></div>
+      <div class="sg" data-s="4"></div>
+    </div>
+    <div id="segLbls" class="num">
+      <span class="sl" data-s="0"></span> ·
+      <span class="sl" data-s="1"></span> ·
+      <span class="sl" data-s="2"></span> ·
+      <span class="sl" data-s="3"></span> ·
+      <span class="sl" data-s="4"></span>
+    </div>
+  </section>
+
+  <button type="button" id="a1" class="acard" data-a="0">
+    <span class="a-head"><span>조치 1 · 탐지</span><span class="a-ok">확정</span></span>
+    <span class="a-name">경보 문구</span>
+    <span class="a-do">추정 원인 문구와 고정 링크를 빼고, 실패한 호출 대상을 싣는다</span>
+    <span class="a-ev num">02:10–02:40, 경보가 가리킨 DB 와 배포 확인에 30분</span>
+    <span class="a-aim num">겨누는 구간: 다른 곳 30분</span>
+    <span class="a-sep"></span>
+    <span class="own">담당 미정</span>
+    <span class="due num">기한 미정</span>
+  </button>
+
+  <button type="button" id="a2" class="acard" data-a="1">
+    <span class="a-head"><span>조치 2 · 대응</span><span class="a-ok">확정</span></span>
+    <span class="a-name">당직 안내서</span>
+    <span class="a-do">첫 단계를 '실패하는 서비스의 오류 로그 열기'로 바꾼다</span>
+    <span class="a-ev num">오류 로그가 처음 열린 시각 02:40. 2차 당직 호출 02:33</span>
+    <span class="a-aim num">겨누는 구간: 다른 곳 + 진단 39분</span>
+    <span class="a-sep"></span>
+    <span class="own">담당 미정</span>
+    <span class="due num">기한 미정</span>
+  </button>
+
+  <button type="button" id="a3" class="acard" data-a="2">
+    <span class="a-head"><span>조치 3 · 예방</span><span class="a-ok">확정</span></span>
+    <span class="a-name">용량 한도</span>
+    <span class="a-do">연결 한도 80%에 경보. 워커 수 변경에 연결 수 검토를 붙인다</span>
+    <span class="a-ev num">02:07 연결 2,000/2,000. 워커 8 → 64, 연결 200 → 1,600</span>
+    <span class="a-aim num">겨누는 구간: 장애 전체 47분</span>
+    <span class="a-sep"></span>
+    <span class="own">담당 미정</span>
+    <span class="due num">기한 미정</span>
+  </button>
+
+  <section id="tray" class="panel">
+    <div id="trayHead">
+      <span id="trayAct">조치 1 · 경보 문구</span>
+      <span class="tray-tip">담당 한 사람, 기한 하루. 고른 것을 다시 누르면 비움.</span>
+    </div>
+    <div id="ownRow">
+      <span class="row-lbl">담당</span>
+      <span class="tgrp">
+        <span class="team-lbl tl-sre">SRE팀</span>
+        <button type="button" id="o0" class="ochip" data-o="0">탁은호</button>
+        <button type="button" id="o1" class="ochip" data-o="1">봉채린</button>
+        <button type="button" id="o2" class="ochip" data-o="2">어진서</button>
+      </span>
+      <span class="tgrp">
+        <span class="team-lbl tl-auth">인증팀</span>
+        <button type="button" id="o3" class="ochip" data-o="3">길하람</button>
+        <button type="button" id="o4" class="ochip" data-o="4">편수아</button>
+      </span>
+      <span class="tgrp">
+        <span class="team-lbl tl-plat">플랫폼팀</span>
+        <button type="button" id="o5" class="ochip" data-o="5">서도윤</button>
+        <button type="button" id="o6" class="ochip" data-o="6">맹지안</button>
+      </span>
+      <span class="tgrp">
+        <span class="team-lbl tl-data">데이터팀</span>
+        <button type="button" id="o7" class="ochip" data-o="7">국연우</button>
+      </span>
+    </div>
+    <div id="dueRow">
+      <span class="row-lbl">기한</span>
+      <button type="button" id="d0" class="dchip num" data-d="0">3/19(금)</button>
+      <button type="button" id="d1" class="dchip num" data-d="1">3/24(수)</button>
+      <button type="button" id="d2" class="dchip num" data-d="2">3/31(수)</button>
+      <button type="button" id="d3" class="dchip num" data-d="3">4/7(수)</button>
+      <button type="button" id="d4" class="dchip num" data-d="4">4/14(수)</button>
+      <button type="button" id="d5" class="dchip num" data-d="5">4/30(금)</button>
+      <span class="due-note num">회고일 3/17(수) 기준</span>
+    </div>
+  </section>
+
+  <div id="foot-notice" class="notice">이 덱의 회사와 인물, 숫자는 지어낸 예시입니다.</div>
+  <button type="button" id="reset">담당·기한 지우기</button>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = {
+  act: 0,
+  own: [-1, -1, -1],
+  due: [-1, -1, -1],
+  armed: ""
+};
+
+var SEG = IR.seg();
+var SEG_NAMES = ["탐지", "확인", "다른 곳", "진단", "회복"];
+var HITS = [[2], [2, 3], [0, 1, 2, 3, 4]];
+var TITLES = ["조치 1 · 경보 문구", "조치 2 · 당직 안내서", "조치 3 · 용량 한도"];
+
+var EL = {
+  done: document.getElementById("done"),
+  segHead: document.getElementById("segHead"),
+  sgs: PH.$$("#segs .sg"),
+  sls: PH.$$("#segs .sl"),
+  cards: [
+    document.getElementById("a1"),
+    document.getElementById("a2"),
+    document.getElementById("a3")
+  ],
+  trayAct: document.getElementById("trayAct"),
+  ochips: [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return document.getElementById("o" + i); }),
+  dchips: [0, 1, 2, 3, 4, 5].map(function (j) { return document.getElementById("d" + j); }),
+  reset: document.getElementById("reset")
+};
+
+function validArr(arr, lo, hi) {
+  var i, n;
+  if (!Array.isArray(arr) || arr.length !== 3) { return false; }
+  for (i = 0; i < 3; i++) {
+    n = arr[i];
+    if (typeof n !== "number" || Math.floor(n) !== n || n < lo || n > hi) { return false; }
+  }
+  return true;
+}
+
+function countDone() {
+  var c = 0, i;
+  for (i = 0; i < 3; i++) {
+    if (S.own[i] >= 0 && S.due[i] >= 0) { c++; }
+  }
+  return c;
+}
+
+function initSegs() {
+  var i;
+  EL.segHead.textContent = "원인: session-store 연결 한도 " + IR.comma(DATA.LIMIT0) + " 소진. 경보 문구는 account-db 를 가리킴.";
+  for (i = 0; i < 5; i++) {
+    EL.sgs[i].style.flex = SEG[i] + " 0 0";
+    EL.sls[i].textContent = SEG_NAMES[i] + " " + SEG[i] + "분";
+  }
+}
+
+function render() {
+  var doneCnt = countDone(), i, hit, card, owEl, duEl, oi, di;
+  EL.done.textContent = doneCnt === 3 ? "3건 확정" : ("확정 " + doneCnt + " / 3건");
+  EL.done.classList.toggle("is-all", doneCnt === 3);
+
+  hit = HITS[S.act];
+  for (i = 0; i < 5; i++) {
+    var isHit = hit.indexOf(i) >= 0;
+    EL.sgs[i].classList.toggle("is-hit", isHit);
+    EL.sls[i].classList.toggle("is-hit", isHit);
+  }
+
+  for (i = 0; i < 3; i++) {
+    card = EL.cards[i];
+    oi = S.own[i];
+    di = S.due[i];
+    card.classList.toggle("is-act", i === S.act);
+    card.classList.toggle("is-done", oi >= 0 && di >= 0);
+    owEl = card.querySelector(".own");
+    duEl = card.querySelector(".due");
+    if (oi >= 0) {
+      owEl.textContent = "담당 " + DATA.OWNERS[oi][0] + " · " + DATA.OWNERS[oi][1];
+      owEl.classList.add("is-set");
+    } else {
+      owEl.textContent = "담당 미정";
+      owEl.classList.remove("is-set");
+    }
+    if (di >= 0) {
+      duEl.textContent = "기한 " + DATA.DUE[di][0] + " · 회고 후 " + DATA.DUE[di][1] + "일";
+      duEl.classList.add("is-set");
+    } else {
+      duEl.textContent = "기한 미정";
+      duEl.classList.remove("is-set");
+    }
+  }
+
+  EL.trayAct.textContent = TITLES[S.act];
+  for (i = 0; i < EL.ochips.length; i++) {
+    EL.ochips[i].classList.toggle("is-on", S.own[S.act] === i);
+  }
+  for (i = 0; i < EL.dchips.length; i++) {
+    EL.dchips[i].classList.toggle("is-on", S.due[S.act] === i);
+  }
+
+  EL.reset.textContent = S.armed === "reset" ? "한 번 더 누르면 지웁니다" : "담당·기한 지우기";
+  EL.reset.classList.toggle("is-armed", S.armed === "reset");
+}
+
+function save() {
+  PH.keep("own", S.own.slice());
+  PH.keep("due", S.due.slice());
+}
+
+IR.state = function () {
+  var f = function (v) { return v < 0 ? "-" : String(v); };
+  return [
+    "act=" + (S.act + 1),
+    "own=" + S.own.map(f).join(","),
+    "due=" + S.due.map(f).join(","),
+    "done=" + countDone() + "/3"
+  ].join(";");
+};
+
+IR.zero = function () {
+  S.act = 0;
+  S.own = [-1, -1, -1];
+  S.due = [-1, -1, -1];
+  S.armed = "";
+  PH.keep("own", null);
+  PH.keep("due", null);
+  render();
+};
+
+IR.fit = function () {
+  var prev = { act: S.act, own: S.own.slice(), due: S.due.slice(), armed: S.armed };
+  var over = 0, o, d, a, card, ow, du;
+  for (o = 0; o < DATA.OWNERS.length; o++) {
+    for (d = 0; d < DATA.DUE.length; d++) {
+      S.own = [o, o, o];
+      S.due = [d, d, d];
+      render();
+      for (a = 0; a < 3; a++) {
+        card = EL.cards[a];
+        ow = card.querySelector(".own");
+        du = card.querySelector(".due");
+        if (
+          card.scrollHeight > card.clientHeight ||
+          card.scrollWidth > card.clientWidth ||
+          ow.scrollWidth > ow.clientWidth ||
+          ow.scrollHeight > ow.clientHeight ||
+          du.scrollWidth > du.clientWidth ||
+          du.scrollHeight > du.clientHeight
+        ) {
+          over++;
+        }
+      }
+    }
+  }
+  S.act = prev.act; S.own = prev.own; S.due = prev.due; S.armed = prev.armed;
+  render();
+  return "over=" + over;
+};
+
+EL.cards.forEach(function (card, idx) {
+  card.addEventListener("click", function () {
+    S.armed = "";
+    S.act = idx;
+    render();
+  });
+});
+
+EL.ochips.forEach(function (chip, idx) {
+  chip.addEventListener("click", function () {
+    S.armed = "";
+    S.own[S.act] = S.own[S.act] === idx ? -1 : idx;
+    render();
+    save();
+  });
+});
+
+EL.dchips.forEach(function (chip, idx) {
+  chip.addEventListener("click", function () {
+    S.armed = "";
+    S.due[S.act] = S.due[S.act] === idx ? -1 : idx;
+    render();
+    save();
+  });
+});
+
+EL.reset.addEventListener("click", function () {
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) {
+      PH.wait(4000, function () {
+        if (S.armed === "reset") { S.armed = ""; render(); }
+      });
+    }
+  } else {
+    IR.zero();
+  }
+});
+
+document.addEventListener("click", function (e) {
+  var id = e.target ? e.target.id : "";
+  if (id === "ihCmd" || id === "ihShow" || id === "ihHide") { return; }
+  if (S.armed && (!e.target.closest || !e.target.closest("#reset"))) {
+    S.armed = "";
+    render();
+  }
+});
+
+initSegs();
+(function restore() {
+  var ko = PH.kept("own", null), kd = PH.kept("due", null), i;
+  if (validArr(ko, -1, 7) && validArr(kd, -1, 5)) {
+    S.own = ko.slice();
+    S.due = kd.slice();
+    S.act = 0;
+    for (i = 0; i < 3; i++) {
+      if (S.own[i] < 0 || S.due[i] < 0) { S.act = i; break; }
+    }
+  }
+  var ds = document.documentElement.getAttribute("data-start");
+  if (ds) {
+    try {
+      var arr = JSON.parse(ds);
+      if (Array.isArray(arr) && arr.length === 3 && validArr(arr[1], -1, 7) && validArr(arr[2], -1, 5)) {
+        S.act = (arr[0] === 0 || arr[0] === 1 || arr[0] === 2) ? arr[0] : 0;
+        S.own = arr[1].slice();
+        S.due = arr[2].slice();
+      }
+    } catch (err) { }
+  }
+  render();
+}());
+
+PH.onShow(function () { S.armed = ""; render(); });
+PH.onHide(function () { S.armed = ""; render(); });
+</script>
+</body>
+</html>

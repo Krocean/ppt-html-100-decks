@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>걸러 보기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .flt-bar {
+    height: 92px;
+    background: var(--d-folder);
+    border: 1px solid var(--d-line);
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .flt-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .flt-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    min-width: 44px;
+    white-space: nowrap;
+  }
+  .flt-sep {
+    width: 1px;
+    height: 24px;
+    background: var(--d-line);
+    margin: 0 8px;
+  }
+  .flt-btn {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 18px;
+  }
+  .flt-spacer { flex: 1; }
+
+  .verdict {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    background: var(--d-navy-soft);
+    border: 1px solid var(--d-line);
+    border-left: 4px solid var(--d-navy);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .verdict.is-shift {
+    background: var(--d-red-soft);
+    border-left-color: var(--d-red);
+  }
+  .verdict.is-empty {
+    background: var(--d-folder);
+    border-left-color: var(--d-muted);
+  }
+
+  .split {
+    display: flex;
+    gap: 18px;
+    height: 388px;
+  }
+  .funnel-card {
+    position: relative;
+    width: 774px;
+    height: 388px;
+    padding: 12px 14px 12px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .leak-pin {
+    position: absolute;
+    left: 6px;
+    top: 18px;
+    width: 12px;
+    height: 54px;
+    background: var(--d-red);
+    border-radius: 2px;
+    transform: translateY(222px);
+    transition: transform 320ms cubic-bezier(0, 0, 0.32, 1), opacity 180ms ease;
+    pointer-events: none;
+  }
+  .leak-pin.is-hidden { opacity: 0; }
+
+  .f-stage {
+    width: 100%;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    background: var(--d-sheet);
+    border: 1px solid var(--d-line);
+    border-radius: 3px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .f-stage:hover {
+    background: var(--d-navy-soft);
+    border-color: var(--d-navy);
+  }
+  .f-stage.is-leak {
+    background: var(--d-red-soft);
+    border: 2px solid var(--d-red);
+  }
+  .st-no {
+    width: 48px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-navy);
+    white-space: nowrap;
+  }
+  .f-stage.is-leak .st-no { color: var(--d-red); }
+  .st-name {
+    width: 106px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    white-space: nowrap;
+  }
+  .st-track {
+    width: 214px;
+    flex: 0 0 214px;
+  }
+  .st-cnt {
+    width: 106px;
+    text-align: right;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .st-drop {
+    width: 132px;
+    text-align: right;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink2);
+    white-space: nowrap;
+  }
+  .f-stage.is-leak .st-drop { color: var(--d-red); }
+  .st-open {
+    width: 68px;
+    text-align: right;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-navy);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    white-space: nowrap;
+  }
+
+  .side-card {
+    width: 406px;
+    height: 388px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .side-title {
+    font-family: var(--d-serif);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--d-ink);
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--d-line);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .kpi-box {
+    background: var(--d-paper);
+    border: 1px solid var(--d-line);
+    padding: 6px 10px;
+  }
+  .kpi-lbl { font-size: 18px; line-height: 1.25; color: var(--d-ink2); }
+  .kpi-val { font-size: 21px; font-weight: 700; line-height: 1.25; margin-top: 2px; }
+
+  .shift-box {
+    background: var(--d-paper);
+    border: 1px solid var(--d-line);
+    border-left: 4px solid var(--d-navy);
+    padding: 8px 10px;
+  }
+  .shift-box.is-shift {
+    background: var(--d-red-soft);
+    border-left-color: var(--d-red);
+  }
+  .shift-line { font-size: 18px; line-height: 1.32; white-space: nowrap; }
+  .shift-tag-row { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; }
+
+  .open-leak-btn { width: 100%; height: 40px; }
+
+  /* Evidence modal overlay (no backdrop-filter, compositor-only transition) */
+  .ev-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(22, 26, 34, 0.72);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ev-overlay[hidden] { display: none; }
+  .ev-modal {
+    width: 1148px;
+    height: 528px;
+    background: var(--d-sheet);
+    border: 2px solid var(--d-rule);
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ev-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--d-rule);
+  }
+  .ev-head h2 {
+    font-family: var(--d-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .ev-body {
+    display: flex;
+    gap: 22px;
+    height: 394px;
+    margin-top: 12px;
+  }
+  .ev-mock {
+    width: 420px;
+    height: 394px;
+    background: #1E2430;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .ev-mock-bar {
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 2px 6px 8px;
+    border-bottom: 1px solid #3B4454;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .ev-mock-scr {
+    flex: 1;
+    background: #FFFFFF;
+    margin-top: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--d-ink);
+  }
+  .mock-alert {
+    background: var(--d-red-soft);
+    border: 2px solid var(--d-red);
+    padding: 10px 12px;
+    color: var(--d-ink);
+  }
+  .mock-ok {
+    background: var(--d-navy-soft);
+    border: 2px solid var(--d-navy);
+    padding: 10px 12px;
+    color: var(--d-ink);
+  }
+  .mock-cta {
+    background: var(--d-rule);
+    color: #FFFFFF;
+    text-align: center;
+    padding: 8px 10px;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .ev-info {
+    width: 660px;
+    height: 394px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ev-stat {
+    background: var(--d-paper);
+    border: 1px solid var(--d-line);
+    border-left: 4px solid var(--d-red);
+    padding: 12px 16px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .ev-list {
+    margin: 0;
+    padding: 0 0 0 22px;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  .ev-list li { margin-bottom: 8px; }
+  .ev-diag {
+    background: var(--d-red-soft);
+    border: 1px solid var(--d-red);
+    padding: 10px 14px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-red);
+  }
+  .ev-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--d-line);
+  }
+</style>
+</head>
+<body>
+<div class="sheet-frame">
+  <div class="doc-meta">
+    <div class="doc-case">사건번호 2026-마-0400 · 마루결 가구 봄 이사철 캠페인 (2026.03.02~03.29)</div>
+    <div class="doc-tab">기록 04 · 걸러 보기</div>
+  </div>
+  <div class="doc-head">
+    <h1>조건을 거를 때마다 최대 이탈 단의 자리가 옮겨 갑니다</h1>
+  </div>
+
+  <div class="doc-body">
+    <div class="flt-bar" data-box>
+      <div class="flt-row">
+        <span class="flt-lbl">기기</span>
+        <button type="button" class="btn flt-btn is-on" id="f-dev-all" data-dim="dev" data-val="all">전체</button>
+        <button type="button" class="btn flt-btn" id="f-dev-mobile" data-dim="dev" data-val="mobile">모바일</button>
+        <button type="button" class="btn flt-btn" id="f-dev-pc" data-dim="dev" data-val="pc">PC</button>
+        <span class="flt-sep"></span>
+        <span class="flt-lbl">주차</span>
+        <button type="button" class="btn flt-btn is-on" id="f-wk-all" data-dim="wk" data-val="all">전체</button>
+        <button type="button" class="btn flt-btn" id="f-wk-1" data-dim="wk" data-val="1">1주차</button>
+        <button type="button" class="btn flt-btn" id="f-wk-2" data-dim="wk" data-val="2">2주차</button>
+        <button type="button" class="btn flt-btn" id="f-wk-3" data-dim="wk" data-val="3">3주차</button>
+        <button type="button" class="btn flt-btn" id="f-wk-4" data-dim="wk" data-val="4">4주차</button>
+      </div>
+      <div class="flt-row">
+        <span class="flt-lbl">방문</span>
+        <button type="button" class="btn flt-btn is-on" id="f-vis-all" data-dim="vis" data-val="all">전체</button>
+        <button type="button" class="btn flt-btn" id="f-vis-new" data-dim="vis" data-val="new">신규</button>
+        <button type="button" class="btn flt-btn" id="f-vis-ret" data-dim="vis" data-val="ret">재방문</button>
+        <span class="flt-sep"></span>
+        <span class="flt-lbl">채널</span>
+        <button type="button" class="btn flt-btn is-on" id="f-ch-all" data-dim="ch" data-val="all">전체</button>
+        <button type="button" class="btn flt-btn" id="f-ch-search" data-dim="ch" data-val="search">검색광고</button>
+        <button type="button" class="btn flt-btn" id="f-ch-sns" data-dim="ch" data-val="sns">SNS 피드</button>
+        <button type="button" class="btn flt-btn" id="f-ch-retarget" data-dim="ch" data-val="retarget">리타겟팅</button>
+        <span class="flt-spacer"></span>
+        <button type="button" class="btn flt-btn" id="f-reset">조건 초기화</button>
+      </div>
+    </div>
+
+    <div class="verdict" id="s4-verdict" data-box></div>
+
+    <div class="split">
+      <div class="card funnel-card" data-box>
+        <div class="leak-pin" id="leak-pin"></div>
+        <button type="button" class="f-stage" data-stage="1">
+          <span class="st-no">1단</span>
+          <span class="st-name">상품 도착</span>
+          <span class="bar-track st-track"><span class="bar-fill" id="bf-1"></span></span>
+          <span class="st-cnt tnum" id="cnt-1">80,000명</span>
+          <span class="st-drop tnum" id="drp-1">이탈 70.0%</span>
+          <span class="st-open">화면 ▶</span>
+        </button>
+        <button type="button" class="f-stage" data-stage="2">
+          <span class="st-no">2단</span>
+          <span class="st-name">장바구니</span>
+          <span class="bar-track st-track"><span class="bar-fill" id="bf-2"></span></span>
+          <span class="st-cnt tnum" id="cnt-2">24,000명</span>
+          <span class="st-drop tnum" id="drp-2">이탈 54.2%</span>
+          <span class="st-open">화면 ▶</span>
+        </button>
+        <button type="button" class="f-stage" data-stage="3">
+          <span class="st-no">3단</span>
+          <span class="st-name">배송비 안내</span>
+          <span class="bar-track st-track"><span class="bar-fill" id="bf-3"></span></span>
+          <span class="st-cnt tnum" id="cnt-3">11,000명</span>
+          <span class="st-drop tnum" id="drp-3">이탈 76.5%</span>
+          <span class="st-open">화면 ▶</span>
+        </button>
+        <button type="button" class="f-stage" data-stage="4">
+          <span class="st-no">4단</span>
+          <span class="st-name">결제 입력</span>
+          <span class="bar-track st-track"><span class="bar-fill" id="bf-4"></span></span>
+          <span class="st-cnt tnum" id="cnt-4">2,580명</span>
+          <span class="st-drop tnum" id="drp-4">이탈 84.5%</span>
+          <span class="st-open">화면 ▶</span>
+        </button>
+        <button type="button" class="f-stage" data-stage="5">
+          <span class="st-no">5단</span>
+          <span class="st-name">구매 완료</span>
+          <span class="bar-track st-track"><span class="bar-fill" id="bf-5"></span></span>
+          <span class="st-cnt tnum" id="cnt-5">400명</span>
+          <span class="st-drop tnum" id="drp-5">전환 0.50%</span>
+          <span class="st-open">화면 ▶</span>
+        </button>
+      </div>
+
+      <div class="card side-card" data-box>
+        <div>
+          <div class="side-title" id="s4-side-title">선택 단면 집계 (전체 · 40건)</div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-lbl">광고비</div>
+              <div class="kpi-val tnum" id="k-cost">4,000만 원</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">클릭률 (CTR)</div>
+              <div class="kpi-val tnum c-green" id="k-ctr">3.20%</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">구매 건수</div>
+              <div class="kpi-val tnum" id="k-ord">400건</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">매출 · ROAS</div>
+              <div class="kpi-val tnum" id="k-rev">1억 원</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="shift-box" id="s4-shift-box">
+          <div class="shift-line">전체 기준: <strong>4단 결제 입력 (84.5%)</strong></div>
+          <div class="shift-line" id="s4-cur-max">현재 단면: <strong>4단 결제 입력 (84.5%)</strong></div>
+          <div class="shift-tag-row">
+            <span class="badge badge-navy" id="s4-shift-badge">전체 기준과 동일</span>
+            <span class="c-ink2 tnum" id="s4-roas-txt">ROAS 250%</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary open-leak-btn" id="s4-open-leak">최대 이탈 단 고객 화면 열기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-foot">
+    <div class="doc-footnote">근거: 원자료 40행 실시간 집계 · 마루결 가구 월간 성과 회의 (2026.04.03)</div>
+    <div class="doc-folio">철 04 / 07</div>
+  </div>
+
+  <div class="ev-overlay" id="ev-sheet" hidden>
+    <div class="ev-modal">
+      <div class="ev-head" data-ov-box>
+        <h2 id="ev-title">증거물 제4-3호 · 배송비 안내 고객 화면</h2>
+        <span class="stamp" id="ev-stamp">최대 이탈 구간</span>
+      </div>
+      <div class="ev-body">
+        <div class="ev-mock" data-ov-box>
+          <div class="ev-mock-bar" id="ev-mock-bar">m.marugyeol-home.example / 주문서 3단</div>
+          <div class="ev-mock-scr" id="ev-mock-scr"></div>
+        </div>
+        <div class="ev-info" data-ov-box>
+          <div class="ev-stat tnum" id="ev-stat"></div>
+          <ul class="ev-list" id="ev-list"></ul>
+          <div class="ev-diag" id="ev-diag"></div>
+        </div>
+      </div>
+      <div class="ev-foot" data-ov-box>
+        <button type="button" class="btn btn-primary" id="ev-goto5" data-goto="5">5장 현장 정밀 조서로 →</button>
+        <button type="button" class="btn" id="ev-close">닫기 (깔때기로)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { dev: "all", wk: "all", vis: "all", ch: "all", modalStage: 0 };
+
+var LABELS = {
+  dev: { all: "전체 기기", mobile: "모바일", pc: "PC" },
+  wk:  { all: "전체 주차", "1": "1주차", "2": "2주차", "3": "3주차", "4": "4주차" },
+  vis: { all: "전체 방문", new: "신규", ret: "재방문" },
+  ch:  { all: "전체 채널", search: "검색광고", sns: "SNS 피드", retarget: "리타겟팅" }
+};
+var STAGE_NAMES = ["", "1단 상품 도착", "2단 장바구니", "3단 배송비 안내", "4단 결제 입력", "5단 구매 완료"];
+
+function cleanVal(dim, val) {
+  var s = String(val);
+  return LABELS[dim] && LABELS[dim].hasOwnProperty(s) ? s : "all";
+}
+
+function go(patch) {
+  if (patch) {
+    if (patch.hasOwnProperty("dev")) { S.dev = cleanVal("dev", patch.dev); }
+    if (patch.hasOwnProperty("wk"))  { S.wk  = cleanVal("wk",  patch.wk); }
+    if (patch.hasOwnProperty("vis")) { S.vis = cleanVal("vis", patch.vis); }
+    if (patch.hasOwnProperty("ch"))  { S.ch  = cleanVal("ch",  patch.ch); }
+    if (patch.hasOwnProperty("modalStage")) {
+      var m = Number(patch.modalStage) || 0;
+      S.modalStage = (m >= 1 && m <= 5) ? m : 0;
+    }
+  }
+  render();
+}
+
+function condLabel() {
+  var parts = [];
+  if (S.dev !== "all") { parts.push(LABELS.dev[S.dev]); }
+  if (S.wk !== "all")  { parts.push(LABELS.wk[S.wk]); }
+  if (S.vis !== "all") { parts.push(LABELS.vis[S.vis]); }
+  if (S.ch !== "all")  { parts.push(LABELS.ch[S.ch]); }
+  return parts.length ? parts.join(" · ") : "전체";
+}
+
+function sideTitleLabel(cnt) {
+  var parts = [];
+  if (S.dev !== "all") { parts.push(S.dev === "mobile" ? "모바일" : "PC"); }
+  if (S.wk !== "all")  { parts.push(S.wk + "주"); }
+  if (S.vis !== "all") { parts.push(S.vis === "new" ? "신규" : "재방문"); }
+  if (S.ch !== "all")  { parts.push(S.ch === "search" ? "검색" : (S.ch === "sns" ? "SNS" : "리타겟")); }
+  if (parts.length >= 3) {
+    return "단면 집계 (" + parts.join("·") + " · " + cnt + "건)";
+  }
+  if (parts.length === 2) {
+    return "단면 집계 (" + condLabel() + " · " + cnt + "건)";
+  }
+  return "선택 단면 집계 (" + condLabel() + " · " + cnt + "건)";
+}
+
+function buildModalContent(stage, a) {
+  var isMob = (S.dev === "mobile") || (S.dev === "all" && stage === 3);
+  var devTxt = S.dev === "pc" ? "PC" : (S.dev === "mobile" ? "모바일" : (stage === 3 ? "모바일 중심" : "전체 기기"));
+  var st = D26.DATA.stages[stage - 1];
+  var reached = a.vals[stage - 1];
+  var nextVal = stage < 5 ? a.vals[stage] : a.s5;
+  var dropCnt = stage < 5 ? a.dropCounts[stage - 1] : 0;
+  var dropPct = stage < 5 ? a.drops[stage - 1] : a.convRate;
+
+  document.getElementById("ev-title").textContent = st.evNo + " · " + STAGE_NAMES[stage] + " 고객 화면 (" + devTxt + ")";
+  var stamp = document.getElementById("ev-stamp");
+  if (stage === a.maxDrop) {
+    stamp.textContent = "현재 단면 최대 이탈 구간";
+    stamp.className = "stamp";
+  } else {
+    stamp.textContent = stage === 5 ? "최종 결제 완료" : "보조 확인 구간";
+    stamp.className = "stamp stamp-green";
+  }
+
+  var statText = stage < 5
+    ? "조건 [" + condLabel() + "] · 도달 " + D26.fmt(reached) + "명 → 다음 단 " + D26.fmt(nextVal) + "명 (이탈 " + D26.fmt(dropCnt) + "명 · " + dropPct + "%)"
+    : "조건 [" + condLabel() + "] · 최종 구매 " + D26.fmt(a.s5) + "건 · 매출 " + D26.fmtMoney(a.rev) + " (전환율 " + a.convRate + "%)";
+  document.getElementById("ev-stat").textContent = statText;
+
+  var bar = document.getElementById("ev-mock-bar");
+  var scr = document.getElementById("ev-mock-scr");
+  var list = document.getElementById("ev-list");
+  var diag = document.getElementById("ev-diag");
+
+  var html = "", items = [], diagTxt = "";
+  if (stage === 3 && S.dev !== "pc") {
+    bar.textContent = "m.marugyeol-home.example / 주문서 3단";
+    html = '<div><strong>마루결 오크 4인 식탁 · 250,000원</strong></div>' +
+      '<div><span class="badge badge-green">무료배송*</span> <span class="c-ink2">1단 상단 표기</span></div>' +
+      '<div class="mock-alert"><strong>3단 주소 입력 후 첫 노출 비용</strong><br>대형 화물 배송비: +65,000원<br>계단·설치 추가비(착불): +25,000원<br><strong class="c-red">최종 부담액: 340,000원 (+36%)</strong></div>' +
+      '<div class="mock-cta">340,000원 결제 계속</div>';
+    items = [
+      "1단 상품 상세 상단에 소품용 '무료배송*' 배지가 그대로 노출됨.",
+      "배송지 입력을 마친 3단에서 상품가 36%인 90,000원 추가 비용이 처음 표시됨.",
+      "3월 9일(2주차) 모바일 v4.12 배포 직후 3단 이탈률이 78.3%에서 92.4%로 급등."
+    ];
+    diagTxt = "진단: 광고가 아니라 3단 배송비 지연 공개가 현재 조건에서 " + D26.fmt(dropCnt) + "명(" + dropPct + "%)을 이탈시킴.";
+  } else if (stage === 4 && S.dev === "mobile") {
+    bar.textContent = "m.marugyeol-home.example / 결제 4단";
+    html = '<div><strong>모바일 간편결제 입력 · 총 340,000원</strong></div>' +
+      '<div class="mock-ok"><strong>간편결제 기본 지원</strong><br>생체 인증 1회로 결제 완료 가능<br>현재 조건 4단 이탈률 ' + a.drops[3] + '% (PC 92.2% 대비 양호)</div>' +
+      '<div class="mock-alert">이미 3단에서 ' + a.drops[2] + '%(' + D26.fmt(a.dropCounts[2]) + '명)가 이탈해 4단 도달 인원 자체가 급감</div>' +
+      '<div class="mock-cta">간편결제 진행</div>';
+    items = [
+      "모바일 4단은 간편결제를 지원해 현재 조건 이탈률이 " + a.drops[3] + "% 수준으로 안정적.",
+      "3단 배송비 장벽을 넘은 고객(" + D26.fmt(a.s4) + "명) 중 " + D26.fmt(a.s5) + "명이 구매를 완료함.",
+      "모바일 매출 급락의 주원인은 4단 결제가 아니라 직전 3단 배송비 안내."
+    ];
+    diagTxt = "진단: 모바일은 4단(이탈 " + a.drops[3] + "%)이 아니라 3단 배송비 안내(" + a.drops[2] + "%)가 핵심 구멍.";
+  } else if (stage === 4) {
+    bar.textContent = "www.marugyeol-home.example / 결제 4단";
+    html = '<div><strong>결제 수단 입력 · 총 250,000원</strong></div>' +
+      '<div class="mock-alert"><strong>PC 구형 카드사 인증 팝업 차단</strong><br>무이자 할부 선택 시 보안 플러그인 호출<br>브라우저 팝업 차단 시 결제창 멈춤</div>' +
+      '<div class="mock-ok">모바일은 간편결제 지원으로 4단 이탈 66.7% 수준 유지</div>' +
+      '<div class="mock-cta">카드 인증 팝업 다시 열기</div>';
+    items = [
+      "PC는 1단에서 배송비를 미리 고지해 3단 이탈률이 50.5%로 낮고 4단 도달 인원이 많음.",
+      "PC 4단 결제창에서 구형 카드 인증 팝업 차단으로 92.2%가 결제를 마치지 못함.",
+      "전체 합계에서는 PC 4단 모수(1,800명)가 커서 결제 단이 1위(84.5%)처럼 보임."
+    ];
+    diagTxt = "진단: PC 4단 간편결제 기본화(처분 02)가 병행 과제. 모바일 주범은 3단.";
+  } else if (stage === 1) {
+    bar.textContent = (isMob ? "m." : "www.") + "marugyeol-home.example / 상품 상세 1단";
+    html = '<div><strong>마루결 오크 4인 식탁</strong></div>' +
+      '<div class="mock-ok">이사철 특가 250,000원<br>원목 규격 · 실측 사진 · 리뷰 184건<br>장바구니 전환율 ' + a.cartRate + '% (목표 25.0%)</div>' +
+      '<div class="mock-cta">옵션 선택 · 장바구니 담기</div>';
+    items = [
+      "광고 클릭률 " + a.ctr + "%로 목표(2.50%)를 초과 달성함.",
+      "1단→2단 장바구니 담기율 " + a.cartRate + "%로 목표(25.0%)를 웃돔.",
+      "광고 소재와 상품 상세 첫 화면의 설득력은 정상 범위."
+    ];
+    diagTxt = "진단: 1단 유입·설득 단계는 정상(무혐의). 누수는 3단 이후에 집중됨.";
+  } else if (stage === 2) {
+    bar.textContent = (isMob ? "m." : "www.") + "marugyeol-home.example / 장바구니 2단";
+    html = '<div><strong>장바구니 (1건 선택)</strong></div>' +
+      '<div class="mock-ok">오크 4인 식탁 · 월넛 색상<br>상품 합계: 250,000원<br>배송비: 주문서에서 확인</div>' +
+      '<div class="mock-cta">주문서 작성(3단)으로 이동</div>';
+    items = [
+      "장바구니 단계에서는 배송비가 '주문서에서 확인'으로 가려져 있음.",
+      "장바구니 → 배송비 안내 도달률은 정상 수준(이탈 " + a.drops[1] + "%).",
+      "배송비 산정 시점이 3단으로 밀려 있어 고객이 가격 변동을 예측하지 못함."
+    ];
+    diagTxt = "진단: 2단 자체 이탈률(" + a.drops[1] + "%)은 가장 낮음. 문제는 직후 3단.";
+  } else if (stage === 3 && S.dev === "pc") {
+    var pcPass = (100 - Number(a.drops[2])).toFixed(1);
+    bar.textContent = "www.marugyeol-home.example / PC 주문서 3단";
+    html = '<div><strong>PC 주문서 · 배송비 확인</strong></div>' +
+      '<div class="mock-ok">1단 우측 영역에서 화물비 65,000원 사전 고지됨<br>3단 추가 충격 없음 · 4단 통과율 ' + pcPass + '%</div>' +
+      '<div class="mock-cta">결제 수단 입력(4단)으로 이동</div>';
+    items = [
+      "PC 화면은 1단 상품 상세 오른쪽에 화물 배송비가 미리 표시됨.",
+      "이미 배송비를 확인한 고객이 진입해 현재 조건 3단 이탈률은 " + a.drops[2] + "%로 안정적.",
+      "PC의 진짜 병목은 직후 4단 결제 입력(이탈 " + a.drops[3] + "%)."
+    ];
+    diagTxt = "진단: PC 3단이 증명하듯 배송비 사전 고지만 복구해도 3단 이탈이 크게 줄어듦.";
+  } else {
+    bar.textContent = (isMob ? "m." : "www.") + "marugyeol-home.example / 주문 완료 5단";
+    html = '<div><strong>주문이 접수되었습니다</strong></div>' +
+      '<div class="mock-ok">평균 객단가: 250,000원<br>조건 내 구매: ' + D26.fmt(a.s5) + '건<br>매출 합계: ' + D26.fmtMoney(a.rev) + '</div>' +
+      '<div class="mock-cta">배송 일정 확인</div>';
+    items = [
+      "3단 배송비 장벽을 넘은 모바일 고객은 4단에서 33.3%가 구매 완료.",
+      "모바일 3단 이탈을 1주차 수준 이하(72%)로 되돌리면 월 매출 +7,500만 원 회복.",
+      "광고비 추가 투입보다 구매 화면 수정의 회수 속도가 압도적으로 빠름."
+    ];
+    diagTxt = "진단: 5단 완료율 회복의 최우선 과제는 3단 배송비 안내 개편.";
+  }
+
+  scr.innerHTML = html;
+  list.innerHTML = items.map(function (t) { return "<li>" + t + "</li>"; }).join("");
+  diag.textContent = diagTxt;
+}
+
+function render() {
+  var a = D26.agg(S);
+  var btns = document.querySelectorAll(".flt-btn[data-dim]");
+  var i, b, dim, val;
+  for (i = 0; i < btns.length; i++) {
+    b = btns[i];
+    dim = b.getAttribute("data-dim");
+    val = b.getAttribute("data-val");
+    if (String(S[dim]) === val) { b.classList.add("is-on"); } else { b.classList.remove("is-on"); }
+  }
+
+  var v = document.getElementById("s4-verdict");
+  var shiftBox = document.getElementById("s4-shift-box");
+  var shiftBadge = document.getElementById("s4-shift-badge");
+  var pin = document.getElementById("leak-pin");
+  var openBtn = document.getElementById("s4-open-leak");
+
+  if (a.count === 0) {
+    v.className = "verdict is-empty";
+    v.textContent = "선택 조건 [" + condLabel() + "] 유입 기록 0건 · 리타겟팅은 재방문 고객 대상 매체입니다";
+    shiftBox.className = "shift-box";
+    document.getElementById("s4-cur-max").innerHTML = "현재 단면: <strong>기록 없음 (0건)</strong>";
+    shiftBadge.className = "badge badge-muted";
+    shiftBadge.textContent = "해당 자료 없음";
+    pin.classList.add("is-hidden");
+    openBtn.disabled = true;
+    openBtn.textContent = "열 수 있는 고객 화면 없음";
+  } else {
+    var moved = a.maxDrop !== 4;
+    var maxRate = a.drops[a.maxDrop - 1];
+    var maxCnt = a.dropCounts[a.maxDrop - 1];
+    v.className = moved ? "verdict is-shift" : "verdict";
+    if (moved) {
+      v.textContent = "구멍 이동 [" + condLabel() + "]: 4단(" + a.drops[3] + "%) → " + STAGE_NAMES[a.maxDrop] + " (" + maxRate + "%, " + D26.fmt(maxCnt) + "명 이탈)";
+    } else {
+      v.textContent = "현재 조건 [" + condLabel() + " · " + a.count + "건]: 최대 이탈 = " + STAGE_NAMES[a.maxDrop] + " (" + maxRate + "%) · 단을 눌러 화면 확인";
+    }
+    shiftBox.className = moved ? "shift-box is-shift" : "shift-box";
+    document.getElementById("s4-cur-max").innerHTML = "현재 단면: <strong class=\"" + (moved ? "c-red" : "c-navy") + "\">" + STAGE_NAMES[a.maxDrop] + " (" + maxRate + "%)</strong>";
+    shiftBadge.className = moved ? "badge badge-red" : "badge badge-navy";
+    shiftBadge.textContent = moved ? "구멍 위치 이동" : "전체 기준과 동일";
+    pin.classList.remove("is-hidden");
+    pin.style.transform = "translateY(" + ((a.maxDrop - 1) * 74) + "px)";
+    openBtn.disabled = false;
+    openBtn.textContent = STAGE_NAMES[a.maxDrop] + " 고객 화면 열기";
+  }
+
+  document.getElementById("s4-side-title").textContent = sideTitleLabel(a.count);
+  document.getElementById("k-cost").textContent = D26.fmtMoney(a.cost);
+  var kCtr = document.getElementById("k-ctr");
+  kCtr.textContent = a.ctr + "%";
+  kCtr.classList.toggle("c-green", a.count > 0 && Number(a.ctr) >= 2.5);
+  document.getElementById("k-ord").textContent = D26.fmt(a.s5) + "건";
+  document.getElementById("k-rev").textContent = D26.fmtMoney(a.rev);
+  document.getElementById("s4-roas-txt").textContent = "ROAS " + a.roas + "%";
+
+  var rows = document.querySelectorAll(".f-stage");
+  for (i = 0; i < 5; i++) {
+    var stNo = i + 1;
+    var row = rows[i];
+    var bf = document.getElementById("bf-" + stNo);
+    var cnt = document.getElementById("cnt-" + stNo);
+    var drp = document.getElementById("drp-" + stNo);
+    var ratio = (a.s1 > 0) ? Math.max(a.vals[i] / a.s1, a.vals[i] > 0 ? 0.025 : 0) : 0;
+    bf.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    var isLeak = (a.count > 0 && stNo === a.maxDrop);
+    if (isLeak) {
+      row.classList.add("is-leak");
+      bf.classList.add("is-leak");
+    } else {
+      row.classList.remove("is-leak");
+      bf.classList.remove("is-leak");
+    }
+    cnt.textContent = D26.fmt(a.vals[i]) + "명";
+    drp.textContent = stNo < 5 ? ("이탈 " + a.drops[i] + "%") : ("전환 " + a.convRate + "%");
+  }
+
+  var sheet = document.getElementById("ev-sheet");
+  if (S.modalStage >= 1 && S.modalStage <= 5 && a.count > 0) {
+    buildModalContent(S.modalStage, a);
+    sheet.hidden = false;
+  } else {
+    S.modalStage = 0;
+    sheet.hidden = true;
+  }
+}
+
+D26.s4Probe = function () {
+  var a = D26.agg(S);
+  var rate = a.maxDrop ? a.drops[a.maxDrop - 1] : "0.0";
+  return "dev=" + S.dev + ";wk=" + S.wk + ";vis=" + S.vis + ";ch=" + S.ch +
+    ";s1=" + a.s1 + ";s5=" + a.s5 + ";max=" + a.maxDrop + ";rate=" + rate + ";modal=" + S.modalStage;
+};
+
+document.querySelector(".flt-bar").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b) { return; }
+  if (b.id === "f-reset") {
+    go({ dev: "all", wk: "all", vis: "all", ch: "all", modalStage: 0 });
+    return;
+  }
+  var dim = b.getAttribute("data-dim");
+  var val = b.getAttribute("data-val");
+  if (dim && val) {
+    var p = { modalStage: 0 };
+    p[dim] = val;
+    go(p);
+  }
+});
+
+document.querySelector(".funnel-card").addEventListener("click", function (e) {
+  var b = e.target.closest(".f-stage");
+  if (!b) { return; }
+  if (D26.agg(S).count === 0) { return; }
+  go({ modalStage: Number(b.getAttribute("data-stage")) });
+});
+
+document.getElementById("s4-open-leak").addEventListener("click", function () {
+  var a = D26.agg(S);
+  if (a.count > 0 && a.maxDrop) { go({ modalStage: a.maxDrop }); }
+});
+
+document.getElementById("ev-close").addEventListener("click", function () {
+  go({ modalStage: 0 });
+});
+
+document.getElementById("ev-sheet").addEventListener("click", function (e) {
+  if (e.target === this) { go({ modalStage: 0 }); }
+});
+
+PH.onHide(function () {
+  if (S.modalStage !== 0) { S.modalStage = 0; render(); }
+});
+
+PH.onShow(function () {
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

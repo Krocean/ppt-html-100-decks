@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>필기 태블릿의 세 가지 불만</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-grid {
+    position: absolute;
+    left: 56px;
+    top: 162px;
+    width: 1168px;
+    height: 404px;
+    display: flex;
+    gap: 26px;
+  }
+  .pain-card {
+    flex: 1 1 0%;
+    height: 404px;
+    padding: 28px 26px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    background: var(--kn-surface);
+    border: 1px solid var(--kn-line);
+    border-radius: 12px;
+  }
+  .pain-card.is-focus {
+    background: var(--kn-surface2);
+    border: 2px solid var(--kn-accent);
+  }
+  .pain-top {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pain-tag {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--kn-warn);
+  }
+  .pain-num {
+    display: block;
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--kn-ink);
+  }
+  .pain-copy {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--kn-ink);
+  }
+  .pain-sub {
+    display: block;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--kn-ink2);
+  }
+  .pain-ans {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--kn-bg);
+    border: 1px solid var(--kn-line);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--kn-ink-dim);
+  }
+  .pain-card.is-revealed .pain-ans {
+    border-color: var(--kn-accent);
+    color: var(--kn-accent);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="kn-slide">
+  <header class="kn-top">
+    <div class="kn-kicker kn-tnum"><i></i>02 / 문제</div>
+    <div class="kn-brand">서엽 5.9</div>
+  </header>
+  <h1 class="kn-h1">손이 기억하는 불만은 세 가지뿐입니다</h1>
+
+  <main class="s2-grid chk-box">
+    <button type="button" id="pain-weight" class="pain-card ph-frag" data-pain="weight">
+      <span class="pain-top">
+        <span class="pain-tag kn-tnum">01 · 무게</span>
+        <span class="pain-num kn-tnum">620 g</span>
+        <span class="pain-copy">한 손으로 서른 분을 못 버팁니다</span>
+        <span class="pain-sub">일반 11형 태블릿과 보호 덮개 예시 기준</span>
+      </span>
+      <span class="pain-ans kn-tnum" data-ans="서엽 5.9 · 348 g (-272 g)">눌러서 서엽 5.9 수치 보기</span>
+    </button>
+
+    <button type="button" id="pain-glare" class="pain-card ph-frag" data-pain="glare">
+      <span class="pain-top">
+        <span class="pain-tag kn-tnum">02 · 눈부심</span>
+        <span class="pain-num kn-tnum">11.8%</span>
+        <span class="pain-copy">형광등 아래서 글자보다 얼굴이 보입니다</span>
+        <span class="pain-sub">광택 유리 반사율과 450 nit 백라이트 예시</span>
+      </span>
+      <span class="pain-ans kn-tnum" data-ans="서엽 5.9 · 4.2% · 백라이트 0 nit">눌러서 서엽 5.9 수치 보기</span>
+    </button>
+
+    <button type="button" id="pain-charge" class="pain-card ph-frag" data-pain="charge">
+      <span class="pain-top">
+        <span class="pain-tag kn-tnum">03 · 충전</span>
+        <span class="pain-num kn-tnum">365회</span>
+        <span class="pain-copy">생각이 끊길 때마다 선을 찾습니다</span>
+        <span class="pain-sub">매일 충전하는 1년 기준 횟수</span>
+      </span>
+      <span class="pain-ans kn-tnum" data-ans="서엽 5.9 · 연 17회 (21일마다)">눌러서 서엽 5.9 수치 보기</span>
+    </button>
+  </main>
+
+  <footer class="kn-bar">
+    <button type="button" id="btn-compare" class="kn-btn">서엽 5.9 수치 모두 보기</button>
+    <button type="button" id="btn-frag-next" class="kn-btn is-primary" data-next>다음 항목 →</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { focus: "", compare: 0 };
+var cards = document.querySelectorAll(".pain-card");
+var cmpBtn = document.getElementById("btn-compare");
+
+function render() {
+  for (var i = 0; i < cards.length; i++) {
+    var k = cards[i].getAttribute("data-pain");
+    var isFoc = S.focus === k;
+    var showAns = S.compare === 1 || isFoc;
+    cards[i].classList.toggle("is-focus", isFoc);
+    cards[i].classList.toggle("is-revealed", showAns);
+    var ansEl = cards[i].querySelector(".pain-ans");
+    ansEl.textContent = showAns ? ansEl.getAttribute("data-ans") : "눌러서 서엽 5.9 수치 보기";
+  }
+  cmpBtn.classList.toggle("is-on", S.compare === 1);
+  cmpBtn.textContent = S.compare === 1 ? "불만만 보기" : "서엽 5.9 수치 모두 보기";
+}
+
+for (var i = 0; i < cards.length; i++) {
+  (function (c) {
+    c.addEventListener("click", function () {
+      var k = c.getAttribute("data-pain");
+      S.focus = S.focus === k ? "" : k;
+      render();
+    });
+  }(cards[i]));
+}
+
+cmpBtn.addEventListener("click", function () {
+  S.compare = S.compare === 1 ? 0 : 1;
+  render();
+});
+
+PH.onShow(render);
+
+K28.probe = function () {
+  return "focus=" + S.focus + ";compare=" + S.compare + ";shown=" + document.querySelectorAll(".ph-frag.is-on").length;
+};
+K28.zero = function () {
+  S.focus = "";
+  S.compare = 0;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

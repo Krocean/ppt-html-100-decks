@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>이번 주 한 줄</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* 1장: 이번 주 한 줄 */
+  .lbl-left {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  #one {
+    position: absolute;
+    left: 0;
+    top: 30px;
+    width: 640px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.38;
+    letter-spacing: -1.5px;
+    word-spacing: -2px;
+    color: #222222;
+  }
+
+  #ev {
+    position: absolute;
+    left: 0;
+    top: 130px;
+    width: 640px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #ev li {
+    display: flex;
+    align-items: flex-start;
+    font-size: 20px;
+    line-height: 1.38;
+    color: #222222;
+    margin-bottom: 6px;
+  }
+
+  #ev li:last-child {
+    margin-bottom: 0;
+  }
+
+  .ev-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-top: 2px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    border: 1px solid #BFBFBF;
+    border-radius: 2px;
+    background: #F2F2F2;
+    color: #222222;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .ev-txt {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  #trend {
+    position: absolute;
+    left: 0;
+    top: 320px;
+    width: 640px;
+    height: 204px;
+    background: #FFFFFF;
+  }
+
+  #trend svg {
+    display: block;
+    width: 640px;
+    height: 204px;
+  }
+
+  .foot-left {
+    position: absolute;
+    left: 0;
+    top: 530px;
+  }
+
+  /* 오른쪽: 48주차 숙제 2건의 답 (도장 자리 x >= 1070, y <= 34 비움) */
+  .lbl-right {
+    position: absolute;
+    left: 664px;
+    top: 0;
+  }
+
+  .hw-card {
+    position: absolute;
+    left: 664px;
+    width: 535px;
+    height: 248px;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #BFBFBF;
+    background: #FFFFFF;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #hw-a {
+    top: 34px;
+  }
+
+  #hw-b {
+    top: 292px;
+  }
+
+  .hw-card.is-again {
+    border: 2px solid #C00000;
+    padding: 11px 13px;
+  }
+
+  .hw-card.is-done .hw-q,
+  .hw-card.is-done .hw-a,
+  .hw-card.is-done .hw-e {
+    color: #595959;
+  }
+
+  .hw-top {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .hw-top .stamp {
+    flex-shrink: 0;
+    margin-right: 10px;
+    margin-top: 2px;
+  }
+
+  .hw-q {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.32;
+    color: #222222;
+  }
+
+  .hw-a {
+    font-size: 18px;
+    line-height: 1.38;
+    color: #222222;
+    margin-top: 6px;
+  }
+
+  .hw-e {
+    font-size: 18px;
+    line-height: 1.3;
+    color: #595959;
+    white-space: nowrap;
+    margin-top: 4px;
+  }
+
+  .hw-acts {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+
+  .hw-acts .btn {
+    width: 120px;
+    height: 44px;
+    margin-right: 10px;
+  }
+
+  .hw-acts .btn:last-child {
+    margin-right: 0;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="kicker lbl-left">이번 주 한 줄</div>
+
+  <p id="one">신규 구독 <b id="k-new" class="tnum"></b>건, 전주 대비 <b id="k-newp" class="red tnum"></b>.<br>원인은 광고가 아니라 수·목 간편결제 오류입니다.</p>
+
+  <ol id="ev">
+    <li><span class="ev-no tnum">1</span><span class="ev-txt">유입은 줄지 않았습니다. 방문 <b id="k-visit" class="tnum"></b> (<span id="k-visitp" class="tnum"></span>), 결제 시도 <b id="k-try" class="tnum"></b>.</span></li>
+    <li><span class="ev-no tnum">2</span><span class="ev-txt">수·목 이틀, 간편결제 승인율이 <b id="k-rate" class="tnum"></b>로 떨어졌습니다. 이틀 동안 승인 <b id="k-lost" class="tnum"></b>건.</span></li>
+    <li><span class="ev-no tnum">3</span><span class="ev-txt">카드 승인은 그대로입니다 (<b id="k-card" class="tnum"></b>). 실패한 결제는 <b id="k-fail" class="tnum"></b>건입니다.</span></li>
+  </ol>
+
+  <div id="trend" data-zoom></div>
+
+  <div class="foot foot-left">이 덱의 회사와 숫자는 지어낸 예시입니다.</div>
+
+  <div class="kicker lbl-right">48주차 숙제 2건의 답</div>
+
+  <div id="hw-a" class="hw-card">
+    <div>
+      <div class="hw-top">
+        <span id="st-a" class="stamp">숙제</span>
+        <div class="hw-q">오피스 1kg 해지가 47주차에 왜 12건 늘었습니까</div>
+      </div>
+      <p class="hw-a">한 고객사의 지점 12곳이 계약 만료로 한꺼번에 해지했습니다. 다른 고객사의 해지는 평소와 같은 주 3건입니다.</p>
+      <p class="hw-e tnum">47주차 15건 = 일괄 12 + 평소 3</p>
+    </div>
+    <div class="hw-acts">
+      <button type="button" id="a-done" class="btn">끝냄</button>
+      <button type="button" id="a-again" class="btn">다시 숙제</button>
+    </div>
+  </div>
+
+  <div id="hw-b" class="hw-card">
+    <div>
+      <div class="hw-top">
+        <span id="st-b" class="stamp">숙제</span>
+        <div class="hw-q">친구 추천의 구독 시작률이 46 ~ 47주차에 왜 내려갔습니까</div>
+      </div>
+      <p class="hw-a">추천 쿠폰의 유효 기간을 30일에서 14일로 줄인 두 주였습니다. 48주차에 30일로 되돌리자 제자리로 돌아왔습니다.</p>
+      <p class="hw-e tnum">46주 9.6% · 47주 9.4% → 48주 <span id="k-ref48" class="tnum"></span> · 49주 <span id="k-ref49" class="tnum"></span></p>
+    </div>
+    <div class="hw-acts">
+      <button type="button" id="b-done" class="btn">끝냄</button>
+      <button type="button" id="b-again" class="btn">다시 숙제</button>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function cleanDec(raw) {
+  if (!Array.isArray(raw) || raw.length !== 2) { return ["", ""]; }
+  var out = ["", ""], i, v;
+  for (i = 0; i < 2; i++) {
+    v = raw[i];
+    out[i] = (v === "" || v === "done" || v === "again") ? v : "";
+  }
+  return out;
+}
+
+var S = {
+  dec: cleanDec(PH.kept("dec", ["", ""]))
+};
+
+function carryList() {
+  var out = [];
+  if (S.dec[0] === "again") { out.push("A"); }
+  if (S.dec[1] === "again") { out.push("B"); }
+  return out;
+}
+
+shSet("carry", carryList());
+
+var popIdx = -1;
+
+/* DATA에서 1장 숫자와 12주 막대 계산 */
+function fillNumbers() {
+  var pNew = WK.parts("new");
+  var pVisit = WK.parts("visit");
+  document.getElementById("k-new").textContent = pNew.bStr;
+  document.getElementById("k-newp").textContent = pNew.pStr;
+  document.getElementById("k-visit").textContent = pVisit.aStr + " \u2192 " + pVisit.bStr;
+  document.getElementById("k-visitp").textContent = pVisit.pStr;
+
+  var i, d, ch, tryA = 0, tryB = 0, cardA = 0, cardB = 0;
+  for (i = 0; i < DATA.ch.length; i++) {
+    ch = DATA.ch[i][0];
+    tryA += WK.node("new/" + ch + "/try").a;
+    tryB += WK.node("new/" + ch + "/try").b;
+    cardA += WK.node("new/" + ch + "/card").a;
+    cardB += WK.node("new/" + ch + "/card").b;
+  }
+  document.getElementById("k-try").textContent = WK.comma(tryA) + " \u2192 " + WK.comma(tryB);
+  document.getElementById("k-card").textContent = WK.comma(cardA) + " \u2192 " + WK.comma(cardB);
+
+  var te48Bad = 0, oe48Bad = 0, te49Bad = 0, oe49Bad = 0;
+  for (d = 0; d < 7; d++) {
+    var dtA = 0, doA = 0, dtB = 0, doB = 0;
+    for (i = 0; i < DATA.ch.length; i++) {
+      ch = DATA.ch[i][0];
+      dtA += DATA.cube.w48[ch].te[d];
+      doA += DATA.cube.w48[ch].oe[d];
+      dtB += DATA.cube.w49[ch].te[d];
+      doB += DATA.cube.w49[ch].oe[d];
+    }
+    if ((doA / dtA) - (doB / dtB) > 0.20) {
+      te48Bad += dtA;
+      oe48Bad += doA;
+      te49Bad += dtB;
+      oe49Bad += doB;
+    }
+  }
+  var rA = (oe48Bad / te48Bad * 100).toFixed(1) + "%";
+  var rB = (oe49Bad / te49Bad * 100).toFixed(1) + "%";
+  var lost = oe48Bad - oe49Bad;
+  var fail = te49Bad - oe49Bad;
+  document.getElementById("k-rate").textContent = rA + " \u2192 " + rB;
+  document.getElementById("k-lost").textContent = "\u25BC" + WK.comma(lost);
+  document.getElementById("k-fail").textContent = WK.comma(fail);
+
+  var refS1 = WK.node("new/ref/s1");
+  var refV = WK.node("new/ref/v");
+  document.getElementById("k-ref48").textContent = (refS1.a / refV.a * 100).toFixed(1) + "%";
+  document.getElementById("k-ref49").textContent = (refS1.b / refV.b * 100).toFixed(1) + "%";
+}
+
+function drawTrend() {
+  var wrap = document.getElementById("trend");
+  wrap.textContent = "";
+  var svg = PH.svg("svg", { width: 640, height: 204, viewBox: "0 0 640 204", role: "img", "aria-label": "신규 구독 12주 (38 ~ 49주차)" }, wrap);
+
+  var title = PH.svg("text", { x: 0, y: 18, fill: "#595959", "font-size": 18, "font-weight": 700, "font-family": "\"Malgun Gothic\", \"Noto Sans KR\", sans-serif" }, svg);
+  title.textContent = "신규 구독 12주 (38 ~ 49주차)";
+
+  var vals = DATA.trend;
+  var maxV = 0, i;
+  for (i = 0; i < vals.length; i++) {
+    if (vals[i] > maxV) { maxV = vals[i]; }
+  }
+
+  var baseY = 176;
+  var maxH = 120;
+  var barW = 34;
+  var gap = 18;
+  var step = barW + gap;
+  var startX = 17;
+
+  PH.svg("line", { x1: 0, y1: baseY, x2: 640, y2: baseY, stroke: "#BFBFBF", "stroke-width": 1 }, svg);
+
+  for (i = 0; i < vals.length; i++) {
+    var v = vals[i];
+    var h = Math.round((v / maxV) * maxH);
+    var x = startX + i * step;
+    var y = baseY - h;
+    var cx = x + barW / 2;
+    var isLast = (i === vals.length - 1);
+
+    PH.svg("rect", {
+      "class": "bar",
+      x: x,
+      y: y,
+      width: barW,
+      height: h,
+      fill: isLast ? "#C00000" : "#BFBFBF"
+    }, svg);
+
+    var wk = PH.svg("text", {
+      x: cx,
+      y: 198,
+      "text-anchor": "middle",
+      fill: isLast ? "#C00000" : "#595959",
+      "font-size": 18,
+      "font-weight": isLast ? 700 : 400,
+      "font-family": "\"Malgun Gothic\", \"Noto Sans KR\", sans-serif"
+    }, svg);
+    wk.textContent = String(38 + i);
+
+    if (i >= vals.length - 2) {
+      var valTxt = PH.svg("text", {
+        x: cx,
+        y: y - 7,
+        "text-anchor": "middle",
+        fill: isLast ? "#C00000" : "#222222",
+        "font-size": 18,
+        "font-weight": isLast ? 700 : 400,
+        "font-family": "\"Malgun Gothic\", \"Noto Sans KR\", sans-serif"
+      }, svg);
+      valTxt.textContent = WK.comma(v);
+    }
+  }
+}
+
+function renderCard(idx, cardId, stampId, doneId, againId) {
+  var st = S.dec[idx];
+  var card = document.getElementById(cardId);
+  var stamp = document.getElementById(stampId);
+  var btnDone = document.getElementById(doneId);
+  var btnAgain = document.getElementById(againId);
+
+  card.className = "hw-card" + (st === "done" ? " is-done" : (st === "again" ? " is-again" : ""));
+
+  var stCls = "stamp" + (st === "done" ? " stamp-done" : (st === "again" ? " stamp-again" : ""));
+  stamp.textContent = st === "done" ? "끝냄" : (st === "again" ? "다시 숙제" : "숙제");
+  stamp.className = stCls;
+  if (popIdx === idx) {
+    void stamp.offsetWidth;
+    stamp.className = stCls + " stamp-pop";
+  }
+
+  btnDone.className = "btn" + (st === "done" ? " is-on" : "");
+  btnAgain.className = "btn" + (st === "again" ? " is-warn" : "");
+}
+
+function render() {
+  renderCard(0, "hw-a", "st-a", "a-done", "a-again");
+  renderCard(1, "hw-b", "st-b", "b-done", "b-again");
+  popIdx = -1;
+}
+
+function decide(idx, val) {
+  S.dec[idx] = (S.dec[idx] === val) ? "" : val;
+  popIdx = idx;
+  PH.keep("dec", S.dec);
+  shSet("carry", carryList());
+  render();
+}
+
+document.getElementById("a-done").addEventListener("click", function () { decide(0, "done"); });
+document.getElementById("a-again").addEventListener("click", function () { decide(0, "again"); });
+document.getElementById("b-done").addEventListener("click", function () { decide(1, "done"); });
+document.getElementById("b-again").addEventListener("click", function () { decide(1, "again"); });
+
+WK.probe = function () {
+  var d0 = S.dec[0] || "-";
+  var d1 = S.dec[1] || "-";
+  var c = carryList();
+  return "dec=" + d0 + "," + d1 + ";carry=" + (c.length ? c.join(",") : "-");
+};
+
+PH.onShow(function () {
+  render();
+});
+
+fillNumbers();
+drawTrend();
+render();
+</script>
+</body>
+</html>

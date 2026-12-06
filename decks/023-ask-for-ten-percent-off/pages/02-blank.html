@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free" data-mode="quote" data-msg="">
+<head>
+<meta charset="utf-8">
+<title>10% 깎아 달라고 해 보세요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Slide 2 layout: left receipt (#rcpt) + right slips (#wayA..C) */
+  #rcpt {
+    position: absolute;
+    left: 40px;
+    top: 26px;
+    width: 470px;
+    height: 650px;
+    padding: 14px 28px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rcpt-title {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    letter-spacing: 0.28em;
+    padding-left: 0.28em;
+    margin-bottom: 6px;
+  }
+
+  .rcpt-meta {
+    font-size: 16px;
+    line-height: 1.35;
+    color: var(--c-ink2);
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+
+  .rcpt-meta + .rcpt-meta {
+    margin-bottom: 8px;
+  }
+
+  .rcpt-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 18px;
+    line-height: 26px;
+    padding: 6px 0;
+  }
+
+  .rcpt-unit {
+    color: var(--c-ink2);
+  }
+
+  .rcpt-rows {
+    padding-top: 6px;
+  }
+
+  .rcpt-row {
+    height: 64px;
+    margin-bottom: 0;
+  }
+
+  .rcpt-row-top {
+    display: grid;
+    grid-template-columns: 112px 188px 1fr;
+    align-items: center;
+    height: 40px;
+  }
+
+  .rcpt-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+
+  .rcpt-ctrl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .rcpt-val {
+    display: inline-block;
+    width: 96px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 30px;
+    white-space: nowrap;
+  }
+
+  .rcpt-val-fixed {
+    display: inline-block;
+    width: 96px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 30px;
+    color: var(--c-ink);
+  }
+
+  .rcpt-amt {
+    text-align: right;
+    font-size: 22px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .rcpt-note {
+    height: 24px;
+    line-height: 24px;
+    font-size: 18px;
+    color: var(--c-red);
+    width: 100%;
+  }
+
+  #rowt {
+    height: 34px;
+    margin-bottom: 6px;
+  }
+
+  #rowt .rcpt-row-top {
+    height: 34px;
+  }
+
+  .rcpt-sum-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0 4px;
+  }
+
+  .rcpt-sum-head {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .rcpt-sum-title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .rcpt-sum-sub {
+    font-size: 18px;
+    color: var(--c-ink2);
+    line-height: 1.25;
+  }
+
+  .rcpt-sum-input-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #sum {
+    width: 120px;
+    height: 60px;
+    padding: 0 6px;
+    border: 0;
+    border-bottom: 2px dashed var(--c-ink);
+    background: var(--c-paper);
+    color: var(--c-ink);
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 58px;
+    text-align: right;
+  }
+
+  #sum::placeholder {
+    color: var(--c-ink2);
+    opacity: 1;
+  }
+
+  #sum.is-ask {
+    color: var(--c-red);
+    border-bottom-color: var(--c-red);
+  }
+
+  .rcpt-won {
+    font-size: 22px;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+
+  #go {
+    height: 44px;
+    padding: 0 18px;
+  }
+
+  #sumnote {
+    height: 26px;
+    line-height: 26px;
+    font-size: 18px;
+    color: var(--c-ink2);
+    margin-bottom: 8px;
+    width: 100%;
+  }
+
+  #sumnote.is-red {
+    color: var(--c-red);
+    font-weight: 600;
+  }
+
+  #sumnote.is-ink {
+    color: var(--c-ink);
+  }
+
+  .rcpt-totals {
+    padding: 8px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .rcpt-tot-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .rcpt-tot-year {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
+  }
+
+  .rcpt-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .rcpt-disc {
+    font-size: 16px;
+    color: var(--c-ink2);
+    white-space: nowrap;
+  }
+
+  #reset {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 18px;
+  }
+
+  /* Right column */
+  .right-col {
+    position: absolute;
+    left: 550px;
+    top: 0;
+    width: 690px;
+    height: 720px;
+  }
+
+  .right-h1 {
+    position: absolute;
+    left: 0;
+    top: 22px;
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 42px;
+    color: var(--c-light);
+    white-space: nowrap;
+  }
+
+  .right-sub {
+    position: absolute;
+    left: 0;
+    top: 72px;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--c-light2);
+    white-space: nowrap;
+  }
+
+  .quick-bar {
+    position: absolute;
+    left: 0;
+    top: 108px;
+    width: 690px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .quick-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quick-label {
+    font-size: 18px;
+    color: var(--c-light2);
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+
+  .quick-btn {
+    width: 84px;
+    height: 44px;
+    padding: 0;
+    font-size: 20px;
+  }
+
+  #clr {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 18px;
+  }
+
+  #wayA { position: absolute; left: 0; top: 164px; }
+  #wayB { position: absolute; left: 0; top: 324px; }
+  #wayC { position: absolute; left: 0; top: 484px; }
+
+  .right-foot {
+    position: absolute;
+    left: 0;
+    top: 644px;
+    width: 690px;
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--c-light2);
+  }
+</style>
+</head>
+<body>
+  <section id="rcpt" class="paper paper-saw" aria-label="견적서">
+    <div class="rcpt-title">견 적 서</div>
+    <div class="rcpt-meta">온결포장(주) 영업2팀 표선우 과장 → 카페 모닥 본사 구매팀 귀중</div>
+    <div class="rcpt-meta">제 OG-2703-118 호 · 2027. 3. 9.</div>
+    <hr class="rule">
+    <div class="rcpt-item">
+      <span>13온스 이중벽 종이컵 · 전용 인쇄</span>
+      <span class="rcpt-unit">원/개</span>
+    </div>
+    <hr class="rule">
+
+    <div class="rcpt-rows">
+      <div id="rowq" class="rcpt-row">
+        <div class="rcpt-row-top">
+          <span class="rcpt-label">컵 본체</span>
+          <span class="rcpt-ctrl">
+            <button type="button" id="qm" class="btn step-btn" aria-label="월 수량 내리기">−</button>
+            <span id="vq" class="rcpt-val edit-num">30만 개</span>
+            <button type="button" id="qp" class="btn step-btn" aria-label="월 수량 올리기">+</button>
+          </span>
+          <span id="aq" class="rcpt-amt">102</span>
+        </div>
+        <div id="wq" class="rcpt-note" data-fit></div>
+      </div>
+
+      <div id="rowp" class="rcpt-row">
+        <div class="rcpt-row-top">
+          <span class="rcpt-label">
+            <span>인쇄</span>
+            <span id="chips" class="chips" aria-hidden="true">
+              <span class="chip chip-k"></span>
+              <span class="chip chip-o"></span>
+              <span class="chip chip-g"></span>
+            </span>
+          </span>
+          <span class="rcpt-ctrl">
+            <button type="button" id="pm" class="btn step-btn" aria-label="인쇄 도수 줄이기">−</button>
+            <span id="vp" class="rcpt-val edit-num">3도</span>
+            <button type="button" id="pp" class="btn step-btn" aria-label="인쇄 도수 늘리기">+</button>
+          </span>
+          <span id="ap" class="rcpt-amt">+18</span>
+        </div>
+        <div id="wp" class="rcpt-note" data-fit></div>
+      </div>
+
+      <div id="rowl" class="rcpt-row">
+        <div class="rcpt-row-top">
+          <span class="rcpt-label">납기</span>
+          <span class="rcpt-ctrl">
+            <button type="button" id="lm" class="btn step-btn" aria-label="납기 앞당기기">−</button>
+            <span id="vl" class="rcpt-val edit-num">2주</span>
+            <button type="button" id="lp" class="btn step-btn" aria-label="납기 늦추기">+</button>
+          </span>
+          <span id="al" class="rcpt-amt">+6</span>
+        </div>
+        <div id="wl" class="rcpt-note" data-fit></div>
+      </div>
+
+      <div id="rowt">
+        <div class="rcpt-row-top">
+          <span class="rcpt-label">약정</span>
+          <span class="rcpt-ctrl">
+            <span class="rcpt-val-fixed">12개월</span>
+          </span>
+          <span class="rcpt-amt">−6</span>
+        </div>
+      </div>
+    </div>
+
+    <hr class="rule-double">
+
+    <div class="rcpt-sum-row">
+      <div class="rcpt-sum-head">
+        <span class="rcpt-sum-title">합계</span>
+        <span class="rcpt-sum-sub">컵 한 개</span>
+      </div>
+      <div class="rcpt-sum-input-wrap">
+        <input id="sum" type="text" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" aria-label="합계 컵 한 개 원">
+        <span class="rcpt-won">원</span>
+        <button type="button" id="go" class="btn">찍기</button>
+      </div>
+    </div>
+    <div id="sumnote" data-fit>이 숫자를 고쳐 적어 보세요</div>
+
+    <hr class="rule">
+
+    <div class="rcpt-totals">
+      <div class="rcpt-tot-line">
+        <span>월 납품액</span>
+        <span id="mon">36,000,000원</span>
+      </div>
+      <div class="rcpt-tot-line rcpt-tot-year">
+        <span>연 총액 (12개월)</span>
+        <span id="year">432,000,000원</span>
+      </div>
+    </div>
+
+    <hr class="rule">
+
+    <div class="rcpt-foot">
+      <span class="rcpt-disc">부가세 별도 · 지어낸 예시</span>
+      <button type="button" id="reset" class="btn">첫 견적으로</button>
+    </div>
+  </section>
+
+  <section class="right-col" aria-label="요청 값에 닿는 길 셋">
+    <h1 class="right-h1">10% 깎아 달라고 해 보세요</h1>
+    <p class="right-sub">합계를 고쳐 적으면, 그 값에 닿는 길 셋을 견적서가 찍습니다.</p>
+
+    <div class="quick-bar">
+      <div class="quick-left">
+        <span class="quick-label">말로 받은 요청</span>
+        <button type="button" id="r5" class="btn-floor quick-btn">−5%</button>
+        <button type="button" id="r10" class="btn-floor quick-btn">−10%</button>
+        <button type="button" id="r15" class="btn-floor quick-btn">−15%</button>
+      </div>
+      <button type="button" id="clr" class="btn-floor" disabled>요청 지우기</button>
+    </div>
+
+    <article id="wayA" class="slip" data-state="blank">
+      <div class="slip-ear">
+        <div class="slip-code">길 가</div>
+        <div class="name">월 수량 올리기</div>
+        <div class="stamp stamp-sm" hidden>고름</div>
+      </div>
+      <div class="slip-body">
+        <div class="ln" data-fit></div>
+        <div class="ln" data-fit hidden></div>
+        <div class="ln" data-fit hidden></div>
+      </div>
+      <div class="slip-val">
+        <div class="res">—</div>
+        <div class="yr"></div>
+        <button type="button" id="pickA" class="btn pick-btn" disabled>이 길로</button>
+      </div>
+    </article>
+
+    <article id="wayB" class="slip" data-state="blank">
+      <div class="slip-ear">
+        <div class="slip-code">길 나</div>
+        <div class="name">인쇄를 2도로</div>
+        <div class="stamp stamp-sm" hidden>고름</div>
+      </div>
+      <div class="slip-body">
+        <div class="ln" data-fit></div>
+        <div class="ln" data-fit hidden></div>
+        <div class="ln" data-fit hidden></div>
+      </div>
+      <div class="slip-val">
+        <div class="res">—</div>
+        <div class="yr"></div>
+        <button type="button" id="pickB" class="btn pick-btn" disabled>이 길로</button>
+      </div>
+    </article>
+
+    <article id="wayC" class="slip" data-state="blank">
+      <div class="slip-ear">
+        <div class="slip-code">길 다</div>
+        <div class="name">납기를 3주로</div>
+        <div class="stamp stamp-sm" hidden>고름</div>
+      </div>
+      <div class="slip-body">
+        <div class="ln" data-fit></div>
+        <div class="ln" data-fit hidden></div>
+        <div class="ln" data-fit hidden></div>
+      </div>
+      <div class="slip-val">
+        <div class="res">—</div>
+        <div class="yr"></div>
+        <button type="button" id="pickC" class="btn pick-btn" disabled>이 길로</button>
+      </div>
+    </article>
+
+    <div class="right-foot">
+      <div>길마다 조건 하나만 바꾸고, 모자란 만큼만 월 수량을 올립니다.</div>
+      <div>이 값표의 바닥은 90원입니다(월 50만 개 · 1도 · 4주).</div>
+    </div>
+  </section>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var ROOT = document.documentElement;
+var EL = {
+  rowq: document.getElementById("rowq"),
+  rowp: document.getElementById("rowp"),
+  rowl: document.getElementById("rowl"),
+  qm: document.getElementById("qm"),
+  vq: document.getElementById("vq"),
+  qp: document.getElementById("qp"),
+  aq: document.getElementById("aq"),
+  wq: document.getElementById("wq"),
+  chips: document.getElementById("chips").children,
+  pm: document.getElementById("pm"),
+  vp: document.getElementById("vp"),
+  pp: document.getElementById("pp"),
+  ap: document.getElementById("ap"),
+  wp: document.getElementById("wp"),
+  lm: document.getElementById("lm"),
+  vl: document.getElementById("vl"),
+  lp: document.getElementById("lp"),
+  al: document.getElementById("al"),
+  wl: document.getElementById("wl"),
+  sum: document.getElementById("sum"),
+  go: document.getElementById("go"),
+  sumnote: document.getElementById("sumnote"),
+  mon: document.getElementById("mon"),
+  year: document.getElementById("year"),
+  reset: document.getElementById("reset"),
+  r5: document.getElementById("r5"),
+  r10: document.getElementById("r10"),
+  r15: document.getElementById("r15"),
+  clr: document.getElementById("clr"),
+  ways: {
+    a: { box: document.getElementById("wayA"), btn: document.getElementById("pickA") },
+    b: { box: document.getElementById("wayB"), btn: document.getElementById("pickB") },
+    c: { box: document.getElementById("wayC"), btn: document.getElementById("pickC") }
+  }
+};
+
+function fresh() {
+  return {
+    q: D23.BASE.q, p: D23.BASE.p, l: D23.BASE.l,
+    fq: D23.BASE.q, fp: D23.BASE.p, fl: D23.BASE.l,
+    ask: 0, pick: ""
+  };
+}
+
+function norm(o) {
+  if (!o || typeof o !== "object") { return null; }
+  var cur = { q: o.q, p: o.p, l: o.l };
+  var fr = { q: o.fq, p: o.fp, l: o.fl };
+  if (!D23.ok(cur) || !D23.ok(fr)) { return null; }
+  var fpPrice = D23.price(fr);
+  var hasAsk = typeof o.ask === "number" && Math.floor(o.ask) === o.ask && o.ask >= 1 && o.ask < fpPrice;
+  if (!hasAsk) {
+    return { q: cur.q, p: cur.p, l: cur.l, fq: cur.q, fp: cur.p, fl: cur.l, ask: 0, pick: "" };
+  }
+  var pk = o.pick || "";
+  if (pk === "") {
+    if (cur.q !== fr.q || cur.p !== fr.p || cur.l !== fr.l) { return null; }
+    return { q: cur.q, p: cur.p, l: cur.l, fq: fr.q, fp: fr.p, fl: fr.l, ask: o.ask, pick: "" };
+  }
+  if (pk !== "a" && pk !== "b" && pk !== "c") { return null; }
+  var w = D23.solve(fr, o.ask)[pk];
+  if (!w || !w.ok || w.q !== cur.q || w.p !== cur.p || w.l !== cur.l) { return null; }
+  return { q: cur.q, p: cur.p, l: cur.l, fq: fr.q, fp: fr.p, fl: fr.l, ask: o.ask, pick: pk };
+}
+
+var S = norm(PH.kept("st", null)) || fresh();
+var MSG = "";
+
+function setMsg(m) {
+  MSG = m || "";
+  ROOT.setAttribute("data-msg", MSG);
+}
+
+function getMode() {
+  if (S.ask === 0) { return "quote"; }
+  return S.pick ? "picked" : "ask";
+}
+
+function cloneS() {
+  return { q: S.q, p: S.p, l: S.l, fq: S.fq, fp: S.fp, fl: S.fl, ask: S.ask, pick: S.pick };
+}
+
+function share() {
+  D23.shSet("deal", { v: 1, q: S.q, p: S.p, l: S.l, ask: S.ask, pick: S.pick });
+}
+
+function save() {
+  PH.keep("st", cloneS());
+  share();
+}
+
+function signWon(d) {
+  return (d > 0 ? "+" : "−") + Math.abs(d) + "원";
+}
+
+function restartAnim(el, cls, delayMs) {
+  el.classList.remove(cls);
+  el.style.animationDelay = "";
+  if (PH.still()) { return; }
+  void el.offsetWidth;
+  if (delayMs) { el.style.animationDelay = delayMs + "ms"; }
+  el.classList.add(cls);
+}
+
+function setLinePair(el, leftText, rightText) {
+  el.hidden = false;
+  el.className = "ln";
+  el.textContent = "";
+  var s1 = document.createElement("span");
+  s1.textContent = leftText;
+  var s2 = document.createElement("span");
+  s2.className = "ln-diff";
+  s2.textContent = rightText;
+  el.appendChild(s1);
+  el.appendChild(s2);
+}
+
+function setLineText(el, cls, text) {
+  el.hidden = false;
+  el.className = "ln " + cls;
+  el.textContent = text;
+}
+
+function hideLine(el) {
+  el.hidden = true;
+  el.className = "ln";
+  el.textContent = "";
+}
+
+function renderSlip(k, idx, w, fr, opts) {
+  var item = EL.ways[k];
+  var box = item.box;
+  var btn = item.btn;
+  var nameEl = box.querySelector(".name");
+  var stampEl = box.querySelector(".stamp");
+  var lns = box.querySelectorAll(".ln");
+  var resEl = box.querySelector(".res");
+  var yrEl = box.querySelector(".yr");
+  var ref = S.ask > 0 ? fr : S;
+  var state = "blank";
+
+  if (k === "a") {
+    nameEl.textContent = "월 수량 올리기";
+  } else if (k === "b") {
+    nameEl.textContent = ref.p > 1 ? ("인쇄를 " + (ref.p - 1) + "도로") : "인쇄 줄이기";
+  } else {
+    nameEl.textContent = ref.l < 4 ? ("납기를 " + (ref.l + 1) + "주로") : "납기 늦추기";
+  }
+
+  if (S.ask === 0) {
+    state = "blank";
+    setLineText(lns[0], "ln-blank", "합계를 고쳐 적으면 여기에 찍힙니다");
+    hideLine(lns[1]);
+    hideLine(lns[2]);
+    resEl.textContent = "—";
+    yrEl.textContent = "";
+    btn.textContent = "이 길로";
+    btn.disabled = true;
+    stampEl.hidden = true;
+  } else if (!w) {
+    state = "none";
+    var noneMsg = k === "a" ? "월 수량이 이미 가장 큰 구간입니다" : (k === "b" ? "인쇄가 이미 1도입니다" : "납기가 이미 4주입니다");
+    setLineText(lns[0], "ln-blank", noneMsg);
+    hideLine(lns[1]);
+    hideLine(lns[2]);
+    resEl.textContent = "—";
+    yrEl.textContent = "";
+    btn.textContent = "이 길로";
+    btn.disabled = true;
+    stampEl.hidden = true;
+  } else {
+    var rows = [];
+    var diffs = [];
+    if (k === "b") {
+      var dp = D23.T.print[fr.p] - D23.T.print[w.p];
+      rows.push(["인쇄  " + fr.p + "도 → " + w.p + "도", "−" + dp]);
+      diffs.push(dp);
+    } else if (k === "c") {
+      var dl = D23.T.lead[fr.l] - D23.T.lead[w.l];
+      rows.push(["납기  " + fr.l + "주 → " + w.l + "주", "−" + dl]);
+      diffs.push(dl);
+    }
+    if (w.q !== fr.q) {
+      var dq = D23.T.body[fr.q] - D23.T.body[w.q];
+      rows.push(["월 수량  " + fr.q + "만 → " + w.q + "만 개", "−" + dq]);
+      diffs.push(dq);
+    }
+
+    var li = 0, r;
+    for (r = 0; r < rows.length; r++) {
+      setLinePair(lns[li++], rows[r][0], rows[r][1]);
+    }
+
+    if (w.ok) {
+      var eq = String(D23.price(fr));
+      for (r = 0; r < diffs.length; r++) { eq += " − " + diffs[r]; }
+      eq += " = " + w.price + "원" + (w.price === S.ask ? " · 요청 값 그대로" : (" · 요청보다 " + (S.ask - w.price) + "원 낮음"));
+      setLineText(lns[li++], "ln-eq", eq);
+      while (li < 3) { hideLine(lns[li++]); }
+
+      if (S.pick === k) {
+        state = "picked";
+        btn.textContent = "고르기 취소";
+        stampEl.hidden = false;
+      } else {
+        state = S.pick ? "dim" : "ok";
+        btn.textContent = "이 길로";
+        stampEl.hidden = true;
+      }
+      resEl.textContent = w.price + "원";
+      yrEl.textContent = "연 " + D23.eok(D23.year(w)) + " 원";
+      btn.disabled = false;
+    } else {
+      state = "short";
+      var miss = w.price - S.ask;
+      setLineText(lns[li++], "ln-short", "이 길 끝까지 가도 " + w.price + "원 · " + miss + "원 모자람");
+      while (li < 3) { hideLine(lns[li++]); }
+      resEl.textContent = "닿지 않음";
+      yrEl.textContent = "";
+      btn.textContent = "이 길로";
+      btn.disabled = true;
+      stampEl.hidden = true;
+    }
+  }
+
+  box.setAttribute("data-state", state);
+
+  if (opts && opts.waysAnim) {
+    var baseDelay = idx * 160;
+    var stepIdx = 0;
+    var j;
+    for (j = 0; j < lns.length; j++) {
+      if (!lns[j].hidden) {
+        restartAnim(lns[j], "anim-print", baseDelay + stepIdx * 70);
+        stepIdx++;
+      }
+    }
+    restartAnim(resEl, "anim-print", baseDelay + stepIdx * 70);
+    if (yrEl.textContent) {
+      restartAnim(yrEl, "anim-print", baseDelay + (stepIdx + 1) * 70);
+    }
+  } else {
+    var m;
+    for (m = 0; m < lns.length; m++) { lns[m].classList.remove("anim-print"); }
+    resEl.classList.remove("anim-print");
+    yrEl.classList.remove("anim-print");
+  }
+
+  if (opts && opts.stampKey === k && state === "picked") {
+    restartAnim(stampEl, "anim-stamp-pick", 0);
+  } else {
+    stampEl.classList.remove("anim-stamp-pick");
+  }
+}
+
+function render(opts) {
+  var mode = getMode();
+  var curP = D23.price(S);
+  var fr = { q: S.fq, p: S.fp, l: S.fl };
+  var ways = S.ask > 0 ? D23.solve(fr, S.ask) : { a: null, b: null, c: null };
+  var qs = D23.T.qs;
+  var atBase = (S.q === D23.BASE.q && S.p === D23.BASE.p && S.l === D23.BASE.l);
+
+  ROOT.setAttribute("data-mode", mode);
+  ROOT.setAttribute("data-msg", MSG);
+
+  /* Receipt rows */
+  EL.vq.textContent = S.q + "만 개";
+  EL.aq.textContent = String(D23.T.body[S.q]);
+  EL.wq.textContent = S.q !== D23.BASE.q ? ("첫 견적 30만 개 · " + signWon(D23.T.body[S.q] - D23.T.body[D23.BASE.q])) : "";
+  EL.qm.disabled = S.q <= qs[0];
+  EL.qp.disabled = S.q >= qs[qs.length - 1];
+
+  EL.vp.textContent = S.p + "도";
+  EL.ap.textContent = "+" + D23.T.print[S.p];
+  EL.wp.textContent = S.p !== D23.BASE.p ? ("첫 견적 3도 · " + signWon(D23.T.print[S.p] - D23.T.print[D23.BASE.p])) : "";
+  EL.pm.disabled = S.p <= 1;
+  EL.pp.disabled = S.p >= 3;
+  EL.chips[0].classList.toggle("is-off", S.p < 1);
+  EL.chips[1].classList.toggle("is-off", S.p < 2);
+  EL.chips[2].classList.toggle("is-off", S.p < 3);
+
+  var lpVal = D23.T.lead[S.l];
+  EL.vl.textContent = S.l + "주";
+  EL.al.textContent = lpVal > 0 ? ("+" + lpVal) : "0";
+  EL.wl.textContent = S.l !== D23.BASE.l ? ("첫 견적 2주 · " + signWon(lpVal - D23.T.lead[D23.BASE.l])) : "";
+  EL.lm.disabled = S.l <= 2;
+  EL.lp.disabled = S.l >= 4;
+
+  /* Sum input (approved exception: update value when unfocused) */
+  EL.sum.classList.toggle("is-ask", mode === "ask");
+  if (document.activeElement !== EL.sum) {
+    EL.sum.value = String(mode === "ask" ? S.ask : curP);
+  }
+
+  /* Sumnote */
+  EL.sumnote.className = "";
+  if (MSG === "nan") {
+    EL.sumnote.textContent = "원 단위 숫자로 적어 주세요";
+    EL.sumnote.className = "is-red";
+  } else if (MSG === "high") {
+    EL.sumnote.textContent = "지금 값 " + curP + "원보다 낮은 값을 적어 주세요";
+    EL.sumnote.className = "is-red";
+  } else if (mode === "ask") {
+    EL.sumnote.textContent = "지금 값 " + curP + "원에서 " + (curP - S.ask) + "원(" + D23.pct(curP, S.ask) + "%) 낮춘 요청";
+    EL.sumnote.className = "is-ink";
+  } else if (mode === "picked") {
+    if (curP === S.ask) {
+      EL.sumnote.textContent = "요청 " + S.ask + "원에 닿았습니다";
+    } else {
+      EL.sumnote.textContent = "요청 " + S.ask + "원보다 " + (S.ask - curP) + "원 낮습니다";
+    }
+    EL.sumnote.className = "is-ink";
+  } else if (atBase) {
+    EL.sumnote.textContent = "이 숫자를 고쳐 적어 보세요";
+  } else {
+    EL.sumnote.textContent = "첫 견적은 120원이었습니다";
+  }
+
+  /* Monthly & yearly totals */
+  EL.mon.textContent = D23.fmt(D23.month(S)) + "원";
+  EL.year.textContent = D23.fmt(D23.year(S)) + "원";
+
+  /* Clear ask button */
+  EL.clr.disabled = S.ask === 0;
+
+  /* Slips */
+  renderSlip("a", 0, ways.a, fr, opts);
+  renderSlip("b", 1, ways.b, fr, opts);
+  renderSlip("c", 2, ways.c, fr, opts);
+
+  /* Receipt changed-row animations */
+  if (opts && opts.prev) {
+    var d = 0;
+    if (opts.prev.q !== S.q) { restartAnim(EL.rowq, "anim-reprint", d); d += 110; }
+    else { EL.rowq.classList.remove("anim-reprint"); }
+    if (opts.prev.p !== S.p) { restartAnim(EL.rowp, "anim-reprint", d); d += 110; }
+    else { EL.rowp.classList.remove("anim-reprint"); }
+    if (opts.prev.l !== S.l) { restartAnim(EL.rowl, "anim-reprint", d); d += 110; }
+    else { EL.rowl.classList.remove("anim-reprint"); }
+    if (D23.price(opts.prev) !== curP) { restartAnim(EL.sum, "anim-pop", 0); }
+    else { EL.sum.classList.remove("anim-pop"); }
+  } else {
+    EL.rowq.classList.remove("anim-reprint");
+    EL.rowp.classList.remove("anim-reprint");
+    EL.rowl.classList.remove("anim-reprint");
+    EL.sum.classList.remove("anim-pop");
+  }
+}
+
+function setAsk(text) {
+  var v = D23.parseAsk(text);
+  var curP = D23.price(S);
+  if (isNaN(v) || v < 1) {
+    setMsg("nan");
+    render();
+    return;
+  }
+  if (v >= curP) {
+    setMsg("high");
+    render();
+    return;
+  }
+  S.fq = S.q; S.fp = S.p; S.fl = S.l;
+  S.ask = v; S.pick = "";
+  setMsg("");
+  save();
+  render({ waysAnim: true });
+}
+
+function pick(k) {
+  if (S.ask <= 0 || (k !== "a" && k !== "b" && k !== "c")) { return; }
+  var prev = { q: S.q, p: S.p, l: S.l };
+  if (S.pick === k) {
+    S.q = S.fq; S.p = S.fp; S.l = S.fl; S.pick = "";
+    setMsg("");
+    save();
+    render({ prev: prev });
+    return;
+  }
+  var w = D23.solve({ q: S.fq, p: S.fp, l: S.fl }, S.ask)[k];
+  if (!w || !w.ok) { return; }
+  S.q = w.q; S.p = w.p; S.l = w.l; S.pick = k;
+  setMsg("");
+  save();
+  render({ prev: prev, stampKey: k });
+}
+
+function step(key, dir) {
+  var prev = { q: S.q, p: S.p, l: S.l };
+  if (key === "q") {
+    var idx = D23.T.qs.indexOf(S.q) + dir;
+    if (idx < 0 || idx >= D23.T.qs.length) { return; }
+    S.q = D23.T.qs[idx];
+  } else if (key === "p") {
+    var np = S.p + dir;
+    if (np < 1 || np > 3) { return; }
+    S.p = np;
+  } else if (key === "l") {
+    var nl = S.l + dir;
+    if (nl < 2 || nl > 4) { return; }
+    S.l = nl;
+  } else {
+    return;
+  }
+  S.fq = S.q; S.fp = S.p; S.fl = S.l;
+  S.ask = 0; S.pick = "";
+  setMsg("");
+  save();
+  render({ prev: prev });
+}
+
+function clearAsk() {
+  if (S.ask === 0) { return; }
+  S.fq = S.q; S.fp = S.p; S.fl = S.l;
+  S.ask = 0; S.pick = "";
+  setMsg("");
+  save();
+  render();
+}
+
+function reset() {
+  var prev = { q: S.q, p: S.p, l: S.l };
+  S = fresh();
+  setMsg("");
+  PH.keep("st", null);
+  share();
+  render({ prev: prev });
+}
+
+/* Probe & test helpers */
+D23.probe = function () {
+  var mode = getMode();
+  var a = "", b = "", c = "";
+  if (S.ask > 0) {
+    var w = D23.solve({ q: S.fq, p: S.fp, l: S.fl }, S.ask);
+    a = D23.way(w.a);
+    b = D23.way(w.b);
+    c = D23.way(w.c);
+  }
+  return "mode=" + mode + ";cur=" + S.q + "/" + S.p + "/" + S.l +
+    ";sum=" + D23.price(S) + ";ask=" + S.ask + ";pick=" + S.pick +
+    ";a=" + a + ";b=" + b + ";c=" + c;
+};
+
+D23.go = function (spec) {
+  S = fresh();
+  setMsg("");
+  var parts = String(spec || "").split(";"), i, kv, k, v;
+  for (i = 0; i < parts.length; i++) {
+    if (!parts[i]) { continue; }
+    kv = parts[i].split("=");
+    k = kv[0]; v = kv.slice(1).join("=");
+    if (k === "cur") {
+      var p = v.split("/");
+      var c = { q: Number(p[0]), p: Number(p[1]), l: Number(p[2]) };
+      if (D23.ok(c)) {
+        S.q = S.fq = c.q; S.p = S.fp = c.p; S.l = S.fl = c.l;
+      }
+    } else if (k === "ask") {
+      var av = D23.parseAsk(v);
+      if (!isNaN(av) && av >= 1 && av < D23.price(S)) {
+        S.fq = S.q; S.fp = S.p; S.fl = S.l; S.ask = av; S.pick = "";
+      }
+    } else if (k === "pick") {
+      if (S.ask > 0 && (v === "a" || v === "b" || v === "c")) {
+        var w = D23.solve({ q: S.fq, p: S.fp, l: S.fl }, S.ask)[v];
+        if (w && w.ok) {
+          S.q = w.q; S.p = w.p; S.l = w.l; S.pick = v;
+        }
+      }
+    }
+  }
+  share();
+  render();
+  return D23.probe();
+};
+
+D23.zero = function () {
+  S = fresh();
+  setMsg("");
+  PH.keep("st", null);
+  share();
+  render();
+  return D23.probe();
+};
+
+/* Event wiring */
+EL.sum.addEventListener("focus", function () {
+  EL.sum.placeholder = String(getMode() === "ask" ? S.ask : D23.price(S));
+  EL.sum.value = "";
+});
+
+EL.sum.addEventListener("blur", function () {
+  render();
+});
+
+EL.sum.addEventListener("keydown", function (e) {
+  if ((e.key === "Enter" || e.keyCode === 13) && !e.isComposing) {
+    e.preventDefault();
+    var v = EL.sum.value;
+    EL.sum.blur();
+    setAsk(v);
+  }
+});
+
+EL.go.addEventListener("mousedown", function (e) {
+  e.preventDefault();
+});
+
+EL.go.addEventListener("click", function () {
+  var v = EL.sum.value;
+  EL.sum.blur();
+  this.blur();
+  setAsk(v);
+});
+
+function bindQuick(btn, r) {
+  btn.addEventListener("click", function () {
+    EL.sum.blur();
+    this.blur();
+    setAsk(String(Math.floor(D23.price(S) * (100 - r) / 100)));
+  });
+}
+bindQuick(EL.r5, 5);
+bindQuick(EL.r10, 10);
+bindQuick(EL.r15, 15);
+
+EL.clr.addEventListener("click", function () { EL.sum.blur(); this.blur(); clearAsk(); });
+EL.reset.addEventListener("click", function () { EL.sum.blur(); this.blur(); reset(); });
+
+EL.qm.addEventListener("click", function () { EL.sum.blur(); this.blur(); step("q", -1); });
+EL.qp.addEventListener("click", function () { EL.sum.blur(); this.blur(); step("q", 1); });
+EL.pm.addEventListener("click", function () { EL.sum.blur(); this.blur(); step("p", -1); });
+EL.pp.addEventListener("click", function () { EL.sum.blur(); this.blur(); step("p", 1); });
+EL.lm.addEventListener("click", function () { EL.sum.blur(); this.blur(); step("l", -1); });
+EL.lp.addEventListener("click", function () { EL.sum.blur(); this.blur(); step("l", 1); });
+
+EL.ways.a.btn.addEventListener("click", function () { EL.sum.blur(); this.blur(); pick("a"); });
+EL.ways.b.btn.addEventListener("click", function () { EL.sum.blur(); this.blur(); pick("b"); });
+EL.ways.c.btn.addEventListener("click", function () { EL.sum.blur(); this.blur(); pick("c"); });
+
+/* Initial draw & share */
+share();
+render();
+if (ROOT.hasAttribute("data-start")) {
+  D23.go(ROOT.getAttribute("data-start"));
+}
+PH.onShow(function () { render(); });
+</script>
+</body>
+</html>

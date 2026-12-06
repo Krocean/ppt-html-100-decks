@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>포토카드 바인더와 영업 실적</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .b-body {
+    display: flex;
+    gap: 20px;
+    height: 552px;
+    margin-top: 14px;
+  }
+  .binder {
+    display: flex;
+    width: 784px;
+    height: 552px;
+    padding: 14px 14px 14px 0;
+    background: var(--z-paper2);
+    border: 2px solid var(--z-ink);
+    border-radius: 10px;
+    box-shadow: 4px 4px 0 var(--z-ink);
+    flex-shrink: 0;
+  }
+  .spine {
+    width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .pockets {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .pocket {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--z-card);
+    border: 2px solid var(--z-ink);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .pocket.is-empty {
+    background: var(--z-paper);
+    border: 2px dashed var(--z-muted);
+    padding: 18px;
+    justify-content: space-between;
+  }
+  .p-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+    padding: 0 12px;
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .p-mid {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px 4px;
+    flex: 1;
+    min-height: 0;
+  }
+  .p-art {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .p-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .p-copy {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--z-ink);
+    line-height: 1.28;
+  }
+  .p-tags {
+    font-size: 18px;
+    color: var(--z-ink2);
+    line-height: 1.25;
+  }
+  .p-hw-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px;
+    height: 40px;
+    border-top: 1px dashed var(--z-rule);
+  }
+  .p-hw-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink);
+  }
+  .p-hw-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .p-hw {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--z-ink);
+    border-radius: 4px;
+    background: var(--z-paper);
+    color: var(--z-ink);
+    font-size: 18px;
+    font-weight: 900;
+    text-align: center;
+    line-height: 28px;
+  }
+  .p-hw.is-done {
+    background: var(--z-green);
+    border-color: var(--z-green);
+    color: #FFFFFF;
+  }
+  .p-status-wrap {
+    padding: 4px 10px 10px;
+  }
+  .p-status {
+    width: 100%;
+    height: 42px;
+    border: 2px solid var(--z-ink);
+    border-radius: 6px;
+    background: var(--z-paper);
+    color: var(--z-ink);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .p-status.is-warm {
+    background: var(--z-blue-soft);
+    border-color: var(--z-blue);
+    color: var(--z-blue-ink);
+  }
+  .p-status.is-go {
+    background: var(--z-green);
+    border-color: var(--z-ink);
+    color: #FFFFFF;
+    font-weight: 900;
+  }
+  .pe-name {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--z-ink);
+  }
+  .pe-sub {
+    font-size: 18px;
+    color: var(--z-ink2);
+    line-height: 1.35;
+  }
+  .pe-acts {
+    display: flex;
+    gap: 8px;
+  }
+  .pe-acts .btn {
+    flex: 1;
+    height: 42px;
+    padding: 0 8px;
+    font-size: 18px;
+  }
+
+  .scorecard {
+    width: 396px;
+    height: 552px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .sc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sc-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--z-ink);
+  }
+  .sc-goal {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--z-accent-soft);
+    color: var(--z-accent-ink);
+    font-size: 18px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .kpi-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .kpi-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--z-rule);
+  }
+  .kpi-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink2);
+  }
+  .kpi-val {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--z-ink);
+  }
+  .verdict-box {
+    padding: 14px 16px;
+    border: 2px dashed var(--z-muted);
+    border-radius: 8px;
+    background: var(--z-paper);
+    min-height: 128px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .verdict-box.is-met {
+    border: 2px solid var(--z-green);
+    background: var(--z-green-soft);
+  }
+  .verdict-box.is-all {
+    border: 2px solid var(--z-accent);
+    background: var(--z-accent-soft);
+  }
+  .v-main {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--z-ink);
+    line-height: 1.3;
+  }
+  .verdict-box.is-met .v-main { color: var(--z-green-ink); }
+  .verdict-box.is-all .v-main { color: var(--z-accent-ink); }
+  .v-sub {
+    font-size: 18px;
+    color: var(--z-ink2);
+    line-height: 1.35;
+  }
+  .verdict-box.is-met .v-sub { color: var(--z-green-ink); }
+  .verdict-box.is-all .v-sub { color: var(--z-accent-ink); }
+  .concert-line {
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--z-paper2);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink2);
+    line-height: 1.35;
+  }
+  .sc-foot {
+    display: flex;
+    gap: 10px;
+  }
+  .sc-foot .btn {
+    height: 46px;
+    padding: 0 12px;
+  }
+  #wipe-all { flex: 1; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <span class="crop tl" aria-hidden="true"></span>
+  <span class="crop tr" aria-hidden="true"></span>
+  <span class="crop bl" aria-hidden="true"></span>
+  <span class="crop br" aria-hidden="true"></span>
+
+  <header class="zine-head">
+    <div class="zine-head-left">
+      <span class="sec-tag">07 · 바인더 집계</span>
+      <h1 class="zine-h1">바인더가 찼어. 이제 다음 달 공연 같이 갈 사람?</h1>
+    </div>
+    <span class="zine-meta">오후 네 시 FANZINE · 07/07</span>
+  </header>
+
+  <div class="b-body">
+    <div class="binder">
+      <div class="spine" aria-hidden="true">
+        <svg width="32" height="460" viewBox="0 0 32 460">
+          <g stroke="#181A20" stroke-width="3" fill="#FFFFFF">
+            <rect x="4" y="34" width="24" height="14" rx="7"/>
+            <rect x="4" y="154" width="24" height="14" rx="7"/>
+            <rect x="4" y="274" width="24" height="14" rx="7"/>
+            <rect x="4" y="394" width="24" height="14" rx="7"/>
+          </g>
+        </svg>
+      </div>
+      <div class="pockets" id="pockets"></div>
+    </div>
+
+    <aside class="scorecard zine-card check-clip">
+      <div class="sc-head">
+        <span class="sc-title">오늘의 영업 실적</span>
+        <span class="sc-goal">목표: 넷 중 하나</span>
+      </div>
+
+      <div class="kpi-list">
+        <div class="kpi-row">
+          <span class="kpi-lbl">바인더 수록</span>
+          <span class="kpi-val num" id="stat-filed">0 / 4명</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-lbl">공연 동행 확정</span>
+          <span class="kpi-val num" id="stat-go">0 / 4명</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-lbl">입덕 숙제 완료</span>
+          <span class="kpi-val num" id="stat-hw">0 / 12개</span>
+        </div>
+      </div>
+
+      <div class="verdict-box check-clip" id="verdict-box">
+        <div class="v-main" id="v-main">아직 빈 바인더야</div>
+        <div class="v-sub" id="v-sub">3장에서 첫 친구를 지목하자.</div>
+      </div>
+
+      <div class="concert-line">2027. 01. 16. (토) 19:00<br>서교 소극장 홀 · 68,000원</div>
+
+      <div class="sc-foot">
+        <button type="button" class="btn btn-soft-accent" id="go-obj-7" data-goto="6">거절 방어</button>
+        <button type="button" class="btn check-clip" id="wipe-all">기록 초기화</button>
+      </div>
+    </aside>
+  </div>
+
+  <p class="fiction-note">이 덱의 밴드 '오후 네 시', 멤버, 친구 이름, 공연 정보는 지어낸 예시입니다.</p>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = D94.load();
+var armed = "";
+var armTimer = null;
+
+function disarm() {
+  if (!armed) { return; }
+  armed = "";
+  if (armTimer !== null && typeof PH !== "undefined" && PH.stop) { PH.stop(armTimer); }
+  armTimer = null;
+  render();
+}
+
+function render() {
+  var st = D94.stats(S);
+  var pocketsEl = document.getElementById("pockets");
+
+  pocketsEl.innerHTML = D94.DATA.friends.map(function (f) {
+    var fr = S.friends[f.id];
+    if (!fr.filed || !fr.member) {
+      return '<div class="pocket is-empty check-clip" data-friend="' + f.id + '">' +
+        '<div>' +
+          '<div class="pe-name">' + f.name + ' · 빈 포켓</div>' +
+          '<div class="pe-sub">' + f.bio + '</div>' +
+        '</div>' +
+        '<div class="pe-acts">' +
+          '<button type="button" class="btn p-goto-pick" data-friend="' + f.id + '">약점 고르기</button>' +
+          '<button type="button" class="btn btn-soft-blue p-quick" data-friend="' + f.id + '">빠른 배정</button>' +
+        '</div>' +
+      '</div>';
+    }
+    var m = D94.byId(D94.DATA.members, fr.member);
+    var picks = fr.picks.length === 2 ? fr.picks : D94.canonicalPair(m.id);
+    var res = D94.match(picks);
+    var done = (fr.hw[0] ? 1 : 0) + (fr.hw[1] ? 1 : 0) + (fr.hw[2] ? 1 : 0);
+    var statusTxt = fr.status === "go" ? "★ 1월 16일 공연 동행 확정"
+      : (fr.status === "warm" ? "관심 있음 · 고민 중" : "동행 여부: 미정 (누르기)");
+    var statusCls = fr.status === "go" ? " is-go" : (fr.status === "warm" ? " is-warm" : "");
+
+    return '<div class="pocket check-clip" data-friend="' + f.id + '">' +
+      '<div class="p-head" style="background:' + m.color + '"><span>' + f.name + ' ← ' + m.name + '</span><span class="num">' + res.pct + '%</span></div>' +
+      '<div class="p-mid">' +
+        '<div class="p-art">' + D94.memberSvg(m.id, 50) + '</div>' +
+        '<div class="p-meta">' +
+          '<div class="p-copy">' + m.copy + '</div>' +
+          '<div class="p-tags">' + D94.wLabel(picks[0]) + ' · ' + D94.wLabel(picks[1]) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="p-hw-row">' +
+        '<span class="p-hw-lbl num">숙제 ' + done + '/3</span>' +
+        '<div class="p-hw-btns">' +
+          [0, 1, 2].map(function (k) {
+            return '<button type="button" class="p-hw' + (fr.hw[k] ? ' is-done' : '') + '" data-friend="' + f.id + '" data-step="' + k + '">' + (k + 1) + '</button>';
+          }).join("") +
+        '</div>' +
+      '</div>' +
+      '<div class="p-status-wrap">' +
+        '<button type="button" class="p-status' + statusCls + '" data-friend="' + f.id + '">' + statusTxt + '</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+
+  document.getElementById("stat-filed").textContent = st.filed + " / 4명";
+  document.getElementById("stat-go").textContent = st.go + " / 4명";
+  document.getElementById("stat-hw").textContent = st.hwDone + " / 12개";
+
+  var vbox = document.getElementById("verdict-box");
+  var vmain = document.getElementById("v-main");
+  var vsub = document.getElementById("v-sub");
+  vbox.className = "verdict-box check-clip";
+
+  var goNames = D94.DATA.friends.filter(function (f) { return S.friends[f.id].status === "go"; }).map(function (f) { return f.name; });
+
+  if (st.go === 4) {
+    vbox.classList.add("is-all");
+    vmain.textContent = "전원 입덕 완료!";
+    vsub.textContent = "다섯 자리 연석 예매 확정 (" + goNames.join(" · ") + ")";
+  } else if (st.go >= 1) {
+    vbox.classList.add("is-met");
+    vmain.textContent = "영업 목표 달성! 동행 " + st.go + "명 확보";
+    vsub.textContent = "함께 갈 친구: " + goNames.join(", ");
+  } else if (st.filed > 0) {
+    vmain.textContent = "포토카드 " + st.filed + "장 수록 완료";
+    vsub.textContent = "동행 도장 1개만 받으면 오늘 목표 달성!";
+  } else {
+    vmain.textContent = "아직 빈 바인더야";
+    vsub.textContent = "3장에서 첫 친구를 지목하거나 빠른 배정을 눌러 봐.";
+  }
+
+  var wipeBtn = document.getElementById("wipe-all");
+  if (armed === "wipe") {
+    wipeBtn.className = "btn btn-accent check-clip";
+    wipeBtn.textContent = "한 번 더 누르면 초기화";
+  } else {
+    wipeBtn.className = "btn check-clip";
+    wipeBtn.textContent = "기록 초기화";
+  }
+}
+
+render();
+
+document.getElementById("pockets").addEventListener("click", function (e) {
+  var gp = e.target.closest(".p-goto-pick");
+  if (gp) {
+    disarm();
+    S.activeFriend = gp.getAttribute("data-friend");
+    D94.save(S);
+    if (typeof pptHtml !== "undefined" && pptHtml.gotoSlide) { pptHtml.gotoSlide(3); }
+    return;
+  }
+  var qk = e.target.closest(".p-quick");
+  if (qk) {
+    disarm();
+    var fid = qk.getAttribute("data-friend");
+    var fObj = D94.byId(D94.DATA.friends, fid);
+    var fr = S.friends[fid];
+    fr.picks = fObj.quick.slice();
+    fr.member = D94.match(fr.picks).id;
+    fr.filed = true;
+    D94.save(S);
+    render();
+    return;
+  }
+  var hw = e.target.closest(".p-hw");
+  if (hw) {
+    disarm();
+    var hfid = hw.getAttribute("data-friend");
+    var idx = Number(hw.getAttribute("data-step"));
+    S.friends[hfid].hw[idx] = !S.friends[hfid].hw[idx];
+    D94.save(S);
+    render();
+    return;
+  }
+  var sb = e.target.closest(".p-status");
+  if (sb) {
+    disarm();
+    var sfid = sb.getAttribute("data-friend");
+    var cur = S.friends[sfid].status;
+    S.friends[sfid].status = (cur === "none") ? "warm" : (cur === "warm" ? "go" : "none");
+    D94.save(S);
+    render();
+    return;
+  }
+});
+
+document.getElementById("wipe-all").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (armed === "wipe") {
+    armed = "";
+    if (armTimer !== null && typeof PH !== "undefined" && PH.stop) { PH.stop(armTimer); }
+    armTimer = null;
+    var prevT = S.t || 0;
+    S = D94.freshState();
+    S.t = prevT;
+    D94.save(S);
+    render();
+  } else {
+    armed = "wipe";
+    render();
+    if (!PH.still()) { armTimer = PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (armed && !e.target.closest("#wipe-all")) { disarm(); }
+});
+
+PH.onShow(function () {
+  S = D94.load();
+  armed = "";
+  render();
+});
+
+PH.onHide(function () {
+  armed = "";
+  armTimer = null;
+});
+
+D94._onZero = function () { armed = ""; armTimer = null; };
+D94._onRefresh = function () { armed = ""; armTimer = null; };
+
+D94.probe = function () {
+  var st = D94.stats(S);
+  return "filed=" + st.filed +
+    ";go=" + st.go +
+    ";warm=" + st.warm +
+    ";hw=" + st.hwDone + "/12" +
+    ";goal=" + st.goalMet +
+    ";armed=" + (armed === "wipe");
+};
+</script>
+</body>
+</html>

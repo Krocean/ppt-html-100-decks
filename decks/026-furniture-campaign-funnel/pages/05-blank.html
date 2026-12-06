@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>현장 화면</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-bar {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .top-note { font-size: 18px; color: var(--d-ink2); }
+  .mode-acts { display: flex; gap: 8px; }
+
+  .split {
+    display: flex;
+    gap: 20px;
+    height: 480px;
+  }
+  .phone-wrap {
+    width: 428px;
+    height: 480px;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+  }
+  .phone {
+    width: 428px;
+    height: 480px;
+    background: #1E2430;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    transition: transform 240ms cubic-bezier(.2, .7, .2, 1);
+  }
+  .phone-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    padding: 0 4px 6px;
+    border-bottom: 1px solid #3B4454;
+  }
+  .phone-scr {
+    flex: 1;
+    background: #FFFFFF;
+    margin-top: 6px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--d-ink);
+    overflow: hidden;
+  }
+  .mob-zone {
+    padding: 5px 8px;
+    border: 2px solid transparent;
+    border-radius: 3px;
+  }
+  .mob-zone.is-hit {
+    border-color: var(--d-red);
+    background: var(--d-red-soft);
+  }
+  .mob-prod {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--d-ink);
+  }
+  .mob-badge-row {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mob-fee-box {
+    background: var(--d-red-soft);
+    border: 2px solid var(--d-red);
+    padding: 7px 10px;
+    line-height: 1.3;
+  }
+  .mob-fee-box.is-fix {
+    background: var(--d-green-soft);
+    border-color: var(--d-green);
+  }
+  .mob-fee-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    margin-top: 3px;
+  }
+  .mob-fee-line.is-tot {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid var(--d-rule);
+    font-weight: 700;
+  }
+  .mob-back-box {
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--d-ink2);
+    background: var(--d-paper);
+    border: 1px solid var(--d-line);
+    padding: 6px 8px;
+  }
+  .mob-cta {
+    background: var(--d-rule);
+    color: #FFFFFF;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    border-radius: 3px;
+  }
+  .mob-cta.is-fix { background: var(--d-green); }
+
+  .right-col {
+    width: 750px;
+    height: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .wk-card {
+    height: 234px;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sec-title {
+    font-family: var(--d-serif);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--d-ink);
+    margin-bottom: 6px;
+  }
+  .wk-card .ftbl th,
+  .wk-card .ftbl td { padding: 4px 10px; line-height: 1.3; }
+
+  .def-card {
+    height: 234px;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .def-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s5-def {
+    width: 100%;
+    height: 54px;
+    padding: 0 12px;
+    background: var(--d-paper);
+    border: 1px solid var(--d-line);
+    border-left: 4px solid var(--d-navy);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .s5-def:hover {
+    background: var(--d-navy-soft);
+    border-color: var(--d-navy);
+  }
+  .s5-def.is-on {
+    background: var(--d-red-soft);
+    border-color: var(--d-red);
+    border-left-color: var(--d-red);
+  }
+  .def-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .def-code { font-size: 18px; font-weight: 700; color: var(--d-red); }
+  .def-txt { font-size: 18px; font-weight: 500; color: var(--d-ink); }
+</style>
+</head>
+<body>
+<div class="sheet-frame">
+  <div class="doc-meta">
+    <div class="doc-case">사건번호 2026-마-0400 · 마루결 가구 봄 이사철 캠페인 (2026.03.02~03.29)</div>
+    <div class="doc-tab">기록 05 · 현장 화면</div>
+  </div>
+  <div class="doc-head">
+    <h1>모바일 3단에서 숨겨 둔 배송비 9만 원이 처음 나타납니다</h1>
+  </div>
+
+  <div class="doc-body">
+    <div class="top-bar" data-box>
+      <div class="top-note">증거물 제5-1호 · 2026.03.09 10:00 배포(v4.12) 모바일 화면 (모형을 누르면 확대)</div>
+      <div class="mode-acts">
+        <button type="button" class="btn is-on" id="s5-cur">현재 문제 화면 (v4.12)</button>
+        <button type="button" class="btn" id="s5-fix">수정 제안 화면</button>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="phone-wrap" data-box>
+        <div class="phone" id="s5-phone" data-zoom>
+          <div class="phone-bar">
+            <span id="ph-url">m.marugyeol-home.example</span>
+            <span id="ph-ver">v4.12</span>
+          </div>
+          <div class="phone-scr" id="ph-scr"></div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="card wk-card" data-box>
+          <div class="sec-title">모바일 3단(배송비 안내) 주차별 급변 — 원자료 20행 집계</div>
+          <table class="ftbl">
+            <thead>
+              <tr>
+                <th>주차 (시점)</th>
+                <th class="num">3단 도달</th>
+                <th class="num">4단 진입</th>
+                <th class="num">3단 이탈률</th>
+                <th class="num">모바일 매출</th>
+              </tr>
+            </thead>
+            <tbody id="s5-wk-body"></tbody>
+          </table>
+        </div>
+
+        <div class="card def-card" data-box>
+          <div class="sec-title">현장 발췌 3대 결함 (항목을 누르면 왼쪽 화면 해당 영역 강조)</div>
+          <div class="def-list" id="s5-def-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-foot">
+    <div class="doc-footnote">근거: 원자료 40행 실시간 집계 · 마루결 가구 월간 성과 회의 (2026.04.03)</div>
+    <div class="doc-folio">철 05 / 07</div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { mode: "cur", defect: "b" };
+var WK_NOTE = ["", "3/2~3/8 · 개편 전", "3/9~3/15 · v4.12 배포", "3/16~3/22 · 배포 후", "3/23~3/29 · 배포 후"];
+
+function go(mode, defect) {
+  if (mode === "cur" || mode === "fix") { S.mode = mode; }
+  if (defect === "a" || defect === "b" || defect === "c") { S.defect = defect; }
+  render();
+}
+
+function buildWeekly() {
+  var body = document.getElementById("s5-wk-body");
+  var html = "", w, a;
+  for (w = 1; w <= 4; w++) {
+    a = D26.agg({ dev: "mobile", wk: w });
+    var diff = w === 1 ? "" : (" (+" + (Number(a.drops[2]) - 78.3).toFixed(1) + "%p)");
+    var cls = w >= 2 ? ' class="num c-red"' : ' class="num"';
+    html += '<tr>' +
+      '<td>' + w + '주차 (' + WK_NOTE[w] + ')</td>' +
+      '<td class="num">' + D26.fmt(a.s3) + '명</td>' +
+      '<td class="num">' + D26.fmt(a.s4) + '명</td>' +
+      '<td' + cls + '><strong>' + a.drops[2] + '%' + diff + '</strong></td>' +
+      '<td' + cls + '>' + D26.fmtMoney(a.rev) + '</td>' +
+      '</tr>';
+  }
+  body.innerHTML = html;
+}
+
+function buildDefects() {
+  var box = document.getElementById("s5-def-list");
+  var list = D26.DATA.defects;
+  var html = "", i, d;
+  for (i = 0; i < list.length; i++) {
+    d = list[i];
+    html += '<button type="button" class="s5-def" data-def="' + d.id + '">' +
+      '<span class="def-main"><span class="def-code">' + d.code + '</span><span class="def-txt">' + d.title + ' — ' + d.desc + '</span></span>' +
+      '<span class="tip-tag" data-tip="' + d.tip + '">로그</span>' +
+      '</button>';
+  }
+  box.innerHTML = html;
+}
+
+function renderPhone() {
+  var scr = document.getElementById("ph-scr");
+  var ver = document.getElementById("ph-ver");
+  if (S.mode === "cur") {
+    ver.textContent = "현재 v4.12";
+    scr.innerHTML =
+      '<div class="mob-zone' + (S.defect === "a" ? " is-hit" : "") + '" id="ph-zone-a">' +
+        '<div class="mob-prod">마루결 오크 4인 식탁 · 250,000원</div>' +
+        '<div class="mob-badge-row"><span class="badge badge-green">무료배송*</span><span class="c-ink2">1단 상품 상세 배지</span></div>' +
+      '</div>' +
+      '<div class="mob-zone' + (S.defect === "b" ? " is-hit" : "") + '" id="ph-zone-b">' +
+        '<div class="mob-fee-box">' +
+          '<div class="c-red"><strong>3단 배송지 입력 후 추가 청구</strong></div>' +
+          '<div class="mob-fee-line tnum"><span>상품 금액</span><span>250,000원</span></div>' +
+          '<div class="mob-fee-line tnum c-red"><span>대형 화물 배송비</span><span>+65,000원</span></div>' +
+          '<div class="mob-fee-line tnum c-red"><span>계단·설치비(착불)</span><span>+25,000원</span></div>' +
+          '<div class="mob-fee-line is-tot tnum c-red"><span>최종 부담액 (+36%)</span><span>340,000원</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mob-zone' + (S.defect === "c" ? " is-hit" : "") + '" id="ph-zone-c">' +
+        '<div class="mob-back-box">← 이전 화면 이동 시 선택 옵션 초기화</div>' +
+      '</div>' +
+      '<div class="mob-cta" id="mob-cta">340,000원 결제 계속</div>';
+  } else {
+    ver.textContent = "개선 제안";
+    scr.innerHTML =
+      '<div class="mob-zone">' +
+        '<div class="mob-prod">마루결 오크 4인 식탁 · 250,000원</div>' +
+        '<div class="mob-badge-row"><span class="badge badge-navy">화물 배송비 65,000원 사전 고지</span></div>' +
+      '</div>' +
+      '<div class="mob-zone">' +
+        '<div class="mob-fee-box is-fix">' +
+          '<div class="c-green"><strong>1단에서 지역·엘리베이터 비용 확정</strong></div>' +
+          '<div class="mob-fee-line tnum"><span>상품 금액</span><span>250,000원</span></div>' +
+          '<div class="mob-fee-line tnum"><span>화물 배송비 (사전 확인)</span><span>+65,000원</span></div>' +
+          '<div class="mob-fee-line tnum c-green"><span>3단 추가 청구 금액</span><span>0원</span></div>' +
+          '<div class="mob-fee-line is-tot tnum c-green"><span>사전 확정 합계</span><span>315,000원</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mob-zone">' +
+        '<div class="mob-back-box">← 이전 화면 복귀 시 선택 옵션 유지</div>' +
+      '</div>' +
+      '<div class="mob-cta is-fix" id="mob-cta">315,000원 바로 결제</div>';
+  }
+}
+
+function render() {
+  document.getElementById("s5-cur").classList.toggle("is-on", S.mode === "cur");
+  document.getElementById("s5-fix").classList.toggle("is-on", S.mode === "fix");
+  var btns = document.querySelectorAll(".s5-def");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("is-on", S.mode === "cur" && btns[i].getAttribute("data-def") === S.defect);
+  }
+  renderPhone();
+}
+
+buildWeekly();
+buildDefects();
+
+document.getElementById("s5-cur").addEventListener("click", function () { go("cur", S.defect); });
+document.getElementById("s5-fix").addEventListener("click", function () { go("fix", S.defect); });
+document.getElementById("s5-def-list").addEventListener("click", function (e) {
+  var b = e.target.closest(".s5-def");
+  if (b) { go("cur", b.getAttribute("data-def")); }
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>가장 갈린 사례 다시 보기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .rk-strip {
+    position: absolute; left: 36px; top: 80px; width: 1208px; height: 116px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+  }
+  .rank-tile {
+    background: var(--s-plate); border: 3px solid var(--s-dark); border-radius: 6px;
+    box-shadow: 3px 3px 0 var(--s-dark); padding: 10px 12px;
+    display: flex; flex-direction: column; justify-content: space-between; text-align: left;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .rank-tile.is-weak { background: var(--s-red-bg); border-color: var(--s-red); }
+  .rank-tile.is-sel { border-color: var(--s-blue); box-shadow: 3px 3px 0 var(--s-blue); background: var(--s-blue-bg); }
+  .rank-tile.is-weak.is-sel { background: var(--s-red-bg); border-color: var(--s-blue); }
+  .rk-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .rk-num { font-size: 18px; font-weight: 800; color: var(--s-dark); white-space: nowrap; }
+  .rk-name { font-size: 18px; font-weight: 700; color: var(--s-dark); white-space: nowrap; }
+  .rk-rate { font-size: 18px; font-weight: 800; color: var(--s-muted); white-space: nowrap; }
+  .rk-rate.is-hi { color: var(--s-red-ink); }
+  .rk-rate.is-lo { color: var(--s-green-ink); }
+
+  .re-left {
+    position: absolute; left: 36px; top: 214px; width: 520px; height: 470px;
+    padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .re-prev {
+    padding: 8px 12px; border-radius: 6px; background: var(--s-bg); border: 2px solid var(--s-line);
+    font-size: 18px; font-weight: 700; color: var(--s-dark);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .re-sent {
+    padding: 10px 14px; border-radius: 6px; background: var(--s-yellow-bg); border: 2px solid #B47B00;
+    font-size: 18px; font-weight: 700; color: var(--s-dark); line-height: 1.42;
+  }
+  .re-sent mark {
+    background: var(--s-yellow); color: var(--s-dark); padding: 1px 6px; border-radius: 3px; font-weight: 800;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+  .re-rows { display: flex; flex-direction: column; gap: 8px; }
+  .re-rows .v-row { height: 54px; padding: 0 10px; }
+  .re-rows .v-step { width: 42px; height: 38px; }
+  .re-rows .v-step.is-plus5 { width: 50px; }
+  .re-rows .v-inp { width: 58px; height: 38px; font-size: 20px; }
+
+  .re-right {
+    position: absolute; left: 580px; top: 214px; width: 664px; height: 470px;
+    overflow: hidden;
+  }
+  .re-body {
+    width: 100%; height: 100%; padding: 14px 18px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .re-body .c-v-head { height: 118px; padding: 8px 14px; }
+  .re-body .c-v-icon { width: 92px; height: 92px; }
+  .re-body .c-v-word { font-size: 36px; }
+  .re-body .c-lamps { height: 96px; }
+  .re-body .c-reason { height: 126px; padding: 10px 14px; }
+  .re-compare {
+    height: 58px; padding: 0 14px; border-radius: 6px;
+    background: var(--s-dark); color: #FFFFFF;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 18px; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div id="app" class="s-app">
+    <header class="s-top" data-box="top">
+      <div class="s-top-left">
+        <span class="s-code">REVIEW · S-10</span>
+        <h1 class="s-title">이 방이 가장 갈린 사례, 조건을 바꿔 한 번 더 손 듭니다</h1>
+      </div>
+      <div class="s-top-right"><span id="re-src-badge" class="s-top-meta">현장 응답 집계</span></div>
+    </header>
+
+    <section id="rank-strip" class="rk-strip" data-box="rank"></section>
+
+    <section class="s-plate re-left" data-box="revote">
+      <div id="re-prev" class="re-prev"></div>
+      <div id="re-sent" class="re-sent"></div>
+      <div class="re-rows">
+        <div class="v-row r-green">
+          <div class="v-who" id="rw-g"></div>
+          <div class="v-ctrl">
+            <button type="button" id="rg-dec" class="v-step">−</button>
+            <input id="re-g" class="v-inp" type="text" inputmode="numeric" maxlength="2" value="0" autocomplete="off" spellcheck="false" aria-label="재투표 가능">
+            <button type="button" id="rg-inc" class="v-step">+</button>
+            <button type="button" id="rg-inc5" class="v-step is-plus5">+5</button>
+          </div>
+        </div>
+        <div class="v-row r-yellow">
+          <div class="v-who" id="rw-y"></div>
+          <div class="v-ctrl">
+            <button type="button" id="ry-dec" class="v-step">−</button>
+            <input id="re-y" class="v-inp" type="text" inputmode="numeric" maxlength="2" value="0" autocomplete="off" spellcheck="false" aria-label="재투표 조건부">
+            <button type="button" id="ry-inc" class="v-step">+</button>
+            <button type="button" id="ry-inc5" class="v-step is-plus5">+5</button>
+          </div>
+        </div>
+        <div class="v-row r-red">
+          <div class="v-who" id="rw-r"></div>
+          <div class="v-ctrl">
+            <button type="button" id="rr-dec" class="v-step">−</button>
+            <input id="re-r" class="v-inp" type="text" inputmode="numeric" maxlength="2" value="0" autocomplete="off" spellcheck="false" aria-label="재투표 불가">
+            <button type="button" id="rr-inc" class="v-step">+</button>
+            <button type="button" id="rr-inc5" class="v-step is-plus5">+5</button>
+          </div>
+        </div>
+      </div>
+      <div class="c-actions">
+        <button type="button" id="re-lock" class="s-btn is-blue">손 수 잠그기</button>
+        <button type="button" id="re-edit" class="s-btn is-ghost s-hide">수정</button>
+        <button type="button" id="re-reveal" class="s-btn is-yellow">판정 열기</button>
+        <span id="re-open-tag" class="s-pill v-green s-hide">재투표 열림</span>
+        <button type="button" id="btn-reset" class="s-btn is-ghost is-reset">초기화</button>
+      </div>
+    </section>
+
+    <section class="s-plate re-right" data-box="reverdict">
+      <div class="re-body">
+        <div id="rv-head" class="c-v-head v-green">
+          <div id="rv-icon" class="c-v-icon"></div>
+          <div class="c-v-text">
+            <div class="c-v-top">
+              <span id="rv-word" class="c-v-word"></span>
+              <span class="s-pill v-blue">조건 B 판정</span>
+            </div>
+            <div id="rv-sub" class="c-v-sub"></div>
+          </div>
+        </div>
+        <div id="rv-lamps" class="c-lamps"></div>
+        <div id="rv-reason" class="c-reason"></div>
+        <div id="re-compare" class="re-compare s-num"></div>
+      </div>
+      <div id="re-shutter" class="s-shutter">
+        <div id="re-lock-ico" class="s-shutter-ico"></div>
+        <div id="re-sh-title" class="s-shutter-title">조건 바꾼 재투표 잠김</div>
+        <div id="re-sh-desc" class="s-shutter-desc">바뀐 조건 문장을 보고 방 전체가 한 번 더 손을 든 뒤 열어 보세요.</div>
+        <div id="re-sh-badge" class="s-shutter-badge">1단계 · 재투표 손 수를 적으세요</div>
+      </div>
+    </section>
+  </div>
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+(function () {
+  var SHORT = { 1: "팀 대화방", 2: "시공 사진", 3: "협력 업체", 4: "퇴사자 PC", 5: "명함 문자", 6: "3년 전 상담" };
+  document.getElementById("rw-g").innerHTML = D63.signSvg("green", 30) + '<span class="v-name">가능</span>';
+  document.getElementById("rw-y").innerHTML = D63.signSvg("yellow", 30) + '<span class="v-name">조건부</span>';
+  document.getElementById("rw-r").innerHTML = D63.signSvg("red", 30) + '<span class="v-name">불가</span>';
+  document.getElementById("re-lock-ico").innerHTML = D63.iconSvg("lock", 38, "#F2B705");
+
+  var saved = PH.kept("retest", null) || D63.shGet("retest", null);
+  var S = {
+    cases: D63.collectCases(),
+    weak: 3,
+    src: "default",
+    sel: saved && saved.sel ? Number(saved.sel) : 0,
+    manual: !!(saved && saved.manual),
+    g: saved ? D63.clampVote(saved.g) : 0,
+    y: saved ? D63.clampVote(saved.y) : 0,
+    r: saved ? D63.clampVote(saved.r) : 0,
+    stage: (saved && (saved.stage === "locked" || saved.stage === "open")) ? saved.stage : "vote",
+    armed: false
+  };
+  window.S = S;
+
+  var elRank = document.getElementById("rank-strip");
+  var elPrev = document.getElementById("re-prev");
+  var elSent = document.getElementById("re-sent");
+  var inG = document.getElementById("re-g"), inY = document.getElementById("re-y"), inR = document.getElementById("re-r");
+  var btnLock = document.getElementById("re-lock"), btnEdit = document.getElementById("re-edit"), btnReveal = document.getElementById("re-reveal");
+  var elOpenTag = document.getElementById("re-open-tag"), btnReset = document.getElementById("btn-reset");
+  var elHead = document.getElementById("rv-head"), elIcon = document.getElementById("rv-icon"), elWord = document.getElementById("rv-word"), elSub = document.getElementById("rv-sub");
+  var elLamps = document.getElementById("rv-lamps"), elReason = document.getElementById("rv-reason"), elCompare = document.getElementById("re-compare");
+  var elShutter = document.getElementById("re-shutter"), elShT = document.getElementById("re-sh-title"), elShD = document.getElementById("re-sh-desc"), elShB = document.getElementById("re-sh-badge");
+  var elSrcBadge = document.getElementById("re-src-badge");
+  var armTimer = null;
+
+  function disarm() {
+    if (armTimer && PH.stop) { PH.stop(armTimer); }
+    armTimer = null;
+    if (S.armed) { S.armed = false; render(); }
+  }
+
+  function persist() {
+    var rec = { t: Date.now(), sel: S.sel, manual: S.manual, g: S.g, y: S.y, r: S.r, stage: S.stage };
+    PH.keep("retest", rec);
+    D63.shSet("retest", rec);
+  }
+
+  function refreshFromCases() {
+    S.cases = D63.collectCases();
+    var wk = D63.weakestCase(S.cases);
+    S.weak = wk.id;
+    S.src = wk.src;
+    if (!S.manual && S.stage === "vote") { S.sel = S.weak; }
+    if (!S.sel) { S.sel = S.weak; }
+  }
+
+  function render(forceInputs) {
+    var c = D63.getCase(S.sel);
+    var c0 = c.conds[0], c1 = c.conds[1];
+    var total = S.g + S.y + S.r;
+    var isLocked = S.stage !== "vote";
+    var isOpen = S.stage === "open";
+
+    elSrcBadge.textContent = S.src === "local" ? ("최다 오답: 사례 " + S.weak) : "잠근 사례 없음 · 예시 사례 3";
+
+    var rHtml = "";
+    for (var i = 1; i <= 6; i++) {
+      var rec = S.cases[i];
+      var has = rec && rec.stage !== "vote" && (rec.g + rec.y + rec.r) > 0;
+      var st = has ? D63.calcStats(i, rec.g, rec.y, rec.r) : null;
+      var isWeak = (S.src === "local" && i === S.weak);
+      var cls = "rank-tile" + (isWeak ? " is-weak" : "") + (i === S.sel ? " is-sel" : "");
+      rHtml += '<button type="button" class="' + cls + '" data-case="' + i + '">' +
+        '<div class="rk-top"><span class="rk-num">사례 ' + i + '</span>' +
+        (isWeak ? '<span class="s-code is-red">가장 갈림</span>' : '<span class="s-code is-dark">0' + i + '</span>') +
+        '</div>' +
+        '<div class="rk-name">' + SHORT[i] + '</div>' +
+        '<div class="rk-rate s-num' + (has ? (st.wrongPct >= 50 ? ' is-hi' : ' is-lo') : '') + '">' +
+          (has ? ('오답 ' + st.wrongPct + '%') : '미진행') +
+        '</div>' +
+      '</button>';
+    }
+    elRank.innerHTML = rHtml;
+
+    var prevRec = S.cases[S.sel];
+    var hasPrev = prevRec && prevRec.stage !== "vote" && (prevRec.g + prevRec.y + prevRec.r) > 0;
+    var prevSt = hasPrev ? D63.calcStats(S.sel, prevRec.g, prevRec.y, prevRec.r) : null;
+    if (hasPrev) {
+      elPrev.innerHTML = '<span>사례 ' + S.sel + ' 기본 결과</span><span class="s-num">오답 ' + prevSt.wrongPct + '% (' + prevSt.wrong + '/' + prevSt.total + '명)</span>';
+    } else {
+      elPrev.innerHTML = '<span>사례 ' + S.sel + ' 조건 변경 재투표</span><span>합계 ' + total + '명</span>';
+    }
+
+    elSent.innerHTML = c.pre + '<mark>' + c1.swap + '</mark>' + c.post;
+
+    if (forceInputs || document.activeElement !== inG) { inG.value = String(S.g); }
+    if (forceInputs || document.activeElement !== inY) { inY.value = String(S.y); }
+    if (forceInputs || document.activeElement !== inR) { inR.value = String(S.r); }
+
+    var ctrlIds = ["rg-dec", "rg-inc", "rg-inc5", "ry-dec", "ry-inc", "ry-inc5", "rr-dec", "rr-inc", "rr-inc5"];
+    for (var k = 0; k < ctrlIds.length; k++) { document.getElementById(ctrlIds[k]).disabled = isLocked; }
+    inG.disabled = isLocked; inY.disabled = isLocked; inR.disabled = isLocked;
+
+    btnLock.classList.toggle("s-hide", isLocked);
+    btnLock.disabled = total <= 0;
+    btnEdit.classList.toggle("s-hide", S.stage !== "locked");
+    btnReveal.classList.toggle("s-hide", isOpen);
+    btnReveal.disabled = S.stage !== "locked";
+    elOpenTag.classList.toggle("s-hide", !isOpen);
+    btnReset.textContent = S.armed ? "한 번 더 눌러 초기화" : "초기화";
+    btnReset.classList.toggle("is-armed", S.armed);
+
+    var vm = D63.VERDICT_META[c1.verdict];
+    elHead.className = "c-v-head " + vm.cls;
+    elIcon.innerHTML = D63.signSvg(c1.verdict, 88);
+    elWord.textContent = vm.word;
+    elSub.textContent = c1.sub;
+
+    var lHtml = "";
+    for (var q = 0; q < 4; q++) {
+      var on = !!c1.lamps[q];
+      var ch = c1.lamps[q] !== c0.lamps[q];
+      lHtml += '<div class="c-lamp' + (on ? '' : ' is-off') + (ch ? ' is-changed' : '') + '">' +
+        '<div class="c-lamp-top"><span class="s-code ' + (on ? 'is-green' : 'is-red') + '">' + D63.QUESTIONS[q].code + '</span><span class="c-lamp-st">' + (on ? '통과' : '꺼짐') + '</span></div>' +
+        '<div class="c-lamp-q">' + D63.QUESTIONS[q].title + '</div>' +
+      '</div>';
+    }
+    elLamps.innerHTML = lHtml;
+
+    elReason.innerHTML =
+      '<div class="c-r-line"><span class="c-r-key">쟁점</span><span>' + c1.issue + '</span></div>' +
+      '<div class="c-r-line"><span class="c-r-key">판단</span><span><strong>' + c1.judge + '</strong></span></div>' +
+      '<div class="c-r-line"><span class="c-r-key">이유</span><span>' + c1.reason + '</span></div>';
+
+    var reRight = c1.verdict === "green" ? S.g : (c1.verdict === "yellow" ? S.y : S.r);
+    var rePct = total > 0 ? Math.round(reRight * 100 / total) : 0;
+    if (hasPrev) {
+      elCompare.innerHTML = '<span>기본 맞힘 ' + prevSt.rightPct + '% → 재투표 맞힘 ' + rePct + '%</span><span>' + reRight + '/' + total + '명</span>';
+    } else {
+      elCompare.innerHTML = '<span>재투표 맞힘 ' + reRight + '명 (' + rePct + '%)</span><span>합계 ' + total + '명</span>';
+    }
+
+    elShutter.classList.toggle("is-open", isOpen);
+    if (S.stage === "locked") {
+      elShT.textContent = "재투표 잠김 (" + total + "명)";
+      elShD.textContent = "가능 " + S.g + "명 · 조건부 " + S.y + "명 · 불가 " + S.r + "명";
+      elShB.textContent = "2단계 · 판정 열기를 누르세요";
+    } else {
+      elShT.textContent = "조건 바꾼 재투표 잠김";
+      elShD.textContent = "바뀐 조건 문장을 보고 방 전체가 한 번 더 손을 든 뒤 열어 보세요.";
+      elShB.textContent = "1단계 · 재투표 손 수를 적으세요";
+    }
+  }
+
+  elRank.addEventListener("click", function (e) {
+    var b = e.target.closest(".rank-tile");
+    if (!b) { return; }
+    disarm();
+    S.sel = Number(b.getAttribute("data-case"));
+    S.manual = true;
+    S.g = 0; S.y = 0; S.r = 0; S.stage = "vote";
+    persist();
+    render(true);
+  });
+
+  function addV(k, d) { if (S.stage !== "vote") { return; } disarm(); S[k] = D63.clampVote(S[k] + d); persist(); render(true); }
+  function bindI(el, k) {
+    el.addEventListener("input", function () { if (S.stage !== "vote") { return; } disarm(); S[k] = D63.clampVote(el.value); persist(); render(false); });
+    el.addEventListener("blur", function () { el.value = String(S[k]); });
+  }
+  bindI(inG, "g"); bindI(inY, "y"); bindI(inR, "r");
+  document.getElementById("rg-dec").addEventListener("click", function () { addV("g", -1); });
+  document.getElementById("rg-inc").addEventListener("click", function () { addV("g", 1); });
+  document.getElementById("rg-inc5").addEventListener("click", function () { addV("g", 5); });
+  document.getElementById("ry-dec").addEventListener("click", function () { addV("y", -1); });
+  document.getElementById("ry-inc").addEventListener("click", function () { addV("y", 1); });
+  document.getElementById("ry-inc5").addEventListener("click", function () { addV("y", 5); });
+  document.getElementById("rr-dec").addEventListener("click", function () { addV("r", -1); });
+  document.getElementById("rr-inc").addEventListener("click", function () { addV("r", 1); });
+  document.getElementById("rr-inc5").addEventListener("click", function () { addV("r", 5); });
+
+  btnLock.addEventListener("click", function () { if (S.stage === "vote" && (S.g + S.y + S.r) > 0) { disarm(); S.stage = "locked"; persist(); render(true); } });
+  btnEdit.addEventListener("click", function () { if (S.stage === "locked") { disarm(); S.stage = "vote"; persist(); render(true); } });
+  btnReveal.addEventListener("click", function () { if (S.stage === "locked") { disarm(); S.stage = "open"; persist(); render(true); } });
+
+  btnReset.addEventListener("click", function () {
+    if (!S.armed) { S.armed = true; render(); if (!PH.still()) { armTimer = PH.wait(4000, disarm); } return; }
+    disarm();
+    S.g = 0; S.y = 0; S.r = 0; S.stage = "vote"; S.manual = false;
+    PH.keep("retest", null); D63.shDel("retest");
+    refreshFromCases();
+    render(true);
+  });
+
+  D63.setRetest = function (g, y, r) { S.g = D63.clampVote(g); S.y = D63.clampVote(y); S.r = D63.clampVote(r); persist(); render(true); return "ok"; };
+  D63._refresh = function () { S.manual = false; refreshFromCases(); render(true); };
+  D63._zero = function () {
+    disarm();
+    S.g = 0; S.y = 0; S.r = 0; S.stage = "vote"; S.manual = false; S.sel = 0;
+    PH.keep("retest", null);
+    refreshFromCases();
+    render(true);
+  };
+  D63._probe = function () {
+    return "page=10;src=" + S.src + ";weak=" + S.weak + ";sel=" + S.sel + ";stage=" + S.stage + ";votes=" + S.g + "," + S.y + "," + S.r;
+  };
+
+  PH.onShow(function () { refreshFromCases(); render(true); });
+  PH.onHide(disarm);
+  refreshFromCases();
+  render(true);
+}());
+</script>
+</body>
+</html>

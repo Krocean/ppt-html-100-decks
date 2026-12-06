@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>5층 자리표 · 오늘 나온 담당자</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .map-body {
+    height: 644px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 628px 1fr;
+    gap: 20px;
+    overflow: hidden;
+  }
+  #floor-stage {
+    position: relative;
+    width: 628px;
+    height: 612px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(22,48,43,0.05);
+  }
+  .floor-svg {
+    position: absolute;
+    inset: 0;
+    width: 628px;
+    height: 612px;
+    display: block;
+    pointer-events: none;
+  }
+  .zone-lbl {
+    position: absolute;
+    pointer-events: none;
+  }
+  .desk {
+    position: absolute;
+    border-radius: 12px;
+    padding: 8px 10px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    background: var(--c-surface);
+    border: 1.5px solid #B8C5BE;
+    color: var(--c-ink);
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .desk:hover { border-color: var(--c-accent); }
+  .desk.is-lit {
+    background: var(--c-accent-soft);
+    border: 2px solid var(--c-accent);
+    color: var(--c-ink);
+  }
+  .desk.is-fallback {
+    background: var(--c-amber-soft);
+    border: 2px solid var(--c-amber-line);
+    color: var(--c-ink);
+  }
+  .desk.is-dim {
+    background: var(--c-disabled-bg);
+    border: 1.5px solid var(--c-line);
+    color: var(--c-muted);
+  }
+  .desk.is-dim .desk-name { color: var(--c-muted); }
+  .desk.is-sel {
+    box-shadow: 0 0 0 3px var(--c-accent);
+  }
+  .desk-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .desk-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink);
+    line-height: 1.25;
+  }
+  .desk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .desk-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .desk.is-lit .desk-badge { color: var(--c-accent-ink); }
+  .desk.is-lit .desk-badge::before { background: var(--c-accent); }
+  .desk.is-fallback .desk-badge { color: var(--c-amber-ink); }
+  .desk.is-fallback .desk-badge::before { background: var(--c-amber-solid); }
+  .desk-sub {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #person-card {
+    width: 376px;
+    height: 612px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(22,48,43,0.05);
+  }
+  #map-status {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--c-accent-soft);
+    color: var(--c-accent-ink);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .p-head-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--c-ink);
+    line-height: 1.25;
+  }
+  .p-head-seat {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-accent-ink);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-help-box {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .p-help-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-accent-ink);
+    margin-bottom: 4px;
+  }
+  .p-help-txt {
+    font-size: 18px;
+    color: var(--c-ink);
+    line-height: 1.42;
+    margin: 0;
+  }
+  .p-terms-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink);
+    margin: 0 0 8px;
+  }
+  .p-terms-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .p-term-btn {
+    width: 100%;
+    height: 46px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--c-bg);
+    border: 1.5px solid var(--c-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink);
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .p-term-btn:hover { background: var(--c-accent-soft); border-color: var(--c-accent); }
+  .p-term-btn.is-hit {
+    background: var(--c-amber-soft);
+    border-color: var(--c-amber-line);
+    color: var(--c-amber-ink);
+  }
+  .p-term-go {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--c-accent-ink);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <main class="stage">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="meta-role">산들곳간 본사 5층 자리표</span>
+        <h1>막히면 5층 자리표에서 오늘 나온 담당자를 바로 찾아가세요</h1>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost is-on" id="filter-today">오늘 나온 분</button>
+        <button type="button" class="btn btn-ghost" id="filter-all">전체 8명</button>
+      </div>
+    </header>
+    <div class="map-body">
+      <section id="floor-stage" aria-label="5층 사무실 평면도">
+        <svg class="floor-svg" viewBox="0 0 628 612" aria-hidden="true">
+          <rect x="14" y="14" width="304" height="222" rx="12" fill="#F8FAF8" stroke="#D5DDD8" stroke-width="1.5"/>
+          <rect x="334" y="14" width="280" height="222" rx="12" fill="#F8FAF8" stroke="#D5DDD8" stroke-width="1.5"/>
+          <rect x="14" y="254" width="352" height="154" rx="12" fill="#F8FAF8" stroke="#D5DDD8" stroke-width="1.5"/>
+          <rect x="382" y="254" width="232" height="154" rx="12" fill="#F8FAF8" stroke="#D5DDD8" stroke-width="1.5"/>
+          <line x1="14" y1="245" x2="614" y2="245" stroke="#E2E8E4" stroke-width="2" stroke-dasharray="6 6"/>
+          <line x1="14" y1="420" x2="614" y2="420" stroke="#E2E8E4" stroke-width="2" stroke-dasharray="6 6"/>
+          <rect x="14" y="434" width="186" height="162" rx="12" fill="#F2F5F3" stroke="#CBD5CF" stroke-width="1.5"/>
+          <rect x="214" y="434" width="216" height="162" rx="12" fill="#EBF5F0" stroke="#146C53" stroke-width="1.5"/>
+          <rect x="444" y="434" width="170" height="162" rx="12" fill="#F2F5F3" stroke="#CBD5CF" stroke-width="1.5"/>
+          <line x1="350" y1="14" x2="598" y2="14" stroke="#6EE7B7" stroke-width="4"/>
+        </svg>
+        <span class="zone-lbl floor-zone-lbl" style="left:24px;top:22px;">A구역 · 인사 · 총무 · 재무</span>
+        <span class="zone-lbl floor-zone-lbl" style="left:346px;top:22px;">B구역 · IT운영 (창가)</span>
+        <span class="zone-lbl floor-zone-lbl" style="left:24px;top:264px;">C구역 · 상품MD · 경영기획</span>
+        <span class="zone-lbl floor-zone-lbl" style="left:394px;top:264px;">D구역 · 물류운영</span>
+        <span class="zone-lbl floor-zone-lbl" style="left:36px;top:502px;">출입구 · 공용사물함</span>
+        <span class="zone-lbl floor-zone-lbl" style="left:238px;top:492px;color:var(--c-accent-ink);">소회의실 '아침'<br>(지금 여기 · 21기)</span>
+        <span class="zone-lbl floor-zone-lbl" style="left:472px;top:502px;">라운지 · 탕비실</span>
+        <div id="desks-layer"></div>
+      </section>
+
+      <aside id="person-card" aria-label="담당자 상세 안내"></aside>
+    </div>
+  </main>
+</div>
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+(function () {
+  var S7 = { filter: "today", sel: "p3" };
+  var desksLayer = document.getElementById("desks-layer");
+  var cardEl = document.getElementById("person-card");
+  var btnToday = document.getElementById("filter-today");
+  var btnAll = document.getElementById("filter-all");
+
+  var dHtml = "";
+  O61.DATA.people.forEach(function (p) {
+    dHtml += '<button type="button" class="desk" data-person="' + p.id + '" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + p.w + 'px;height:' + p.h + 'px;">' +
+      '<span class="desk-top"><span class="desk-name">' + p.name + '</span><span class="desk-badge meta-role" hidden></span></span>' +
+      '<span class="desk-sub meta-role" data-sub="' + p.id + '">' + p.team + '</span>' +
+    '</button>';
+  });
+  desksLayer.innerHTML = dHtml;
+
+  function render() {
+    O61.renderRail(7);
+    var litIds = O61.litPeopleIds();
+    var todayLit = litIds.length;
+    var fbIds = O61.DATA.fallbackPeople;
+
+    btnToday.classList.toggle("is-on", S7.filter === "today");
+    btnAll.classList.toggle("is-on", S7.filter === "all");
+
+    var btns = desksLayer.querySelectorAll(".desk");
+    for (var i = 0; i < btns.length; i++) {
+      var pid = btns[i].getAttribute("data-person");
+      var p = O61.PEOPLE[pid];
+      var isLit = litIds.indexOf(pid) >= 0;
+      var isFb = todayLit === 0 && fbIds.indexOf(pid) >= 0;
+      var dim = (S7.filter === "today") && !isLit && !isFb;
+      btns[i].classList.toggle("is-lit", isLit);
+      btns[i].classList.toggle("is-fallback", isFb);
+      btns[i].classList.toggle("is-dim", dim);
+      btns[i].classList.toggle("is-sel", pid === S7.sel);
+      var badgeEl = btns[i].querySelector(".desk-badge");
+      var subEl = btns[i].querySelector(".desk-sub");
+      subEl.textContent = p.team;
+      if (isLit) {
+        badgeEl.hidden = false;
+        badgeEl.textContent = O61.personTodayHits(pid) + "건";
+      } else if (isFb) {
+        badgeEl.hidden = false;
+        badgeEl.textContent = "최다";
+      } else {
+        badgeEl.hidden = true;
+        badgeEl.textContent = "";
+      }
+    }
+
+    var sp = O61.PEOPLE[S7.sel] || O61.DATA.people[0];
+    var statusText = todayLit > 0
+      ? ("오늘 나온 담당자 " + todayLit + " / 8명이 켜졌습니다")
+      : "선배 최다 문의 3명이 먼저 켜져 있습니다";
+
+    var myTerms = O61.DATA.terms.filter(function (t) { return t.person === sp.id; });
+    var tHtml = "";
+    myTerms.forEach(function (t) {
+      var h = S.hands[t.id] || 0;
+      var hit = !!(S.opened[t.id] || h > 0);
+      var cnt = t.prior + h;
+      tHtml += '<button type="button" class="p-term-btn' + (hit ? ' is-hit' : '') + '" data-term="' + t.id + '">' +
+        '<span>' + t.term + '</span>' +
+        '<span class="p-term-go">' + cnt + '회 · 방으로 →</span>' +
+      '</button>';
+    });
+
+    cardEl.innerHTML =
+      '<div id="map-status">' + statusText + '</div>' +
+      '<div class="p-head">' + O61.avatarSvg(sp.id, 64) +
+        '<div><div class="p-head-name">' + sp.name + ' · ' + sp.role + '</div>' +
+        '<div class="p-head-seat">' + sp.seat + ' · 내선 ' + sp.ext + '</div></div>' +
+      '</div>' +
+      '<div class="p-help-box"><div class="p-help-lbl">이럴 때 찾아가세요</div><p class="p-help-txt">' + sp.help + '</p></div>' +
+      '<div class="p-terms-lbl">맡은 회사 말 (' + myTerms.length + '개)</div>' +
+      '<div class="p-terms-list">' + tHtml + '</div>';
+  }
+
+  function pickDefaultSelection() {
+    var f = O61.store.read("focus");
+    if (f && f.person && O61.PEOPLE[f.person]) {
+      S7.sel = f.person;
+      O61.store.del("focus");
+      return;
+    }
+    var lit = O61.litPeopleIds();
+    if (lit.length > 0 && lit.indexOf(S7.sel) < 0) {
+      S7.sel = lit[0];
+    }
+  }
+
+  desksLayer.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".desk") : null;
+    if (!b) { return; }
+    S7.sel = b.getAttribute("data-person");
+    render();
+  });
+
+  btnToday.addEventListener("click", function () { S7.filter = "today"; render(); });
+  btnAll.addEventListener("click", function () { S7.filter = "all"; render(); });
+
+  cardEl.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".p-term-btn") : null;
+    if (!b) { return; }
+    var tid = b.getAttribute("data-term");
+    var t = O61.TERMS[tid];
+    if (t) {
+      O61.store.write({ term: tid, t: Date.now() }, "focus");
+      PH.goto(t.slide);
+    }
+  });
+
+  O61.registerPage({
+    render: render,
+    onZero: function () { S7.filter = "today"; S7.sel = "p3"; },
+    onInject: function () { pickDefaultSelection(); },
+    probe: function () {
+      var lit = O61.litPeopleIds().length;
+      var fb = lit === 0 ? O61.DATA.fallbackPeople.length : 0;
+      return "filter=" + S7.filter + ";sel=" + S7.sel + ";todayLit=" + lit + ";fallback=" + fb + ";desks=" + O61.DATA.people.length;
+    }
+  });
+
+  O61.sync();
+  pickDefaultSelection();
+  render();
+  PH.onShow(function () { O61.sync(); pickDefaultSelection(); render(); });
+}());
+</script>
+</body>
+</html>

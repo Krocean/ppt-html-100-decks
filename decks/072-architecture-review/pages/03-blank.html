@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>제안 큐 구조와 질문 검증</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-tabs {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .qtab {
+    flex: 1;
+    height: 50px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--doc-line-strong);
+    background: var(--doc-surface);
+    color: var(--doc-ink);
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .qtab:hover {
+    background: var(--doc-bg2);
+  }
+
+  .qtab.is-on {
+    background: var(--doc-accent);
+    border-color: var(--doc-accent);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  #btn-healthy {
+    width: 136px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1px solid var(--doc-ok-line);
+    background: var(--doc-ok-soft);
+    color: var(--doc-ok);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .s3-body {
+    margin-top: 12px;
+    height: 494px;
+    display: flex;
+    gap: 16px;
+  }
+
+  .s3-left {
+    width: 844px;
+    height: 494px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .s3-diagram-card {
+    height: 268px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .s3-prompt-row {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  #q-prompt {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink);
+    white-space: nowrap;
+  }
+
+  .s3-stage {
+    position: relative;
+    width: 816px;
+    height: 214px;
+  }
+
+  .s3-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 816px;
+    height: 214px;
+    pointer-events: none;
+  }
+
+  .arch-node {
+    position: absolute;
+    border-radius: 8px;
+    border: 2px solid var(--doc-line-strong);
+    background: var(--doc-surface);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    text-align: left;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+
+  button.arch-node {
+    cursor: pointer;
+  }
+
+  button.arch-node:hover {
+    border-color: var(--doc-accent);
+  }
+
+  .arch-node.is-ok {
+    border-color: var(--doc-ok-line);
+    background: var(--doc-surface);
+  }
+
+  .arch-node.is-warn {
+    border-color: var(--doc-warn-line);
+    background: var(--doc-warn-soft);
+  }
+
+  .arch-node.is-bad {
+    border-color: var(--doc-bad-line);
+    background: var(--doc-bad-soft);
+  }
+
+  .node-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink);
+    line-height: 1.2;
+  }
+
+  .node-state {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .node-state.st-ok { color: var(--doc-ok); }
+  .node-state.st-warn { color: var(--doc-warn); }
+  .node-state.st-bad { color: var(--doc-bad); }
+  .node-state.st-accent { color: var(--doc-accent-ink); }
+
+  .node-sub {
+    font-size: 18px;
+    color: var(--doc-ink2);
+    line-height: 1.2;
+  }
+
+  .dlq-box {
+    position: absolute;
+    left: 420px;
+    top: 150px;
+    width: 168px;
+    height: 60px;
+    border-radius: 8px;
+    border: 1px solid var(--doc-line-strong);
+    background: var(--doc-bg2);
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .dlq-box.is-active {
+    border-color: var(--doc-warn-line);
+    background: var(--doc-warn-soft);
+  }
+
+  .jam-banner {
+    position: absolute;
+    left: 6px;
+    top: 150px;
+    width: 400px;
+    height: 60px;
+    border-radius: 8px;
+    border: 1px solid var(--doc-line);
+    background: var(--doc-bg2);
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink);
+    line-height: 1.25;
+  }
+
+  .jam-banner.is-ok {
+    background: var(--doc-ok-soft);
+    border-color: var(--doc-ok-line);
+    color: var(--doc-ok);
+  }
+
+  .jam-banner.is-warn {
+    background: var(--doc-warn-soft);
+    border-color: var(--doc-warn-line);
+    color: var(--doc-warn);
+  }
+
+  .jam-banner.is-bad {
+    background: var(--doc-bad-soft);
+    border-color: var(--doc-bad-line);
+    color: var(--doc-bad);
+  }
+
+  .cap-box {
+    position: absolute;
+    left: 602px;
+    top: 150px;
+    width: 208px;
+    height: 60px;
+    border-radius: 8px;
+    border: 1px solid var(--doc-line);
+    background: var(--doc-bg2);
+    padding: 6px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .cap-box-label {
+    font-size: 18px;
+    color: var(--doc-ink2);
+    line-height: 1.2;
+  }
+
+  .cap-box-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  /* 조작 및 결과 카드 */
+  .s3-ctrl-card {
+    height: 214px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .ctrl-row {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--doc-bg);
+    border: 1px solid var(--doc-line);
+    border-radius: 6px;
+    padding: 3px 6px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .stepper-label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink2);
+    padding: 0 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .step-btn {
+    width: 30px;
+    height: 34px;
+    border-radius: 6px;
+    border: 1px solid var(--doc-line-strong);
+    background: var(--doc-surface);
+    color: var(--doc-ink);
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .step-btn:hover:not(:disabled) {
+    background: var(--doc-accent-soft);
+    border-color: var(--doc-accent);
+    color: var(--doc-accent-ink);
+  }
+
+  .step-val {
+    min-width: 38px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--doc-ink);
+    white-space: nowrap;
+  }
+
+  .tog-btn {
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--doc-line-strong);
+    background: var(--doc-surface);
+    color: var(--doc-ink);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .tog-btn.is-on {
+    background: var(--doc-warn-soft);
+    border-color: var(--doc-warn-line);
+    color: var(--doc-warn);
+  }
+
+  .metric-row {
+    height: 76px;
+    display: flex;
+    gap: 12px;
+  }
+
+  .metric-tile {
+    flex: 1;
+    border-radius: 8px;
+    border: 1px solid var(--doc-line);
+    background: var(--doc-bg);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .metric-tile.is-ok {
+    background: var(--doc-ok-soft);
+    border-color: var(--doc-ok-line);
+  }
+
+  .metric-tile.is-warn {
+    background: var(--doc-warn-soft);
+    border-color: var(--doc-warn-line);
+  }
+
+  .metric-tile.is-bad {
+    background: var(--doc-bad-soft);
+    border-color: var(--doc-bad-line);
+  }
+
+  .m-label {
+    font-size: 18px;
+    color: var(--doc-ink2);
+    line-height: 1.2;
+  }
+
+  .m-val {
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--doc-ink);
+    line-height: 1.15;
+  }
+
+  .metric-tile.is-ok .m-val { color: var(--doc-ok); }
+  .metric-tile.is-warn .m-val { color: var(--doc-warn); }
+  .metric-tile.is-bad .m-val { color: var(--doc-bad); }
+
+  .verdict-row {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  #sim-verdict {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink);
+    line-height: 1.25;
+  }
+
+  #sim-verdict.is-ok { color: var(--doc-ok); }
+  #sim-verdict.is-warn { color: var(--doc-warn); }
+  #sim-verdict.is-bad { color: var(--doc-bad); }
+
+  #btn-add-comment {
+    width: 228px;
+    height: 46px;
+    flex-shrink: 0;
+  }
+
+  /* 오른쪽 여백 댓글 열 */
+  .s3-margin {
+    width: 356px;
+    height: 494px;
+    border-radius: 8px;
+    border: 1px solid var(--doc-line);
+    background: var(--doc-bg2);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .margin-head {
+    height: 46px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--doc-line);
+    background: var(--doc-surface);
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .margin-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .margin-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink);
+  }
+
+  #comment-count {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-accent-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #goto-s5 {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  #comment-list {
+    flex: 1;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .cmt-empty {
+    margin: 24px 8px;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px dashed var(--doc-line-strong);
+    background: var(--doc-surface);
+    color: var(--doc-ink2);
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  .cmt-card {
+    height: 70px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--doc-line);
+    border-left: 4px solid var(--doc-accent);
+    background: var(--doc-surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .cmt-card.is-flash {
+    animation: cmtSlide 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @keyframes cmtSlide {
+    from { opacity: 0; transform: translateX(14px); }
+  }
+
+  .cmt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+  }
+
+  .cmt-who {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-accent-ink);
+    white-space: nowrap;
+  }
+
+  .cmt-del {
+    width: 28px;
+    height: 26px;
+    border-radius: 4px;
+    border: 1px solid var(--doc-line);
+    background: var(--doc-bg);
+    color: var(--doc-ink2);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .cmt-del:hover {
+    background: var(--doc-bad-soft);
+    border-color: var(--doc-bad-line);
+    color: var(--doc-bad);
+  }
+
+  .cmt-params {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--doc-ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .margin-foot {
+    height: 46px;
+    padding: 5px 10px;
+    border-top: 1px solid var(--doc-line);
+    display: flex;
+    align-items: center;
+  }
+
+  #wipe-comments {
+    width: 100%;
+    height: 36px;
+    font-size: 18px;
+  }
+</style>
+</head>
+<body>
+  <header class="doc-header" id="doc-header"></header>
+
+  <div class="doc-title-row">
+    <h1>노드를 끄면 요청이 그 앞에 서고, 정한 숫자가 여백 댓글로 남습니다</h1>
+    <button type="button" class="btn btn-reset" id="reset-s3">처음으로</button>
+  </div>
+
+  <main class="doc-main">
+    <div class="s3-tabs">
+      <button type="button" class="qtab" id="qtab-q1" data-q="q1">Q1 큐가 죽으면</button>
+      <button type="button" class="qtab" id="qtab-q2" data-q="q2">Q2 결제사 느리면</button>
+      <button type="button" class="qtab" id="qtab-q3" data-q="q3">Q3 열 배가 오면</button>
+      <button type="button" class="qtab" id="qtab-q4" data-q="q4">Q4 배포 중이면</button>
+      <button type="button" class="qtab" id="qtab-q5" data-q="q5">Q5 되돌릴 수 있나</button>
+      <button type="button" id="btn-healthy">평상시 복구</button>
+    </div>
+
+    <div class="s3-body">
+      <div class="s3-left">
+        <section class="card s3-diagram-card">
+          <div class="s3-prompt-row">
+            <span id="q-prompt">노드를 눌러 끄거나 지연시켜 요청 밀림을 확인합니다.</span>
+          </div>
+          <div class="s3-stage" id="s3-stage">
+            <svg class="s3-svg" viewBox="0 0 816 214" aria-hidden="true">
+              <defs>
+                <marker id="arr-ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="#64748B"></path>
+                </marker>
+                <marker id="arr-rb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="#1D4ED8"></path>
+                </marker>
+              </defs>
+              <line id="pipe-1" x1="156" y1="68" x2="200" y2="68" stroke="#94A3B8" stroke-width="3" marker-end="url(#arr-ok)"></line>
+              <line id="pipe-2" x1="372" y1="68" x2="416" y2="68" stroke="#94A3B8" stroke-width="3" marker-end="url(#arr-ok)"></line>
+              <line id="pipe-3" x1="588" y1="68" x2="632" y2="68" stroke="#94A3B8" stroke-width="3" marker-end="url(#arr-ok)"></line>
+              <line id="pipe-dlq" x1="504" y1="124" x2="504" y2="146" stroke="#94A3B8" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#arr-ok)"></line>
+              <path id="pipe-rb" d="M 81 124 L 81 136 L 723 136 L 723 128" fill="none" stroke="#CBD5E1" stroke-width="2.5" stroke-dasharray="6 4"></path>
+              <g id="svg-dots"></g>
+              <g id="svg-jams"></g>
+            </svg>
+
+            <div class="arch-node is-ok" id="node-api" style="left:6px; top:12px; width:150px; height:112px;">
+              <span class="node-title">주문 API</span>
+              <span class="node-state st-accent" id="api-rate">202 접수</span>
+              <span class="node-sub tnum" id="api-in">유입 120/s</span>
+            </div>
+
+            <button type="button" class="arch-node is-ok" id="node-mq" data-node="mq" style="left:204px; top:12px; width:168px; height:112px;">
+              <span class="node-title">주문 큐 (MQ)</span>
+              <span class="node-state st-ok" id="mq-state">정상 가동</span>
+              <span class="node-sub" id="mq-sub">눌러서 끄기</span>
+            </button>
+
+            <button type="button" class="arch-node is-ok" id="node-wkr" data-node="wkr" style="left:420px; top:12px; width:168px; height:112px;">
+              <span class="node-title">결제 워커</span>
+              <span class="node-state st-ok" id="wkr-state">180슬롯</span>
+              <span class="node-sub">눌러서 전환</span>
+            </button>
+
+            <button type="button" class="arch-node is-ok" id="node-pg" data-node="pg" style="left:636px; top:12px; width:174px; height:112px;">
+              <span class="node-title">외부 결제사</span>
+              <span class="node-state st-ok" id="pg-state">0.2초 정상</span>
+              <span class="node-sub" id="pg-sub">눌러서 지연·정지</span>
+            </button>
+
+            <div class="jam-banner is-ok" id="jam-banner">전 구간 정상 흐름 · 주문 503 0건 · 병목 없음</div>
+
+            <div class="dlq-box" id="node-dlq">
+              <span class="node-title">격리 큐 (DLQ)</span>
+              <span class="node-state st-accent tnum" id="node-dlq-val">격리 0건/초</span>
+            </div>
+
+            <div class="cap-box">
+              <span class="cap-box-label" id="cap-label">워커 처리 한도</span>
+              <span class="cap-box-val" id="cap-val">900 req/s</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card s3-ctrl-card">
+          <div class="ctrl-row">
+            <div class="stepper">
+              <span class="stepper-label">타임아웃</span>
+              <button type="button" class="step-btn" id="to-dec">−</button>
+              <span class="step-val" id="val-to">4초</span>
+              <button type="button" class="step-btn" id="to-inc">+</button>
+            </div>
+            <div class="stepper">
+              <span class="stepper-label">재시도</span>
+              <button type="button" class="step-btn" id="rt-dec">−</button>
+              <span class="step-val" id="val-rt">2회</span>
+              <button type="button" class="step-btn" id="rt-inc">+</button>
+            </div>
+            <div class="stepper">
+              <span class="stepper-label">워커</span>
+              <button type="button" class="step-btn" id="wk-dec">−</button>
+              <span class="step-val" id="val-wk">180</span>
+              <button type="button" class="step-btn" id="wk-inc">+</button>
+            </div>
+            <button type="button" class="tog-btn" id="btn-load10">10배 유입</button>
+            <button type="button" class="tog-btn" id="btn-rollback">동기 복귀</button>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-tile is-ok" id="tile-503">
+              <span class="m-label">주문 503 오류</span>
+              <span class="m-val" id="r-503">0건/초</span>
+            </div>
+            <div class="metric-tile is-ok" id="tile-ok">
+              <span class="m-label">결제 처리량</span>
+              <span class="m-val" id="r-ok">120건/초</span>
+            </div>
+            <div class="metric-tile is-ok" id="tile-bl">
+              <span class="m-label">큐 밀림 속도</span>
+              <span class="m-val" id="r-backlog">0건/초</span>
+            </div>
+            <div class="metric-tile" id="tile-dlq">
+              <span class="m-label">DLQ 격리</span>
+              <span class="m-val" id="r-dlq">0건/초</span>
+            </div>
+          </div>
+
+          <div class="verdict-row">
+            <span id="sim-verdict" class="is-ok">밀림 해소 · 초당 120건 정상 처리 (한도 900/s)</span>
+            <button type="button" class="btn btn-primary" id="btn-add-comment">이 숫자를 댓글로 등록</button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="s3-margin" aria-label="문서 여백 댓글">
+        <div class="margin-head">
+          <div class="margin-head-left">
+            <span class="margin-title">여백 댓글</span>
+            <span id="comment-count">0 / 5</span>
+          </div>
+          <button type="button" class="btn" id="goto-s5" data-goto="5">5장 확정 →</button>
+        </div>
+        <div id="comment-list"></div>
+        <div class="margin-foot">
+          <button type="button" class="btn" id="wipe-comments">댓글 비우기</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="doc-footer" id="doc-footer"></footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D72.renderChrome(3, "단순화 대기열 모형(실측치 아님) · 지어낸 예시");
+
+var INIT_SIM = { q: "", load: 120, mq: "on", wkr: "on", pg: "fast", to: 4, rt: 2, wk: 180, rollback: false };
+var savedSim = PH.kept("s3", null);
+var savedCmt = PH.kept("comments", null);
+
+var S = {
+  q: (savedSim && typeof savedSim.q === "string") ? savedSim.q : "",
+  load: (savedSim && savedSim.load === 1200) ? 1200 : 120,
+  mq: (savedSim && savedSim.mq === "off") ? "off" : "on",
+  wkr: (savedSim && (savedSim.wkr === "off" || savedSim.wkr === "deploy")) ? savedSim.wkr : "on",
+  pg: (savedSim && (savedSim.pg === "slow" || savedSim.pg === "off")) ? savedSim.pg : "fast",
+  to: (savedSim && savedSim.to >= 1 && savedSim.to <= 5) ? savedSim.to : 4,
+  rt: (savedSim && savedSim.rt >= 0 && savedSim.rt <= 5) ? savedSim.rt : 2,
+  wk: (savedSim && [180, 360, 540].indexOf(savedSim.wk) >= 0) ? savedSim.wk : 180,
+  rollback: !!(savedSim && savedSim.rollback),
+  comments: Array.isArray(savedCmt) ? savedCmt : [],
+  armed: "",
+  lastFlashQ: ""
+};
+
+shSet("comments", S.comments);
+
+/* SVG 요청 점 18개 + 밀림 점 8개 미리 생성 */
+var svgDots = document.getElementById("svg-dots");
+var svgJams = document.getElementById("svg-jams");
+var NS_SVG = "http://www.w3.org/2000/svg";
+var flowDots = [];
+var jamDots = [];
+var segs = [
+  { x1: 158, x2: 198, y: 68 },
+  { x1: 374, x2: 414, y: 68 },
+  { x1: 590, x2: 630, y: 68 }
+];
+
+for (var si = 0; si < 3; si++) {
+  for (var di = 0; di < 4; di++) {
+    var c = document.createElementNS(NS_SVG, "circle");
+    c.setAttribute("r", "4.5");
+    c.setAttribute("fill", "#1D4ED8");
+    svgDots.appendChild(c);
+    flowDots.push({ el: c, seg: si, phase: di / 4 });
+  }
+}
+
+for (var ji = 0; ji < 8; ji++) {
+  var jc = document.createElementNS(NS_SVG, "circle");
+  jc.setAttribute("r", "4.5");
+  jc.setAttribute("fill", "#D97706");
+  jc.setAttribute("visibility", "hidden");
+  svgJams.appendChild(jc);
+  jamDots.push(jc);
+}
+
+var simTime = 0.35;
+var lastCalc = D72.calcProposed(S);
+
+function updateDots(tSec) {
+  var r = lastCalc;
+  for (var i = 0; i < flowDots.length; i++) {
+    var d = flowDots[i];
+    var speed = 0.85;
+    var active = true;
+    var color = "#1D4ED8";
+
+    if (r.rb) {
+      active = false;
+    } else if (d.seg === 0) {
+      speed = (r.load === 1200) ? 1.8 : 0.9;
+      if (r.mq === "off") { color = "#B91C1C"; speed = 0.35; }
+    } else if (d.seg === 1) {
+      if (r.mq === "off" || r.wkr === "off") { active = false; }
+      else { speed = (r.load === 1200) ? 1.5 : 0.85; }
+    } else if (d.seg === 2) {
+      if (r.mq === "off" || r.wkr === "off") { active = false; }
+      else if (r.pg === "off") { color = "#B91C1C"; speed = 0.25; }
+      else if (r.pg === "slow") { color = "#D97706"; speed = 0.3; }
+      else { speed = (r.load === 1200) ? 1.5 : 0.85; }
+    }
+
+    if (!active) {
+      d.el.setAttribute("visibility", "hidden");
+    } else {
+      var u = (d.phase + tSec * speed) % 1;
+      var sg = segs[d.seg];
+      var x = sg.x1 + (sg.x2 - sg.x1) * u;
+      d.el.setAttribute("visibility", "visible");
+      d.el.setAttribute("fill", color);
+      d.el.setAttribute("transform", "translate(" + x.toFixed(1) + "," + sg.y + ")");
+    }
+  }
+
+  var showJam = !r.rb && (r.jamAt === "mq" || r.jamAt === "wkr" || r.jamAt === "pg");
+  var baseX = (r.jamAt === "mq") ? 182 : 398;
+  var jamColor = (r.status === "bad") ? "#B91C1C" : "#D97706";
+  for (var j = 0; j < jamDots.length; j++) {
+    if (!showJam) {
+      jamDots[j].setAttribute("visibility", "hidden");
+    } else {
+      var col = j % 2;
+      var row = Math.floor(j / 2);
+      var jx = baseX + col * 11;
+      var jy = 42 + row * 17;
+      jamDots[j].setAttribute("visibility", "visible");
+      jamDots[j].setAttribute("fill", jamColor);
+      jamDots[j].setAttribute("transform", "translate(" + jx + "," + jy + ")");
+    }
+  }
+}
+
+PH.loop(function (t, dt) {
+  simTime += dt / 1000;
+  updateDots(simTime);
+});
+
+function persistSim() {
+  PH.keep("s3", {
+    q: S.q, load: S.load, mq: S.mq, wkr: S.wkr,
+    pg: S.pg, to: S.to, rt: S.rt, wk: S.wk, rollback: S.rollback
+  });
+}
+
+function persistComments() {
+  PH.keep("comments", S.comments);
+  shSet("comments", S.comments);
+}
+
+function renderComments() {
+  var listEl = document.getElementById("comment-list");
+  var countEl = document.getElementById("comment-count");
+  countEl.textContent = S.comments.length + " / 5";
+
+  if (S.comments.length === 0) {
+    listEl.innerHTML = '<div class="cmt-empty" id="cmt-empty">질문을 고르고 숫자를 맞춘 뒤 [이 숫자를 댓글로 등록]을 누르면 조건이 쌓입니다.</div>';
+  } else {
+    var html = S.comments.map(function (c) {
+      var fl = (!PH.still() && S.lastFlashQ === c.q) ? " is-flash" : "";
+      return (
+        '<div class="cmt-card' + fl + '" data-q="' + c.q + '">' +
+          '<div class="cmt-top">' +
+            '<span class="cmt-who">' + c.tag + " " + c.reviewer + " · " + c.role + "</span>" +
+            '<button type="button" class="cmt-del" data-del="' + c.q + '" aria-label="댓글 삭제">×</button>' +
+          "</div>" +
+          '<div class="cmt-params">' + c.shortParams + "</div>" +
+        "</div>"
+      );
+    }).join("");
+    listEl.innerHTML = html;
+  }
+
+  var wipeBtn = document.getElementById("wipe-comments");
+  if (S.armed === "wipe") {
+    wipeBtn.textContent = "한 번 더 누르면 비움";
+    wipeBtn.className = "btn is-bad";
+    wipeBtn.disabled = false;
+  } else {
+    wipeBtn.textContent = "댓글 비우기";
+    wipeBtn.className = "btn";
+    wipeBtn.disabled = (S.comments.length === 0);
+  }
+}
+
+function render() {
+  var r = D72.calcProposed(S);
+  lastCalc = r;
+
+  /* 질문 탭 & 프롬프트 */
+  var tabs = document.querySelectorAll(".qtab");
+  for (var i = 0; i < tabs.length; i++) {
+    var tq = tabs[i].getAttribute("data-q");
+    if (tq === S.q) { tabs[i].classList.add("is-on"); }
+    else { tabs[i].classList.remove("is-on"); }
+  }
+  var promptEl = document.getElementById("q-prompt");
+  if (S.q) {
+    promptEl.textContent = D72.getQ(S.q).prompt;
+  } else {
+    promptEl.textContent = "노드를 눌러 끄거나 지연시켜 요청 밀림을 확인합니다.";
+  }
+
+  /* 노드 표시 */
+  document.getElementById("api-in").textContent = "유입 " + r.load.toLocaleString("en-US") + "/s";
+  document.getElementById("api-rate").textContent = r.rb ? "동기 우회" : "202 접수";
+
+  var mqNode = document.getElementById("node-mq");
+  var mqSt = document.getElementById("mq-state");
+  mqNode.className = "arch-node " + (r.mq === "off" ? "is-bad" : "is-ok");
+  mqSt.textContent = (r.mq === "off") ? "정지 (OFF)" : "정상 가동";
+  mqSt.className = "node-state " + (r.mq === "off" ? "st-bad" : "st-ok");
+  document.getElementById("mq-sub").textContent = (r.mq === "off") ? "눌러서 복구" : "눌러서 끄기";
+
+  var wkrNode = document.getElementById("node-wkr");
+  var wkrSt = document.getElementById("wkr-state");
+  if (r.wkr === "off") {
+    wkrNode.className = "arch-node is-bad";
+    wkrSt.textContent = "정지 (OFF)";
+    wkrSt.className = "node-state st-bad";
+  } else if (r.wkr === "deploy") {
+    wkrNode.className = "arch-node is-warn";
+    wkrSt.textContent = "배포 50% (" + r.effSlots + ")";
+    wkrSt.className = "node-state st-warn";
+  } else {
+    wkrNode.className = "arch-node is-ok";
+    wkrSt.textContent = r.wk + "슬롯";
+    wkrSt.className = "node-state st-ok";
+  }
+
+  var pgNode = document.getElementById("node-pg");
+  var pgSt = document.getElementById("pg-state");
+  var pgSub = document.getElementById("pg-sub");
+  if (r.pg === "off") {
+    pgNode.className = "arch-node is-bad";
+    pgSt.textContent = "정지 (OFF)";
+    pgSt.className = "node-state st-bad";
+    pgSub.textContent = "눌러서 정상 복구";
+  } else if (r.pg === "slow") {
+    pgNode.className = "arch-node is-warn";
+    pgSt.textContent = "3.0초 지연";
+    pgSt.className = "node-state st-warn";
+    pgSub.textContent = "눌러서 정지(OFF)";
+  } else {
+    pgNode.className = "arch-node is-ok";
+    pgSt.textContent = "0.2초 정상";
+    pgSt.className = "node-state st-ok";
+    pgSub.textContent = "눌러서 지연·정지";
+  }
+
+  var dlqBox = document.getElementById("node-dlq");
+  var dlqVal = document.getElementById("node-dlq-val");
+  dlqVal.textContent = "격리 " + r.dlq + "건/초";
+  if (r.dlq > 0) {
+    dlqBox.className = "dlq-box is-active";
+    dlqVal.className = "node-state st-warn tnum";
+  } else {
+    dlqBox.className = "dlq-box";
+    dlqVal.className = "node-state st-accent tnum";
+  }
+
+  var pipeRb = document.getElementById("pipe-rb");
+  if (r.rb) {
+    pipeRb.setAttribute("stroke", "#1D4ED8");
+    pipeRb.setAttribute("stroke-width", "3.5");
+    pipeRb.setAttribute("marker-end", "url(#arr-rb)");
+  } else {
+    pipeRb.setAttribute("stroke", "#CBD5E1");
+    pipeRb.setAttribute("stroke-width", "2");
+    pipeRb.removeAttribute("marker-end");
+  }
+
+  var banner = document.getElementById("jam-banner");
+  banner.textContent = r.banner;
+  banner.className = "jam-banner is-" + r.status;
+
+  document.getElementById("cap-label").textContent = r.rb ? "기존 동기 복귀" : "워커 처리 한도";
+  document.getElementById("cap-val").textContent = r.rb ? ("잔여 소진 " + r.drainSec + "초") : (r.cap.toLocaleString("en-US") + " req/s");
+
+  /* 조작 수치 및 단추 */
+  document.getElementById("val-to").textContent = r.to + "초";
+  document.getElementById("to-dec").disabled = (r.to <= 1);
+  document.getElementById("to-inc").disabled = (r.to >= 5);
+
+  document.getElementById("val-rt").textContent = r.rt + "회";
+  document.getElementById("rt-dec").disabled = (r.rt <= 0);
+  document.getElementById("rt-inc").disabled = (r.rt >= 5);
+
+  document.getElementById("val-wk").textContent = String(r.wk);
+  document.getElementById("wk-dec").disabled = (r.wk <= 180);
+  document.getElementById("wk-inc").disabled = (r.wk >= 540);
+
+  var b10 = document.getElementById("btn-load10");
+  b10.className = "tog-btn" + (r.load === 1200 ? " is-on" : "");
+  var bRb = document.getElementById("btn-rollback");
+  bRb.className = "tog-btn" + (r.rb ? " is-on" : "");
+
+  /* 결과 타일 */
+  document.getElementById("r-503").textContent = r.api503.toLocaleString("en-US") + "건/초";
+  document.getElementById("tile-503").className = "metric-tile " + (r.api503 > 0 ? "is-bad" : "is-ok");
+
+  document.getElementById("r-ok").textContent = r.ok.toLocaleString("en-US") + "건/초";
+  document.getElementById("tile-ok").className = "metric-tile " + (r.ok === 0 && r.load > 0 ? "is-bad" : (r.ok < r.load ? "is-warn" : "is-ok"));
+
+  document.getElementById("r-backlog").textContent = (r.backlog > 0 ? "+" : "") + r.backlog.toLocaleString("en-US") + "건/초";
+  document.getElementById("tile-bl").className = "metric-tile " + (r.backlog === 0 ? "is-ok" : (r.status === "bad" ? "is-bad" : "is-warn"));
+
+  document.getElementById("r-dlq").textContent = r.dlq.toLocaleString("en-US") + "건/초";
+  document.getElementById("tile-dlq").className = "metric-tile" + (r.dlq > 0 ? " is-warn" : "");
+
+  var verd = document.getElementById("sim-verdict");
+  verd.textContent = r.verdict;
+  verd.className = "is-" + r.status;
+
+  renderComments();
+  updateDots(simTime);
+  D72.updateStatusBadge(!!shGet("approved", false));
+}
+
+function disarmWipe() {
+  if (S.armed) { S.armed = ""; renderComments(); }
+}
+
+function applyQuestion(qCode, skipKeep) {
+  var qObj = D72.getQ(qCode);
+  S.q = qObj.q;
+  S.load = qObj.preset.load;
+  S.mq = qObj.preset.mq;
+  S.wkr = qObj.preset.wkr;
+  S.pg = qObj.preset.pg;
+  S.rollback = qObj.preset.rollback;
+  S.armed = "";
+  if (!skipKeep) { persistSim(); }
+  render();
+}
+
+function activeQuestionForComment() {
+  if (S.q) { return S.q; }
+  if (S.mq === "off") { return "q1"; }
+  if (S.pg !== "fast") { return "q2"; }
+  if (S.load === 1200) { return "q3"; }
+  if (S.wkr !== "on") { return "q4"; }
+  if (S.rollback) { return "q5"; }
+  return "q2";
+}
+
+function addCurrentComment() {
+  var r = D72.calcProposed(S);
+  var qCode = activeQuestionForComment();
+  var cmt = D72.makeComment(qCode, r.to, r.rt, r.wk, r.backlog);
+  var next = S.comments.filter(function (x) { return x.q !== qCode; });
+  next.push(cmt);
+  var order = { q1: 1, q2: 2, q3: 3, q4: 4, q5: 5 };
+  next.sort(function (a, b) { return (order[a.q] || 9) - (order[b.q] || 9); });
+  S.comments = next;
+  S.lastFlashQ = qCode;
+  S.armed = "";
+  persistComments();
+  render();
+}
+
+/* 이벤트 연결 */
+var qtabs = document.querySelectorAll(".qtab");
+for (var qi = 0; qi < qtabs.length; qi++) {
+  qtabs[qi].addEventListener("click", function () {
+    applyQuestion(this.getAttribute("data-q"));
+  });
+}
+
+document.getElementById("btn-healthy").addEventListener("click", function () {
+  S.q = ""; S.load = 120; S.mq = "on"; S.wkr = "on"; S.pg = "fast"; S.rollback = false; S.armed = "";
+  persistSim(); render();
+});
+
+document.getElementById("reset-s3").addEventListener("click", function () {
+  S.q = ""; S.load = 120; S.mq = "on"; S.wkr = "on"; S.pg = "fast";
+  S.to = 4; S.rt = 2; S.wk = 180; S.rollback = false; S.armed = "";
+  PH.keep("s3", null); render();
+});
+
+document.getElementById("node-mq").addEventListener("click", function () {
+  S.mq = (S.mq === "on") ? "off" : "on";
+  if (S.mq === "off") { S.q = "q1"; }
+  S.rollback = false; S.armed = "";
+  persistSim(); render();
+});
+
+document.getElementById("node-wkr").addEventListener("click", function () {
+  S.wkr = (S.wkr === "on") ? "off" : (S.wkr === "off" ? "deploy" : "on");
+  S.q = "q4"; S.rollback = false; S.armed = "";
+  persistSim(); render();
+});
+
+document.getElementById("node-pg").addEventListener("click", function () {
+  S.pg = (S.pg === "fast") ? "slow" : (S.pg === "slow" ? "off" : "fast");
+  S.q = "q2"; S.rollback = false; S.armed = "";
+  persistSim(); render();
+});
+
+document.getElementById("to-dec").addEventListener("click", function () {
+  if (S.to > 1) { S.to -= 1; S.armed = ""; persistSim(); render(); }
+});
+document.getElementById("to-inc").addEventListener("click", function () {
+  if (S.to < 5) { S.to += 1; S.armed = ""; persistSim(); render(); }
+});
+document.getElementById("rt-dec").addEventListener("click", function () {
+  if (S.rt > 0) { S.rt -= 1; S.armed = ""; persistSim(); render(); }
+});
+document.getElementById("rt-inc").addEventListener("click", function () {
+  if (S.rt < 5) { S.rt += 1; S.armed = ""; persistSim(); render(); }
+});
+document.getElementById("wk-dec").addEventListener("click", function () {
+  if (S.wk > 180) { S.wk -= 180; S.armed = ""; persistSim(); render(); }
+});
+document.getElementById("wk-inc").addEventListener("click", function () {
+  if (S.wk < 540) { S.wk += 180; S.armed = ""; persistSim(); render(); }
+});
+
+document.getElementById("btn-load10").addEventListener("click", function () {
+  S.load = (S.load === 120) ? 1200 : 120;
+  if (S.load === 1200) { S.q = "q3"; }
+  S.rollback = false; S.armed = "";
+  persistSim(); render();
+});
+
+document.getElementById("btn-rollback").addEventListener("click", function () {
+  S.rollback = !S.rollback;
+  if (S.rollback) { S.q = "q5"; }
+  S.armed = "";
+  persistSim(); render();
+});
+
+document.getElementById("btn-add-comment").addEventListener("click", addCurrentComment);
+
+document.getElementById("comment-list").addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest(".cmt-del") : null;
+  if (!btn) { return; }
+  var qDel = btn.getAttribute("data-del");
+  S.comments = S.comments.filter(function (c) { return c.q !== qDel; });
+  S.lastFlashQ = "";
+  S.armed = "";
+  persistComments();
+  render();
+});
+
+document.getElementById("wipe-comments").addEventListener("click", function () {
+  if (S.comments.length === 0) { return; }
+  if (S.armed === "wipe") {
+    S.comments = [];
+    S.armed = "";
+    S.lastFlashQ = "";
+    persistComments();
+    render();
+  } else {
+    S.armed = "wipe";
+    renderComments();
+    if (!PH.still()) { PH.wait(4000, disarmWipe); }
+  }
+});
+
+PH.onShow(function () {
+  var jq = shGet("jumpQ", "");
+  if (jq && ["q1", "q2", "q3", "q4", "q5"].indexOf(jq) >= 0) {
+    shDel("jumpQ");
+    applyQuestion(jq, true);
+  } else {
+    render();
+  }
+});
+
+PH.onHide(function () {
+  S.armed = "";
+});
+
+/* 확인 식 & 보기용 사본 도우미 */
+D72.probe = function () {
+  var r = D72.calcProposed(S);
+  return "q=" + S.q + ";mq=" + r.mq + ";wkr=" + r.wkr + ";pg=" + r.pg +
+    ";load=" + r.load + ";to=" + r.to + ";rt=" + r.rt + ";wk=" + r.wk +
+    ";rb=" + (r.rb ? 1 : 0) + ";ok=" + r.ok + ";bl=" + r.backlog +
+    ";dlq=" + r.dlq + ";cmt=" + S.comments.length + " err=" + window.__ihErr.length;
+};
+
+D72.zero = function () {
+  S.q = ""; S.load = 120; S.mq = "on"; S.wkr = "on"; S.pg = "fast";
+  S.to = 4; S.rt = 2; S.wk = 180; S.rollback = false;
+  S.comments = []; S.armed = ""; S.lastFlashQ = "";
+  PH.keep("s3", null);
+  PH.keep("comments", null);
+  shSet("comments", []);
+  render();
+};
+
+D72.go = function (preset) {
+  D72.zero();
+  if (preset === "q1") {
+    document.getElementById("node-mq").click();
+  } else if (preset === "q2-storm") {
+    applyQuestion("q2"); S.to = 2; S.rt = 3; S.wk = 180; persistSim(); render();
+  } else if (preset === "q2-solved") {
+    applyQuestion("q2"); S.to = 4; S.rt = 2; S.wk = 360; persistSim(); render(); addCurrentComment();
+  } else if (preset === "q3") {
+    applyQuestion("q3");
+  } else if (preset === "q4") {
+    applyQuestion("q4");
+  } else if (preset === "q5") {
+    applyQuestion("q5");
+  } else if (preset === "all5") {
+    applyQuestion("q2"); S.to = 4; S.rt = 2; S.wk = 360;
+    S.comments = D72.DEFAULT_COMMENTS.map(function (x) { return Object.assign({}, x); });
+    persistSim(); persistComments(); render();
+  }
+};
+
+render();
+</script>
+</body>
+</html>

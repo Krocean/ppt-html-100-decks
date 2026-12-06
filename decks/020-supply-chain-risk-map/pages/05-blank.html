@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>뒤집기: 격자 23위 구석의 포장재 협력사</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-top { display: flex; justify-content: space-between; align-items: center; height: 42px; margin-bottom: 12px; }
+  .s5-picks { display: flex; gap: 8px; }
+  .s5-body { display: flex; gap: 16px; height: 498px; }
+  .s5-left { width: 504px; height: 498px; flex: 0 0 504px; }
+  .s5-right { width: 688px; height: 498px; flex: 0 0 688px; display: flex; flex-direction: column; gap: 12px; }
+
+  .mini-wrap { width: 688px; height: 280px; position: relative; cursor: zoom-in; }
+  .mini-tag-l { position: absolute; left: 10px; top: 8px; background: rgba(251, 250, 247, 0.94); border: 1px solid var(--m-line); padding: 3px 10px; border-radius: 3px; font-size: 18px; font-weight: 700; color: var(--m-alert-ink); pointer-events: none; }
+  .mini-tag-r { position: absolute; right: 10px; top: 8px; background: rgba(251, 250, 247, 0.94); border: 1px solid var(--m-line); padding: 3px 10px; border-radius: 3px; font-size: 18px; font-weight: 500; color: var(--m-ink2); pointer-events: none; }
+
+  .cmp-card { height: 206px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; }
+  .cmp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp-box { padding: 8px 12px; border: 1px solid var(--m-line-soft); border-radius: 4px; background: var(--m-bg); }
+  .cmp-box.is-red { background: var(--m-alert-soft); border-color: var(--m-alert); }
+  .cmp-k { font-size: 18px; color: var(--m-ink2); font-weight: 700; }
+  .cmp-v { font-size: 26px; font-weight: 700; color: var(--m-ink); line-height: 1.2; margin-top: 2px; }
+  .cmp-box.is-red .cmp-v { color: var(--m-alert); }
+  .cmp-sub { font-size: 18px; color: var(--m-ink); margin-top: 2px; }
+  .cmp-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 8px; border-top: 1px solid var(--m-line-soft); }
+  .cmp-cause { font-size: 18px; color: var(--m-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cmp-from4 { font-size: 18px; font-weight: 700; color: var(--m-route); white-space: nowrap; flex: 0 0 auto; }
+
+  /* 격자 SVG 스타일 */
+  .gdot { cursor: pointer; }
+  .gdot-c { fill: #7D8991; stroke: #FFFFFF; stroke-width: 1.8; transition: fill 160ms ease; }
+  .gdot.is-red .gdot-c { fill: var(--m-alert); }
+  .gdot.is-muted .gdot-c { fill: #D5D2C7; stroke: #8D969D; stroke-width: 1.5; }
+  .gdot-target { display: none; fill: none; stroke: var(--m-alert); stroke-width: 2.2; stroke-dasharray: 4 3; }
+  .gdot.is-crit .gdot-target { display: block; }
+  .gdot-sel { display: none; fill: none; stroke: var(--m-ink); stroke-width: 2.8; }
+  .gdot.is-sel .gdot-sel { display: block; }
+  .gdot-lbl { font-size: 18px; font-weight: 700; fill: var(--m-ink); pointer-events: none; paint-order: stroke; stroke: #FBFAF7; stroke-width: 5px; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="map-eyebrow">한끼연구소 · 2026 4분기 리스크 위원회 · 도엽 HK-2026-Q4</span>
+      <span class="map-eyebrow tnum">05 / 07</span>
+    </div>
+    <h1>격자 23위 구석의 포장재 협력사가 14종을 나흘 만에 멈춥니다</h1>
+  </header>
+
+  <main class="stage">
+    <div class="s5-top">
+      <div class="s5-picks">
+        <button type="button" class="btn cpick is-alert" data-id="N12">청명필름 (23→1위)</button>
+        <button type="button" class="btn cpick" data-id="N18">중부허브 (15→2위)</button>
+        <button type="button" class="btn cpick" data-id="N10">해오름소스 (18→3위)</button>
+        <button type="button" class="btn cpick" data-id="N01">북항수입육 (1→19위)</button>
+      </div>
+      <button type="button" id="btn-mode" class="btn is-on">기준: 실제 품절 위험</button>
+    </div>
+
+    <div class="s5-body">
+      <div class="map-frame s5-left">
+        <svg id="grid5" class="map-svg" aria-label="기존 위험 격자와 실제 급소 대조"></svg>
+      </div>
+
+      <section class="s5-right">
+        <div id="mini-map" class="map-frame mini-wrap" data-zoom>
+          <svg id="map5" class="map-svg" aria-label="선택 거점 차단 시 공급망 파급 약도"></svg>
+          <span id="mini-tag-l" class="mini-tag-l tnum"></span>
+          <span class="mini-tag-r">누르면 확대</span>
+        </div>
+
+        <section id="s5-compare" class="panel cmp-card">
+          <div class="cmp-cols">
+            <div class="cmp-box">
+              <div class="cmp-k">기존 위험 격자 평가</div>
+              <div id="c-grid-rank" class="cmp-v tnum"></div>
+              <div id="c-grid-sub" class="cmp-sub tnum"></div>
+            </div>
+            <div id="c-real-box" class="cmp-box is-red">
+              <div class="cmp-k">실제 차단 시뮬레이션</div>
+              <div id="c-real-rank" class="cmp-v tnum"></div>
+              <div id="c-real-sub" class="cmp-sub tnum"></div>
+            </div>
+          </div>
+          <div class="cmp-foot">
+            <span id="s5-cause" class="cmp-cause"></span>
+            <span id="s5-from4" class="cmp-from4 tnum"></span>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="ftr">
+    <span class="map-footnote">좌측 격자의 23개 점을 눌러 격자 순위와 실제 파급 순위를 맞대어 비교</span>
+    <span class="map-footnote">우측 상단 미니 약도 클릭 시 중앙 확대</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { sel: "N12", mode: "real", tested4: [] };
+var CRIT_IDS = ["N12", "N18", "N10"];
+
+/* 좌측 5x5 격자 (504 x 498) */
+var gSvg = document.getElementById("grid5");
+var GW = 504, GH = 498, PL = 60, PR = 478, PT = 30, PB = 434;
+var PW = PR - PL, PHH = PB - PT;
+function px(v) { return Math.round(PL + ((v - 0.8) / 4.4) * PW); }
+function py(v) { return Math.round(PB - ((v - 0.8) / 4.4) * PHH); }
+
+var dotEls = {}, lblEls = {}, qHighLbl = null, qCritLbl = null;
+function buildGrid() {
+  gSvg.setAttribute("viewBox", "0 0 " + GW + " " + GH);
+  gSvg.innerHTML = "";
+  var x3 = px(3.0), y3 = py(3.0);
+
+  D20.svgEl("rect", { x: PL, y: PT, width: PW, height: PHH, fill: "#FBFAF7", stroke: "#B8B4A7", "stroke-width": 1 }, gSvg);
+  D20.svgEl("rect", { x: x3, y: PT, width: PR - x3, height: y3 - PT, fill: "#F7EFEA" }, gSvg);
+  D20.svgEl("rect", { x: PL, y: y3, width: x3 - PL, height: PB - y3, fill: "#ECEAE2" }, gSvg);
+
+  for (var v = 1; v <= 5; v++) {
+    var gx = px(v), gy = py(v), mid = v === 3;
+    D20.svgEl("line", { x1: gx, y1: PT, x2: gx, y2: PB, stroke: mid ? "#8B9298" : "#DFDDD4", "stroke-width": mid ? 1.5 : 1, "stroke-dasharray": mid ? "4 4" : "none" }, gSvg);
+    D20.svgEl("line", { x1: PL, y1: gy, x2: PR, y2: gy, stroke: mid ? "#8B9298" : "#DFDDD4", "stroke-width": mid ? 1.5 : 1, "stroke-dasharray": mid ? "4 4" : "none" }, gSvg);
+    var tx = D20.svgEl("text", { x: gx, y: PB + 20, "class": "axis-tick", "text-anchor": "middle" }, gSvg);
+    tx.textContent = String(v);
+    var ty = D20.svgEl("text", { x: PL - 10, y: gy + 5, "class": "axis-tick", "text-anchor": "end" }, gSvg);
+    ty.textContent = String(v);
+  }
+
+  qHighLbl = D20.svgEl("text", { x: PR - 10, y: PT + 24, "text-anchor": "end", fill: "#47525A", "font-size": 18, "font-weight": 700 }, gSvg);
+  qHighLbl.textContent = "기존 고위험 (8)";
+  qCritLbl = D20.svgEl("text", { x: PL + 10, y: PB - 10, "text-anchor": "start", fill: "#991B1B", "font-size": 18, "font-weight": 700 }, gSvg);
+  qCritLbl.textContent = "실제 급소 위치";
+
+  var ax = D20.svgEl("text", { x: Math.round((PL + PR) / 2), y: GH - 12, "text-anchor": "middle", fill: "#47525A", "font-size": 18, "font-weight": 700 }, gSvg);
+  ax.textContent = "추정 피해 (거래액)";
+  var ay = D20.svgEl("text", { x: 20, y: Math.round((PT + PB) / 2), "text-anchor": "middle", fill: "#47525A", "font-size": 18, "font-weight": 700, transform: "rotate(-90 20 " + Math.round((PT + PB) / 2) + ")" }, gSvg);
+  ay.textContent = "발생 확률";
+
+  D20.NODES.forEach(function (n) {
+    var cx = px(n.impact), cy = py(n.prob);
+    var g = D20.svgEl("g", { "class": "gdot", "data-id": n.id, transform: "translate(" + cx + "," + cy + ")" }, gSvg);
+    D20.svgEl("circle", { cx: 0, cy: 0, r: 16, fill: "transparent" }, g);
+    D20.svgEl("circle", { cx: 0, cy: 0, r: 17, "class": "gdot-target" }, g);
+    D20.svgEl("circle", { cx: 0, cy: 0, r: 13, "class": "gdot-sel" }, g);
+    D20.svgEl("circle", { cx: 0, cy: 0, r: 8.5, "class": "gdot-c" }, g);
+
+    var lx = 0, ly = -20, anchor = "middle";
+    if (n.id === "N01" || n.id === "N03") { lx = -16; ly = 6; anchor = "end"; }
+    else if (n.id === "N12") { lx = 0; ly = -22; anchor = "middle"; }
+    else if (n.id === "N10") { lx = -6; ly = -22; anchor = "middle"; }
+    else if (n.id === "N18") { lx = 0; ly = 34; anchor = "middle"; }
+    else if (n.id === "N23") { lx = 16; ly = 6; anchor = "start"; }
+    else if (n.prob >= 4.2) { lx = n.impact >= 3.3 ? -16 : 16; ly = 6; anchor = n.impact >= 3.3 ? "end" : "start"; }
+    var lbl = D20.svgEl("text", { x: lx, y: ly, "class": "gdot-lbl", "text-anchor": anchor }, g);
+    lbl.textContent = n.short;
+    dotEls[n.id] = g;
+    lblEls[n.id] = lbl;
+  });
+}
+
+/* 우측 상단 미니 약도 (688 x 280) */
+var mSvg = document.getElementById("map5");
+var mObj = D20.renderMap(mSvg, { width: 688, height: 280, labels: false, compact: true, mini: true });
+
+function render() {
+  var cbs = document.querySelectorAll(".cpick");
+  for (var i = 0; i < cbs.length; i++) {
+    var on = cbs[i].getAttribute("data-id") === S.sel;
+    D20.setCls(cbs[i], "is-alert", on && S.sel !== "N01");
+    D20.setCls(cbs[i], "is-on", on && S.sel === "N01");
+  }
+  var modeBtn = document.getElementById("btn-mode");
+  modeBtn.textContent = S.mode === "real" ? "기준: 실제 품절 위험" : "기준: 기존 격자 점수";
+  modeBtn.className = "btn " + (S.mode === "real" ? "is-alert" : "is-on");
+  if (qHighLbl) { qHighLbl.setAttribute("fill", S.mode === "grid" ? "#991B1B" : "#47525A"); }
+  if (qCritLbl) { qCritLbl.setAttribute("fill", S.mode === "real" ? "#991B1B" : "#5A656E"); }
+
+  /* 격자 점 갱신 */
+  D20.NODES.forEach(function (n) {
+    var g = dotEls[n.id];
+    var isHigh = n.impact >= 3.0 && n.prob >= 3.0;
+    var isCrit = CRIT_IDS.indexOf(n.id) >= 0;
+    var cls = "gdot";
+    if (S.mode === "real") {
+      if (isCrit) { cls += " is-red is-crit"; }
+      else { cls += " is-muted"; }
+    } else {
+      if (isHigh) { cls += " is-red"; }
+      else { cls += " is-muted"; }
+    }
+    if (n.id === S.sel) { cls += " is-sel"; }
+    g.setAttribute("class", cls);
+    var showLbl = (n.id === S.sel) || (n.id === "N12") || (n.id === "N01");
+    lblEls[n.id].style.display = showLbl ? "block" : "none";
+  });
+
+  /* 미니 약도 파급 갱신 */
+  var sim = D20.simulate(S.sel, []);
+  D20.EDGES.forEach(function (e) {
+    var el = mObj.edgeEls[e.id];
+    var w = sim.edgeWave[e.id];
+    el.setAttribute("class", w ? "edge is-broken" : "edge is-dim");
+  });
+  D20.NODES.forEach(function (n) {
+    var g = mObj.nodeEls[n.id];
+    if (n.id === S.sel) { g.setAttribute("class", "mnode is-off"); }
+    else if (sim.affectedNodes.indexOf(n.id) >= 0) { g.setAttribute("class", "mnode is-hit"); }
+    else { g.setAttribute("class", "mnode is-dim"); }
+  });
+
+  document.getElementById("mini-tag-l").textContent = sim.node.short + " 차단: 단절 길 " + sim.brokenEdges.length + "개 · 영향 " + sim.affectedNodes.length + "곳";
+
+  /* 맞대기 카드 */
+  var cur = sim.node;
+  document.getElementById("c-grid-rank").textContent = "격자 " + cur.gridRank + "위 / 23곳";
+  document.getElementById("c-grid-sub").textContent = "피해 " + cur.impact.toFixed(1) + " · 확률 " + cur.prob.toFixed(1) + " · 연 " + cur.spend.toFixed(1) + "억";
+
+  var realBox = document.getElementById("c-real-box");
+  realBox.className = "cmp-box" + (cur.days <= 6 ? " is-red" : "");
+  document.getElementById("c-real-rank").textContent = "실제 " + cur.realRank + "위 · " + cur.days + "일 뒤 " + sim.stoppedCount + "종";
+  document.getElementById("c-real-sub").textContent = "일손실 " + sim.loss + "백만 원 · 재고 " + cur.rawDays + "+" + cur.finDays + "일";
+
+  document.getElementById("s5-cause").textContent = cur.cause;
+  var f4 = document.getElementById("s5-from4");
+  f4.textContent = S.tested4.length ? ("4장 시연: " + S.tested4.length + "곳 확인") : "4장 시연 기록 대기";
+}
+
+buildGrid();
+
+document.querySelector(".s5-picks").addEventListener("click", function (e) {
+  var b = D20.up(e.target, "cpick");
+  if (!b) { return; }
+  S.sel = b.getAttribute("data-id");
+  render();
+});
+document.getElementById("btn-mode").addEventListener("click", function () {
+  S.mode = S.mode === "real" ? "grid" : "real";
+  render();
+});
+gSvg.addEventListener("click", function (e) {
+  var g = D20.up(e.target, "gdot");
+  if (!g) { return; }
+  S.sel = g.getAttribute("data-id");
+  render();
+});
+
+PH.onShow(function () {
+  var t = D20.shGet("tested", []);
+  S.tested4 = Array.isArray(t) ? t : [];
+  render();
+});
+
+D20.probe = function () {
+  var n = D20.byId(S.sel);
+  return "sel=" + n.id + ";mode=" + S.mode + ";gRank=" + n.gridRank + ";rRank=" + n.realRank + ";days=" + n.days + ";stopped=" + n.products.length;
+};
+D20.checkAllDots5 = function () {
+  var sub = document.getElementById("c-real-sub");
+  for (var i = 0; i < D20.NODES.length; i++) {
+    D20.tap(".gdot[data-id='" + D20.NODES[i].id + "']");
+    if (D20.checkOverlap(".gdot-lbl") > 0 || sub.getBoundingClientRect().height > 32 || D20.noOverflow() !== "true") {
+      return "fail-" + D20.NODES[i].id;
+    }
+  }
+  return "true";
+};
+D20.go = function (st) {
+  if (st && st.sel && D20.byId(st.sel)) { S.sel = st.sel; }
+  if (st && (st.mode === "real" || st.mode === "grid")) { S.mode = st.mode; }
+  render();
+};
+
+S.tested4 = D20.shGet("tested", []);
+render();
+</script>
+</body>
+</html>

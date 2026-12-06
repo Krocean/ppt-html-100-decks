@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>가짜 실험 스무 판</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .ctrl-bar {
+    height: 64px;
+    background: var(--b-bg2);
+    border-bottom: 3px solid var(--b-ink);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ctrl-left, .ctrl-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ctrl-lbl {
+    font-size: 18px;
+    font-weight: 900;
+    margin-left: 8px;
+    white-space: nowrap;
+  }
+  .win-counter {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border: 3px solid var(--b-ink);
+    background: var(--b-red);
+    color: var(--b-bg);
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .win-counter.is-zero {
+    background: var(--b-ink);
+    color: var(--b-bg);
+  }
+  .run-tag {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-ink2);
+    white-space: nowrap;
+  }
+  .grid-wrap {
+    margin: 12px 32px 0;
+    width: 1216px;
+    height: 454px;
+    position: relative;
+  }
+  #grid20 {
+    display: block;
+    width: 1216px;
+    height: 454px;
+    cursor: pointer;
+  }
+  .detail-bar {
+    margin: 10px 32px 0;
+    width: 1216px;
+    height: 48px;
+    border: 3px solid var(--b-ink);
+    background: var(--b-bg);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  #grid-detail {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .prob-note {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--b-ink2);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+  <header class="b-topbar">
+    <span class="b-exp">EXP-2026-114 · 소담마켓 그로스 팀 공유회</span>
+    <span class="b-pg">03 / 08</span>
+  </header>
+  <div class="b-head">
+    <h1>가짜 실험을 스무 판 돌리면, 평균 한 판에 '승자' 딱지가 붙어요</h1>
+  </div>
+
+  <div class="ctrl-bar">
+    <div class="ctrl-left">
+      <button type="button" id="btn-again" class="b-btn b-btn-yellow">한 번 더</button>
+      <button type="button" id="btn-first" class="b-btn">처음 판</button>
+      <span class="ctrl-lbl">하루 표본:</span>
+      <div class="b-seg" role="group" aria-label="하루 표본 수">
+        <button type="button" class="b-btn n-btn" data-n="100">100명</button>
+        <button type="button" class="b-btn n-btn is-on" data-n="300">300명</button>
+        <button type="button" class="b-btn n-btn" data-n="1000">1,000명</button>
+      </div>
+    </div>
+    <div class="ctrl-right">
+      <span id="win-counter" class="win-counter">승자 1 / 20판 (5%)</span>
+      <span id="run-label" class="run-tag">정해 둔 첫 판</span>
+    </div>
+  </div>
+
+  <div class="grid-wrap">
+    <canvas id="grid20"></canvas>
+  </div>
+
+  <div class="detail-bar">
+    <span id="grid-detail">규칙: 14일 끝에만 판정(α=5%). 이론 평균은 스무 판 중 1판이에요. 칸을 누르면 숫자를 봐요.</span>
+    <span class="prob-note">0판 확률 36% · 2판 이상 26%</span>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  seed: Number(PH.kept("seed", 0)) || 0,
+  runNo: Number(PH.kept("runNo", 0)) || 0,
+  nPerDay: Number(PH.kept("nPerDay", 300)) || 300,
+  sel: -1
+};
+if ([100, 300, 1000].indexOf(S.nPerDay) < 0) { S.nPerDay = 300; }
+
+var canvas = document.getElementById("grid20");
+var trials = [];
+var animT = 1;
+var dirty = true;
+
+function syncShare() {
+  D75.shSet("trials", { seed: S.seed, runNo: S.runNo, nPerDay: S.nPerDay });
+}
+
+function getFixedIds() {
+  var ids = [], i;
+  for (i = 0; i < trials.length; i++) {
+    if (trials[i].fixedWinner) { ids.push(trials[i].id); }
+  }
+  return ids;
+}
+
+function render(animate) {
+  trials = D75.getTwenty(S.seed, S.nPerDay);
+  var ids = getFixedIds();
+  var cnt = ids.length;
+  var pct = Math.round(cnt * 100 / 20);
+
+  var wc = document.getElementById("win-counter");
+  wc.textContent = "승자 " + cnt + " / 20판 (" + pct + "%)";
+  wc.className = "win-counter" + (cnt === 0 ? " is-zero" : "");
+
+  var rl = document.getElementById("run-label");
+  rl.textContent = S.seed === 0 && S.nPerDay === 300 ? "정해 둔 첫 판" : ("난수 판 #" + (S.runNo || 1));
+
+  var btns = document.querySelectorAll(".n-btn");
+  var i;
+  for (i = 0; i < btns.length; i++) {
+    var bn = Number(btns[i].getAttribute("data-n"));
+    btns[i].className = "b-btn n-btn" + (bn === S.nPerDay ? " is-on" : "");
+  }
+
+  var det = document.getElementById("grid-detail");
+  if (S.sel >= 0 && S.sel < 20) {
+    var tr = trials[S.sel];
+    var st = tr.last;
+    var tag = tr.fixedWinner ? (tr.fixedWinner + " 승자 (가짜 승자!)") : "차이 없음";
+    det.textContent = "#" + (tr.id < 10 ? "0" + tr.id : tr.id) + "판 · A " + D75.fmtPct(st.pA) + " vs B " + D75.fmtPct(st.pB) +
+      " (" + D75.fmtDiff(st.diff) + ") · z = " + D75.fmtZ(st.z) + " · p = " + D75.fmtP(st.pVal) + " · 14일 끝: " + tag;
+  } else if (cnt === 0) {
+    det.textContent = "이번 스무 판은 우연히 승자가 0판이에요. '한 번 더'를 누르거나 '처음 판'으로 돌아가 보세요.";
+  } else if (S.nPerDay !== 300) {
+    det.textContent = "하루 표본을 " + D75.fmtInt(S.nPerDay) + "명으로 바꿔도 유의선이 같이 변해 가짜 승자 비율(평균 5%)은 그대로예요.";
+  } else {
+    det.textContent = "규칙: 14일 끝에만 판정(α=5%). 이론 평균은 스무 판 중 1판이에요. 칸을 누르면 숫자를 봐요.";
+  }
+
+  animT = (animate && !PH.still()) ? 0 : 1;
+  dirty = true;
+  D75.drawGrid20(canvas, trials, { mode: "fixed", progress: animT, sel: S.sel });
+}
+
+document.getElementById("btn-again").addEventListener("click", function () {
+  S.runNo += 1;
+  S.seed = S.seed === 0 ? 20261205 : S.seed + 1;
+  S.sel = -1;
+  PH.keep("seed", S.seed);
+  PH.keep("runNo", S.runNo);
+  syncShare();
+  render(true);
+});
+
+document.getElementById("btn-first").addEventListener("click", function () {
+  S.seed = 0;
+  S.runNo = 0;
+  S.nPerDay = 300;
+  S.sel = -1;
+  PH.keep("seed", 0);
+  PH.keep("runNo", 0);
+  PH.keep("nPerDay", 300);
+  syncShare();
+  render(true);
+});
+
+var nBtns = document.querySelectorAll(".n-btn");
+for (var bi = 0; bi < nBtns.length; bi++) {
+  nBtns[bi].addEventListener("click", function () {
+    var val = Number(this.getAttribute("data-n"));
+    if (val === S.nPerDay) { return; }
+    S.nPerDay = val;
+    if (S.seed === 0 && val !== 300) { S.runNo = S.runNo || 1; }
+    S.sel = -1;
+    PH.keep("nPerDay", S.nPerDay);
+    PH.keep("runNo", S.runNo);
+    syncShare();
+    render(true);
+  });
+}
+
+canvas.addEventListener("click", function (e) {
+  var idx = D75.hitGrid20(canvas, e.clientX, e.clientY);
+  if (idx >= 0) {
+    S.sel = S.sel === idx ? -1 : idx;
+    render(false);
+  }
+});
+
+PH.loop(function (t, dt) {
+  if (animT < 1) {
+    animT = Math.min(1, animT + dt / 650);
+    var eased = 1 - Math.pow(1 - animT, 3);
+    D75.drawGrid20(canvas, trials, { mode: "fixed", progress: eased, sel: S.sel });
+    dirty = false;
+  } else if (dirty) {
+    D75.drawGrid20(canvas, trials, { mode: "fixed", progress: 1, sel: S.sel });
+    dirty = false;
+  }
+});
+
+PH.onShow(function () {
+  syncShare();
+  render(!PH.still());
+});
+PH.onResize(function () {
+  dirty = true;
+  D75.drawGrid20(canvas, trials, { mode: "fixed", progress: animT < 1 ? animT : 1, sel: S.sel });
+});
+
+D75.pickCell = function (idx) {
+  S.sel = idx;
+  render(false);
+};
+D75.zero = function () {
+  S.seed = 0; S.runNo = 0; S.nPerDay = 300; S.sel = -1;
+  PH.keep("seed", null); PH.keep("runNo", null); PH.keep("nPerDay", null);
+  D75.shDel("trials");
+  render(false);
+};
+D75.probe = function () {
+  var ids = getFixedIds();
+  return "seed=" + S.seed + ";n=" + S.nPerDay + ";fixed=" + ids.length +
+    ";ids=" + (ids.length ? ids.join(",") : "-") + ";sel=" + S.sel;
+};
+
+syncShare();
+render(false);
+</script>
+</body>
+</html>

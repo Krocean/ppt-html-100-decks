@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>길마다 나쁜 경우</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Column headers (y 104..152) */
+  .col-hd {
+    position: absolute;
+    top: 104px;
+    width: 328px;
+    height: 48px;
+    line-height: 46px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--k-ink);
+    border-bottom: 2px solid var(--k-ink);
+    white-space: nowrap;
+  }
+
+  .col-a { left: 216px; }
+  .col-b { left: 560px; }
+  .col-c { left: 904px; }
+
+  /* Row labels (x 40..200, always visible) */
+  .row-lbl {
+    position: absolute;
+    left: 40px;
+    width: 160px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    padding-top: 6px;
+  }
+
+  .row-lbl.r-rare { top: 160px; height: 170px; }
+  .row-lbl.r-cost { top: 338px; height: 110px; }
+  .row-lbl.r-help { top: 456px; height: 150px; }
+
+  .lbl-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lbl-pic {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+  }
+
+  .lbl-pic svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .lbl-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 25px;
+    color: var(--k-ink);
+  }
+
+  .lbl-sub {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 24px;
+    color: var(--k-ink2);
+  }
+
+  /* Row slot boxes (visible faint 1px border while .ph-frag is hidden) */
+  .row-ghost,
+  .row-cells {
+    position: absolute;
+    left: 216px;
+    width: 1016px;
+    display: flex;
+    gap: 16px;
+  }
+
+  .r-rare-pos { top: 160px; height: 170px; }
+  .r-cost-pos { top: 338px; height: 110px; }
+  .r-help-pos { top: 456px; height: 150px; }
+
+  .row-ghost {
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .ghost-slot {
+    width: 328px;
+    height: 100%;
+    border: 1px solid var(--k-line);
+    border-radius: 8px;
+    background: transparent;
+  }
+
+  .row-cells {
+    z-index: 2;
+  }
+
+  /* Cells (white surface, 18px, line-height 26px, inner width 304px) */
+  .cell {
+    width: 328px;
+    height: 100%;
+    padding: 11px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-line);
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 26px;
+    color: var(--k-ink);
+    overflow: hidden;
+  }
+
+  .cell-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cell-list li {
+    margin: 0;
+    padding: 0;
+  }
+
+  .cell-wait {
+    font-weight: 700;
+  }
+
+  .cell-wait.is-empty {
+    font-weight: 400;
+    color: var(--k-ink2);
+  }
+
+  .help-range {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 28px;
+    color: var(--k-ink);
+  }
+
+  .help-range.is-empty {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 26px;
+    color: var(--k-ink2);
+  }
+
+  .help-rel {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 26px;
+    color: var(--k-ink);
+  }
+
+  .help-rel:empty {
+    display: none;
+  }
+
+  .help-hint {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 26px;
+    color: var(--k-ink2);
+  }
+
+  .help-hint[hidden],
+  .help-note[hidden] {
+    display: none;
+  }
+
+  .help-note {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 26px;
+    color: var(--k-ink);
+  }
+
+  .help-c-main {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 28px;
+    color: var(--k-ink);
+  }
+
+  .help-c-sub {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 26px;
+    color: var(--k-ink2);
+  }
+
+  /* Next / reveal bar (y 616..656) */
+  .next-bar {
+    position: absolute;
+    left: 216px;
+    top: 616px;
+    width: 1016px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  #more {
+    height: 40px;
+    padding: 0 18px;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .next-hint {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--k-ink2);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="crumb">열두계단정형외과의원 · 무릎 수술 시기 상담 · 2030. 6. 12. · 3/4</div>
+  <h1 id="h1">어느 길에도 나쁜 경우가 있고, 길마다 다릅니다</h1>
+
+  <!-- Column headers -->
+  <div class="col-hd col-a">A 지금 수술</div>
+  <div class="col-hd col-b">B 결혼식 뒤 수술</div>
+  <div class="col-hd col-c">C 주사와 운동</div>
+
+  <!-- Row labels (always visible) -->
+  <div class="row-lbl r-rare">
+    <div class="lbl-head">
+      <div class="pic-tile lbl-pic" id="picWarn"></div>
+      <div class="lbl-title">드물게<br>생기는 일</div>
+    </div>
+  </div>
+  <div class="row-lbl r-cost">
+    <div class="lbl-head">
+      <div class="pic-tile lbl-pic" id="picCoin"></div>
+      <div class="lbl-title">드는 돈</div>
+    </div>
+  </div>
+  <div class="row-lbl r-help">
+    <div class="lbl-head">
+      <div class="pic-tile lbl-pic" id="picHelper"></div>
+      <div class="lbl-title">집에서<br>도와줄 사람</div>
+    </div>
+    <div class="lbl-sub">수술 뒤 약 6주로 잡았습니다</div>
+  </div>
+
+  <!-- Row 1: Rare complications -->
+  <div class="row-ghost r-rare-pos" aria-hidden="true">
+    <div class="ghost-slot"></div><div class="ghost-slot"></div><div class="ghost-slot"></div>
+  </div>
+  <div id="row-rare" class="row-cells r-rare-pos ph-frag">
+    <div class="cell">
+      <ul class="cell-list">
+        <li>수술 자리 감염, 신경·핏줄 손상</li>
+        <li>다리 핏줄의 피떡(혈전)</li>
+        <li>무릎이 굳어 덜 굽혀짐</li>
+        <li>수술 뒤에도 남는 통증</li>
+        <li>인공관절이 닳거나 헐거워짐</li>
+      </ul>
+    </div>
+    <div class="cell">
+      <ul class="cell-list">
+        <li>수술의 위험은 A와 같습니다</li>
+        <li id="waitB" class="cell-wait is-empty">수술 날을 정하면 나옵니다</li>
+        <li>기다리는 동안 통증이 이어집니다</li>
+      </ul>
+    </div>
+    <div class="cell">
+      <ul class="cell-list">
+        <li>주사 뒤 며칠 더 아플 수 있음</li>
+        <li>드물게 주사 자리 감염</li>
+        <li>효과가 없거나 짧을 수 있음</li>
+        <li>운동은 통증을 덜지만 닳은 연골을 되돌리지는 않습니다</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Row 2: Cost -->
+  <div class="row-ghost r-cost-pos" aria-hidden="true">
+    <div class="ghost-slot"></div><div class="ghost-slot"></div><div class="ghost-slot"></div>
+  </div>
+  <div id="row-cost" class="row-cells r-cost-pos ph-frag">
+    <div class="cell">
+      <ul class="cell-list">
+        <li>입원과 수술 비용이 한 번에 듭니다</li>
+        <li>퇴원 뒤 재활 치료와 보조기구</li>
+      </ul>
+    </div>
+    <div class="cell">
+      <ul class="cell-list">
+        <li>비용은 A와 같고 때만 뒤로 갑니다</li>
+        <li>그때까지 약·통원 비용이 이어집니다</li>
+      </ul>
+    </div>
+    <div class="cell">
+      <ul class="cell-list">
+        <li>한 번에 드는 것은 작습니다</li>
+        <li>맞을 때마다, 다닐 때마다 이어서 듭니다</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Row 3: Help at home -->
+  <div class="row-ghost r-help-pos" aria-hidden="true">
+    <div class="ghost-slot"></div><div class="ghost-slot"></div><div class="ghost-slot"></div>
+  </div>
+  <div id="row-help" class="row-cells r-help-pos ph-frag">
+    <div class="cell">
+      <div id="helpA" class="help-range">6월 26일 ~ 8월 6일</div>
+      <div id="relA" class="help-rel"></div>
+      <div id="relAHint" class="help-hint">2장에서 날짜를 찍으면 그날과 견줘 드립니다</div>
+    </div>
+    <div class="cell">
+      <div id="helpB" class="help-range is-empty">수술 날을 정하면 나옵니다</div>
+      <div id="relB" class="help-rel"></div>
+      <div id="relBNote" class="help-note" hidden>그때는 따님이 분가한 뒤입니다</div>
+    </div>
+    <div class="cell">
+      <div class="help-c-main">따로 필요하지 않습니다</div>
+      <div class="help-c-sub">지금의 불편은 이어집니다</div>
+    </div>
+  </div>
+
+  <!-- Reveal / next bar -->
+  <div class="next-bar">
+    <button type="button" id="more" data-next>다음 ▸</button>
+    <span class="next-hint">누를 때마다 한 줄씩 열리고, 다 열리면 다음 장으로 넘어갑니다.</span>
+  </div>
+
+  <div class="foot">지어낸 예시이며 진료 자료가 아닙니다. 생길 수 있는 일의 종류만 적었고 얼마나 자주인지는 적지 않았습니다. 비용은 원무과에서 따로 안내합니다.</div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+document.getElementById("picWarn").innerHTML = D82.pic("warn");
+document.getElementById("picCoin").innerHTML = D82.pic("coin");
+document.getElementById("picHelper").innerHTML = D82.pic("helper");
+
+var S = { date: "" };
+
+var elWaitB = document.getElementById("waitB");
+var elHelpA = document.getElementById("helpA");
+var elRelA = document.getElementById("relA");
+var elRelAHint = document.getElementById("relAHint");
+var elHelpB = document.getElementById("helpB");
+var elRelB = document.getElementById("relB");
+var elRelBNote = document.getElementById("relBNote");
+var elMore = document.getElementById("more");
+
+function syncFromStore() {
+  var v = D82.shGet("date", null);
+  if (v === null) { v = PH.kept("date", null); }
+  if (v !== null) { S.date = D82.valid(v) ? v : ""; }
+}
+
+function helpCalc(opDn, dateDn) {
+  if (opDn === null) {
+    return { range: "", sdRange: "", relCode: "", relText: "", relKind: "" };
+  }
+  var start = opDn;
+  var end = opDn + D82.DATA.C.help - 1;
+  var range = D82.md(start) + " ~ " + D82.md(end);
+  var sdRange = D82.sd(start) + "-" + D82.sd(end);
+  if (dateDn === null) {
+    return { range: range, sdRange: sdRange, relCode: "", relText: "", relKind: "" };
+  }
+  if (dateDn > end) {
+    var d1 = dateDn - end;
+    return {
+      range: range,
+      sdRange: sdRange,
+      relCode: "before:" + d1,
+      relText: "그날 " + D82.span(d1) + " 전에 끝납니다",
+      relKind: "before"
+    };
+  }
+  if (dateDn < start) {
+    var d2 = start - dateDn;
+    return {
+      range: range,
+      sdRange: sdRange,
+      relCode: "after:" + d2,
+      relText: "그날 " + D82.span(d2) + " 뒤에 시작합니다",
+      relKind: "after"
+    };
+  }
+  return {
+    range: range,
+    sdRange: sdRange,
+    relCode: "in",
+    relText: "그날이 이 기간 안에 있습니다",
+    relKind: "in"
+  };
+}
+
+function render() {
+  var dateDn = S.date ? D82.dn(S.date) : null;
+  var opB = D82.opB(dateDn);
+  var a = helpCalc(D82.DATA.OPA, dateDn);
+  var b = helpCalc(opB, dateDn);
+
+  /* Row 1 B: wait duration */
+  if (opB !== null) {
+    elWaitB.textContent = "수술까지 기다리는 기간: " + D82.span(opB - D82.DATA.D0);
+    PH.remove(elWaitB, "is-empty");
+  } else {
+    elWaitB.textContent = "수술 날을 정하면 나옵니다";
+    PH.add(elWaitB, "is-empty");
+  }
+
+  /* Row 3 A */
+  elHelpA.textContent = a.range;
+  elRelA.textContent = a.relText;
+  elRelAHint.hidden = (dateDn !== null);
+
+  /* Row 3 B */
+  if (opB !== null) {
+    elHelpB.textContent = b.range;
+    PH.remove(elHelpB, "is-empty");
+  } else {
+    elHelpB.textContent = "수술 날을 정하면 나옵니다";
+    PH.add(elHelpB, "is-empty");
+  }
+  elRelB.textContent = b.relText;
+  elRelBNote.hidden = (b.relKind !== "after");
+}
+
+elMore.addEventListener("click", function () {
+  PH.keep("date", S.date);
+});
+
+D82.probe = function () {
+  var dateDn = S.date ? D82.dn(S.date) : null;
+  var a = helpCalc(D82.DATA.OPA, dateDn);
+  var b = helpCalc(D82.opB(dateDn), dateDn);
+  return "date=" + S.date +
+    ";helpA=" + a.sdRange +
+    ";helpB=" + b.sdRange +
+    ";relA=" + a.relCode +
+    ";relB=" + b.relCode;
+};
+
+D82.set = function (obj) {
+  obj = obj || {};
+  if (obj.hasOwnProperty("date")) {
+    S.date = D82.valid(obj.date) ? obj.date : "";
+  }
+  render();
+};
+
+D82.zero = function () {
+  PH.keep("date", null);
+  S.date = "";
+  render();
+};
+
+syncFromStore();
+render();
+PH.onShow(function () {
+  syncFromStore();
+  render();
+});
+</script>
+</body>
+</html>

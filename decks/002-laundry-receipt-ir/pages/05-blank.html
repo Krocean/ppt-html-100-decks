@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>영수증: 단위 경제성 현장 검증</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-head { top: 18px; height: 70px; }
+  .s5-head .d-title { font-size: 28px; }
+  .s5-quick { display: flex; gap: 8px; flex: 0 0 auto; }
+
+  #receipt {
+    position: absolute;
+    left: 48px;
+    top: 96px;
+    width: 696px;
+    height: 600px;
+    padding: 18px 24px 16px;
+  }
+
+  .s5-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 20px;
+    margin-bottom: 6px;
+  }
+
+  .rc-row {
+    display: flex;
+    align-items: center;
+    height: 52px;
+    border-bottom: 1px dashed var(--d-rule);
+    padding: 0 4px 0 12px;
+    transition: background-color 0.15s ease;
+  }
+
+  .rc-row.is-harsh { background: var(--d-red-tint); }
+  .rc-row.is-custom { background: var(--d-paper-alt); }
+  .rc-row.is-focus { box-shadow: inset 4px 0 0 var(--d-blue); }
+  .rc-row.is-harsh.is-focus { box-shadow: inset 4px 0 0 var(--d-red); }
+
+  .rc-row-hit {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-right: 12px;
+    text-align: left;
+  }
+
+  .rc-row-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .rc-row-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    white-space: nowrap;
+  }
+
+  .rc-tag {
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .rc-tag.is-ours { color: var(--d-blue); }
+  .rc-tag.is-harsh { color: var(--d-red); }
+  .rc-tag.is-custom { color: var(--d-ink-2); }
+
+  .rc-val-box {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .rc-val-now {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 96px;
+    text-align: right;
+  }
+  .rc-row.is-harsh .rc-val-now,
+  .rc-row.is-custom .rc-val-now { color: var(--d-red); }
+
+  .rc-flip {
+    flex: 0 0 96px;
+    height: 36px;
+    border: 1.5px solid var(--d-rule-strong);
+    border-radius: 3px;
+    background: var(--d-paper);
+    color: var(--d-ink);
+    font-size: 18px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .rc-flip:hover { background: var(--d-paper-alt); }
+  .rc-row.is-harsh .rc-flip {
+    background: var(--d-red);
+    border-color: var(--d-red);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  #row-cm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 42px;
+    padding: 0 12px;
+    background: var(--d-paper-alt);
+    border-top: 1px solid var(--d-rule-strong);
+    border-bottom: 1px solid var(--d-rule-strong);
+  }
+  .cm-label { font-size: 18px; font-weight: 700; color: var(--d-ink); }
+  .cm-vals { display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+  #val-cm { font-size: 22px; font-weight: 700; color: var(--d-ink); }
+  #val-cm.is-bad { color: var(--d-red); }
+  #val-margin { font-size: 18px; font-weight: 500; color: var(--d-ink-2); }
+
+  .s5-double { margin: 8px 0; }
+
+  .rc-kpis {
+    display: flex;
+    gap: 12px;
+    height: 92px;
+  }
+
+  .rc-kpi {
+    flex: 1 1 0%;
+    border: 1.5px solid var(--d-rule-strong);
+    border-radius: 3px;
+    background: #FFFFFF;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .rc-kpi.is-main {
+    background: var(--d-ink);
+    color: #FFFFFF;
+  }
+
+  .rc-kpi-lbl {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-ink-2);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .rc-kpi.is-main .rc-kpi-lbl { color: var(--d-desk-muted); }
+
+  .rc-kpi-num {
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .rc-kpi.is-main .rc-kpi-num { font-size: 34px; color: #FFFFFF; }
+  .rc-kpi-num.is-bad { color: var(--d-red); }
+  .rc-kpi.is-main .rc-kpi-num.is-bad { color: var(--d-desk-red); }
+
+  .rc-formula {
+    margin-top: 6px;
+    height: 30px;
+    line-height: 30px;
+    font-size: 18px;
+    color: var(--d-ink-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .rc-formula b { color: var(--d-ink); font-weight: 700; }
+
+  .rc-foot {
+    margin-top: 8px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px dashed var(--d-rule);
+    padding-top: 8px;
+  }
+
+  /* 우측 조종석 */
+  #cockpit {
+    position: absolute;
+    left: 764px;
+    top: 96px;
+    width: 468px;
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 22px;
+  }
+
+  #inspector {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ins-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .btn-focus {
+    flex: 1 1 0%;
+    height: 38px;
+    border: 1px solid var(--d-desk-line);
+    border-radius: 3px;
+    background: var(--d-desk);
+    color: var(--d-desk-muted);
+    font-size: 18px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-focus.is-on {
+    background: var(--d-blue);
+    border-color: var(--d-blue);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .ins-card {
+    border: 1px solid var(--d-desk-line);
+    border-radius: 3px;
+    background: var(--d-desk);
+    padding: 9px 12px;
+  }
+  .ins-card.is-active-ours { border-color: var(--d-desk-blue); }
+  .ins-card.is-active-harsh { border-color: var(--d-desk-red); }
+  .ins-lbl { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .ins-lbl.is-ours { color: var(--d-desk-blue); }
+  .ins-lbl.is-harsh { color: var(--d-desk-red); }
+  .ins-txt { font-size: 18px; color: var(--d-desk-ink); line-height: 1.38; }
+
+  .ins-edit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .ins-edit-lbl {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-desk-muted);
+    white-space: nowrap;
+  }
+  .step-btn {
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--d-desk-line);
+    border-radius: 3px;
+    background: var(--d-panel-2);
+    color: var(--d-desk-ink);
+    font-size: 22px;
+    font-weight: 700;
+    flex: 0 0 42px;
+  }
+  .step-btn:hover { border-color: var(--d-desk-muted); }
+
+  #num-input {
+    width: 146px;
+    height: 42px;
+    padding: 0 12px;
+    border: 1.5px solid var(--d-desk-line);
+    border-radius: 3px;
+    background: var(--d-desk);
+    color: var(--d-desk-ink);
+    font-size: 20px;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  #num-input:focus { border-color: var(--d-desk-blue); outline: none; }
+  .ins-unit { font-size: 18px; color: var(--d-desk-muted); }
+
+  #input-msg {
+    font-size: 18px;
+    color: var(--d-desk-muted);
+    height: 26px;
+    line-height: 26px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #input-msg.is-err { color: var(--d-desk-red); }
+
+  #export-box {
+    border-top: 1px solid var(--d-desk-line);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  #mode-summary {
+    font-size: 18px;
+    color: var(--d-desk-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #btn-leave,
+  #btn-keep-only {
+    width: 100%;
+    height: 52px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  #btn-reset {
+    width: 100%;
+    height: 40px;
+  }
+
+  #shape-status {
+    font-size: 18px;
+    color: var(--d-desk-muted);
+    line-height: 1.38;
+    min-height: 50px;
+  }
+  #shape-status.is-ok { color: var(--d-desk-blue); }
+  #shape-status.is-err { color: var(--d-desk-red); }
+</style>
+</head>
+<body>
+<div class="d-slide">
+  <header class="d-head s5-head">
+    <div class="d-head-main">
+      <div class="d-kicker">05 · 단위 경제성 현장 검증 (주문 1건 영수증)</div>
+      <h1 class="d-title">주문 한 건의 영수증에서 의심하는 줄을 박하게 뒤집어 보십시오</h1>
+    </div>
+    <div class="s5-quick">
+      <button type="button" class="d-btn-desk" id="btn-all-ours">전부 우리 정의</button>
+      <button type="button" class="d-btn-desk" id="btn-all-harsh">전부 박한 정의</button>
+    </div>
+  </header>
+
+  <section id="receipt" class="rc-paper" aria-label="주문 1건 단위 경제성 영수증">
+    <div class="s5-meta-row">
+      <span class="rc-meta">문앞세탁 UNIT ECONOMICS SLIP  |  NO. 2026-1118-0042</span>
+      <span class="rc-meta">단위: 원 · SLIDE 05/10</span>
+    </div>
+
+    <div id="rows-top"></div>
+
+    <div id="row-cm">
+      <span class="cm-label">주문 1건 공헌이익 (CM)</span>
+      <span class="cm-vals">
+        <span id="val-cm">12,000원</span>
+        <span id="val-margin">(이익률 46.2%)</span>
+      </span>
+    </div>
+
+    <div id="rows-bot"></div>
+
+    <hr class="rc-double s5-double">
+
+    <div class="rc-kpis">
+      <div class="rc-kpi">
+        <div class="rc-kpi-lbl">고객 1명 순이익</div>
+        <div class="rc-kpi-num" id="val-net">+128,000원</div>
+      </div>
+      <div class="rc-kpi is-main">
+        <div class="rc-kpi-lbl">LTV ÷ CAC</div>
+        <div class="rc-kpi-num" id="val-ratio">4.2배</div>
+      </div>
+      <div class="rc-kpi">
+        <div class="rc-kpi-lbl">CAC 회수 기간</div>
+        <div class="rc-kpi-num" id="val-payback">3.3개월</div>
+      </div>
+    </div>
+
+    <div class="rc-formula">
+      LTV <b id="val-ltv">168,000원</b> (건당 <span id="val-cm-inline">12,000</span>원 × <span id="val-ord-inline">14</span>회) · 월 1.0회 주문 기준
+    </div>
+
+    <div class="rc-foot">
+      <div id="stamp-agreed" class="rc-stamp rc-stamp-blue">검증 중 · 박한 정의 0/5</div>
+      <div class="rc-barcode" id="s5-barcode"></div>
+    </div>
+  </section>
+
+  <aside id="cockpit" class="d-panel" aria-label="정의 비교 및 합의 슬라이드 생성">
+    <div id="inspector">
+      <div class="ins-tabs" id="ins-tabs"></div>
+      <div class="ins-card" id="card-ours">
+        <div class="ins-lbl is-ours" id="lbl-ours">우리 정의</div>
+        <div class="ins-txt" id="txt-ours"></div>
+      </div>
+      <div class="ins-card" id="card-harsh">
+        <div class="ins-lbl is-harsh" id="lbl-harsh">박한 정의</div>
+        <div class="ins-txt" id="txt-harsh"></div>
+      </div>
+      <div class="ins-edit">
+        <span class="ins-edit-lbl">직접 수정</span>
+        <button type="button" class="step-btn" id="btn-minus" aria-label="값 줄이기">−</button>
+        <input type="text" inputmode="numeric" id="num-input" maxlength="7" autocomplete="off" spellcheck="false" aria-label="직접 숫자 입력">
+        <span class="ins-unit" id="ins-unit">원</span>
+        <button type="button" class="step-btn" id="btn-plus" aria-label="값 늘리기">+</button>
+      </div>
+      <div id="input-msg">줄을 누르면 뒤집히고, 숫자를 직접 바꿀 수 있습니다.</div>
+    </div>
+
+    <div id="export-box">
+      <div id="mode-summary">박한 정의 0개 · 직접 수정 0개</div>
+      <button type="button" class="d-btn-desk is-red" id="btn-leave">합의 영수증을 새 슬라이드로 남기기</button>
+      <button type="button" class="d-btn-desk is-red" id="btn-keep-only" style="display:none">합의 숫자를 파일에 남기기</button>
+      <button type="button" class="d-btn-desk" id="btn-reset">처음으로 되돌리기</button>
+      <div id="shape-status">누른 정의는 자동 보관됩니다. 합의가 끝나면 위 단추로 보고서용 표 슬라이드를 남깁니다.</div>
+    </div>
+  </aside>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var LINES = D02.DATA.lines;
+var LINE_MAP = {};
+(function () {
+  var i;
+  for (i = 0; i < LINES.length; i++) { LINE_MAP[LINES[i].key] = LINES[i]; }
+}());
+
+var S = D02.sanitizeS5(PH.kept("s5", null));
+D02.shSet("s5", S);
+
+var lastChangedKey = "";
+var lastStampPop = false;
+var inputMsgText = "줄을 누르면 뒤집히고, 숫자를 직접 바꿀 수 있습니다.";
+var inputMsgErr = false;
+
+function canAddShapesHost() {
+  if (!window.pptHtml) { return true; }
+  var h = window.pptHtml.host;
+  if (h === "web" || h === "native") { return false; }
+  if (h === "powerpoint" && window.pptHtml.engine !== "modern") { return false; }
+  return true;
+}
+
+function fmtLineVal(ln, val) {
+  if (ln.unit === "회") { return val + "회"; }
+  return (ln.sign < 0 ? "-" : "") + D02.fmtComma(val) + "원";
+}
+
+function buildRowsOnce() {
+  var topBox = document.getElementById("rows-top");
+  var botBox = document.getElementById("rows-bot");
+  var tabsBox = document.getElementById("ins-tabs");
+  var i, ln, rowHtml, tabHtml = "";
+  var topHtml = "", botHtml = "";
+  for (i = 0; i < LINES.length; i++) {
+    ln = LINES[i];
+    rowHtml =
+      '<div class="rc-row" data-key="' + ln.key + '">' +
+        '<button type="button" class="rc-row-hit" data-hit="' + ln.key + '">' +
+          '<span class="rc-row-left">' +
+            '<span class="rc-row-name">' + ln.name + '</span>' +
+            '<span class="rc-tag is-ours" id="tag-' + ln.key + '">[우리]</span>' +
+          '</span>' +
+          '<span class="rc-val-box">' +
+            '<span class="rc-old-wrap" id="old-' + ln.key + '" style="display:none">' +
+              '<span id="oldtxt-' + ln.key + '">' + fmtLineVal(ln, ln.ours) + '</span>' +
+              '<svg class="rc-strike-svg" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">' +
+                '<line class="rc-strike-line" x1="0" y1="13" x2="100" y2="11" pathLength="1"/>' +
+              '</svg>' +
+            '</span>' +
+            '<span class="rc-val-now" id="val-' + ln.key + '">' + fmtLineVal(ln, ln.ours) + '</span>' +
+          '</span>' +
+        '</button>' +
+        '<button type="button" class="rc-flip" data-flip="' + ln.key + '">박하게</button>' +
+      '</div>';
+    if (i < 3) { topHtml += rowHtml; } else { botHtml += rowHtml; }
+    tabHtml += '<button type="button" class="btn-focus" data-key="' + ln.key + '">' + ln.short + '</button>';
+  }
+  topBox.innerHTML = topHtml;
+  botBox.innerHTML = botHtml;
+  tabsBox.innerHTML = tabHtml;
+  document.getElementById("s5-barcode").innerHTML = D02.barcodeSvg(168, 34);
+}
+
+function persistState() {
+  PH.keep("s5", S);
+  D02.shSet("s5", S);
+}
+
+function triggerAnim(el, cls) {
+  if (!el || PH.still()) { return; }
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+function syncInputBox() {
+  var inp = document.getElementById("num-input");
+  var ln = LINE_MAP[S.focus];
+  if (document.activeElement !== inp) {
+    inp.value = String(S.values[S.focus]);
+  }
+  document.getElementById("ins-unit").textContent = ln.unit;
+}
+
+function render() {
+  var r = D02.calc(S.values);
+  var cnt = D02.countModes(S.modes);
+  var i, ln, rowEl, tagEl, oldEl, valEl, flipEl, m;
+
+  for (i = 0; i < LINES.length; i++) {
+    ln = LINES[i];
+    m = S.modes[ln.key];
+    rowEl = document.querySelector('.rc-row[data-key="' + ln.key + '"]');
+    tagEl = document.getElementById("tag-" + ln.key);
+    oldEl = document.getElementById("old-" + ln.key);
+    valEl = document.getElementById("val-" + ln.key);
+    flipEl = rowEl.querySelector(".rc-flip");
+
+    rowEl.classList.toggle("is-harsh", m === "harsh");
+    rowEl.classList.toggle("is-custom", m === "custom");
+    rowEl.classList.toggle("is-focus", S.focus === ln.key);
+
+    tagEl.className = "rc-tag " + (m === "harsh" ? "is-harsh" : (m === "custom" ? "is-custom" : "is-ours"));
+    tagEl.textContent = m === "harsh" ? "[박함]" : (m === "custom" ? "[직접]" : "[우리]");
+
+    if (m === "ours") {
+      oldEl.style.display = "none";
+      oldEl.classList.remove("rc-strike-anim");
+    } else {
+      oldEl.style.display = "inline-block";
+      if (lastChangedKey === ln.key || lastChangedKey === "ALL") {
+        triggerAnim(oldEl, "rc-strike-anim");
+      }
+    }
+
+    valEl.textContent = fmtLineVal(ln, S.values[ln.key]);
+    if (lastChangedKey === ln.key || lastChangedKey === "ALL") {
+      triggerAnim(valEl, "rc-reprint");
+    }
+
+    flipEl.textContent = m === "harsh" ? "원래대로" : "박하게";
+  }
+
+  var cmEl = document.getElementById("val-cm");
+  cmEl.textContent = D02.fmtWon(r.cm);
+  cmEl.classList.toggle("is-bad", r.cm <= 0);
+  document.getElementById("val-margin").textContent = "(이익률 " + r.margin.toFixed(1) + "%)";
+
+  var netEl = document.getElementById("val-net");
+  var ratioEl = document.getElementById("val-ratio");
+  var pbEl = document.getElementById("val-payback");
+  netEl.textContent = D02.fmtWon(r.net, true);
+  netEl.classList.toggle("is-bad", r.net < 0);
+  ratioEl.textContent = r.ratioText;
+  ratioEl.classList.toggle("is-bad", r.ratioVal !== null && r.ratioVal < 1.5);
+  pbEl.textContent = r.pbText;
+  pbEl.classList.toggle("is-bad", r.pbVal === null);
+
+  if (lastChangedKey) {
+    triggerAnim(netEl, "rc-reprint");
+    triggerAnim(ratioEl, "rc-reprint");
+    triggerAnim(pbEl, "rc-reprint");
+  }
+
+  document.getElementById("val-ltv").textContent = D02.fmtWon(r.ltv);
+  document.getElementById("val-cm-inline").textContent = D02.fmtComma(r.cm);
+  document.getElementById("val-ord-inline").textContent = String(S.values.orders);
+
+  var stampEl = document.getElementById("stamp-agreed");
+  if (S.agreed) {
+    stampEl.className = "rc-stamp";
+    stampEl.textContent = "합의 확정 · " + D02.DATA.meta.date;
+    if (lastStampPop) { triggerAnim(stampEl, "rc-stamp-pop"); }
+  } else {
+    stampEl.className = "rc-stamp " + (cnt.harsh > 0 ? "" : "rc-stamp-blue");
+    stampEl.textContent = "검증 중 · 박한 정의 " + cnt.harsh + "/5";
+  }
+
+  /* 우측 인스펙터 */
+  var fln = LINE_MAP[S.focus];
+  var fm = S.modes[S.focus];
+  var tabs = document.querySelectorAll(".btn-focus");
+  for (i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle("is-on", tabs[i].getAttribute("data-key") === S.focus);
+  }
+  document.getElementById("lbl-ours").textContent = fln.name + " · 우리 정의 (" + fmtLineVal(fln, fln.ours) + ")";
+  document.getElementById("txt-ours").textContent = fln.oursDesc;
+  document.getElementById("lbl-harsh").textContent = fln.name + " · 박한 정의 (" + fmtLineVal(fln, fln.harsh) + ")";
+  document.getElementById("txt-harsh").textContent = fln.harshDesc;
+  document.getElementById("card-ours").classList.toggle("is-active-ours", fm === "ours");
+  document.getElementById("card-harsh").classList.toggle("is-active-harsh", fm === "harsh");
+  syncInputBox();
+
+  var msgEl = document.getElementById("input-msg");
+  msgEl.textContent = inputMsgText;
+  msgEl.classList.toggle("is-err", inputMsgErr);
+
+  document.getElementById("btn-all-ours").classList.toggle("is-on", cnt.harsh === 0 && cnt.custom === 0);
+  document.getElementById("btn-all-harsh").classList.toggle("is-red", cnt.harsh === 5);
+
+  document.getElementById("mode-summary").textContent =
+    "박한 정의 " + cnt.harsh + "개 · 직접 수정 " + cnt.custom + "개 적용 중";
+
+  var leaveBtn = document.getElementById("btn-leave");
+  var keepBtn = document.getElementById("btn-keep-only");
+  var canShape = canAddShapesHost();
+  leaveBtn.style.display = canShape ? "inline-flex" : "none";
+  keepBtn.style.display = canShape ? "none" : "inline-flex";
+  leaveBtn.disabled = (S.shape === "done" || S.shape === "sent");
+
+  var stEl = document.getElementById("shape-status");
+  stEl.className = "";
+  if (S.shape === "done") {
+    stEl.className = "is-ok";
+    stEl.textContent = "완료: 5장 뒤에 고칠 수 있는 합의 영수증 표 슬라이드를 남겼습니다.";
+  } else if (S.shape === "sent") {
+    stEl.className = "is-ok";
+    stEl.textContent = "5장 뒤에 PowerPoint 표 슬라이드를 만들고 있습니다…";
+  } else if (S.shape === "kept") {
+    stEl.className = "is-ok";
+    stEl.textContent = "합의 숫자를 파일에 보관했습니다. (최신 엔진 쇼에서는 새 표 슬라이드도 생성)";
+  } else if (S.shape === "fail") {
+    stEl.className = "is-err";
+    stEl.textContent = "슬라이드 생성을 마치지 못했습니다. 합의 숫자는 이 장에 보관되었습니다.";
+  } else {
+    stEl.textContent = "누른 정의는 자동 보관됩니다. 합의가 끝나면 위 단추로 보고서용 표 슬라이드를 남깁니다.";
+  }
+
+  lastChangedKey = "";
+  lastStampPop = false;
+}
+
+function flipRow(key) {
+  var ln = LINE_MAP[key];
+  if (!ln) { return; }
+  S.focus = key;
+  if (S.modes[key] === "harsh") {
+    S.modes[key] = "ours";
+    S.values[key] = ln.ours;
+  } else {
+    S.modes[key] = "harsh";
+    S.values[key] = ln.harsh;
+  }
+  inputMsgText = ln.name + " 기준을 " + (S.modes[key] === "harsh" ? "박한 정의" : "우리 정의") + "로 바꿨습니다.";
+  inputMsgErr = false;
+  lastChangedKey = key;
+  persistState();
+  render();
+}
+
+function setAllMode(mode) {
+  var i, ln;
+  for (i = 0; i < LINES.length; i++) {
+    ln = LINES[i];
+    S.modes[ln.key] = mode;
+    S.values[ln.key] = mode === "harsh" ? ln.harsh : ln.ours;
+  }
+  inputMsgText = mode === "harsh" ? "다섯 줄을 모두 가장 박한 정의로 계산했습니다." : "다섯 줄을 모두 우리 정의로 되돌렸습니다.";
+  inputMsgErr = false;
+  lastChangedKey = "ALL";
+  persistState();
+  render();
+}
+
+function applyCustomNum(rawStr, clampNotify) {
+  var ln = LINE_MAP[S.focus];
+  var cleaned = String(rawStr || "").replace(/,/g, "").trim();
+  if (!cleaned || !/^-?\d+$/.test(cleaned)) {
+    inputMsgText = "숫자만 입력해 주세요 (" + D02.fmtComma(ln.min) + "~" + D02.fmtComma(ln.max) + ln.unit + ")";
+    inputMsgErr = true;
+    render();
+    return false;
+  }
+  var n = Number(cleaned);
+  var clamped = false;
+  if (n < ln.min) { n = ln.min; clamped = true; }
+  if (n > ln.max) { n = ln.max; clamped = true; }
+  S.values[ln.key] = n;
+  if (n === ln.ours) { S.modes[ln.key] = "ours"; }
+  else if (n === ln.harsh) { S.modes[ln.key] = "harsh"; }
+  else { S.modes[ln.key] = "custom"; }
+  inputMsgErr = false;
+  var toPost = ln.unit === "회" ? "로" : "으로";
+  inputMsgText = (clamped && clampNotify)
+    ? (D02.fmtComma(ln.min) + "~" + D02.fmtComma(ln.max) + ln.unit + " 범위로 맞췄습니다.")
+    : (ln.name + " 값을 " + fmtLineVal(ln, n) + toPost + " 반영했습니다.");
+  lastChangedKey = ln.key;
+  persistState();
+  render();
+  return true;
+}
+
+function stepFocus(dir) {
+  var ln = LINE_MAP[S.focus];
+  var next = S.values[S.focus] + dir * ln.step;
+  document.getElementById("num-input").blur();
+  applyCustomNum(String(next), true);
+}
+
+function leaveAgreed(withShapes) {
+  S.agreed = true;
+  lastStampPop = true;
+  persistState();
+  if (withShapes && window.pptHtml && typeof window.pptHtml.addShapes === "function") {
+    var sent = window.pptHtml.addShapes(D02.buildAgreedSpec(S), "new");
+    S.shape = sent ? "sent" : "kept";
+  } else {
+    S.shape = "kept";
+  }
+  persistState();
+  render();
+}
+
+function resetAll() {
+  S = D02.defaultS5();
+  inputMsgText = "처음 상태(전부 우리 정의)로 되돌렸습니다.";
+  inputMsgErr = false;
+  lastChangedKey = "ALL";
+  PH.keep("s5", null);
+  D02.shDel("s5");
+  document.getElementById("num-input").blur();
+  render();
+}
+
+buildRowsOnce();
+render();
+
+document.getElementById("receipt").addEventListener("click", function (e) {
+  var flip = e.target.closest("button[data-flip]");
+  if (flip) { flipRow(flip.getAttribute("data-flip")); return; }
+  var hit = e.target.closest("button[data-hit]");
+  if (hit) { flipRow(hit.getAttribute("data-hit")); return; }
+});
+
+document.getElementById("ins-tabs").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-key]");
+  if (!b) { return; }
+  S.focus = b.getAttribute("data-key");
+  inputMsgText = LINE_MAP[S.focus].name + " 정의를 보고 있습니다.";
+  inputMsgErr = false;
+  document.getElementById("num-input").blur();
+  render();
+});
+
+document.getElementById("btn-all-ours").addEventListener("click", function () { setAllMode("ours"); });
+document.getElementById("btn-all-harsh").addEventListener("click", function () { setAllMode("harsh"); });
+document.getElementById("btn-minus").addEventListener("click", function () { stepFocus(-1); });
+document.getElementById("btn-plus").addEventListener("click", function () { stepFocus(1); });
+document.getElementById("btn-leave").addEventListener("click", function () { leaveAgreed(true); });
+document.getElementById("btn-keep-only").addEventListener("click", function () { leaveAgreed(false); });
+document.getElementById("btn-reset").addEventListener("click", resetAll);
+
+var numInput = document.getElementById("num-input");
+numInput.addEventListener("input", function (e) {
+  if (!e.isComposing) { applyCustomNum(numInput.value, false); }
+});
+numInput.addEventListener("compositionend", function () {
+  applyCustomNum(numInput.value, false);
+});
+numInput.addEventListener("blur", function () {
+  numInput.value = String(S.values[S.focus]);
+});
+
+window.addEventListener("pptshapes", function (e) {
+  S.shape = (e && e.detail && e.detail.ok) ? "done" : "fail";
+  persistState();
+  render();
+});
+
+PH.onShow(function () {
+  S = D02.sanitizeS5(PH.kept("s5", S));
+  D02.shSet("s5", S);
+  render();
+});
+
+D02.probe = function () {
+  var r = D02.calc(S.values);
+  var cnt = D02.countModes(S.modes);
+  return "harsh=" + cnt.harsh + ";cm=" + r.cm + ";ltv=" + r.ltv + ";net=" + r.net +
+    ";ratio=" + r.ratioText + ";pb=" + r.pbText + ";agreed=" + (S.agreed ? 1 : 0) + ";shape=" + S.shape;
+};
+
+D02.zero = function () {
+  S = D02.defaultS5();
+  inputMsgText = "줄을 누르면 뒤집히고, 숫자를 직접 바꿀 수 있습니다.";
+  inputMsgErr = false;
+  lastChangedKey = "";
+  lastStampPop = false;
+  PH.keep("s5", null);
+  D02.shDel("s5");
+  render();
+};
+
+D02.go = function (preset) {
+  if (preset === "ours") { setAllMode("ours"); }
+  else if (preset === "harsh") { setAllMode("harsh"); }
+  else if (preset === "cac") { D02.zero(); flipRow("cac"); }
+};
+</script>
+</body>
+</html>

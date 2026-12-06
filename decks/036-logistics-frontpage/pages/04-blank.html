@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오출고 81% 감축 기획 기사</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-sub {
+    margin-top: 8px;
+    height: 28px;
+    flex-shrink: 0;
+    font-size: 18px;
+    color: var(--n-ink2);
+    line-height: 28px;
+  }
+
+  .s4-main {
+    margin-top: 10px;
+    height: 576px;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 544px 1fr;
+    gap: 24px;
+  }
+
+  .s4-left {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s4-actions {
+    height: 40px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .s4-actions .np-btn { flex: 1; height: 40px; }
+
+  #fix-list {
+    margin-top: 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .fix-card {
+    flex: 1;
+    padding: 14px 18px;
+    background: var(--n-sheet);
+    border: 1px solid var(--n-rule);
+    border-left: 5px solid var(--n-rule);
+    border-radius: 2px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .fix-card:hover { background: var(--n-tint); }
+
+  .fix-card.is-on {
+    background: var(--n-navy-soft);
+    border-color: var(--n-navy);
+    border-left-color: var(--n-navy);
+  }
+
+  .fc-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .fix-name {
+    font-family: var(--n-serif);
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--n-ink);
+    line-height: 1.25;
+  }
+
+  .fix-badge {
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--n-tint);
+    color: var(--n-muted);
+    border: 1px solid var(--n-rule);
+  }
+
+  .fix-card.is-on .fix-badge {
+    background: var(--n-navy);
+    color: var(--n-on-dark);
+    border-color: var(--n-navy);
+  }
+
+  .fix-cause {
+    font-size: 18px;
+    color: var(--n-ink2);
+  }
+
+  .fix-delta {
+    font-family: var(--n-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--n-crimson);
+  }
+
+  .fix-card.is-on .fix-delta { color: var(--n-navy); }
+
+  /* 우단 */
+  .s4-right {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .kpi-row {
+    height: 124px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .kpi-box {
+    background: var(--n-sheet);
+    border: 1px solid var(--n-rule);
+    border-top: 3px solid var(--n-ink);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .kpi-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink2);
+  }
+
+  .kpi-big {
+    font-family: var(--n-serif);
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--n-navy);
+  }
+
+  .kpi-big.is-bad { color: var(--n-crimson); }
+
+  .kpi-sub {
+    font-size: 18px;
+    color: var(--n-ink2);
+    white-space: nowrap;
+  }
+
+  #s4-chart-card {
+    height: 296px;
+    background: var(--n-sheet);
+    border: 1px solid var(--n-rule);
+    border-top: 2px solid var(--n-ink);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .ch-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .ch-h {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink);
+  }
+
+  .ch-leg {
+    font-size: 18px;
+    color: var(--n-ink2);
+  }
+
+  #bar-rows {
+    flex: 1;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .bar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 18px;
+  }
+
+  .bar-lbl { font-weight: 700; color: var(--n-ink); }
+  .bar-num { font-weight: 700; color: var(--n-navy); }
+  .bar-num.is-raw { color: var(--n-crimson); }
+
+  .bar-track {
+    height: 24px;
+    background: var(--n-paper);
+    border: 1px solid var(--n-rule);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bar-base {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    background: var(--n-tint);
+    transform-origin: left center;
+  }
+
+  .bar-cur {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    background: var(--n-navy);
+    transform-origin: left center;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
+  }
+
+  .bar-cur.is-raw { background: var(--n-crimson); }
+
+  .s4-foot-box {
+    height: 128px;
+    background: var(--n-tint);
+    border: 1px solid var(--n-rule);
+    border-left: 4px solid var(--n-navy);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .fb-top {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink2);
+  }
+
+  #s4-loss {
+    font-family: var(--n-serif);
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--n-ink);
+  }
+
+  .fb-note {
+    font-size: 18px;
+    color: var(--n-ink2);
+  }
+</style>
+</head>
+<body>
+<main class="np-page">
+  <header class="np-head">
+    <div class="np-head-left">
+      <span class="np-sec-tag">제4면 · 기획</span>
+      <h1 class="np-h1">세 가지 검수 장치를 묶어 월 오출고를 1,872건에서 351건으로 줄였습니다</h1>
+    </div>
+    <div class="np-head-right">
+      <span class="np-folio-orn">현장일보 · 2026.12.14</span>
+    </div>
+  </header>
+
+  <div class="s4-sub num">기획 특집 · 2023년 물결프레시 (월 390,000건 · 건당 손실 14,500원) · 조치를 눌러 단계별 감축을 확인합니다</div>
+
+  <section class="s4-main">
+    <div class="s4-left">
+      <div class="s4-actions">
+        <button type="button" class="np-btn" id="s4-before">개선 전</button>
+        <button type="button" class="np-btn" id="s4-after">전체 적용</button>
+        <button type="button" class="np-btn" id="s4-reset">처음으로</button>
+      </div>
+      <div id="fix-list"></div>
+    </div>
+
+    <div class="s4-right">
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <span class="kpi-lbl">오출고율</span>
+          <span class="kpi-big num" id="s4-rate">0.09%</span>
+          <span class="kpi-sub num">개선 전 0.48%</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-lbl">월 오출고 건수</span>
+          <span class="kpi-big num" id="s4-cnt">351건</span>
+          <span class="kpi-sub num" id="s4-pct">-81.3% 감축</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-lbl">월 절감액</span>
+          <span class="kpi-big num" id="s4-save">2,205만 원</span>
+          <span class="kpi-sub num" id="s4-payback">회수 1.5개월</span>
+        </div>
+      </div>
+
+      <div id="s4-chart-card" data-zoom>
+        <div class="ch-head">
+          <span class="ch-h">원인별 월 오출고 건수 (누르면 크게 보기)</span>
+          <span class="ch-leg">회색 개선 전 · 색 막대 현재</span>
+        </div>
+        <div id="bar-rows"></div>
+      </div>
+
+      <div class="s4-foot-box">
+        <div class="fb-top">현재 월 오출고 손실 비용 (투자 3,300만 원 기준)</div>
+        <div id="s4-loss" class="num"></div>
+        <div class="fb-note" id="s4-note">이직 후 6개월간 후임 체계에서도 오출고율 0.10% 이하를 유지했습니다.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function sanitizeFixes(raw) {
+  if (Array.isArray(raw) && raw.length === 3) {
+    return [!!raw[0], !!raw[1], !!raw[2]];
+  }
+  return [true, true, true];
+}
+
+var S = { fixes: sanitizeFixes(PH.kept("s4", null)) };
+var fixListEl = document.getElementById("fix-list");
+var barRowsEl = document.getElementById("bar-rows");
+var beforeBtn = document.getElementById("s4-before");
+var afterBtn = document.getElementById("s4-after");
+var rateEl = document.getElementById("s4-rate");
+var cntEl = document.getElementById("s4-cnt");
+var pctEl = document.getElementById("s4-pct");
+var saveEl = document.getElementById("s4-save");
+var payEl = document.getElementById("s4-payback");
+var lossEl = document.getElementById("s4-loss");
+var noteEl = document.getElementById("s4-note");
+
+(function buildDom() {
+  var items = D36.DATA.fixes.items;
+  var fHtml = "";
+  var bHtml = "";
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var diff = it.before - it.after;
+    fHtml += '<button type="button" class="fix-card" data-fix="' + i + '">' +
+      '<div class="fc-row-top"><span class="fix-name">' + it.name + '</span><span class="fix-badge"></span></div>' +
+      '<div class="fix-cause">대상 원인: ' + it.cause + '</div>' +
+      '<div class="fix-delta num">' + D36.fmt(it.before) + '건 → ' + D36.fmt(it.after) + '건 (-' + D36.fmt(diff) + '건)</div>' +
+      '</button>';
+
+    var baseScale = (it.before / 972).toFixed(4);
+    bHtml += '<div class="bar-group" data-bar="' + i + '">' +
+      '<div class="bar-meta"><span class="bar-lbl">' + it.cause + '</span><span class="bar-num num"></span></div>' +
+      '<div class="bar-track">' +
+        '<div class="bar-base" style="transform:scaleX(' + baseScale + ')"></div>' +
+        '<div class="bar-cur"></div>' +
+      '</div>' +
+      '</div>';
+  }
+  fixListEl.innerHTML = fHtml;
+  barRowsEl.innerHTML = bHtml;
+})();
+
+var fixCards = fixListEl.querySelectorAll(".fix-card");
+var barGroups = barRowsEl.querySelectorAll(".bar-group");
+
+function render() {
+  var c = D36.calcFix(S.fixes);
+  var allOff = !S.fixes[0] && !S.fixes[1] && !S.fixes[2];
+  var allOn = S.fixes[0] && S.fixes[1] && S.fixes[2];
+
+  beforeBtn.className = "np-btn" + (allOff ? " np-btn-crimson" : "");
+  afterBtn.className = "np-btn" + (allOn ? " is-on" : "");
+
+  for (var i = 0; i < fixCards.length; i++) {
+    var on = S.fixes[i];
+    fixCards[i].className = "fix-card" + (on ? " is-on" : "");
+    fixCards[i].querySelector(".fix-badge").textContent = on ? "적용됨" : "미적용";
+
+    var it = D36.DATA.fixes.items[i];
+    var curVal = c.counts[i];
+    var grp = barGroups[i];
+    var numSpan = grp.querySelector(".bar-num");
+    numSpan.textContent = D36.fmt(curVal) + "건 (전 " + D36.fmt(it.before) + "건)";
+    numSpan.className = "bar-num num" + (on ? "" : " is-raw");
+    var bar = grp.querySelector(".bar-cur");
+    bar.className = "bar-cur" + (on ? "" : " is-raw");
+    bar.style.transform = "scaleX(" + (curVal / 972).toFixed(4) + ")";
+  }
+
+  rateEl.textContent = c.rateStr;
+  rateEl.className = "kpi-big num" + (allOff ? " is-bad" : "");
+  cntEl.textContent = D36.fmt(c.total) + "건";
+  cntEl.className = "kpi-big num" + (allOff ? " is-bad" : "");
+  pctEl.textContent = allOff ? "개선 전 기준" : ("-" + c.pctStr + " 감축");
+  saveEl.textContent = D36.fmt(c.saveMan) + "만 원";
+  saveEl.className = "kpi-big num" + (allOff ? " is-bad" : "");
+  payEl.textContent = c.saveMan > 0 ? ("회수 " + c.payback + "개월") : "미적용 상태";
+  lossEl.textContent = "월 " + D36.fmt(c.lossMan) + "만 원 (개선 전 " + D36.fmt(c.baseLossMan) + "만 원)";
+  noteEl.textContent = allOn
+    ? "검수대 6대·스캐너 18대 투자 · 이직 후 6개월간 0.10% 이하 유지"
+    : (c.saveMan > 0
+      ? "세 조치 전체 적용 시 0.09% 달성 · 이직 후 6개월간 0.10% 이하 유지"
+      : "왼쪽 조치를 하나씩 눌러 단계별 오출고 감축과 절감액을 확인합니다.");
+}
+
+function save() {
+  PH.keep("s4", S.fixes.slice());
+}
+
+fixListEl.addEventListener("click", function (e) {
+  var card = D36.closest(e.target, ".fix-card");
+  if (!card) return;
+  var idx = parseInt(card.getAttribute("data-fix"), 10);
+  S.fixes[idx] = !S.fixes[idx];
+  save();
+  render();
+});
+
+beforeBtn.addEventListener("click", function () {
+  S.fixes = [false, false, false];
+  save();
+  render();
+});
+
+afterBtn.addEventListener("click", function () {
+  S.fixes = [true, true, true];
+  save();
+  render();
+});
+
+document.getElementById("s4-reset").addEventListener("click", function () {
+  S.fixes = [true, true, true];
+  PH.keep("s4", null);
+  render();
+});
+
+D36.probe = function () {
+  var c = D36.calcFix(S.fixes);
+  var mask = (S.fixes[0] ? "1" : "0") + (S.fixes[1] ? "1" : "0") + (S.fixes[2] ? "1" : "0");
+  return "fixes=" + mask + ";cnt=" + c.total + ";rate=" + c.rateStr + ";save=" + c.saveMan;
+};
+
+D36.zero = function () {
+  S.fixes = [true, true, true];
+  PH.keep("s4", null);
+  render();
+};
+
+D36.go = function (arr) {
+  S.fixes = sanitizeFixes(arr);
+  render();
+};
+
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

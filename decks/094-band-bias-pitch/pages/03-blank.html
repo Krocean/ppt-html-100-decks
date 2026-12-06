@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>약점 고르기: 여섯 중 둘</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .pick-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 54px;
+    margin-top: 12px;
+  }
+  .pick-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .turn-lbl {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--z-ink);
+    white-space: nowrap;
+  }
+  .pick-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .pick-count {
+    padding: 6px 14px;
+    border: 2px solid var(--z-ink);
+    border-radius: 6px;
+    background: var(--z-paper2);
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--z-ink);
+    white-space: nowrap;
+  }
+  .pick-count.is-full {
+    background: var(--z-blue-soft);
+    border-color: var(--z-blue);
+    color: var(--z-blue-ink);
+  }
+  .pick-right .btn { height: 44px; padding: 0 14px; }
+
+  .w-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 384px);
+    grid-template-rows: repeat(2, 166px);
+    gap: 18px 24px;
+    margin-top: 16px;
+  }
+  .w-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 384px;
+    height: 166px;
+    padding: 16px 18px;
+    background: var(--z-card);
+    border: 2px solid var(--z-ink);
+    border-radius: 8px;
+    box-shadow: 4px 4px 0 var(--z-ink);
+    overflow: hidden;
+    transition: transform 160ms ease-out;
+  }
+  .w-card:hover { transform: translateY(-2px); }
+  .w-card.is-on {
+    background: var(--z-blue-soft);
+    border: 3px solid var(--z-blue);
+    box-shadow: 4px 4px 0 var(--z-blue);
+  }
+  .w-card.is-dim {
+    background: var(--z-paper);
+    border-color: var(--z-off-line);
+    box-shadow: none;
+  }
+  .w-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .w-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--z-ink);
+  }
+  .w-num {
+    color: var(--z-accent);
+    margin-right: 6px;
+  }
+  .w-card.is-on .w-num { color: var(--z-blue-ink); }
+  .w-card.is-dim .w-title,
+  .w-card.is-dim .w-num { color: var(--z-off-ink); }
+  .w-badge {
+    padding: 2px 10px;
+    border-radius: 4px;
+    border: 1.5px solid var(--z-rule);
+    background: var(--z-paper);
+    color: var(--z-ink2);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .w-card.is-on .w-badge {
+    background: var(--z-blue);
+    border-color: var(--z-blue);
+    color: #FFFFFF;
+  }
+  .w-card.is-dim .w-badge {
+    background: var(--z-off-bg);
+    border-color: var(--z-off-line);
+    color: var(--z-off-ink);
+  }
+  .w-desc {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--z-ink);
+    line-height: 1.35;
+  }
+  .w-card.is-dim .w-desc { color: var(--z-off-ink); }
+  .w-tags {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink2);
+  }
+  .w-card.is-dim .w-tags { color: var(--z-off-ink); }
+
+  .match-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    height: 132px;
+    margin-top: 18px;
+    padding: 16px 22px;
+    background: var(--z-card);
+    border: 2px solid var(--z-ink);
+    border-left: 8px solid var(--z-ink);
+    border-radius: 8px;
+    box-shadow: 4px 4px 0 var(--z-ink);
+    overflow: hidden;
+  }
+  .match-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pick-msg {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink2);
+  }
+  .pick-msg.is-warn { color: var(--z-accent-ink); }
+  .match-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--z-ink);
+    line-height: 1.25;
+  }
+  .match-sub {
+    font-size: 18px;
+    color: var(--z-ink2);
+    white-space: nowrap;
+  }
+  .match-acts {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .match-acts .btn { height: 48px; padding: 0 16px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <span class="crop tl" aria-hidden="true"></span>
+  <span class="crop tr" aria-hidden="true"></span>
+  <span class="crop bl" aria-hidden="true"></span>
+  <span class="crop br" aria-hidden="true"></span>
+
+  <header class="zine-head">
+    <div class="zine-head-left">
+      <span class="sec-tag">03 · 약점 고르기</span>
+      <h1 class="zine-h1">너는 뭐에 약해? 딱 두 개만 눌러 봐</h1>
+    </div>
+    <span class="zine-meta">오후 네 시 FANZINE · 03/07</span>
+  </header>
+
+  <div class="pick-bar">
+    <div class="pick-left">
+      <span class="turn-lbl">지금 차례:</span>
+      <div class="ftab-row" id="ftabs"></div>
+    </div>
+    <div class="pick-right">
+      <span class="pick-count num" id="pick-count">선택 0 / 2</span>
+      <button type="button" class="btn" id="pick-clear">선택 비우기</button>
+    </div>
+  </div>
+
+  <div class="w-grid" id="w-grid"></div>
+
+  <div class="match-bar check-clip" id="match-bar">
+    <div class="match-info">
+      <div class="pick-msg" id="pick-msg">권세아 차례 — 위 카드 여섯 장 가운데 끌리는 약점 둘을 눌러 줘.</div>
+      <div class="match-title" id="match-title">약점 두 개를 고르면 바로 최애가 정해져</div>
+      <div class="match-sub" id="match-sub">15가지 조합 전부 겹치지 않게 다섯 멤버에 연결돼 있어.</div>
+    </div>
+    <div class="match-acts">
+      <button type="button" class="btn btn-accent" id="go-cards" data-goto="4" disabled>포토카드 뒤집기 →</button>
+      <button type="button" class="btn btn-ink" id="go-rx" data-goto="5" disabled>처방전 →</button>
+      <button type="button" class="btn btn-soft-accent" id="go-obj-3" data-goto="6">거절 방어</button>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = D94.load();
+var warnThird = false;
+
+function buildStatic() {
+  document.getElementById("ftabs").innerHTML = D94.DATA.friends.map(function (f) {
+    return '<button type="button" class="ftab" data-friend="' + f.id + '"><span class="fdot"></span>' + f.name + '</button>';
+  }).join("");
+
+  document.getElementById("w-grid").innerHTML = D94.DATA.weaknesses.map(function (w) {
+    return '<button type="button" class="w-card check-clip" data-w="' + w.id + '">' +
+      '<div class="w-top"><span class="w-title"><span class="w-num">' + w.num + '</span>' + w.label + '</span><span class="w-badge">고르기</span></div>' +
+      '<div class="w-desc">' + w.desc + '</div>' +
+      '<div class="w-tags">' + w.tags + '</div>' +
+    '</button>';
+  }).join("");
+}
+
+function render() {
+  var fid = S.activeFriend;
+  var fr = S.friends[fid];
+  var fObj = D94.byId(D94.DATA.friends, fid);
+  var st = D94.stats(S);
+
+  var tabs = document.querySelectorAll("#ftabs .ftab");
+  for (var i = 0; i < tabs.length; i++) {
+    var id = tabs[i].getAttribute("data-friend");
+    tabs[i].classList.toggle("is-on", id === fid);
+    tabs[i].classList.toggle("is-filed", Boolean(S.friends[id].filed));
+  }
+
+  var cnt = document.getElementById("pick-count");
+  cnt.textContent = "선택 " + fr.picks.length + " / 2";
+  cnt.classList.toggle("is-full", fr.picks.length === 2);
+
+  var cards = document.querySelectorAll(".w-card");
+  for (var j = 0; j < cards.length; j++) {
+    var wid = cards[j].getAttribute("data-w");
+    var isOn = fr.picks.indexOf(wid) >= 0;
+    var isDim = fr.picks.length === 2 && !isOn;
+    cards[j].classList.toggle("is-on", isOn);
+    cards[j].classList.toggle("is-dim", isDim);
+    var badge = cards[j].querySelector(".w-badge");
+    badge.textContent = isOn ? "선택됨 ✓" : (isDim ? "2개 완료" : "고르기");
+  }
+
+  var bar = document.getElementById("match-bar");
+  var msg = document.getElementById("pick-msg");
+  var title = document.getElementById("match-title");
+  var sub = document.getElementById("match-sub");
+  var btnCards = document.getElementById("go-cards");
+  var btnRx = document.getElementById("go-rx");
+
+  msg.classList.toggle("is-warn", warnThird);
+
+  if (fr.picks.length === 2) {
+    var res = D94.match(fr.picks);
+    var m = res.member;
+    bar.style.borderLeftColor = m.color;
+    if (warnThird) {
+      msg.textContent = "이미 2개를 골랐어. 하나를 눌러 빼고 다시 골라 줘.";
+    } else if (st.picked === 4) {
+      msg.textContent = "4명 모두 약점 선택 완료! 4장·7장으로 가자.";
+    } else {
+      msg.textContent = fObj.name + " 선택: " + D94.wLabel(fr.picks[0]) + " + " + D94.wLabel(fr.picks[1]);
+    }
+    title.textContent = fObj.name + "의 입구는 '" + m.name + "' (" + m.pos + " · 적합도 " + res.pct + "%)";
+    sub.textContent = "“" + m.copy + "”";
+    btnCards.disabled = false;
+    btnRx.disabled = false;
+  } else {
+    bar.style.borderLeftColor = "#181A20";
+    if (fr.picks.length === 1) {
+      var wName = D94.wLabel(fr.picks[0]);
+      var wCode = wName.charCodeAt(wName.length - 1);
+      var wJosa = (wCode >= 0xAC00 && wCode <= 0xD7A3 && (wCode - 0xAC00) % 28 !== 0) ? "과" : "와";
+      msg.textContent = "하나 더! '" + wName + "'" + wJosa + " 짝이 될 약점 하나만 더 골라 줘.";
+      title.textContent = fObj.name + " 차례 · 두 번째 약점 대기 중";
+    } else {
+      msg.textContent = fObj.name + " 차례 — 위 카드 여섯 장 가운데 끌리는 약점 둘을 눌러 줘.";
+      title.textContent = "약점 두 개를 고르면 바로 최애가 정해져";
+    }
+    sub.textContent = "15가지 조합 전부 겹치지 않게 다섯 멤버에 연결돼 있어.";
+    btnCards.disabled = true;
+    btnRx.disabled = true;
+  }
+}
+
+buildStatic();
+render();
+
+document.getElementById("ftabs").addEventListener("click", function (e) {
+  var b = e.target.closest(".ftab");
+  if (!b) { return; }
+  warnThird = false;
+  S.activeFriend = b.getAttribute("data-friend");
+  D94.save(S);
+  render();
+});
+
+document.getElementById("w-grid").addEventListener("click", function (e) {
+  var c = e.target.closest(".w-card");
+  if (!c) { return; }
+  var wid = c.getAttribute("data-w");
+  var fr = S.friends[S.activeFriend];
+  var idx = fr.picks.indexOf(wid);
+  if (idx >= 0) {
+    fr.picks.splice(idx, 1);
+    fr.member = "";
+    fr.filed = false;
+    warnThird = false;
+  } else if (fr.picks.length < 2) {
+    fr.picks.push(wid);
+    warnThird = false;
+    if (fr.picks.length === 2) {
+      fr.member = D94.match(fr.picks).id;
+    }
+  } else {
+    warnThird = true;
+    render();
+    return;
+  }
+  D94.save(S);
+  render();
+});
+
+document.getElementById("pick-clear").addEventListener("click", function () {
+  var fr = S.friends[S.activeFriend];
+  fr.picks = [];
+  fr.member = "";
+  fr.filed = false;
+  warnThird = false;
+  D94.save(S);
+  render();
+});
+
+PH.onShow(function () {
+  S = D94.load();
+  warnThird = false;
+  render();
+});
+
+D94._onZero = function () { warnThird = false; };
+D94._onRefresh = function () { warnThird = false; };
+
+D94.probe = function () {
+  var fr = S.friends[S.activeFriend];
+  var res = fr.picks.length === 2 ? D94.match(fr.picks) : null;
+  var st = D94.stats(S);
+  return "friend=" + S.activeFriend +
+    ";picks=" + fr.picks.join(",") +
+    ";member=" + (fr.member || "") +
+    ";pct=" + (res ? res.pct : 0) +
+    ";done=" + st.picked;
+};
+</script>
+</body>
+</html>

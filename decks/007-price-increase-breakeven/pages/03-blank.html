@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>쟁점 2: 누가 떠나는가</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #labA, #labB { position: absolute; top: 128px; height: 22px; font-size: 18px; line-height: 22px; color: var(--m-ink2); z-index: 2; }
+  #labA { left: 40px; }
+  #labB { left: 400px; }
+
+  #numA, #numB { position: absolute; top: 150px; height: 56px; display: flex; align-items: baseline; gap: 4px; z-index: 2; font-variant-numeric: tabular-nums; }
+  #numA { left: 40px; }
+  #numB { left: 400px; }
+  .p-big { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: var(--m-ink); }
+  .p-unit { font-size: 24px; font-weight: 600; line-height: 1; color: var(--m-ink); }
+
+  #boxA, #boxB { position: absolute; top: 216px; width: 240px; height: 180px; border: 1px solid var(--m-ink); background: transparent; z-index: 2; }
+  #boxA { left: 40px; }
+  #boxB { left: 400px; }
+
+  #arrowAB { position: absolute; left: 280px; top: 286px; width: 120px; height: 40px; z-index: 2; pointer-events: none; }
+
+  #capA, #capB { position: absolute; top: 404px; height: 24px; font-size: 18px; line-height: 24px; white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
+  #capA { left: 40px; width: 340px; color: var(--m-ink2); }
+  #capB { left: 400px; width: 340px; font-weight: 600; color: var(--m-ink); }
+
+  #page #run { position: absolute; left: 40px; top: 444px; width: 360px; height: 52px; font-size: 20px; font-weight: 600; padding: 0 8px; white-space: nowrap; z-index: 2; }
+
+  #status { position: absolute; left: 416px; top: 444px; width: 328px; height: 52px; display: flex; flex-direction: column; justify-content: center; font-size: 18px; line-height: 24px; color: var(--m-ink); z-index: 2; font-variant-numeric: tabular-nums; }
+  #status .st-sub { color: var(--m-ink2); }
+
+  canvas#cv { position: absolute; left: 40px; top: 216px; width: 1200px; height: 372px; pointer-events: none; z-index: 3; }
+
+  /* Prediction ledger (above canvas so flying dots pass behind it) */
+  #ledger { position: absolute; left: 760px; top: 124px; width: 480px; height: 400px; background: var(--m-bg); z-index: 5; }
+  .ld-head { height: 36px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--m-ink); }
+  .ld-title { font-size: 20px; font-weight: 600; line-height: 34px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ld-acts { display: flex; align-items: center; gap: 6px; }
+  #page #lock, #page #reset { height: 32px; font-size: 18px; padding: 0 7px; white-space: nowrap; }
+  #closedTag { font-size: 18px; font-weight: 600; color: var(--m-ink); white-space: nowrap; }
+  #ledger.is-armed-head #ledger-date,
+  #ledger.is-armed-head #closedTag { display: none; }
+
+  .ld-cols { height: 28px; display: flex; align-items: center; border-bottom: 1px solid var(--m-ink); font-size: 18px; color: var(--m-ink2); }
+  .ld-cols span { white-space: nowrap; }
+  .c-who { width: 106px; padding-left: 8px; }
+  .c-pred { width: 150px; text-align: center; }
+  .c-man { width: 156px; text-align: right; padding-right: 4px; }
+  .c-ver { width: 68px; text-align: right; padding-right: 2px; }
+
+  .row { position: relative; height: 48px; display: flex; align-items: center; border-bottom: 1px solid var(--m-hair); font-variant-numeric: tabular-nums; }
+  .row.is-act::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--m-ink); }
+  #page .row .who { width: 106px; height: 46px; border: none; background: transparent; color: var(--m-ink); justify-content: flex-start; padding: 0 0 0 8px; font-size: 20px; font-weight: 400; white-space: nowrap; }
+  #page .row[data-row="6"] .who { font-size: 18px; letter-spacing: -0.02em; }
+  #page .row.is-act .who { font-weight: 600; }
+  #page .row.is-near .who { font-weight: 800; }
+  #page .row.is-near .who::before { content: ""; display: inline-block; width: 10px; height: 10px; background: var(--m-ink); margin-right: 4px; flex-shrink: 0; }
+  #page .row.is-locked-6 .who { color: var(--m-off); cursor: default; }
+
+  .pred-cell { width: 150px; height: 46px; display: flex; align-items: center; justify-content: center; gap: 1px; }
+  .pred-cell.is-span { width: 374px; justify-content: flex-start; padding-left: 6px; font-size: 18px; color: var(--m-off); }
+  #page .step-btn { width: 40px; height: 40px; padding: 0; font-size: 20px; font-weight: 600; }
+  .pct-in { width: 52px; height: 40px; border: 1px solid var(--m-ink); border-radius: 0; background: var(--m-bg); color: var(--m-ink); font-family: var(--m-font); font-size: 20px; font-variant-numeric: tabular-nums; text-align: center; padding: 0; margin: 0; }
+  .pct-sym { font-size: 18px; color: var(--m-ink2); padding: 0; }
+  .locked-val { font-size: 24px; font-weight: 800; line-height: 1; color: var(--m-ink); }
+  .locked-diff { font-size: 18px; font-weight: 400; color: var(--m-ink2); margin-left: 6px; }
+  .locked-empty { font-size: 18px; color: var(--m-off); }
+
+  .man-cell { width: 156px; padding-right: 4px; text-align: right; font-size: 20px; line-height: 28px; color: var(--m-ink); }
+  .ver-cell { width: 68px; padding-right: 2px; text-align: right; font-size: 18px; font-weight: 600; line-height: 28px; color: var(--m-ink); white-space: nowrap; }
+  .row.is-view .ver-cell::before { content: ""; display: inline-block; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid var(--m-ink); margin-right: 4px; vertical-align: middle; }
+  .row.is-view .ver-cell.m-red::before { border-left-color: var(--m-red); }
+
+  /* Bottom band, breakeven line, ruler, readout, result */
+  #bandcap { position: absolute; left: 40px; top: 526px; height: 22px; font-size: 18px; line-height: 22px; color: var(--m-ink); display: flex; align-items: center; gap: 6px; white-space: nowrap; z-index: 2; }
+  .dot-solid { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--m-ink); }
+  .dot-ring { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--m-ink); background: var(--m-bg); }
+
+  #redlab { position: absolute; left: 326px; top: 526px; height: 22px; font-size: 18px; font-weight: 600; line-height: 22px; color: var(--m-red); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
+  #readout { position: absolute; right: 40px; top: 526px; height: 22px; font-size: 18px; font-weight: 600; line-height: 22px; color: var(--m-ink); white-space: nowrap; text-align: right; z-index: 2; font-variant-numeric: tabular-nums; }
+
+  #band { position: absolute; left: 40px; top: 552px; width: 1200px; height: 36px; border: 1px solid var(--m-hair); background: transparent; z-index: 2; }
+  #redline { position: absolute; left: 318px; top: 540px; width: 2px; height: 60px; background: var(--m-red); pointer-events: none; z-index: 4; }
+
+  #ruler { position: absolute; left: 40px; top: 592px; width: 1200px; height: 22px; font-size: 18px; line-height: 22px; color: var(--m-ink2); font-variant-numeric: tabular-nums; z-index: 2; }
+  #ruler span { position: absolute; top: 0; }
+
+  #result { position: absolute; left: 40px; top: 622px; width: 1200px; height: 36px; font-size: 26px; font-weight: 600; line-height: 36px; color: var(--m-ink); z-index: 2; font-variant-numeric: tabular-nums; }
+  #note { position: absolute; left: 40px; top: 664px; width: 1200px; height: 26px; font-size: 18px; font-weight: 600; line-height: 26px; color: var(--m-ink); z-index: 2; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main id="page">
+  <div class="m-grid" aria-hidden="true"></div>
+  <header class="m-top">
+    <span class="m-kicker">의견서 · 모아봄 요금 조정안 · 쟁점 2 · 누가 떠나는가</span>
+    <span class="m-pagenum">3 / 7</span>
+  </header>
+  <h1 id="h1">23.3%가 떠나야 손해입니다. 몇 %가 떠날지 걸어 주십시오</h1>
+
+  <div id="labA">지금</div>
+  <div id="labB">새 요금</div>
+  <div id="numA"><span class="p-big">9,900</span><span class="p-unit">원</span></div>
+  <div id="numB"><span class="p-big">12,900</span><span class="p-unit">원</span></div>
+
+  <div id="boxA"></div>
+  <svg id="arrowAB" viewBox="0 0 120 40" aria-hidden="true">
+    <line x1="16" y1="20" x2="100" y2="20" stroke="#111111" stroke-width="2"></line>
+    <polyline points="88,10 100,20 88,30" fill="none" stroke="#111111" stroke-width="2"></polyline>
+  </svg>
+  <div id="boxB"></div>
+
+  <div id="capA">점 하나가 회원 100명, 한 칸이 1%</div>
+  <div id="capB">아직 옮겨 탄 회원이 없습니다</div>
+
+  <button type="button" id="run" class="m-primary fit" disabled>0에서 100까지의 숫자를 넣어 주십시오</button>
+  <div id="status"></div>
+
+  <canvas id="cv" width="1200" height="372"></canvas>
+
+  <section id="ledger" aria-label="예측 장부">
+    <div class="ld-head">
+      <div class="ld-title">예측 장부<span id="ledger-date"> · 2026. 12. 15.</span></div>
+      <div class="ld-acts">
+        <button type="button" id="lock" disabled>장부 닫기</button>
+        <button type="button" id="reset">처음으로</button>
+        <span id="closedTag" style="display:none">닫힘</span>
+      </div>
+    </div>
+    <div class="ld-cols">
+      <span class="c-who">직함</span>
+      <span class="c-pred" id="colPred">예측</span>
+      <span class="c-man">월 매출 증감</span>
+      <span class="c-ver">판정</span>
+    </div>
+    <div id="rows"></div>
+  </section>
+
+  <div id="bandcap">떠난 회원 <i class="dot-solid"></i> 해지 <i class="dot-ring"></i> 무료판</div>
+  <div id="redlab">손익 선 23.3%</div>
+  <div id="readout"></div>
+  <div id="band"></div>
+  <div id="redline" aria-hidden="true"></div>
+  <div id="ruler" aria-hidden="true"></div>
+  <div id="result" class="fit"></div>
+  <div id="note" class="fit"></div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = (function () {
+  var kp = MB.validPred(PH.kept("pred", null)) || [null, null, null, null, null];
+  var kf = PH.kept("free", null);
+  kf = MB.isPct(kf) ? kf : null;
+  var anyP = kp.some(function (x) { return x !== null; });
+  var kl = (PH.kept("lock", 0) === 1 && anyP) ? 1 : 0;
+  var ka = PH.kept("actual", null);
+  ka = (kl === 1 && MB.isPct(ka)) ? ka : null;
+  var kv = PH.kept("view", -1);
+  if (typeof kv !== "number" || Math.floor(kv) !== kv || kv < -1 || kv > 6) { kv = -1; }
+  if (kv >= 0 && kv <= 4 && kp[kv] === null) { kv = -1; }
+  if (kv === 5 && kf === null) { kv = -1; }
+  if (kv === 6 && ka === null) { kv = -1; }
+  return {
+    pred: kp,
+    free: kf,
+    lock: kl,
+    actual: ka,
+    view: kv,
+    act: 0,
+    draft: kp[0] !== null ? String(kp[0]) : "",
+    armed: ""
+  };
+}());
+
+shSet("pred", S.pred);
+
+(function () {
+  "use strict";
+
+  var ROW_NAMES = MB.DATA.rolesShort.concat(["다른 숫자", "석 달 뒤 실제"]);
+  var rowsEl = document.getElementById("rows");
+  var ledgerEl = document.getElementById("ledger");
+  var lockBtn = document.getElementById("lock");
+  var resetBtn = document.getElementById("reset");
+  var closedTag = document.getElementById("closedTag");
+  var colPred = document.getElementById("colPred");
+  var runBtn = document.getElementById("run");
+  var capB = document.getElementById("capB");
+  var statusEl = document.getElementById("status");
+  var readoutEl = document.getElementById("readout");
+  var resultEl = document.getElementById("result");
+  var noteEl = document.getElementById("note");
+  var rulerEl = document.getElementById("ruler");
+  var cv = document.getElementById("cv");
+  var g = cv.getContext("2d");
+
+  var kDpr = 1;
+  var animMs = 2000;
+  var stopLoop = null;
+  var armTimer = 0;
+  var rowModes = ["", "", "", "", "", "", ""];
+
+  /* Build ruler ticks 0..100 */
+  (function () {
+    var t, sp;
+    for (t = 0; t <= 10; t++) {
+      sp = document.createElement("span");
+      sp.textContent = String(t * 10);
+      if (t === 0) { sp.style.left = "0px"; }
+      else if (t === 10) { sp.style.right = "0px"; }
+      else { sp.style.left = (t * 120) + "px"; sp.style.transform = "translateX(-50%)"; }
+      rulerEl.appendChild(sp);
+    }
+  }());
+
+  /* Precompute dot coordinates in page px */
+  var DOTS = MB.C.map(function (c) {
+    var col = (c.id - 1) % 20;
+    var row = Math.floor((c.id - 1) / 20);
+    var ax = 46 + 12 * col;
+    var ay = 222 + 12 * row;
+    var lx = 46 + 12 * Math.floor((c.rank - 1) / 3);
+    var ly = 558 + 12 * ((c.rank - 1) % 3);
+    return {
+      id: c.id, rank: c.rank, kind: c.kind, col: col,
+      ax: ax, ay: ay, bx: ax + 360, by: ay, lx: lx, ly: ly
+    };
+  });
+
+  function rowVal(i) {
+    if (i >= 0 && i <= 4) { return S.pred[i]; }
+    if (i === 5) { return S.free; }
+    if (i === 6) { return S.actual; }
+    return null;
+  }
+
+  function rowValStr(i) {
+    var v = rowVal(i);
+    return v === null ? "" : String(v);
+  }
+
+  function parseDraft(str) {
+    if (typeof str !== "string" || !/^\d{1,3}$/.test(str)) { return null; }
+    var n = parseInt(str, 10);
+    return (n >= 0 && n <= 100) ? n : null;
+  }
+
+  function hasAnyPred() {
+    var i;
+    for (i = 0; i < 5; i++) { if (S.pred[i] !== null) { return true; } }
+    return false;
+  }
+
+  function nearestRows() {
+    if (S.lock !== 1 || S.actual === null) { return []; }
+    var best = 999, out = [], i, d;
+    for (i = 0; i < 5; i++) {
+      if (S.pred[i] === null) { continue; }
+      d = Math.abs(S.pred[i] - S.actual);
+      if (d < best) { best = d; out = [i]; }
+      else if (d === best) { out.push(i); }
+    }
+    return out;
+  }
+
+  function stopAnim() {
+    if (stopLoop) { stopLoop(); stopLoop = null; }
+  }
+
+  function clearArmTimer() {
+    if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  }
+
+  function disarm() {
+    clearArmTimer();
+    if (S.armed) { S.armed = ""; render(); }
+  }
+
+  function arm(which) {
+    clearArmTimer();
+    S.armed = which;
+    render();
+    if (!PH.still()) {
+      armTimer = PH.wait(4000, disarm);
+    }
+  }
+
+  /* Build 7 ledger rows skeleton */
+  (function () {
+    var i, row, whoBtn, predCell, manCell, verCell;
+    for (i = 0; i < 7; i++) {
+      row = document.createElement("div");
+      row.className = "row";
+      row.setAttribute("data-row", String(i));
+
+      whoBtn = document.createElement("button");
+      whoBtn.type = "button";
+      whoBtn.className = "who fit";
+      whoBtn.id = "who" + i;
+      whoBtn.textContent = ROW_NAMES[i];
+      row.appendChild(whoBtn);
+
+      predCell = document.createElement("div");
+      predCell.className = "pred-cell";
+      predCell.id = "pc" + i;
+      row.appendChild(predCell);
+
+      manCell = document.createElement("div");
+      manCell.className = "man-cell fit";
+      manCell.id = "man" + i;
+      row.appendChild(manCell);
+
+      verCell = document.createElement("div");
+      verCell.className = "ver-cell";
+      verCell.id = "ver" + i;
+      row.appendChild(verCell);
+
+      rowsEl.appendChild(row);
+    }
+  }());
+
+  function buildPredCell(i, mode) {
+    var pc = document.getElementById("pc" + i);
+    var manCell = document.getElementById("man" + i);
+    var verCell = document.getElementById("ver" + i);
+    pc.innerHTML = "";
+    pc.className = "pred-cell";
+    manCell.style.display = "";
+    verCell.style.display = "";
+
+    if (mode === "input") {
+      var dn = document.createElement("button");
+      dn.type = "button"; dn.className = "step-btn"; dn.id = "dn" + i; dn.textContent = "\u2212";
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.className = "pct-in"; inp.id = "in" + i;
+      inp.setAttribute("inputmode", "numeric");
+      inp.setAttribute("maxlength", "3");
+      inp.setAttribute("autocomplete", "off");
+      inp.setAttribute("aria-label", ROW_NAMES[i] + " 이탈 예측");
+      var sym = document.createElement("span");
+      sym.className = "pct-sym"; sym.textContent = "%";
+      var up = document.createElement("button");
+      up.type = "button"; up.className = "step-btn"; up.id = "up" + i; up.textContent = "+";
+      pc.appendChild(dn);
+      pc.appendChild(inp);
+      pc.appendChild(sym);
+      pc.appendChild(up);
+    } else if (mode === "locked") {
+      var lv = document.createElement("span");
+      lv.className = "locked-val"; lv.id = "lv" + i;
+      var df = document.createElement("span");
+      df.className = "locked-diff"; df.id = "df" + i;
+      pc.appendChild(lv);
+      pc.appendChild(df);
+    } else if (mode === "wait6") {
+      pc.className = "pred-cell is-span";
+      pc.textContent = "장부를 닫은 뒤에 적습니다";
+      manCell.style.display = "none";
+      verCell.style.display = "none";
+    }
+    rowModes[i] = mode;
+  }
+
+  function selectRow(i) {
+    if (i === 6 && S.lock === 0) { return false; }
+    clearArmTimer();
+    S.armed = "";
+    if (S.act !== i) {
+      S.act = i;
+      S.draft = rowValStr(i);
+    }
+    render();
+    return true;
+  }
+
+  function stepRow(i, delta) {
+    if (i === 6 && S.lock === 0) { return; }
+    if (i >= 0 && i <= 4 && S.lock === 1) { return; }
+    clearArmTimer();
+    S.armed = "";
+    if (S.act !== i) {
+      S.act = i;
+      S.draft = rowValStr(i);
+    }
+    var cur = parseDraft(S.draft);
+    var next;
+    if (cur !== null) {
+      next = Math.max(0, Math.min(100, cur + delta));
+    } else {
+      next = delta < 0 ? 0 : 1;
+    }
+    S.draft = String(next);
+    var inp = document.getElementById("in" + i);
+    if (inp) { inp.value = S.draft; }
+    render();
+  }
+
+  function startAnim() {
+    stopAnim();
+    if (PH.still()) {
+      animMs = 2000;
+      drawCanvas(2000);
+      return;
+    }
+    animMs = 0;
+    drawCanvas(0);
+    stopLoop = PH.loop(function (t, dt) {
+      animMs += dt;
+      if (animMs >= 2000) {
+        animMs = 2000;
+        drawCanvas(2000);
+        stopAnim();
+      } else {
+        drawCanvas(animMs);
+      }
+    });
+  }
+
+  function doRun() {
+    clearArmTimer();
+    S.armed = "";
+    var i = S.act;
+    if (i === 6 && S.lock === 0) { return; }
+
+    if (i >= 0 && i <= 4 && S.lock === 1) {
+      if (S.pred[i] === null) { return; }
+      S.draft = String(S.pred[i]);
+      S.view = i;
+      PH.keep("view", S.view);
+      render();
+      startAnim();
+      return;
+    }
+
+    var v = parseDraft(S.draft);
+    if (v === null) { return; }
+
+    if (i >= 0 && i <= 4) {
+      S.pred[i] = v;
+      PH.keep("pred", S.pred);
+      shSet("pred", S.pred);
+    } else if (i === 5) {
+      S.free = v;
+      PH.keep("free", S.free);
+    } else if (i === 6) {
+      S.actual = v;
+      PH.keep("actual", S.actual);
+    }
+
+    S.view = i;
+    PH.keep("view", S.view);
+    S.draft = String(v);
+    if (document.activeElement && document.activeElement.tagName === "INPUT") {
+      document.activeElement.blur();
+    }
+    render();
+    startAnim();
+  }
+
+  function sizeCanvas() {
+    kDpr = PH.dpr(2);
+    cv.width = Math.round(cv.clientWidth * kDpr);
+    cv.height = Math.round(cv.clientHeight * kDpr);
+    drawCanvas(animMs);
+  }
+
+  function drawCanvas(ms) {
+    var w = cv.clientWidth || 1200;
+    var h = cv.clientHeight || 372;
+    g.setTransform(kDpr, 0, 0, kDpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+
+    var ox = 40, oy = 216;
+    var vp = S.view >= 0 ? rowVal(S.view) : null;
+    var j, d, x, y, u, ex, ey, t0;
+
+    if (vp === null) {
+      g.fillStyle = "#111111";
+      g.beginPath();
+      for (j = 0; j < DOTS.length; j++) {
+        d = DOTS[j];
+        x = d.ax - ox;
+        y = d.ay - oy;
+        g.moveTo(x + 4, y);
+        g.arc(x, y, 4, 0, Math.PI * 2);
+      }
+      g.fill();
+      return;
+    }
+
+    var k = 3 * vp;
+    var solidBlk = [], solidRed = [], ringBlk = [], ringRed = [];
+    var atEnd = (ms < 0 || ms >= 2000);
+
+    for (j = 0; j < DOTS.length; j++) {
+      d = DOTS[j];
+      if (d.rank <= k) {
+        if (atEnd) {
+          x = d.lx - ox;
+          y = d.ly - oy;
+        } else {
+          t0 = k > 0 ? ((d.rank - 1) / k) * 1400 : 0;
+          u = (ms - t0) / 600;
+          if (u < 0) { u = 0; } else if (u > 1) { u = 1; }
+          ex = u * u * (3 - 2 * u);
+          ey = u * u;
+          x = d.ax + (d.lx - d.ax) * ex - ox;
+          y = d.ay + (d.ly - d.ay) * ey - oy;
+        }
+        var isRed = d.rank >= 70;
+        if (d.kind === "free") {
+          if (isRed) { ringRed.push(x, y); } else { ringBlk.push(x, y); }
+        } else {
+          if (isRed) { solidRed.push(x, y); } else { solidBlk.push(x, y); }
+        }
+      } else {
+        if (atEnd) {
+          x = d.bx - ox;
+          y = d.by - oy;
+        } else {
+          t0 = 300 + d.col * 25;
+          u = (ms - t0) / 700;
+          if (u < 0) { u = 0; } else if (u > 1) { u = 1; }
+          ex = u * u * (3 - 2 * u);
+          x = d.ax + 360 * ex - ox;
+          y = d.ay - oy;
+        }
+        solidBlk.push(x, y);
+      }
+    }
+
+    function fillCircles(arr, color, rad) {
+      if (!arr.length) { return; }
+      g.fillStyle = color;
+      g.beginPath();
+      for (var n = 0; n < arr.length; n += 2) {
+        g.moveTo(arr[n] + rad, arr[n + 1]);
+        g.arc(arr[n], arr[n + 1], rad, 0, Math.PI * 2);
+      }
+      g.fill();
+    }
+
+    function strokeRings(arr, color) {
+      if (!arr.length) { return; }
+      fillCircles(arr, "#FFFFFF", 3.5);
+      g.strokeStyle = color;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      for (var n = 0; n < arr.length; n += 2) {
+        g.moveTo(arr[n] + 3.25, arr[n + 1]);
+        g.arc(arr[n], arr[n + 1], 3.25, 0, Math.PI * 2);
+      }
+      g.stroke();
+    }
+
+    fillCircles(solidBlk, "#111111", 4);
+    fillCircles(solidRed, "#D0021B", 4);
+    strokeRings(ringBlk, "#111111");
+    strokeRings(ringRed, "#D0021B");
+  }
+
+  window.render = function render() {
+    var near = nearestRows();
+    var anyP = hasAnyPred();
+
+    ledgerEl.classList.toggle("is-armed-head", S.armed === "reset" || S.armed === "unlock");
+    closedTag.style.display = (S.lock === 1 && !S.armed) ? "" : "none";
+    colPred.textContent = S.lock === 1 ? "예측 (실제와의 차)" : "예측";
+
+    if (S.lock === 0) {
+      lockBtn.disabled = !anyP;
+      lockBtn.className = "";
+      lockBtn.textContent = "장부 닫기";
+    } else {
+      lockBtn.disabled = false;
+      lockBtn.className = S.armed === "unlock" ? "is-armed" : "";
+      lockBtn.textContent = S.armed === "unlock" ? "한 번 더 누르면 다시 엽니다" : "장부 다시 열기";
+    }
+
+    resetBtn.className = S.armed === "reset" ? "is-armed" : "";
+    resetBtn.textContent = S.armed === "reset" ? "한 번 더 누르면 장부를 지웁니다" : "처음으로";
+
+    var i, row, mode, val, r, inp, lv, df, manCell, verCell, diff, diffTxt;
+    for (i = 0; i < 7; i++) {
+      row = rowsEl.children[i];
+      if (i < 5) { mode = S.lock === 1 ? "locked" : "input"; }
+      else if (i === 5) { mode = "input"; }
+      else { mode = S.lock === 1 ? "input" : "wait6"; }
+
+      if (rowModes[i] !== mode) { buildPredCell(i, mode); }
+
+      row.classList.toggle("is-act", S.act === i);
+      row.classList.toggle("is-view", S.view === i);
+      row.classList.toggle("is-near", near.indexOf(i) >= 0);
+      row.classList.toggle("is-locked-6", i === 6 && S.lock === 0);
+
+      var whoBtn = document.getElementById("who" + i);
+      whoBtn.disabled = (i === 6 && S.lock === 0);
+
+      val = rowVal(i);
+      if (mode === "input") {
+        inp = document.getElementById("in" + i);
+        if (inp && document.activeElement !== inp) {
+          inp.value = (S.act === i) ? S.draft : rowValStr(i);
+        }
+      } else if (mode === "locked") {
+        lv = document.getElementById("lv" + i);
+        df = document.getElementById("df" + i);
+        if (val === null) {
+          lv.className = "locked-empty";
+          lv.textContent = "없음";
+          df.textContent = "";
+        } else {
+          lv.className = "locked-val";
+          lv.textContent = val + "%";
+          if (S.actual !== null) {
+            diff = val - S.actual;
+            if (diff === 0) { diffTxt = "\u00b10%p"; }
+            else if (diff > 0) { diffTxt = "+" + diff + "%p"; }
+            else { diffTxt = "\u2212" + Math.abs(diff) + "%p"; }
+            df.textContent = diffTxt;
+          } else {
+            df.textContent = "";
+          }
+        }
+      }
+
+      manCell = document.getElementById("man" + i);
+      verCell = document.getElementById("ver" + i);
+      if (val !== null && mode !== "wait6") {
+        r = MB.run(val);
+        manCell.textContent = MB.won(r.man);
+        manCell.classList.toggle("m-red", r.man < 0);
+        verCell.textContent = r.man < 0 ? "손해" : "남는다";
+        verCell.classList.toggle("m-red", r.man < 0);
+      } else {
+        manCell.textContent = "";
+        manCell.classList.remove("m-red");
+        verCell.textContent = "";
+        verCell.classList.remove("m-red");
+      }
+    }
+
+    /* Update #run button */
+    if (S.lock === 1 && S.act >= 0 && S.act <= 4) {
+      if (S.pred[S.act] !== null) {
+        runBtn.disabled = false;
+        runBtn.className = "m-primary fit";
+        runBtn.textContent = ROW_NAMES[S.act] + "의 예측 " + S.pred[S.act] + "% 다시 보기";
+      } else {
+        runBtn.disabled = true;
+        runBtn.className = "fit";
+        runBtn.textContent = "0에서 100까지의 숫자를 넣어 주십시오";
+      }
+    } else {
+      var dv = parseDraft(S.draft);
+      if (dv === null || (S.act === 6 && S.lock === 0)) {
+        runBtn.disabled = true;
+        runBtn.className = "fit";
+        runBtn.textContent = "0에서 100까지의 숫자를 넣어 주십시오";
+      } else {
+        runBtn.disabled = false;
+        runBtn.className = "m-primary fit";
+        if (S.act < 5) { runBtn.textContent = ROW_NAMES[S.act] + "의 예측 " + dv + "%로 돌리기"; }
+        else if (S.act === 5) { runBtn.textContent = "다른 숫자 " + dv + "%로 돌리기"; }
+        else { runBtn.textContent = "석 달 뒤 실제 " + dv + "%로 돌리기"; }
+      }
+    }
+
+    /* Update stage readouts */
+    var vp = S.view >= 0 ? rowVal(S.view) : null;
+    if (vp === null) {
+      capB.textContent = "아직 옮겨 탄 회원이 없습니다";
+      statusEl.innerHTML = "";
+      readoutEl.textContent = "";
+      readoutEl.classList.remove("m-red");
+      resultEl.textContent = "'올리면 다 나갑니다.' 몇 %가 떠나면 손해인지는 산수입니다: 1 \u2212 9,900 \u00f7 12,900 = 23.3%";
+      resultEl.classList.remove("m-red");
+      noteEl.textContent = "";
+    } else {
+      var vr = MB.run(vp);
+      capB.textContent = "남는 회원 " + MB.fmt(vr.stay * 100) + "명";
+      statusEl.innerHTML =
+        "<div>떠나는 회원 " + MB.fmt(vr.k * 100) + "명</div>" +
+        "<div class=\"st-sub\">무료판 " + MB.fmt(vr.f * 100) + "명 · 해지 " + MB.fmt(vr.q * 100) + "명</div>";
+
+      if (vr.man >= 0) {
+        readoutEl.textContent = MB.fmt((70 - vr.k) * 100) + "명이 더 떠나면 손해";
+        readoutEl.classList.remove("m-red");
+      } else {
+        readoutEl.textContent = "손익 선을 넘은 회원 " + MB.fmt((vr.k - 69) * 100) + "명";
+        readoutEl.classList.add("m-red");
+      }
+
+      if (S.view === 6) {
+        if (vr.man >= 0) {
+          resultEl.textContent = "석 달 뒤 실제 " + vp + "% · " + MB.fmt(vr.k * 100) + "명이 떠났고 월 매출은 " + MB.plain(vr.man) + " 늘었습니다";
+          resultEl.classList.remove("m-red");
+        } else {
+          resultEl.textContent = "석 달 뒤 실제 " + vp + "% · " + MB.fmt(vr.k * 100) + "명이 떠났고 월 매출은 " + MB.plain(-vr.man) + " 줄었습니다";
+          resultEl.classList.add("m-red");
+        }
+        if (near.length) {
+          var minD = Math.abs(S.pred[near[0]] - S.actual);
+          noteEl.textContent = "가장 가까운 예측: " + near.map(function (idx) {
+            return ROW_NAMES[idx] + " " + S.pred[idx] + "% (" + minD + "%p 차)";
+          }).join(" · ");
+        } else {
+          noteEl.textContent = "";
+        }
+      } else {
+        if (vr.man >= 0) {
+          resultEl.textContent = ROW_NAMES[S.view] + " " + vp + "% · " + MB.fmt(vr.k * 100) + "명이 떠나고 월 매출은 " + MB.plain(vr.man) + " 늘어납니다";
+          resultEl.classList.remove("m-red");
+        } else {
+          resultEl.textContent = ROW_NAMES[S.view] + " " + vp + "% · " + MB.fmt(vr.k * 100) + "명이 떠나고 월 매출은 " + MB.plain(-vr.man) + " 줄어듭니다";
+          resultEl.classList.add("m-red");
+        }
+        noteEl.textContent = "";
+      }
+    }
+  };
+
+  /* Event delegation inside ledger */
+  rowsEl.addEventListener("click", function (e) {
+    var t = e.target;
+    var row = t.closest ? t.closest(".row") : null;
+    if (!row) { return; }
+    var i = parseInt(row.getAttribute("data-row"), 10);
+    if (i === 6 && S.lock === 0) { return; }
+
+    if (t.id === "dn" + i) { stepRow(i, -1); return; }
+    if (t.id === "up" + i) { stepRow(i, 1); return; }
+    if (t.id === "in" + i) { selectRow(i); return; }
+    if (t.closest && t.closest(".who")) { selectRow(i); return; }
+    selectRow(i);
+  });
+
+  rowsEl.addEventListener("focusin", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "INPUT") {
+      var row = t.closest(".row");
+      if (row) { selectRow(parseInt(row.getAttribute("data-row"), 10)); }
+    }
+  });
+
+  function onDraftInput(t) {
+    if (!t || t.tagName !== "INPUT") { return; }
+    var row = t.closest(".row");
+    if (!row) { return; }
+    var i = parseInt(row.getAttribute("data-row"), 10);
+    if (i === 6 && S.lock === 0) { return; }
+    clearArmTimer();
+    S.armed = "";
+    S.act = i;
+    S.draft = t.value;
+    render();
+  }
+
+  rowsEl.addEventListener("input", function (e) {
+    if (e.isComposing) { return; }
+    onDraftInput(e.target);
+  });
+
+  rowsEl.addEventListener("compositionend", function (e) {
+    onDraftInput(e.target);
+  });
+
+  rowsEl.addEventListener("keydown", function (e) {
+    if (e.isComposing || e.keyCode === 229) { return; }
+    if (e.target && e.target.tagName === "INPUT" && e.key === "Enter") {
+      e.preventDefault();
+      doRun();
+    }
+  });
+
+  runBtn.addEventListener("click", function () {
+    if (runBtn.disabled) { return; }
+    doRun();
+  });
+
+  lockBtn.addEventListener("click", function () {
+    if (lockBtn.disabled) { return; }
+    if (S.lock === 0) {
+      if (!hasAnyPred()) { return; }
+      clearArmTimer();
+      S.armed = "";
+      S.lock = 1;
+      PH.keep("lock", 1);
+      if (S.act >= 0 && S.act <= 4) { S.draft = rowValStr(S.act); }
+      render();
+    } else {
+      if (S.armed === "unlock") {
+        clearArmTimer();
+        S.armed = "";
+        S.lock = 0;
+        PH.keep("lock", 0);
+        if (S.act === 6) {
+          S.act = 0;
+          S.draft = rowValStr(0);
+        }
+        render();
+      } else {
+        arm("unlock");
+      }
+    }
+  });
+
+  resetBtn.addEventListener("click", function () {
+    if (S.armed === "reset") {
+      MB.zero();
+    } else {
+      arm("reset");
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide") { return; }
+    if (S.armed === "reset" && (!t.closest || !t.closest("#reset"))) { disarm(); }
+    else if (S.armed === "unlock" && (!t.closest || !t.closest("#lock"))) { disarm(); }
+  });
+
+  /* MB slide-3 API */
+  MB.state = function () {
+    var ps = S.pred.map(function (x) { return x === null ? "-" : String(x); }).join(",");
+    var fr = S.free === null ? "-" : String(S.free);
+    var ac = S.actual === null ? "-" : String(S.actual);
+    var vp = S.view >= 0 ? rowVal(S.view) : null;
+    var tail;
+    if (vp === null) {
+      tail = "k=-;f=-;q=-;man=-";
+    } else {
+      var r = MB.run(vp);
+      tail = "k=" + r.k + ";f=" + r.f + ";q=" + r.q + ";man=" + r.man;
+    }
+    return "act=" + S.act + ";view=" + S.view + ";pred=" + ps + ";free=" + fr + ";lock=" + S.lock + ";actual=" + ac + ";" + tail;
+  };
+
+  MB.zero = function () {
+    clearArmTimer();
+    stopAnim();
+    S.pred = [null, null, null, null, null];
+    S.free = null;
+    S.lock = 0;
+    S.actual = null;
+    S.view = -1;
+    S.act = 0;
+    S.draft = "";
+    S.armed = "";
+    PH.keep("pred", null);
+    PH.keep("free", null);
+    PH.keep("lock", null);
+    PH.keep("actual", null);
+    PH.keep("view", null);
+    shDel("pred");
+    animMs = 2000;
+    render();
+    drawCanvas(2000);
+  };
+
+  MB.enter = function (i, v) {
+    if (i === 6 && S.lock === 0) { return false; }
+    selectRow(i);
+    if (i >= 0 && i <= 4 && S.lock === 1) {
+      return MB.tap("#run");
+    }
+    var inp = document.getElementById("in" + i);
+    if (!inp) { return false; }
+    inp.value = String(v);
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    return MB.tap("#run");
+  };
+
+  MB.near = function () {
+    return nearestRows().join(",");
+  };
+
+  MB.dots = function () {
+    var vp = S.view >= 0 ? rowVal(S.view) : null;
+    if (vp === null) { return "b=0;band=0;red=0;maxx=0"; }
+    var r = MB.run(vp);
+    var red = r.k >= 70 ? r.k - 69 : 0;
+    var maxx = r.k > 0 ? 46 + 12 * Math.floor((r.k - 1) / 3) : 0;
+    return "b=" + r.stay + ";band=" + r.k + ";red=" + red + ";maxx=" + maxx;
+  };
+
+  MB.geo = function () {
+    var d69 = MB.O[68];
+    var d70 = MB.O[69];
+    var x69 = 46 + 12 * Math.floor((d69.rank - 1) / 3);
+    var y69 = 558 + 12 * ((d69.rank - 1) % 3);
+    var x70 = 46 + 12 * Math.floor((d70.rank - 1) / 3);
+    var y70 = 558 + 12 * ((d70.rank - 1) % 3);
+    var lineX = Math.round(40 + 12 * (1 - MB.DATA.oldPrice / MB.DATA.newPrice) * 100);
+    var a1 = DOTS[0];
+    var b300 = DOTS[299];
+    return "69:" + x69 + "," + y69 + ";70:" + x70 + "," + y70 + ";line:" + lineX + ";a1:" + a1.ax + "," + a1.ay + ";b300:" + b300.bx + "," + b300.by;
+  };
+
+  MB.at = function (ms) {
+    stopAnim();
+    animMs = ms < 0 ? 2000 : ms;
+    drawCanvas(animMs);
+  };
+
+  MB.sweep = function () {
+    var ids = ["boxA", "boxB", "run", "status", "ledger", "bandcap", "redlab", "readout", "ruler", "result", "note"];
+    var bad = [], p;
+    for (p = 0; p <= 100; p++) {
+      MB.enter(5, p);
+      if (MB.fit() !== 0 || !MB.clear(ids)) { bad.push(p); }
+    }
+    return bad.length ? "bad=" + bad.join(",") : "bad=0";
+  };
+
+  /* Initial render & direct canvas draw (never wait for PH.loop on load) */
+  render();
+  sizeCanvas();
+
+  PH.onShow(function () {
+    sizeCanvas();
+    render();
+  });
+
+  PH.onResize(sizeCanvas);
+
+  PH.onHide(function () {
+    clearArmTimer();
+    if (S.armed) { S.armed = ""; }
+    if (stopLoop) {
+      stopAnim();
+      animMs = 2000;
+      drawCanvas(2000);
+    }
+    render();
+  });
+}());
+</script>
+</body>
+</html>

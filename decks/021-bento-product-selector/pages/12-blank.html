@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>휴가 관리: 신청과 근무표 한 줄 반영</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .req-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .req-row {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .req-row.is-ok {
+    background: var(--c-done);
+    border-color: var(--c-teal);
+  }
+
+  .req-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .req-main {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--c-ink);
+  }
+
+  .req-sub {
+    font-size: 18px;
+    color: var(--c-ink2);
+  }
+
+  .req-btns {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .mini-sched-wrap {
+    flex: 1;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    flex: 1;
+  }
+
+  .mini-slot {
+    background: var(--c-tile);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .mini-slot.is-gap {
+    background: var(--c-picked);
+    border: 2px solid var(--c-accent);
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 10 · 휴가</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 10</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">다음 고민 (13장) →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“휴가 신청이 카톡에 흩어진다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">휴가 신청, 승인, 근무표 빈칸 반영이 한 줄로 이어집니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">카톡 검색 → 1클릭 반영</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stage-head">
+        <span id="s12-cnt" class="stage-title tnum">휴가 신청 · 대기 3건 · 근무표 반영 0건</span>
+        <div class="stage-actions">
+          <button type="button" id="act-approve-all" class="btn-accent">3건 모두 승인</button>
+          <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+        </div>
+      </div>
+
+      <div id="req-list" class="req-list"></div>
+
+      <div class="mini-sched-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="stage-title">근무표 실시간 연동 미리보기</span>
+          <span class="stage-note">승인하는 순간 해당 날짜에 빈칸 알림이 뜹니다</span>
+        </div>
+        <div id="mini-grid" class="mini-grid"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var REQS = [
+  { id: "q1", name: "임유진", date: "5월 21일 (금)", sIdx: 0, reason: "개인 일정 · 연차" },
+  { id: "q2", name: "박서연", date: "5월 24일 (월)", sIdx: 1, reason: "병원 진료 · 반차" },
+  { id: "q3", name: "김도윤", date: "5월 28일 (금)", sIdx: 0, reason: "가족 행사 · 연차" }
+];
+
+var S = { status: { q1: "pending", q2: "pending", q3: "pending" } };
+var ansFrame = D21.mountAnswerChrome("t10", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && k.status) { S.status = k.status; }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { status: S.status }); } catch (e) {}
+}
+
+function counts() {
+  var pending = 0, applied = 0;
+  for (var i = 0; i < REQS.length; i++) {
+    var st = S.status[REQS[i].id];
+    if (st === "approved") { applied++; } else { pending++; }
+  }
+  return { pending: pending, applied: applied };
+}
+
+function render() {
+  var ctx = ansFrame.sync();
+  var shifts = ctx.ind.shifts;
+  var c = counts();
+
+  document.getElementById("s12-cnt").textContent = "휴가 신청 · 대기 " + c.pending + "건 · 근무표 반영 " + c.applied + "건";
+  document.getElementById("act-approve-all").disabled = c.pending === 0;
+
+  var rHtml = "";
+  var mHtml = "";
+  for (var i = 0; i < REQS.length; i++) {
+    var r = REQS[i];
+    var isOk = S.status[r.id] === "approved";
+    var sh = shifts[r.sIdx];
+    rHtml += '<div class="req-row' + (isOk ? " is-ok" : "") + '">'
+      + '<div class="req-info">'
+      + '<span class="req-main tnum">' + r.name + ' · ' + r.date + ' ' + sh + '</span>'
+      + '<span class="req-sub">' + r.reason + '</span>'
+      + '</div>'
+      + '<div class="req-btns">'
+      + '<button type="button" class="' + (isOk ? "btn-teal" : "btn-accent") + '" data-app="' + r.id + '">' + (isOk ? "승인됨 ✓" : "승인") + '</button>'
+      + '<button type="button" class="btn-ghost" data-hold="' + r.id + '"' + (!isOk ? " disabled" : "") + '>되돌리기</button>'
+      + '</div></div>';
+
+    mHtml += '<div class="mini-slot' + (isOk ? " is-gap" : "") + '">'
+      + '<span class="tnum" style="font-size:18px;font-weight:700;color:' + (isOk ? "var(--c-accent-tx)" : "var(--c-ink2)") + ';">' + r.date + ' · ' + sh + '</span>'
+      + '<span style="font-size:20px;font-weight:800;">' + (isOk ? "빈칸 알림 (대타 필요)" : (r.name + " 정상 배정")) + '</span>'
+      + '<span class="pill ' + (isOk ? "pill-accent" : "pill-teal") + '">' + (isOk ? "휴가 승인 반영 ✓" : "배정 유지") + '</span>'
+      + '</div>';
+  }
+  document.getElementById("req-list").innerHTML = rHtml;
+  document.getElementById("mini-grid").innerHTML = mHtml;
+}
+
+document.getElementById("req-list").addEventListener("click", function (e) {
+  var a = e.target.closest("button[data-app]");
+  if (a) { S.status[a.getAttribute("data-app")] = "approved"; saveDemo(); render(); return; }
+  var h = e.target.closest("button[data-hold]");
+  if (h) { S.status[h.getAttribute("data-hold")] = "pending"; saveDemo(); render(); }
+});
+
+document.getElementById("act-approve-all").addEventListener("click", function () {
+  S.status = { q1: "approved", q2: "approved", q3: "approved" };
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.status = { q1: "pending", q2: "pending", q3: "pending" };
+  try { PH.keep("demo", null); } catch (e) {}
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.probe = function () {
+  var c = counts();
+  return "pending=" + c.pending + ";applied=" + c.applied + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.status = { q1: "pending", q2: "pending", q3: "pending" };
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

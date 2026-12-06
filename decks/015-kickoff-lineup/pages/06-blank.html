@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>확정 명단과 첫 주에 할 일</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .main-6 {
+    width: 1280px;
+    height: 652px;
+    padding: 14px 24px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .split-6 {
+    width: 1232px;
+    height: 584px;
+    display: flex;
+    gap: 16px;
+  }
+
+  /* 왼쪽 확정 명단 판 */
+  .left-6 {
+    width: 808px;
+    height: 584px;
+    flex: 0 0 808px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .l6-head {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .l6-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--d15-ink);
+  }
+
+  .flt-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-flt {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1px solid var(--d15-line2);
+    background: var(--d15-surface);
+    color: var(--d15-ink);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .btn-flt.is-on {
+    background: var(--d15-bar);
+    border-color: var(--d15-bar);
+    color: #F9FAFB;
+  }
+
+  .l6-cols {
+    margin-top: 8px;
+    height: 30px;
+    display: grid;
+    grid-template-columns: 396px 396px;
+    column-gap: 16px;
+  }
+
+  .l6-ch {
+    height: 30px;
+    padding: 0 6px 0 10px;
+    background: var(--d15-subtle);
+    border: 1px solid var(--d15-line);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-ink2);
+  }
+
+  .l6-ch-t { width: 223px; flex-shrink: 0; }
+  .l6-ch-r { width: 74px; margin-left: 4px; text-align: center; flex-shrink: 0; }
+
+  .sum-grid {
+    margin-top: 6px;
+    width: 808px;
+    height: 452px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: 396px 396px;
+    grid-template-rows: repeat(7, 58px);
+    column-gap: 16px;
+    row-gap: 7px;
+  }
+
+  .sum-row {
+    width: 396px;
+    height: 58px;
+    padding: 0 6px;
+    background: var(--d15-surface);
+    border: 1px solid var(--d15-line);
+    border-left: 4px solid var(--d15-line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+  }
+
+  .sum-row.is-ok {
+    border-left-color: var(--d15-green);
+  }
+
+  .sum-row.is-w1 {
+    background: #F8FBF9;
+  }
+
+  .sr-no {
+    width: 24px;
+    flex-shrink: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-ink2);
+  }
+
+  .sr-title {
+    width: 195px;
+    margin-left: 4px;
+    flex-shrink: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .sr-pill {
+    width: 74px;
+    height: 38px;
+    margin-left: 4px;
+    flex-shrink: 0;
+    border-radius: 5px;
+    border: 1px solid var(--d15-line);
+    background: var(--d15-surface);
+    color: var(--d15-ink);
+    font-size: 18px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .sr-pill.is-miss {
+    background: var(--d15-red-soft);
+    border-color: var(--d15-red);
+    color: var(--d15-red-ink);
+  }
+
+  .sr-pill.is-over {
+    background: var(--d15-red-soft);
+    border-color: var(--d15-red);
+    color: var(--d15-red-ink);
+  }
+
+  .empty-box {
+    grid-column: 1 / -1;
+    grid-row: 1 / span 2;
+    height: 120px;
+    background: var(--d15-green-soft);
+    border: 1px solid var(--d15-green);
+    border-radius: 8px;
+    color: var(--d15-green-ink);
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #s6-load {
+    margin-top: 8px;
+    height: 40px;
+  }
+
+  /* 오른쪽 실행·요약 판 */
+  .right-6 {
+    width: 408px;
+    height: 584px;
+    flex: 0 0 408px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-w1 {
+    width: 408px;
+    height: 306px;
+    padding: 14px 16px;
+    background: var(--d15-surface);
+    border: 1px solid var(--d15-line);
+    border-left: 5px solid var(--d15-green);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .r6-h {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--d15-green-ink);
+    line-height: 1.25;
+  }
+
+  .w1-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .w1-item {
+    height: 74px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--d15-line);
+    background: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .w1-t {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-ink);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .w1-o {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d15-ink2);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .w1-o.is-miss {
+    color: var(--d15-red-ink);
+    font-weight: 700;
+  }
+
+  .card-rec {
+    width: 408px;
+    height: 204px;
+    padding: 14px 16px;
+    background: var(--d15-surface);
+    border: 1px solid var(--d15-line);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .r6-h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--d15-ink);
+    line-height: 1.25;
+  }
+
+  .rec-lines {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .rec-line {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--d15-ink2);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .rec-line strong {
+    color: var(--d15-ink);
+    font-weight: 700;
+  }
+
+  #s6-lock {
+    width: 408px;
+    height: 50px;
+    font-size: 19px;
+  }
+
+  #s6-lock.is-locked {
+    background: var(--d15-bar);
+    border-color: var(--d15-bar);
+    color: var(--d15-green-led);
+  }
+
+  .foot-6 {
+    margin-top: 12px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .next-note {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d15-ink2);
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="scorebar">
+    <div class="sb-left">
+      <div class="sb-stripe" id="s6-stripe"></div>
+      <span class="sb-num is-meta tnum">06 / 06</span>
+      <h1 class="sb-title" id="s6-title">아직 주인 없는 일이 14개 남아 있습니다</h1>
+    </div>
+    <div class="sb-right">
+      <div class="sb-pill"><span class="sb-lbl">주인 없는 일</span><span class="sb-val is-amber tnum" id="s6-unassigned">14</span></div>
+      <div class="sb-pill"><span class="sb-lbl">과부하</span><span class="sb-val tnum" id="s6-over">0명</span></div>
+      <div class="sb-pill"><span class="sb-lbl">관문</span><span class="sb-val tnum" id="s6-gates">0/4</span></div>
+      <div class="sb-pill"><span class="sb-lbl">약속</span><span class="sb-val tnum" id="s6-rules">0/3</span></div>
+    </div>
+  </header>
+
+  <main class="main-6">
+    <div class="split-6">
+      <section class="left-6" aria-label="확정 선발 명단">
+        <div class="l6-head">
+          <h2 class="l6-title">선발 명단 (일 열네 개)</h2>
+          <div class="flt-group">
+            <button type="button" class="btn-flt is-on" id="flt-all" data-flt="all">전체 14</button>
+            <button type="button" class="btn-flt" id="flt-open" data-flt="open">미배정</button>
+            <button type="button" class="btn-flt" id="flt-week1" data-flt="week1">첫 주 3</button>
+          </div>
+        </div>
+        <div class="l6-cols">
+          <div class="l6-ch" id="l6-ch1"><span class="l6-ch-t" id="l6-ch1-t">일 (1~7)</span><span class="l6-ch-r">정함</span><span class="l6-ch-r">실행</span></div>
+          <div class="l6-ch" id="l6-ch2"><span class="l6-ch-t" id="l6-ch2-t">일 (8~14)</span><span class="l6-ch-r">정함</span><span class="l6-ch-r">실행</span></div>
+        </div>
+        <div class="sum-grid" id="s6-list"></div>
+        <div class="status-bar" id="s6-load">4장에서 남은 14개의 주인을 채우면 확정 잠금이 열립니다.</div>
+      </section>
+
+      <aside class="right-6" aria-label="첫 주 실행표와 약속">
+        <div class="card-w1">
+          <h2 class="r6-h">첫 주에 할 일 (3/8 ~ 3/12)</h2>
+          <div class="w1-list" id="w1-list"></div>
+        </div>
+
+        <div class="card-rec">
+          <h2 class="r6-h2">확정한 관문과 약속</h2>
+          <div class="rec-lines">
+            <div class="rec-line tnum" id="rec-gates" data-noclip><strong>관문:</strong> — · — · — · —</div>
+            <div class="rec-line" id="rec-cad" data-noclip><strong>회의:</strong> 5장에서 선택 전</div>
+            <div class="rec-line" id="rec-blk" data-noclip><strong>막힘:</strong> 5장에서 선택 전</div>
+            <div class="rec-line" id="rec-doc" data-noclip><strong>기록:</strong> 5장에서 선택 전</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn" id="s6-lock" disabled>주인 없는 일이 0개가 되면 확정 가능</button>
+      </aside>
+    </div>
+
+    <div class="foot-6">
+      <span class="fiction-note is-meta">이 덱의 서점, 인물, 일정과 수치는 지어낸 예시입니다.</span>
+      <span class="next-note">다음 주 회의는 이 파일을 그대로 열어 명단에서 시작합니다.</span>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function normGates6(raw) {
+  var out = { g1: "", g2: "", g3: "", g4: "" };
+  if (!raw || typeof raw !== "object") { return out; }
+  D15.DATA.gates.forEach(function (g) {
+    if (raw[g.id] && D15.DATA.gateDay[g.id + ":" + raw[g.id]]) { out[g.id] = raw[g.id]; }
+  });
+  return out;
+}
+
+function normRules6(raw) {
+  var out = { cadence: "", blocker: "", record: "" };
+  if (!raw || typeof raw !== "object") { return out; }
+  ["cadence", "blocker", "record"].forEach(function (k) {
+    if (raw[k] && D15.DATA.ruleById[raw[k]]) { out[k] = raw[k]; }
+  });
+  return out;
+}
+
+var S = {
+  roster: D15.emptyRoster(),
+  gates: { g1: "", g2: "", g3: "", g4: "" },
+  hours: D15.defaultHours(),
+  rules: { cadence: "", blocker: "", record: "" },
+  locked: 0,
+  filter: "all"
+};
+
+var elStripe = document.getElementById("s6-stripe");
+var elTitle = document.getElementById("s6-title");
+var elUnassigned = document.getElementById("s6-unassigned");
+var elOver = document.getElementById("s6-over");
+var elGates = document.getElementById("s6-gates");
+var elRules = document.getElementById("s6-rules");
+var elList = document.getElementById("s6-list");
+var elCh1 = document.getElementById("l6-ch1");
+var elCh1T = document.getElementById("l6-ch1-t");
+var elCh2 = document.getElementById("l6-ch2");
+var elCh2T = document.getElementById("l6-ch2-t");
+var elLoad = document.getElementById("s6-load");
+var elW1 = document.getElementById("w1-list");
+var elRecGates = document.getElementById("rec-gates");
+var elRecCad = document.getElementById("rec-cad");
+var elRecBlk = document.getElementById("rec-blk");
+var elRecDoc = document.getElementById("rec-doc");
+var elLock = document.getElementById("s6-lock");
+
+function rulesDoneCount() {
+  var n = 0;
+  if (S.rules.cadence) { n++; }
+  if (S.rules.blocker) { n++; }
+  if (S.rules.record) { n++; }
+  return n;
+}
+
+function loadInitial() {
+  var snap = PH.kept("snapshot", null);
+  if (snap && snap.locked === 1) {
+    S.roster = D15.normRoster(snap.roster);
+    S.gates = normGates6(snap.gates);
+    S.hours = D15.normHours(snap.hours);
+    S.rules = normRules6(snap.rules);
+    S.locked = 1;
+  } else {
+    S.roster = D15.normRoster(D15.shGet("roster", null));
+    S.gates = normGates6(D15.shGet("gates", null));
+    S.hours = D15.normHours(D15.shGet("hours", null));
+    S.rules = normRules6(D15.shGet("rules", null));
+    S.locked = 0;
+  }
+}
+
+function nameOf(pid) {
+  return pid && D15.DATA.peopleById[pid] ? D15.DATA.peopleById[pid].name : "미정";
+}
+
+function render() {
+  var r = D15.calcRoster(S.roster);
+  var g = D15.calcGates(S.gates);
+  var rd = rulesDoneCount();
+  var overMap = {};
+  r.overloaded.forEach(function (id) { overMap[id] = true; });
+
+  elTitle.textContent = r.unassigned === 0
+    ? "선발 명단과 첫 주 실행표가 이 파일에 남았습니다"
+    : "아직 주인 없는 일이 " + r.unassigned + "개 남아 있습니다";
+
+  elUnassigned.textContent = String(r.unassigned);
+  elUnassigned.className = "sb-val tnum " + (r.unassigned === 0 ? "is-green" : "is-amber");
+  elOver.textContent = r.overloaded.length + "명";
+  elOver.className = "sb-val tnum" + (r.overloaded.length > 0 ? " is-red" : "");
+  elGates.textContent = g.done + "/4";
+  elGates.className = "sb-val tnum " + (g.done === 4 ? "is-green" : "is-amber");
+  elRules.textContent = rd + "/3";
+  elRules.className = "sb-val tnum " + (rd === 3 ? "is-green" : "is-amber");
+  elStripe.className = "sb-stripe" + (r.overloaded.length > 0 ? " is-warn" : (r.unassigned === 0 ? " is-done" : ""));
+
+  ["all", "open", "week1"].forEach(function (f) {
+    document.getElementById("flt-" + f).classList.toggle("is-on", S.filter === f);
+  });
+
+  var rows = D15.DATA.tasks.filter(function (t) {
+    var slot = S.roster[t.id];
+    if (S.filter === "open") { return !(slot.d && slot.w); }
+    if (S.filter === "week1") { return t.week1; }
+    return true;
+  });
+
+  if (S.filter === "all") {
+    elCh1T.textContent = "일 (1~7)";
+    elCh2T.textContent = "일 (8~14)";
+    elCh1.style.visibility = "visible";
+    elCh2.style.visibility = "visible";
+  } else if (S.filter === "week1") {
+    elCh1T.textContent = "첫 주에 할 일 (3개)";
+    elCh1.style.visibility = "visible";
+    elCh2.style.visibility = "hidden";
+  } else if (rows.length === 0) {
+    elCh1.style.visibility = "hidden";
+    elCh2.style.visibility = "hidden";
+  } else if (rows.length <= 7) {
+    elCh1T.textContent = "미배정 일 (" + rows.length + "개)";
+    elCh1.style.visibility = "visible";
+    elCh2.style.visibility = "hidden";
+  } else {
+    elCh1T.textContent = "미배정 일 (1~7)";
+    elCh2T.textContent = "미배정 일 (8~" + rows.length + ")";
+    elCh1.style.visibility = "visible";
+    elCh2.style.visibility = "visible";
+  }
+
+  elList.innerHTML = "";
+  if (rows.length === 0) {
+    var em = document.createElement("div");
+    em.className = "empty-box";
+    em.textContent = "미배정 일이 없습니다. 열네 개 모두 주인이 정해졌습니다.";
+    elList.appendChild(em);
+  } else {
+    rows.forEach(function (t) {
+      var slot = S.roster[t.id];
+      var ok = !!(slot.d && slot.w);
+      var div = document.createElement("div");
+      div.className = "sum-row" + (ok ? " is-ok" : "") + (t.week1 ? " is-w1" : "");
+      var dCls = !slot.d ? " is-miss" : (overMap[slot.d] ? " is-over" : "");
+      var wCls = !slot.w ? " is-miss" : (overMap[slot.w] ? " is-over" : "");
+      div.innerHTML =
+        '<span class="sr-no tnum">' + t.no + '</span>' +
+        '<span class="sr-title" data-noclip>' + t.title + '</span>' +
+        '<span class="sr-pill' + dCls + '">' + nameOf(slot.d) + '</span>' +
+        '<span class="sr-pill' + wCls + '">' + nameOf(slot.w) + '</span>';
+      elList.appendChild(div);
+    });
+  }
+
+  if (r.overloaded.length > 0) {
+    var onames = r.overloaded.map(function (id) { return D15.DATA.peopleById[id].name + " " + r.counts[id] + "개"; }).join(", ");
+    elLoad.textContent = "주의: 과부하(" + onames + ") — 4장에서 나누기 필요";
+    elLoad.className = "status-bar is-warn";
+  } else if (r.unassigned === 0) {
+    var maxN = 0, maxList = [];
+    D15.DATA.people.forEach(function (p) {
+      var c = r.counts[p.id] || 0;
+      if (c > maxN) { maxN = c; maxList = [p.name]; }
+      else if (c === maxN && c > 0) { maxList.push(p.name); }
+    });
+    elLoad.textContent = "최다 배정: " + maxN + "개 (" + maxList.join("·") + ") · 전원 과부하 없음";
+    elLoad.className = "status-bar is-ok";
+  } else {
+    elLoad.textContent = "4장에서 남은 " + r.unassigned + "개의 주인을 채우면 확정 잠금이 열립니다.";
+    elLoad.className = "status-bar";
+  }
+
+  elW1.innerHTML = "";
+  D15.DATA.tasks.forEach(function (t) {
+    if (!t.week1) { return; }
+    var slot = S.roster[t.id];
+    var miss = !(slot.d && slot.w);
+    var item = document.createElement("div");
+    item.className = "w1-item";
+    item.innerHTML =
+      '<div class="w1-t" data-noclip>' + t.no + ' ' + t.title + '</div>' +
+      '<div class="w1-o' + (miss ? " is-miss" : "") + '" data-noclip>정: ' + nameOf(slot.d) + ' · 실: ' + nameOf(slot.w) + '</div>';
+    elW1.appendChild(item);
+  });
+
+  var gs = [S.gates.g1 || "—", S.gates.g2 || "—", S.gates.g3 || "—", S.gates.g4 || "—"].join(" · ");
+  elRecGates.innerHTML = "<strong>관문:</strong> " + gs;
+  elRecCad.innerHTML = "<strong>회의:</strong> " + (S.rules.cadence ? D15.DATA.ruleById[S.rules.cadence].short : "5장에서 선택 전");
+  elRecBlk.innerHTML = "<strong>막힘:</strong> " + (S.rules.blocker ? D15.DATA.ruleById[S.rules.blocker].short : "5장에서 선택 전");
+  elRecDoc.innerHTML = "<strong>기록:</strong> " + (S.rules.record ? D15.DATA.ruleById[S.rules.record].short : "5장에서 선택 전");
+
+  if (S.locked === 1) {
+    elLock.disabled = false;
+    elLock.className = "btn is-locked";
+    elLock.textContent = "확정 잠금됨 (누르면 잠금 해제)";
+  } else if (r.unassigned === 0) {
+    elLock.disabled = false;
+    elLock.className = "btn btn-primary";
+    elLock.textContent = "이 명단으로 확정 잠금";
+  } else {
+    elLock.disabled = true;
+    elLock.className = "btn";
+    elLock.textContent = "주인 없는 일이 0개가 되면 확정 가능";
+  }
+}
+
+document.querySelector(".flt-group").addEventListener("click", function (e) {
+  var b = PH.up(e.target, "btn-flt");
+  if (!b) { return; }
+  S.filter = b.getAttribute("data-flt");
+  render();
+});
+
+elLock.addEventListener("click", function () {
+  if (elLock.disabled) { return; }
+  if (S.locked === 1) {
+    S.locked = 0;
+    PH.keep("snapshot", null);
+    D15.refresh();
+  } else {
+    S.locked = 1;
+    PH.keep("snapshot", {
+      roster: S.roster,
+      gates: S.gates,
+      hours: S.hours,
+      rules: S.rules,
+      locked: 1
+    });
+    render();
+  }
+});
+
+D15.refresh = function (mock) {
+  if (S.locked === 1) { render(); return; }
+  if (mock && typeof mock === "object") {
+    S.roster = D15.normRoster(mock.roster);
+    S.gates = normGates6(mock.gates);
+    S.hours = D15.normHours(mock.hours);
+    S.rules = normRules6(mock.rules);
+  } else {
+    S.roster = D15.normRoster(D15.shGet("roster", null));
+    S.gates = normGates6(D15.shGet("gates", null));
+    S.hours = D15.normHours(D15.shGet("hours", null));
+    S.rules = normRules6(D15.shGet("rules", null));
+  }
+  render();
+};
+
+PH.onShow(function () { D15.refresh(); });
+
+D15.probe = function () {
+  var r = D15.calcRoster(S.roster);
+  var g = D15.calcGates(S.gates);
+  return "unassigned=" + r.unassigned + ";over=" + r.overloaded.length +
+    ";gates=" + g.done + ";rules=" + rulesDoneCount() +
+    ";locked=" + S.locked + ";filter=" + S.filter + " err=" + window.__ihErr.length;
+};
+
+D15.zero = function () {
+  S.roster = D15.emptyRoster();
+  S.gates = { g1: "", g2: "", g3: "", g4: "" };
+  S.hours = D15.defaultHours();
+  S.rules = { cadence: "", blocker: "", record: "" };
+  S.locked = 0;
+  S.filter = "all";
+  PH.keep("snapshot", null);
+  D15.shDel("roster");
+  D15.shDel("gates");
+  D15.shDel("hours");
+  D15.shDel("rules");
+  render();
+};
+
+loadInitial();
+render();
+</script>
+</body>
+</html>

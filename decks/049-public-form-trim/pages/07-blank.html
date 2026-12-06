@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>조건을 고르면 내 경우에 쓰는 칸만 바로 남아요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s7-presets {
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .s7-preset-grp {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s7-plabel {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-navy);
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  .s7-main {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    gap: 12px;
+  }
+  #cond-panel {
+    width: 320px;
+    flex: 0 0 320px;
+    height: 476px;
+    padding: 10px 12px;
+    border: 1px solid var(--c-line);
+    border-radius: 4px;
+    background: var(--c-subtle);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cond-fs {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .cond-fs legend {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink);
+    margin-bottom: 6px;
+    padding: 0;
+    line-height: 1.2;
+  }
+  .opt-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .opt-grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .opt-pill {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-ink);
+    background: var(--c-paper);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .opt-pill input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    pointer-events: none;
+  }
+  .opt-pill:hover {
+    background: var(--c-navy-soft);
+    border-color: var(--c-navy);
+  }
+  .opt-pill:has(:checked) {
+    background: var(--c-navy);
+    border-color: var(--c-navy);
+    color: #FFFFFF;
+  }
+  .log-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--c-line);
+  }
+  .log-bar .btn {
+    height: 36px;
+    padding: 0 10px;
+  }
+  .btn-warn {
+    background: var(--c-red-soft);
+    border-color: var(--c-red);
+    color: var(--c-red-ink);
+  }
+  #log-count {
+    margin-left: auto;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-navy);
+    white-space: nowrap;
+  }
+  #form-panel {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 476px;
+    padding: 10px 14px;
+    border: 1px solid var(--c-line);
+    border-radius: 4px;
+    background: var(--c-paper);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #form-head {
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--c-navy);
+  }
+  .fh-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .fh-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink);
+    white-space: nowrap;
+  }
+  #case-tag {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-navy-ink);
+    background: var(--c-navy-soft);
+    padding: 2px 10px;
+    border-radius: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 310px;
+  }
+  .fh-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+  }
+  #remain-num {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--c-navy);
+    white-space: nowrap;
+  }
+  #fold-badge {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 3px;
+    white-space: nowrap;
+    background: var(--c-dim-bg);
+    color: var(--c-dim-ink);
+  }
+  #fold-badge.is-cut {
+    background: var(--c-good-soft);
+    color: var(--c-good-ink);
+  }
+  #form-grid {
+    height: 362px;
+    flex: 0 0 362px;
+    display: grid;
+    align-content: start;
+    overflow: hidden;
+  }
+  #form-grid[data-cols="4"] {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px 6px;
+  }
+  #form-grid[data-cols="3"] {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px 8px;
+  }
+  #form-grid[data-cols="2"] {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 10px;
+  }
+  .f7 {
+    border: 1px solid var(--c-line);
+    border-radius: 3px;
+    display: flex;
+    overflow: hidden;
+  }
+  .f7.is-hidden {
+    display: none;
+  }
+  #form-grid[data-cols="4"] .f7 {
+    height: 32px;
+    align-items: center;
+    padding: 0 6px;
+    gap: 4px;
+  }
+  #form-grid[data-cols="4"] .f7-top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  #form-grid[data-cols="4"] .f7-sample,
+  #form-grid[data-cols="4"] .f7-tag {
+    display: none;
+  }
+  #form-grid[data-cols="3"] .f7 {
+    height: 55px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4px 10px;
+    gap: 2px;
+  }
+  #form-grid[data-cols="3"] .f7-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #form-grid[data-cols="3"] .f7-tag {
+    display: none;
+  }
+  #form-grid[data-cols="2"] .f7 {
+    height: 64px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px 12px;
+    gap: 4px;
+    border-width: 1.5px;
+  }
+  #form-grid[data-cols="2"] .f7-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .f7-name {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .f7-tag {
+    margin-left: auto;
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .f7-sample {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #form-grid[data-cols="2"] .f7.cat-all .f7-sample {
+    color: #E6EEF8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+    padding-bottom: 1px;
+  }
+  #form-grid[data-cols="2"] .f7:not(.cat-all) .f7-sample {
+    color: var(--c-sub);
+    border-bottom: 1px solid var(--c-line-strong);
+    padding-bottom: 1px;
+  }
+  #form-grid[data-cols="3"] .f7.cat-all .f7-sample {
+    color: #E6EEF8;
+  }
+  #form-grid[data-cols="3"] .f7:not(.cat-all) .f7-sample {
+    color: var(--c-muted);
+  }
+  #fold-summary {
+    height: 32px;
+    flex: 0 0 32px;
+    border-top: 1px solid var(--c-line);
+    padding-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 18px;
+    color: var(--c-sub);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #fold-detail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #log-last {
+    flex: 0 0 auto;
+    max-width: 480px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--c-navy);
+    font-weight: 600;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+</style>
+</head>
+<body>
+<div class="slide-shell">
+  <header class="tpl-header">
+    <div class="tpl-brand" id="hdr-brand"></div>
+    <div class="tpl-sec">Ⅳ. 시연 (살아 있는 서식)</div>
+  </header>
+
+  <div class="tpl-title">
+    <div class="tpl-bar"></div>
+    <h1>조건을 고르면 내 경우에 쓰는 칸만 바로 남아요</h1>
+  </div>
+
+  <main class="tpl-body">
+    <section class="live-box" aria-label="살아 있는 맞춤형 신청서 영역">
+      <div class="s7-presets">
+        <div class="s7-preset-grp">
+          <span class="s7-plabel">심사 예시</span>
+          <button type="button" class="btn" id="preset-leave">부모 따로 · 휴학생</button>
+          <button type="button" class="btn" id="preset-student">부모 동거 · 재학생</button>
+          <button type="button" class="btn" id="preset-worker">차량 있는 직장인</button>
+        </div>
+        <button type="button" class="btn" id="btn-reset">38칸 전체 보기</button>
+      </div>
+
+      <div class="s7-main">
+        <aside id="cond-panel">
+          <fieldset class="cond-fs">
+            <legend>① 거주 형태</legend>
+            <div class="opt-stack">
+              <label class="opt-pill"><input type="radio" name="housing" value="alone">부모 따로 · 단독 월세</label>
+              <label class="opt-pill"><input type="radio" name="housing" value="share">친구·형제 공동 임차</label>
+              <label class="opt-pill"><input type="radio" name="housing" value="parents">부모 동거 · 분가 예정</label>
+            </div>
+          </fieldset>
+
+          <fieldset class="cond-fs">
+            <legend>② 학적·활동</legend>
+            <div class="opt-grid2">
+              <label class="opt-pill"><input type="radio" name="status" value="leave">휴학생</label>
+              <label class="opt-pill"><input type="radio" name="status" value="student">재학생</label>
+              <label class="opt-pill"><input type="radio" name="status" value="worker">직장·알바</label>
+              <label class="opt-pill"><input type="radio" name="status" value="jobseek">취업준비</label>
+            </div>
+          </fieldset>
+
+          <fieldset class="cond-fs">
+            <legend>③ 추가 해당 (복수)</legend>
+            <div class="opt-grid2">
+              <label class="opt-pill"><input type="checkbox" name="extra" value="hasCar">차량 보유</label>
+              <label class="opt-pill"><input type="checkbox" name="extra" value="hasBiz">사업 소득</label>
+              <label class="opt-pill"><input type="checkbox" name="extra" value="hasFamily">배우자·자녀</label>
+              <label class="opt-pill"><input type="checkbox" name="extra" value="hasProxy">대리인 신청</label>
+            </div>
+          </fieldset>
+
+          <div class="log-bar">
+            <button type="button" class="btn" id="btn-log">기록 남기기</button>
+            <button type="button" class="btn" id="btn-wipe">지우기</button>
+            <span id="log-count" class="num">0건</span>
+          </div>
+        </aside>
+
+        <section id="form-panel">
+          <div id="form-head">
+            <div class="fh-left">
+              <span class="fh-title">청년 월세 지원 신청서</span>
+              <span id="case-tag">38칸 전체 펼침</span>
+            </div>
+            <div class="fh-right">
+              <span id="remain-num" class="num">38 / 38칸</span>
+              <span id="fold-badge" class="num">0칸 접힘</span>
+            </div>
+          </div>
+
+          <div id="form-grid" data-cols="4"></div>
+
+          <div id="fold-summary">
+            <span id="fold-detail">왼쪽에서 조건을 고르거나 위 심사 예시를 눌러 보세요.</span>
+            <span id="log-last"></span>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tpl-footer">
+    <div class="tpl-foot-left">가람시 행정혁신과 지정 양식 · 팀 「여섯 칸」</div>
+    <div class="tpl-foot-page">7 / 8</div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+document.getElementById("hdr-brand").innerHTML =
+  D49.logoSvg(24) + "<span>2027 가람시 공공 서식 다시 쓰기 대학생 공모전 · 본선 발표</span>";
+
+var VALID_H = { "": 1, alone: 1, share: 1, parents: 1 };
+var VALID_S = { "": 1, leave: 1, student: 1, worker: 1, jobseek: 1 };
+var LABELS_H = { alone: "단독 월세", share: "공동 임차", parents: "부모 동거" };
+var LABELS_S = { leave: "휴학생", student: "재학생", worker: "직장·알바", jobseek: "취업준비" };
+var CAT_SHORT = { all: "공통", housing: "주거", status: "학적", asset: "자산", special: "특수" };
+
+function loadState() {
+  var k = PH.kept("cond", null);
+  var lg = PH.kept("log", []);
+  var st = {
+    housing: (k && VALID_H[k.housing]) ? k.housing : "",
+    status: (k && VALID_S[k.status]) ? k.status : "",
+    hasCar: Boolean(k && k.hasCar),
+    hasBiz: Boolean(k && k.hasBiz),
+    hasFamily: Boolean(k && k.hasFamily),
+    hasProxy: Boolean(k && k.hasProxy),
+    log: Array.isArray(lg) ? lg.slice(0, 6) : [],
+    armed: ""
+  };
+  return st;
+}
+
+var S = loadState();
+var dupNotice = "";
+var gridEl = document.getElementById("form-grid");
+var fieldEls = {};
+
+(function buildFields() {
+  var frag = document.createDocumentFragment();
+  var list = D49.DATA.fields;
+  for (var i = 0; i < list.length; i++) {
+    var f = list[i];
+    var d = document.createElement("div");
+    d.className = "f7 cat-" + f.cat;
+    d.setAttribute("data-id", f.id);
+    d.style.viewTransitionName = f.id;
+    d.innerHTML =
+      '<div class="f7-top">' +
+        '<span class="field-num">' + f.n + '</span>' +
+        '<span class="f7-name">' + f.label + '</span>' +
+        '<span class="f7-tag">' + CAT_SHORT[f.cat] + '</span>' +
+      '</div>' +
+      '<div class="f7-sample">' + f.sample + '</div>';
+    fieldEls[f.id] = d;
+    frag.appendChild(d);
+  }
+  gridEl.appendChild(frag);
+})();
+
+function colsFor(n) {
+  if (n <= 10) { return 2; }
+  if (n <= 18) { return 3; }
+  return 4;
+}
+
+function caseLabel(st) {
+  if (!D49.isFiltered(st)) { return "38칸 전체 펼침"; }
+  var p = [];
+  if (st.housing) { p.push(LABELS_H[st.housing]); }
+  if (st.status) { p.push(LABELS_S[st.status]); }
+  var ex = [];
+  if (st.hasCar) { ex.push("차량"); }
+  if (st.hasBiz) { ex.push("사업"); }
+  if (st.hasFamily) { ex.push("가족"); }
+  if (st.hasProxy) { ex.push("대리"); }
+  if (ex.length >= 3) { p.push("추가 " + ex.length + "건"); }
+  else { p = p.concat(ex); }
+  return p.join(" · ");
+}
+
+function syncInputs() {
+  var hs = document.querySelectorAll('input[name="housing"]');
+  for (var i = 0; i < hs.length; i++) { hs[i].checked = (hs[i].value === S.housing); }
+  var ss = document.querySelectorAll('input[name="status"]');
+  for (var j = 0; j < ss.length; j++) { ss[j].checked = (ss[j].value === S.status); }
+  var es = document.querySelectorAll('input[name="extra"]');
+  for (var k = 0; k < es.length; k++) { es[k].checked = Boolean(S[es[k].value]); }
+
+  var isLeave = S.housing === "alone" && S.status === "leave" && !S.hasCar && !S.hasBiz && !S.hasFamily && !S.hasProxy;
+  var isStu = S.housing === "parents" && S.status === "student" && !S.hasCar && !S.hasBiz && !S.hasFamily && !S.hasProxy;
+  var isWork = S.housing === "alone" && S.status === "worker" && S.hasCar && !S.hasBiz && !S.hasFamily && !S.hasProxy;
+  document.getElementById("preset-leave").classList.toggle("is-on", isLeave);
+  document.getElementById("preset-student").classList.toggle("is-on", isStu);
+  document.getElementById("preset-worker").classList.toggle("is-on", isWork);
+  document.getElementById("btn-reset").classList.toggle("is-on", !D49.isFiltered(S));
+}
+
+function render() {
+  syncInputs();
+  var active = D49.activeFields(S);
+  var activeMap = {};
+  for (var i = 0; i < active.length; i++) { activeMap[active[i].id] = 1; }
+  var n = active.length;
+  var fold = 38 - n;
+  var cols = colsFor(n);
+  gridEl.setAttribute("data-cols", String(cols));
+
+  var foldedByCat = { housing: 0, status: 0, asset: 0, special: 0 };
+  var all = D49.DATA.fields;
+  for (var j = 0; j < all.length; j++) {
+    var f = all[j];
+    var on = Boolean(activeMap[f.id]);
+    fieldEls[f.id].classList.toggle("is-hidden", !on);
+    if (!on && foldedByCat.hasOwnProperty(f.cat)) { foldedByCat[f.cat]++; }
+  }
+
+  document.getElementById("case-tag").textContent = caseLabel(S);
+  document.getElementById("remain-num").textContent = n + " / 38칸";
+  var fb = document.getElementById("fold-badge");
+  fb.textContent = fold + "칸 접힘";
+  fb.classList.toggle("is-cut", fold > 0);
+
+  var detailEl = document.getElementById("fold-detail");
+  if (fold === 0) {
+    detailEl.textContent = "왼쪽에서 조건을 고르거나 위 심사 예시를 눌러 보세요.";
+  } else {
+    var parts = [];
+    if (foldedByCat.housing) { parts.push("주거 " + foldedByCat.housing); }
+    if (foldedByCat.status) { parts.push("학적 " + foldedByCat.status); }
+    if (foldedByCat.asset) { parts.push("자산 " + foldedByCat.asset); }
+    if (foldedByCat.special) { parts.push("특수 " + foldedByCat.special); }
+    detailEl.textContent = "접힌 " + fold + "칸: " + parts.join(" · ");
+  }
+
+  var wipeBtn = document.getElementById("btn-wipe");
+  wipeBtn.textContent = S.armed === "wipe" ? "한 번 더" : "지우기";
+  wipeBtn.classList.toggle("btn-warn", S.armed === "wipe");
+  document.getElementById("log-count").textContent = S.log.length + "건";
+  var lastEl = document.getElementById("log-last");
+  if (dupNotice) {
+    lastEl.textContent = dupNotice;
+  } else {
+    lastEl.textContent = S.log.length > 0 ? "최근 기록: " + S.log[S.log.length - 1] : "";
+  }
+}
+
+function saveCond() {
+  PH.keep("cond", {
+    housing: S.housing, status: S.status,
+    hasCar: S.hasCar, hasBiz: S.hasBiz, hasFamily: S.hasFamily, hasProxy: S.hasProxy
+  });
+}
+
+function updateWithTransition() {
+  if (!PH.still() && typeof document.startViewTransition === "function") {
+    document.startViewTransition(function () { render(); });
+  } else {
+    render();
+  }
+}
+
+function disarm() {
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+document.getElementById("cond-panel").addEventListener("change", function (e) {
+  var t = e.target;
+  if (!t || !t.name) { return; }
+  S.armed = "";
+  dupNotice = "";
+  if (t.name === "housing") { S.housing = t.value; }
+  else if (t.name === "status") { S.status = t.value; }
+  else if (t.name === "extra") { S[t.value] = t.checked; }
+  saveCond();
+  updateWithTransition();
+});
+
+function applyPreset(h, st, car) {
+  S.armed = "";
+  dupNotice = "";
+  S.housing = h;
+  S.status = st;
+  S.hasCar = Boolean(car);
+  S.hasBiz = false;
+  S.hasFamily = false;
+  S.hasProxy = false;
+  saveCond();
+  updateWithTransition();
+}
+
+document.getElementById("preset-leave").addEventListener("click", function () { applyPreset("alone", "leave", false); });
+document.getElementById("preset-student").addEventListener("click", function () { applyPreset("parents", "student", false); });
+document.getElementById("preset-worker").addEventListener("click", function () { applyPreset("alone", "worker", true); });
+document.getElementById("btn-reset").addEventListener("click", function () { applyPreset("", "", false); });
+
+document.getElementById("btn-log").addEventListener("click", function () {
+  S.armed = "";
+  var n = D49.activeFields(S).length;
+  var entry = caseLabel(S) + " (" + n + "칸)";
+  if (S.log.indexOf(entry) < 0) {
+    dupNotice = "";
+    S.log.push(entry);
+    if (S.log.length > 6) { S.log.shift(); }
+    PH.keep("log", S.log);
+  } else {
+    dupNotice = "이미 남긴 경우: " + entry;
+  }
+  render();
+});
+
+document.getElementById("btn-wipe").addEventListener("click", function () {
+  dupNotice = "";
+  if (S.armed === "wipe") {
+    S.armed = "";
+    S.log = [];
+    PH.keep("log", null);
+    render();
+  } else {
+    S.armed = "wipe";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target || !e.target.closest || !e.target.closest("#btn-wipe"))) {
+    disarm();
+  }
+});
+
+D49.probe7 = function () {
+  var n = D49.activeFields(S).length;
+  return "n=" + n + ";fold=" + (38 - n) + ";cols=" + colsFor(n) + ";log=" + S.log.length;
+};
+
+D49.sweepSlide7 = function () {
+  var snap = {
+    housing: S.housing, status: S.status,
+    hasCar: S.hasCar, hasBiz: S.hasBiz, hasFamily: S.hasFamily, hasProxy: S.hasProxy
+  };
+  var hs = ["", "alone", "share", "parents"];
+  var ss = ["", "leave", "student", "worker", "jobseek"];
+  var bad = 0, minN = 99, maxN = 0;
+  for (var a = 0; a < hs.length; a++) {
+    for (var b = 0; b < ss.length; b++) {
+      for (var mask = 0; mask < 16; mask++) {
+        S.housing = hs[a];
+        S.status = ss[b];
+        S.hasCar = Boolean(mask & 1);
+        S.hasBiz = Boolean(mask & 2);
+        S.hasFamily = Boolean(mask & 4);
+        S.hasProxy = Boolean(mask & 8);
+        render();
+        var n = D49.activeFields(S).length;
+        if (n < minN) { minN = n; }
+        if (n > maxN) { maxN = n; }
+        if (!D49.noOverflow() || D49.countOverlaps("#form-grid .f7") > 0) { bad++; }
+      }
+    }
+  }
+  S.housing = snap.housing; S.status = snap.status;
+  S.hasCar = snap.hasCar; S.hasBiz = snap.hasBiz; S.hasFamily = snap.hasFamily; S.hasProxy = snap.hasProxy;
+  render();
+  return "ok=" + (bad === 0) + ";bad=" + bad + ";min=" + minN + ";max=" + maxN;
+};
+
+PH.onHide(function () { S.armed = ""; dupNotice = ""; });
+PH.onShow(function () { render(); });
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>성원 보고</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s1-top {
+    height: 112px;
+    padding: 12px 20px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-shrink: 0;
+  }
+  .s1-num-box { width: 224px; flex-shrink: 0; }
+  .s1-num-lbl { font-size: 18px; font-weight: 700; color: var(--n-muted); margin-bottom: 2px; }
+  .s1-num { font-size: 44px; font-weight: 700; color: var(--n-blue); line-height: 1.05; }
+  .s1-meter { flex: 1; min-width: 0; }
+  .s1-cells {
+    position: relative;
+    display: flex;
+    gap: 6px;
+    height: 36px;
+  }
+  .s1-cell {
+    flex: 1;
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    background: var(--n-tint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-muted);
+  }
+  .s1-cell.is-on {
+    background: var(--n-blue);
+    color: #FFFFFF;
+    border-color: var(--n-blue);
+  }
+  .s1-cut {
+    position: absolute;
+    left: 55.56%;
+    top: -6px;
+    bottom: -6px;
+    border-left: 3px dashed var(--n-red);
+    pointer-events: none;
+  }
+  .s1-stamp { width: 214px; height: 70px; font-size: 22px; }
+
+  .s1-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 114px);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .rep-att {
+    background: var(--n-sheet);
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .rep-att:hover { background: var(--n-tint); }
+  .rep-att.is-on {
+    background: var(--n-yes-bg);
+    border-color: var(--n-blue);
+  }
+  .ra-dong { font-size: 18px; font-weight: 600; color: var(--n-muted); margin-bottom: 2px; }
+  .rep-att.is-on .ra-dong { color: var(--n-yes-ink); }
+  .ra-name-row { display: flex; align-items: baseline; gap: 8px; }
+  .ra-name { font-size: 24px; font-weight: 700; color: var(--n-ink); }
+  .ra-role { font-size: 18px; font-weight: 600; color: var(--n-ink2); }
+  .ra-pill {
+    min-width: 86px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 4px;
+    border: 2px solid var(--n-line-b);
+    background: var(--n-sheet);
+    color: var(--n-muted);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rep-att.is-on .ra-pill {
+    background: var(--n-blue);
+    color: #FFFFFF;
+    border-color: var(--n-blue);
+  }
+
+  .s1-bar {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .s1-acts { display: flex; gap: 10px; }
+  .s1-btn {
+    height: 46px;
+    padding: 0 16px;
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    background: var(--n-sheet);
+    color: var(--n-ink);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .s1-btn:hover { background: var(--n-tint); }
+  .s1-btn-pri { background: var(--n-blue); color: #FFFFFF; border-color: var(--n-blue); }
+  .s1-btn-pri:hover { background: var(--n-blue-d); }
+  .s1-rule { font-size: 18px; font-weight: 600; color: var(--n-ink2); }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div id="hdr-slot"></div>
+  <main class="stage">
+    <section class="sheet s1-top">
+      <div class="s1-num-box">
+        <div class="s1-num-lbl">재적 9명 중 출석</div>
+        <div class="s1-num tnum" id="att-count">0 / 9명</div>
+      </div>
+      <div class="s1-meter">
+        <div class="q-top">
+          <span id="att-sub">출석 대표를 눌러 성원을 확인합니다</span>
+          <span class="q-cut-lbl">성원 기준 5명</span>
+        </div>
+        <div class="s1-cells" id="att-bar">
+          <div class="s1-cell tnum">1</div><div class="s1-cell tnum">2</div><div class="s1-cell tnum">3</div>
+          <div class="s1-cell tnum">4</div><div class="s1-cell tnum">5</div><div class="s1-cell tnum">6</div>
+          <div class="s1-cell tnum">7</div><div class="s1-cell tnum">8</div><div class="s1-cell tnum">9</div>
+          <div class="s1-cut"></div>
+        </div>
+      </div>
+      <div class="stamp is-idle s1-stamp" id="att-status">개회 대기</div>
+    </section>
+
+    <section class="s1-grid" id="rep-grid"></section>
+
+    <section class="s1-bar">
+      <div class="s1-acts">
+        <button type="button" class="s1-btn s1-btn-pri" id="btn-att-all">전원 출석 9명</button>
+        <button type="button" class="s1-btn" id="btn-att-8">8명 출석 (106동 불참)</button>
+        <button type="button" class="s1-btn" id="btn-att-clear">출석 초기화</button>
+      </div>
+      <div class="s1-rule">예시 규약: 재적 9명 중 과반수(5명) 이상 출석 시 개회합니다.</div>
+    </section>
+  </main>
+  <footer class="ftr">
+    <div class="ftr-note">이 덱의 단지·인물·금액·규약 기준은 지어낸 예시이며, 실제 의결은 우리 단지 관리규약을 따릅니다.</div>
+    <button type="button" class="btn-reset-sm" id="btn-reset">처음으로</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D100.renderHeader({
+  tag: "1장 · 성원",
+  title: "폐회를 누르면 내일 붙일 공고문이 나옵니다",
+  icon: "check",
+  page: 1
+});
+
+var keptAtt = PH.kept("att", null);
+var S = {
+  active: keptAtt ? Boolean(keptAtt.active) : false,
+  map: (keptAtt && keptAtt.map) ? keptAtt.map : {},
+  wasQuorum: false
+};
+shSet("att", { active: S.active, map: S.map });
+
+var gridEl = document.getElementById("rep-grid");
+var statusEl = document.getElementById("att-status");
+
+function buildGrid() {
+  var html = "";
+  for (var i = 0; i < D100.DATA.reps.length; i++) {
+    var r = D100.DATA.reps[i];
+    html +=
+      '<button type="button" class="rep-att" data-id="' + r.id + '">' +
+        '<div>' +
+          '<div class="ra-dong">' + r.dong + '</div>' +
+          '<div class="ra-name-row">' +
+            '<span class="ra-name">' + r.name + '</span>' +
+            '<span class="ra-role">' + r.role + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<span class="ra-pill" data-pill="' + r.id + '">미출석</span>' +
+      '</button>';
+  }
+  gridEl.innerHTML = html;
+}
+
+function countAtt() {
+  var c = 0;
+  for (var i = 0; i < D100.DATA.reps.length; i++) {
+    if (S.map[D100.DATA.reps[i].id]) { c++; }
+  }
+  return c;
+}
+
+function saveAndRender(anim) {
+  var c = countAtt();
+  S.active = c > 0;
+  PH.keep("att", { active: S.active, map: S.map });
+  shSet("att", { active: S.active, map: S.map });
+  render(anim);
+}
+
+function render(anim) {
+  var c = countAtt();
+  var ok = c >= 5;
+  document.getElementById("att-count").textContent = c + " / 9명";
+  document.getElementById("att-sub").textContent =
+    c === 9 ? "전원 출석으로 개회할 수 있습니다" :
+    ok ? "성원이 충족되어 개회를 선언할 수 있습니다" :
+    "개회 성원까지 " + (5 - c) + "명 더 필요합니다";
+
+  var cells = document.querySelectorAll("#att-bar .s1-cell");
+  for (var i = 0; i < cells.length; i++) {
+    cells[i].className = "s1-cell tnum" + (i < c ? " is-on" : "");
+  }
+
+  var hit = anim && !PH.still() && ok && !S.wasQuorum;
+  statusEl.className = "stamp s1-stamp " + (ok ? "is-pass" : "is-idle") + (hit ? " anim-hit" : "");
+  statusEl.textContent = ok ? "성원 충족" : "개회 대기";
+  S.wasQuorum = ok;
+
+  for (var j = 0; j < D100.DATA.reps.length; j++) {
+    var r = D100.DATA.reps[j];
+    var on = Boolean(S.map[r.id]);
+    var btn = gridEl.querySelector('.rep-att[data-id="' + r.id + '"]');
+    var pill = gridEl.querySelector('[data-pill="' + r.id + '"]');
+    btn.className = "rep-att" + (on ? " is-on" : "");
+    pill.textContent = on ? "출석" : "미출석";
+  }
+}
+
+gridEl.addEventListener("click", function (e) {
+  var btn = e.target.closest(".rep-att");
+  if (!btn) { return; }
+  var id = btn.dataset.id;
+  S.map[id] = !S.map[id];
+  saveAndRender(true);
+});
+
+document.getElementById("btn-att-all").addEventListener("click", function () {
+  for (var i = 0; i < D100.DATA.reps.length; i++) { S.map[D100.DATA.reps[i].id] = true; }
+  saveAndRender(true);
+});
+
+document.getElementById("btn-att-8").addEventListener("click", function () {
+  for (var i = 0; i < D100.DATA.reps.length; i++) {
+    var id = D100.DATA.reps[i].id;
+    S.map[id] = (id !== "r9");
+  }
+  saveAndRender(true);
+});
+
+function clearAll() {
+  S.map = {};
+  S.active = false;
+  S.wasQuorum = false;
+  PH.keep("att", null);
+  shDel("att");
+  render(false);
+}
+
+document.getElementById("btn-att-clear").addEventListener("click", clearAll);
+document.getElementById("btn-reset").addEventListener("click", clearAll);
+
+PH.onShow(function () { render(false); });
+
+window.probe = function () {
+  var c = countAtt();
+  return "att=" + c + ";quorum=" + (c >= 5) + ";active=" + Boolean(S.active);
+};
+
+window.zero = function () { clearAll(); };
+
+buildGrid();
+render(false);
+</script>
+</body>
+</html>

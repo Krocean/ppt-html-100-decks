@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>근거 2: 꼬리는 2분 만에 식는다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-wrap { display: flex; gap: 24px; height: 496px; }
+  .s5-chart-panel {
+    width: 804px; height: 496px; background: var(--b96-panel);
+    border: 2px solid var(--b96-line); border-radius: 6px; padding: 16px 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s5-legend-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .s5-badge {
+    background: var(--b96-card); border: 1px solid var(--b96-line-hi); color: var(--b96-tail);
+    font-size: 18px; font-weight: 700; padding: 5px 12px; border-radius: 4px;
+  }
+  .s5-leg-items { display: flex; align-items: center; gap: 18px; font-size: 18px; font-weight: 700; }
+  .s5-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+  .s5-svg-wrap {
+    background: var(--b96-bg); border: 1px solid var(--b96-line); border-radius: 6px;
+    height: 344px; position: relative; overflow: hidden;
+  }
+  #scan-line { transition: transform 240ms ease-out; }
+
+  .s5-btns { display: flex; gap: 8px; }
+  .tbtn {
+    flex: 1; height: 50px; background: var(--b96-card); border: 2px solid var(--b96-line);
+    border-radius: 4px; font-size: 18px; font-weight: 700; color: var(--b96-ink2);
+    font-variant-numeric: tabular-nums;
+  }
+  .tbtn.is-on {
+    background: var(--b96-cyan); border-color: var(--b96-cyan); color: #0B1020; font-weight: 900;
+  }
+
+  .s5-side {
+    width: 372px; height: 496px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .s5-card {
+    background: var(--b96-panel); border: 2px solid var(--b96-line); border-radius: 6px;
+    padding: 16px 18px;
+  }
+  .s5-card.is-head { border-left: 6px solid var(--b96-head-ink); }
+  .s5-card.is-tail { border-left: 6px solid var(--b96-tail); }
+  .s5-card.is-diff { border-left: 6px solid var(--b96-cyan); }
+  .s5-row { display: flex; align-items: center; justify-content: space-between; }
+  .s5-clabel { font-size: 18px; font-weight: 700; color: var(--b96-ink2); }
+  .s5-big { font-size: 46px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .s5-note {
+    flex: 1; background: #0F162B; border: 2px solid var(--b96-line-hi); border-radius: 6px;
+    padding: 16px 18px; font-size: 19px; font-weight: 500; color: var(--b96-ink); line-height: 1.48;
+    display: flex; align-items: center;
+  }
+</style>
+</head>
+<body>
+  <div id="b96-bug"></div>
+  <div class="b96-headbar">
+    <div class="b96-headbar-accent"></div>
+    <h1 class="b96-h1">꼬리는 2분 만에 식는데 머리는 4분까지 버텨</h1>
+  </div>
+
+  <main class="b96-stage">
+    <div class="s5-wrap">
+      <section class="s5-chart-panel">
+        <div class="s5-legend-bar">
+          <span class="s5-badge">지어낸 온도 곡선 · 자취방 실험실 추정</span>
+          <div class="s5-leg-items">
+            <span><i class="s5-dot" style="background:#FF5C6C"></i>머리 중심</span>
+            <span><i class="s5-dot" style="background:#FFB81C"></i>꼬리 끝</span>
+          </div>
+        </div>
+
+        <div class="s5-svg-wrap">
+          <svg id="temp-svg" width="760" height="340" viewBox="0 0 760 340" aria-label="시간별 머리 대 꼬리 온도 곡선">
+            <!-- Chart plot: x = 76..712 (step = 106 per min), y = 26..292 (temp 85..20 => y = 26 + (85-T)*4.092) -->
+            <!-- Horizontal grid lines at 80, 60, 45(threshold), 30 -->
+            <line x1="76" y1="46" x2="720" y2="46" stroke="#243154" stroke-width="1"/>
+            <text x="64" y="53" text-anchor="end" fill="#B8C4DC" font-size="18" font-weight="700">80°</text>
+
+            <line x1="76" y1="128" x2="720" y2="128" stroke="#243154" stroke-width="1"/>
+            <text x="64" y="135" text-anchor="end" fill="#B8C4DC" font-size="18" font-weight="700">60°</text>
+
+            <!-- 45°C Cold Threshold -->
+            <line x1="76" y1="190" x2="720" y2="190" stroke="#22D3EE" stroke-width="2.5" stroke-dasharray="8 6"/>
+            <text x="64" y="196" text-anchor="end" fill="#22D3EE" font-size="18" font-weight="900">45°</text>
+
+            <line x1="76" y1="251" x2="720" y2="251" stroke="#243154" stroke-width="1"/>
+            <text x="64" y="258" text-anchor="end" fill="#B8C4DC" font-size="18" font-weight="700">30°</text>
+
+            <!-- Scan line group (translate3d) -->
+            <g id="scan-line">
+              <line x1="76" y1="18" x2="76" y2="294" stroke="#22D3EE" stroke-width="3"/>
+            </g>
+
+            <!-- 45°C label placed in clear space below dashed line (left of 2min crossing) -->
+            <rect x="84" y="200" width="180" height="28" rx="4" fill="#102B3A" stroke="#22D3EE" stroke-width="1"/>
+            <text x="174" y="220" text-anchor="middle" fill="#22D3EE" font-size="18" font-weight="900">식음 기준선 45°C</text>
+
+            <!-- Head polyline: (76,55) (182,79) (288,108) (394,136) (500,161) (606,182) (712,202) -->
+            <polyline fill="none" stroke="#FF5C6C" stroke-width="5" stroke-linejoin="round"
+                      points="76,55 182,79 288,108 394,136 500,161 606,182 712,202"/>
+            <!-- Tail polyline: (76,96) (182,153) (288,198) (394,227) (500,247) (606,259) (712,267) -->
+            <polyline fill="none" stroke="#FFB81C" stroke-width="5" stroke-linejoin="round"
+                      points="76,96 182,153 288,198 394,227 500,247 606,259 712,267"/>
+
+            <!-- Highlight dots (moved by script) -->
+            <circle id="dot-head" cx="288" cy="108" r="10" fill="#FF5C6C" stroke="#FFFFFF" stroke-width="3"/>
+            <circle id="dot-tail" cx="288" cy="198" r="10" fill="#FFB81C" stroke="#0B1020" stroke-width="3"/>
+
+            <!-- X axis labels (18px) -->
+            <text x="76" y="324" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">0분</text>
+            <text x="182" y="324" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">1분</text>
+            <text x="288" y="324" text-anchor="middle" fill="#FFB81C" font-size="18" font-weight="900">2분</text>
+            <text x="394" y="324" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">3분</text>
+            <text x="500" y="324" text-anchor="middle" fill="#FF5C6C" font-size="18" font-weight="900">4분</text>
+            <text x="606" y="324" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">5분</text>
+            <text x="712" y="324" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">6분</text>
+          </svg>
+        </div>
+
+        <div class="s5-btns" id="tbtn-row">
+          <button type="button" class="tbtn" data-min="0">0분</button>
+          <button type="button" class="tbtn" data-min="1">1분</button>
+          <button type="button" class="tbtn" data-min="2">2분</button>
+          <button type="button" class="tbtn" data-min="3">3분</button>
+          <button type="button" class="tbtn" data-min="4">4분</button>
+          <button type="button" class="tbtn" data-min="5">5분</button>
+          <button type="button" class="tbtn" data-min="6">6분</button>
+        </div>
+      </section>
+
+      <aside class="s5-side">
+        <div class="s5-card is-head">
+          <div class="s5-row">
+            <span class="s5-clabel">머리 중심 온도</span>
+            <span id="badge-head" class="b96-pill is-head">따뜻함</span>
+          </div>
+          <div id="temp-head" class="s5-big" style="color:#FF5C6C;">65°C</div>
+        </div>
+
+        <div class="s5-card is-tail">
+          <div class="s5-row">
+            <span class="s5-clabel">꼬리 끝 온도</span>
+            <span id="badge-tail" class="b96-pill is-tail">식음 경고</span>
+          </div>
+          <div id="temp-tail" class="s5-big" style="color:#FFB81C;">43°C</div>
+        </div>
+
+        <div class="s5-card is-diff">
+          <div class="s5-row">
+            <span class="s5-clabel">현재 부위 온도 차</span>
+            <span id="min-label" class="b96-pill is-cyan">경과 2분</span>
+          </div>
+          <div id="temp-diff" class="s5-big" style="color:#22D3EE;">+22°C</div>
+        </div>
+
+        <div id="temp-note" class="s5-note"></div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="b96-chyron"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+B96.mountChrome({
+  slide: 5, round: "R05", label: "근거 2/4 · 냉각 곡선",
+  chyronTag: "온도 중계",
+  chyronText: "시간 단추를 눌러 봐. 꼬리는 2분에 43°C로 죽는데 머리는 4분에도 52°C야."
+});
+
+var TEMP = B96.DATA.TEMP;
+var S = { min: 2 };
+
+function yForTemp(t) { return Math.round(26 + (85 - t) * 4.092); }
+
+function render() {
+  var d = TEMP[S.min];
+  var diff = d.head - d.tail;
+  var x = 76 + S.min * 106;
+
+  document.getElementById("scan-line").style.transform = "translate3d(" + (S.min * 106) + "px,0,0)";
+  var dh = document.getElementById("dot-head");
+  var dt = document.getElementById("dot-tail");
+  dh.setAttribute("cx", String(x)); dh.setAttribute("cy", String(yForTemp(d.head)));
+  dt.setAttribute("cx", String(x)); dt.setAttribute("cy", String(yForTemp(d.tail)));
+
+  document.getElementById("temp-head").textContent = d.head + "°C";
+  document.getElementById("temp-tail").textContent = d.tail + "°C";
+  document.getElementById("temp-diff").textContent = "+" + diff + "°C";
+  document.getElementById("min-label").textContent = "경과 " + d.min + "분";
+  document.getElementById("temp-note").textContent = d.note;
+
+  var bh = document.getElementById("badge-head");
+  if (d.head >= 70) { bh.className = "b96-pill is-head"; bh.textContent = "입천장 주의"; }
+  else if (d.head >= 45) { bh.className = "b96-pill is-win"; bh.textContent = "딱 따뜻함"; }
+  else { bh.className = "b96-pill is-muted"; bh.textContent = "식음"; }
+
+  var bt = document.getElementById("badge-tail");
+  if (d.tail >= 45) { bt.className = "b96-pill is-tail"; bt.textContent = "골든타임"; }
+  else { bt.className = "b96-pill is-head"; bt.textContent = "이미 식음"; }
+
+  var btns = document.querySelectorAll(".tbtn");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("is-on", Number(btns[i].getAttribute("data-min")) === S.min);
+  }
+  B96.setChyron(d.min + "분 경과: 머리 " + d.head + "°C vs 꼬리 " + d.tail + "°C (격차 " + diff + "°C).");
+}
+
+document.getElementById("tbtn-row").addEventListener("click", function (e) {
+  var b = e.target.closest(".tbtn");
+  if (!b) { return; }
+  S.min = Number(b.getAttribute("data-min"));
+  render();
+});
+
+B96.probe = function () {
+  var d = TEMP[S.min];
+  return "min=" + S.min + ";head=" + d.head + ";tail=" + d.tail + ";diff=" + (d.head - d.tail);
+};
+
+B96.zero = function () {
+  S.min = 2;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

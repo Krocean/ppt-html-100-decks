@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>제1호 승강기 교체 표결</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .v5-top {
+    height: 114px;
+    padding: 12px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+  .v5-info { width: 392px; flex-shrink: 0; }
+  .v5-ag-title { font-size: 20px; font-weight: 700; color: var(--n-ink); margin-bottom: 4px; white-space: nowrap; }
+  .v5-echo { font-size: 18px; color: var(--n-blue); font-weight: 600; margin-bottom: 4px; white-space: nowrap; }
+  .v5-tally { font-size: 18px; font-weight: 700; color: var(--n-ink2); white-space: nowrap; }
+  .v5-meter { flex: 1; min-width: 0; }
+  .v5-stamp { width: 176px; height: 74px; font-size: 26px; }
+
+  .v5-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 134px);
+    gap: 16px;
+  }
+  .ballot-card {
+    background: var(--n-sheet);
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ballot-card.is-absent {
+    background: var(--n-dis-bg);
+    border-color: #94A3B8;
+    color: var(--n-dis-ink);
+  }
+  .bc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bc-id { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .bc-dong { font-size: 18px; font-weight: 600; color: var(--n-muted); white-space: nowrap; }
+  .ballot-card.is-absent .bc-dong { color: var(--n-dis-ink); }
+  .bc-name { font-size: 21px; font-weight: 700; white-space: nowrap; }
+  .bc-role { font-size: 18px; color: var(--n-ink2); white-space: nowrap; }
+  .ballot-card.is-absent .bc-role { color: var(--n-dis-ink); }
+  .bc-btns { display: flex; gap: 8px; }
+  .bc-btns .vbtn { height: 48px; }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div id="hdr-slot"></div>
+  <main class="stage">
+    <section class="sheet v5-top">
+      <div class="v5-info">
+        <div class="v5-ag-title">제1호 · 승강기 6대 교체 추진</div>
+        <div class="v5-echo tnum" id="a1-opt-echo">84㎡ · 24개월 · 면적 비례 · 월 10,800원</div>
+        <div class="v5-tally tnum" id="tally-text">재적 9명 · 찬성 0 · 반대 0 · 기권 0</div>
+      </div>
+      <div class="v5-meter">
+        <div class="q-wrap">
+          <div class="q-top">
+            <span id="q-sub" class="tnum">찬성 0 / 9명</span>
+            <span class="q-cut-lbl">가결선 5표 (재적 과반)</span>
+          </div>
+          <div class="q-track" id="quorum-track">
+            <div class="q-bar-yes" id="bar-yes"></div>
+            <div class="q-bar-no" id="bar-no"></div>
+            <div class="q-ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="q-cut"></div>
+          </div>
+        </div>
+      </div>
+      <div class="stamp is-idle v5-stamp" id="stamp-v1">표결 중</div>
+    </section>
+
+    <section class="v5-grid" id="ballot-grid"></section>
+  </main>
+  <footer class="ftr">
+    <div class="ftr-note">동대표 성명 아래 찬성·반대·기권을 누르면 즉시 파일에 남으며, 같은 단추를 다시 누르면 취소됩니다.</div>
+    <button type="button" class="btn-reset-sm" id="btn-reset">처음으로</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D100.renderHeader({
+  tag: "제1호 · 표결",
+  title: "재적 9명 중 찬성 5명 선을 넘는 순간 제1호 가결 도장이 찍힙니다",
+  icon: "stamp",
+  page: 5
+});
+
+var S = {
+  votes: PH.kept("v1", null) || shGet("v1", {}),
+  att: shGet("att", { active: false, map: {} }),
+  a1opt: shGet("a1opt", { area: 84, months: 24, method: "area" }),
+  lastStatus: "idle"
+};
+shSet("v1", S.votes);
+
+var gridEl = document.getElementById("ballot-grid");
+var stampEl = document.getElementById("stamp-v1");
+var barYes = document.getElementById("bar-yes");
+var barNo = document.getElementById("bar-no");
+
+function buildCards() {
+  var html = "";
+  for (var i = 0; i < D100.DATA.reps.length; i++) {
+    var r = D100.DATA.reps[i];
+    html +=
+      '<div class="ballot-card" data-id="' + r.id + '">' +
+        '<div class="bc-top">' +
+          '<div class="bc-id">' +
+            '<span class="bc-dong">' + r.dong + '</span>' +
+            '<span class="bc-name">' + r.name + '</span>' +
+            '<span class="bc-role">' + r.role + '</span>' +
+          '</div>' +
+          '<span class="badge badge-idle" data-badge="' + r.id + '">미표결</span>' +
+        '</div>' +
+        '<div class="bc-btns">' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="yes">찬성</button>' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="no">반대</button>' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="abs">기권</button>' +
+        '</div>' +
+      '</div>';
+  }
+  gridEl.innerHTML = html;
+}
+
+function render(animateStamp) {
+  var opt = S.a1opt || { area: 84, months: 24, method: "area" };
+  var calc = D100.calcElevator(opt.area, opt.months, opt.method);
+  document.getElementById("a1-opt-echo").textContent =
+    opt.area + "㎡ · " + opt.months + "개월 · " + (opt.method === "equal" ? "세대 균등" : "면적 비례") + " · 월 " + D100.fmt(calc.monthly) + "원";
+
+  var t = D100.tally(S.votes, S.att);
+  document.getElementById("tally-text").textContent =
+    "재적 9명 · 찬성 " + t.yes + " · 반대 " + t.no + " · 기권 " + t.abs + (t.absent ? " · 불참 " + t.absent : "");
+  document.getElementById("q-sub").textContent =
+    t.status === "pass" ? "찬성 " + t.yes + " / 9명 (과반 달성)" :
+    t.status === "fail" ? "찬성 " + t.yes + " / 9명 (과반 불가)" :
+    t.status === "quorum" ? "출석 " + t.eligible + " / 9명 (성원 미달)" :
+    "찬성 " + t.yes + " / 9명 (가결까지 " + Math.max(0, 5 - t.yes) + "표)";
+
+  barYes.style.transform = "scaleX(" + (t.yes / 9) + ")";
+  barNo.style.transform = "scaleX(" + (t.no / 9) + ")";
+
+  var hit = animateStamp && !PH.still() && (t.status === "pass" || t.status === "fail") && S.lastStatus !== t.status;
+  stampEl.className = "stamp v5-stamp is-" + t.status + (hit ? " anim-hit" : "");
+  stampEl.textContent = t.stamp;
+  stampEl.setAttribute("data-status", t.status);
+  S.lastStatus = t.status;
+
+  for (var i = 0; i < D100.DATA.reps.length; i++) {
+    var r = D100.DATA.reps[i];
+    var card = gridEl.querySelector('.ballot-card[data-id="' + r.id + '"]');
+    var badge = gridEl.querySelector('[data-badge="' + r.id + '"]');
+    var att = D100.isAttending(S.att, r.id);
+    var v = att ? (S.votes[r.id] || "") : "";
+    card.className = "ballot-card" + (att ? "" : " is-absent");
+    if (!att) {
+      badge.className = "badge badge-fail";
+      badge.textContent = "불참";
+    } else if (v === "yes") {
+      badge.className = "badge badge-yes";
+      badge.textContent = "찬성";
+    } else if (v === "no") {
+      badge.className = "badge badge-no";
+      badge.textContent = "반대";
+    } else if (v === "abs") {
+      badge.className = "badge badge-abs";
+      badge.textContent = "기권";
+    } else {
+      badge.className = "badge badge-idle";
+      badge.textContent = "미표결";
+    }
+    var btns = card.querySelectorAll(".vbtn");
+    for (var b = 0; b < btns.length; b++) {
+      var btn = btns[b];
+      btn.disabled = !att;
+      btn.className = "vbtn" + (att && btn.dataset.v === v ? " is-on" : "");
+    }
+  }
+}
+
+gridEl.addEventListener("click", function (e) {
+  var btn = e.target.closest("button.vbtn");
+  if (!btn || btn.disabled) { return; }
+  var id = btn.dataset.id;
+  var v = btn.dataset.v;
+  if (S.votes[id] === v) { delete S.votes[id]; }
+  else { S.votes[id] = v; }
+  PH.keep("v1", S.votes);
+  shSet("v1", S.votes);
+  render(true);
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.votes = {};
+  PH.keep("v1", null);
+  shSet("v1", {});
+  render(false);
+});
+
+PH.onShow(function () {
+  S.att = shGet("att", { active: false, map: {} });
+  S.a1opt = shGet("a1opt", { area: 84, months: 24, method: "area" });
+  render(false);
+});
+
+window.probe = function () {
+  var t = D100.tally(S.votes, S.att);
+  return "yes=" + t.yes + ";no=" + t.no + ";abs=" + t.abs + ";status=" + t.status + ";stamp=" + t.stamp;
+};
+
+window.zero = function () {
+  S.votes = {};
+  S.att = { active: false, map: {} };
+  S.a1opt = { area: 84, months: 24, method: "area" };
+  S.lastStatus = "idle";
+  PH.keep("v1", null);
+  shDel("v1");
+  shDel("att");
+  shDel("a1opt");
+  render(false);
+};
+
+buildCards();
+render(false);
+</script>
+</body>
+</html>

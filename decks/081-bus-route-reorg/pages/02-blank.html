@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>솔마루대로에 6개 노선이 겹치고 폐지 5개 노선은 낮 좌석 84.5%가 빕니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-layout {
+    display: flex;
+    gap: 20px;
+    width: 1216px;
+    height: 616px;
+  }
+  .s2-left {
+    width: 760px;
+    height: 616px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .s2-top {
+    height: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #overlap-map {
+    width: 760px;
+    height: 556px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    cursor: zoom-in;
+  }
+  .s2-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .s2-panel-head h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--t-sign);
+  }
+  .s2-pane { display: none; flex: 1; }
+  .s2-pane.is-on { display: flex; flex-direction: column; }
+  .s2-svg {
+    width: 100%;
+    height: 416px;
+    display: block;
+  }
+  .s2-caption {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--t-line);
+    font-size: 18px;
+    color: var(--t-ink2);
+  }
+  #empty-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+    position: relative;
+  }
+  .bar-legend {
+    display: grid;
+    grid-template-columns: 96px 1fr 164px;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--t-sign);
+  }
+  .bar-legend-track {
+    position: relative;
+    height: 24px;
+  }
+  .bar-legend-mark {
+    position: absolute;
+    left: 15.5%;
+    top: 0;
+    transform: translateX(-6px);
+    white-space: nowrap;
+    color: var(--t-sign);
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 96px 1fr 164px;
+    align-items: center;
+    gap: 14px;
+    height: 46px;
+  }
+  .bar-route {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .bar-track {
+    height: 36px;
+    background: var(--t-surface2);
+    border: 2px solid var(--t-line);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--t-bad);
+    border-radius: 2px;
+  }
+  .bar-avg-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 15.5%;
+    width: 2px;
+    background: var(--t-sign);
+  }
+  .bar-stat {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--t-ink);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-stat b { color: var(--t-bad-ink); }
+  .s2-empty-note {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: var(--t-bad-bg);
+    border-left: 6px solid var(--t-bad);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--t-bad-ink);
+  }
+  .s2-right {
+    width: 436px;
+    height: 616px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .s2-rhead {
+    background: var(--t-sign);
+    color: #FFFFFF;
+    padding: 12px 18px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .s2-rbody {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .kpi-card {
+    padding: 10px 14px;
+    background: var(--t-surface2);
+    border: 1px solid var(--t-line);
+    border-left: 6px solid var(--t-info);
+    border-radius: 4px;
+  }
+  .kpi-card.is-bad { border-left-color: var(--t-bad); background: var(--t-bad-bg); }
+  .kpi-card.is-good { border-left-color: var(--t-good); background: var(--t-good-bg); }
+  .kpi-card .kl { font-size: 18px; font-weight: 700; color: var(--t-ink2); }
+  .kpi-card .kv { font-size: 28px; font-weight: 800; color: var(--t-ink); margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .kpi-card.is-bad .kv { color: var(--t-bad-ink); }
+  .kpi-card.is-good .kv { color: var(--t-good-ink); }
+  .kpi-card .kd { font-size: 18px; color: var(--t-ink2); }
+  .s2-warn {
+    margin-top: auto;
+    padding: 12px 14px;
+    background: var(--t-warn-bg);
+    border: 2px solid var(--t-warn);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--t-warn-ink);
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+  <header class="t-head">
+    <span class="t-step-badge">02/09</span>
+    <h1>솔마루대로에 6개 노선이 겹치고 폐지 5개 노선은 낮 좌석 84.5%가 빕니다</h1>
+    <span class="t-head-meta">솔마루동 주민설명회</span>
+  </header>
+  <div class="t-stripe" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>
+
+  <main class="t-main">
+    <div class="s2-layout">
+      <section class="s2-left">
+        <div class="s2-top">
+          <div class="t-seg">
+            <button type="button" id="tab-overlap" class="is-on" data-tab="overlap">솔마루대로 중복 구간 보기</button>
+            <button type="button" id="tab-empty" data-tab="empty">낮 시간대 빈 버스 보기</button>
+          </div>
+          <span class="zoom-tag">그림 눌러 확대</span>
+        </div>
+
+        <div id="overlap-map" class="board vt-panel" data-zoom>
+          <div id="pane-overlap" class="s2-pane is-on">
+            <div class="s2-panel-head">
+              <h2>솔마루대로 2.4km 구간 (정류장 02~07) — 6개 노선 중복 주행</h2>
+            </div>
+            <svg class="s2-svg" viewBox="0 0 708 400" xmlns="http://www.w3.org/2000/svg" aria-label="솔마루대로 중복 구간 노선도">
+              <!-- Highlighted Overlap Corridor -->
+              <rect x="116" y="42" width="474" height="310" rx="8" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2.5" stroke-dasharray="8 6"/>
+              <text x="353" y="30" font-size="18" font-weight="800" fill="#991B1B" text-anchor="middle">중복 구간 2.4km · 평균 중복률 74%</text>
+
+              <!-- 6 Parallel Route Lines (end cleanly before right labels) -->
+              <!-- Keep: 101, 102, 501 -->
+              <line x1="72" y1="84" x2="586" y2="84" stroke="#1558B0" stroke-width="9" stroke-linecap="round"/>
+              <line x1="72" y1="130" x2="586" y2="130" stroke="#1558B0" stroke-width="9" stroke-linecap="round"/>
+              <line x1="72" y1="176" x2="586" y2="176" stroke="#5C35A3" stroke-width="9" stroke-linecap="round"/>
+
+              <!-- Cut: 103, 104, 203 -->
+              <rect x="132" y="206" width="442" height="134" rx="6" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2"/>
+              <line x1="72" y1="232" x2="586" y2="232" stroke="#64748B" stroke-width="8" stroke-dasharray="10 6" stroke-linecap="round"/>
+              <line x1="72" y1="276" x2="586" y2="276" stroke="#64748B" stroke-width="8" stroke-dasharray="10 6" stroke-linecap="round"/>
+              <line x1="72" y1="320" x2="586" y2="320" stroke="#64748B" stroke-width="8" stroke-dasharray="10 6" stroke-linecap="round"/>
+
+              <!-- Left Route Badges -->
+              <g class="deco-small" font-size="14" font-weight="800" fill="#FFFFFF" text-anchor="middle">
+                <rect x="16" y="70" width="54" height="28" rx="4" fill="#1558B0"/><text x="43" y="89">101</text>
+                <rect x="16" y="116" width="54" height="28" rx="4" fill="#1558B0"/><text x="43" y="135">102</text>
+                <rect x="16" y="162" width="54" height="28" rx="4" fill="#5C35A3"/><text x="43" y="181">501</text>
+                <rect x="16" y="218" width="54" height="28" rx="4" fill="#64748B"/><text x="43" y="237">103</text>
+                <rect x="16" y="262" width="54" height="28" rx="4" fill="#64748B"/><text x="43" y="281">104</text>
+                <rect x="16" y="306" width="54" height="28" rx="4" fill="#64748B"/><text x="43" y="325">203</text>
+              </g>
+
+              <!-- Right Status Tags (18px audience readable) -->
+              <g font-size="18" font-weight="800">
+                <text x="600" y="90" fill="#0F5A36">유지·증차</text>
+                <text x="600" y="136" fill="#0F5A36">유지·증차</text>
+                <text x="600" y="182" fill="#0F5A36">급행 유지</text>
+                <text x="600" y="238" fill="#991B1B">폐지(78%)</text>
+                <text x="600" y="282" fill="#991B1B">폐지(72%)</text>
+                <text x="600" y="326" fill="#991B1B">폐지(69%)</text>
+              </g>
+
+              <!-- 6 Stop Ticks along bottom -->
+              <g font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle" class="deco-small">
+                <circle cx="152" cy="84" r="6" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="3"/><text x="152" y="376">02 초교</text>
+                <circle cx="232" cy="84" r="7" fill="#FACC15" stroke="#0B1F3A" stroke-width="3"/><text x="232" y="376">03 환승센터</text>
+                <circle cx="312" cy="84" r="6" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="3"/><text x="312" y="376">04 주민센터</text>
+                <circle cx="392" cy="84" r="6" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="3"/><text x="392" y="376">05 우체국</text>
+                <circle cx="472" cy="84" r="6" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="3"/><text x="472" y="376">06 도서관</text>
+                <circle cx="552" cy="84" r="6" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="3"/><text x="552" y="376">07 사거리</text>
+              </g>
+            </svg>
+            <div class="s2-caption">
+              같은 도로를 6개 노선이 함께 다니면서 정류장 대기 행렬은 길고, 정작 외곽·지선 차량은 부족합니다.
+            </div>
+          </div>
+
+          <div id="pane-empty" class="s2-pane">
+            <div class="s2-panel-head">
+              <h2>폐지 대상 5개 노선 낮 시간대(11~15시) 평균 재차인원 (25석 기준)</h2>
+            </div>
+            <div class="bar-legend" aria-hidden="true">
+              <span>노선</span>
+              <div class="bar-legend-track"><span class="bar-legend-mark">▼ 평균 3.9명 (15.5%)</span></div>
+              <span style="text-align:right">평균 탑승</span>
+            </div>
+            <div id="empty-bars"></div>
+            <div class="s2-empty-note">
+              폐지 대상 5개 노선 평균 3.9명 탑승 — 좌석 25석 가운데 21.1석(84.5%)이 빈 채로 운행 중입니다.
+            </div>
+            <div class="s2-caption">
+              근거: 2026년 9월 교통카드 승하차 전수조사(평일 20일 평균, 지어낸 예시 자료).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="s2-right board">
+        <div class="s2-rhead">기초 조사 근거 (2026년 9월 전수조사)</div>
+        <div class="s2-rbody">
+          <div class="kpi-card is-bad">
+            <div class="kl">솔마루대로 중복 노선</div>
+            <div class="kv">6개 노선</div>
+            <div class="kd">2.4km 구간 중복률 74% (3개 통합)</div>
+          </div>
+          <div class="kpi-card is-bad">
+            <div class="kl">폐지 5개 노선 낮 평균 탑승</div>
+            <div class="kv">3.9명 / 25석</div>
+            <div class="kd">낮 시간대 빈 좌석 비율 84.5%</div>
+          </div>
+          <div class="kpi-card is-good">
+            <div class="kl">개편 시 37곳 평균 배차</div>
+            <div class="kv">16.0 → 10.2분</div>
+            <div class="kd">평균 5.7분(35.9%) 배차 단축</div>
+          </div>
+          <div class="s2-warn">
+            중복 차량을 핵심 6개 노선에 집중 배치합니다. 다만 외곽 6개 정류장은 직통이 끊겨 환승이 늘어납니다.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { tab: "overlap" };
+
+function buildBars() {
+  var cutRoutes = D81.DATA.routes.filter(function (r) { return r.status === "cut"; });
+  var wrap = document.getElementById("empty-bars");
+  var html = "";
+  cutRoutes.forEach(function (r) {
+    var pct = ((r.noon / 25) * 100).toFixed(1);
+    var emptyPct = (100 - (r.noon / 25) * 100).toFixed(1);
+    html += '<div class="bar-row">' +
+      '<div class="bar-route">' + D81.routePillHtml(r.id, true) + '</div>' +
+      '<div class="bar-track">' +
+        '<div class="bar-fill" style="width:' + pct + '%"></div>' +
+        '<div class="bar-avg-line"></div>' +
+      '</div>' +
+      '<div class="bar-stat"><b>' + r.noon.toFixed(1) + '명</b> (빈 ' + emptyPct + '%)</div>' +
+    '</div>';
+  });
+  wrap.innerHTML = html;
+}
+
+function render() {
+  PH.toggle(document.getElementById("tab-overlap"), "is-on", S.tab === "overlap");
+  PH.toggle(document.getElementById("tab-empty"), "is-on", S.tab === "empty");
+  PH.toggle(document.getElementById("pane-overlap"), "is-on", S.tab === "overlap");
+  PH.toggle(document.getElementById("pane-empty"), "is-on", S.tab === "empty");
+}
+
+document.querySelector(".t-seg").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("button[data-tab]") : null;
+  if (!b) { return; }
+  S.tab = b.getAttribute("data-tab");
+  D81.vt(render);
+});
+
+D81.probe = function () { return "tab=" + S.tab + " err=" + window.__ihErr.length; };
+D81.zero = function () { S.tab = "overlap"; render(); };
+D81.checkTabsOverflow = function () {
+  var saved = S.tab, ok = 0, tabs = ["overlap", "empty"], i, box = document.getElementById("overlap-map");
+  for (i = 0; i < tabs.length; i++) {
+    S.tab = tabs[i];
+    render();
+    if (D81.overflowCheck() === "true" && box.scrollHeight <= box.clientHeight + 2 && D81.smallTextCount() === 0) { ok++; }
+  }
+  S.tab = saved;
+  render();
+  return ok + "/" + tabs.length;
+};
+
+buildBars();
+render();
+</script>
+</body>
+</html>

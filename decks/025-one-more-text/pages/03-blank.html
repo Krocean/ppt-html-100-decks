@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>한 사람의 휴대폰</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-grid {
+    display: flex;
+    gap: 24px;
+    width: 1200px;
+    height: 600px;
+  }
+  .s3-left {
+    width: 696px;
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s3-persona {
+    height: 54px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s3-p-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .s3-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--m25-blue);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .s3-p-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--m25-ink-light);
+  }
+  .s3-p-meta {
+    font-size: 18px;
+    color: var(--m25-ink-sub);
+  }
+  .s3-cum {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m25-sky-ink);
+  }
+
+  .s3-scrub {
+    height: 88px;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s3-scrub-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s3-cur-date {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--m25-sky-ink);
+    white-space: nowrap;
+  }
+  .s3-scrub-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .s3-mini-btn {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--m25-panel-hi);
+    border: 1px solid #364766;
+    color: var(--m25-ink-light);
+    font-size: 18px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .s3-mini-btn.is-on {
+    background: var(--m25-blue);
+    border-color: #3B82F6;
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+  .s3-track {
+    position: relative;
+    width: 100%;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    touch-action: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  .s3-rail {
+    position: relative;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #2C3B55;
+    overflow: hidden;
+  }
+  .s3-rail-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: #3B82F6;
+    transform-origin: left center;
+  }
+  .s3-thumb {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #F8FAFC;
+    border: 4px solid #2563EB;
+    pointer-events: none;
+  }
+
+  .s3-cal {
+    height: 230px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .s3-cal-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+  }
+  .s3-cal-wk-col {
+    width: 60px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m25-ink-sub);
+    flex-shrink: 0;
+  }
+  .s3-cal-dow {
+    flex: 1;
+    text-align: center;
+    font-size: 14px;
+    color: var(--m25-ink-muted);
+    font-weight: 500;
+  }
+  .s3-cal-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 44px;
+  }
+  .cal-day {
+    flex: 1;
+    height: 44px;
+    border-radius: 8px;
+    background: #141D2E;
+    border: 1px solid #243147;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    color: var(--m25-ink-muted);
+  }
+  .cal-day.is-past {
+    background: #202D45;
+    border-color: #364766;
+    color: var(--m25-ink-light);
+  }
+  .cal-day.is-now {
+    background: #1E3A8A;
+    border: 2px solid var(--m25-sky-ink);
+    color: #FFFFFF;
+  }
+  .cal-day.is-target {
+    border: 2px dashed var(--m25-gold);
+  }
+  .cal-day.is-over {
+    background: #4C1120;
+    border: 2px solid var(--m25-red);
+    color: #FFFFFF;
+  }
+  .cal-date {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .cal-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 10px;
+  }
+  .cal-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .cal-dot.is-extra {
+    width: 10px;
+    height: 10px;
+    background: var(--m25-gold);
+    border: 2px solid var(--m25-red);
+  }
+
+  .s3-weeks {
+    height: 96px;
+    display: flex;
+    gap: 10px;
+  }
+  .s3-wk-card {
+    flex: 1;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s3-wk-card.is-cur {
+    border-color: var(--m25-sky-ink);
+    background: #1E2C45;
+  }
+  .s3-wk-card.is-over {
+    border-color: var(--m25-red);
+    background: #331422;
+  }
+  .s3-wk-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s3-wk-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m25-ink-sub);
+  }
+  .s3-wk-st {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m25-mint-ink);
+  }
+  .s3-wk-st.is-edge { color: var(--m25-amber-ink); }
+  .s3-wk-st.is-over { color: var(--m25-coral-ink); }
+  .s3-wk-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--m25-ink-light);
+    line-height: 1.1;
+  }
+  .s3-wk-bar {
+    position: relative;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #2C3B55;
+    overflow: hidden;
+  }
+  .s3-wk-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: #3B82F6;
+    transform-origin: left center;
+  }
+  .s3-wk-fill.is-edge { background: #F59E0B; }
+  .s3-wk-fill.is-over { background: var(--m25-red); }
+
+  .s3-actions {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #btn-extra-sms {
+    flex: 1;
+    height: 64px;
+    font-size: 19px;
+    padding: 0 16px;
+  }
+  #btn-reset-3 {
+    width: 126px;
+    height: 64px;
+    font-size: 18px;
+  }
+
+  /* 오른쪽 고객 휴대폰 */
+  .s3-phone {
+    width: 480px;
+    height: 600px;
+    background: #0B1120;
+    border: 3px solid #334155;
+    border-radius: 30px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s3-screen {
+    flex: 1;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--m25-sky);
+  }
+  .s3-stbar {
+    height: 28px;
+    padding: 0 16px;
+    background: #0F172A;
+    color: var(--m25-ink-sub);
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s3-phead {
+    height: 52px;
+    padding: 0 14px;
+    background: #1E293B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s3-phead-l {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s3-phead-t {
+    font-size: 18px;
+    font-weight: 700;
+    color: #F8FAFC;
+  }
+  .s3-chat {
+    flex: 1;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .s3-hist-bar {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background: var(--m25-sky-bar);
+    color: var(--m25-ink-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .s3-hist-txt {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--m25-ink-dark);
+  }
+  .s3-pager {
+    display: flex;
+    gap: 4px;
+  }
+  .s3-pg-btn {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: var(--m25-ink-dark);
+    border: 1px solid #9BB6CF;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s3-pg-btn[disabled] {
+    background: #DCE7F2;
+    color: var(--m25-ink-meta);
+    border-color: #B4C8DC;
+    cursor: default;
+  }
+  .s3-msg-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .s3-msg-list .m25-date-sep {
+    margin: 2px 0;
+  }
+  .s3-msg {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border-left-width: 5px;
+    border-left-style: solid;
+    padding: 7px 12px;
+  }
+  .s3-msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: var(--m25-ink-meta);
+    line-height: 1.2;
+  }
+  .s3-msg-ch {
+    font-weight: 700;
+    color: var(--m25-ink-dark2);
+  }
+  .s3-msg-tag {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--m25-red);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .s3-msg-time {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .s3-msg-body {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--m25-ink-dark);
+    line-height: 1.32;
+  }
+  .s3-pfoot {
+    height: 54px;
+    padding: 0 14px;
+    background: #FFFFFF;
+    border-top: 1px solid #C2D4E6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--m25-ink-dark);
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .s3-pfoot b {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+  <header class="m25-head" data-region>
+    <div class="m25-head-left">
+      <div class="m25-kicker">멍밥상 · 봄 캠페인 기획안 · 한 사람의 휴대폰</div>
+      <h1 class="m25-title">둘째 주에 문자 한 번 더 넣으면 같은 날 세 번째 알림이 뜹니다</h1>
+    </div>
+    <div class="m25-head-right">
+      <span class="m25-step-tag">결정적 장면</span>
+      <span class="m25-pg-num">03 / 06</span>
+    </div>
+  </header>
+
+  <main class="m25-stage" data-region>
+    <div class="s3-grid" data-lap-group>
+      <section class="s3-left" data-lap-group>
+        <div class="m25-panel s3-persona">
+          <div class="s3-p-left">
+            <span class="s3-avatar" aria-hidden="true">김</span>
+            <span class="s3-p-name">김지은</span>
+            <span class="s3-p-meta">34세 직장인 · 3살 푸들 '보리'</span>
+          </div>
+          <span class="s3-cum num" id="cum-count">4/16까지 12건 · 원안 31건</span>
+        </div>
+
+        <div class="m25-panel s3-scrub">
+          <div class="s3-scrub-top">
+            <span class="s3-cur-date num" id="cur-date">4월 16일 (금) · 12일차 · 2주차</span>
+            <div class="s3-scrub-btns">
+              <button type="button" class="s3-mini-btn" id="day-prev">−1일</button>
+              <button type="button" class="s3-mini-btn" id="day-next">+1일</button>
+              <button type="button" class="s3-mini-btn" id="jump-1">1일</button>
+              <button type="button" class="s3-mini-btn" id="jump-12">2주 금</button>
+              <button type="button" class="s3-mini-btn" id="jump-28">28일</button>
+            </div>
+          </div>
+          <div class="s3-track" id="scrubber-track" role="slider" aria-label="4주 달력 날짜 선택" aria-valuemin="1" aria-valuemax="28" aria-valuenow="12">
+            <div class="s3-rail"><div class="s3-rail-fill" id="scrubber-fill"></div></div>
+            <div class="s3-thumb" id="scrubber-thumb"></div>
+          </div>
+        </div>
+
+        <div class="m25-panel s3-cal" id="cal-grid"></div>
+
+        <div class="s3-weeks" id="wk-cards" data-lap-group></div>
+
+        <div class="s3-actions">
+          <button type="button" class="m25-btn is-gold" id="btn-extra-sms">+ 둘째 주 할인 문자 한 번 더 넣기 (4/16 금)</button>
+          <button type="button" class="m25-btn" id="btn-reset-3">처음으로</button>
+        </div>
+      </section>
+
+      <aside class="s3-phone" aria-label="김지은 고객의 휴대폰 알림 화면">
+        <div class="s3-screen">
+          <div class="s3-stbar" data-micro>
+            <span class="num" id="phone-clock">13:30</span>
+            <span>5G · 92%</span>
+          </div>
+          <div class="s3-phead">
+            <div class="s3-phead-l">
+              <span class="m25-ch-dot" data-micro style="background:#1D4ED8">멍</span>
+              <span class="s3-phead-t">멍밥상 알림함</span>
+            </div>
+            <span class="m25-pill m25-pill-warn num" id="phone-wk-badge">2주차 6 / 6회</span>
+          </div>
+          <div class="s3-chat">
+            <div class="s3-hist-bar" id="hist-bar">
+              <span class="s3-hist-txt num" id="prev-summary">이전 수신 9건 더 있음</span>
+              <div class="s3-pager">
+                <button type="button" class="s3-pg-btn" id="btn-older" aria-label="이전 알림 보기">▲</button>
+                <button type="button" class="s3-pg-btn" id="btn-newer" aria-label="최신 알림 보기">▼</button>
+              </div>
+            </div>
+            <div class="s3-msg-list" id="msg-list" data-lap-group data-no-clip></div>
+          </div>
+          <div class="s3-pfoot">
+            <span>오늘 <b id="today-cnt">2</b>건</span>
+            <span>이번 주 <b id="wk-cnt">6</b> / 6회</span>
+            <span class="m25-pill m25-pill-warn" id="phone-status">상한 경계</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var CAP_REF = 6;
+var savedDay = Number(PH.kept("day", 12));
+if (!(savedDay >= 1 && savedDay <= 28)) { savedDay = 12; }
+var S = {
+  day: Math.round(savedDay),
+  extraSms: Boolean(PH.kept("extraSms", false)),
+  pageOffset: 0
+};
+M25.shSet("extraSms", S.extraSms);
+
+function buildCalendar() {
+  var box = document.getElementById("cal-grid");
+  var dow = ["월", "화", "수", "목", "금", "토", "일"];
+  var html = '<div class="s3-cal-head"><span class="s3-cal-wk-col" data-micro>주차</span>';
+  for (var i = 0; i < 7; i++) { html += '<span class="s3-cal-dow" data-micro>' + dow[i] + '</span>'; }
+  html += '</div>';
+  for (var w = 0; w < 4; w++) {
+    html += '<div class="s3-cal-row"><span class="s3-cal-wk-col">' + (w + 1) + '주</span>';
+    for (var d = 1; d <= 7; d++) {
+      var dayNum = w * 7 + d;
+      var info = M25.DATA.days[dayNum - 1];
+      html += '<button type="button" class="cal-day" data-day="' + dayNum + '" id="cd-' + dayNum + '">';
+      html += '<span class="cal-date num" data-micro>' + info.shortDate + '</span>';
+      html += '<span class="cal-dots" id="dots-' + dayNum + '"></span></button>';
+    }
+    html += '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function buildWeekCards() {
+  var box = document.getElementById("wk-cards");
+  var html = "";
+  for (var w = 1; w <= 4; w++) {
+    html += '<div class="m25-panel s3-wk-card" id="wk-card-' + w + '">';
+    html += '<div class="s3-wk-top"><span class="s3-wk-lbl">' + w + '주차</span><span class="s3-wk-st" id="wk-st-' + w + '">안전</span></div>';
+    html += '<div class="s3-wk-val num" id="wk-' + w + '">0 / 6회</div>';
+    html += '<div class="s3-wk-bar"><div class="s3-wk-fill" id="wk-bar-' + w + '"></div></div></div>';
+  }
+  box.innerHTML = html;
+}
+
+function render() {
+  var info = M25.DATA.days[S.day - 1];
+  var until = M25.eventsUntil(S.day, S.extraSms);
+  var today = M25.eventsOnDay(S.day, S.extraSms);
+  var wks = M25.weekCounts(S.day, S.extraSms);
+  var curWkCnt = wks[info.week - 1];
+  var totalPlan = S.extraSms ? 32 : 31;
+
+  document.getElementById("cum-count").textContent = info.shortDate + "까지 " + until.length + "건 · 총 " + totalPlan + "건";
+  document.getElementById("cur-date").textContent = info.label + " · " + S.day + "일차 · " + info.week + "주차";
+
+  var ratio = (S.day - 1) / 27;
+  var track = document.getElementById("scrubber-track");
+  track.setAttribute("aria-valuenow", String(S.day));
+  document.getElementById("scrubber-fill").style.transform = "scaleX(" + Math.max(0.02, ratio) + ")";
+  var trackW = track.clientWidth || 664;
+  var tx = Math.round(ratio * Math.max(0, trackW - 26));
+  document.getElementById("scrubber-thumb").style.transform = "translate3d(" + tx + "px, 0, 0)";
+
+  document.getElementById("jump-1").className = "s3-mini-btn" + (S.day === 1 ? " is-on" : "");
+  document.getElementById("jump-12").className = "s3-mini-btn" + (S.day === 12 ? " is-on" : "");
+  document.getElementById("jump-28").className = "s3-mini-btn" + (S.day === 28 ? " is-on" : "");
+
+  /* 달력 점 & 강조 */
+  for (var d = 1; d <= 28; d++) {
+    var btn = document.getElementById("cd-" + d);
+    var evs = M25.eventsOnDay(d, S.extraSms);
+    var cls = "cal-day";
+    if (d <= S.day) { cls += " is-past"; }
+    if (d === S.day) { cls += " is-now"; }
+    if (d === 12) { cls += S.extraSms ? " is-over" : " is-target"; }
+    btn.className = cls;
+    var dh = "";
+    for (var e = 0; e < evs.length; e++) {
+      var ch = M25.DATA.chMap[evs[e].ch];
+      if (evs[e].extra) {
+        dh += '<span class="cal-dot is-extra"></span>';
+      } else {
+        dh += '<span class="cal-dot" style="background:' + ch.color + '"></span>';
+      }
+    }
+    document.getElementById("dots-" + d).innerHTML = dh;
+  }
+
+  /* 주차별 카드 */
+  for (var w = 1; w <= 4; w++) {
+    var cnt = wks[w - 1];
+    var card = document.getElementById("wk-card-" + w);
+    var st = document.getElementById("wk-st-" + w);
+    var fill = document.getElementById("wk-bar-" + w);
+    var cCls = "m25-panel s3-wk-card";
+    if (w === info.week) { cCls += " is-cur"; }
+    if (cnt > CAP_REF) { cCls += " is-over"; }
+    card.className = cCls;
+    document.getElementById("wk-" + w).textContent = cnt + " / " + CAP_REF + "회";
+    if (cnt > CAP_REF) {
+      st.textContent = "+" + (cnt - CAP_REF) + " 초과";
+      st.className = "s3-wk-st is-over";
+      fill.className = "s3-wk-fill is-over";
+    } else if (cnt === CAP_REF) {
+      st.textContent = "경계";
+      st.className = "s3-wk-st is-edge";
+      fill.className = "s3-wk-fill is-edge";
+    } else {
+      st.textContent = "안전";
+      st.className = "s3-wk-st";
+      fill.className = "s3-wk-fill";
+    }
+    fill.style.transform = "scaleX(" + Math.min(1, cnt / 10) + ")";
+  }
+
+  /* 추가 문자 단추 */
+  var addBtn = document.getElementById("btn-extra-sms");
+  if (S.extraSms) {
+    addBtn.className = "m25-btn is-danger";
+    addBtn.textContent = "✓ 둘째 주 할인 문자 추가됨 (4/16 금 3번째 알림) — 빼기";
+  } else {
+    addBtn.className = "m25-btn is-gold";
+    addBtn.textContent = "+ 둘째 주 할인 문자 한 번 더 넣기 (4/16 금)";
+  }
+
+  /* 휴대폰 머리·상태바 */
+  var lastEv = until.length ? until[until.length - 1] : null;
+  document.getElementById("phone-clock").textContent = lastEv ? lastEv.time : "09:00";
+
+  var wkBadge = document.getElementById("phone-wk-badge");
+  var footStatus = document.getElementById("phone-status");
+  if (curWkCnt > CAP_REF) {
+    wkBadge.className = "m25-pill m25-pill-red num";
+    wkBadge.textContent = info.week + "주차 " + curWkCnt + " / " + CAP_REF + "회 초과";
+    footStatus.className = "m25-pill m25-pill-red";
+    footStatus.textContent = "상한 초과";
+  } else if (curWkCnt === CAP_REF) {
+    wkBadge.className = "m25-pill m25-pill-warn num";
+    wkBadge.textContent = info.week + "주차 " + curWkCnt + " / " + CAP_REF + "회";
+    footStatus.className = "m25-pill m25-pill-warn";
+    footStatus.textContent = "상한 경계";
+  } else {
+    wkBadge.className = "m25-pill m25-pill-ok num";
+    wkBadge.textContent = info.week + "주차 " + curWkCnt + " / " + CAP_REF + "회";
+    footStatus.className = "m25-pill m25-pill-ok";
+    footStatus.textContent = "상한 이내";
+  }
+
+  /* 휴대폰 메시지 창 (최대 3건 표시 — 넘침 0 보장) */
+  var maxOffset = Math.max(0, until.length - 3);
+  if (S.pageOffset > maxOffset) { S.pageOffset = maxOffset; }
+  if (S.pageOffset < 0) { S.pageOffset = 0; }
+  var endIdx = until.length - S.pageOffset;
+  var startIdx = Math.max(0, endIdx - 3);
+  var slice = until.slice(startIdx, endIdx);
+
+  var histBar = document.getElementById("hist-bar");
+  if (until.length <= 3) {
+    histBar.style.display = "none";
+  } else {
+    histBar.style.display = "flex";
+    var hiddenAbove = startIdx;
+    document.getElementById("prev-summary").textContent =
+      hiddenAbove > 0 ? ("이전 수신 " + hiddenAbove + "건 더 있음") : "가장 처음 수신 내역";
+    document.getElementById("btn-older").disabled = (S.pageOffset >= maxOffset);
+    document.getElementById("btn-newer").disabled = (S.pageOffset <= 0);
+  }
+
+  var sepCls = "m25-date-sep-pill num";
+  var sepText = "";
+  if (S.pageOffset > 0 && slice.length > 0) {
+    var firstD = M25.DATA.days[slice[0].day - 1].shortDate;
+    var lastD = M25.DATA.days[slice[slice.length - 1].day - 1].shortDate;
+    sepText = "이전 수신 " + firstD + (firstD === lastD ? "" : " ~ " + lastD) + " (" + (startIdx + 1) + "~" + endIdx + " / " + until.length + "건)";
+  } else if (today.length >= 3) {
+    sepCls = "m25-date-sep-pill is-over num";
+    sepText = info.fullLabel + " · 오늘 " + today.length + "건 (과밀)";
+  } else if (today.length > 0) {
+    sepText = info.fullLabel + " · 오늘 " + today.length + "건";
+  } else {
+    sepText = info.fullLabel + " · 오늘 0건 (최근 수신)";
+  }
+  var sepHtml = '<div class="m25-date-sep"><span class="' + sepCls + '" id="day-sep-pill">' + sepText + '</span></div>';
+
+  var sepInserted = false;
+  var listHtml = "";
+  if (S.pageOffset > 0 || today.length === 0) {
+    listHtml += sepHtml;
+    sepInserted = true;
+  }
+  for (var m = 0; m < slice.length; m++) {
+    var ev = slice[m];
+    if (!sepInserted && ev.day === S.day) {
+      listHtml += sepHtml;
+      sepInserted = true;
+    }
+    var chObj = M25.DATA.chMap[ev.ch];
+    var dObj = M25.DATA.days[ev.day - 1];
+    var isExtra = Boolean(ev.extra);
+    var mCls = "m25-bubble-in s3-msg" + (isExtra ? " is-alert m25-pop" : "");
+    var borderCol = isExtra ? "#C81E3A" : chObj.color;
+    listHtml += '<div class="' + mCls + '" style="border-left-color:' + borderCol + '">';
+    listHtml += '<div class="s3-msg-meta" data-micro>';
+    listHtml += '<span class="s3-msg-ch">' + chObj.name + '</span>';
+    if (isExtra) { listHtml += '<span class="s3-msg-tag">같은 날 3번째</span>'; }
+    listHtml += '<span class="s3-msg-time">' + dObj.shortDate + ' ' + ev.time + '</span>';
+    listHtml += '</div>';
+    listHtml += '<div class="s3-msg-body">' + ev.text + '</div>';
+    listHtml += '</div>';
+  }
+  if (!sepInserted) { listHtml = sepHtml + listHtml; }
+  document.getElementById("msg-list").innerHTML = listHtml;
+
+  document.getElementById("today-cnt").textContent = String(today.length);
+  document.getElementById("wk-cnt").textContent = String(curWkCnt);
+}
+
+function setDay(d, persist) {
+  var clamped = Math.max(1, Math.min(28, Math.round(d)));
+  S.day = clamped;
+  S.pageOffset = 0;
+  if (persist) { PH.keep("day", S.day); }
+  render();
+}
+
+buildCalendar();
+buildWeekCards();
+render();
+
+/* 버튼 이벤트 */
+document.getElementById("day-prev").addEventListener("click", function () { setDay(S.day - 1, true); });
+document.getElementById("day-next").addEventListener("click", function () { setDay(S.day + 1, true); });
+document.getElementById("jump-1").addEventListener("click", function () { setDay(1, true); });
+document.getElementById("jump-12").addEventListener("click", function () { setDay(12, true); });
+document.getElementById("jump-28").addEventListener("click", function () { setDay(28, true); });
+
+document.getElementById("cal-grid").addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("button[data-day]");
+  if (b) { setDay(Number(b.dataset.day), true); }
+});
+
+document.getElementById("btn-extra-sms").addEventListener("click", function () {
+  S.extraSms = !S.extraSms;
+  if (S.extraSms && S.day < 12) { S.day = 12; }
+  S.pageOffset = 0;
+  PH.keep("extraSms", S.extraSms);
+  PH.keep("day", S.day);
+  M25.shSet("extraSms", S.extraSms);
+  render();
+});
+
+document.getElementById("btn-reset-3").addEventListener("click", function () {
+  S.day = 12;
+  S.extraSms = false;
+  S.pageOffset = 0;
+  PH.keep("day", null);
+  PH.keep("extraSms", null);
+  M25.shSet("extraSms", false);
+  render();
+});
+
+document.getElementById("btn-older").addEventListener("click", function () { S.pageOffset += 1; render(); });
+document.getElementById("btn-newer").addEventListener("click", function () { S.pageOffset -= 1; render(); });
+
+/* 시간 끌기 막대 (deck-rules.md 5절: 4px 초과 이동 시 setPointerCapture, pointerup 에서만 PH.keep) */
+(function () {
+  var track = document.getElementById("scrubber-track");
+  var dragging = false;
+  var captured = false;
+  var startX = 0;
+
+  function xToDay(clientX) {
+    var r = track.getBoundingClientRect();
+    var p = (clientX - r.left) / Math.max(1, r.width);
+    return Math.max(1, Math.min(28, Math.round(p * 27) + 1));
+  }
+
+  track.addEventListener("pointerdown", function (e) {
+    dragging = true;
+    captured = false;
+    startX = e.clientX;
+    setDay(xToDay(e.clientX), false);
+  });
+
+  track.addEventListener("pointermove", function (e) {
+    if (!dragging) { return; }
+    if (!captured && Math.abs(e.clientX - startX) > 4) {
+      captured = true;
+      try { track.setPointerCapture(e.pointerId); } catch (err) { }
+    }
+    setDay(xToDay(e.clientX), false);
+  });
+
+  function finish(e) {
+    if (!dragging) { return; }
+    dragging = false;
+    captured = false;
+    try { track.releasePointerCapture(e.pointerId); } catch (err) { }
+    setDay(xToDay(e.clientX), true);
+  }
+
+  function cancelDrag() {
+    dragging = false;
+    captured = false;
+  }
+
+  window.addEventListener("pointerup", finish);
+  window.addEventListener("pointercancel", cancelDrag);
+  PH.onHide(cancelDrag);
+})();
+
+PH.onShow(function () { render(); });
+
+/* 확인 식용 전수 점검 (1~28일 x 추가문자 false/true) */
+M25.sweepDays = function () {
+  var origDay = S.day, origExtra = S.extraSms, origOff = S.pageOffset;
+  var ok = true;
+  for (var ex = 0; ex < 2; ex++) {
+    S.extraSms = (ex === 1);
+    for (var d = 1; d <= 28; d++) {
+      S.day = d;
+      S.pageOffset = 0;
+      render();
+      if (M25.checkLayout() !== "ovx=0;ovy=0;small=0;lap=0") { ok = false; break; }
+    }
+    if (!ok) { break; }
+  }
+  S.day = origDay;
+  S.extraSms = origExtra;
+  S.pageOffset = origOff;
+  render();
+  return ok ? "ok28" : "fail";
+};
+</script>
+</body>
+</html>

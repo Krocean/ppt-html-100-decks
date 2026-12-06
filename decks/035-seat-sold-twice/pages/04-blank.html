@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>고친 것 셋</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.swbtn {
+  position: absolute;
+  left: 40px;
+  width: 600px;
+  height: 116px;
+  border: 2px solid var(--ink);
+  padding: 8px 12px;
+  text-align: left;
+  display: block;
+  background: var(--bg);
+  color: var(--ink);
+}
+#swLock { top: 108px; }
+#swGate { top: 236px; }
+#swLimit { top: 364px; }
+
+.swbtn.on {
+  background: var(--mark);
+  color: var(--ink);
+}
+.swbtn.off {
+  background: var(--bg);
+  color: var(--ink);
+}
+.swbtn:hover:not(:disabled) {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+.swbtn.on:hover:not(:disabled) {
+  background: var(--mark);
+  color: var(--ink);
+}
+.swbtn.off:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--ink);
+}
+.sw-c {
+  height: 32px;
+  line-height: 32px;
+  white-space: pre;
+}
+.swbtn.off .sw-code {
+  color: var(--grey);
+  text-decoration: line-through;
+}
+.sw-t {
+  height: 32px;
+  line-height: 32px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sw-d {
+  height: 32px;
+  line-height: 32px;
+  white-space: nowrap;
+}
+
+#now {
+  position: absolute;
+  left: 40px;
+  top: 500px;
+  width: 600px;
+  height: 26px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+#cost {
+  position: absolute;
+  left: 40px;
+  top: 530px;
+  width: 600px;
+  height: 26px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+
+#tb {
+  position: absolute;
+  left: 680px;
+  top: 108px;
+  width: 560px;
+  height: 412px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+}
+.tb-cap {
+  height: 36px;
+  line-height: 36px;
+  padding: 0 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tb-tbl {
+  width: 556px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.tb-tbl th {
+  height: 36px;
+  padding: 0 12px;
+  font-weight: 700;
+  text-align: right;
+  border-bottom: 2px solid var(--ink);
+  white-space: nowrap;
+}
+.tb-tbl th:first-child {
+  text-align: left;
+}
+.tb-tbl td {
+  height: 56px;
+  padding: 0 12px;
+  border-bottom: 2px solid var(--ink);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.tb-tbl tr:last-child td {
+  border-bottom: 0;
+}
+.tb-tbl td.nm {
+  font-size: 18px;
+  font-weight: 400;
+  text-align: left;
+}
+.tb-tbl td.val {
+  font-size: 28px;
+  font-weight: 700;
+  text-align: right;
+}
+.tb-tbl td.bad {
+  background: var(--red);
+  color: var(--bg);
+}
+
+#f2 {
+  position: absolute;
+  left: 40px;
+  top: 648px;
+  height: 26px;
+  line-height: 26px;
+  color: var(--grey);
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<nav id="nav" data-box></nav>
+<button type="button" id="reset" data-box data-fit>처음으로</button>
+<h1 class="title" data-box data-fit>세 줄을 더했습니다. 한 줄마다 숫자 하나가 0이 됩니다</h1>
+
+<button type="button" class="swbtn on" id="swLock" role="switch" aria-checked="true" data-box>
+  <div class="sw-c" data-fit><span class="sw-pre">04 [x]  </span><span class="sw-code">await tx.lock(no);</span></div>
+  <div class="sw-t" data-fit>잠금 · 9/5 배포</div>
+  <div class="sw-d" data-fit>좌석 한 칸 단위. 읽기부터 커밋까지 쥔다.</div>
+</button>
+
+<button type="button" class="swbtn on" id="swGate" role="switch" aria-checked="true" data-box>
+  <div class="sw-c" data-fit><span class="sw-pre">02 [x]  </span><span class="sw-code">await gate.wait(user);</span></div>
+  <div class="sw-t" data-fit>대기열 · 9/11 배포</div>
+  <div class="sw-d" data-fit>한 번에 5명만 통과. DB 연결 수와 같은 값.</div>
+</button>
+
+<button type="button" class="swbtn on" id="swLimit" role="switch" aria-checked="true" data-box>
+  <div class="sw-c" data-fit><span class="sw-pre">09 [x]  </span><span class="sw-code">expire(no, user, PAY_LIMIT);</span></div>
+  <div class="sw-t" data-fit>결제 제한 시간 · 9/18 배포</div>
+  <div class="sw-d" data-fit>3분 안에 결제하지 않으면 좌석을 놓는다.</div>
+</button>
+
+<div id="now" data-box data-fit></div>
+<div id="cost" data-box data-fit></div>
+
+<div id="tb" data-box>
+  <div class="tb-cap" data-fit>200명 동시 예매 · 씨앗 14883</div>
+  <table class="tb-tbl">
+    <colgroup><col style="width:216px"><col style="width:170px"><col style="width:170px"></colgroup>
+    <thead>
+      <tr><th></th><th data-fit>사고 당시</th><th data-fit>지금 조합</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="nm" data-fit>겹친 좌석</td><td class="val" id="b1" data-fit></td><td class="val" id="v1" data-fit></td></tr>
+      <tr><td class="nm" data-fit>시간 초과</td><td class="val" id="b2" data-fit></td><td class="val" id="v2" data-fit></td></tr>
+      <tr><td class="nm" data-fit>미결제 좌석</td><td class="val" id="b3" data-fit></td><td class="val" id="v3" data-fit></td></tr>
+      <tr><td class="nm" data-fit>표 / 168석</td><td class="val" id="b4" data-fit></td><td class="val" id="v4" data-fit></td></tr>
+      <tr><td class="nm" data-fit>응답 95% 지점</td><td class="val" id="b5" data-fit></td><td class="val" id="v5" data-fit></td></tr>
+      <tr><td class="nm" data-fit>모두 응답받기까지</td><td class="val" id="b6" data-fit></td><td class="val" id="v6" data-fit></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="f2" data-box data-fit>PAY_LIMIT: 운영 3분, 이 축소판 1.5초(1/120).</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D35.nav(4);
+
+var DATA = {
+  names: ["lock", "gate", "limit"],
+  ids: ["swLock", "swGate", "swLimit"],
+  nums: ["04", "02", "09"],
+  sims: {}
+};
+
+(function precompute() {
+  var l, g, m, key;
+  for (l = 0; l <= 1; l++) {
+    for (g = 0; g <= 1; g++) {
+      for (m = 0; m <= 1; m++) {
+        key = "" + l + g + m;
+        DATA.sims[key] = D35.sim({ n: 200, seed: D35.SEED0, gate: g, lock: l, check: 1, limit: m });
+      }
+    }
+  }
+}());
+
+var S = { on: [1, 1, 1] };
+var elSw = DATA.ids.map(function (id) { return document.getElementById(id); });
+var elB = [1, 2, 3, 4, 5, 6].map(function (n) { return document.getElementById("b" + n); });
+var elV = [1, 2, 3, 4, 5, 6].map(function (n) { return document.getElementById("v" + n); });
+var elNow = document.getElementById("now");
+var elCost = document.getElementById("cost");
+
+function valsOf(r) {
+  return [
+    String(r.dup),
+    String(r.timeouts),
+    String(r.unpaid),
+    String(r.tickets),
+    r.p95 + "ms",
+    (r.firstDone / 1000).toFixed(3) + "초"
+  ];
+}
+
+function render() {
+  var base = DATA.sims["000"], cur = DATA.sims[S.on.join("")];
+  var bv = valsOf(base), cv = valsOf(cur), i, nz = [], diff;
+
+  for (i = 0; i < 3; i++) {
+    elSw[i].className = S.on[i] ? "swbtn on" : "swbtn off";
+    elSw[i].setAttribute("aria-checked", S.on[i] ? "true" : "false");
+    elSw[i].querySelector(".sw-pre").textContent = DATA.nums[i] + (S.on[i] ? " [x]  " : " [ ]  ");
+  }
+  for (i = 0; i < 6; i++) {
+    elB[i].textContent = bv[i];
+    elV[i].textContent = cv[i];
+  }
+  elV[0].className = cur.dup >= 1 ? "val bad" : "val";
+  elV[1].className = cur.timeouts >= 1 ? "val bad" : "val";
+  elV[2].className = cur.unpaid >= 1 ? "val bad" : "val";
+
+  if (cur.dup >= 1) { nz.push("겹친 좌석 " + cur.dup); }
+  if (cur.timeouts >= 1) { nz.push("시간 초과 " + cur.timeouts); }
+  if (cur.unpaid >= 1) { nz.push("미결제 좌석 " + cur.unpaid); }
+  elNow.textContent = "지금 0이 아닌 것: " + (nz.length ? nz.join(" · ") : "없음");
+
+  diff = cur.p95 - base.p95;
+  elCost.textContent = "치른 값: 응답 95% 지점 " + base.p95 + "ms → " + cur.p95 + "ms (" + (diff >= 0 ? "+" : "") + diff + "ms)";
+}
+
+function applyParams(o) {
+  var offs, i, idx;
+  S.on = [1, 1, 1];
+  if (o.off) {
+    offs = String(o.off).split(",");
+    for (i = 0; i < offs.length; i++) {
+      idx = DATA.names.indexOf(offs[i].replace(/^\s+|\s+$/g, ""));
+      if (idx >= 0) { S.on[idx] = 0; }
+    }
+  }
+  render();
+}
+
+elSw.forEach(function (btn, idx) {
+  btn.addEventListener("click", function () {
+    S.on[idx] = S.on[idx] ? 0 : 1;
+    PH.keep("on", S.on.slice());
+    render();
+  });
+});
+
+document.getElementById("reset").addEventListener("click", function () {
+  S.on = [1, 1, 1];
+  PH.keep("on", null);
+  render();
+});
+
+D35.go = function (str) {
+  applyParams(D35.parse(str));
+};
+
+D35.row = function (which) {
+  var arr = which === "b" ? elB : elV;
+  return arr.map(function (el) { return el.textContent; }).join("/");
+};
+
+D35.sweep = function () {
+  var total = 0, bad = 0, m, offs, i;
+  for (m = 0; m < 8; m++) {
+    offs = [];
+    for (i = 0; i < 3; i++) { if (!(m & (1 << i))) { offs.push(DATA.names[i]); } }
+    D35.go(offs.length ? "off=" + offs.join(",") : "");
+    total++;
+    if (D35.lay() !== "fit=0 over=0 out=0 small=0 sw=1280") { bad++; }
+  }
+  return "states=" + total + " bad=" + bad;
+};
+
+PH.onShow(function () { render(); });
+
+var initStart = D35.start();
+if (initStart) {
+  applyParams(initStart);
+} else {
+  var kept = PH.kept("on", null), k;
+  if (Array.isArray(kept) && kept.length === 3) {
+    for (k = 0; k < 3; k++) { S.on[k] = kept[k] ? 1 : 0; }
+  }
+  render();
+}
+</script>
+</body>
+</html>

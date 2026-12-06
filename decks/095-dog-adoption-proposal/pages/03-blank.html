@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>반대 카드와 실시간 각서</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.s3-wrap {
+  display: flex;
+  gap: 16px;
+  width: 1208px;
+  height: 576px;
+}
+
+.s3-left {
+  width: 780px;
+  height: 576px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-grid {
+  width: 780px;
+  height: 464px;
+  display: grid;
+  grid-template-columns: repeat(3, 252px);
+  grid-template-rows: repeat(3, 148px);
+  gap: 10px 12px;
+}
+
+.flip-card {
+  width: 252px;
+  height: 148px;
+  perspective: 900px;
+}
+
+.card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.48s cubic-bezier(.22, .72, .2, 1);
+}
+
+.flip-card.is-flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 2px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.card-front {
+  background: var(--d-paper);
+  border: 1.5px solid var(--d-ink);
+  width: 100%;
+  height: 100%;
+}
+
+.card-front:hover {
+  background: var(--d-bg2);
+}
+
+.cf-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  line-height: 1.2;
+  color: var(--d-ink2);
+  width: 100%;
+}
+
+.cf-num {
+  font-family: var(--d-serif);
+  font-weight: 700;
+  color: var(--d-ink);
+}
+
+.cf-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--d-ink);
+  width: 100%;
+}
+
+.cf-cta {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--d-stamp-ink);
+  width: 100%;
+}
+
+.card-back {
+  background: var(--d-ok-soft);
+  border: 2px solid var(--d-ok);
+  transform: rotateY(180deg);
+}
+
+.flip-card.is-active .card-back {
+  border-color: var(--d-stamp);
+  background: #FFFDF8;
+}
+
+.cb-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.cb-badge {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--d-ok-ink);
+}
+
+.btn-unflip {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--d-ink2);
+  border-radius: 2px;
+  background: var(--d-paper);
+  color: var(--d-ink2);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.btn-unflip:hover { background: var(--d-bg2); }
+
+.cb-punch {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--d-ink);
+  cursor: pointer;
+}
+
+.cb-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-ref {
+  height: 30px;
+  padding: 0 10px;
+  border: 1.5px solid var(--d-navy);
+  border-radius: 2px;
+  background: var(--d-navy-soft);
+  color: var(--d-navy);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.btn-ref:hover { background: #D7E3F0; }
+
+/* 10번째 빈 카드 구역 */
+.extra-box {
+  width: 780px;
+  height: 100px;
+  background: var(--d-paper);
+  border: 1.5px dashed var(--d-navy);
+  border-radius: 2px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.extra-row1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+}
+
+.extra-label {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-navy);
+  white-space: nowrap;
+}
+
+#extra-in {
+  flex: 1;
+  height: 36px;
+  padding: 0 10px;
+  border: 1.5px solid var(--d-ink);
+  border-radius: 2px;
+  background: var(--d-bg);
+  font-size: 18px;
+  color: var(--d-ink);
+}
+
+#extra-in:focus {
+  outline: 2px solid var(--d-navy);
+  background: var(--d-paper);
+}
+
+#btn-add-extra {
+  height: 36px;
+  padding: 0 14px;
+}
+
+.extra-row2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+}
+
+.extra-chip {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--d-navy);
+  border-radius: 2px;
+  background: var(--d-navy-soft);
+  color: var(--d-navy);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.extra-chip:hover { background: #D7E3F0; }
+.extra-chip.is-on {
+  background: var(--d-navy);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+#extra-hint {
+  font-size: 18px;
+  color: var(--d-stamp-ink);
+  font-weight: 500;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* 오른쪽 패널: 상세 답변 + 실시간 각서 */
+.s3-right {
+  width: 412px;
+  height: 576px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-box {
+  width: 412px;
+  height: 168px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 30px;
+  border-bottom: 1px solid var(--d-rule);
+  padding-bottom: 4px;
+}
+
+.detail-title {
+  font-family: var(--d-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-ink);
+  white-space: nowrap;
+}
+
+.detail-body {
+  font-size: 18px;
+  line-height: 1.38;
+  color: var(--d-ink);
+  margin: 4px 0 0 0;
+  flex: 1;
+}
+
+.pledge-live {
+  width: 412px;
+  height: 396px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pledge-head {
+  height: 36px;
+  background: var(--d-bg2);
+  border-bottom: 1.5px solid var(--d-ink);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 36px;
+}
+
+.pledge-head-title {
+  font-family: var(--d-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-ink);
+}
+
+#clause-count {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-stamp-ink);
+}
+
+.pledge-body {
+  flex: 1;
+  padding: 6px 10px;
+  position: relative;
+}
+
+#clause-empty {
+  padding: 20px 6px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--d-ink2);
+}
+
+#clause-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clause-item {
+  height: 34px;
+  border-bottom: 1px solid var(--d-rule);
+  display: flex;
+  align-items: center;
+}
+
+.clause-item:last-child { border-bottom: none; }
+
+.clause-item.is-fresh {
+  animation: clauseDrop 0.32s ease-out backwards;
+}
+
+@keyframes clauseDrop {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+
+.clause-btn {
+  width: 100%;
+  height: 32px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--d-ink);
+  white-space: nowrap;
+}
+
+.clause-btn:hover { background: var(--d-bg2); }
+.clause-item.is-active .clause-btn {
+  background: var(--d-stamp-soft);
+  color: var(--d-stamp-ink);
+  font-weight: 700;
+}
+
+.cl-no {
+  font-family: var(--d-serif);
+  font-weight: 700;
+  color: var(--d-navy);
+  flex-shrink: 0;
+}
+
+.clause-item.is-active .cl-no { color: var(--d-stamp-ink); }
+</style>
+</head>
+<body>
+<div class="doc-sheet">
+  <header class="doc-head">
+    <div class="doc-head-left">
+      <div class="doc-meta num">가정-2026-제095호 · 3 / 8면 · 질의 및 반박</div>
+      <h1 class="doc-title">반대 카드를 뒤집는 순간, 각서 조항이 한 줄씩 쌓입니다</h1>
+    </div>
+    <div class="doc-actions">
+      <button type="button" id="btn-flip-all" class="btn btn-soft">모두 펼치기</button>
+      <button type="button" id="btn-reset" class="btn">처음으로</button>
+      <button type="button" class="btn btn-primary" data-goto="7">7장 각서로 →</button>
+    </div>
+  </header>
+
+  <main class="doc-main">
+    <div class="s3-wrap">
+      <section class="s3-left">
+        <div id="card-grid" class="card-grid"></div>
+        <div id="extra-box" class="extra-box">
+          <div class="extra-row1">
+            <label for="extra-in" class="extra-label">현장 추가(10번)</label>
+            <input id="extra-in" type="text" maxlength="36" autocomplete="off" spellcheck="false" placeholder="카드에 없는 반대를 받아 적으세요">
+            <button type="button" id="btn-add-extra" class="btn btn-navy">각서에 추가</button>
+          </div>
+          <div class="extra-row2">
+            <button type="button" class="extra-chip" data-preset="0">알레르기?</button>
+            <button type="button" class="extra-chip" data-preset="1">가구 파손?</button>
+            <button type="button" class="extra-chip" data-preset="2">목욕·미용?</button>
+            <button type="button" class="extra-chip" data-preset="3">질리면?</button>
+            <span id="extra-hint"></span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="s3-right">
+        <div id="detail-box" class="box detail-box">
+          <div class="detail-head">
+            <span id="detail-title" class="detail-title">반대 사유 상세 답변</span>
+            <button type="button" id="detail-goto" class="btn-ref" style="display:none"></button>
+          </div>
+          <p id="detail-body" class="detail-body">부모님께서 먼저 꺼내신 반대 카드를 왼쪽에서 눌러 주세요. 답과 함께 아래 각서에 조항이 한 줄씩 내려앉습니다.</p>
+        </div>
+
+        <div id="pledge-live" class="box pledge-live">
+          <div class="pledge-head">
+            <span class="pledge-head-title">실시간 각서 조항</span>
+            <span id="clause-count" class="num">0 / 10조</span>
+          </div>
+          <div class="pledge-body">
+            <div id="clause-empty">아직 확정된 조항이 없습니다. 반대 카드를 뒤집거나 10번 추가란에 입력하면 순서대로 쌓입니다.</div>
+            <ol id="clause-list"></ol>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="doc-foot">
+    <span class="doc-foot-note">발신: 윤씨 가정생활위원회 기안자 윤서연 · 뒤집은 순서대로 7장 각서에 자동 편입됩니다.</span>
+    <span class="doc-decor">210㎜×297㎜(백상지 80g/㎡)</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  flipped: [],
+  extra: { text: "", preset: -1 },
+  activeId: "",
+  freshId: "",
+  armed: "",
+  hint: "",
+  params: D95.clone(D95.DEFAULT_PARAMS)
+};
+
+function loadState() {
+  var keptF = PH.kept("flipped", null);
+  var shF = D95.shGet("flipped", null);
+  var rawF = Array.isArray(keptF) ? keptF : (Array.isArray(shF) ? shF : []);
+  S.flipped = rawF.filter(function (id) { return id === "c10" || D95.cardById(id) !== null; });
+
+  var keptE = PH.kept("extra", null);
+  var shE = D95.shGet("extra", null);
+  var rawE = keptE || shE || { text: "", preset: -1 };
+  S.extra = { text: String(rawE.text || ""), preset: typeof rawE.preset === "number" ? rawE.preset : -1 };
+  if (S.flipped.indexOf("c10") < 0) { S.extra = { text: "", preset: -1 }; }
+
+  S.params = D95.syncedParams(D95.shGet("params", null), D95.shGet("edited", null));
+  if (S.flipped.length > 0 && S.flipped.indexOf(S.activeId) < 0) {
+    S.activeId = S.flipped[S.flipped.length - 1];
+  } else if (S.flipped.length === 0) {
+    S.activeId = "";
+  }
+}
+
+function saveState() {
+  PH.keep("flipped", S.flipped);
+  PH.keep("extra", S.extra);
+  D95.shSet("flipped", S.flipped);
+  D95.shSet("extra", S.extra);
+}
+
+var gridEl = document.getElementById("card-grid");
+var extraIn = document.getElementById("extra-in");
+var extraHint = document.getElementById("extra-hint");
+var detailTitle = document.getElementById("detail-title");
+var detailBody = document.getElementById("detail-body");
+var detailGoto = document.getElementById("detail-goto");
+var clauseCount = document.getElementById("clause-count");
+var clauseEmpty = document.getElementById("clause-empty");
+var clauseList = document.getElementById("clause-list");
+var btnReset = document.getElementById("btn-reset");
+var cardNodes = {};
+
+function buildGrid() {
+  var html = "";
+  for (var i = 0; i < D95.DATA.cards.length; i++) {
+    var c = D95.DATA.cards[i];
+    html +=
+      '<div class="flip-card" data-id="' + c.id + '">' +
+        '<div class="card-inner">' +
+          '<button type="button" class="card-face card-front" data-flip="' + c.id + '">' +
+            '<div class="cf-top"><span class="cf-num num">#' + c.num + '</span><span>' + c.who + '</span></div>' +
+            '<div class="cf-title">' + c.short + '</div>' +
+            '<div class="cf-cta">눌러서 답 보기 ↻</div>' +
+          '</button>' +
+          '<div class="card-face card-back" data-focus="' + c.id + '">' +
+            '<div class="cb-top">' +
+              '<span class="cb-badge" data-badge="' + c.id + '">편입 완료</span>' +
+              '<button type="button" class="btn-unflip" data-unflip="' + c.id + '">덮기</button>' +
+            '</div>' +
+            '<div class="cb-punch">' + c.punch + '</div>' +
+            '<div class="cb-foot">' +
+              '<button type="button" class="btn-ref" data-goto="' + c.goto + '">' + c.gotoLabel + ' →</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+  gridEl.innerHTML = html;
+  var cards = gridEl.querySelectorAll(".flip-card");
+  for (var j = 0; j < cards.length; j++) {
+    cardNodes[cards[j].getAttribute("data-id")] = cards[j];
+  }
+}
+
+function render() {
+  var i, id, idx, cardEl, badgeEl;
+  for (i = 0; i < D95.DATA.cards.length; i++) {
+    id = D95.DATA.cards[i].id;
+    idx = S.flipped.indexOf(id);
+    cardEl = cardNodes[id];
+    if (!cardEl) { continue; }
+    cardEl.classList.toggle("is-flipped", idx >= 0);
+    cardEl.classList.toggle("is-active", S.activeId === id);
+    badgeEl = cardEl.querySelector("[data-badge]");
+    if (badgeEl) {
+      badgeEl.textContent = idx >= 0 ? ("제" + (idx + 1) + "조 편입 ✓") : "편입 완료";
+    }
+  }
+
+  var chips = document.querySelectorAll(".extra-chip");
+  for (i = 0; i < chips.length; i++) {
+    var pr = Number(chips[i].getAttribute("data-preset"));
+    chips[i].classList.toggle("is-on", S.flipped.indexOf("c10") >= 0 && S.extra.preset === pr);
+  }
+  extraHint.textContent = S.hint;
+
+  if (!S.activeId) {
+    detailTitle.textContent = "반대 사유 상세 답변";
+    detailBody.textContent = "부모님께서 먼저 꺼내신 반대 카드를 왼쪽에서 눌러 주세요. 답과 함께 아래 각서에 조항이 한 줄씩 내려앉습니다.";
+    detailGoto.style.display = "none";
+  } else if (S.activeId === "c10") {
+    var exCl = D95.clause("c10", S.params, S.extra);
+    detailTitle.textContent = "10 · 현장 추가 반대";
+    detailBody.textContent = "현장 안건이 각서에 편입되었습니다. 합의 문구: " + exCl.fullLine;
+    detailGoto.style.display = "none";
+  } else {
+    var c = D95.cardById(S.activeId);
+    detailTitle.textContent = c.num + " · " + c.short;
+    detailBody.textContent = c.answer;
+    detailGoto.textContent = c.gotoLabel + " →";
+    detailGoto.setAttribute("data-goto", String(c.goto));
+    detailGoto.style.display = "inline-flex";
+  }
+
+  clauseCount.textContent = S.flipped.length + " / 10조";
+  clauseEmpty.style.display = S.flipped.length === 0 ? "block" : "none";
+
+  var listHtml = "";
+  for (i = 0; i < S.flipped.length; i++) {
+    id = S.flipped[i];
+    var cl = D95.clause(id, S.params, S.extra);
+    var cls = "clause-item";
+    if (S.activeId === id) { cls += " is-active"; }
+    if (S.freshId === id) { cls += " is-fresh"; }
+    listHtml +=
+      '<li class="' + cls + '">' +
+        '<button type="button" class="clause-btn" data-select="' + id + '">' +
+          '<span class="cl-no num">제' + (i + 1) + '조</span>' +
+          '<span>' + D95.esc(cl.shortLine) + '</span>' +
+        '</button>' +
+      '</li>';
+  }
+  clauseList.innerHTML = listHtml;
+  S.freshId = "";
+
+  btnReset.classList.toggle("btn-armed", S.armed === "reset");
+  btnReset.textContent = S.armed === "reset" ? "한 번 더 누르면 초기화" : "처음으로";
+}
+
+function disarm() {
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function flipCard(id) {
+  S.hint = "";
+  if (S.flipped.indexOf(id) < 0) {
+    S.flipped.push(id);
+    S.freshId = id;
+  }
+  S.activeId = id;
+  saveState();
+  render();
+}
+
+function unflipCard(id) {
+  var idx = S.flipped.indexOf(id);
+  if (idx >= 0) {
+    S.flipped.splice(idx, 1);
+    if (id === "c10") { S.extra = { text: "", preset: -1 }; }
+    if (S.activeId === id) {
+      S.activeId = S.flipped.length > 0 ? S.flipped[S.flipped.length - 1] : "";
+    }
+    saveState();
+    render();
+  }
+}
+
+function addExtra(text, presetIdx) {
+  var clean = String(text || "").trim().slice(0, 36);
+  if (presetIdx < 0 && !clean) {
+    S.hint = "내용을 적거나 칩을 눌러 주세요";
+    render();
+    return;
+  }
+  S.hint = "";
+  S.extra = { text: clean, preset: presetIdx };
+  if (S.flipped.indexOf("c10") < 0) {
+    S.flipped.push("c10");
+    S.freshId = "c10";
+  }
+  S.activeId = "c10";
+  saveState();
+  render();
+}
+
+gridEl.addEventListener("click", function (e) {
+  var unflipBtn = e.target.closest("[data-unflip]");
+  if (unflipBtn) {
+    e.stopPropagation();
+    unflipCard(unflipBtn.getAttribute("data-unflip"));
+    return;
+  }
+  var gotoBtn = e.target.closest("[data-goto]");
+  if (gotoBtn) { return; }
+  var frontBtn = e.target.closest("[data-flip]");
+  if (frontBtn) {
+    flipCard(frontBtn.getAttribute("data-flip"));
+    return;
+  }
+  var backBox = e.target.closest("[data-focus]");
+  if (backBox) {
+    S.activeId = backBox.getAttribute("data-focus");
+    render();
+  }
+});
+
+clauseList.addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-select]");
+  if (btn) {
+    S.activeId = btn.getAttribute("data-select");
+    render();
+  }
+});
+
+document.getElementById("btn-flip-all").addEventListener("click", function () {
+  S.hint = "";
+  for (var i = 0; i < D95.DATA.cards.length; i++) {
+    var id = D95.DATA.cards[i].id;
+    if (S.flipped.indexOf(id) < 0) { S.flipped.push(id); }
+  }
+  S.activeId = "c9";
+  saveState();
+  render();
+});
+
+document.getElementById("btn-add-extra").addEventListener("click", function () {
+  addExtra(extraIn.value, -1);
+});
+
+extraIn.addEventListener("input", function (e) {
+  if (!e.isComposing && S.hint && extraIn.value.trim()) {
+    S.hint = "";
+    extraHint.textContent = "";
+  }
+});
+
+extraIn.addEventListener("compositionend", function () {
+  if (S.hint && extraIn.value.trim()) {
+    S.hint = "";
+    extraHint.textContent = "";
+  }
+});
+
+extraIn.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+    e.preventDefault();
+    addExtra(extraIn.value, -1);
+  }
+});
+
+document.getElementById("extra-box").addEventListener("click", function (e) {
+  var chip = e.target.closest(".extra-chip");
+  if (!chip) { return; }
+  var pr = Number(chip.getAttribute("data-preset"));
+  var info = D95.DATA.extraPresets[pr];
+  extraIn.value = info ? info.label : "";
+  addExtra(info ? info.label : "", pr);
+});
+
+btnReset.addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "reset") {
+    S.flipped = [];
+    S.extra = { text: "", preset: -1 };
+    S.activeId = "";
+    S.armed = "";
+    S.hint = "";
+    extraIn.value = "";
+    PH.keep("flipped", null);
+    PH.keep("extra", null);
+    D95.shSet("flipped", []);
+    D95.shDel("extra");
+    render();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target.closest || !e.target.closest("#btn-reset"))) {
+    disarm();
+  }
+});
+
+D95.probe = function () {
+  return "count=" + S.flipped.length + ";active=" + S.activeId + ";order=" + S.flipped.join(",");
+};
+
+D95.zero = function () {
+  S.flipped = [];
+  S.extra = { text: "", preset: -1 };
+  S.activeId = "";
+  S.freshId = "";
+  S.armed = "";
+  S.hint = "";
+  extraIn.value = "";
+  PH.keep("flipped", null);
+  PH.keep("extra", null);
+  D95.clearAllShared();
+  S.params = D95.clone(D95.DEFAULT_PARAMS);
+  render();
+};
+
+buildGrid();
+loadState();
+render();
+
+PH.onShow(function () {
+  loadState();
+  render();
+});
+
+PH.onHide(function () {
+  if (S.armed) { S.armed = ""; render(); }
+});
+</script>
+</body>
+</html>

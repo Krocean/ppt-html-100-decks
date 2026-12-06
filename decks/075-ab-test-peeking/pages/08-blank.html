@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>부록: 표본 수 계산기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .stage8 {
+    padding: 16px 32px 0;
+    display: flex;
+    gap: 24px;
+    height: 550px;
+  }
+  .in-panel {
+    width: 536px;
+    height: 520px;
+    border: 3px solid var(--b-ink);
+    background: var(--b-bg2);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .in-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .in-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 900;
+  }
+  .in-val {
+    color: var(--b-blue);
+    font-variant-numeric: tabular-nums;
+  }
+  .in-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .in-ctrl .b-range { flex: 1; }
+  .sq-btn {
+    width: 38px;
+    min-height: 38px;
+    padding: 0;
+    box-shadow: none;
+  }
+  .seg-row {
+    display: flex;
+    gap: 8px;
+  }
+  .seg-row .b-btn {
+    flex: 1;
+    min-height: 38px;
+    padding: 4px 8px;
+    box-shadow: none;
+  }
+  .sc-strip {
+    border-top: 2px solid var(--b-ink);
+    padding-top: 10px;
+    display: flex;
+    gap: 8px;
+  }
+  .sc-strip .b-btn {
+    flex: 1;
+    min-height: 40px;
+    padding: 4px 6px;
+    font-size: 18px;
+    box-shadow: 2px 2px 0 var(--b-ink);
+  }
+
+  .out-panel {
+    width: 656px;
+    height: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .kpi-duo {
+    display: flex;
+    gap: 16px;
+    height: 162px;
+  }
+  .kpi-card {
+    flex: 1;
+    border: 3px solid var(--b-ink);
+    box-shadow: 4px 4px 0 var(--b-ink);
+    background: var(--b-bg);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .kpi-card.is-yellow { background: var(--b-yellow); }
+  .kpi-lbl { font-size: 18px; font-weight: 900; }
+  .kpi-big {
+    font-size: 46px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .kpi-big.is-tight { font-size: 38px; }
+  .kpi-sub { font-size: 18px; font-weight: 700; color: var(--b-ink2); font-variant-numeric: tabular-nums; }
+  .kpi-sub-blue { color: var(--b-blue); }
+
+  .svg-card {
+    height: 256px;
+    border: 3px solid var(--b-ink);
+    background: var(--b-bg);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .svg-h { font-size: 18px; font-weight: 900; }
+  #calc-svg { width: 614px; height: 194px; display: block; }
+
+  .send-bar {
+    height: 74px;
+    border: 3px solid var(--b-ink);
+    background: var(--b-ink);
+    color: var(--b-bg);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #calc-note { font-size: 18px; font-weight: 500; }
+  #btn-send-7 {
+    min-height: 44px;
+    box-shadow: none;
+    border-color: var(--b-yellow);
+  }
+</style>
+</head>
+<body>
+  <header class="b-topbar">
+    <span class="b-exp">EXP-2026-114 · 소담마켓 그로스 팀 공유회</span>
+    <span class="b-pg">08 / 08</span>
+  </header>
+  <div class="b-head">
+    <h1>다음 실험을 열기 전에, 필요한 표본과 기간을 여기서 먼저 계산해요</h1>
+  </div>
+
+  <div class="stage8">
+    <section class="in-panel">
+      <div class="in-row">
+        <div class="in-top"><span>기준 전환율 (p₁)</span><span id="p1-val" class="in-val">17%</span></div>
+        <div class="in-ctrl">
+          <button type="button" id="p1-minus" class="b-btn sq-btn" aria-label="기준 전환율 줄이기">−</button>
+          <input type="range" id="p1-range" class="b-range" min="2" max="40" step="1" value="17">
+          <button type="button" id="p1-plus" class="b-btn sq-btn" aria-label="기준 전환율 늘리기">+</button>
+        </div>
+      </div>
+
+      <div class="in-row">
+        <div class="in-top"><span>잡고 싶은 최소 차이 (MDE)</span><span id="mde-val" class="in-val">+2.5%p</span></div>
+        <div class="in-ctrl">
+          <button type="button" id="mde-minus" class="b-btn sq-btn" aria-label="최소 차이 줄이기">−</button>
+          <input type="range" id="mde-range" class="b-range" min="0.5" max="6" step="0.5" value="2.5">
+          <button type="button" id="mde-plus" class="b-btn sq-btn" aria-label="최소 차이 늘리기">+</button>
+        </div>
+      </div>
+
+      <div class="in-row">
+        <div class="in-top"><span>유의수준 (α, 양측)</span><span class="in-val">가짜 승자 허용률</span></div>
+        <div class="seg-row">
+          <button type="button" class="b-btn a-btn" data-v="0.1">10%</button>
+          <button type="button" class="b-btn a-btn is-on" data-v="0.05">5%</button>
+          <button type="button" class="b-btn a-btn" data-v="0.01">1%</button>
+        </div>
+      </div>
+
+      <div class="in-row">
+        <div class="in-top"><span>검정력 (1 − β)</span><span class="in-val">진짜 승자 발견률</span></div>
+        <div class="seg-row">
+          <button type="button" class="b-btn pw-btn is-on" data-v="0.8">80%</button>
+          <button type="button" class="b-btn pw-btn" data-v="0.9">90%</button>
+          <button type="button" class="b-btn pw-btn" data-v="0.95">95%</button>
+        </div>
+      </div>
+
+      <div class="in-row">
+        <div class="in-top"><span>안마다 하루 방문자</span><span id="tr-val" class="in-val">300명/일</span></div>
+        <div class="in-ctrl">
+          <button type="button" id="tr-minus" class="b-btn sq-btn" aria-label="방문자 줄이기">−</button>
+          <input type="range" id="tr-range" class="b-range" min="100" max="2000" step="50" value="300">
+          <button type="button" id="tr-plus" class="b-btn sq-btn" aria-label="방문자 늘리기">+</button>
+        </div>
+      </div>
+
+      <div class="sc-strip">
+        <button type="button" class="b-btn sc-btn" data-sc="ours">우리 (+2.5%p)</button>
+        <button type="button" class="b-btn sc-btn" data-sc="big">큰 (+4.0%p)</button>
+        <button type="button" class="b-btn sc-btn" data-sc="small">작은 (+1.5%p)</button>
+      </div>
+    </section>
+
+    <section class="out-panel">
+      <div class="kpi-duo">
+        <div class="kpi-card is-yellow">
+          <span class="kpi-lbl">안마다 필요한 표본</span>
+          <span id="out-n" class="kpi-big">3,747명</span>
+          <span id="out-total" class="kpi-sub">양쪽 합계 7,494명</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-lbl">최소 진행 기간</span>
+          <span id="out-days" class="kpi-big">13일</span>
+          <span id="out-rec" class="kpi-sub kpi-sub-blue">요일 맞추면 14일(2주) 권장</span>
+        </div>
+      </div>
+
+      <div class="svg-card">
+        <div class="svg-h">잡고 싶은 차이가 작을수록 표본은 제곱으로 커져요</div>
+        <svg id="calc-svg" viewBox="0 0 614 194" aria-label="최소 탐지 효과별 필요 표본 비교"></svg>
+      </div>
+
+      <div class="send-bar">
+        <span id="calc-note">표준 양측 비율 z-검정 공식 · 설정이 바뀌면 즉시 다시 셈해요</span>
+        <button type="button" id="btn-send-7" class="b-btn b-btn-yellow">7장 규칙으로 보내기</button>
+      </div>
+    </section>
+  </div>
+
+  <footer class="b-foot">
+    <span>이 덱의 회사(소담마켓)·실험 수치는 지어낸 예시예요. 표본 수는 표준 양측 비율 검정 공식으로 계산해요.</span>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  p1: Number(PH.kept("p1", 17)) || 17,
+  mde: Number(PH.kept("mde", 2.5)) || 2.5,
+  alpha: Number(PH.kept("alpha", 0.05)) || 0.05,
+  power: Number(PH.kept("power", 0.8)) || 0.8,
+  daily: Number(PH.kept("daily", 300)) || 300,
+  sent: false
+};
+if (S.p1 < 2 || S.p1 > 40) { S.p1 = 17; }
+if (S.mde < 0.5 || S.mde > 6) { S.mde = 2.5; }
+if ([0.1, 0.05, 0.01].indexOf(S.alpha) < 0) { S.alpha = 0.05; }
+if ([0.8, 0.9, 0.95].indexOf(S.power) < 0) { S.power = 0.8; }
+if (S.daily < 100 || S.daily > 2000) { S.daily = 300; }
+
+var rP1 = document.getElementById("p1-range");
+var rMde = document.getElementById("mde-range");
+var rTr = document.getElementById("tr-range");
+var svg = document.getElementById("calc-svg");
+
+function compute() {
+  var n = D75.calcSampleSize(S.p1 / 100, S.mde / 100, S.alpha, S.power);
+  var days = Math.ceil(n / S.daily);
+  var rec = Math.ceil(days / 7) * 7;
+  return { n: n, days: days, rec: rec };
+}
+
+function render() {
+  var res = compute();
+  if (Number(rP1.value) !== S.p1) { rP1.value = String(S.p1); }
+  if (Number(rMde.value) !== S.mde) { rMde.value = String(S.mde); }
+  if (Number(rTr.value) !== S.daily) { rTr.value = String(S.daily); }
+
+  document.getElementById("p1-val").textContent = S.p1 + "%";
+  document.getElementById("mde-val").textContent = "+" + S.mde.toFixed(1) + "%p";
+  document.getElementById("tr-val").textContent = D75.fmtInt(S.daily) + "명/일";
+
+  var aBtns = document.querySelectorAll(".a-btn"), i;
+  for (i = 0; i < aBtns.length; i++) {
+    aBtns[i].className = "b-btn a-btn" + (Number(aBtns[i].getAttribute("data-v")) === S.alpha ? " is-on" : "");
+  }
+  var pwBtns = document.querySelectorAll(".pw-btn");
+  for (i = 0; i < pwBtns.length; i++) {
+    pwBtns[i].className = "b-btn pw-btn" + (Number(pwBtns[i].getAttribute("data-v")) === S.power ? " is-on" : "");
+  }
+
+  var nStr = D75.fmtInt(res.n) + "명";
+  var outN = document.getElementById("out-n");
+  outN.textContent = nStr;
+  outN.className = "kpi-big" + (nStr.length > 7 ? " is-tight" : "");
+  document.getElementById("out-total").textContent = "양쪽 합계 " + D75.fmtInt(res.n * 2) + "명";
+
+  var dStr = D75.fmtInt(res.days) + "일";
+  var outD = document.getElementById("out-days");
+  outD.textContent = dStr;
+  outD.className = "kpi-big" + (dStr.length > 5 ? " is-tight" : "");
+  var wks = Math.round(res.rec / 7);
+  document.getElementById("out-rec").textContent = "요일 맞추면 " + D75.fmtInt(res.rec) + "일(" + wks + "주) 권장";
+
+  document.getElementById("btn-send-7").textContent = S.sent ? "7장으로 보냈어요 ✓" : "7장 규칙으로 보내기";
+
+  /* 3-bar comparison SVG */
+  var nBig = D75.calcSampleSize(S.p1 / 100, 0.04, S.alpha, S.power);
+  var nSmall = D75.calcSampleSize(S.p1 / 100, 0.015, S.alpha, S.power);
+  var rows = [
+    { lbl: "+4.0%p (큰 효과)", n: nBig, hi: false },
+    { lbl: "지금 (+" + S.mde.toFixed(1) + "%p)", n: res.n, hi: true },
+    { lbl: "+1.5%p (작은 개선)", n: nSmall, hi: false }
+  ];
+  var maxN = Math.max(nBig, res.n, nSmall, 1);
+  var barX = 172, maxW = 248, parts = [];
+  for (i = 0; i < 3; i++) {
+    var r = rows[i];
+    var y = 16 + i * 60;
+    var w = Math.max(12, Math.round((r.n / maxN) * maxW));
+    var dRow = Math.ceil(r.n / S.daily);
+    parts.push('<text x="0" y="' + (y + 27) + '" font-size="18" font-weight="' + (r.hi ? "900" : "700") + '" fill="#000000">' + r.lbl + '</text>');
+    parts.push('<rect x="' + barX + '" y="' + (y + 4) + '" width="' + w + '" height="34" fill="' +
+      (r.hi ? "#FFE600" : "#E6EEFF") + '" stroke="#000000" stroke-width="' + (r.hi ? "3" : "2") + '"/>');
+    parts.push('<text x="' + (barX + w + 10) + '" y="' + (y + 27) + '" font-size="18" font-weight="900" fill="#000000">' +
+      D75.fmtInt(r.n) + '명 · ' + D75.fmtInt(dRow) + '일</text>');
+  }
+  svg.innerHTML = parts.join("");
+}
+
+function saveAll() {
+  PH.keep("p1", S.p1);
+  PH.keep("mde", S.mde);
+  PH.keep("alpha", S.alpha);
+  PH.keep("power", S.power);
+  PH.keep("daily", S.daily);
+}
+
+function setP1(v, save) { S.p1 = Math.max(2, Math.min(40, Math.round(v))); S.sent = false; if (save) { saveAll(); } render(); }
+function setMde(v, save) { S.mde = Math.max(0.5, Math.min(6, Math.round(v * 2) / 2)); S.sent = false; if (save) { saveAll(); } render(); }
+function setDaily(v, save) { S.daily = Math.max(100, Math.min(2000, Math.round(v / 50) * 50)); S.sent = false; if (save) { saveAll(); } render(); }
+
+rP1.addEventListener("input", function () { setP1(Number(rP1.value), false); });
+rP1.addEventListener("change", function () { setP1(Number(rP1.value), true); });
+document.getElementById("p1-minus").addEventListener("click", function () { setP1(S.p1 - 1, true); });
+document.getElementById("p1-plus").addEventListener("click", function () { setP1(S.p1 + 1, true); });
+
+rMde.addEventListener("input", function () { setMde(Number(rMde.value), false); });
+rMde.addEventListener("change", function () { setMde(Number(rMde.value), true); });
+document.getElementById("mde-minus").addEventListener("click", function () { setMde(S.mde - 0.5, true); });
+document.getElementById("mde-plus").addEventListener("click", function () { setMde(S.mde + 0.5, true); });
+
+rTr.addEventListener("input", function () { setDaily(Number(rTr.value), false); });
+rTr.addEventListener("change", function () { setDaily(Number(rTr.value), true); });
+document.getElementById("tr-minus").addEventListener("click", function () { setDaily(S.daily - 50, true); });
+document.getElementById("tr-plus").addEventListener("click", function () { setDaily(S.daily + 50, true); });
+
+var aList = document.querySelectorAll(".a-btn");
+for (var ai = 0; ai < aList.length; ai++) {
+  aList[ai].addEventListener("click", function () { S.alpha = Number(this.getAttribute("data-v")); S.sent = false; saveAll(); render(); });
+}
+var pwList = document.querySelectorAll(".pw-btn");
+for (var pi = 0; pi < pwList.length; pi++) {
+  pwList[pi].addEventListener("click", function () { S.power = Number(this.getAttribute("data-v")); S.sent = false; saveAll(); render(); });
+}
+var scList = document.querySelectorAll(".sc-btn");
+for (var si = 0; si < scList.length; si++) {
+  scList[si].addEventListener("click", function () {
+    var sc = this.getAttribute("data-sc");
+    S.p1 = 17; S.alpha = 0.05; S.power = 0.8; S.daily = 300; S.sent = false;
+    S.mde = sc === "big" ? 4 : (sc === "small" ? 1.5 : 2.5);
+    saveAll();
+    render();
+  });
+}
+
+document.getElementById("btn-send-7").addEventListener("click", function () {
+  var res = compute();
+  D75.shSet("calcRule", { sample: res.n, days: res.rec });
+  S.sent = true;
+  render();
+});
+
+D75.zero = function () {
+  S.p1 = 17; S.mde = 2.5; S.alpha = 0.05; S.power = 0.8; S.daily = 300; S.sent = false;
+  PH.keep("p1", null); PH.keep("mde", null); PH.keep("alpha", null); PH.keep("power", null); PH.keep("daily", null);
+  render();
+};
+D75.probe = function () {
+  var res = compute();
+  return "p1=" + S.p1 + ";mde=" + S.mde + ";a=" + S.alpha + ";pw=" + S.power +
+    ";daily=" + S.daily + ";n=" + res.n + ";days=" + res.days + ";rec=" + res.rec;
+};
+
+render();
+</script>
+</body>
+</html>

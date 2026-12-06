@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>관문 넷의 날짜 정하기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .main-2 {
+    width: 1280px;
+    height: 652px;
+    padding: 16px 32px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .timeline-box {
+    width: 1216px;
+    height: 126px;
+    background: var(--d15-surface);
+    border: 1px solid var(--d15-line);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tl-head {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tl-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-ink);
+  }
+
+  .tl-gaps {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .gap-chip {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 5px;
+    border: 1px solid var(--d15-line);
+    background: var(--d15-subtle);
+    color: var(--d15-ink2);
+    font-size: 18px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .gap-chip.is-ok {
+    background: var(--d15-green-soft);
+    border-color: var(--d15-green);
+    color: var(--d15-green-ink);
+  }
+
+  .gap-chip.is-warn {
+    background: var(--d15-red-soft);
+    border-color: var(--d15-red);
+    color: var(--d15-red-ink);
+  }
+
+  .week-strip {
+    margin-top: 8px;
+    height: 62px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: 4px;
+  }
+
+  .wk-cell {
+    height: 62px;
+    border-radius: 5px;
+    border: 1px solid var(--d15-line);
+    background: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .wk-cell.is-gate {
+    background: var(--d15-blue);
+    border-color: var(--d15-blue);
+    color: #FFFFFF;
+  }
+
+  .wk-cell.is-late {
+    background: var(--d15-red);
+    border-color: var(--d15-red);
+    color: #FFFFFF;
+  }
+
+  .wk-num {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .wk-sub {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d15-ink2);
+    line-height: 1.15;
+  }
+
+  .wk-cell.is-gate .wk-sub,
+  .wk-cell.is-late .wk-sub {
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .gate-grid {
+    margin-top: 14px;
+    height: 396px;
+    display: grid;
+    grid-template-columns: repeat(4, 289px);
+    column-gap: 20px;
+  }
+
+  .gate-card {
+    width: 289px;
+    height: 396px;
+    padding: 16px;
+    background: var(--d15-surface);
+    border: 1px solid var(--d15-line);
+    border-top: 4px solid var(--d15-line2);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gate-card.is-picked {
+    border-top-color: var(--d15-blue);
+  }
+
+  .gate-card.is-warn {
+    border-top-color: var(--d15-red);
+  }
+
+  .gc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .gc-short {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-ink2);
+  }
+
+  .gc-range {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-green-ink);
+  }
+
+  .gc-name {
+    margin: 4px 0 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--d15-ink);
+    line-height: 1.25;
+  }
+
+  .gc-desc {
+    margin: 4px 0 0;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--d15-ink2);
+    line-height: 1.3;
+    min-height: 46px;
+  }
+
+  .opt-list {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .date-opt {
+    width: 100%;
+    height: 74px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--d15-line2);
+    background: var(--d15-surface);
+    color: var(--d15-ink);
+    font-family: inherit;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .date-opt:hover {
+    border-color: var(--d15-blue);
+    background: var(--d15-blue-soft);
+  }
+
+  .date-opt.is-on {
+    background: var(--d15-blue);
+    border-color: var(--d15-blue);
+    color: #FFFFFF;
+  }
+
+  .date-opt.is-on.is-late-opt {
+    background: var(--d15-red);
+    border-color: var(--d15-red);
+    color: #FFFFFF;
+  }
+
+  .do-val {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .do-sub {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--d15-ink2);
+    line-height: 1.2;
+  }
+
+  .date-opt.is-on .do-sub {
+    color: #F9FAFB;
+  }
+
+  .foot-row {
+    margin-top: 14px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #s2-summary {
+    flex: 1;
+    height: 50px;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="scorebar">
+    <div class="sb-left">
+      <div class="sb-stripe" id="s2-stripe"></div>
+      <span class="sb-num is-meta tnum">02 / 06</span>
+      <h1 class="sb-title">관문 넷의 마감일을 오늘 눌러서 못 박습니다</h1>
+    </div>
+    <div class="sb-right">
+      <div class="sb-pill"><span class="sb-lbl">확정 관문</span><span class="sb-val is-amber tnum" id="s2-done">0 / 4</span></div>
+      <div class="sb-pill"><span class="sb-lbl">최종 발송</span><span class="sb-val tnum" id="s2-launch">미정</span></div>
+    </div>
+  </header>
+
+  <main class="main-2">
+    <section class="timeline-box" aria-label="12주 일정판">
+      <div class="tl-head">
+        <span class="tl-title">12주 일정판 (2027. 3. 8. ~ 5. 28.)</span>
+        <div class="tl-gaps">
+          <span class="gap-chip tnum" id="gap-12">개발 구간 —</span>
+          <span class="gap-chip tnum" id="gap-23">시험 구간 —</span>
+          <span class="gap-chip tnum" id="gap-34">입고 구간 —</span>
+        </div>
+      </div>
+      <div class="week-strip" id="week-strip"></div>
+    </section>
+
+    <section class="gate-grid" id="gate-grid" aria-label="관문 날짜 선택"></section>
+
+    <div class="foot-row">
+      <div class="status-bar" id="s2-summary">관문마다 날짜를 눌러 정하세요. 네 곳을 다 고르면 구간 간격을 바로 셈합니다.</div>
+      <button type="button" class="btn" id="s2-std">기준안 일괄 선택</button>
+      <button type="button" class="btn" id="s2-reset">처음으로</button>
+      <button type="button" class="btn btn-primary" data-next>3장 선수 소개 →</button>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function normGates(raw) {
+  var out = { g1: "", g2: "", g3: "", g4: "" };
+  if (!raw || typeof raw !== "object") { return out; }
+  D15.DATA.gates.forEach(function (g) {
+    if (raw[g.id] && D15.DATA.gateDay[g.id + ":" + raw[g.id]]) {
+      out[g.id] = raw[g.id];
+    }
+  });
+  return out;
+}
+
+var S = {
+  gates: normGates(PH.kept("gates", null)),
+  armed: ""
+};
+D15.shSet("gates", S.gates);
+
+var elStripe = document.getElementById("s2-stripe");
+var elDone = document.getElementById("s2-done");
+var elLaunch = document.getElementById("s2-launch");
+var elStrip = document.getElementById("week-strip");
+var elGrid = document.getElementById("gate-grid");
+var elSummary = document.getElementById("s2-summary");
+var elStd = document.getElementById("s2-std");
+var elReset = document.getElementById("s2-reset");
+var elGaps = [
+  document.getElementById("gap-12"),
+  document.getElementById("gap-23"),
+  document.getElementById("gap-34")
+];
+var wkEls = {}, cardEls = {}, optEls = {};
+var armWaitId = 0;
+
+D15.DATA.weeks.forEach(function (wk) {
+  var c = document.createElement("div");
+  c.className = "wk-cell";
+  c.innerHTML = '<span class="wk-num tnum">' + wk.w + '주</span><span class="wk-sub tnum">' + wk.d + '</span>';
+  elStrip.appendChild(c);
+  wkEls[wk.w] = c;
+});
+
+D15.DATA.gates.forEach(function (g) {
+  var card = document.createElement("div");
+  card.className = "gate-card";
+  card.id = "card-" + g.id;
+  var html =
+    '<div class="gc-top"><span class="gc-short">' + g.short + '</span><span class="gc-range">' + g.range + '</span></div>' +
+    '<h2 class="gc-name" data-noclip>' + g.name + '</h2>' +
+    '<p class="gc-desc">' + g.desc + '</p>' +
+    '<div class="opt-list">';
+  g.opts.forEach(function (o, idx) {
+    html +=
+      '<button type="button" class="date-opt' + (o.val === "6/2" ? " is-late-opt" : "") + '" id="' + g.id + '-' + idx + '" data-gate="' + g.id + '" data-val="' + o.val + '">' +
+        '<span class="do-val tnum">' + o.label + '</span>' +
+        '<span class="do-sub">' + o.sub + '</span>' +
+      '</button>';
+  });
+  html += '</div>';
+  card.innerHTML = html;
+  elGrid.appendChild(card);
+  cardEls[g.id] = card;
+  g.opts.forEach(function (o, idx) {
+    optEls[g.id + ":" + o.val] = card.querySelector("#" + g.id + "-" + idx);
+  });
+});
+
+function disarm() {
+  if (armWaitId) { PH.stop(armWaitId); armWaitId = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function saveGates() {
+  PH.keep("gates", S.gates);
+  D15.shSet("gates", S.gates);
+}
+
+function render() {
+  var r = D15.calcGates(S.gates);
+  elDone.textContent = r.done + " / 4";
+  elDone.className = "sb-val tnum " + (r.done === 4 ? (r.warnings.length > 0 ? "is-red" : "is-green") : "is-amber");
+  elLaunch.textContent = r.launch;
+  elLaunch.className = "sb-val tnum" + (r.launch === "6/2" ? " is-red" : (r.launch !== "미정" ? " is-green" : ""));
+  elStripe.className = "sb-stripe" + (r.warnings.length > 0 ? " is-warn" : (r.done === 4 ? " is-done" : ""));
+
+  var gapLabels = ["개발 구간 ", "시험 구간 ", "입고 구간 "];
+  var gapMins = [18, 16, 14];
+  for (var i = 0; i < 3; i++) {
+    var gv = r.gaps[i];
+    if (gv === null) {
+      elGaps[i].textContent = gapLabels[i] + "—";
+      elGaps[i].className = "gap-chip tnum";
+    } else if (gv < gapMins[i]) {
+      elGaps[i].textContent = gapLabels[i] + gv + "일(촉박)";
+      elGaps[i].className = "gap-chip tnum is-warn";
+    } else {
+      elGaps[i].textContent = gapLabels[i] + gv + "일";
+      elGaps[i].className = "gap-chip tnum is-ok";
+    }
+  }
+
+  var wkMap = {};
+  D15.DATA.gates.forEach(function (g) {
+    var v = S.gates[g.id];
+    var info = v ? D15.DATA.gateDay[g.id + ":" + v] : null;
+    if (info) { wkMap[info.week] = { label: g.short, late: v === "6/2" }; }
+    cardEls[g.id].classList.toggle("is-picked", !!v);
+    cardEls[g.id].classList.toggle("is-warn", v === "6/2");
+    g.opts.forEach(function (o) {
+      optEls[g.id + ":" + o.val].classList.toggle("is-on", v === o.val);
+    });
+  });
+
+  D15.DATA.weeks.forEach(function (wk) {
+    var cell = wkEls[wk.w];
+    var hit = wkMap[wk.w];
+    cell.classList.toggle("is-gate", !!hit && !hit.late);
+    cell.classList.toggle("is-late", !!hit && hit.late);
+    cell.querySelector(".wk-sub").textContent = hit ? (hit.late ? "순연" : hit.label) : wk.d;
+  });
+
+  if (r.done === 0) {
+    elSummary.textContent = "관문마다 날짜를 눌러 정하세요. 네 곳을 다 고르면 구간 간격을 바로 셈합니다.";
+    elSummary.className = "status-bar";
+  } else if (r.warnings.length > 0) {
+    elSummary.textContent = "확정 " + r.done + " / 4 · 주의: " + r.warnings.join(" · ");
+    elSummary.className = "status-bar is-warn";
+  } else if (r.done === 4) {
+    elSummary.textContent = "확정 4 / 4 · 구간 " + r.gaps.join("일 / ") + "일 · " + r.launch + " 목표 준수";
+    elSummary.className = "status-bar is-ok";
+  } else {
+    elSummary.textContent = "확정 " + r.done + " / 4 — 남은 관문 날짜를 눌러 주세요.";
+    elSummary.className = "status-bar is-pick";
+  }
+
+  elReset.textContent = S.armed === "reset" ? "한 번 더" : "처음으로";
+  elReset.className = "btn" + (S.armed === "reset" ? " btn-armed" : "");
+}
+
+elGrid.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".date-opt");
+  if (!b) { return; }
+  disarm();
+  var g = b.getAttribute("data-gate");
+  var v = b.getAttribute("data-val");
+  S.gates[g] = (S.gates[g] === v) ? "" : v;
+  saveGates();
+  render();
+});
+
+elStd.addEventListener("click", function () {
+  disarm();
+  S.gates = { g1: "3/26", g2: "4/16", g3: "5/7", g4: "5/28" };
+  saveGates();
+  render();
+});
+
+elReset.addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "reset") {
+    S.gates = { g1: "", g2: "", g3: "", g4: "" };
+    S.armed = "";
+    if (armWaitId) { PH.stop(armWaitId); armWaitId = 0; }
+    PH.keep("gates", null);
+    D15.shDel("gates");
+    render();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { armWaitId = PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && e.target !== elReset) { disarm(); }
+});
+
+PH.onShow(function () { render(); });
+PH.onHide(function () { disarm(); });
+
+D15.probe = function () {
+  var r = D15.calcGates(S.gates);
+  return "done=" + r.done + ";g1=" + S.gates.g1 + ";g2=" + S.gates.g2 + ";g3=" + S.gates.g3 +
+    ";g4=" + S.gates.g4 + ";warn=" + r.warnings.length + " err=" + window.__ihErr.length;
+};
+
+D15.zero = function () {
+  S.gates = { g1: "", g2: "", g3: "", g4: "" };
+  S.armed = "";
+  PH.keep("gates", null);
+  D15.shDel("gates");
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

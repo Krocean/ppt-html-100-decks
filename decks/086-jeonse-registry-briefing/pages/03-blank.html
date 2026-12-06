@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다가구 주택 검증</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .b-title { font-size: 24px; }
+  .ctrl-bar { gap: 10px; }
+  .ctrl-group { gap: 6px; }
+  .dep-input { width: 90px; }
+  .b-btn { padding: 0 10px; }
+  .rate-val { display: inline-block; width: 48px; text-align: center; font-size: 20px; font-weight: 700; color: var(--b-ink); }
+</style>
+</head>
+<body>
+  <header class="b-top">
+    <div class="b-top-left">
+      <span class="b-top-tag">전세 안전성 브리핑 · 2026. 12. 06.</span>
+      <span class="b-top-office">새샘공인중개사사무소</span>
+    </div>
+    <div class="b-top-right">
+      <span class="b-page-no">서류 3 / 7</span>
+      <button type="button" class="b-reset-btn" id="btn-reset">처음으로</button>
+    </div>
+  </header>
+
+  <main class="b-main">
+    <h1 class="b-title" id="slide-title">솔빛빌 다가구: 보증금 2억 3,000만 원 가운데 <span class="em-red">4,000만 원</span>은 돌아오지 않습니다</h1>
+
+    <section class="ctrl-bar" aria-label="보증금과 낙찰가율 입력">
+      <div class="ctrl-group">
+        <label class="ctrl-label" for="dep-in">보증금</label>
+        <button type="button" class="b-step-btn" id="dep-minus" aria-label="보증금 1천만 원 감소">−</button>
+        <input id="dep-in" class="dep-input" type="text" inputmode="numeric" maxlength="6" autocomplete="off" spellcheck="false" value="23000">
+        <span class="ctrl-label">만 원</span>
+        <button type="button" class="b-step-btn" id="dep-plus" aria-label="보증금 1천만 원 증가">+</button>
+        <button type="button" class="b-btn preset-btn" data-dep="15000">1억 5천</button>
+        <button type="button" class="b-btn preset-btn is-on" data-dep="23000">2억 3천</button>
+        <button type="button" class="b-btn preset-btn" data-dep="30000">3억</button>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">낙찰가율</span>
+        <button type="button" class="b-step-btn" id="rate-minus" aria-label="낙찰가율 5퍼센트 감소">−</button>
+        <strong class="rate-val tnum" id="rate-val">75%</strong>
+        <button type="button" class="b-step-btn" id="rate-plus" aria-label="낙찰가율 5퍼센트 증가">+</button>
+      </div>
+      <div class="ctrl-group">
+        <button type="button" class="b-btn" id="btn-step0">처음부터</button>
+        <button type="button" class="b-btn" id="btn-next-step">다음 줄</button>
+        <button type="button" class="b-btn is-primary" id="btn-play">순서대로 보기</button>
+      </div>
+    </section>
+
+    <div class="wf-grid">
+      <section class="b-sheet wf-sheet" aria-label="솔빛빌 다가구 등기부등본">
+        <div class="wf-sheet-head">
+          <span>솔빛빌 다가구 302호 · 등기부 을구 및 선순위</span>
+          <span class="tnum">가정 시세 12억 원 · 소유자 홍길동</span>
+        </div>
+        <div class="wf-rows">
+          <button type="button" class="wf-row" id="row-1" data-step="1">
+            <div class="wf-row-top">
+              <span class="wf-row-title">순위 1 · 을구 1번 (2019.04.12 제18421호) · 가상저축은행</span>
+              <span class="wf-row-amt">3억 6,000만 원</span>
+            </div>
+            <div class="wf-row-sub">
+              <span>근저당권설정 · 채권최고액 기준</span>
+              <span class="tnum" id="sub-1">차감 후 남는 돈 5억 4,000만 원</span>
+            </div>
+          </button>
+
+          <button type="button" class="wf-row" id="row-2" data-step="2">
+            <div class="wf-row-top">
+              <span class="wf-row-title">순위 2 · 을구 2번 (2022.08.19 제51204호) · 새샘상호금융</span>
+              <span class="wf-row-amt">1억 2,000만 원</span>
+            </div>
+            <div class="wf-row-sub">
+              <span>등기부 근저당 합계 4억 8,000만 원</span>
+              <span class="tnum" id="sub-2">여기까진 4억 2,000만 원 남음</span>
+            </div>
+          </button>
+
+          <button type="button" class="wf-row is-hidden-row" id="row-3" data-step="3">
+            <div class="wf-row-top">
+              <span class="wf-row-title" id="title-3">순위 3 · 등기부 미기재 · 먼저 들어온 세입자 3가구</span>
+              <span class="wf-row-amt" id="amt-3" style="color: var(--b-red);">2억 3,000만 원</span>
+            </div>
+            <div class="wf-row-sub">
+              <span id="desc-3">201호(8천) · 202호(7.5천) · 301호(7.5천) 확정일자 현황</span>
+              <span class="b-badge is-red" id="badge-3">등기부에 안 나옴!</span>
+            </div>
+          </button>
+
+          <button type="button" class="wf-row" id="row-4" data-step="4">
+            <div class="wf-row-top">
+              <span class="wf-row-title">순위 4 · 오늘 계약할 우리 부부 (302호 · 후순위)</span>
+              <span class="wf-row-amt" id="amt-4">2억 3,000만 원</span>
+            </div>
+            <div class="wf-row-sub">
+              <span id="desc-4">앞선 1~3순위 배당 후 남는 돈에서 회수</span>
+              <span class="tnum" id="sub-4" style="font-weight: 700; color: var(--b-red);">1억 9,000만 원 회수 · 4,000만 원 부족</span>
+            </div>
+          </button>
+        </div>
+        <div class="wf-sheet-note">※ 줄인 계산: 채권최고액 기준 (경매비용·당해세·최우선변제·이자 생략)</div>
+        <div class="wf-sheet-msg" id="sheet-msg">건물 전체 경매 시 등기부 줄과 미기재 세입자가 먼저 배당받습니다.</div>
+      </section>
+
+      <section class="b-sheet wf-viz" aria-label="예상 경매 낙찰가 배당 막대">
+        <div class="viz-top">
+          <span class="viz-top-label" id="auc-label">예상 낙찰가 (시세 12억 × 75%)</span>
+          <span class="viz-top-val" id="auc-val">9억 원</span>
+        </div>
+
+        <div class="viz-mid">
+          <div class="bar-wrap" id="bar-wrap">
+            <div class="bar-cap">낙찰가 배당 막대</div>
+            <div class="bar-track" id="bar-track">
+              <div class="bar-seg seg-e1" id="seg-1"></div>
+              <div class="bar-seg seg-e2" id="seg-2"></div>
+              <div class="bar-seg seg-hid" id="seg-3"></div>
+              <div class="bar-seg seg-rec" id="seg-4-rec"></div>
+              <div class="bar-seg seg-margin" id="seg-4-mar"></div>
+              <div class="bar-seg seg-short" id="seg-4-short"></div>
+              <div class="bar-cutoff" id="bar-cutoff"></div>
+            </div>
+          </div>
+
+          <div class="bar-legend" id="bar-legend">
+            <div class="leg-item" id="leg-1">
+              <div class="leg-head"><i class="leg-dot" style="background:#334155;"></i><span>1. 을구 1번 근저당</span></div>
+              <div class="leg-val"><span>3억 6,000만 원</span><span id="leg-s1">차감</span></div>
+            </div>
+            <div class="leg-item" id="leg-2">
+              <div class="leg-head"><i class="leg-dot" style="background:#64748B;"></i><span>2. 을구 2번 근저당</span></div>
+              <div class="leg-val"><span>1억 2,000만 원</span><span id="leg-s2">차감</span></div>
+            </div>
+            <div class="leg-item" id="leg-3">
+              <div class="leg-head"><i class="leg-dot" style="background:#D97706;"></i><span>3. 미기재 세입자 3가구</span></div>
+              <div class="leg-val"><span>2억 3,000만 원</span><span id="leg-s3">차감</span></div>
+            </div>
+            <div class="leg-item" id="leg-4">
+              <div class="leg-head"><i class="leg-dot" id="dot-4" style="background:#1E40AF;"></i><span>4. 우리 보증금 배당</span></div>
+              <div class="leg-val"><span id="leg-v4">1억 9,000만 원</span><span id="leg-s4">4천 부족</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict-box" id="verdict-box">
+          <div class="verdict-nums">
+            <div class="verdict-line is-blue">돌려받는 돈 <strong id="v-rec">1억 9,000만 원</strong></div>
+            <div class="verdict-line is-red" id="v-short-line">돌아오지 않는 돈 <strong id="v-short">4,000만 원</strong></div>
+          </div>
+          <div class="b-stamp" id="v-stamp">위험<br>4,000만 부족</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var shInit = B86.loadShared();
+var S = {
+  deposit: shInit.deposit,
+  rate: shInit.rate,
+  step: Number(PH.kept("stepA", 4)),
+  err: ""
+};
+if (!(S.step >= 0 && S.step <= 4)) { S.step = 4; }
+
+var prevStep = S.step;
+var playTimers = [];
+
+function clearPlay() {
+  for (var i = 0; i < playTimers.length; i++) { PH.stop(playTimers[i]); }
+  playTimers = [];
+}
+
+function triggerAnim(el, cls) {
+  if (!el || PH.still()) { return; }
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+function render() {
+  var r = B86.calc("A", S.deposit, S.rate);
+  var titleEl = document.getElementById("slide-title");
+  if (S.step < 4) {
+    titleEl.innerHTML = "솔빛빌 다가구: 예상 낙찰가 " + B86.fmtKRW(r.auction) + "을 등기부 순서대로 나눕니다 (" + S.step + "/4)";
+  } else if (r.shortfall > 0) {
+    titleEl.innerHTML = "솔빛빌 다가구: 보증금 " + B86.fmtKRW(S.deposit) + " 가운데 <span class=\"em-red\">" + B86.fmtKRW(r.shortfall) + "</span>은 돌아오지 않습니다";
+  } else {
+    titleEl.innerHTML = "솔빛빌 다가구: 보증금 " + B86.fmtKRW(S.deposit) + "은 예상 낙찰가 안에서 <span class=\"em-blue\">전액 돌아옵니다</span>";
+  }
+
+  var depIn = document.getElementById("dep-in");
+  if (document.activeElement !== depIn) { depIn.value = String(S.deposit); }
+  document.getElementById("rate-val").textContent = S.rate + "%";
+  document.getElementById("auc-label").textContent = "예상 낙찰가 (시세 12억 × " + S.rate + "%)";
+  document.getElementById("auc-val").textContent = B86.fmtKRW(r.auction);
+
+  var presets = document.querySelectorAll(".preset-btn");
+  for (var p = 0; p < presets.length; p++) {
+    presets[p].classList.toggle("is-on", Number(presets[p].getAttribute("data-dep")) === S.deposit);
+  }
+
+  /* Row updates */
+  var r1 = document.getElementById("row-1");
+  var r2 = document.getElementById("row-2");
+  var r3 = document.getElementById("row-3");
+  var r4 = document.getElementById("row-4");
+
+  r1.className = "wf-row" + (S.step >= 1 ? " is-active" : " is-wait");
+  r2.className = "wf-row" + (S.step >= 2 ? " is-active" : " is-wait");
+  r3.className = "wf-row is-hidden-row" + (S.step >= 3 ? "" : " is-wait");
+  r4.className = "wf-row" + (S.step >= 4 ? (r.shortfall > 0 ? " is-danger-row is-active" : " is-safe-row is-active") : " is-wait");
+
+  document.getElementById("sub-1").textContent = "차감 후 남는 돈 " + B86.fmtKRW(r.afterE1);
+  document.getElementById("sub-2").textContent = "여기까진 " + B86.fmtKRW(r.afterEulgu) + " 남음";
+
+  if (S.step >= 3) {
+    document.getElementById("title-3").textContent = "순위 3 · 등기부 미기재 · 먼저 들어온 세입자 3가구";
+    document.getElementById("amt-3").textContent = "2억 3,000만 원";
+    document.getElementById("desc-3").textContent = "201호(8천) · 202호(7.5천) · 301호(7.5천) · 잔액 " + B86.fmtKRW(r.rem);
+    document.getElementById("badge-3").textContent = "등기부에 안 나옴!";
+    document.getElementById("badge-3").className = "b-badge is-red";
+  } else {
+    document.getElementById("title-3").textContent = "순위 3 · 등기부에 적히지 않은 줄";
+    document.getElementById("amt-3").textContent = "미확인";
+    document.getElementById("desc-3").textContent = "다음 줄을 누르면 확정일자 부여현황이 끼어듭니다";
+    document.getElementById("badge-3").textContent = "확인 대기";
+    document.getElementById("badge-3").className = "b-badge is-muted";
+  }
+
+  document.getElementById("amt-4").textContent = B86.fmtKRW(S.deposit);
+  var sub4 = document.getElementById("sub-4");
+  if (S.step < 4) {
+    sub4.textContent = "배당 계산 대기";
+    sub4.style.color = "var(--b-ink-muted)";
+  } else if (r.shortfall > 0) {
+    sub4.textContent = B86.fmtKRW(r.recover) + " 회수 · " + B86.fmtKRW(r.shortfall) + " 부족";
+    sub4.style.color = "var(--b-red)";
+  } else {
+    sub4.textContent = "전액 회수 · 여유 " + B86.fmtKRW(r.margin);
+    sub4.style.color = "var(--b-blue)";
+  }
+
+  var msgEl = document.getElementById("sheet-msg");
+  if (S.err) {
+    msgEl.textContent = S.err;
+    msgEl.className = "wf-sheet-msg is-err";
+  } else {
+    msgEl.textContent = "건물 전체 경매 시 등기부 줄과 미기재 세입자가 먼저 배당받습니다.";
+    msgEl.className = "wf-sheet-msg";
+  }
+
+  /* Vertical bar geometry (strictly inside 0..288px, zero ghost borders) */
+  function setSeg(el, topPx, hPx) {
+    var h = Math.max(0, Math.round(hPx));
+    if (h <= 0) {
+      el.style.display = "none";
+      el.style.top = "0px";
+      el.style.height = "0px";
+    } else {
+      el.style.display = "block";
+      el.style.top = Math.max(0, Math.round(topPx)) + "px";
+      el.style.height = h + "px";
+    }
+  }
+
+  var H = 284;
+  var totalClaims = 71000 + S.deposit;
+  var scaleMax = Math.max(r.auction, totalClaims, 1);
+  var rawCutoff = Math.min(H - 3, Math.round(H * r.auction / scaleMax));
+  var cutoffEl = document.getElementById("bar-cutoff");
+
+  var h1 = Math.round(H * 36000 / scaleMax);
+  var h2 = Math.round(H * 12000 / scaleMax);
+  var h3 = Math.round(H * 23000 / scaleMax);
+  var top4 = h1 + h2 + h3;
+
+  var s1 = document.getElementById("seg-1");
+  var s2 = document.getElementById("seg-2");
+  var s3 = document.getElementById("seg-3");
+  var s4r = document.getElementById("seg-4-rec");
+  var s4m = document.getElementById("seg-4-mar");
+  var s4s = document.getElementById("seg-4-short");
+
+  var visualCutoff = rawCutoff;
+  if (r.shortfall > 0 && r.recover > 0) {
+    var minShort = Math.max(14, Math.round(H * r.shortfall / scaleMax));
+    if (visualCutoff > H - minShort) { visualCutoff = Math.max(top4, H - minShort); }
+  }
+  if (totalClaims > r.auction) {
+    cutoffEl.style.display = "block";
+    cutoffEl.style.top = visualCutoff + "px";
+  } else {
+    cutoffEl.style.display = "none";
+  }
+
+  setSeg(s1, 0, S.step >= 1 ? Math.min(H, h1) : 0);
+  setSeg(s2, Math.min(H, h1), S.step >= 2 ? Math.min(H - h1, h2) : 0);
+  setSeg(s3, Math.min(H, h1 + h2), S.step >= 3 ? Math.max(0, Math.min(H - h1 - h2, h3)) : 0);
+
+  if (S.step >= 4) {
+    if (r.shortfall > 0) {
+      var hRec = r.recover > 0 ? Math.max(0, visualCutoff - top4) : 0;
+      setSeg(s4r, Math.min(H, top4), hRec);
+      setSeg(s4m, 0, 0);
+      var shortTop = r.recover > 0 ? visualCutoff : Math.min(H - 14, top4);
+      var hShort = Math.max(14, H - shortTop);
+      if (shortTop + hShort > H) { shortTop = Math.max(0, H - hShort); }
+      setSeg(s4s, shortTop, hShort);
+    } else {
+      var hRecSafe = Math.min(H - top4, Math.round(H * S.deposit / scaleMax));
+      setSeg(s4r, Math.min(H, top4), hRecSafe);
+      var marTop = top4 + Math.max(0, hRecSafe);
+      var hMar = Math.max(0, H - marTop);
+      setSeg(s4m, Math.min(H, marTop), hMar);
+      setSeg(s4s, 0, 0);
+    }
+  } else {
+    setSeg(s4r, 0, 0);
+    setSeg(s4m, 0, 0);
+    setSeg(s4s, 0, 0);
+  }
+
+  /* Legend items */
+  document.getElementById("leg-1").className = "leg-item" + (S.step >= 1 ? " is-on" : " is-wait");
+  document.getElementById("leg-s1").textContent = S.step >= 1 ? "차감" : "대기";
+  document.getElementById("leg-2").className = "leg-item" + (S.step >= 2 ? " is-on" : " is-wait");
+  document.getElementById("leg-s2").textContent = S.step >= 2 ? "차감" : "대기";
+  document.getElementById("leg-3").className = "leg-item" + (S.step >= 3 ? " is-on" : " is-wait");
+  document.getElementById("leg-s3").textContent = S.step >= 3 ? "끼어듦" : "대기";
+  document.getElementById("leg-4").className = "leg-item" + (S.step >= 4 ? " is-on" : " is-wait");
+  document.getElementById("leg-v4").textContent = S.step >= 4 ? B86.fmtKRW(r.recover) : B86.fmtKRW(S.deposit);
+  document.getElementById("leg-s4").textContent = S.step < 4 ? "대기" : (r.shortfall > 0 ? B86.fmtShort(r.shortfall) + " 부족" : "전액 회수");
+  document.getElementById("dot-4").style.background = (S.step >= 4 && r.shortfall > 0) ? "#B91C1C" : "#1E40AF";
+
+  /* Verdict box */
+  var vRec = document.getElementById("v-rec");
+  var vShort = document.getElementById("v-short");
+  var vShortLine = document.getElementById("v-short-line");
+  var vStamp = document.getElementById("v-stamp");
+  if (S.step < 4) {
+    vRec.textContent = "계산 대기";
+    vShortLine.className = "verdict-line";
+    vShortLine.innerHTML = "남은 낙찰가 <strong id=\"v-short\">" + B86.fmtKRW(S.step === 0 ? r.auction : (S.step === 1 ? r.afterE1 : (S.step === 2 ? r.afterEulgu : r.rem))) + "</strong>";
+    vStamp.className = "b-stamp is-muted";
+    vStamp.innerHTML = "진행 중<br>" + S.step + " / 4 단계";
+  } else {
+    vRec.textContent = B86.fmtKRW(r.recover);
+    if (r.shortfall > 0) {
+      vShortLine.className = "verdict-line is-red";
+      vShortLine.innerHTML = "돌아오지 않는 돈 <strong id=\"v-short\">" + B86.fmtKRW(r.shortfall) + "</strong>";
+      vStamp.className = "b-stamp";
+      vStamp.innerHTML = "위험<br>" + B86.fmtShort(r.shortfall) + " 부족";
+    } else {
+      vShortLine.className = "verdict-line is-blue";
+      vShortLine.innerHTML = "안전 여유분 <strong id=\"v-short\">" + B86.fmtKRW(r.margin) + "</strong>";
+      vStamp.className = "b-stamp is-safe";
+      vStamp.innerHTML = "안전<br>전액 회수";
+    }
+  }
+
+  /* Trigger light GPU entrance only when advancing step */
+  if (S.step > prevStep) {
+    if (S.step === 1) { triggerAnim(s1, "anim-grow"); }
+    if (S.step === 2) { triggerAnim(s2, "anim-grow"); }
+    if (S.step === 3) { triggerAnim(r3, "anim-slide"); triggerAnim(s3, "anim-grow"); }
+    if (S.step === 4) { triggerAnim(s4r, "anim-grow"); triggerAnim(s4s, "anim-grow"); triggerAnim(vStamp, "anim-stamp"); }
+  }
+  prevStep = S.step;
+}
+
+function setDeposit(v, syncBox) {
+  clearPlay();
+  S.deposit = B86.clampDeposit(v);
+  S.err = "";
+  B86.saveShared({ deposit: S.deposit, rate: S.rate }, true);
+  if (syncBox) { document.getElementById("dep-in").value = String(S.deposit); }
+  render();
+}
+
+function setRate(v) {
+  clearPlay();
+  S.rate = B86.clampRate(v);
+  B86.saveShared({ deposit: S.deposit, rate: S.rate }, true);
+  render();
+}
+
+function setStep(n) {
+  clearPlay();
+  S.step = Math.max(0, Math.min(4, Number(n) || 0));
+  PH.keep("stepA", S.step);
+  render();
+}
+
+B86.bindDepositInput(document.getElementById("dep-in"), function (val, isBlur) {
+  if (val === null) {
+    document.getElementById("dep-in").value = String(S.deposit);
+    S.err = "";
+    render();
+  } else {
+    setDeposit(val, isBlur);
+  }
+}, function (errMsg) {
+  S.err = errMsg;
+  render();
+});
+
+document.getElementById("dep-minus").addEventListener("click", function () { setDeposit(S.deposit - 1000, true); });
+document.getElementById("dep-plus").addEventListener("click", function () { setDeposit(S.deposit + 1000, true); });
+document.getElementById("rate-minus").addEventListener("click", function () { setRate(S.rate - 5); });
+document.getElementById("rate-plus").addEventListener("click", function () { setRate(S.rate + 5); });
+
+var presetBtns = document.querySelectorAll(".preset-btn");
+for (var i = 0; i < presetBtns.length; i++) {
+  presetBtns[i].addEventListener("click", function () {
+    setDeposit(Number(this.getAttribute("data-dep")), true);
+  });
+}
+
+var wfRows = document.querySelectorAll(".wf-row");
+for (var j = 0; j < wfRows.length; j++) {
+  wfRows[j].addEventListener("click", function () {
+    setStep(Number(this.getAttribute("data-step")));
+  });
+}
+
+document.getElementById("btn-step0").addEventListener("click", function () { setStep(0); });
+document.getElementById("btn-next-step").addEventListener("click", function () { setStep(S.step < 4 ? S.step + 1 : 0); });
+document.getElementById("btn-play").addEventListener("click", function () {
+  clearPlay();
+  PH.keep("stepA", 4);
+  if (PH.still()) { setStep(4); return; }
+  S.step = 0; prevStep = 0; render();
+  playTimers.push(PH.wait(300, function () { S.step = 1; render(); }));
+  playTimers.push(PH.wait(950, function () { S.step = 2; render(); }));
+  playTimers.push(PH.wait(1600, function () { S.step = 3; render(); }));
+  playTimers.push(PH.wait(2250, function () { S.step = 4; render(); }));
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  clearPlay();
+  S.deposit = B86.DATA.defaults.deposit;
+  S.rate = B86.DATA.defaults.rate;
+  S.step = 4;
+  S.err = "";
+  PH.keep("stepA", null);
+  B86.saveShared({ deposit: S.deposit, rate: S.rate }, true);
+  document.getElementById("dep-in").value = String(S.deposit);
+  render();
+});
+
+PH.onShow(function () {
+  var sh = B86.loadShared();
+  S.deposit = sh.deposit;
+  S.rate = sh.rate;
+  render();
+});
+PH.onHide(clearPlay);
+
+B86.probe = function () {
+  var r = B86.calc("A", S.deposit, S.rate);
+  return "dep=" + S.deposit + ";rate=" + S.rate + ";step=" + S.step + ";auc=" + r.auction + ";rec=" + r.recover + ";short=" + r.shortfall + ";v=" + r.verdict;
+};
+B86.traceSteps = function () {
+  var out = [];
+  document.getElementById("btn-step0").click(); out.push(S.step);
+  document.getElementById("btn-next-step").click(); out.push(S.step);
+  document.getElementById("btn-next-step").click(); out.push(S.step);
+  document.getElementById("btn-next-step").click(); out.push(S.step);
+  document.getElementById("btn-next-step").click(); out.push(S.step);
+  var r = B86.calc("A", S.deposit, S.rate);
+  return out.join(",") + "|rec=" + r.recover + ";short=" + r.shortfall;
+};
+B86.zero = function () {
+  clearPlay();
+  B86.clearShared();
+  PH.keep("stepA", null);
+  S.deposit = 23000; S.rate = 75; S.step = 4; S.err = ""; prevStep = 4;
+  document.getElementById("dep-in").value = "23000";
+  render();
+};
+B86.go = function (st) {
+  clearPlay();
+  if (st.deposit !== undefined) { S.deposit = B86.clampDeposit(st.deposit); }
+  if (st.rate !== undefined) { S.rate = B86.clampRate(st.rate); }
+  if (st.step !== undefined) { S.step = Math.max(0, Math.min(4, Number(st.step))); }
+  prevStep = S.step;
+  document.getElementById("dep-in").value = String(S.deposit);
+  render();
+};
+B86.setShared = function (obj) {
+  var sh = B86.cleanShared(obj);
+  S.deposit = sh.deposit; S.rate = sh.rate;
+  document.getElementById("dep-in").value = String(S.deposit);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

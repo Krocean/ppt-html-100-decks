@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>1학기 달력</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .title2 {
+    margin-top: 10px;
+    height: 34px;
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--p-ink);
+    line-height: 1.25;
+  }
+
+  .main2 {
+    margin-top: 12px;
+    height: 586px;
+    display: flex;
+    gap: 24px;
+  }
+
+  /* 왼쪽 1학기 달력 */
+  .cal-col {
+    width: 760px;
+    height: 586px;
+    flex: 0 0 760px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cal-toolbar {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .m-tabs, .mile-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .m-tab {
+    width: 66px;
+    height: 42px;
+    padding: 0;
+    border-radius: 4px;
+    border: 1.5px solid var(--p-rule);
+    background: var(--p-paper);
+    color: var(--p-ink);
+    font-size: 18px;
+    font-weight: 700;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .m-tab.is-on {
+    background: var(--p-rule-strong);
+    border-color: var(--p-rule-strong);
+    color: #FFFFFF;
+  }
+  .mile-btn {
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 4px;
+    border: 1.5px solid var(--p-green);
+    background: var(--p-paper);
+    color: var(--p-green);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .mile-btn.is-on, .mile-btn:hover {
+    background: var(--p-green);
+    color: #FFFFFF;
+  }
+
+  .cal-wrap {
+    height: 326px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  .dow-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    height: 34px;
+    margin-bottom: 6px;
+  }
+  .dow-bar div {
+    background: var(--p-tint);
+    color: var(--p-ink2);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+  }
+  #cal-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(5, 50px);
+    gap: 4px 6px;
+  }
+  .d-cell {
+    height: 50px;
+    padding: 0 8px;
+    border-radius: 3px;
+    border: 1px solid var(--p-rule);
+    background: var(--p-paper);
+    color: var(--p-ink2);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .d-cell.is-pad {
+    background: var(--p-bg);
+    border-color: transparent;
+  }
+  .d-cell.has-ev {
+    background: var(--p-mint-soft);
+    border: 1.5px solid var(--p-green);
+    color: var(--p-ink);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .d-cell.has-ev.is-holiday {
+    border-color: var(--p-rule);
+    color: var(--p-ink2);
+  }
+  .d-cell.has-ev.is-on {
+    background: var(--p-green);
+    border-color: var(--p-green);
+    color: #FFFFFF;
+  }
+  .d-tag {
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .d-cell.has-ev:not(.is-on) .d-tag {
+    color: var(--p-green);
+  }
+  .d-cell.has-ev.is-holiday:not(.is-on) .d-tag {
+    color: var(--p-stamp);
+  }
+
+  /* 준비물·안내 상자 */
+  #cal-detail {
+    flex: 1 1 auto;
+    height: 196px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ev-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #ev-kind {
+    padding: 2px 10px;
+    border-radius: 3px;
+    background: var(--p-green);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  #ev-kind.is-holiday {
+    background: var(--p-stamp);
+  }
+  #ev-date {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-green);
+    font-variant-numeric: tabular-nums;
+  }
+  #ev-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--p-ink);
+    margin-top: 4px;
+  }
+  #ev-prep {
+    font-size: 18px;
+    color: var(--p-ink);
+    line-height: 1.48;
+  }
+  .ev-hint {
+    font-size: 18px;
+    color: var(--p-ink2);
+  }
+
+  /* 오른쪽 자주 묻는 질문 넷 */
+  .faq-col {
+    width: 416px;
+    height: 586px;
+    flex: 0 0 416px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .faq-head {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.5px solid var(--p-rule-strong);
+  }
+  .faq-head h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  .faq-head span {
+    font-size: 18px;
+    color: var(--p-ink2);
+  }
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .faq-item {
+    background: var(--p-paper);
+    border: 1.5px solid var(--p-rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .faq-item.is-open {
+    border-color: var(--p-green);
+  }
+  .faq-q {
+    width: 100%;
+    padding: 12px 14px;
+    border: 0;
+    background: var(--p-paper);
+    color: var(--p-ink);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    transition: background-color 0.15s ease;
+  }
+  .faq-item.is-open .faq-q {
+    background: var(--p-mint-soft);
+    color: var(--p-green);
+  }
+  .faq-mark {
+    flex: 0 0 auto;
+    font-weight: 700;
+    color: var(--p-green);
+  }
+  .faq-a {
+    display: none;
+    padding: 12px 14px;
+    border-top: 1px solid var(--p-rule);
+    font-size: 18px;
+    color: var(--p-ink);
+    line-height: 1.45;
+    background: var(--p-paper);
+  }
+  .faq-item.is-open .faq-a {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="doc-head">
+    <div class="doc-head-left">
+      <span class="doc-serial meta-deco">제 2027-03호</span>
+      <span class="doc-school">달빛내초등학교 가정통신문 · 3학년 2반</span>
+    </div>
+    <div class="doc-head-right">
+      <span class="doc-date">2027년 1학기 학사 일정</span>
+      <span class="doc-page-no meta-deco">2 / 4</span>
+    </div>
+  </header>
+
+  <h1 class="title2">1학기 큰 일정은 네 날이고, 날짜를 누르면 준비물이 열립니다</h1>
+
+  <main class="main2">
+    <section class="cal-col" aria-label="1학기 월별 달력">
+      <div class="cal-toolbar">
+        <div class="m-tabs" role="tablist" aria-label="월 고르기">
+          <button type="button" class="m-tab is-on" data-month="3">3월</button>
+          <button type="button" class="m-tab" data-month="4">4월</button>
+          <button type="button" class="m-tab" data-month="5">5월</button>
+          <button type="button" class="m-tab" data-month="6">6월</button>
+          <button type="button" class="m-tab" data-month="7">7월</button>
+        </div>
+        <div class="mile-bar" aria-label="주요 일정 바로가기">
+          <button type="button" class="mile-btn" data-key="consult">상담 주간</button>
+          <button type="button" class="mile-btn" data-key="trip">현장 체험</button>
+          <button type="button" class="mile-btn" data-key="vac">방학식</button>
+        </div>
+      </div>
+
+      <div class="cal-wrap box">
+        <div class="dow-bar">
+          <div>월</div><div>화</div><div>수</div><div>목</div><div>금</div>
+        </div>
+        <div id="cal-grid"></div>
+      </div>
+
+      <div id="cal-detail" class="box-strong">
+        <div>
+          <div class="ev-top">
+            <span id="ev-kind">주요</span>
+            <span id="ev-date">3월 18일 (목)</span>
+          </div>
+          <div id="ev-title">학부모 총회</div>
+        </div>
+        <div id="ev-prep"></div>
+        <div class="ev-hint">※ 날짜나 위의 월 탭을 누르면 해당 일정의 준비물이 바로 바뀝니다.</div>
+      </div>
+    </section>
+
+    <aside class="faq-col" aria-label="자주 묻는 질문">
+      <div class="faq-head">
+        <h2>자주 묻는 질문</h2>
+        <span>눌러서 펼치기</span>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item" data-faq="0">
+          <button type="button" class="faq-q" data-faq="0">
+            <span>Q1. 방과후·학원 시간과 겹치면 어쩌나요?</span>
+            <span class="faq-mark">+</span>
+          </button>
+          <div class="faq-a">상담 신청서에 하교 뒤 일정을 적어 주시면, 이동 5분 전에 교실에서 먼저 챙겨 보냅니다.</div>
+        </div>
+        <div class="faq-item" data-faq="1">
+          <button type="button" class="faq-q" data-faq="1">
+            <span>Q2. 아파서 결석하면 무엇을 내야 하나요?</span>
+            <span class="faq-mark">+</span>
+          </button>
+          <div class="faq-a">등교할 때 진료 확인서나 처방전 사본을 결석계와 함께 보내 주시면 출석으로 인정됩니다.</div>
+        </div>
+        <div class="faq-item" data-faq="2">
+          <button type="button" class="faq-q" data-faq="2">
+            <span>Q3. 3학년 새 과목 준비물이 따로 있나요?</span>
+            <span class="faq-mark">+</span>
+          </button>
+          <div class="faq-a">영어·사회·과학 공책과 파일은 학교에서 드립니다. 집에서는 연필과 지우개만 챙겨 주세요.</div>
+        </div>
+        <div class="faq-item" data-faq="3">
+          <button type="button" class="faq-q" data-faq="3">
+            <span>Q4. 봉사 날에 급한 사정이 생기면 어쩌나요?</span>
+            <span class="faq-mark">+</span>
+          </button>
+          <div class="faq-a">전날 오후 4시까지 알림장 쪽지로 알려 주시면 예비 날짜 가정이나 담임이 바로 대신 섭니다.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { month: 3, evKey: "meeting", openFaq: -1 };
+
+var elGrid = document.getElementById("cal-grid");
+var elKind = document.getElementById("ev-kind");
+var elDate = document.getElementById("ev-date");
+var elTitle = document.getElementById("ev-title");
+var elPrep = document.getElementById("ev-prep");
+var mTabs = document.querySelectorAll(".m-tab[data-month]");
+var mileBtns = document.querySelectorAll(".mile-btn[data-key]");
+var faqItems = document.querySelectorAll(".faq-item[data-faq]");
+
+function render() {
+  var mObj = D57.DATA.months[S.month] || D57.DATA.months[3];
+  var ev = D57.DATA.calEvents[S.evKey] || D57.DATA.calEvents[mObj.defaultEv];
+  S.evKey = ev.key;
+
+  for (var i = 0; i < mTabs.length; i++) {
+    var m = Number(mTabs[i].getAttribute("data-month"));
+    if (m === S.month) { mTabs[i].classList.add("is-on"); }
+    else { mTabs[i].classList.remove("is-on"); }
+  }
+  for (var j = 0; j < mileBtns.length; j++) {
+    var k = mileBtns[j].getAttribute("data-key");
+    if (k === S.evKey) { mileBtns[j].classList.add("is-on"); }
+    else { mileBtns[j].classList.remove("is-on"); }
+  }
+
+  var html = "";
+  for (var w = 0; w < mObj.weeks.length; w++) {
+    for (var d = 0; d < 5; d++) {
+      var cell = mObj.weeks[w][d];
+      if (!cell) {
+        html += "<div class=\"d-cell is-pad\"></div>";
+      } else if (cell.ev) {
+        var on = cell.ev === S.evKey;
+        var cls = "d-cell has-ev" + (cell.holiday ? " is-holiday holiday-bg" : "") + (on ? " is-on" : "");
+        html += "<button type=\"button\" class=\"" + cls + "\" data-key=\"" + cell.ev + "\"><span>" + cell.d + "</span><span class=\"d-tag\">" + cell.tag + "</span></button>";
+      } else {
+        html += "<div class=\"d-cell\"><span>" + cell.d + "</span></div>";
+      }
+    }
+  }
+  elGrid.innerHTML = html;
+
+  elKind.textContent = ev.kind;
+  if (ev.kind === "휴교") { elKind.classList.add("is-holiday"); }
+  else { elKind.classList.remove("is-holiday"); }
+  elDate.textContent = ev.dateText;
+  elTitle.textContent = ev.title;
+  elPrep.textContent = ev.prep;
+
+  for (var f = 0; f < faqItems.length; f++) {
+    var open = f === S.openFaq;
+    if (open) { faqItems[f].classList.add("is-open"); }
+    else { faqItems[f].classList.remove("is-open"); }
+    var mk = faqItems[f].querySelector(".faq-mark");
+    if (mk) { mk.textContent = open ? "−" : "+"; }
+  }
+}
+
+document.querySelector(".m-tabs").addEventListener("click", function (e) {
+  var btn = e.target.closest(".m-tab[data-month]");
+  if (!btn) { return; }
+  S.month = Number(btn.getAttribute("data-month")) || 3;
+  var mObj = D57.DATA.months[S.month];
+  if (mObj) { S.evKey = mObj.defaultEv; }
+  render();
+});
+
+document.querySelector(".mile-bar").addEventListener("click", function (e) {
+  var btn = e.target.closest(".mile-btn[data-key]");
+  if (!btn) { return; }
+  var key = btn.getAttribute("data-key");
+  var ev = D57.DATA.calEvents[key];
+  if (!ev) { return; }
+  S.month = ev.month;
+  S.evKey = ev.key;
+  render();
+});
+
+elGrid.addEventListener("click", function (e) {
+  var btn = e.target.closest(".d-cell.has-ev[data-key]");
+  if (!btn) { return; }
+  S.evKey = btn.getAttribute("data-key");
+  render();
+});
+
+document.querySelector(".faq-list").addEventListener("click", function (e) {
+  var btn = e.target.closest(".faq-q[data-faq]");
+  if (!btn) { return; }
+  var idx = Number(btn.getAttribute("data-faq"));
+  S.openFaq = S.openFaq === idx ? -1 : idx;
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D57.zero = function () {
+  S.month = 3;
+  S.evKey = "meeting";
+  S.openFaq = -1;
+  render();
+};
+
+D57.probe = function () {
+  return "m=" + S.month + ";ev=" + S.evKey + ";faq=" + S.openFaq + ";err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+render();
+</script>
+</body>
+</html>

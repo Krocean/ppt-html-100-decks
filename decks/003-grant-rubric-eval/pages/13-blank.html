@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>붙임 4: 남해안 양식 어가 20곳 사전 수요 면담 기록</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p13-body {
+    flex: 1 1 auto; height: 606px; padding: 12px 20px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  }
+  .p13-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 42px; flex: 0 0 42px;
+  }
+  .p13-filters { display: flex; gap: 8px; }
+  .p13-filters .d-btn { height: 40px; padding: 0 12px; }
+  .p13-stats {
+    display: flex; align-items: center; gap: 14px; padding: 5px 14px;
+    background: var(--d-tint); border: 1px solid var(--d-rule); font-size: 18px; font-weight: 700;
+  }
+  .p13-tbl-wrap { height: 472px; flex: 0 0 472px; overflow: hidden; }
+  .p13-tbl th, .p13-tbl td { padding: 4px 8px; height: 40px; }
+  .p13-tbl .badge-ok, .p13-tbl .badge-muted { padding: 0 8px; line-height: 26px; }
+  .p13-pager {
+    display: flex; align-items: center; justify-content: space-between; height: 42px; flex: 0 0 42px;
+  }
+  .p13-page-btns { display: flex; gap: 8px; align-items: center; }
+  .p13-page-btns .d-btn { height: 38px; padding: 0 14px; }
+</style>
+</head>
+<body>
+<div class="binder">
+  <div class="sheet">
+    <header class="doc-head">
+      <div class="doc-head-left">
+        <span class="doc-tag">붙임 4</span>
+        <h1 class="doc-title">남해안 양식 어가 20곳 사전 수요 면담 집계표 (의향서 14곳 확보)</h1>
+      </div>
+      <div class="doc-head-right">
+        <button type="button" class="btn-head is-seal" id="btn-return-9">← 9장 채점표 (성장 전략 답함)</button>
+      </div>
+    </header>
+
+    <div class="p13-body">
+      <div class="p13-bar">
+        <div class="p13-filters">
+          <button type="button" class="d-btn f-btn" data-f="all">전체 20곳</button>
+          <button type="button" class="d-btn f-btn" data-f="cage">가두리 11곳</button>
+          <button type="button" class="d-btn f-btn" data-f="land">육상·연안 9곳</button>
+          <button type="button" class="d-btn f-btn" data-f="intent">의향서 서명 14곳</button>
+        </div>
+        <div class="p13-stats num">
+          <span>표시: <strong id="farm-cnt" style="color:var(--d-navy);">20곳</strong></span>
+          <span>야간 피해: <strong id="farm-dmg" style="color:var(--d-seal);">17곳</strong></span>
+          <span>평균 수용가: <strong id="farm-avg" style="color:var(--d-navy);">14.5만 원</strong></span>
+        </div>
+      </div>
+
+      <div class="p13-tbl-wrap">
+        <table class="doc-table p13-tbl">
+          <thead>
+            <tr>
+              <th class="th-c" style="width:52px;">번</th>
+              <th style="width:130px;">어가명(가상)</th>
+              <th style="width:94px;">권역</th>
+              <th style="width:110px;">양식 구분</th>
+              <th style="width:162px;">야간 피해 경험</th>
+              <th class="th-num" style="width:104px;">수용 요금</th>
+              <th class="th-c" style="width:94px;">의향서</th>
+              <th>핵심 면담 메모</th>
+            </tr>
+          </thead>
+          <tbody id="farm-rows"></tbody>
+        </table>
+      </div>
+
+      <div class="p13-pager">
+        <span style="font-size:18px;color:var(--d-ink2);" id="page-info">전체 20곳 중 1~10번 표시 (해온 월 14만 원 대비 평균 수용가 상회)</span>
+        <div class="p13-page-btns">
+          <button type="button" class="d-btn" id="btn-p1">1~10번 (1쪽)</button>
+          <button type="button" class="d-btn" id="btn-p2">11~20번 (2쪽)</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="doc-foot">
+      <span class="doc-fiction-note">※ 이 덱의 기관·팀·인물·시험 성적서와 수치는 모두 지어낸 예시입니다.</span>
+      <span class="doc-page-num">- 붙임 4 (13 / 13) -</span>
+      <span class="doc-form-code">210mm×297mm(백상지 80g/㎡)</span>
+    </footer>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { filter: "all", page: 1 };
+
+function filteredList() {
+  var all = D03.DATA.farms, out = [], i, f;
+  for (i = 0; i < all.length; i++) {
+    f = all[i];
+    if (S.filter === "all" || (S.filter === "cage" && f.type === "cage") || (S.filter === "land" && f.type === "land") || (S.filter === "intent" && f.intent)) {
+      out.push(f);
+    }
+  }
+  return out;
+}
+
+function render() {
+  var list = filteredList(), i, f, dmgCnt = 0, wtpSum = 0;
+  for (i = 0; i < list.length; i++) {
+    if (list[i].dmg) { dmgCnt++; }
+    wtpSum += list[i].wtp;
+  }
+  var avg = list.length ? (wtpSum / list.length).toFixed(1) : "0.0";
+  document.getElementById("farm-cnt").textContent = list.length + "곳";
+  document.getElementById("farm-dmg").textContent = dmgCnt + "곳";
+  document.getElementById("farm-avg").textContent = avg + "만 원";
+
+  var hasP2 = list.length > 10;
+  if (!hasP2 && S.page > 1) { S.page = 1; }
+  var start = (S.page - 1) * 10;
+  var slice = list.slice(start, start + 10);
+
+  var html = "";
+  for (i = 0; i < slice.length; i++) {
+    f = slice[i];
+    html += '<tr>';
+    html += '<td class="td-c num">' + f.no + '</td>';
+    html += '<td><strong>' + f.name + '</strong></td>';
+    html += '<td>' + f.area + '</td>';
+    html += '<td>' + f.typeName + '</td>';
+    html += '<td class="num">' + f.dmgText + '</td>';
+    html += '<td class="td-num">월 ' + f.wtp + '만</td>';
+    html += '<td class="td-c">' + (f.intent ? '<span class="badge-ok">서명</span>' : '<span class="badge-muted">보류</span>') + '</td>';
+    html += '<td>' + f.memo + '</td>';
+    html += '</tr>';
+  }
+  document.getElementById("farm-rows").innerHTML = html;
+
+  var p1 = document.getElementById("btn-p1"), p2 = document.getElementById("btn-p2");
+  if (S.filter === "all") {
+    p1.textContent = "1~10번 (1쪽)";
+    p2.textContent = "11~20번 (2쪽)";
+  } else {
+    p1.textContent = "1~" + Math.min(10, list.length) + "건 (1쪽)";
+    p2.textContent = hasP2 ? ("11~" + list.length + "건 (2쪽)") : "2쪽 없음";
+  }
+  p1.classList.toggle("is-on", S.page === 1);
+  p2.disabled = !hasP2;
+  p2.classList.toggle("is-disabled", !hasP2);
+  p2.classList.toggle("is-on", hasP2 && S.page === 2);
+
+  var endIdx = Math.min(start + 10, list.length);
+  var unit = S.filter === "all" ? "번" : "번째";
+  document.getElementById("page-info").textContent = "선택 목록 " + list.length + "곳 중 " + (start + 1) + "~" + endIdx + unit + " 표시 (해온 월 14만 원 기준 수용성 검증)";
+
+  var fbs = document.querySelectorAll(".f-btn");
+  for (i = 0; i < fbs.length; i++) {
+    fbs[i].classList.toggle("is-on", fbs[i].getAttribute("data-f") === S.filter);
+  }
+}
+
+document.addEventListener("click", function (e) {
+  var fb = e.target.closest(".f-btn");
+  if (fb) { S.filter = fb.getAttribute("data-f"); S.page = 1; render(); return; }
+  if (e.target.closest("#btn-p1")) { S.page = 1; render(); return; }
+  if (e.target.closest("#btn-p2") && !document.getElementById("btn-p2").disabled) { S.page = 2; render(); return; }
+  if (e.target.closest("#btn-return-9")) { D03.markFromEvidence("growth"); }
+});
+
+render();
+</script>
+</body>
+</html>

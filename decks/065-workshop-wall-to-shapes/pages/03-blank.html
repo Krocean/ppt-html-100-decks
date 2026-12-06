@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>혼자 쓰기: 5분 침묵 타이머</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .topbar {
+    position: absolute;
+    left: 48px;
+    top: 22px;
+    width: 1184px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .top-pill {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--w-surface2);
+  }
+
+  .main-grid {
+    position: absolute;
+    left: 48px;
+    top: 86px;
+    width: 1184px;
+    height: 468px;
+    display: grid;
+    grid-template-columns: 760px 400px;
+    column-gap: 24px;
+  }
+
+  #timer-card {
+    height: 468px;
+    padding: 28px 36px;
+    background: var(--w-surface);
+    border: 2px solid var(--w-line);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  #timer-card[data-phase="run"] {
+    border-color: var(--w-ink);
+  }
+  #timer-card[data-phase="warn"] {
+    border-color: var(--w-warn);
+    background: var(--w-warn-soft);
+  }
+  #timer-card[data-phase="over"] {
+    border-color: var(--w-dot);
+    background: var(--w-dot-soft);
+  }
+
+  #phase-badge {
+    width: 100%;
+    padding: 10px 16px;
+    border-radius: 4px;
+    background: var(--w-bg);
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--w-ink2);
+  }
+  #timer-card[data-phase="run"] #phase-badge {
+    background: var(--w-ok-soft);
+    color: var(--w-ok);
+  }
+  #timer-card[data-phase="warn"] #phase-badge {
+    background: var(--w-surface);
+    color: var(--w-warn);
+  }
+  #timer-card[data-phase="over"] #phase-badge {
+    background: var(--w-surface);
+    color: var(--w-dot);
+  }
+
+  #clock {
+    font-size: 148px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--w-ink);
+  }
+  #timer-card[data-phase="warn"] #clock { color: var(--w-warn); }
+  #timer-card[data-phase="over"] #clock { color: var(--w-dot); }
+
+  .bar-track {
+    width: 100%;
+    height: 20px;
+    border-radius: 4px;
+    background: var(--w-surface2);
+    overflow: hidden;
+  }
+  #bar-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--w-ink);
+    transform-origin: left center;
+    transform: scaleX(1);
+  }
+  #timer-card[data-phase="warn"] #bar-fill { background: var(--w-warn); }
+  #timer-card[data-phase="over"] #bar-fill { background: var(--w-dot); }
+
+  .timer-btns {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .t-btn {
+    height: 54px;
+    padding: 0 22px;
+    font-size: 18px;
+  }
+  #toggle-btn {
+    min-width: 180px;
+  }
+
+  .guide-card {
+    height: 468px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .guide-card h2 {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .guide-note {
+    padding: 14px 16px;
+    border-radius: 4px;
+    border-width: 1.5px;
+    border-style: solid;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .g-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--w-ink);
+  }
+  .g-desc {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--w-ink);
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+  .color-legend {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1.5px solid var(--w-surface2);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .leg-chip {
+    height: 36px;
+    border-radius: 4px;
+    border-width: 1.5px;
+    border-style: solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .rundown {
+    position: absolute;
+    left: 48px;
+    top: 572px;
+    width: 1184px;
+    height: 122px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .run-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .run-tag {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--w-dot);
+  }
+  .run-tag.is-next {
+    color: var(--w-ink2);
+  }
+  .run-txt {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--w-ink);
+  }
+  .run-sep {
+    width: 1.5px;
+    height: 70px;
+    background: var(--w-line);
+    flex-shrink: 0;
+  }
+  #next-btn {
+    height: 50px;
+    padding: 0 22px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<div class="w-stage">
+  <header class="topbar">
+    <h1>지금부터 5분, 말하지 않고 씁니다. 한 장에 하나</h1>
+    <span class="top-pill is-meta">3 / 5 · 혼자 쓰기 (5분)</span>
+  </header>
+
+  <main class="main-grid">
+    <section id="timer-card" data-phase="idle">
+      <div id="phase-badge">대기 중 · 시작을 누르면 5분 카운트다운이 돌아갑니다</div>
+      <div id="clock" class="w-num">05:00</div>
+      <div class="bar-track"><div id="bar-fill"></div></div>
+      <div class="timer-btns">
+        <button type="button" id="toggle-btn" class="t-btn w-btn-primary">시작</button>
+        <button type="button" id="minus-btn" class="t-btn">−1분</button>
+        <button type="button" id="plus-btn" class="t-btn">+1분</button>
+        <button type="button" id="reset-btn" class="t-btn">5:00 초기화</button>
+      </div>
+    </section>
+
+    <aside class="guide-card w-card">
+      <h2>혼자 쓰기 규칙</h2>
+      <div class="guide-note w-g1">
+        <span class="g-title">1. 말 금지</span>
+        <span class="g-desc">옆 사람과 상의하지 않고 혼자 적습니다.</span>
+      </div>
+      <div class="guide-note w-g2">
+        <span class="g-title">2. 1인당 3장 목표</span>
+        <span class="g-desc">열네 명이 세 장씩 쓰면 벽에 마흔 장 안팎이 모입니다.</span>
+      </div>
+      <div class="guide-note w-g3">
+        <span class="g-title">3. 프로그램 이름만</span>
+        <span class="g-desc">예: '종이 월간소식지', '매달 도장쿠폰북'</span>
+      </div>
+      <div class="color-legend">
+        <span class="leg-chip w-g1 w-g1-ink">가조 · 노랑</span>
+        <span class="leg-chip w-g2 w-g2-ink">나조 · 연두</span>
+        <span class="leg-chip w-g3 w-g3-ink">다조 · 하늘</span>
+        <span class="leg-chip w-g4 w-g4-ink">라조 · 살구</span>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="rundown w-card">
+    <div class="run-col">
+      <span class="run-tag">지금 · 3장 혼자 쓰기 (5분)</span>
+      <span class="run-txt">자기 조 색 쪽지에 한 장씩 써서 테이블 앞에 모아 둡니다</span>
+    </div>
+    <div class="run-sep" aria-hidden="true"></div>
+    <div class="run-col">
+      <span class="run-tag is-next">다음 · 4장 벽 (55분)</span>
+      <span class="run-txt">받아 적기 → 묶고 이름 붙이기 → 점 투표 → 벽 떼기</span>
+    </div>
+    <button type="button" id="next-btn" class="w-btn-primary" data-next>4장 벽으로 →</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var DEFAULT_SEC = 300;
+var MAX_SEC = 600;
+
+var S = (function init() {
+  var kept = PH.kept("timerSec", DEFAULT_SEC);
+  var sec = (typeof kept === "number" && kept >= 0 && kept <= MAX_SEC) ? Math.round(kept) : DEFAULT_SEC;
+  return { sec: sec, total: Math.max(sec, DEFAULT_SEC), msRem: sec * 1000, running: false };
+}());
+
+var cardEl = document.getElementById("timer-card");
+var badgeEl = document.getElementById("phase-badge");
+var clockEl = document.getElementById("clock");
+var barFill = document.getElementById("bar-fill");
+var toggleBtn = document.getElementById("toggle-btn");
+var minusBtn = document.getElementById("minus-btn");
+var plusBtn = document.getElementById("plus-btn");
+var resetBtn = document.getElementById("reset-btn");
+
+function fmtClock(sec) {
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function phaseOf() {
+  if (S.sec <= 0) { return "over"; }
+  if (S.sec <= 60) { return "warn"; }
+  return S.running ? "run" : "idle";
+}
+
+function render() {
+  var ph = phaseOf();
+  cardEl.setAttribute("data-phase", ph);
+  clockEl.textContent = fmtClock(S.sec);
+
+  if (ph === "idle") {
+    badgeEl.textContent = "대기 중 · 시작을 누르면 5분 카운트다운이 돌아갑니다";
+  } else if (ph === "run") {
+    badgeEl.textContent = "쓰는 중 · 말하지 않고 자기 조 색 쪽지에 적습니다";
+  } else if (ph === "warn") {
+    badgeEl.textContent = "1분 남았습니다 · 지금 적는 쪽지까지만 마무리하세요";
+  } else {
+    badgeEl.textContent = "시간 끝 · 펜을 내려놓고 벽 앞으로 모이세요";
+  }
+
+  var ratio = S.total > 0 ? Math.max(0, Math.min(1, S.sec / S.total)) : 0;
+  barFill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+
+  toggleBtn.textContent = S.sec <= 0 ? "다시 5:00" : (S.running ? "일시정지" : "시작");
+  toggleBtn.classList.toggle("w-btn-dot", ph === "over");
+  toggleBtn.classList.toggle("w-btn-primary", ph !== "over");
+  minusBtn.disabled = S.sec <= 0;
+  plusBtn.disabled = S.sec >= MAX_SEC;
+}
+
+toggleBtn.addEventListener("click", function () {
+  if (S.sec <= 0) {
+    S.sec = DEFAULT_SEC;
+    S.total = DEFAULT_SEC;
+    S.msRem = DEFAULT_SEC * 1000;
+    S.running = true;
+  } else {
+    S.running = !S.running;
+    if (!S.running) { PH.keep("timerSec", S.sec); }
+  }
+  render();
+});
+
+minusBtn.addEventListener("click", function () {
+  S.sec = Math.max(0, S.sec - 60);
+  S.msRem = S.sec * 1000;
+  if (S.sec === 0) { S.running = false; }
+  PH.keep("timerSec", S.sec);
+  render();
+});
+
+plusBtn.addEventListener("click", function () {
+  S.sec = Math.min(MAX_SEC, S.sec + 60);
+  S.msRem = S.sec * 1000;
+  if (S.sec > S.total) { S.total = S.sec; }
+  PH.keep("timerSec", S.sec);
+  render();
+});
+
+resetBtn.addEventListener("click", function () {
+  S.sec = DEFAULT_SEC;
+  S.total = DEFAULT_SEC;
+  S.msRem = DEFAULT_SEC * 1000;
+  S.running = false;
+  PH.keep("timerSec", null);
+  render();
+});
+
+PH.loop(function (t, dt) {
+  if (!S.running || S.sec <= 0) { return; }
+  S.msRem = Math.max(0, S.msRem - dt);
+  var nextSec = Math.ceil(S.msRem / 1000);
+  if (nextSec !== S.sec) {
+    S.sec = nextSec;
+    if (S.sec <= 0) {
+      S.running = false;
+      PH.keep("timerSec", 0);
+    }
+    render();
+  }
+});
+
+PH.onShow(render);
+
+W65.setTimer = function (sec, running) {
+  var v = Math.max(0, Math.min(MAX_SEC, Math.round(Number(sec) || 0)));
+  S.sec = v;
+  S.total = Math.max(v, DEFAULT_SEC);
+  S.msRem = v * 1000;
+  S.running = !!running && v > 0;
+  render();
+};
+
+W65.probe = function () {
+  return "sec=" + S.sec + ";clock=" + fmtClock(S.sec) + ";phase=" + phaseOf() + ";run=" + S.running;
+};
+
+W65.zero = function () {
+  S.sec = DEFAULT_SEC;
+  S.total = DEFAULT_SEC;
+  S.msRem = DEFAULT_SEC * 1000;
+  S.running = false;
+  PH.keep("timerSec", null);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

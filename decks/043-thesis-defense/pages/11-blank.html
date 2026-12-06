@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>강건성 점검</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s11-tbox { padding: 12px 16px 12px 18px; border-top: 3px solid var(--s-ink); height: 432px; margin-bottom: 18px; }
+  .s11-tbl { table-layout: fixed; }
+  .s11-tbl th, .s11-tbl td { padding: 10px 8px; }
+  .s11-c1 { width: 320px; }
+  .s11-c2 { width: 76px; }
+  .s11-c3 { width: 112px; }
+  .s11-c4 { width: 196px; }
+  .s11-c5 { width: 440px; }
+  .s11-row-btn {
+    width: 100%; border: none; background: transparent; padding: 0; text-align: left;
+    font-size: 18px; font-weight: inherit; color: inherit; cursor: pointer;
+  }
+  .s11-axis-row { display: flex; justify-content: flex-end; margin-top: 4px; }
+  .s11-detail { padding: 14px 16px 14px 18px; border-top: 2px solid var(--s-ink); height: 120px; }
+  .s11-detail p { margin: 0; font-size: 18px; line-height: 1.45; color: var(--s-ink); }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div id="topbar"></div>
+  <h1 class="slide-h1">이상치·저완료자 제외, 강좌 고정효과, 성향점수 가중에서도 결과는 유지된다</h1>
+
+  <div class="stage">
+    <div class="spot-box s11-tbox" data-spot-box="s11-1">
+      <div class="spot-head">
+        <div class="spot-title">표 5. 민감도·강건성 점검 4종 (+0.5배속 기울기 β, 모두 p&lt;.001)</div>
+        <div class="spot-actions">
+          <span class="spot-badges"></span>
+          <button type="button" class="spot-btn" data-spot="s11-1">+ 지적 찍기</button>
+        </div>
+      </div>
+
+      <table class="s-table s11-tbl">
+        <thead>
+          <tr>
+            <th class="s11-c1">점검 모형 (행을 눌러 세부 해석 확인)</th>
+            <th class="r s11-c2">N</th>
+            <th class="r s11-c3">β (+0.5x)</th>
+            <th class="r s11-c4">95% CI</th>
+            <th class="s11-c5">추정치 분포 (-6.0 ~ 0.0점)</th>
+          </tr>
+        </thead>
+        <tbody id="s11-tbody"></tbody>
+      </table>
+      <div class="s11-axis-row">
+        <svg width="424" height="24" viewBox="0 0 424 24" aria-hidden="true">
+          <text class="is-meta num" x="16" y="18" text-anchor="middle" fill="#52525B" font-size="15">-6.0</text>
+          <text class="is-meta num" x="144" y="18" text-anchor="middle" fill="#52525B" font-size="15">-4.0</text>
+          <text class="is-meta num" x="272" y="18" text-anchor="middle" fill="#52525B" font-size="15">-2.0</text>
+          <text class="is-meta num" x="418" y="18" text-anchor="end" fill="#0A0A0A" font-size="15" font-weight="700">0.0 (효과 없음)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="spot-box is-tinted s11-detail" data-spot-box="s11-2">
+      <div class="spot-head">
+        <div class="spot-title" id="s11-det-title">점검별 세부 해석</div>
+        <div class="spot-actions">
+          <span class="spot-badges"></span>
+          <button type="button" class="spot-btn" data-spot="s11-2">+ 지적 찍기</button>
+        </div>
+      </div>
+      <p class="num" id="s11-det-text"></p>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { rob: Number(PH.kept("s11rob", 0)) };
+if (isNaN(S.rob) || S.rob < 0 || S.rob > 4) { S.rob = 0; }
+
+function mapX(v) {
+  // -6.0 -> 16, 0.0 -> 400
+  return Math.round(16 + ((v + 6.0) / 6.0) * 384);
+}
+
+function render() {
+  var list = D43.DATA.ROBUSTNESS;
+  var html = "";
+  for (var i = 0; i < list.length; i++) {
+    var r = list[i];
+    var isOn = (r.id === S.rob);
+    var xLo = mapX(r.lo), xHi = mapX(r.hi), xB = mapX(r.beta), xZero = mapX(0), xBase = mapX(-3.90);
+    var svg =
+      '<svg width="424" height="30" viewBox="0 0 424 30" aria-hidden="true">' +
+        '<line x1="16" y1="15" x2="400" y2="15" stroke="#D4D4D8" stroke-width="1"/>' +
+        '<line x1="' + xZero + '" y1="2" x2="' + xZero + '" y2="28" stroke="#0A0A0A" stroke-width="2"/>' +
+        '<line x1="' + xBase + '" y1="2" x2="' + xBase + '" y2="28" stroke="#52525B" stroke-width="1" stroke-dasharray="3 3"/>' +
+        '<line x1="' + xLo + '" y1="15" x2="' + xHi + '" y2="15" stroke="#0A0A0A" stroke-width="' + (isOn ? '4' : '2') + '"/>' +
+        '<line x1="' + xLo + '" y1="9" x2="' + xLo + '" y2="21" stroke="#0A0A0A" stroke-width="2"/>' +
+        '<line x1="' + xHi + '" y1="9" x2="' + xHi + '" y2="21" stroke="#0A0A0A" stroke-width="2"/>' +
+        '<rect x="' + (xB - 6) + '" y="9" width="12" height="12" fill="' + (isOn ? '#B91C1C' : '#0A0A0A') + '"/>' +
+      '</svg>';
+    html +=
+      '<tr class="is-click' + (isOn ? ' is-hi' : '') + '">' +
+        '<td class="s11-c1"><button type="button" class="s11-row-btn" data-rob="' + r.id + '">' + r.name + '</button></td>' +
+        '<td class="r s11-c2">' + r.n + '</td>' +
+        '<td class="r s11-c3">' + r.beta.toFixed(2) + '</td>' +
+        '<td class="r s11-c4">[' + r.lo.toFixed(2) + ', ' + r.hi.toFixed(2) + ']</td>' +
+        '<td class="s11-c5">' + svg + '</td>' +
+      '</tr>';
+  }
+  document.getElementById("s11-tbody").innerHTML = html;
+
+  var cur = list[S.rob] || list[0];
+  document.getElementById("s11-det-title").textContent = "선택 점검: " + cur.name + " (N=" + cur.n + ", β=" + cur.beta.toFixed(2) + ", p" + cur.p + ")";
+  document.getElementById("s11-det-text").textContent = cur.note;
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || !t.closest) { return; }
+  var b = t.closest("[data-rob]");
+  if (b) { S.rob = Number(b.getAttribute("data-rob")); PH.keep("s11rob", S.rob); render(); }
+});
+
+D43._pageZero = function () { S.rob = 0; PH.keep("s11rob", null); };
+D43.init({
+  slide: 11,
+  section: "강건성 점검",
+  render: render,
+  probe: function () {
+    var cur = D43.DATA.ROBUSTNESS[S.rob] || D43.DATA.ROBUSTNESS[0];
+    return "slide=11;rob=" + cur.id + ";beta=" + cur.beta.toFixed(2) + ";marks=" + D43.getMarks().items.length + ";err=" + D43.errCount();
+  }
+});
+</script>
+</body>
+</html>

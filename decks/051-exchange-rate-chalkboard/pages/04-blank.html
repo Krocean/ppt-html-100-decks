@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>누가 웃고 누가 우나</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-bar {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 92px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dir-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dir-btn {
+    height: 42px;
+    padding: 0 16px;
+  }
+  .tally-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #role-tally {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--cb-chalk-soft);
+    margin-right: 6px;
+    white-space: nowrap;
+  }
+
+  .card-grid {
+    position: absolute;
+    left: 48px;
+    top: 150px;
+    width: 1184px;
+    height: 504px;
+    display: grid;
+    grid-template-columns: 576px 576px;
+    grid-template-rows: 238px 238px;
+    gap: 28px 32px;
+  }
+
+  .role-card {
+    position: relative;
+    display: block;
+    width: 576px;
+    height: 238px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: var(--cb-sans);
+    text-align: left;
+    cursor: pointer;
+    perspective: 1000px;
+  }
+  .role-card:focus-visible {
+    outline: 2px solid var(--cb-yellow);
+    outline-offset: 4px;
+    border-radius: 10px;
+  }
+
+  .card-inner {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 420ms var(--cb-ease);
+  }
+  .role-card.is-flipped .card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    padding: 24px 26px 20px 26px;
+    border-radius: 10px;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-front {
+    background: var(--cb-surface);
+    border: 2px solid var(--cb-line);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    transform: rotateY(0deg);
+  }
+  .role-card:hover .card-front {
+    border-color: var(--cb-yellow);
+    background: var(--cb-surface-hi);
+  }
+  .card-back {
+    background: var(--cb-recess);
+    border: 2px solid var(--cb-mint);
+    transform: rotateY(180deg);
+  }
+  .role-card.is-frown .card-back {
+    border-color: var(--cb-coral);
+  }
+
+  .magnet {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    border-radius: 50%;
+    background: var(--cb-yellow);
+    border: 2px solid #7A6320;
+    pointer-events: none;
+  }
+  .card-back .magnet {
+    background: var(--cb-mint);
+    border-color: #2A6B4C;
+  }
+  .role-card.is-frown .card-back .magnet {
+    background: var(--cb-coral);
+    border-color: #7D3B32;
+  }
+
+  .cf-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .cf-icon {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    background: var(--cb-recess);
+    border: 1px solid var(--cb-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cf-name {
+    margin: 0 0 4px 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--cb-chalk);
+  }
+  .cf-usd {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cb-chalk-dim);
+  }
+  .cf-desc {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--cb-chalk-soft);
+  }
+  .cf-cta {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cb-yellow);
+  }
+
+  .cb-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  .cb-verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cb-mint);
+  }
+  .role-card.is-frown .cb-verdict {
+    color: var(--cb-coral);
+  }
+  .cb-who {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cb-chalk-soft);
+  }
+  .cb-calc {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: var(--cb-surface);
+  }
+  .cb-nums {
+    font-family: var(--cb-serif);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--cb-chalk);
+    white-space: nowrap;
+  }
+  .cb-delta {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--cb-mint);
+    white-space: nowrap;
+  }
+  .role-card.is-frown .cb-delta {
+    color: var(--cb-coral);
+  }
+  .cb-reason {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.38;
+    color: var(--cb-chalk-soft);
+  }
+</style>
+</head>
+<body>
+<div class="cb-board">
+  <header class="cb-head">
+    <div class="cb-head-left">
+      <p class="cb-kicker">4 / 6 · 생활 속 환율</p>
+      <h1 class="cb-title">환율이 바뀌면 누가 웃고 누가 울까요? 카드를 눌러 보세요</h1>
+    </div>
+  </header>
+
+  <svg class="cb-rule-h" viewBox="0 0 1184 8" aria-hidden="true">
+    <path d="M2 4 Q 320 2.5, 600 4.2 T 1182 3.8" fill="none" stroke="#D4D7CE" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+    <path d="M6 5.4 Q 420 6.2, 760 4.8 T 1178 5.2" fill="none" stroke="#F3F1E8" stroke-width="1.1" stroke-linecap="round" opacity="0.35"/>
+  </svg>
+
+  <div class="s4-bar">
+    <div class="dir-group" role="group" aria-label="환율 방향 선택">
+      <button type="button" class="cb-btn cb-btn-yellow dir-btn is-on" id="dir-up">환율 오를 때 (1,000→1,400원)</button>
+      <button type="button" class="cb-btn cb-btn-sky dir-btn" id="dir-down">환율 내릴 때 (1,400→1,000원)</button>
+    </div>
+    <div class="tally-group">
+      <span id="role-tally" class="cb-tnum">확인 0 / 4 · 웃음 0 · 울음 0</span>
+      <button type="button" class="cb-btn" id="flip-all">모두 뒤집기</button>
+      <button type="button" class="cb-btn" id="flip-none">모두 덮기</button>
+    </div>
+  </div>
+
+  <main class="card-grid" aria-label="네 사람 입장의 환율 카드">
+    <button type="button" class="role-card" data-role="export">
+      <span class="card-inner">
+        <span class="card-face card-front">
+          <span class="magnet"></span>
+          <span class="cf-head">
+            <span class="cf-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34"><path d="M4 22 L10 13 L15 16 L20 12 L29 19 C31 20, 31 24, 28 24 L5 24 C3 24, 3 23, 4 22 Z" fill="none" stroke="#F5D26B" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 24 L27 24" stroke="#F3F1E8" stroke-width="2.2"/></svg>
+            </span>
+            <span><span class="cf-name" style="display:block;">수출 회사</span><span class="cf-usd cb-tnum" style="display:block;">기준 금액 · 100달러</span></span>
+          </span>
+          <span class="cf-desc">미국에 100달러짜리 운동화 1켤레 판매</span>
+          <span class="cf-cta">눌러서 셈 확인하기 →</span>
+        </span>
+        <span class="card-face card-back">
+          <span class="magnet"></span>
+          <span class="cb-top"><span class="cb-verdict"><span class="cb-face-ico"></span><span class="cb-vtxt"></span></span><span class="cb-who">수출 회사</span></span>
+          <span class="cb-calc"><span class="cb-nums cb-tnum"></span><span class="cb-delta cb-tnum"></span></span>
+          <span class="cb-reason"></span>
+        </span>
+      </span>
+    </button>
+
+    <button type="button" class="role-card" data-role="study">
+      <span class="card-inner">
+        <span class="card-face card-front">
+          <span class="magnet"></span>
+          <span class="cf-head">
+            <span class="cf-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34"><rect x="4" y="8" width="26" height="18" rx="2" fill="none" stroke="#87D4F5" stroke-width="2.2"/><path d="M5 10 L17 19 L29 10" fill="none" stroke="#F3F1E8" stroke-width="2.2" stroke-linejoin="round"/></svg>
+            </span>
+            <span><span class="cf-name" style="display:block;">유학생 부모</span><span class="cf-usd cb-tnum" style="display:block;">기준 금액 · 1,000달러</span></span>
+          </span>
+          <span class="cf-desc">외국에 있는 자녀에게 매달 1,000달러 송금</span>
+          <span class="cf-cta">눌러서 셈 확인하기 →</span>
+        </span>
+        <span class="card-face card-back">
+          <span class="magnet"></span>
+          <span class="cb-top"><span class="cb-verdict"><span class="cb-face-ico"></span><span class="cb-vtxt"></span></span><span class="cb-who">유학생 부모</span></span>
+          <span class="cb-calc"><span class="cb-nums cb-tnum"></span><span class="cb-delta cb-tnum"></span></span>
+          <span class="cb-reason"></span>
+        </span>
+      </span>
+    </button>
+
+    <button type="button" class="role-card" data-role="travel">
+      <span class="card-inner">
+        <span class="card-face card-front">
+          <span class="magnet"></span>
+          <span class="cf-head">
+            <span class="cf-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34"><path d="M5 20 L15 15 L19 5 L22 5 L20 14 L29 12 L30 15 L20 18 L18 27 L15 27 L16 19 L7 23 Z" fill="none" stroke="#8CE0B5" stroke-width="2" stroke-linejoin="round"/></svg>
+            </span>
+            <span><span class="cf-name" style="display:block;">해외여행 가족</span><span class="cf-usd cb-tnum" style="display:block;">기준 금액 · 500달러</span></span>
+          </span>
+          <span class="cf-desc">가족 여행 경비로 500달러 환전</span>
+          <span class="cf-cta">눌러서 셈 확인하기 →</span>
+        </span>
+        <span class="card-face card-back">
+          <span class="magnet"></span>
+          <span class="cb-top"><span class="cb-verdict"><span class="cb-face-ico"></span><span class="cb-vtxt"></span></span><span class="cb-who">해외여행 가족</span></span>
+          <span class="cb-calc"><span class="cb-nums cb-tnum"></span><span class="cb-delta cb-tnum"></span></span>
+          <span class="cb-reason"></span>
+        </span>
+      </span>
+    </button>
+
+    <button type="button" class="role-card" data-role="import">
+      <span class="card-inner">
+        <span class="card-face card-front">
+          <span class="magnet"></span>
+          <span class="cf-head">
+            <span class="cf-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34"><rect x="5" y="13" width="24" height="15" rx="2" fill="none" stroke="#F79B8E" stroke-width="2.2"/><circle cx="12" cy="11" r="4" fill="none" stroke="#F5D26B" stroke-width="2"/><circle cx="22" cy="11" r="4" fill="none" stroke="#F5D26B" stroke-width="2"/><path d="M5 20 L29 20" stroke="#F79B8E" stroke-width="1.8"/></svg>
+            </span>
+            <span><span class="cf-name" style="display:block;">수입 과일 가게</span><span class="cf-usd cb-tnum" style="display:block;">기준 금액 · 20달러</span></span>
+          </span>
+          <span class="cf-desc">미국산 오렌지 1상자(20달러) 들여오기</span>
+          <span class="cf-cta">눌러서 셈 확인하기 →</span>
+        </span>
+        <span class="card-face card-back">
+          <span class="magnet"></span>
+          <span class="cb-top"><span class="cb-verdict"><span class="cb-face-ico"></span><span class="cb-vtxt"></span></span><span class="cb-who">수입 과일 가게</span></span>
+          <span class="cb-calc"><span class="cb-nums cb-tnum"></span><span class="cb-delta cb-tnum"></span></span>
+          <span class="cb-reason"></span>
+        </span>
+      </span>
+    </button>
+  </main>
+
+  <footer class="cb-tray">
+    <p class="cb-disclaimer">※ 환율 숫자(1,000원↔1,400원)와 바람골중학교 기록은 수업을 위한 지어낸 예시입니다.</p>
+    <svg class="cb-tray-props" width="196" height="24" viewBox="0 0 196 24" aria-hidden="true">
+      <rect x="4" y="13" width="38" height="7" rx="2" fill="#F3F1E8" transform="rotate(-3 23 16)"/>
+      <rect x="48" y="14" width="34" height="7" rx="2" fill="#F5D26B" transform="rotate(2 65 17)"/>
+      <rect x="88" y="13" width="32" height="7" rx="2" fill="#87D4F5" transform="rotate(-2 104 16)"/>
+      <rect x="134" y="6" width="58" height="14" rx="3" fill="#2A2622" stroke="#6A5D52" stroke-width="1"/>
+      <rect x="136" y="15" width="54" height="5" rx="1" fill="#8A7D70"/>
+    </svg>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var ROLE_IDS = ["export", "study", "travel", "import"];
+function cleanRoles(v) {
+  var out = { dir: "up", flipped: { export: false, study: false, travel: false, import: false } };
+  if (v && typeof v === "object") {
+    if (v.dir === "down") { out.dir = "down"; }
+    if (v.flipped && typeof v.flipped === "object") {
+      for (var i = 0; i < ROLE_IDS.length; i++) {
+        out.flipped[ROLE_IDS[i]] = Boolean(v.flipped[ROLE_IDS[i]]);
+      }
+    }
+  }
+  return out;
+}
+
+var S = cleanRoles(PH.kept("roles", null));
+var cards = document.querySelectorAll(".role-card");
+var btnUp = document.getElementById("dir-up");
+var btnDown = document.getElementById("dir-down");
+var tallyEl = document.getElementById("role-tally");
+var btnFlipAll = document.getElementById("flip-all");
+var btnFlipNone = document.getElementById("flip-none");
+
+var SMILE_SVG = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#8CE0B5" stroke-width="2.2"/><circle cx="9.5" cy="10.5" r="1.4" fill="#8CE0B5"/><circle cx="16.5" cy="10.5" r="1.4" fill="#8CE0B5"/><path d="M8.5 15.5 Q 13 20, 17.5 15.5" fill="none" stroke="#8CE0B5" stroke-width="2.2" stroke-linecap="round"/></svg>';
+var FROWN_SVG = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#F79B8E" stroke-width="2.2"/><circle cx="9.5" cy="10.5" r="1.4" fill="#F79B8E"/><circle cx="16.5" cy="10.5" r="1.4" fill="#F79B8E"/><path d="M8.5 18.5 Q 13 14, 17.5 18.5" fill="none" stroke="#F79B8E" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+function render() {
+  btnUp.classList.toggle("is-on", S.dir === "up");
+  btnDown.classList.toggle("is-on", S.dir === "down");
+
+  var nFlip = 0, nSmile = 0, nFrown = 0;
+  for (var i = 0; i < E51.DATA.roles.length; i++) {
+    var r = E51.DATA.roles[i];
+    var info = r[S.dir];
+    var card = cards[i];
+    var isF = Boolean(S.flipped[r.id]);
+    if (isF) {
+      nFlip += 1;
+      if (info.smile) { nSmile += 1; } else { nFrown += 1; }
+    }
+    card.classList.toggle("is-flipped", isF);
+    card.classList.toggle("is-frown", !info.smile);
+    card.setAttribute("aria-pressed", isF ? "true" : "false");
+    card.querySelector(".cb-face-ico").innerHTML = info.smile ? SMILE_SVG : FROWN_SVG;
+    card.querySelector(".cb-vtxt").textContent = info.smile ? "웃는다" : "운다";
+    card.querySelector(".cb-nums").textContent = info.before + " → " + info.after;
+    card.querySelector(".cb-delta").textContent = info.delta;
+    card.querySelector(".cb-reason").textContent = info.reason;
+  }
+
+  tallyEl.textContent = "확인 " + nFlip + " / 4 · 웃음 " + nSmile + " · 울음 " + nFrown;
+  btnFlipAll.disabled = nFlip >= 4;
+  btnFlipNone.disabled = nFlip <= 0;
+}
+
+function saveRoles() {
+  PH.keep("roles", {
+    dir: S.dir,
+    flipped: {
+      export: S.flipped.export,
+      study: S.flipped.study,
+      travel: S.flipped.travel,
+      import: S.flipped.import
+    }
+  });
+  render();
+}
+
+for (var i = 0; i < cards.length; i++) {
+  cards[i].addEventListener("click", function () {
+    var id = this.getAttribute("data-role");
+    S.flipped[id] = !S.flipped[id];
+    saveRoles();
+  });
+}
+
+btnUp.addEventListener("click", function () {
+  S.dir = "up";
+  saveRoles();
+});
+
+btnDown.addEventListener("click", function () {
+  S.dir = "down";
+  saveRoles();
+});
+
+btnFlipAll.addEventListener("click", function () {
+  for (var i = 0; i < ROLE_IDS.length; i++) { S.flipped[ROLE_IDS[i]] = true; }
+  saveRoles();
+});
+
+btnFlipNone.addEventListener("click", function () {
+  for (var i = 0; i < ROLE_IDS.length; i++) { S.flipped[ROLE_IDS[i]] = false; }
+  saveRoles();
+});
+
+PH.onShow(function () { render(); });
+
+E51.probe = function () {
+  var nf = 0, ns = 0, nr = 0;
+  for (var i = 0; i < E51.DATA.roles.length; i++) {
+    var r = E51.DATA.roles[i];
+    if (S.flipped[r.id]) {
+      nf += 1;
+      if (r[S.dir].smile) { ns += 1; } else { nr += 1; }
+    }
+  }
+  return "dir=" + S.dir + ";flipped=" + nf + ";smile=" + ns + ";frown=" + nr;
+};
+
+E51.zero = function () {
+  S.dir = "up";
+  S.flipped = { export: false, study: false, travel: false, import: false };
+  PH.keep("roles", null);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

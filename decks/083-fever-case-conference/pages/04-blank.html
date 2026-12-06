@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>진단 투표: 이 방의 최종 진단 남기기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .emr-main { padding: 12px 28px; }
+  .s4-wrap { width: 1224px; height: 552px; display: flex; flex-direction: column; gap: 10px; }
+
+  .ord-banner {
+    height: 44px; flex: 0 0 44px;
+    background: var(--c-sheet); border: 1px solid var(--c-line); border-left: 5px solid var(--c-blue);
+    border-radius: 5px; padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 18px; color: var(--c-ink);
+  }
+  .ord-banner strong { color: var(--c-blue); }
+
+  .s4-body { height: 498px; flex: 0 0 498px; display: flex; gap: 20px; }
+
+  .poll-list { width: 836px; flex: 0 0 836px; display: flex; flex-direction: column; gap: 6px; }
+  .poll-row {
+    height: 56px; padding: 0 12px;
+    background: var(--c-sheet); border: 1px solid var(--c-line); border-radius: 5px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .poll-row.is-lead { background: var(--c-blue-bg); border: 2px solid var(--c-blue); padding: 0 11px; }
+  .poll-dx { width: 196px; flex: 0 0 196px; font-size: 18px; font-weight: 700; color: var(--c-ink); white-space: nowrap; }
+  .poll-track { flex: 1 1 auto; height: 14px; background: var(--c-bg); border-radius: 3px; overflow: hidden; border: 1px solid var(--c-line); }
+  .poll-track i { display: block; width: 100%; height: 100%; background: #5B82AD; transform-origin: left center; transition: transform 0.25s ease-out; }
+  .poll-row.is-lead .poll-track i { background: var(--c-blue); }
+  .poll-stat { width: 130px; flex: 0 0 130px; text-align: right; font-size: 18px; font-weight: 700; color: var(--c-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .poll-pct { font-weight: 500; color: var(--c-ink2); }
+
+  .poll-ctrls { display: flex; gap: 6px; flex: 0 0 auto; }
+  .v-btn {
+    height: 38px; border-radius: 4px;
+    border: 1px solid var(--c-line-strong); background: var(--c-tint);
+    color: var(--c-ink); font-size: 18px; font-weight: 700; padding: 0;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+  .v-btn:hover { background: var(--c-blue-bg); border-color: var(--c-blue); color: var(--c-blue); }
+  .v-btn:disabled { background: var(--c-tint); border-color: var(--c-line); color: var(--c-muted); cursor: default; }
+  .v-sub { width: 40px; }
+  .v-add { width: 48px; }
+  .v-add5 { width: 52px; background: var(--c-blue-bg); border-color: var(--c-blue-bd); color: var(--c-blue); }
+  .v-add5:disabled { background: var(--c-tint); border-color: var(--c-line); color: var(--c-muted); }
+
+  .poll-side {
+    width: 368px; flex: 0 0 368px; height: 490px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .sum-card {
+    flex: 1 1 auto; background: var(--c-sheet); border: 1px solid var(--c-line); border-top: 4px solid var(--c-navy);
+    border-radius: 6px; padding: 18px 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .sum-lbl { font-size: 18px; font-weight: 700; color: var(--c-ink2); }
+  .sum-total { font-size: 42px; font-weight: 700; color: var(--c-navy); font-variant-numeric: tabular-nums; line-height: 1.1; margin: 4px 0 12px; }
+  .sum-top-box { background: var(--c-tint); border: 1px solid var(--c-line); border-radius: 5px; padding: 12px 14px; }
+  .sum-top-k { font-size: 18px; color: var(--c-ink2); margin-bottom: 4px; }
+  .sum-top-v { font-size: 20px; font-weight: 700; color: var(--c-blue); line-height: 1.3; }
+  .sum-state {
+    display: inline-block; padding: 5px 12px; border-radius: 4px;
+    font-size: 18px; font-weight: 700;
+    background: var(--c-amber-bg); color: var(--c-amber); border: 1px solid var(--c-amber-bd);
+    align-self: flex-start;
+  }
+  .sum-state.is-locked { background: var(--c-green-bg); color: var(--c-green); border-color: var(--c-green-bd); }
+
+  .sum-acts { display: flex; flex-direction: column; gap: 8px; }
+  .sum-acts button { width: 100%; height: 44px; }
+  .s4-cta { width: 100%; height: 48px; flex: 0 0 48px; }
+</style>
+</head>
+<body>
+<div class="emr-shell">
+  <header class="emr-top" id="emr-top"></header>
+  <div class="emr-head">
+    <div class="emr-head-l">
+      <span class="emr-code micro">CHART 04 · 현장 투표</span>
+      <h1 class="emr-title">진단 공개 전, 이 방의 최종 진단에 손을 들어 남겨 둡니다</h1>
+    </div>
+  </div>
+  <main class="emr-main">
+    <div class="s4-wrap">
+      <div class="ord-banner" id="poll-order-bar"></div>
+      <div class="s4-body">
+        <section class="poll-list" id="poll-list" aria-label="감별 진단 투표 목록"></section>
+        <aside class="poll-side">
+          <div class="sum-card">
+            <div>
+              <div class="sum-lbl">총 참여 인원</div>
+              <div class="sum-total" id="poll-total">0명</div>
+              <div class="sum-top-box">
+                <div class="sum-top-k">현재 최다 득표</div>
+                <div class="sum-top-v" id="poll-top">아직 표가 없습니다</div>
+              </div>
+            </div>
+            <div class="sum-state" id="poll-state">투표 진행 중</div>
+            <div class="sum-acts">
+              <button type="button" class="btn-pri" id="btn-lock">투표 마감하고 남기기</button>
+              <button type="button" class="btn-sec" id="btn-poll-reset">투표 초기화</button>
+            </div>
+          </div>
+          <button type="button" class="btn-pri s4-cta" data-goto="5">5장 실제 진료 경과 공개 →</button>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <footer class="emr-foot micro">
+    <span>※ 표 수는 이 파일에 보관됩니다. PowerPoint 저장 시 다음 달 집담회에서도 비교할 수 있습니다.</span>
+    <span>청솔수련병원 EMR · 4 / 8</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D83.renderChrome(4);
+
+function emptyVotes() {
+  var v = {};
+  for (var i = 0; i < D83.DATA.DIAGNOSES.length; i++) { v[D83.DATA.DIAGNOSES[i].id] = 0; }
+  return v;
+}
+
+function sanitizeVotes(obj) {
+  var out = emptyVotes();
+  if (!obj || typeof obj !== "object") { return out; }
+  for (var k in out) {
+    if (Object.prototype.hasOwnProperty.call(out, k)) {
+      var n = Number(obj[k]);
+      out[k] = (isFinite(n) && n > 0) ? Math.min(999, Math.floor(n)) : 0;
+    }
+  }
+  return out;
+}
+
+var S = {
+  votes: sanitizeVotes(PH.kept("votes", null)),
+  locked: Boolean(PH.kept("locked", false)),
+  armed: "",
+  order: null
+};
+
+function buildRows() {
+  var box = document.getElementById("poll-list");
+  var dxs = D83.DATA.DIAGNOSES;
+  var html = "";
+  for (var i = 0; i < dxs.length; i++) {
+    var d = dxs[i];
+    html +=
+      '<div class="poll-row" data-dx="' + d.id + '">' +
+        '<span class="poll-dx">' + d.short + '</span>' +
+        '<span class="poll-track"><i></i></span>' +
+        '<span class="poll-stat"><span class="v-cnt">0명</span> <span class="poll-pct">0%</span></span>' +
+        '<span class="poll-ctrls">' +
+          '<button type="button" class="v-btn v-sub" data-delta="-1" aria-label="' + d.short + ' 1표 빼기">−</button>' +
+          '<button type="button" class="v-btn v-add" data-delta="1" aria-label="' + d.short + ' 1표 더하기">+1</button>' +
+          '<button type="button" class="v-btn v-add5" data-delta="5" aria-label="' + d.short + ' 5표 더하기">+5</button>' +
+        '</span>' +
+      '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function stats() {
+  var dxs = D83.DATA.DIAGNOSES;
+  var total = 0, topId = "", topCnt = 0;
+  for (var i = 0; i < dxs.length; i++) {
+    var id = dxs[i].id;
+    var c = S.votes[id] || 0;
+    total += c;
+    if (c > topCnt) { topCnt = c; topId = id; }
+  }
+  return { total: total, topId: topId, topCnt: topCnt };
+}
+
+function savePoll() {
+  var st = stats();
+  PH.keep("votes", S.votes);
+  PH.keep("locked", S.locked);
+  D83.shSet("poll", { v: 1, t: Date.now(), votes: S.votes, locked: S.locked, total: st.total, topId: st.topId, topCnt: st.topCnt });
+}
+
+function disarm() {
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function readOrder(override) {
+  var o = typeof override !== "undefined" ? override : D83.shGet("order", null);
+  if (o && Array.isArray(o.ordered) && o.ordered.length > 0) {
+    S.order = o;
+  } else {
+    S.order = null;
+  }
+}
+
+function render() {
+  var bar = document.getElementById("poll-order-bar");
+  if (S.order && S.order.ordered && S.order.ordered.length > 0) {
+    var totO = D83.calcTotals(S.order.ordered);
+    var statusTxt = S.order.ordered.indexOf("T12") >= 0 ? "가피 확인 완료" : "감별 진행 중";
+    bar.innerHTML =
+      '<span>오늘 주문판 기록: <strong>검사 ' + S.order.ordered.length + '건 · ' + D83.fmtWon(totO.cost) + ' · ' + D83.fmtDays(totO.days) + '</strong> (' + statusTxt + ')</span>' +
+      '<button type="button" class="btn-sec" style="height:32px;padding:0 10px;font-size:18px;" data-goto="3">주문판 보기</button>';
+  } else {
+    bar.innerHTML =
+      '<span>3장에서 검사를 아직 열지 않았습니다. 내원 기록만으로 바로 투표할 수 있습니다.</span>' +
+      '<button type="button" class="btn-sec" style="height:32px;padding:0 10px;font-size:18px;" data-goto="3">주문판으로</button>';
+  }
+
+  var st = stats();
+  var rows = document.querySelectorAll(".poll-row");
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    var id = row.getAttribute("data-dx");
+    var c = S.votes[id] || 0;
+    var ratio = st.total > 0 ? c / st.total : 0;
+    var pct = st.total > 0 ? Math.round(ratio * 100) : 0;
+    row.classList.toggle("is-lead", st.topCnt > 0 && c === st.topCnt);
+    row.querySelector(".poll-track i").style.transform = "scaleX(" + ratio.toFixed(3) + ")";
+    row.querySelector(".v-cnt").textContent = c + "명";
+    row.querySelector(".poll-pct").textContent = pct + "%";
+    var btns = row.querySelectorAll(".v-btn");
+    btns[0].disabled = S.locked || c === 0;
+    btns[1].disabled = S.locked || c >= 999;
+    btns[2].disabled = S.locked || c >= 999;
+  }
+
+  document.getElementById("poll-total").textContent = st.total + "명";
+  var topDx = st.topId ? D83.getDx(st.topId) : null;
+  document.getElementById("poll-top").textContent = topDx
+    ? (topDx.short + " (" + st.topCnt + "명 · " + Math.round((st.topCnt / st.total) * 100) + "%)")
+    : "아직 표가 없습니다";
+
+  var stEl = document.getElementById("poll-state");
+  stEl.textContent = S.locked ? "마감됨 · 파일 보관" : "투표 진행 중";
+  stEl.classList.toggle("is-locked", S.locked);
+
+  var bLock = document.getElementById("btn-lock");
+  bLock.textContent = S.locked ? "마감 풀기" : "투표 마감하고 남기기";
+
+  var bRes = document.getElementById("btn-poll-reset");
+  bRes.disabled = S.locked || st.total === 0;
+  bRes.textContent = S.armed === "reset" ? "한 번 더 누름" : "투표 초기화";
+  bRes.classList.toggle("btn-danger-arm", S.armed === "reset");
+}
+
+buildRows();
+(function publishSavedPoll() {
+  var st0 = stats();
+  D83.shSet("poll", { v: 1, t: 1, votes: S.votes, locked: S.locked, total: st0.total, topId: st0.topId, topCnt: st0.topCnt });
+})();
+readOrder();
+render();
+
+document.getElementById("poll-list").addEventListener("click", function (e) {
+  var b = e.target.closest("button.v-btn");
+  if (!b || b.disabled || S.locked) { return; }
+  var row = b.closest(".poll-row");
+  var id = row.getAttribute("data-dx");
+  var delta = Number(b.getAttribute("data-delta"));
+  var next = (S.votes[id] || 0) + delta;
+  if (next < 0) { next = 0; }
+  if (next > 999) { next = 999; }
+  S.armed = "";
+  S.votes[id] = next;
+  savePoll();
+  render();
+});
+
+document.getElementById("btn-lock").addEventListener("click", function () {
+  S.armed = "";
+  S.locked = !S.locked;
+  savePoll();
+  render();
+});
+
+document.getElementById("btn-poll-reset").addEventListener("click", function () {
+  if (S.locked || stats().total === 0) { return; }
+  if (S.armed === "reset") {
+    S.armed = "";
+    S.votes = emptyVotes();
+    savePoll();
+    render();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target || !e.target.closest || !e.target.closest("#btn-poll-reset"))) {
+    disarm();
+  }
+});
+
+PH.onShow(function () { readOrder(); render(); });
+PH.onHide(function () { disarm(); });
+
+D83.refresh = function (ordObj) {
+  readOrder(ordObj);
+  render();
+};
+
+D83.probe = function () {
+  var st = stats();
+  var ordN = (S.order && Array.isArray(S.order.ordered)) ? S.order.ordered.length : 0;
+  return "total=" + st.total + ";top=" + st.topId + ":" + st.topCnt + ";locked=" + (S.locked ? 1 : 0) + ";ordN=" + ordN;
+};
+
+D83.zero = function () {
+  S.votes = emptyVotes();
+  S.locked = false;
+  S.armed = "";
+  S.order = null;
+  PH.keep("votes", null);
+  PH.keep("locked", null);
+  D83.shSet("poll", { v: 1, t: Date.now(), votes: S.votes, locked: false, total: 0, topId: "", topCnt: 0 });
+  render();
+};
+</script>
+</body>
+</html>

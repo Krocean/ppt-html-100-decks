@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘 넣은 조건으로 개별 상담을 예약합니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .head h1 { font-size: 26px; }
+  .s9-left {
+    position: absolute; left: 28px; top: 116px; width: 560px; height: 546px;
+    padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s9-lhd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .s9-lt { font-size: 19px; font-weight: 700; color: var(--k-ink); }
+  .s9-go3 { height: 36px; padding: 0 14px; }
+  #s9-saved-list { display: flex; flex-direction: column; gap: 6px; height: 302px; }
+  .saved-ticket {
+    width: 100%; height: 70px; padding: 8px 14px; text-align: left;
+    background: var(--k-well); border: 1px solid var(--k-line); border-radius: 7px;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .saved-ticket:hover { border-color: var(--k-amber); }
+  .saved-ticket.is-on {
+    background: var(--k-amber-soft); border: 2px solid var(--k-amber);
+  }
+  .st-top { font-size: 18px; font-weight: 700; color: var(--k-ink); font-variant-numeric: tabular-nums; }
+  .saved-ticket.is-on .st-top { color: var(--k-amber-txt); }
+  .st-sub { font-size: 18px; color: var(--k-ink2); font-variant-numeric: tabular-nums; }
+  .s9-empty-note {
+    padding: 10px 12px; border-radius: 6px; background: var(--k-bg);
+    border: 1px dashed var(--k-line-strong); font-size: 18px; color: var(--k-ink2);
+  }
+  .s9-bk-box {
+    border-top: 2px solid var(--k-line-strong); padding-top: 8px; height: 158px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .s9-bk-t { font-size: 18px; font-weight: 700; color: var(--k-top-txt); }
+  #s9-bookings { display: flex; flex-direction: column; gap: 5px; font-size: 18px; color: var(--k-ink2); }
+  .bk-row {
+    padding: 4px 10px; border-radius: 5px;
+    background: var(--k-top-soft); border: 1px solid var(--k-top);
+    color: var(--k-top-txt); font-weight: 500; font-variant-numeric: tabular-nums;
+    line-height: 1.25; white-space: nowrap;
+  }
+
+  .s9-right {
+    position: absolute; left: 612px; top: 116px; width: 640px; height: 546px;
+    padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  #s9-active-cond {
+    padding: 10px 14px; border-radius: 6px;
+    background: var(--k-amber-soft); border: 1px solid var(--k-amber);
+    font-size: 18px; font-weight: 700; color: var(--k-amber-txt);
+    font-variant-numeric: tabular-nums;
+  }
+  .s9-sec-t { font-size: 18px; font-weight: 700; color: var(--k-ink2); margin-bottom: 6px; }
+  .s9-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .s9-slot, .s9-topic { height: 44px; }
+  .s9-seat-row { display: flex; align-items: center; gap: 8px; }
+  .s9-sstep { width: 52px; height: 44px; padding: 0; font-weight: 700; }
+  #s9-seat {
+    width: 78px; height: 44px; text-align: center;
+    border-radius: 6px; border: 1px solid var(--k-line-strong);
+    background: var(--k-bg); color: var(--k-ink); font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .s9-schip { flex: 1; height: 44px; padding: 0; }
+  .s9-act { display: flex; gap: 10px; }
+  #btn-book { flex: 1; height: 52px; font-size: 20px; }
+  #btn-wipe { width: 244px; height: 52px; padding: 0 10px; }
+  #btn-wipe.is-armed {
+    background: var(--k-low-soft); border-color: var(--k-low);
+    color: var(--k-low-txt); font-weight: 700;
+  }
+  #s9-status {
+    min-height: 36px; display: flex; align-items: center;
+    font-size: 18px; font-weight: 700; color: var(--k-top-txt);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+  <header id="pos-bar" class="pos-bar"></header>
+  <div class="head">
+    <h1>오늘 넣은 조건으로 개별 상담을 예약합니다</h1>
+    <div id="s9-total" class="pill num">예약 접수 0건</div>
+  </div>
+
+  <aside class="panel s9-left">
+    <div>
+      <div class="s9-lhd">
+        <span class="s9-lt">3장에서 열어 본 조건 기록</span>
+        <button type="button" class="k-btn s9-go3" data-goto="3">3장으로 이동</button>
+      </div>
+      <div id="s9-saved-list"></div>
+    </div>
+    <div class="s9-bk-box">
+      <div class="s9-bk-t">확정된 개별 상담 접수표</div>
+      <div id="s9-bookings"></div>
+    </div>
+  </aside>
+
+  <main class="panel s9-right">
+    <div id="s9-active-cond"></div>
+
+    <div>
+      <div class="s9-sec-t">1. 개별 상담 시간</div>
+      <div class="s9-g2">
+        <button type="button" class="k-btn s9-slot" data-v="오늘 16:00">오늘 16:00</button>
+        <button type="button" class="k-btn s9-slot" data-v="오늘 16:40">오늘 16:40</button>
+        <button type="button" class="k-btn s9-slot" data-v="내일 10:30">내일 10:30</button>
+        <button type="button" class="k-btn s9-slot" data-v="내일 14:00">내일 14:00</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="s9-sec-t">2. 우선 상담 주제</div>
+      <div class="s9-g2">
+        <button type="button" class="k-btn s9-topic" data-v="입지 검토">입지 검토</button>
+        <button type="button" class="k-btn s9-topic" data-v="자금·대출">자금·대출</button>
+        <button type="button" class="k-btn s9-topic" data-v="기존 점포 양수">기존 점포 양수</button>
+        <button type="button" class="k-btn s9-topic" data-v="손익 상세">손익 상세</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="s9-sec-t">3. 설명회 좌석 번호 (01~30)</div>
+      <div class="s9-seat-row">
+        <button type="button" id="s9-seat-minus" class="k-btn s9-sstep">−</button>
+        <input id="s9-seat" type="text" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" aria-label="좌석 번호">
+        <button type="button" id="s9-seat-plus" class="k-btn s9-sstep">+</button>
+        <button type="button" class="k-btn s9-schip" data-v="4">04번</button>
+        <button type="button" class="k-btn s9-schip" data-v="12">12번</button>
+        <button type="button" class="k-btn s9-schip" data-v="19">19번</button>
+        <button type="button" class="k-btn s9-schip" data-v="27">27번</button>
+      </div>
+    </div>
+
+    <div class="s9-act">
+      <button type="button" id="btn-book" class="k-btn is-primary">개별 상담 예약 확정</button>
+      <button type="button" id="btn-wipe" class="k-btn">기록 지우기</button>
+    </div>
+
+    <div id="s9-status"></div>
+  </main>
+
+  <footer class="foot">
+    <span>※ 이 덱의 브랜드·점포·수치는 지어낸 예시입니다. PowerPoint를 저장하시면 예약 기록이 파일에 남습니다.</span>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+HK.renderPosBar(9);
+
+var keptBooks = PH.kept("bookings", []);
+var S = {
+  saved: [],
+  activeIdx: 0,
+  cond: HK.DEFAULT_COND,
+  slot: "오늘 16:00",
+  topic: "입지 검토",
+  seat: 12,
+  bookings: Array.isArray(keptBooks) ? keptBooks.slice(0, 10) : [],
+  armed: "",
+  lastStatus: ""
+};
+
+var seatInput = document.getElementById("s9-seat");
+seatInput.value = "12";
+var armTimer = 0;
+
+function pad2(n) { return n < 10 ? ("0" + n) : String(n); }
+
+function loadShared() {
+  var sv = HK.shGet("saved", []);
+  var c = HK.shGet("cond", HK.DEFAULT_COND);
+  S.saved = Array.isArray(sv) ? sv.slice(0, 4) : [];
+  S.cond = c || HK.DEFAULT_COND;
+  if (S.activeIdx >= S.saved.length) { S.activeIdx = 0; }
+}
+
+function getActiveCond() {
+  if (S.saved.length > 0 && S.saved[S.activeIdx]) { return S.saved[S.activeIdx]; }
+  var list = HK.match(S.cond.area, S.cond.size, S.cond.deposit);
+  var p = HK.pick3(list);
+  return {
+    area: S.cond.area, size: S.cond.size, deposit: S.cond.deposit,
+    count: list.length,
+    minNet: p ? p.low.net : null,
+    medNet: p ? p.mid.net : null,
+    maxNet: p ? p.high.net : null
+  };
+}
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  S.armed = "";
+  render(false);
+}
+
+function render(syncSeat) {
+  if (syncSeat) { seatInput.value = pad2(S.seat); }
+  var active = getActiveCond();
+
+  var totalEl = document.getElementById("s9-total");
+  totalEl.textContent = "예약 접수 " + S.bookings.length + "건";
+  totalEl.className = "pill num " + (S.bookings.length > 0 ? "pill-top" : "");
+
+  var listEl = document.getElementById("s9-saved-list");
+  listEl.innerHTML = "";
+  if (S.saved.length === 0) {
+    var note = document.createElement("div");
+    note.className = "s9-empty-note";
+    note.textContent = "3장에서 저장한 조건이 없어 현재 조건을 불러왔습니다.";
+    listEl.appendChild(note);
+    var fb = document.createElement("div");
+    fb.className = "saved-ticket is-on";
+    fb.innerHTML = '<div class="st-top">' + active.area + ' · ' + active.size + '평 · 보증금 ' + HK.fmt(active.deposit) + '만</div>' +
+      '<div class="st-sub">' + (active.count >= 3 ? ("비슷한 " + active.count + "곳 · 실수령 " + HK.fmt(active.minNet) + "~" + HK.fmt(active.maxNet) + "만") : ("일치 " + active.count + "곳 (표본 부족)")) + '</div>';
+    listEl.appendChild(fb);
+  } else {
+    S.saved.forEach(function (rec, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "saved-ticket" + (idx === S.activeIdx ? " is-on" : "");
+      b.innerHTML = '<div class="st-top">' + rec.area + ' · ' + rec.size + '평 · 보증금 ' + HK.fmt(rec.deposit) + '만</div>' +
+        '<div class="st-sub">' + (rec.count >= 3 ? ("비슷한 " + rec.count + "곳 · 실수령 " + HK.fmt(rec.minNet) + "~" + HK.fmt(rec.maxNet) + "만") : ("일치 " + rec.count + "곳 (표본 부족)")) + '</div>';
+      b.addEventListener("click", function () { S.activeIdx = idx; S.armed = ""; render(false); });
+      listEl.appendChild(b);
+    });
+  }
+
+  document.getElementById("s9-active-cond").textContent =
+    "상담 조건: " + active.area + " · " + active.size + "평 · 보증금 " + HK.fmt(active.deposit) + "만 (비슷한 " + active.count + "곳)";
+
+  document.querySelectorAll(".s9-slot").forEach(function (b) {
+    b.classList.toggle("is-on", b.getAttribute("data-v") === S.slot);
+  });
+  document.querySelectorAll(".s9-topic").forEach(function (b) {
+    b.classList.toggle("is-on", b.getAttribute("data-v") === S.topic);
+  });
+  document.querySelectorAll(".s9-schip").forEach(function (b) {
+    b.classList.toggle("is-on", Number(b.getAttribute("data-v")) === S.seat);
+  });
+  document.getElementById("s9-seat-minus").disabled = S.seat <= 1;
+  document.getElementById("s9-seat-plus").disabled = S.seat >= 30;
+
+  var wipeBtn = document.getElementById("btn-wipe");
+  wipeBtn.classList.toggle("is-armed", S.armed === "wipe");
+  wipeBtn.textContent = S.armed === "wipe" ? "한 번 더 누르면 지웁니다" : "기록 지우기";
+  wipeBtn.disabled = S.bookings.length === 0 && S.armed !== "wipe";
+
+  var bkEl = document.getElementById("s9-bookings");
+  if (S.bookings.length === 0) {
+    bkEl.innerHTML = '<span>오른쪽에서 시간과 좌석 번호를 골라 확정하시면 여기에 기록됩니다.</span>';
+  } else {
+    var recent = S.bookings.slice(-3);
+    bkEl.innerHTML = recent.map(function (r) {
+      return '<div class="bk-row">좌석 ' + pad2(r.seat) + '번 · ' + r.slot + ' · ' + r.topic + ' · ' + r.area + ' ' + r.size + '평</div>';
+    }).join("");
+  }
+
+  document.getElementById("s9-status").textContent = S.lastStatus;
+}
+
+document.querySelectorAll(".s9-slot").forEach(function (b) {
+  b.addEventListener("click", function () { S.slot = b.getAttribute("data-v"); S.armed = ""; render(false); });
+});
+document.querySelectorAll(".s9-topic").forEach(function (b) {
+  b.addEventListener("click", function () { S.topic = b.getAttribute("data-v"); S.armed = ""; render(false); });
+});
+document.querySelectorAll(".s9-schip").forEach(function (b) {
+  b.addEventListener("click", function () { S.seat = Number(b.getAttribute("data-v")); S.armed = ""; render(true); });
+});
+document.getElementById("s9-seat-minus").addEventListener("click", function () {
+  S.seat = Math.max(1, S.seat - 1); S.armed = ""; render(true);
+});
+document.getElementById("s9-seat-plus").addEventListener("click", function () {
+  S.seat = Math.min(30, S.seat + 1); S.armed = ""; render(true);
+});
+function applySeat() {
+  var raw = String(seatInput.value).replace(/[^0-9]/g, "");
+  if (!raw) { seatInput.value = pad2(S.seat); return; }
+  var v = Number(raw);
+  if (!isFinite(v)) { seatInput.value = pad2(S.seat); return; }
+  S.seat = Math.max(1, Math.min(30, v));
+  render(true);
+}
+seatInput.addEventListener("change", applySeat);
+seatInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { applySeat(); seatInput.blur(); } });
+
+document.getElementById("btn-book").addEventListener("click", function () {
+  var active = getActiveCond();
+  var rec = {
+    seat: S.seat, slot: S.slot, topic: S.topic,
+    area: active.area, size: active.size, deposit: active.deposit
+  };
+  S.bookings = S.bookings.filter(function (x) { return x.seat !== S.seat; });
+  S.bookings.push(rec);
+  S.armed = "";
+  S.lastStatus = "접수 완료: 좌석 " + pad2(rec.seat) + "번님 · " + rec.slot + " · " + rec.topic + " (파일에 저장됨)";
+  PH.keep("bookings", S.bookings);
+  render(false);
+});
+
+document.getElementById("btn-wipe").addEventListener("click", function () {
+  if (S.armed !== "wipe") {
+    S.armed = "wipe";
+    render(false);
+    if (!PH.still()) { armTimer = PH.wait(4000, disarm); }
+    return;
+  }
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  S.armed = "";
+  S.bookings = [];
+  S.lastStatus = "";
+  PH.keep("bookings", null);
+  render(false);
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target || !e.target.closest || !e.target.closest("#btn-wipe"))) {
+    disarm();
+  }
+});
+
+PH.onShow(function () { loadShared(); render(true); });
+PH.onHide(function () { disarm(); });
+loadShared();
+render(true);
+</script>
+</body>
+</html>

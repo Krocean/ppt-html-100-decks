@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>이 반이 틀린 자리와 지난 반 비교</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s10-grid {
+    display: grid;
+    grid-template-columns: 616px 600px;
+    gap: 16px;
+    height: 580px;
+  }
+  .s10-pane {
+    height: 580px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .s10-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s10-head h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  /* 축소 OMS 화면 지도 */
+  .s10-map {
+    flex: 1 1 auto;
+    background: var(--o-bg);
+    border: 2px solid var(--o-navy);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .s10-map-bar {
+    height: 36px;
+    background: var(--o-navy);
+    color: #FCD34D;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    border-bottom: 3px solid var(--o-amber);
+  }
+  .s10-map-zones {
+    flex: 1 1 auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s10-zone {
+    background: #FFFFFF;
+    border: 1px dashed var(--o-line-strong);
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s10-zone-1 { flex: 1 1 0; }
+  .s10-zone-2 { flex: 1 1 0; }
+  .s10-zone-3 { flex: 1.55 1 0; }
+  .s10-zone-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--o-ink2);
+  }
+  .s10-pin-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s10-pin-row.is-end {
+    justify-content: flex-end;
+  }
+  .s10-pin {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 20px;
+    border: 2px solid var(--o-line-strong);
+    background: var(--o-disabled-bg);
+    color: var(--o-ink2);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .s10-pin.has-hit {
+    background: var(--o-red);
+    border-color: var(--o-red);
+    color: #FFFFFF;
+  }
+  .s10-pin.is-focus {
+    outline: 3px solid var(--o-amber);
+    outline-offset: 2px;
+  }
+  .s10-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--o-ink2);
+    font-weight: 500;
+  }
+
+  /* 우측 나란히 비교 막대 차트 */
+  .s10-sum-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--o-bg);
+    border: 1px solid var(--o-line);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .s10-sum-bar .o-btn-sm {
+    height: 34px;
+  }
+  .s10-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 auto;
+  }
+  .s10-bar-row {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--o-line);
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .s10-bar-row.is-focus {
+    background: var(--o-blue-soft);
+    border-color: var(--o-blue);
+  }
+  .s10-bar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s10-bar-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--o-ink);
+  }
+  .s10-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s10-bar-nums {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--o-ink2);
+    white-space: nowrap;
+  }
+  .s10-add-btn {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 4px;
+    border: 1px solid var(--o-blue);
+    background: var(--o-surface);
+    color: var(--o-blue);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .s10-add-btn:hover {
+    background: var(--o-blue);
+    color: #FFFFFF;
+  }
+  .s10-tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .s10-track {
+    width: 100%;
+    height: 7px;
+    background: #E2E8F0;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .s10-fill {
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    transition: transform 260ms cubic-bezier(.2, .7, .2, 1);
+  }
+  .s10-fill-14 { background: var(--o-blue); }
+  .s10-fill-14.is-top { background: var(--o-red); }
+  .s10-fill-13 { background: var(--o-bar-prev); }
+  .s10-insight {
+    background: var(--o-navy);
+    color: #F8FAFC;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 18px;
+    line-height: 1.38;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+  }
+  .is-hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="oms-shell">
+  <header class="oms-topbar">
+    <div class="oms-brand-wrap">
+      <span class="oms-brand"><i class="oms-brand-sq"></i>살림OMS</span>
+      <span class="oms-sandbox-pill">연습 환경 · 실고객 미연동</span>
+    </div>
+    <nav class="oms-nav-tabs" aria-label="교육 단계">
+      <span class="oms-nav-tab">사전 약속</span>
+      <span class="oms-nav-tab">실습 3단계</span>
+      <span class="oms-nav-tab is-on">오류 집계</span>
+    </nav>
+    <span class="oms-chrome-meta">10 / 11</span>
+  </header>
+
+  <div class="oms-titlebar">
+    <h1>우리 반이 가장 많이 틀린 자리를 지난 반(13기)과 나란히 봅니다</h1>
+    <div class="oms-title-actions">
+      <button type="button" class="o-btn o-btn-sm o-btn-primary ph-hot" id="btnLock">파일에 확정</button>
+      <button type="button" class="o-btn o-btn-sm o-btn-danger-outline ph-hot" id="btnWipe">기록 초기화</button>
+    </div>
+  </div>
+
+  <main class="oms-main">
+    <div class="s10-grid">
+      <!-- 좌측: 미니 OMS 화면 오류 지도 -->
+      <section class="o-panel s10-pane">
+        <div class="s10-head">
+          <h2>살림OMS 화면 위 오류 지점 지도</h2>
+          <span class="o-badge o-badge-blue" id="lockBadge">실시간 집계</span>
+        </div>
+
+        <div class="s10-map">
+          <div class="s10-map-bar">
+            <span>살림OMS 화면 구조</span>
+            <span>실수 지점 6곳</span>
+          </div>
+          <div class="s10-map-zones">
+            <div class="s10-zone s10-zone-1">
+              <div class="s10-zone-lbl">1구역 · 주문 목록 / 본인 확인</div>
+              <div class="s10-pin-row">
+                <button type="button" class="s10-pin ph-hot oms-num" id="pinM6" data-m="M6">M6 확인·품목 · 0건</button>
+                <button type="button" class="s10-pin ph-hot oms-num" id="pinM1" data-m="M1">M1 확인 전 열기 · 0건</button>
+              </div>
+            </div>
+
+            <div class="s10-zone s10-zone-2">
+              <div class="s10-zone-lbl">2구역 · 주문 상세 / 배송지 관리</div>
+              <div class="s10-pin-row is-end">
+                <button type="button" class="s10-pin ph-hot oms-num" id="pinM2" data-m="M2">M2 메모만 남김 · 0건</button>
+              </div>
+            </div>
+
+            <div class="s10-zone s10-zone-3">
+              <div class="s10-zone-lbl">3구역 · 부분 환불 창 / 실행 단추</div>
+              <div class="s10-pin-row">
+                <button type="button" class="s10-pin ph-hot oms-num" id="pinM3" data-m="M3">M3 귀책 오선택 · 0건</button>
+              </div>
+              <div class="s10-pin-row">
+                <button type="button" class="s10-pin ph-hot oms-num" id="pinM4" data-m="M4">M4 전체 취소 · 0건</button>
+                <button type="button" class="s10-pin ph-hot oms-num" id="pinM5" data-m="M5">M5 지연 재클릭 · 0건</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="s10-legend">
+          <span>핀을 누르면 오른쪽 막대와 함께 강조됩니다.</span>
+          <span class="o-badge o-badge-red">붉은 핀 = 1건 이상</span>
+        </div>
+      </section>
+
+      <!-- 우측: 14기 vs 13기 비교 막대 차트 -->
+      <section class="o-panel s10-pane">
+        <div class="s10-sum-bar">
+          <span>우리 반(14기) <strong class="oms-num" id="sum14" style="color:var(--o-blue);">0</strong>건 · 지난 반(13기) <strong class="oms-num">19</strong>건</span>
+          <button type="button" class="o-btn o-btn-sm o-btn-ghost ph-hot" id="btnPrevToggle">지난 반 숨기기</button>
+        </div>
+
+        <div class="s10-bars" id="barsWrap"></div>
+
+        <div class="s10-insight" id="topInsight"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var META = O62.DATA.mistakes;
+var PIN_SHORT = {
+  M1: "M1 확인 전 열기",
+  M2: "M2 메모만 남김",
+  M3: "M3 귀책 오선택",
+  M4: "M4 전체 취소",
+  M5: "M5 지연 재클릭",
+  M6: "M6 확인·품목"
+};
+
+function cloneCounts(c) {
+  var out = O62.store.emptyCounts(), k;
+  if (c) {
+    for (k in out) { if (out.hasOwnProperty(k)) { out[k] = Math.max(0, parseInt(c[k], 10) || 0); } }
+  }
+  return out;
+}
+
+var keptSnap = PH.kept("snapshot", null);
+var keptLocked = !!PH.kept("locked", false);
+
+var S = {
+  counts: keptSnap && keptSnap.counts ? cloneCounts(keptSnap.counts) : O62.store.emptyCounts(),
+  t: keptSnap && keptSnap.t ? keptSnap.t : 0,
+  locked: keptLocked,
+  showPrev: true,
+  focus: "",
+  armed: ""
+};
+
+function disarm() {
+  if (S.armed) {
+    S.armed = "";
+    renderWipeBtn();
+  }
+}
+
+function renderWipeBtn() {
+  var btn = document.getElementById("btnWipe");
+  if (S.armed === "wipe") {
+    btn.className = "o-btn o-btn-sm o-btn-danger ph-hot";
+    btn.textContent = "한 번 더 누르면 지웁니다";
+  } else {
+    btn.className = "o-btn o-btn-sm o-btn-danger-outline ph-hot";
+    btn.textContent = "기록 초기화";
+  }
+}
+
+function buildBarsSkeleton() {
+  var wrap = document.getElementById("barsWrap"), html = "", i, m;
+  for (i = 0; i < META.length; i++) {
+    m = META[i];
+    html += "<div class='s10-bar-row' id='brow" + m.code + "' data-m='" + m.code + "'>" +
+      "<div class='s10-bar-top'>" +
+      "<span class='s10-bar-name'>" + m.code + " · " + m.label + "</span>" +
+      "<span class='s10-bar-right'>" +
+      "<span class='s10-bar-nums oms-num' id='bnum" + m.code + "'>14기 0 · 13기 " + m.prev + "</span>" +
+      "<button type='button' class='s10-add-btn ph-hot' id='add" + m.code + "' data-m='" + m.code + "'>+1</button>" +
+      "</span></div>" +
+      "<div class='s10-tracks'>" +
+      "<div class='s10-track'><div class='s10-fill s10-fill-14' id='f14" + m.code + "' style='transform:scaleX(0)'></div></div>" +
+      "<div class='s10-track' id='tr13" + m.code + "'><div class='s10-fill s10-fill-13' id='f13" + m.code + "' style='transform:scaleX(0)'></div></div>" +
+      "</div></div>";
+  }
+  wrap.innerHTML = html;
+}
+
+function render() {
+  var sum14 = O62.store.sumCounts(S.counts);
+  document.getElementById("sum14").textContent = String(sum14);
+
+  var max14 = 0, topCode = "", i, m, v14;
+  for (i = 0; i < META.length; i++) {
+    m = META[i];
+    v14 = S.counts[m.code] || 0;
+    if (v14 > max14) { max14 = v14; topCode = m.code; }
+  }
+  var scaleMax = Math.max(8, max14, 6);
+
+  for (i = 0; i < META.length; i++) {
+    m = META[i];
+    v14 = S.counts[m.code] || 0;
+    var pin = document.getElementById("pin" + m.code);
+    pin.textContent = PIN_SHORT[m.code] + " · " + v14 + "건";
+    pin.className = "s10-pin ph-hot oms-num" + (v14 > 0 ? " has-hit" : "") + (S.focus === m.code ? " is-focus" : "");
+
+    var row = document.getElementById("brow" + m.code);
+    row.className = "s10-bar-row" + (S.focus === m.code ? " is-focus" : "");
+
+    var numEl = document.getElementById("bnum" + m.code);
+    numEl.textContent = S.showPrev ? ("14기 " + v14 + " · 13기 " + m.prev) : ("14기 " + v14 + "건");
+
+    var f14 = document.getElementById("f14" + m.code);
+    f14.className = "s10-fill s10-fill-14" + (v14 > 0 && m.code === topCode ? " is-top" : "");
+    f14.style.transform = "scaleX(" + (v14 / scaleMax).toFixed(4) + ")";
+
+    var tr13 = document.getElementById("tr13" + m.code);
+    tr13.className = "s10-track" + (S.showPrev ? "" : " is-hidden");
+    document.getElementById("f13" + m.code).style.transform = "scaleX(" + (m.prev / scaleMax).toFixed(4) + ")";
+  }
+
+  var lockBtn = document.getElementById("btnLock");
+  var lockBadge = document.getElementById("lockBadge");
+  if (S.locked) {
+    lockBtn.className = "o-btn o-btn-sm o-btn-green ph-hot";
+    lockBtn.textContent = "확정됨 (풀기)";
+    lockBadge.className = "o-badge o-badge-green";
+    lockBadge.textContent = "파일에 확정됨";
+  } else {
+    lockBtn.className = "o-btn o-btn-sm o-btn-primary ph-hot";
+    lockBtn.textContent = "파일에 확정";
+    lockBadge.className = "o-badge o-badge-blue";
+    lockBadge.textContent = "실시간 집계";
+  }
+
+  document.getElementById("btnPrevToggle").textContent = S.showPrev ? "지난 반 숨기기" : "지난 반 보이기";
+  renderWipeBtn();
+
+  var insight = document.getElementById("topInsight");
+  if (sum14 === 0) {
+    insight.textContent = "아직 쌓인 실수가 없습니다. 4~9장에서 틀린 클릭이 자동으로 모이거나, +1 단추로 구두 오답을 바로 표시할 수 있습니다.";
+  } else {
+    var topLabel = "";
+    for (i = 0; i < META.length; i++) { if (META[i].code === topCode) { topLabel = META[i].label; break; } }
+    insight.textContent = "우리 반 최다 실수: " + topCode + " " + topLabel + " (" + max14 + "건) · 지난 반 1위: M5 지연 중 환불 재클릭 (6건). 다음 반 1순위 강조 항목입니다.";
+  }
+}
+
+function refresh(mockObj) {
+  if (S.locked && !mockObj) { render(); return; }
+  var src = mockObj || O62.store.read();
+  if (src && src.counts) {
+    if (mockObj || (src.t > 0 && src.t >= S.t)) {
+      S.counts = cloneCounts(src.counts);
+      S.t = src.t || Date.now();
+    }
+  }
+  render();
+}
+O62.refresh = refresh;
+
+buildBarsSkeleton();
+
+document.addEventListener("click", function (e) {
+  if (!e.target.closest("#btnWipe")) { disarm(); }
+});
+
+document.querySelector(".s10-map-zones").addEventListener("click", function (e) {
+  var pin = e.target.closest("button.s10-pin");
+  if (!pin) { return; }
+  var code = pin.getAttribute("data-m");
+  S.focus = (S.focus === code) ? "" : code;
+  render();
+});
+
+document.getElementById("barsWrap").addEventListener("click", function (e) {
+  var add = e.target.closest("button.s10-add-btn");
+  if (add) {
+    var code = add.getAttribute("data-m");
+    S.counts[code] = (S.counts[code] || 0) + 1;
+    S.t = Date.now();
+    S.focus = code;
+    O62.store.write({ v: 1, t: S.t, counts: S.counts });
+    if (S.locked) { PH.keep("snapshot", { v: 1, t: S.t, counts: S.counts }); }
+    render();
+    return;
+  }
+  var row = e.target.closest(".s10-bar-row");
+  if (row) {
+    var mcode = row.getAttribute("data-m");
+    S.focus = (S.focus === mcode) ? "" : mcode;
+    render();
+  }
+});
+
+document.getElementById("btnPrevToggle").addEventListener("click", function () {
+  S.showPrev = !S.showPrev;
+  render();
+});
+
+document.getElementById("btnLock").addEventListener("click", function () {
+  S.locked = !S.locked;
+  PH.keep("locked", S.locked);
+  if (S.locked) {
+    PH.keep("snapshot", { v: 1, t: S.t || Date.now(), counts: cloneCounts(S.counts) });
+  }
+  render();
+});
+
+document.getElementById("btnWipe").addEventListener("click", function () {
+  if (S.armed !== "wipe") {
+    S.armed = "wipe";
+    renderWipeBtn();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+    return;
+  }
+  S.armed = "";
+  S.counts = O62.store.emptyCounts();
+  S.t = Date.now();
+  S.locked = false;
+  S.focus = "";
+  O62.store.resetMistakes();
+  PH.keep("snapshot", null);
+  PH.keep("locked", null);
+  render();
+});
+
+PH.onShow(function () { refresh(); });
+PH.onHide(function () { disarm(); });
+
+window.go = function (mode) {
+  window.zero();
+  if (mode === "sample") {
+    S.counts = { M1: 4, M2: 6, M3: 3, M4: 2, M5: 12, M6: 3 };
+    S.t = Date.now();
+    S.focus = "M5";
+  } else if (mode === "locked") {
+    S.counts = { M1: 3, M2: 4, M3: 2, M4: 1, M5: 7, M6: 2 };
+    S.t = Date.now();
+    S.locked = true;
+    S.focus = "M5";
+  }
+  render();
+};
+window.zero = function () {
+  S.counts = O62.store.emptyCounts();
+  S.t = 0;
+  S.locked = false;
+  S.showPrev = true;
+  S.focus = "";
+  S.armed = "";
+  PH.keep("snapshot", null);
+  PH.keep("locked", null);
+  render();
+};
+window.probe = function () {
+  return "sum14=" + O62.store.sumCounts(S.counts) + ";sum13=19;locked=" + (S.locked ? 1 : 0);
+};
+
+refresh();
+</script>
+</body>
+</html>

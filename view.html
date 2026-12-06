@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppt-html 예제 덱 100 — 넘겨 보기</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #111113; color: #EDEDF0; font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif; overflow: hidden; }
+  a { color: #9DB8FF; text-decoration: none; }
+  #top { position: absolute; left: 0; right: 0; top: 0; height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 14px; background: #1A1A1E; border-bottom: 1px solid #2C2C33; white-space: nowrap; overflow: hidden; font-size: 14px; }
+  #name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  #name small { font-weight: 400; color: #A0A0AA; margin-right: 8px; }
+  #wrap { position: absolute; left: 0; right: 0; top: 48px; bottom: 50px; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; background: #000; box-shadow: 0 6px 40px rgba(0, 0, 0, 0.55); transform-origin: 0 0; }
+  #stage iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; border: 0; background: #FFF; }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: #1A1A1E; border-top: 1px solid #2C2C33; font-size: 14px; white-space: nowrap; overflow: hidden; }
+  button { height: 32px; padding: 0 14px; border: 1px solid #3A3A42; border-radius: 7px; background: #26262C; color: #EDEDF0; font: inherit; cursor: pointer; }
+  button:hover { background: #32323A; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  #pos { min-width: 62px; text-align: center; color: #B8B8C2; }
+  #ptitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #B8B8C2; }
+  #note { color: #8A8A94; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 760px) { #note, #top .opt { display: none; } }
+</style>
+</head>
+<body>
+<div id="top">
+  <a href="./">← 100개 목록</a>
+  <div id="name"></div>
+  <a class="opt" id="lpptm" href="#">pptm 받기</a>
+  <a class="opt" id="lweb" href="#">웹 파일</a>
+  <a id="lsrc" href="#">원본·설명</a>
+</div>
+<div id="wrap"><div id="stage"><iframe id="page" title="슬라이드" allow="fullscreen"></iframe></div></div>
+<div id="bar">
+  <button id="prev" title="이전 장 (←)">← 이전</button>
+  <span id="pos"></span>
+  <button id="next" title="다음 장 (→)">다음 →</button>
+  <span id="ptitle"></span>
+  <span id="note">원본 페이지를 한 장씩 보여 줍니다. 장 사이 이동·기록 남기기 같은 기능은 PowerPoint 파일과 웹 파일에서 모두 움직입니다.</span>
+</div>
+<script>
+(function () {
+  var stage = document.getElementById('stage'), wrap = document.getElementById('wrap'), frame = document.getElementById('page');
+  var prev = document.getElementById('prev'), next = document.getElementById('next'), pos = document.getElementById('pos');
+  var deck = null, i = 0;
+  var m = /[?&]d=([A-Za-z0-9\-_.]+)/.exec(location.search), mp = /[?&]p=(\d+)/.exec(location.search);
+  function fit() {
+    var s = Math.min(wrap.clientWidth / 1280, wrap.clientHeight / 720);
+    stage.style.transform = 'translate(' + (-640 * s) + 'px,' + (-360 * s) + 'px) scale(' + s + ')';
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(deck.page_files.length - 1, n));
+    frame.src = 'decks/' + deck.slug + '/pages/' + deck.page_files[i];
+    pos.textContent = (i + 1) + ' / ' + deck.page_files.length;
+    document.getElementById('ptitle').textContent = (deck.page_titles && deck.page_titles[i]) || '';
+    prev.disabled = i === 0; next.disabled = i === deck.page_files.length - 1;
+    try { history.replaceState(null, '', '?d=' + deck.slug + '&p=' + (i + 1)); } catch (e) {}
+  }
+  function key(e) {
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (e.defaultPrevented) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(i - 1); }
+  }
+  window.addEventListener('resize', fit); fit();
+  window.addEventListener('keydown', key);
+  frame.addEventListener('load', function () { try { frame.contentWindow.addEventListener('keydown', key); } catch (e) {} });
+  prev.onclick = function () { show(i - 1); }; next.onclick = function () { show(i + 1); };
+  fetch('catalog.json').then(function (r) { return r.json(); }).then(function (c) {
+    deck = c.decks.filter(function (d) { return m && d.slug === m[1]; })[0] || c.decks[0];
+    var id = ('00' + deck.id).slice(-3);
+    document.title = id + ' ' + deck.genre + ' — ppt-html 예제 덱 100';
+    var name = document.getElementById('name');
+    name.textContent = ''; var sm = document.createElement('small'); sm.textContent = id + ' · ' + deck.genre; name.appendChild(sm); name.appendChild(document.createTextNode(deck.title));
+    document.getElementById('lpptm').href = deck.pptm; document.getElementById('lweb').href = deck.web_html; document.getElementById('lsrc').href = deck.folder;
+    show(mp ? parseInt(mp[1], 10) - 1 : 0);
+  }).catch(function () { document.getElementById('name').textContent = '목록을 읽지 못했습니다.'; });
+})();
+</script>
+</body>
+</html>

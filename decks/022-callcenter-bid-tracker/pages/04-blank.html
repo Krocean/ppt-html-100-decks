@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>사업 이해: 민원 전화 흐름과 병목</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .flow-stage {
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-radius: 10px;
+    padding: 18px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .flow-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--w-muted);
+    font-weight: 600;
+  }
+  .pipe-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    position: relative;
+  }
+  .pipe-node {
+    text-align: left;
+    padding: 14px 14px 16px;
+    border-radius: 8px;
+    border: 2px solid var(--w-line);
+    background: var(--w-panel);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 178px;
+    justify-content: space-between;
+  }
+  .pipe-node.is-on {
+    border-color: var(--w-accent);
+    background: var(--w-accent-soft);
+  }
+  .pipe-node.is-bad {
+    border-top: 5px solid var(--w-unmet);
+  }
+  .pipe-node.is-good {
+    border-top: 5px solid var(--w-met);
+  }
+  .pn-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pn-idx {
+    font-family: var(--w-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-accent);
+  }
+  .pn-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--w-ink);
+    line-height: 1.28;
+  }
+  .pn-vol {
+    font-family: var(--w-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--w-ink);
+  }
+  .pn-sub {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--w-ink2);
+  }
+  .svg-bar-wrap {
+    height: 44px;
+    width: 100%;
+  }
+
+  .diag-strip {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 18px;
+    min-height: 0;
+  }
+  .diag-box {
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-left: 6px solid var(--w-accent);
+    border-radius: 8px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .diag-h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--w-ink);
+  }
+  .diag-p {
+    margin: 10px 0;
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--w-ink2);
+  }
+  .diag-req-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--w-line);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .kpi-strip {
+    background: var(--w-chrome);
+    color: var(--w-chrome-ink);
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .ks-cell {
+    background: var(--w-chrome-card);
+    border: 1px solid var(--w-chrome-line);
+    border-radius: 7px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ks-k {
+    font-size: 18px;
+    color: var(--w-chrome-sub);
+  }
+  .ks-v {
+    font-family: var(--w-mono);
+    font-size: 32px;
+    font-weight: 700;
+    margin: 4px 0;
+  }
+  .ks-s {
+    font-size: 18px;
+    color: var(--w-chrome-code);
+  }
+</style>
+</head>
+<body>
+<header class="top-bar">
+  <div class="top-left">
+    <span class="doc-tag top-meta">RFP-2026-CS-047</span>
+    <span class="top-crumb top-meta">청솔군청 통합 민원 콜센터</span>
+    <span class="top-sec">4. 사업 이해</span>
+  </div>
+  <div class="top-right">
+    <button type="button" class="top-jump" data-goto="3">요구 추적표(3장)</button>
+    <span class="top-page top-meta">04 / 13</span>
+  </div>
+</header>
+
+<main class="sheet">
+  <div class="sheet-head">
+    <h1 class="sheet-title" id="page-h1">민원 전화 한 통이 평균 2.8회 돌려지고, 23%는 중간에 끊깁니다</h1>
+    <div class="seg-group" id="mode-seg">
+      <button type="button" class="seg-btn is-on" data-mode="now">현재 방식</button>
+      <button type="button" class="seg-btn" data-mode="after">구축 후 목표</button>
+    </div>
+  </div>
+
+  <section class="flow-stage">
+    <div class="flow-caption">
+      <span id="flow-sub">월평균 14,200통 (일 645통) 처리 경로 — 단계를 누르면 구간별 진단이 열립니다</span>
+      <span class="mono" id="flow-meta">평균 전환 2.8회 · 평균 대기 74초</span>
+    </div>
+
+    <div class="pipe-row" id="pipe-row"></div>
+
+    <svg class="svg-bar-wrap" viewBox="0 0 1160 44" aria-label="통화 결과 구성 막대">
+      <rect id="seg-fcr" x="0" y="6" width="440" height="32" rx="4" fill="#0E5A6D"></rect>
+      <rect id="seg-xfer" x="444" y="6" width="452" height="32" rx="4" fill="#B45309"></rect>
+      <rect id="seg-drop" x="900" y="6" width="260" height="32" rx="4" fill="#991B1B"></rect>
+      <text id="lbl-fcr" class="flow-micro" x="14" y="27" fill="#FFFFFF" font-size="15" font-weight="700">1차 해결 38%</text>
+      <text id="lbl-xfer" class="flow-micro" x="458" y="27" fill="#FFFFFF" font-size="15" font-weight="700">2회+ 전환 39%</text>
+      <text id="lbl-drop" class="flow-micro" x="914" y="27" fill="#FFFFFF" font-size="15" font-weight="700">포기 23%</text>
+    </svg>
+  </section>
+
+  <section class="diag-strip">
+    <article class="diag-box">
+      <div>
+        <h2 class="diag-h2" id="diag-title">3단계 · 18개 과 돌려주기</h2>
+        <p class="diag-p" id="diag-note"></p>
+      </div>
+      <div class="diag-req-row">
+        <span style="color:var(--w-muted)">연계 요구사항</span>
+        <span class="st-badge st-met mono" id="diag-reqs">REQ-006</span>
+      </div>
+    </article>
+
+    <div class="kpi-strip">
+      <div class="ks-cell">
+        <div class="ks-k">1차 해결률</div>
+        <div class="ks-v" id="k-fcr" style="color:#7DD3FC">38%</div>
+        <div class="ks-s mono" id="k-fcr-c">5,396통</div>
+      </div>
+      <div class="ks-cell">
+        <div class="ks-k">2회+ 전환</div>
+        <div class="ks-v" id="k-xfer" style="color:#FCD34D">39%</div>
+        <div class="ks-s mono" id="k-xfer-c">5,538통</div>
+      </div>
+      <div class="ks-cell">
+        <div class="ks-k">중간 포기</div>
+        <div class="ks-v" id="k-drop" style="color:#FCA5A5">23%</div>
+        <div class="ks-s mono" id="k-drop-c">3,266통</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { mode: "now", step: 3 };
+
+function render() {
+  var d = D22.FLOW[S.mode] || D22.FLOW.now;
+  var isAfter = S.mode === "after";
+  document.getElementById("page-h1").textContent = isAfter
+    ? "통합 콜센터 구축 후 1차 해결 76%, 포기율 5% 이하로 낮춥니다"
+    : "민원 전화 한 통이 평균 2.8회 돌려지고, 23%는 중간에 끊깁니다";
+  document.getElementById("flow-meta").textContent = "평균 전환 " + d.avgXfer + " · 평균 대기 " + d.avgWait;
+
+  var mBtns = document.querySelectorAll("#mode-seg .seg-btn"), i;
+  for (i = 0; i < mBtns.length; i++) {
+    mBtns[i].classList.toggle("is-on", mBtns[i].getAttribute("data-mode") === S.mode);
+  }
+
+  var row = document.getElementById("pipe-row");
+  var html = "", st;
+  for (i = 0; i < d.steps.length; i++) {
+    st = d.steps[i];
+    var on = st.n === S.step;
+    var tone = isAfter ? "is-good" : (st.n >= 3 ? "is-bad" : "");
+    html += '<button type="button" class="pipe-node ' + tone + (on ? " is-on" : "") + '" data-step="' + st.n + '">' +
+      '<div class="pn-head"><span class="pn-idx">0' + st.n + '</span><span class="mono" style="font-size:18px;color:var(--w-muted)">' + st.reqs.split(",")[0] + '</span></div>' +
+      '<div class="pn-name">' + st.name + '</div>' +
+      '<div><div class="pn-vol">' + st.vol + '</div><div class="pn-sub">' + st.sub + '</div></div></button>';
+  }
+  row.innerHTML = html;
+
+  var cur = d.steps[S.step - 1] || d.steps[0];
+  document.getElementById("diag-title").textContent = cur.n + "단계 · " + cur.name + " (" + d.label + ")";
+  document.getElementById("diag-note").textContent = cur.note;
+  document.getElementById("diag-reqs").textContent = cur.reqs;
+
+  document.getElementById("k-fcr").textContent = d.fcr + "%";
+  document.getElementById("k-fcr-c").textContent = d.fcrCnt;
+  document.getElementById("k-xfer").textContent = d.xfer + "%";
+  document.getElementById("k-xfer-c").textContent = d.xferCnt;
+  document.getElementById("k-drop").textContent = d.drop + "%";
+  document.getElementById("k-drop-c").textContent = d.dropCnt;
+
+  var w1 = Math.round(1152 * d.fcr / 100);
+  var w2 = Math.round(1152 * d.xfer / 100);
+  var w3 = Math.max(84, 1152 - w1 - w2);
+  if (w1 + w2 + w3 > 1152) { w1 = 1152 - w2 - w3; }
+  document.getElementById("seg-fcr").setAttribute("width", w1);
+  document.getElementById("seg-xfer").setAttribute("x", w1 + 4);
+  document.getElementById("seg-xfer").setAttribute("width", w2);
+  document.getElementById("seg-drop").setAttribute("x", w1 + w2 + 8);
+  document.getElementById("seg-drop").setAttribute("width", w3);
+
+  document.getElementById("lbl-fcr").setAttribute("x", 12);
+  document.getElementById("lbl-fcr").textContent = "1차 해결 " + d.fcr + "%";
+  document.getElementById("lbl-xfer").setAttribute("x", w1 + 14);
+  document.getElementById("lbl-xfer").textContent = "2회+ 전환 " + d.xfer + "%";
+  document.getElementById("lbl-drop").setAttribute("x", w1 + w2 + 16);
+  document.getElementById("lbl-drop").textContent = "포기 " + d.drop + "%";
+}
+
+document.getElementById("mode-seg").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-mode]");
+  if (!b) { return; }
+  S.mode = b.getAttribute("data-mode");
+  render();
+});
+
+document.getElementById("pipe-row").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-step]");
+  if (!b) { return; }
+  S.step = Number(b.getAttribute("data-step"));
+  render();
+});
+
+window.go = function (opt) {
+  opt = opt || {};
+  if (opt.mode) { S.mode = opt.mode; }
+  if (opt.step) { S.step = Number(opt.step); }
+  render();
+};
+
+window.probe = function () {
+  var d = D22.FLOW[S.mode] || D22.FLOW.now;
+  return "mode=" + S.mode + ";step=" + S.step + ";fcr=" + d.fcr + ";drop=" + d.drop;
+};
+
+render();
+</script>
+</body>
+</html>

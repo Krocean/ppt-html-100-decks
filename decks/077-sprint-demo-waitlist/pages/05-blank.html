@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>스토리 3: 10분 안에 응답하지 않으면 다음 사람에게</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .timer-bar {
+    height: 164px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    background: var(--t-desk);
+    color: var(--t-desk-ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .timer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .timer-left { display: flex; flex-direction: column; gap: 2px; min-width: 240px; }
+  .timer-target { font-size: 18px; font-weight: 600; color: var(--t-desk-sub); }
+  .timer-clock {
+    font-size: 50px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: #93C5FD;
+  }
+  .timer-bar[data-phase="warn"] .timer-clock { color: #F59E0B; }
+  .timer-bar[data-phase="danger"] .timer-clock,
+  .timer-bar[data-phase="expired"] .timer-clock { color: #F87171; }
+
+  .timer-ctrls {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 8px;
+    justify-content: end;
+  }
+  .tbtn {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: #2C3442;
+    border: 1.5px solid #4A5568;
+    color: #F3F5F8;
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tbtn:hover:not(:disabled) { background: #384355; }
+  .tbtn.is-on { background: var(--t-accent); border-color: var(--t-accent); color: #FFFFFF; }
+  .tbtn.is-danger { background: var(--t-fail); border-color: var(--t-fail); color: #FFFFFF; }
+
+  .timer-track {
+    height: 10px;
+    border-radius: 5px;
+    background: #333C4A;
+    overflow: hidden;
+  }
+  .timer-fill {
+    width: 100%;
+    height: 100%;
+    background: #60A5FA;
+    transform-origin: left center;
+    transform: scaleX(1);
+    transition: transform 120ms linear;
+  }
+  .timer-bar[data-phase="warn"] .timer-fill { background: #F59E0B; }
+  .timer-bar[data-phase="danger"] .timer-fill,
+  .timer-bar[data-phase="expired"] .timer-fill { background: #F87171; }
+
+  .s3-phones {
+    margin-top: 16px;
+    height: 370px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .p-body {
+    flex: 1;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .p-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--t-line);
+  }
+  .p-who { font-size: 20px; font-weight: 700; color: var(--t-ink); }
+  .p-card {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--t-paper);
+    border: 1.5px solid var(--t-line);
+    font-size: 18px;
+    color: var(--t-ink);
+    line-height: 1.35;
+  }
+  .p-card.is-expired { background: var(--t-fail-soft); border-color: #E5A5A5; color: var(--t-fail); font-weight: 600; }
+  .p-card.is-active { background: var(--t-accent-soft); border-color: var(--t-accent); color: var(--t-accent-dark); font-weight: 600; }
+  .p-card.is-done { background: var(--t-pass-soft); border-color: #9ED3B5; color: var(--t-pass); font-weight: 700; }
+
+  .p-note {
+    min-height: 60px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--t-muted-bg);
+    color: var(--t-ink2);
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    line-height: 1.3;
+  }
+  .p-note.is-fail { background: var(--t-fail-soft); color: var(--t-fail); border: 1.5px solid #E5A5A5; }
+  .p-note.is-pass { background: var(--t-pass-soft); color: var(--t-pass); border: 1.5px solid #9ED3B5; }
+</style>
+</head>
+<body>
+<main id="stage-root">
+  <header class="top-bar">
+    <div class="top-left">
+      <button type="button" class="btn-desk" id="btnBack" data-goto="2">← 표 5장</button>
+      <span class="code-pill tnum">WL-103 · 3 SP</span>
+      <h1 class="top-title">스토리 3: 10분이 지나도 응답이 없으면 자동으로 2번에게 넘어가요</h1>
+    </div>
+    <div class="top-right">
+      <span class="owner-chip">시연: 박소연</span>
+      <button type="button" class="btn-desk" id="btnReset">처음으로</button>
+    </div>
+  </header>
+
+  <section class="story-ticket">
+    <div class="ticket-main">
+      <div class="timer-bar" id="timerBar" data-phase="normal">
+        <div class="timer-top">
+          <div class="timer-left">
+            <span class="timer-target" id="timerTarget">1번 김도현 응답 대기 (10분 제한)</span>
+            <span class="timer-clock tnum" id="clock">10:00</span>
+          </div>
+          <div class="timer-ctrls">
+            <button type="button" class="tbtn" id="btnPlay">재생</button>
+            <button type="button" class="tbtn is-on tnum" id="btnFast60">60배속</button>
+            <button type="button" class="tbtn tnum" id="btnSkip3m">+3분 감기</button>
+            <button type="button" class="tbtn is-danger" id="btnExpireNow">바로 만료</button>
+            <button type="button" class="tbtn tnum" id="btnTimerReset">10:00 리셋</button>
+          </div>
+        </div>
+        <div class="timer-track">
+          <div class="timer-fill" id="timerFill"></div>
+        </div>
+      </div>
+
+      <div class="s3-phones">
+        <div class="phone-frame">
+          <div class="phone-status" data-deco-text><span>14:05 · 결헤어</span><span>5G</span></div>
+          <div class="p-body">
+            <div class="p-head">
+              <span class="p-who">1번 김도현</span>
+              <span class="pill pill-accent" id="p1Badge">응답 대기</span>
+            </div>
+            <div class="p-card is-active" id="p1Card">14:00 빈자리 알림이 왔어요. 10분 안에 수락해 주세요.</div>
+            <div class="p-note" id="p1Note">응답하지 않고 10분이 지나면 자동으로 만료돼요.</div>
+            <button type="button" class="btn-primary" id="btnP1Acc">김도현 예약 수락</button>
+            <button type="button" class="btn-danger" id="btnP1Late" style="display:none;">뒤늦게 수락 눌러 보기</button>
+          </div>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-status" data-deco-text><span>14:05 · 결헤어</span><span>5G</span></div>
+          <div class="p-body">
+            <div class="p-head">
+              <span class="p-who">2번 이서연</span>
+              <span class="pill pill-muted" id="p2Badge">순서 대기</span>
+            </div>
+            <div class="p-card" id="p2Card">앞 순서(1번) 손님의 응답을 기다리는 중이에요.</div>
+            <div class="p-note" id="p2Note">1번이 10분 안에 응답하지 않으면 바로 알림이 와요.</div>
+            <button type="button" class="btn-primary" id="btnP2Acc" disabled>이서연 예약 수락</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticket-perf" aria-hidden="true"></div>
+
+    <aside class="ticket-stub">
+      <div class="stub-head">
+        <span class="stub-head-title">인수 조건 (자동 판정)</span>
+        <span class="ac-counter tnum" id="acCount">0/3 미확인</span>
+      </div>
+      <div class="ac-list" id="acList"></div>
+      <hr class="stub-rule">
+      <div class="po-box">
+        <div class="po-top">
+          <div class="po-info">
+            <span class="po-who">PO 판정 · 정하늘</span>
+            <span class="po-msg" id="stampMsg">아직 판정 전</span>
+          </div>
+          <div class="stamp-slot" id="stampBox"></div>
+        </div>
+        <div class="po-btns">
+          <button type="button" class="btn-stamp btn-stamp-pass" id="btnPass">수락 도장</button>
+          <button type="button" class="btn-stamp btn-stamp-fail" id="btnFail">반려 도장</button>
+        </div>
+        <button type="button" class="btn-stamp-clear" id="btnClearStamp">판정 취소</button>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="deck-foot" data-deco-text>
+    <span>← 스토리 2(4장) · 다음 스토리 4(6장) →</span>
+    <span>5 / 9</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  active: 1,
+  remain: 600,
+  running: false,
+  speed: 60,
+  p1Expired: false,
+  p1Confirmed: false,
+  p2Notified: false,
+  p2TimerStart: 0,
+  p2Confirmed: false,
+  lateAcceptBlocked: 0,
+  stamp: "none",
+  rev: 0
+};
+var prevAc = ["idle", "idle", "idle"];
+
+function fmtClock(sec) {
+  var s = Math.max(0, Math.ceil(sec));
+  var m = Math.floor(s / 60);
+  var r = s % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+}
+
+function getPhase() {
+  if (S.remain <= 0) { return "expired"; }
+  if (S.remain <= 60) { return "danger"; }
+  if (S.remain <= 180) { return "warn"; }
+  return "normal";
+}
+
+function getAcStates() {
+  return [
+    S.p1Expired ? "pass" : "idle",
+    (S.p2Notified && S.p2TimerStart === 600) ? "pass" : "idle",
+    S.lateAcceptBlocked >= 1 ? "pass" : "idle"
+  ];
+}
+
+function getAcReasons() {
+  var ac = getAcStates();
+  return [
+    ac[0] === "pass" ? "00:00 도달 → 1번 자동 만료 확인" : "타이머 만료(+3분·바로 만료)로 확인",
+    ac[1] === "pass" ? "2번 이서연 10:00 새 알림 승계 확인" : "1번 만료 직후 자동 발송 확인",
+    ac[2] === "pass" ? "만료 뒤 수락 차단 " + S.lateAcceptBlocked + "회 확인" : "만료 후 '뒤늦게 수락' 눌러 확인"
+  ];
+}
+
+function saveState() {
+  S.rev++;
+  D77.saveStoryBoth("s3", S.stamp, getAcStates(), S.rev);
+}
+
+function onExpire() {
+  if (S.active === 1 && !S.p1Confirmed) {
+    S.p1Expired = true;
+    S.p2Notified = true;
+    S.p2TimerStart = 600;
+    S.active = 2;
+    S.remain = 600;
+    S.running = false;
+    saveState();
+  } else {
+    S.remain = 0;
+    S.running = false;
+  }
+}
+
+function render() {
+  var bar = document.getElementById("timerBar");
+  bar.setAttribute("data-phase", getPhase());
+  document.getElementById("clock").textContent = fmtClock(S.remain);
+  document.getElementById("timerFill").style.transform = "scaleX(" + Math.max(0, Math.min(1, S.remain / 600)) + ")";
+
+  var tgt = document.getElementById("timerTarget");
+  if (S.p1Confirmed) { tgt.textContent = "1번 김도현 예약 확정 (타이머 종료)"; }
+  else if (S.p2Confirmed) { tgt.textContent = "2번 이서연 예약 확정 (타이머 종료)"; }
+  else if (S.active === 1) { tgt.textContent = "1번 김도현 응답 대기 (10분 제한)"; }
+  else { tgt.textContent = "2번 이서연 응답 대기 (새 10분 시작)"; }
+
+  var bPlay = document.getElementById("btnPlay");
+  bPlay.textContent = S.running ? "일시정지" : "재생";
+  bPlay.className = "tbtn" + (S.running ? " is-on" : "");
+  var bFast = document.getElementById("btnFast60");
+  bFast.textContent = S.speed === 60 ? "60배속" : "1배속";
+  bFast.className = "tbtn tnum" + (S.speed === 60 ? " is-on" : "");
+
+  // Phone 1
+  var p1Badge = document.getElementById("p1Badge");
+  var p1Card = document.getElementById("p1Card");
+  var p1Note = document.getElementById("p1Note");
+  var btnP1Acc = document.getElementById("btnP1Acc");
+  var btnP1Late = document.getElementById("btnP1Late");
+
+  if (S.p1Confirmed) {
+    p1Badge.className = "pill pill-pass"; p1Badge.textContent = "예약 확정";
+    p1Card.className = "p-card is-done"; p1Card.textContent = "10분 안에 수락해 14:00 예약이 확정됐어요.";
+    p1Note.className = "p-note is-pass"; p1Note.textContent = "만료 시험을 보려면 위에서 10:00 리셋을 누르세요.";
+    btnP1Acc.style.display = ""; btnP1Acc.disabled = true; btnP1Late.style.display = "none";
+  } else if (S.p1Expired) {
+    p1Badge.className = "pill pill-fail"; p1Badge.textContent = "시간 만료";
+    p1Card.className = "p-card is-expired"; p1Card.textContent = "응답 시간(10분)이 지나 알림이 만료됐어요.";
+    p1Note.className = S.lateAcceptBlocked > 0 ? "p-note is-fail" : "p-note";
+    p1Note.textContent = S.lateAcceptBlocked > 0
+      ? "차단됨: 이미 2번 손님에게 넘어가 수락할 수 없어요."
+      : "아래 버튼으로 만료 뒤 수락 차단을 확인해 보세요.";
+    btnP1Acc.style.display = "none"; btnP1Late.style.display = "";
+  } else {
+    p1Badge.className = "pill pill-accent"; p1Badge.textContent = "응답 대기";
+    p1Card.className = "p-card is-active"; p1Card.textContent = "14:00 빈자리 알림이 왔어요. 남은 시간 " + fmtClock(S.remain);
+    p1Note.className = "p-note"; p1Note.textContent = "응답 없이 00:00이 되면 2번에게 자동 승계돼요.";
+    btnP1Acc.style.display = ""; btnP1Acc.disabled = false; btnP1Late.style.display = "none";
+  }
+
+  // Phone 2
+  var p2Badge = document.getElementById("p2Badge");
+  var p2Card = document.getElementById("p2Card");
+  var p2Note = document.getElementById("p2Note");
+  var btnP2Acc = document.getElementById("btnP2Acc");
+
+  if (S.p2Confirmed) {
+    p2Badge.className = "pill pill-pass"; p2Badge.textContent = "예약 확정";
+    p2Card.className = "p-card is-done"; p2Card.textContent = "승계 알림을 수락해 14:00 예약이 확정됐어요!";
+    p2Note.className = "p-note is-pass"; p2Note.textContent = "1번 만료 → 2번 승계 → 확정까지 완료됐어요.";
+    btnP2Acc.disabled = true;
+  } else if (S.p2Notified) {
+    p2Badge.className = "pill pill-accent"; p2Badge.textContent = "알림 도착";
+    p2Card.className = "p-card is-active"; p2Card.textContent = "차례가 왔어요! 새 10분(" + fmtClock(S.remain) + ") 안에 수락해 주세요.";
+    p2Note.className = "p-note is-pass"; p2Note.textContent = "1번 만료와 동시에 새 10:00 타이머가 열렸어요.";
+    btnP2Acc.disabled = false;
+  } else {
+    p2Badge.className = "pill pill-muted"; p2Badge.textContent = "순서 대기";
+    p2Card.className = "p-card"; p2Card.textContent = "앞 순서(1번) 손님의 응답을 기다리는 중이에요.";
+    p2Note.className = "p-note"; p2Note.textContent = "1번이 10분 안에 응답하지 않으면 바로 알림이 와요.";
+    btnP2Acc.disabled = true;
+  }
+
+  var acNow = getAcStates();
+  D77.renderStub("s3", acNow, getAcReasons(), S.stamp, prevAc);
+  prevAc = acNow.slice();
+}
+
+PH.loop(function (t, dt) {
+  if (!S.running || S.remain <= 0 || S.p1Confirmed || S.p2Confirmed) { return; }
+  S.remain = Math.max(0, S.remain - (dt / 1000) * S.speed);
+  if (S.remain === 0) { onExpire(); }
+  render();
+});
+
+document.getElementById("btnPlay").addEventListener("click", function () {
+  if (S.p1Confirmed || S.p2Confirmed) { return; }
+  S.running = !S.running;
+  render();
+});
+document.getElementById("btnFast60").addEventListener("click", function () {
+  S.speed = (S.speed === 60) ? 1 : 60;
+  render();
+});
+document.getElementById("btnSkip3m").addEventListener("click", function () {
+  if (S.p1Confirmed || S.p2Confirmed) { return; }
+  S.remain = Math.max(0, S.remain - 180);
+  if (S.remain === 0) { onExpire(); }
+  render();
+});
+document.getElementById("btnExpireNow").addEventListener("click", function () {
+  if (S.p1Confirmed || S.p2Confirmed) { return; }
+  S.remain = 0;
+  onExpire();
+  render();
+});
+document.getElementById("btnTimerReset").addEventListener("click", function () {
+  S.active = 1; S.remain = 600; S.running = false;
+  S.p1Confirmed = false; S.p2Confirmed = false;
+  S.p1Expired = false; S.p2Notified = false; S.p2TimerStart = 0;
+  S.lateAcceptBlocked = 0;
+  saveState();
+  render();
+});
+
+document.getElementById("btnP1Acc").addEventListener("click", function () {
+  if (S.p1Expired) { return; }
+  S.p1Confirmed = true; S.running = false; render();
+});
+document.getElementById("btnP1Late").addEventListener("click", function () {
+  if (!S.p1Expired) { return; }
+  S.lateAcceptBlocked++;
+  saveState();
+  render();
+});
+document.getElementById("btnP2Acc").addEventListener("click", function () {
+  if (!S.p2Notified) { return; }
+  S.p2Confirmed = true; S.running = false;
+  saveState();
+  render();
+});
+
+function setStamp(v) { S.stamp = v; saveState(); render(); }
+
+function resetAll() {
+  S.active = 1; S.remain = 600; S.running = false; S.speed = 60;
+  S.p1Expired = false; S.p1Confirmed = false;
+  S.p2Notified = false; S.p2TimerStart = 0; S.p2Confirmed = false;
+  S.lateAcceptBlocked = 0; S.stamp = "none";
+  saveState();
+  render();
+}
+
+document.getElementById("btnPass").addEventListener("click", function () { setStamp("pass"); });
+document.getElementById("btnFail").addEventListener("click", function () { setStamp("fail"); });
+document.getElementById("btnClearStamp").addEventListener("click", function () { setStamp("none"); });
+document.getElementById("btnReset").addEventListener("click", resetAll);
+
+function syncFromStore() {
+  var loaded = D77.syncStoryLoad("s3", S.rev);
+  if (loaded.rev > S.rev) {
+    S.rev = loaded.rev;
+    S.stamp = loaded.stamp;
+    if (loaded.ac[0] === "pass") { S.p1Expired = true; S.active = 2; }
+    if (loaded.ac[1] === "pass") { S.p2Notified = true; S.p2TimerStart = 600; }
+    if (loaded.ac[2] === "pass") { S.lateAcceptBlocked = Math.max(S.lateAcceptBlocked, 1); }
+    if (loaded.ac[0] === "idle" && loaded.ac[1] === "idle" && loaded.ac[2] === "idle") {
+      S.active = 1; S.remain = 600; S.running = false;
+      S.p1Expired = false; S.p1Confirmed = false; S.p2Notified = false; S.p2TimerStart = 0; S.p2Confirmed = false; S.lateAcceptBlocked = 0;
+    }
+  }
+}
+
+syncFromStore();
+render();
+PH.onShow(function () { syncFromStore(); render(); });
+
+window.P77 = {
+  probe: function () {
+    return "id=s3;active=" + S.active + ";remain=" + Math.round(S.remain) +
+      ";p1Exp=" + (S.p1Expired ? 1 : 0) + ";p2Notif=" + (S.p2Notified ? 1 : 0) +
+      ";lateBlk=" + S.lateAcceptBlocked + ";ac=" + getAcStates().join(",") + ";stamp=" + S.stamp;
+  },
+  zero: function () {
+    S.active = 1; S.remain = 600; S.running = false; S.speed = 60;
+    S.p1Expired = false; S.p1Confirmed = false;
+    S.p2Notified = false; S.p2TimerStart = 0; S.p2Confirmed = false;
+    S.lateAcceptBlocked = 0; S.stamp = "none"; S.rev = 0;
+    if (typeof PH !== "undefined" && PH.keep) { PH.keep("s3", null); }
+    D77.store.setStory("s3", { rev: 0, stamp: "none", ac: ["idle", "idle", "idle"] });
+    prevAc = ["idle", "idle", "idle"];
+    render();
+  }
+};
+</script>
+</body>
+</html>

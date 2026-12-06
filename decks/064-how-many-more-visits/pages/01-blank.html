@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>부모님을 앞으로 몇 번 더 볼 수 있을까요</title>
+<link rel="stylesheet" href="../kit/theme-ink.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  :root {
+    --d-bg: #000000;
+    --d-ink: #ECE9E1;
+    --d-dim: #8B8880;
+    --d-cell: #D9D5CA;
+    --d-cell-off: #1E1E21;
+    --d-dot: #F2B45A;
+    --d-new: #FFFFFF;
+    --d-panel: #111113;
+    --d-line: #2C2C30;
+  }
+  html { scrollbar-width: none; background: var(--d-bg); }
+  html::-webkit-scrollbar { display: none; }
+  body {
+    margin: 0;
+    padding: 0;
+    width: 1280px;
+    background: var(--d-bg);
+    color: var(--d-ink);
+    font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  button, input {
+    font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-weight: 500;
+  }
+  .track { position: relative; width: 1280px; height: 12720px; background: var(--d-bg); }
+  #stage {
+    position: sticky;
+    top: 0;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: var(--d-bg);
+  }
+  #cells, #dots {
+    position: absolute;
+    left: 70px;
+    top: 128px;
+    width: 1144px;
+    height: 440px;
+    opacity: 0;
+    will-change: opacity;
+    pointer-events: none;
+  }
+  #ticks {
+    position: absolute;
+    left: 20px;
+    top: 128px;
+    width: 40px;
+    height: 440px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--d-dim);
+    opacity: 0;
+    pointer-events: none;
+  }
+  #ticks span {
+    position: absolute;
+    right: 4px;
+    line-height: 1;
+    transform: translateY(-50%);
+  }
+  #legend {
+    position: absolute;
+    left: 70px;
+    top: 90px;
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--d-dim);
+    opacity: 0;
+    pointer-events: none;
+  }
+  #readout {
+    position: absolute;
+    left: 70px;
+    top: 40px;
+    font-size: 20px;
+    line-height: 1.2;
+    color: var(--d-ink);
+    opacity: 0;
+    transition: opacity 200ms ease;
+    pointer-events: none;
+  }
+  #readout.is-on { opacity: 1; }
+  #count {
+    position: absolute;
+    right: 70px;
+    top: 24px;
+    text-align: right;
+    opacity: 0;
+    transition: opacity 200ms ease;
+    pointer-events: none;
+  }
+  #count.is-on { opacity: 1; }
+  #count-label {
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--d-dim);
+    margin-bottom: 4px;
+  }
+  #count-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  #count-num {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  #count-extra {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--d-new);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  #title {
+    position: absolute;
+    left: 70px;
+    top: 128px;
+    width: 1144px;
+    height: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    opacity: 1;
+    pointer-events: none;
+  }
+  #title h1 {
+    font-family: "Noto Serif KR", "Malgun Gothic", sans-serif;
+    font-weight: 600;
+    font-size: 54px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--d-ink);
+    white-space: nowrap;
+  }
+  .title-sub { margin-top: 24px; font-size: 18px; color: var(--d-dim); }
+  .title-note { margin-top: 40px; font-size: 14px; color: var(--d-dim); }
+  #hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 600px;
+    text-align: center;
+    font-size: 18px;
+    color: var(--d-dim);
+    opacity: 1;
+    pointer-events: none;
+  }
+  #c1 {
+    position: absolute;
+    left: 70px;
+    right: 70px;
+    top: 300px;
+    text-align: center;
+    font-family: "Noto Serif KR", "Malgun Gothic", sans-serif;
+    font-weight: 600;
+    font-size: 52px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--d-ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+  #years {
+    position: absolute;
+    left: 82px;
+    top: 430px;
+    width: 1116px;
+    height: 10px;
+    background: repeating-linear-gradient(to right, var(--d-cell) 0px, var(--d-cell) 10px, transparent 10px, transparent 14px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cap {
+    position: absolute;
+    left: 90px;
+    right: 90px;
+    bottom: 36px;
+    text-align: center;
+    font-size: 34px;
+    line-height: 1.38;
+    font-weight: 500;
+    color: var(--d-ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+  #src {
+    position: absolute;
+    right: 24px;
+    bottom: 10px;
+    text-align: right;
+    font-size: 14px;
+    line-height: 1.2;
+    color: var(--d-dim);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  @keyframes sdio {
+    0%   { opacity: 0; }
+    15%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes sdcap {
+    0%   { opacity: 0; transform: translateY(8px); }
+    15%  { opacity: 1; transform: translateY(0); }
+    85%  { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(0); }
+  }
+  @keyframes sdin {
+    0%   { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes sdout {
+    0%   { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  html.sda .sd-io { animation: sdio 1s linear both paused !important; }
+  html.sda .cap.sd-io { animation: sdcap 1s linear both paused !important; }
+  html.sda .sd-in { animation: sdin 1s linear both paused !important; }
+  html.sda .sd-out { animation: sdout 1s linear both paused !important; }
+  @supports (animation-timeline: scroll()) {
+    html.sda .sd-io,
+    html.sda .cap.sd-io,
+    html.sda .sd-in,
+    html.sda .sd-out {
+      animation-play-state: running !important;
+      animation-duration: auto !important;
+      animation-timeline: scroll(root) !important;
+      animation-range: var(--a) var(--b) !important;
+    }
+  }
+  #panel {
+    position: absolute;
+    left: 260px;
+    top: 348px;
+    width: 760px;
+    transform: translateY(-50%);
+    background: var(--d-panel);
+    border: 1px solid var(--d-line);
+    border-radius: 4px;
+    padding: 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    opacity: 0;
+    will-change: opacity;
+    pointer-events: none;
+  }
+  #panel.is-b { padding: 14px 28px; gap: 10px; }
+  #panel.is-live { pointer-events: auto; }
+  .p-row-who {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+  }
+  .p-row-num {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .p-row-num[hidden] { display: none; }
+  .p-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+  }
+  .p-lbl { font-size: 20px; font-weight: 500; color: var(--d-ink); }
+  .p-segs { display: flex; gap: 10px; }
+  .p-ctrl { display: flex; align-items: center; gap: 10px; }
+  .p-picks { display: flex; gap: 8px; }
+  .btn-seg, .btn-step, .btn-pick {
+    height: 44px;
+    border: 1px solid var(--d-line);
+    border-radius: 4px;
+    background: var(--d-bg);
+    color: var(--d-ink);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+    padding: 0;
+  }
+  .btn-seg { min-width: 120px; padding: 0 22px; }
+  .btn-step { width: 44px; font-size: 22px; font-weight: 700; }
+  .btn-pick { flex: 1 1 0%; min-width: 56px; font-variant-numeric: tabular-nums; }
+  .btn-seg.is-on, .btn-pick.is-on {
+    background: var(--d-new);
+    color: var(--d-bg);
+    border-color: var(--d-new);
+    font-weight: 700;
+  }
+  .btn-step:disabled { opacity: 0.3; cursor: default; }
+  .btn-pick[hidden] { display: none; }
+  .num-in {
+    width: 88px;
+    height: 44px;
+    background: var(--d-bg);
+    color: var(--d-ink);
+    border: 1px solid var(--d-line);
+    border-radius: 4px;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    padding: 0 4px;
+    outline: none;
+  }
+  .num-in:focus { border-color: var(--d-new); }
+  .unit { font-size: 20px; color: var(--d-dim); min-width: 22px; }
+  #panel-note {
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--d-dim);
+    margin-top: 2px;
+  }
+  #more {
+    position: absolute;
+    left: 90px;
+    right: 90px;
+    bottom: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--d-ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+  #more.is-live { pointer-events: auto; }
+  #more-val {
+    display: inline-block;
+    min-width: 44px;
+    text-align: center;
+    font-size: 36px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--d-ink);
+  }
+  #final {
+    position: absolute;
+    left: 70px;
+    top: 84px;
+    width: 1144px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #final svg { width: 72px; height: 72px; }
+  .final-main {
+    margin-top: 20px;
+    font-family: "Noto Serif KR", "Malgun Gothic", sans-serif;
+    font-weight: 600;
+    font-size: 44px;
+    line-height: 1.36;
+    letter-spacing: -0.02em;
+    color: var(--d-ink);
+  }
+  .final-sub {
+    margin-top: 16px;
+    font-size: 22px;
+    line-height: 1.45;
+    color: var(--d-dim);
+  }
+</style>
+</head>
+<body>
+<div class="track">
+  <div id="stage">
+    <div id="readout"></div>
+    <div id="count">
+      <div id="count-label"></div>
+      <div id="count-row"><span id="count-num"></span><span id="count-extra"></span></div>
+    </div>
+    <div id="legend" class="sd-io" style="--a: 2000px; --b: 3800px;">한 칸은 한 주, 한 줄은 두 해</div>
+    <div id="ticks" class="sd-io" style="--a: 1500px; --b: 3800px;">
+      <span style="top: 4px;">0</span>
+      <span style="top: 59px;">10</span>
+      <span style="top: 114px;">20</span>
+      <span style="top: 169px;">30</span>
+      <span style="top: 224px;">40</span>
+      <span style="top: 279px;">50</span>
+      <span style="top: 334px;">60</span>
+      <span style="top: 389px;">70</span>
+      <span style="top: 436px;">80</span>
+    </div>
+    <canvas id="cells"></canvas>
+    <canvas id="dots"></canvas>
+
+    <div id="title" class="sd-out" style="--a: 250px; --b: 400px;">
+      <h1>부모님을 앞으로 몇 번 더 볼 수 있을까요</h1>
+      <p class="title-sub">윤슬시립도서관 시민 강연 · 설미정, 요양병원 사회복지사</p>
+      <p class="title-note">강연자와 도서관, 처음 들어 있는 숫자는 지어낸 예시입니다</p>
+    </div>
+    <div id="hint" class="sd-out" style="--a: 0px; --b: 150px;">휠을 아래로</div>
+
+    <div id="c1" class="sd-io" style="--a: 400px; --b: 1000px;">우리는 시간을 '해'로 셉니다</div>
+    <div id="years" class="sd-io" style="--a: 700px; --b: 1400px;"></div>
+
+    <div id="c1b" class="cap sd-io" style="--a: 800px; --b: 1400px;">여든 해. 넉넉해 보입니다</div>
+    <div id="c2" class="cap sd-io" style="--a: 1500px; --b: 2600px;">인생을 주 단위로 펼치면 4천 칸입니다</div>
+    <div id="c3a" class="cap sd-io" style="--a: 2700px; --b: 3200px;">저는 마흔셋입니다</div>
+    <div id="c3b" class="cap sd-io" style="--a: 3200px; --b: 3800px;"><span data-k="lived">2,236</span>칸을 지나왔습니다.<br>남은 칸은 <span data-k="left">1,924</span>칸입니다</div>
+    <div id="c4" class="cap sd-io" style="--a: 3900px; --b: 4800px;">손 드신 한 분께 여쭙겠습니다</div>
+
+    <div id="panel" class="sd-io" style="--a: 3900px; --b: 4900px;" inert>
+      <div class="p-row-who">
+        <span class="p-lbl" id="lbl-who">어느 분</span>
+        <div class="p-segs">
+          <button type="button" class="btn-seg" data-who="f">어머니</button>
+          <button type="button" class="btn-seg" data-who="m">아버지</button>
+        </div>
+      </div>
+      <div class="p-row-num" id="row-age">
+        <div class="p-top">
+          <span class="p-lbl" id="lbl-age">지금 연세</span>
+          <div class="p-ctrl">
+            <button type="button" class="btn-step" data-step="age" data-d="down">−</button>
+            <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" class="num-in" data-field="age" aria-label="지금 연세">
+            <span class="unit">세</span>
+            <button type="button" class="btn-step" data-step="age" data-d="up">+</button>
+          </div>
+        </div>
+        <div class="p-picks">
+          <button type="button" class="btn-pick" data-pick="age" data-v="60">60</button>
+          <button type="button" class="btn-pick" data-pick="age" data-v="65">65</button>
+          <button type="button" class="btn-pick" data-pick="age" data-v="70">70</button>
+          <button type="button" class="btn-pick" data-pick="age" data-v="75">75</button>
+          <button type="button" class="btn-pick" data-pick="age" data-v="80">80</button>
+          <button type="button" class="btn-pick" data-pick="age" data-v="85">85</button>
+          <button type="button" class="btn-pick" data-pick="age" data-v="90">90</button>
+        </div>
+      </div>
+      <div class="p-row-num" id="row-n">
+        <div class="p-top">
+          <span class="p-lbl" id="lbl-n">한 해에 뵙는 횟수</span>
+          <div class="p-ctrl">
+            <button type="button" class="btn-step" data-step="n" data-d="down">−</button>
+            <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" class="num-in" data-field="n" aria-label="한 해에 뵙는 횟수">
+            <span class="unit">번</span>
+            <button type="button" class="btn-step" data-step="n" data-d="up">+</button>
+          </div>
+        </div>
+        <div class="p-picks">
+          <button type="button" class="btn-pick" data-pick="n" data-v="1">1</button>
+          <button type="button" class="btn-pick" data-pick="n" data-v="2">2</button>
+          <button type="button" class="btn-pick" data-pick="n" data-v="4">4</button>
+          <button type="button" class="btn-pick" data-pick="n" data-v="6">6</button>
+          <button type="button" class="btn-pick" data-pick="n" data-v="12">12</button>
+          <button type="button" class="btn-pick" data-pick="n" data-v="24">24</button>
+          <button type="button" class="btn-pick" data-pick="n" data-v="52">52</button>
+        </div>
+      </div>
+      <div class="p-row-num" id="row-years" hidden>
+        <div class="p-top">
+          <span class="p-lbl" id="lbl-years">함께할 햇수(어림)</span>
+          <div class="p-ctrl">
+            <button type="button" class="btn-step" data-step="years" data-d="down">−</button>
+            <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" class="num-in" data-field="years" aria-label="함께할 햇수(어림)">
+            <span class="unit">해</span>
+            <button type="button" class="btn-step" data-step="years" data-d="up">+</button>
+          </div>
+        </div>
+        <div class="p-picks">
+          <button type="button" class="btn-pick" data-pick="years" data-v="5">5</button>
+          <button type="button" class="btn-pick" data-pick="years" data-v="10">10</button>
+          <button type="button" class="btn-pick" data-pick="years" data-v="15">15</button>
+          <button type="button" class="btn-pick" data-pick="years" data-v="20">20</button>
+          <button type="button" class="btn-pick" data-pick="years" data-v="30">30</button>
+        </div>
+      </div>
+      <p id="panel-note">평균으로 어림합니다. 한 분의 앞날을 맞히는 계산이 아닙니다</p>
+    </div>
+
+    <div id="more" class="sd-io" style="--a: 10200px; --b: 11200px;" inert>
+      <span id="more-pre">한 해에</span>
+      <button type="button" class="btn-step" data-step="more" data-d="down">−</button>
+      <span id="more-val">0</span>
+      <button type="button" class="btn-step" data-step="more" data-d="up">+</button>
+      <span id="more-post">번 · 한 번만 더 간다면</span>
+    </div>
+
+    <div id="final" class="sd-in" style="--a: 11300px; --b: 11500px;">
+      <svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+        <path d="M22.5 14.5L28 24.5C29 26.3 28.6 28.5 27 29.8L23.5 32.6C25.9 37.8 30.2 42.1 35.4 44.5L38.2 41C39.5 39.4 41.7 39 43.5 40L53.5 45.5C55.4 46.6 56.2 48.9 55.4 51L53.2 56.2C52.2 58.6 49.7 60 47.1 59.5C30.2 56.4 15.6 41.8 12.5 24.9C12 22.3 13.4 19.8 15.8 18.8L21 16.6C21.5 16.4 22.1 14 22.5 14.5Z" stroke="#ECE9E1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="final-main">찾아뵙는 날은 당장 늘리기 어려워도<br>전화 한 통은 이번 주에 됩니다</p>
+      <p class="final-sub">부모님이 곁에 안 계신 분은 지금 떠오르는 한 사람에게</p>
+    </div>
+
+    <div id="src" class="sd-in" style="--a: 3900px; --b: 4100px;">기대여명: 국가데이터처 「완전 생명표」 2024년 기준</div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script>
+PH.deck({ progress: false, edit: false });
+(function () {
+  "use strict";
+
+  var TOTAL = 4160;
+  var COLS = 104;
+  var ROWS = 40;
+  var PITCH = 11;
+  var CELL = 8;
+  var SPEAKER_AGE = 43;
+  var SPEAKER_LIVED = SPEAKER_AGE * 52;
+  var SPEAKER_LEFT = TOTAL - SPEAKER_LIVED;
+  var MAX_Y = 12000;
+
+  var COL_CELL = "#D9D5CA";
+  var COL_CELL_OFF = "#1E1E21";
+  var COL_DOT = "#F2B45A";
+  var COL_DOT_DIM = "rgba(242, 180, 90, 0.5)";
+  var COL_NEW = "#FFFFFF";
+
+  var LIFE = {
+    org: "국가데이터처",
+    table: "완전 생명표",
+    year: 2024,
+    kind: "full",
+    f: {
+      50: 37.82, 51: 36.87, 52: 35.93, 53: 34.98, 54: 34.04, 55: 33.09, 56: 32.15, 57: 31.21, 58: 30.27, 59: 29.33,
+      60: 28.39, 61: 27.46, 62: 26.52, 63: 25.59, 64: 24.67, 65: 23.75, 66: 22.83, 67: 21.92, 68: 21.01, 69: 20.11,
+      70: 19.21, 71: 18.32, 72: 17.44, 73: 16.58, 74: 15.72, 75: 14.87, 76: 14.04, 77: 13.22, 78: 12.42, 79: 11.64,
+      80: 10.89, 81: 10.16, 82: 9.46, 83: 8.8, 84: 8.16, 85: 7.56, 86: 7, 87: 6.46, 88: 5.97, 89: 5.5,
+      90: 5.07, 91: 4.67, 92: 4.3, 93: 3.96, 94: 3.65, 95: 3.37, 96: 3.11, 97: 2.88, 98: 2.66, 99: 2.47,
+      100: 2.3
+    },
+    m: {
+      50: 32.55, 51: 31.64, 52: 30.73, 53: 29.83, 54: 28.94, 55: 28.06, 56: 27.18, 57: 26.31, 58: 25.44, 59: 24.58,
+      60: 23.72, 61: 22.87, 62: 22.03, 63: 21.19, 64: 20.37, 65: 19.54, 66: 18.72, 67: 17.91, 68: 17.11, 69: 16.31,
+      70: 15.53, 71: 14.76, 72: 14.01, 73: 13.27, 74: 12.55, 75: 11.84, 76: 11.15, 77: 10.46, 78: 9.8, 79: 9.15,
+      80: 8.52, 81: 7.94, 82: 7.38, 83: 6.86, 84: 6.36, 85: 5.9, 86: 5.46, 87: 5.05, 88: 4.67, 89: 4.32,
+      90: 3.99, 91: 3.69, 92: 3.42, 93: 3.16, 94: 2.92, 95: 2.71, 96: 2.51, 97: 2.33, 98: 2.17, 99: 2.02,
+      100: 1.89
+    }
+  };
+
+  var mode = LIFE ? (LIFE.kind === "full" ? "A1" : "A2") : "B";
+  var baseSrcA = LIFE ? ("기대여명: " + LIFE.org + " 「" + LIFE.table + "」 " + LIFE.year + "년 기준") : "";
+  var srcShortText = (mode === "A1") ? baseSrcA : (mode === "A2" ? (baseSrcA + " · 사이 나이는 직선으로 어림") : "남은 햇수는 직접 어림한 값입니다");
+  var srcEndText = (mode === "A2") ? ("지어낸 예시 · " + srcShortText) : ("강연자·도서관·처음 값은 지어낸 예시 · " + srcShortText);
+
+  var COPY = {
+    noteA: "평균으로 어림합니다. 한 분의 앞날을 맞히는 계산이 아닙니다",
+    noteB: "직접 어림한 햇수로 셉니다",
+    srcShort: srcShortText,
+    srcEnd: srcEndText,
+    more0Pre: "한 해에",
+    more0Post: "번 · 한 번만 더 간다면",
+    moreXPre: "한 해에",
+    moreXPost: "번 더 가면 {E}번이 늡니다"
+  };
+
+  var LAYER_KF = {
+    cells: [
+      [0, 0], [1400, 0], [1500, 1], [3800, 1],
+      [4000, 0.25], [4700, 0.25], [4900, 1], [7900, 1],
+      [8500, 0], [12000, 0]
+    ],
+    dots: [
+      [0, 0], [7900, 0], [8500, 1], [11200, 1],
+      [11500, 0.3], [12000, 0.3]
+    ]
+  };
+
+  function fmt(n) {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function clamp01(t) { return t < 0 ? 0 : (t > 1 ? 1 : t); }
+
+  var fKeys = [], mKeys = [], ageMin = 50, ageMax = 100;
+  if (LIFE) {
+    var k;
+    for (k in LIFE.f) { if (LIFE.f.hasOwnProperty(k)) { fKeys.push(Number(k)); } }
+    for (k in LIFE.m) { if (LIFE.m.hasOwnProperty(k)) { mKeys.push(Number(k)); } }
+    fKeys.sort(function (a, b) { return a - b; });
+    mKeys.sort(function (a, b) { return a - b; });
+    if (fKeys.length && mKeys.length) {
+      ageMin = Math.max(50, Math.max(fKeys[0], mKeys[0]));
+      ageMax = Math.min(100, Math.min(fKeys[fKeys.length - 1], mKeys[mKeys.length - 1]));
+    }
+  }
+
+  function lifeAt(who, age) {
+    if (!LIFE) { return null; }
+    var w = (who === "m") ? "m" : "f";
+    var a = clamp(Math.round(Number(age)), ageMin, ageMax);
+    var tbl = LIFE[w];
+    if (tbl.hasOwnProperty(a)) { return Number(tbl[a]); }
+    var keys = (w === "m") ? mKeys : fKeys;
+    var i, a0 = keys[0], a1 = keys[keys.length - 1];
+    for (i = 0; i < keys.length - 1; i++) {
+      if (keys[i] <= a && a <= keys[i + 1]) { a0 = keys[i]; a1 = keys[i + 1]; break; }
+    }
+    if (a1 === a0) { return Number(tbl[a0]); }
+    var v = Number(tbl[a0]) + (Number(tbl[a1]) - Number(tbl[a0])) * (a - a0) / (a1 - a0);
+    return Math.round(v * 10) / 10;
+  }
+
+  var state = { who: "f", age: clamp(78, ageMin, ageMax), n: 4, years: 12, x: 0 };
+  var curCalc = null;
+  var dotsArr = [];
+  var extraArr = [];
+
+  function recompute() {
+    var R = (mode === "B") ? state.years : lifeAt(state.who, state.age);
+    var W = clamp(Math.round(R * 52), 1, TOTAL);
+    var M = (state.n === 0) ? 0 : Math.min(W, Math.round(R * state.n));
+    var maxX = Math.min(12, 52 - state.n);
+    if (state.x > maxX) { state.x = maxX; }
+    if (state.x < 0) { state.x = 0; }
+    var Mx = (state.n + state.x === 0) ? 0 : Math.min(W, Math.round(R * (state.n + state.x)));
+    var E = Math.max(0, Mx - M);
+    curCalc = { mode: mode, R: R, W: W, M: M, x: state.x, Mx: Mx, E: E };
+
+    var tail = TOTAL - W;
+    var used = {};
+    var i, pos, tries;
+    dotsArr = [];
+    for (i = 0; i < M; i++) {
+      pos = tail + Math.floor((i + 0.5) * W / M);
+      if (pos >= TOTAL) { pos = TOTAL - 1; }
+      dotsArr.push(pos);
+      used[pos] = 1;
+    }
+    extraArr = [];
+    for (i = 0; i < E; i++) {
+      pos = tail + Math.floor((i + 0.5) * W / E);
+      if (pos >= TOTAL) { pos = TOTAL - 1; }
+      tries = 0;
+      while (used[pos] && tries < W) {
+        pos = (pos + 1 >= TOTAL) ? tail : pos + 1;
+        tries++;
+      }
+      extraArr.push(pos);
+      used[pos] = 1;
+    }
+  }
+
+  function phaseOf(y) {
+    if (y < 400) { return "title"; }
+    if (y < 1400) { return "years"; }
+    if (y < 2600) { return "fill"; }
+    if (y < 3800) { return "lived"; }
+    if (y < 4800) { return "ask"; }
+    if (y < 7800) { return "fade"; }
+    if (y < 8600) { return "dots"; }
+    if (y < 10200) { return "count"; }
+    if (y < 11200) { return "more"; }
+    return "end";
+  }
+
+  function liveOf(y) {
+    if (y >= 4100 && y <= 4700) { return "panel"; }
+    if (y >= 10400 && y <= 11000) { return "more"; }
+    return "";
+  }
+
+  function at(y) {
+    var yy = Number(y);
+    if (!isFinite(yy)) { yy = 0; }
+    yy = clamp(yy, 0, MAX_Y);
+    var lit = Math.round(TOTAL * clamp01((yy - 1500) / 900));
+    var off;
+    if (yy <= 3600) {
+      off = Math.round(SPEAKER_LIVED * clamp01((yy - 2700) / 900));
+    } else if (yy <= 3800) {
+      off = SPEAKER_LIVED;
+    } else if (yy <= 4000) {
+      off = Math.round(SPEAKER_LIVED * (1 - (yy - 3800) / 200));
+    } else if (yy <= 4900) {
+      off = 0;
+    } else {
+      off = Math.round((TOTAL - curCalc.W) * clamp01((yy - 4900) / 2800));
+    }
+    var counted = Math.floor(curCalc.M * clamp01((yy - 8700) / 1300));
+    return { y: yy, phase: phaseOf(yy), lit: lit, off: off, counted: counted, live: liveOf(yy) };
+  }
+
+  function parseIntSafe(val, lo, hi, fallback) {
+    if (val === null || val === undefined || val === "") { return fallback; }
+    if (typeof val === "string" && !/^\s*-?\d+(\.\d+)?\s*$/.test(val)) { return fallback; }
+    var num = Number(val);
+    if (!isFinite(num)) { return fallback; }
+    return clamp(Math.round(num), lo, hi);
+  }
+
+  var cellsEl = document.getElementById("cells");
+  var dotsEl = document.getElementById("dots");
+  var cCtx = cellsEl.getContext("2d");
+  var dCtx = dotsEl.getContext("2d");
+  var readoutEl = document.getElementById("readout");
+  var countEl = document.getElementById("count");
+  var countLblEl = document.getElementById("count-label");
+  var countNumEl = document.getElementById("count-num");
+  var countExtraEl = document.getElementById("count-extra");
+  var panelEl = document.getElementById("panel");
+  var moreEl = document.getElementById("more");
+  var srcEl = document.getElementById("src");
+
+  var dpr = 1;
+  var drawnLit = -1;
+  var drawnOff = -1;
+  var drawnCounted = -1;
+  var dotsDirty = true;
+  var canvasSized = false;
+
+  var prevCountOn = false, prevCountLbl = "", prevCountNum = "", prevCountExtra = "";
+  var prevReadoutOn = false, prevReadoutText = "";
+  var prevSrcEnd = null;
+  var prevLive = "";
+
+  function sizeCanvases() {
+    var k = PH.dpr(2);
+    var w = Math.round(1144 * k);
+    var h = Math.round(440 * k);
+    if (!canvasSized || dpr !== k || cellsEl.width !== w || cellsEl.height !== h) {
+      dpr = k;
+      cellsEl.width = w;
+      cellsEl.height = h;
+      dotsEl.width = w;
+      dotsEl.height = h;
+      canvasSized = true;
+    }
+    drawnLit = -1;
+    drawnOff = -1;
+    drawnCounted = -1;
+    dotsDirty = true;
+  }
+
+  function paintCell(i, lit, off) {
+    var col = i % COLS;
+    var row = (i / COLS) | 0;
+    var x = col * PITCH;
+    var y = row * PITCH;
+    if (i >= lit) {
+      cCtx.clearRect(x, y, CELL, CELL);
+    } else if (i < off) {
+      cCtx.fillStyle = COL_CELL_OFF;
+      cCtx.fillRect(x, y, CELL, CELL);
+    } else {
+      cCtx.fillStyle = COL_CELL;
+      cCtx.fillRect(x, y, CELL, CELL);
+    }
+  }
+
+  function updateCells(lit, off) {
+    if (!canvasSized) { sizeCanvases(); }
+    cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var i, col, row;
+    if (drawnLit < 0) {
+      cCtx.clearRect(0, 0, 1144, 440);
+      var offEnd = Math.min(off, lit);
+      if (offEnd > 0) {
+        cCtx.fillStyle = COL_CELL_OFF;
+        for (i = 0; i < offEnd; i++) {
+          col = i % COLS; row = (i / COLS) | 0;
+          cCtx.fillRect(col * PITCH, row * PITCH, CELL, CELL);
+        }
+      }
+      if (lit > offEnd) {
+        cCtx.fillStyle = COL_CELL;
+        for (i = offEnd; i < lit; i++) {
+          col = i % COLS; row = (i / COLS) | 0;
+          cCtx.fillRect(col * PITCH, row * PITCH, CELL, CELL);
+        }
+      }
+      drawnLit = lit;
+      drawnOff = off;
+      return;
+    }
+    if (lit === drawnLit && off === drawnOff) { return; }
+    var a1 = Math.min(drawnLit, lit), b1 = Math.max(drawnLit, lit);
+    var a2 = Math.min(drawnOff, off), b2 = Math.max(drawnOff, off);
+    for (i = a1; i < b1; i++) { paintCell(i, lit, off); }
+    for (i = a2; i < b2; i++) {
+      if (i < a1 || i >= b1) { paintCell(i, lit, off); }
+    }
+    drawnLit = lit;
+    drawnOff = off;
+  }
+
+  function drawDotAt(idx, r, color) {
+    var col = idx % COLS;
+    var row = (idx / COLS) | 0;
+    dCtx.fillStyle = color;
+    dCtx.beginPath();
+    dCtx.arc(col * PITCH + 4, row * PITCH + 4, r, 0, Math.PI * 2);
+    dCtx.fill();
+  }
+
+  function updateDots(counted) {
+    if (!canvasSized) { sizeCanvases(); }
+    dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var i, idx, col, row;
+    if (dotsDirty || drawnCounted < 0) {
+      dCtx.clearRect(0, 0, 1144, 440);
+      dCtx.fillStyle = COL_DOT;
+      for (i = 0; i < counted; i++) {
+        idx = dotsArr[i];
+        col = idx % COLS; row = (idx / COLS) | 0;
+        dCtx.beginPath();
+        dCtx.arc(col * PITCH + 4, row * PITCH + 4, 4.5, 0, Math.PI * 2);
+        dCtx.fill();
+      }
+      dCtx.fillStyle = COL_DOT_DIM;
+      for (i = counted; i < dotsArr.length; i++) {
+        idx = dotsArr[i];
+        col = idx % COLS; row = (idx / COLS) | 0;
+        dCtx.beginPath();
+        dCtx.arc(col * PITCH + 4, row * PITCH + 4, 3.5, 0, Math.PI * 2);
+        dCtx.fill();
+      }
+      dCtx.fillStyle = COL_NEW;
+      for (i = 0; i < extraArr.length; i++) {
+        idx = extraArr[i];
+        col = idx % COLS; row = (idx / COLS) | 0;
+        dCtx.beginPath();
+        dCtx.arc(col * PITCH + 4, row * PITCH + 4, 4.5, 0, Math.PI * 2);
+        dCtx.fill();
+      }
+      drawnCounted = counted;
+      dotsDirty = false;
+      return;
+    }
+    if (counted === drawnCounted) { return; }
+    var lo = Math.min(drawnCounted, counted);
+    var hi = Math.max(drawnCounted, counted);
+    for (i = lo; i < hi; i++) {
+      idx = dotsArr[i];
+      col = idx % COLS; row = (idx / COLS) | 0;
+      dCtx.clearRect(Math.max(0, col * PITCH - 1), Math.max(0, row * PITCH - 1), PITCH, PITCH);
+      if (i < counted) {
+        drawDotAt(idx, 4.5, COL_DOT);
+      } else {
+        drawDotAt(idx, 3.5, COL_DOT_DIM);
+      }
+    }
+    drawnCounted = counted;
+  }
+
+  function updateHUD(st) {
+    var y = st.y;
+    var rOn = y >= 4800;
+    var rTxt = (state.who === "m" ? "아버지" : "어머니") + " · " + state.age + "세 · 한 해 " + state.n + "번" + (mode === "B" ? " · " + state.years + "해" : "");
+    if (rTxt !== prevReadoutText) { readoutEl.textContent = rTxt; prevReadoutText = rTxt; }
+    if (rOn !== prevReadoutOn) { readoutEl.classList.toggle("is-on", rOn); prevReadoutOn = rOn; }
+
+    var cOn = false, lbl = "", num = "", ext = "";
+    if (y >= 1500 && y < 2700) {
+      cOn = true; lbl = "칸"; num = fmt(st.lit);
+    } else if (y >= 2700 && y < 3800) {
+      cOn = true; lbl = "지나온 칸"; num = fmt(st.off);
+    } else if (y >= 4900 && y < 7700) {
+      cOn = true; lbl = "켜진 칸"; num = fmt(TOTAL - st.off);
+    } else if (y >= 7700 && y < 7900) {
+      cOn = true; lbl = "남은 주"; num = fmt(curCalc.W);
+    } else if (y >= 8700 && y < 10200) {
+      cOn = true; lbl = "만나는 날"; num = fmt(st.counted) + "번";
+    } else if (y >= 10200) {
+      cOn = true; lbl = "만나는 날";
+      if (curCalc.x > 0) {
+        num = fmt(curCalc.Mx) + "번";
+        ext = "+" + fmt(curCalc.E);
+      } else {
+        num = fmt(curCalc.M) + "번";
+      }
+    }
+    if (cOn !== prevCountOn) { countEl.classList.toggle("is-on", cOn); prevCountOn = cOn; }
+    if (cOn) {
+      if (lbl !== prevCountLbl) { countLblEl.textContent = lbl; prevCountLbl = lbl; }
+      if (num !== prevCountNum) { countNumEl.textContent = num; prevCountNum = num; }
+      if (ext !== prevCountExtra) { countExtraEl.textContent = ext; prevCountExtra = ext; }
+    }
+
+    var isEnd = y >= 11200;
+    if (isEnd !== prevSrcEnd) {
+      srcEl.textContent = isEnd ? COPY.srcEnd : COPY.srcShort;
+      prevSrcEnd = isEnd;
+    }
+
+    if (st.live !== prevLive) {
+      var pLive = st.live === "panel";
+      var mLive = st.live === "more";
+      panelEl.classList.toggle("is-live", pLive);
+      panelEl.inert = !pLive;
+      moreEl.classList.toggle("is-live", mLive);
+      moreEl.inert = !mLive;
+      if (!pLive && document.activeElement && panelEl.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      prevLive = st.live;
+    }
+  }
+
+  var rowYearsEl = document.getElementById("row-years");
+  var panelNoteEl = document.getElementById("panel-note");
+  var morePreEl = document.getElementById("more-pre");
+  var moreValEl = document.getElementById("more-val");
+  var morePostEl = document.getElementById("more-post");
+
+  var whoBtns = panelEl.querySelectorAll("button[data-who]");
+  var pickBtns = panelEl.querySelectorAll("button[data-pick]");
+  var stepBtns = document.querySelectorAll("button[data-step]");
+  var fieldIns = panelEl.querySelectorAll("input[data-field]");
+
+  function syncMore() {
+    var maxX = Math.min(12, 52 - state.n);
+    moreValEl.textContent = String(state.x);
+    if (state.x === 0) {
+      morePreEl.textContent = COPY.more0Pre;
+      morePostEl.textContent = COPY.more0Post;
+    } else {
+      morePreEl.textContent = COPY.moreXPre;
+      morePostEl.textContent = COPY.moreXPost.replace("{E}", fmt(curCalc.E)).replace("{x}", String(state.x));
+    }
+    var i, b, d;
+    for (i = 0; i < stepBtns.length; i++) {
+      b = stepBtns[i];
+      if (b.getAttribute("data-step") === "more") {
+        d = b.getAttribute("data-d");
+        b.disabled = (d === "down") ? (state.x <= 0) : (state.x >= maxX);
+      }
+    }
+  }
+
+  function syncInputs() {
+    var isB = (mode === "B");
+    rowYearsEl.hidden = !isB;
+    panelEl.classList.toggle("is-b", isB);
+    panelNoteEl.textContent = isB ? COPY.noteB : COPY.noteA;
+
+    var i, b, f, k, v;
+    for (i = 0; i < whoBtns.length; i++) {
+      b = whoBtns[i];
+      b.classList.toggle("is-on", b.getAttribute("data-who") === state.who);
+    }
+    for (i = 0; i < pickBtns.length; i++) {
+      b = pickBtns[i];
+      k = b.getAttribute("data-pick");
+      v = Number(b.getAttribute("data-v"));
+      if (k === "age") {
+        b.hidden = (v < ageMin || v > ageMax);
+      }
+      b.classList.toggle("is-on", state[k] === v);
+    }
+    for (i = 0; i < fieldIns.length; i++) {
+      f = fieldIns[i];
+      k = f.getAttribute("data-field");
+      f.value = String(state[k]);
+    }
+    for (i = 0; i < stepBtns.length; i++) {
+      b = stepBtns[i];
+      k = b.getAttribute("data-step");
+      v = b.getAttribute("data-d");
+      if (k === "age") {
+        b.disabled = (v === "down") ? (state.age <= ageMin) : (state.age >= ageMax);
+      } else if (k === "n") {
+        b.disabled = (v === "down") ? (state.n <= 0) : (state.n >= 52);
+      } else if (k === "years") {
+        b.disabled = (v === "down") ? (state.years <= 1) : (state.years >= 40);
+      }
+    }
+    syncMore();
+  }
+
+  function onDataChanged() {
+    dotsDirty = true;
+    syncInputs();
+    lastState = at(lastState.y);
+    updateHUD(lastState);
+    if (canvasSized) {
+      updateCells(lastState.lit, lastState.off);
+      updateDots(lastState.counted);
+    }
+  }
+
+  function onMoreChanged() {
+    dotsDirty = true;
+    syncMore();
+    updateHUD(lastState);
+    if (canvasSized) {
+      updateDots(lastState.counted);
+    }
+  }
+
+  panelEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || b.disabled) { return; }
+    var who = b.getAttribute("data-who");
+    var pick = b.getAttribute("data-pick");
+    var step = b.getAttribute("data-step");
+    if (who) {
+      window.D64.set({ who: who });
+    } else if (pick) {
+      var po = {};
+      po[pick] = Number(b.getAttribute("data-v"));
+      window.D64.set(po);
+    } else if (step) {
+      var delta = b.getAttribute("data-d") === "up" ? 1 : -1;
+      var so = {};
+      so[step] = state[step] + delta;
+      window.D64.set(so);
+    }
+    b.blur();
+  });
+
+  moreEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-step='more']");
+    if (!b || b.disabled) { return; }
+    var delta = b.getAttribute("data-d") === "up" ? 1 : -1;
+    window.D64.more(state.x + delta);
+    b.blur();
+  });
+
+  function commitField(f) {
+    var k = f.getAttribute("data-field");
+    var raw = f.value.replace(/[^0-9]/g, "");
+    if (raw === "") {
+      f.value = String(state[k]);
+      return;
+    }
+    var o = {};
+    o[k] = Number(raw);
+    window.D64.set(o);
+    f.value = String(state[k]);
+  }
+
+  (function bindFields() {
+    var i;
+    for (i = 0; i < fieldIns.length; i++) {
+      (function (f) {
+        var justFocused = false;
+        f.addEventListener("mousedown", function () {
+          if (document.activeElement !== f) { justFocused = true; }
+        });
+        f.addEventListener("focus", function () {
+          justFocused = true;
+          f.select();
+        });
+        f.addEventListener("mouseup", function (e) {
+          if (justFocused) {
+            justFocused = false;
+            e.preventDefault();
+            f.select();
+          }
+        });
+        f.addEventListener("input", function () {
+          justFocused = false;
+          var clean = f.value.replace(/[^0-9]/g, "");
+          if (f.value !== clean) { f.value = clean; }
+        });
+        f.addEventListener("change", function () { commitField(f); });
+        f.addEventListener("blur", function () {
+          justFocused = false;
+          commitField(f);
+        });
+        f.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            f.blur();
+          }
+        });
+      }(fieldIns[i]));
+    }
+  }());
+
+  window.addEventListener("wheel", function () {
+    var ae = document.activeElement;
+    if (ae && ae.tagName === "INPUT") { ae.blur(); }
+  }, { passive: true });
+
+  var docEl = document.documentElement;
+  var useSDA = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()")) && !docEl.hasAttribute("data-nosda");
+  var sdItems = [];
+
+  function buildKf(name, pts) {
+    var out = "@keyframes " + name + " {", i, pct;
+    for (i = 0; i < pts.length; i++) {
+      pct = Math.round((pts[i][0] / MAX_Y) * 1000000) / 10000;
+      out += pct + "% { opacity: " + pts[i][1] + "; } ";
+    }
+    return out + "}";
+  }
+
+  function setupSDA() {
+    if (useSDA) {
+      docEl.classList.add("sda");
+      var st = document.createElement("style");
+      st.id = "d64-sda";
+      st.textContent =
+        buildKf("d64cells", LAYER_KF.cells) + "\n" +
+        buildKf("d64dots", LAYER_KF.dots) + "\n" +
+        "html.sda #cells { animation: d64cells 1s linear both paused !important; }\n" +
+        "html.sda #dots { animation: d64dots 1s linear both paused !important; }\n" +
+        "@supports (animation-timeline: scroll()) {\n" +
+        "  html.sda #cells, html.sda #dots {\n" +
+        "    animation-play-state: running !important;\n" +
+        "    animation-duration: auto !important;\n" +
+        "    animation-timeline: scroll(root) !important;\n" +
+        "    animation-range: 0px " + MAX_Y + "px !important;\n" +
+        "  }\n" +
+        "}";
+      document.head.appendChild(st);
+    } else {
+      var els = document.querySelectorAll("#stage .sd-io, #stage .sd-in, #stage .sd-out");
+      var i, el, kind, a, b;
+      for (i = 0; i < els.length; i++) {
+        el = els[i];
+        kind = el.classList.contains("sd-io") ? "io" : (el.classList.contains("sd-in") ? "in" : "out");
+        a = parseFloat(el.style.getPropertyValue("--a")) || 0;
+        b = parseFloat(el.style.getPropertyValue("--b")) || 0;
+        sdItems.push({ el: el, kind: kind, a: a, b: b, isCap: el.classList.contains("cap") });
+      }
+    }
+  }
+
+  function interpLayer(pts, y) {
+    if (y <= pts[0][0]) { return pts[0][1]; }
+    var last = pts.length - 1;
+    if (y >= pts[last][0]) { return pts[last][1]; }
+    var i, a, b;
+    for (i = 0; i < last; i++) {
+      a = pts[i]; b = pts[i + 1];
+      if (y >= a[0] && y <= b[0]) {
+        if (b[0] === a[0]) { return b[1]; }
+        return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]);
+      }
+    }
+    return pts[last][1];
+  }
+
+  function applyNoSDA(y) {
+    var i, it, t, op, dy;
+    for (i = 0; i < sdItems.length; i++) {
+      it = sdItems[i];
+      t = (it.b > it.a) ? clamp01((y - it.a) / (it.b - it.a)) : (y >= it.b ? 1 : 0);
+      if (it.kind === "io") {
+        if (y <= it.a || y >= it.b) { op = 0; }
+        else if (t < 0.15) { op = t / 0.15; }
+        else if (t > 0.85) { op = (1 - t) / 0.15; }
+        else { op = 1; }
+        if (it.isCap) {
+          dy = (t < 0.15) ? (8 * (1 - t / 0.15)) : 0;
+          it.el.style.transform = dy ? ("translateY(" + dy.toFixed(2) + "px)") : "translateY(0px)";
+        }
+      } else if (it.kind === "in") {
+        op = t;
+      } else {
+        op = 1 - t;
+      }
+      it.el.style.opacity = String(Math.round(op * 1000) / 1000);
+    }
+    cellsEl.style.opacity = String(Math.round(interpLayer(LAYER_KF.cells, y) * 1000) / 1000);
+    dotsEl.style.opacity = String(Math.round(interpLayer(LAYER_KF.dots, y) * 1000) / 1000);
+  }
+
+  function getScrollY() {
+    var el = document.scrollingElement || document.documentElement;
+    return clamp(el ? el.scrollTop : (window.pageYOffset || 0), 0, MAX_Y);
+  }
+
+  function applyFrame(y, drawCanvas) {
+    lastState = at(y);
+    updateHUD(lastState);
+    if (!useSDA) { applyNoSDA(lastState.y); }
+    if (drawCanvas) {
+      updateCells(lastState.lit, lastState.off);
+      updateDots(lastState.counted);
+    }
+  }
+
+  var rafPending = false;
+  window.addEventListener("scroll", function () {
+    if (!rafPending) {
+      rafPending = true;
+      window.requestAnimationFrame(function () {
+        rafPending = false;
+        applyFrame(getScrollY(), true);
+      });
+    }
+  }, { passive: true });
+
+  if (window.pptHtml && window.pptHtml.host === "web") {
+    window.pptHtml.keepKeys = true;
+  }
+  window.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest("input, textarea, [contenteditable]")) { return; }
+    var k = e.key;
+    if (k === " " && t && t.closest && t.closest("button")) { return; }
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === " ") {
+      e.preventDefault();
+      window.scrollBy({ top: 100, behavior: "smooth" });
+    } else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp") {
+      e.preventDefault();
+      window.scrollBy({ top: -100, behavior: "smooth" });
+    }
+  }, true);
+
+  recompute();
+  var lastState = at(0);
+
+  window.D64 = {
+    ready: true,
+    life: LIFE,
+    at: at,
+    now: function () { return { y: lastState.y, phase: lastState.phase, lit: lastState.lit, off: lastState.off, counted: lastState.counted, live: lastState.live }; },
+    input: function () { return { who: state.who, age: state.age, n: state.n, years: mode === "B" ? state.years : null }; },
+    calc: function () { return { mode: curCalc.mode, R: curCalc.R, W: curCalc.W, M: curCalc.M, x: curCalc.x, Mx: curCalc.Mx, E: curCalc.E }; },
+    dots: function () { return dotsArr.slice(); },
+    extraDots: function () { return extraArr.slice(); },
+    e: function (who, age) { return lifeAt(who, age); },
+    set: function (o) {
+      if (o && typeof o === "object") {
+        var changed = false;
+        if (o.hasOwnProperty("who") && (o.who === "f" || o.who === "m") && o.who !== state.who) {
+          state.who = o.who; changed = true;
+        }
+        if (o.hasOwnProperty("age")) {
+          var na = parseIntSafe(o.age, ageMin, ageMax, state.age);
+          if (na !== state.age) { state.age = na; changed = true; }
+        }
+        if (o.hasOwnProperty("n")) {
+          var nn = parseIntSafe(o.n, 0, 52, state.n);
+          if (nn !== state.n) { state.n = nn; changed = true; }
+        }
+        if (mode === "B" && o.hasOwnProperty("years")) {
+          var ny = parseIntSafe(o.years, 1, 40, state.years);
+          if (ny !== state.years) { state.years = ny; changed = true; }
+        }
+        if (changed) {
+          state.x = 0;
+          recompute();
+          onDataChanged();
+        } else {
+          syncInputs();
+        }
+      }
+      return window.D64.input();
+    },
+    more: function (v) {
+      var maxX = Math.min(12, 52 - state.n);
+      var nx = parseIntSafe(v, 0, maxX, state.x);
+      if (nx !== state.x) {
+        state.x = nx;
+        recompute();
+        onMoreChanged();
+      }
+      return state.x;
+    },
+    go: function (y) {
+      var yy = clamp(Number(y) || 0, 0, MAX_Y);
+      window.scrollTo(0, yy);
+      applyFrame(yy, true);
+      return yy;
+    }
+  };
+
+  /* Boot: speaker constants, data-* start attributes, SDA, deferred first draw */
+  var livedSpan = document.querySelector("#c3b [data-k='lived']");
+  var leftSpan = document.querySelector("#c3b [data-k='left']");
+  if (livedSpan) { livedSpan.textContent = fmt(SPEAKER_LIVED); }
+  if (leftSpan) { leftSpan.textContent = fmt(SPEAKER_LEFT); }
+
+  if (docEl.hasAttribute("data-who")) {
+    var dw = docEl.getAttribute("data-who");
+    if (dw === "f" || dw === "m") { state.who = dw; }
+  }
+  if (docEl.hasAttribute("data-age")) {
+    state.age = parseIntSafe(docEl.getAttribute("data-age"), ageMin, ageMax, state.age);
+  }
+  if (docEl.hasAttribute("data-n")) {
+    state.n = parseIntSafe(docEl.getAttribute("data-n"), 0, 52, state.n);
+  }
+  if (mode === "B" && docEl.hasAttribute("data-years")) {
+    state.years = parseIntSafe(docEl.getAttribute("data-years"), 1, 40, state.years);
+  }
+  recompute();
+  if (docEl.hasAttribute("data-more")) {
+    state.x = parseIntSafe(docEl.getAttribute("data-more"), 0, Math.min(12, 52 - state.n), 0);
+    recompute();
+  }
+
+  setupSDA();
+  syncInputs();
+  sizeCanvases();
+
+  var initialStartY = docEl.hasAttribute("data-start") ? clamp(Number(docEl.getAttribute("data-start")) || 0, 0, MAX_Y) : null;
+  var startApplied = false;
+
+  if (initialStartY !== null) {
+    window.scrollTo(0, initialStartY);
+    applyFrame(initialStartY, true);
+  } else {
+    applyFrame(0, false);
+    window.requestAnimationFrame(function () {
+      applyFrame(getScrollY(), true);
+    });
+  }
+
+  window.addEventListener("load", function () {
+    if (initialStartY !== null && !startApplied) {
+      startApplied = true;
+      window.scrollTo(0, initialStartY);
+      applyFrame(initialStartY, true);
+    }
+  });
+
+  PH.onShow(function () {
+    if (initialStartY !== null && !startApplied) {
+      startApplied = true;
+      window.scrollTo(0, initialStartY);
+    }
+    sizeCanvases();
+    applyFrame(getScrollY(), true);
+  });
+
+  PH.onResize(function () {
+    sizeCanvases();
+    applyFrame(getScrollY(), true);
+  });
+}());
+</script>
+</body>
+</html>

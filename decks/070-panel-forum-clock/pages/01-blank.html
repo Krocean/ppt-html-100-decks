@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>패널 넷과 오늘의 규칙</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-when {
+    position: absolute; left: 640px; top: 0; width: 370px; height: 64px;
+    display: flex; align-items: center; justify-content: flex-end;
+    font-size: 18px; font-weight: 400; color: var(--fb-ink2); white-space: nowrap;
+  }
+  #re1 { position: absolute; left: 1024px; top: 12px; width: 104px; }
+  #nx1 { position: absolute; left: 1136px; top: 12px; width: 104px; }
+
+  #title {
+    position: absolute; left: 40px; top: 78px; width: 1200px;
+    font-size: 40px; font-weight: 800; line-height: 52px; color: var(--fb-ink);
+    white-space: nowrap; overflow: hidden;
+  }
+  #sub {
+    position: absolute; left: 40px; top: 134px; width: 1200px;
+    font-size: 20px; font-weight: 400; line-height: 28px; color: var(--fb-ink2);
+    white-space: nowrap; overflow: hidden;
+  }
+  #sub strong { color: var(--fb-ink); font-weight: 700; }
+
+  /* Panel cards (#c1..#c4) */
+  .card {
+    position: absolute; top: 176px; width: 288px; height: 212px;
+    background: var(--fb-row); border: 2px solid var(--fb-row); border-radius: 10px;
+    text-align: left; padding: 0;
+  }
+  .card:hover { border-color: var(--fb-ink2); }
+  .card.is-on { background: var(--fb-row-on); border-color: var(--fb-live); }
+  .card.is-on:hover { border-color: var(--fb-live); }
+  #c1 { left: 40px; }
+  #c2 { left: 344px; }
+  #c3 { left: 648px; }
+  #c4 { left: 952px; }
+
+  .seat {
+    position: absolute; left: 18px; top: 14px;
+    font-size: 18px; font-weight: 400; line-height: 24px; color: var(--fb-ink2);
+  }
+  .sur {
+    position: absolute; right: 16px; top: 14px; width: 56px; height: 56px; border-radius: 50%;
+    background: var(--fb-fill); color: var(--fb-bg);
+    font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  }
+  .card.is-on .sur { background: var(--fb-live); color: var(--fb-live-ink); }
+  .cname {
+    position: absolute; left: 18px; top: 44px;
+    font-size: 34px; font-weight: 800; line-height: 40px; color: var(--fb-ink); white-space: nowrap;
+  }
+  .crole {
+    position: absolute; left: 18px; top: 92px; width: 252px;
+    font-size: 18px; font-weight: 400; line-height: 24px; color: var(--fb-ink2);
+    white-space: nowrap; overflow: hidden;
+  }
+  .cnote {
+    position: absolute; left: 18px; top: 124px; width: 252px;
+    font-size: 20px; font-weight: 400; line-height: 28px; color: var(--fb-ink);
+  }
+  .mk {
+    position: absolute; left: 18px; top: 180px;
+    font-size: 18px; font-weight: 700; line-height: 22px; color: var(--fb-done);
+  }
+  .card.is-on .mk { color: var(--fb-live); }
+
+  /* Rules (x40 y404 w608) */
+  .rules { position: absolute; left: 40px; top: 404px; width: 608px; }
+  .rhdr { height: 36px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .rhdr h2 { font-size: 22px; font-weight: 800; line-height: 1; color: var(--fb-ink); }
+  #demo { height: 36px; padding: 0 12px; }
+  .rlist { margin: 0; padding: 0; list-style: none; }
+  .rlist li {
+    height: 38px; display: flex; align-items: center; gap: 10px;
+    font-size: 20px; font-weight: 600; line-height: 38px; color: var(--fb-ink);
+  }
+  .rnum {
+    flex: 0 0 28px; height: 28px; border-radius: 6px; background: var(--fb-chip); color: var(--fb-ink);
+    font-size: 18px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .rtxt { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; }
+
+  /* 60-min plan (x672 y404 w568) */
+  #planBox { position: absolute; left: 672px; top: 404px; width: 568px; }
+  #planBox h2 { height: 36px; line-height: 36px; font-size: 22px; font-weight: 800; color: var(--fb-ink); margin-bottom: 8px; }
+  .pbar { height: 24px; display: flex; gap: 2px; margin-bottom: 10px; }
+  .pbar span { display: block; height: 24px; border-radius: 4px; }
+  .pbar .p-end { background: var(--fb-ink2); }
+  .pbar .p-mid { background: var(--fb-fill); }
+  .pcap { font-size: 18px; line-height: 26px; color: var(--fb-ink2); margin-bottom: 12px; white-space: nowrap; }
+  .pcap strong { color: var(--fb-ink); font-weight: 700; }
+  .qchips { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .qchip {
+    height: 34px; padding: 0 8px; border-radius: 6px;
+    background: var(--fb-panel); border: 1px solid var(--fb-line);
+    font-size: 18px; font-weight: 600; color: var(--fb-ink);
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .qchip b { font-family: var(--fb-num); font-weight: 800; color: var(--fb-ink2); }
+  .fict { font-size: 18px; line-height: 24px; color: var(--fb-ink2); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-meta">
+      <div class="top-k">솔내문화재단 공개 포럼 · 솔내문화창고</div>
+      <div class="top-t">빈 상가를 무엇으로 채울까</div>
+    </div>
+    <div class="top-when">2027년 4월 22일 목요일 저녁 7시 ~ 8시</div>
+    <button type="button" class="btn" id="re1">처음으로</button>
+    <button type="button" class="btn" id="nx1" data-next>진행판 ▸</button>
+  </header>
+
+  <h1 id="title">패널 넷, 60분. 누가 오래 말했는지 다 보입니다.</h1>
+  <p id="sub">장터길 1층 <strong>148칸</strong> 가운데 <strong>37칸</strong>이 비어 있습니다(2027년 3월 재단 조사). 사회 <strong>함세윤</strong> · 주민 120명</p>
+
+  <section id="cards"></section>
+
+  <section class="rules">
+    <div class="rhdr">
+      <h2>오늘의 규칙</h2>
+      <button type="button" class="btn" id="demo">2분을 6초로 보기</button>
+    </div>
+    <ol class="rlist" id="rlist"></ol>
+  </section>
+
+  <section id="planBox">
+    <h2>60분 계획표</h2>
+    <div class="pbar">
+      <span class="p-end" style="width:27px"></span>
+      <span class="p-mid" style="width:337px"></span>
+      <span class="p-mid" style="width:168px"></span>
+      <span class="p-end" style="width:28px"></span>
+    </div>
+    <div class="pcap">여는 말 <strong>3분</strong> · 질문 넷 <strong>36분</strong> · 청중 질문 <strong>18분</strong> · 맺음 <strong>3분</strong></div>
+    <div class="qchips" id="qchips"></div>
+    <div class="fict">이 덱의 군과 재단, 사람, 숫자는 지어낸 예시입니다.</div>
+  </section>
+
+  <footer id="low" class="ph-idle">
+    <div id="lowK">오늘의 사회</div>
+    <div id="lowN">함세윤</div>
+    <div id="lowR">전 지역 방송 진행자</div>
+    <div class="tbox">
+      <div class="trow"><span id="turn">0:00</span><span class="tmax">/ 2:00</span></div>
+      <div id="pips"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div id="cue"><span id="cueIn"></span></div>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function parseStart1(ds) {
+  var st = { intro: "", seen: [0, 0, 0, 0], demo: -1 }, parts = ds.split(";"), i, kv, k, v, arr, j;
+  for (i = 0; i < parts.length; i++) {
+    kv = parts[i].split("=");
+    if (kv.length < 2) { continue; }
+    k = kv[0].trim(); v = kv[1].trim();
+    if (k === "intro" && (v === "" || FB.idx(v) >= 0)) { st.intro = v; }
+    if (k === "seen") {
+      arr = v.split(",");
+      for (j = 0; j < 4; j++) { st.seen[j] = Number(arr[j]) ? 1 : 0; }
+    }
+    if (k === "demo") {
+      var n = Number(v);
+      if (isFinite(n) && n >= -1 && n <= 130) { st.demo = Math.round(n); }
+    }
+  }
+  return st;
+}
+
+function ok1(x) {
+  return x && typeof x === "object"
+    && (x.intro === "" || FB.idx(x.intro) >= 0)
+    && Array.isArray(x.seen) && x.seen.length === 4
+    && typeof x.demo === "number" && isFinite(x.demo) && x.demo >= -1 && x.demo <= 130;
+}
+
+var S = (function () {
+  var ds = document.documentElement.getAttribute("data-start");
+  if (ds) { return parseStart1(ds); }
+  var kept = PH.kept("S", null);
+  return ok1(kept) ? FB.clone(kept) : { intro: "", seen: [0, 0, 0, 0], demo: -1 };
+}());
+
+(function () {
+  var isPreview = !!document.documentElement.getAttribute("data-start");
+  var lastIntro = S.intro;
+  var cardsBox = document.getElementById("cards");
+  var rlistBox = document.getElementById("rlist");
+  var qchipsBox = document.getElementById("qchips");
+  var elDemo = document.getElementById("demo");
+  var elRe1 = document.getElementById("re1");
+  var elLow = document.getElementById("low");
+  var elLowK = document.getElementById("lowK");
+  var elLowN = document.getElementById("lowN");
+  var elLowR = document.getElementById("lowR");
+  var elTurn = document.getElementById("turn");
+  var elPips = document.querySelectorAll("#pips i");
+  var elCueIn = document.getElementById("cueIn");
+  var cardEls = [];
+
+  (function buildDom() {
+    var i, p, b, li, ch;
+    for (i = 0; i < 4; i++) {
+      p = FB.DATA.panel[i];
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "card";
+      b.id = "c" + (i + 1);
+      b.setAttribute("data-p", p.id);
+      b.innerHTML = '<span class="seat">' + (i + 1) + '번 자리</span>'
+        + '<span class="sur">' + p.sur + '</span>'
+        + '<span class="cname">' + p.name + '</span>'
+        + '<span class="crole">' + p.role + '</span>'
+        + '<span class="cnote">' + p.note + '</span>'
+        + '<span class="mk"></span>';
+      cardsBox.appendChild(b);
+      cardEls.push({ btn: b, mk: b.querySelector(".mk") });
+    }
+    for (i = 0; i < FB.DATA.rules.length; i++) {
+      li = document.createElement("li");
+      li.innerHTML = '<span class="rnum num">' + (i + 1) + '</span><span class="rtxt">' + FB.DATA.rules[i] + '</span>';
+      rlistBox.appendChild(li);
+    }
+    for (i = 0; i < FB.DATA.q.length; i++) {
+      ch = document.createElement("span");
+      ch.className = "qchip";
+      ch.innerHTML = '<b>' + (i + 1) + '</b> ' + FB.DATA.q[i].short;
+      qchipsBox.appendChild(ch);
+    }
+  }());
+
+  function save1() {
+    if (isPreview) { return; }
+    PH.keep("S", FB.clone(S));
+  }
+
+  function animateLow() {
+    if (PH.still()) { return; }
+    elLowN.classList.remove("fb-in-1");
+    elLowR.classList.remove("fb-in-2");
+    elCueIn.classList.remove("fb-in-3");
+    void elLowN.offsetWidth;
+    elLowN.classList.add("fb-in-1");
+    elLowR.classList.add("fb-in-2");
+    elCueIn.classList.add("fb-in-3");
+  }
+
+  function render() {
+    var i, p, on, phase;
+    for (i = 0; i < 4; i++) {
+      p = FB.DATA.panel[i];
+      on = S.intro === p.id;
+      cardEls[i].btn.className = "card" + (on ? " is-on" : "");
+      cardEls[i].mk.textContent = on ? "소개하는 중" : (S.seen[i] ? "소개했습니다" : "");
+    }
+
+    if (S.intro) {
+      i = FB.idx(S.intro);
+      p = FB.DATA.panel[i];
+      elLowK.textContent = "패널 소개 · " + (i + 1) + "번 자리";
+      elLowN.textContent = p.name + " " + p.call;
+      elLowR.textContent = p.role;
+    } else {
+      elLowK.textContent = "오늘의 사회";
+      elLowN.textContent = "함세윤";
+      elLowR.textContent = "전 지역 방송 진행자";
+    }
+
+    if (S.demo < 0) {
+      phase = "idle";
+      elTurn.textContent = "0:00";
+      elDemo.textContent = "2분을 6초로 보기";
+    } else {
+      phase = S.demo < 90 ? "ok" : (S.demo < 120 ? "warn" : "over");
+      elTurn.textContent = FB.fmt(S.demo);
+      elDemo.textContent = S.demo < 130 ? "보는 중" : "시계 되돌리기";
+    }
+    elLow.className = "ph-" + phase;
+
+    for (i = 0; i < 4; i++) {
+      if (phase === "over") {
+        elPips[i].className = "is-over";
+      } else if (S.demo >= 0 && S.demo > i * 30) {
+        elPips[i].className = i === 3 ? "is-warn" : "is-ok";
+      } else {
+        elPips[i].className = "";
+      }
+    }
+
+    if (S.demo >= 0) {
+      if (S.demo < 90) {
+        elCueIn.textContent = "말씀하시는 동안 이 시계가 갑니다.";
+      } else if (S.demo < 120) {
+        elCueIn.textContent = "1분 30초부터 시계가 노랗게 바뀝니다.";
+      } else {
+        elCueIn.textContent = "2분이 지나면 붉어집니다. 그래도 저는 끊지 않습니다.";
+      }
+    } else if (S.intro) {
+      p = FB.panelOf(S.intro);
+      elCueIn.textContent = p.name + " " + p.call + "을 소개합니다. " + p.note;
+    } else {
+      elCueIn.textContent = "저녁 7시에 시작합니다. 휴대전화는 진동으로 바꿔 주십시오.";
+    }
+
+    if (S.intro !== lastIntro) {
+      lastIntro = S.intro;
+      animateLow();
+    }
+  }
+
+  cardsBox.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-p]"), pid, i;
+    if (!b) { return; }
+    pid = b.getAttribute("data-p");
+    i = FB.idx(pid);
+    if (S.intro === pid) {
+      S.intro = "";
+    } else {
+      S.intro = pid;
+      S.seen[i] = 1;
+    }
+    save1();
+    render();
+  });
+
+  elDemo.addEventListener("click", function () {
+    if (S.demo < 0) {
+      S.demo = PH.still() ? 130 : 0;
+    } else if (S.demo < 130) {
+      S.demo = 130;
+    } else {
+      S.demo = -1;
+    }
+    save1();
+    render();
+  });
+
+  elRe1.addEventListener("click", function () {
+    S.intro = "";
+    S.seen = [0, 0, 0, 0];
+    S.demo = -1;
+    if (!isPreview) { PH.keep("S", null); }
+    render();
+  });
+
+  function tickDemo() {
+    if (S.demo >= 0 && S.demo < 130) {
+      S.demo = Math.min(130, S.demo + 2);
+      render();
+      if (S.demo === 130) { save1(); }
+    }
+  }
+
+  PH.onHide(function () {
+    if (S.demo >= 0 && S.demo < 130) {
+      S.demo = 130;
+      render();
+    }
+  });
+
+  PH.onShow(function () {
+    render();
+    PH.every(100, tickDemo);
+  });
+
+  FB.fit1 = function () {
+    var snap = FB.clone(S), bad = FB.fitCommon(), i, h, el, rName, rSur, rPlan;
+    S.demo = -1;
+    for (i = 0; i < 4; i++) {
+      S.intro = FB.DATA.panel[i].id;
+      render();
+      h = elCueIn.getBoundingClientRect().height;
+      if (h > 88.5) { bad.push("cue-p" + (i + 1) + " " + Math.round(h) + ">88"); }
+    }
+    var demos = [0, 90, 130];
+    for (i = 0; i < demos.length; i++) {
+      S.demo = demos[i];
+      render();
+      h = elCueIn.getBoundingClientRect().height;
+      if (h > 88.5) { bad.push("cue-d" + demos[i] + " " + Math.round(h) + ">88"); }
+    }
+    var notes = document.querySelectorAll(".cnote");
+    for (i = 0; i < notes.length; i++) {
+      h = notes[i].getBoundingClientRect().height;
+      if (h > 56.5) { bad.push("note" + (i + 1) + " " + Math.round(h) + ">56"); }
+    }
+    var ovf = document.querySelectorAll(".rtxt, #title, #sub, .crole, #lowN");
+    for (i = 0; i < ovf.length; i++) {
+      el = ovf[i];
+      if (el.scrollWidth > el.clientWidth + 1) {
+        bad.push("ovf:" + (el.id || el.className) + " " + el.scrollWidth + ">" + el.clientWidth);
+      }
+    }
+    for (i = 0; i < 4; i++) {
+      rName = cardEls[i].btn.querySelector(".cname").getBoundingClientRect();
+      rSur = cardEls[i].btn.querySelector(".sur").getBoundingClientRect();
+      if (rName.right >= rSur.left) { bad.push("nameSur" + (i + 1)); }
+    }
+    rPlan = document.getElementById("planBox").getBoundingClientRect();
+    if (rPlan.bottom > 600.5) { bad.push("planBot " + Math.round(rPlan.bottom) + ">600"); }
+
+    S.intro = snap.intro;
+    S.seen = snap.seen;
+    S.demo = snap.demo;
+    render();
+    return bad.length ? "bad: " + bad.join("; ") : "ok";
+  };
+
+  render();
+}());
+</script>
+</body>
+</html>

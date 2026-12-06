@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>수량자 겹침만 풀어도 11글자 실패 입력이 4,094단계에서 32단계로 줄어듭니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .in-bar {
+    flex: 0 0 72px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .in-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .in-preview {
+    font-family: var(--ed-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ed-ink);
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border-hi);
+    border-radius: 5px;
+    padding: 6px 14px;
+    white-space: nowrap;
+  }
+  .diff-grid {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    min-height: 0;
+  }
+  .diff-col {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .diff-head {
+    height: 46px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 19px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--ed-border);
+  }
+  .diff-head.is-del { background: var(--ed-red-bg); color: var(--ed-red); }
+  .diff-head.is-add { background: var(--ed-green-bg); color: var(--ed-green); }
+  .diff-body {
+    flex: 1 1 auto;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .diff-code {
+    padding: 14px 12px;
+    border-radius: 5px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border);
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .diff-code .ed-lineno {
+    width: 24px;
+    padding-right: 4px;
+  }
+  .diff-sign {
+    font-weight: 700;
+    width: 14px;
+    flex-shrink: 0;
+  }
+  .tok-del {
+    background: var(--ed-red-bg);
+    color: var(--ed-red);
+    border-bottom: 2px solid var(--ed-red);
+    padding: 0 3px;
+    font-weight: 700;
+  }
+  .tok-add {
+    background: var(--ed-green-bg);
+    color: var(--ed-green);
+    border-bottom: 2px solid var(--ed-green);
+    padding: 0 3px;
+    font-weight: 700;
+  }
+  .metric-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .big-n-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .big-n {
+    font-family: var(--ed-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .unit-txt {
+    font-size: 20px;
+    color: var(--ed-ink2);
+    font-weight: 600;
+  }
+  .bar-bg {
+    height: 18px;
+    border-radius: 4px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border);
+    overflow: hidden;
+  }
+  .bar-fg {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transition: transform 220ms cubic-bezier(.2, .7, .2, 1);
+  }
+  .bar-fg.is-red { background: var(--ed-red); }
+  .bar-fg.is-green { background: var(--ed-green); }
+  .why-line {
+    font-size: 18px;
+    color: var(--ed-ink2);
+    line-height: 1.45;
+  }
+  .sum-foot {
+    flex: 0 0 72px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 21px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">10-hotfix-diff.patch</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 10 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title">수량자 겹침만 풀어도 11글자 실패 입력이 <em>4,094단계에서 32단계</em>로 줄어듭니다</h1>
+    <button type="button" class="btn btn-sm" id="btn-reset">처음으로</button>
+  </div>
+
+  <div class="ed-stage">
+    <div class="panel in-bar">
+      <div class="in-left">
+        <button type="button" class="btn btn-sm" id="c-mode-bad">실패 입력 (a×n!)</button>
+        <button type="button" class="btn btn-sm" id="c-mode-ok">정상 이메일</button>
+        <button type="button" class="btn btn-sm" id="c-sub">- a</button>
+        <button type="button" class="btn btn-primary btn-sm" id="c-add">+ a</button>
+      </div>
+      <div class="in-preview" id="c-input">"aaaaaaaaaa!" (11자)</div>
+    </div>
+
+    <div class="diff-grid">
+      <div class="panel diff-col">
+        <div class="diff-head is-del">
+          <span>수정 전 (사고 정규식)</span>
+          <span class="mono" id="c-bad-match">불일치</span>
+        </div>
+        <div class="diff-body">
+          <div class="diff-code">
+            <span class="ed-lineno">14</span>
+            <span class="diff-sign c-red">-</span>
+            <span>/^<span class="tok-del">([a-z0-9]+\.?)+</span>@[a-z]+\.[a-z]+$/</span>
+          </div>
+          <div class="metric-row">
+            <div class="big-n-wrap">
+              <span class="big-n c-red" id="c-bad-steps">4,094</span>
+              <span class="unit-txt">단계</span>
+            </div>
+            <span class="mono c-ink2" id="c-bad-bt">되돌아가기 3,069회</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fg is-red" id="c-bad-bar"></div></div>
+          <div class="why-line">점이 선택(\.?)이라 점이 없으면 + 안에 + 가 겹쳐 모든 쪼개기를 되돌아갑니다.</div>
+        </div>
+      </div>
+
+      <div class="panel diff-col">
+        <div class="diff-head is-add">
+          <span>수정 후 (겹침 제거)</span>
+          <span class="mono" id="c-good-match">불일치</span>
+        </div>
+        <div class="diff-body">
+          <div class="diff-code">
+            <span class="ed-lineno">14</span>
+            <span class="diff-sign c-green">+</span>
+            <span>/^<span class="tok-add">[a-z0-9]+(\.[a-z0-9]+)*</span>@[a-z]+\.[a-z]+$/</span>
+          </div>
+          <div class="metric-row">
+            <div class="big-n-wrap">
+              <span class="big-n c-green" id="c-good-steps">32</span>
+              <span class="unit-txt">단계</span>
+            </div>
+            <span class="mono c-ink2" id="c-good-bt">되돌아가기 20회</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fg is-green" id="c-good-bar"></div></div>
+          <div class="why-line">반복 덩어리 앞에 점(\.)을 필수로 두면 글자 경계가 하나로 고정됩니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel sum-foot">
+      <span class="c-green" id="c-summary"></span>
+      <span class="badge badge-green mono" id="c-ratio">128배 감소</span>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>Side-by-Side Diff</span>
+      <span>Same Input · Live Engine</span>
+    </div>
+    <div class="ed-status-right">
+      <span>서도현 · 마루예약</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var BAD_C = R71.compile(R71.DATA.BAD_RE);
+var GOOD_C = R71.compile(R71.DATA.GOOD_RE);
+
+function clampN(v) {
+  var n = parseInt(v, 10);
+  if (isNaN(n) || n < 4) { return 4; }
+  if (n > 14) { return 14; }
+  return n;
+}
+
+var S = {
+  n: clampN(PH.kept("n", 10)),
+  valid: !!PH.kept("valid", false)
+};
+
+function render() {
+  var str;
+  if (S.valid) {
+    str = R71.DATA.VALID_EMAIL;
+  } else {
+    str = "";
+    for (var i = 0; i < S.n; i++) { str += "a"; }
+    str += "!";
+  }
+
+  var rBad = R71.runBacktrack(BAD_C, str, { maxSteps: 50000 });
+  var rGood = R71.runBacktrack(GOOD_C, str, { maxSteps: 50000 });
+
+  document.getElementById("c-mode-bad").className = !S.valid ? "btn btn-sm btn-on" : "btn btn-sm";
+  document.getElementById("c-mode-ok").className = S.valid ? "btn btn-sm btn-ok" : "btn btn-sm";
+  document.getElementById("c-sub").disabled = S.valid || S.n <= 4;
+  document.getElementById("c-add").disabled = S.valid || S.n >= 14;
+  document.getElementById("c-input").textContent = '"' + str + '" (' + str.length + '자)';
+
+  document.getElementById("c-bad-steps").textContent = rBad.aborted ? "50,000+" : R71.fmt(rBad.checks);
+  document.getElementById("c-bad-bt").textContent = "되돌아가기 " + R71.fmt(rBad.backtracks) + (rBad.aborted ? "+회" : "회");
+  document.getElementById("c-bad-match").textContent = rBad.aborted ? "상한 차단" : (rBad.matched ? "일치" : "불일치");
+
+  document.getElementById("c-good-steps").textContent = R71.fmt(rGood.checks);
+  document.getElementById("c-good-bt").textContent = "되돌아가기 " + R71.fmt(rGood.backtracks) + "회";
+  document.getElementById("c-good-match").textContent = rGood.matched ? "일치" : "불일치";
+
+  var maxV = Math.max(rBad.checks, rGood.checks, 1);
+  document.getElementById("c-bad-bar").style.transform = "scaleX(" + Math.max(0.03, rBad.checks / maxV).toFixed(4) + ")";
+  document.getElementById("c-good-bar").style.transform = "scaleX(" + Math.max(0.03, rGood.checks / maxV).toFixed(4) + ")";
+
+  var sumEl = document.getElementById("c-summary");
+  var ratEl = document.getElementById("c-ratio");
+  if (S.valid) {
+    sumEl.textContent = "정상 이메일 " + str + " — 둘 다 일치 (수정 전 " + R71.fmt(rBad.checks) + "단계 vs 수정 후 " + R71.fmt(rGood.checks) + "단계)";
+    ratEl.textContent = "정상 동일 수용";
+  } else if (rBad.aborted) {
+    sumEl.textContent = "같은 " + str.length + "글자 실패 입력 — 수정 전은 50,000+ 차단, 수정 후는 " + R71.fmt(rGood.checks) + "단계로 종료";
+    ratEl.textContent = "1,100배 이상 감소";
+  } else {
+    var ratio = Math.round(rBad.checks / Math.max(1, rGood.checks));
+    sumEl.textContent = "같은 " + str.length + "글자 실패 입력 — 단계 수 " + R71.fmt(ratio) + "배 감소 (" + R71.fmt(rBad.checks) + " → " + R71.fmt(rGood.checks) + ")";
+    ratEl.textContent = R71.fmt(ratio) + "배 감소";
+  }
+}
+
+document.getElementById("c-mode-bad").addEventListener("click", function () {
+  S.valid = false;
+  PH.keep("valid", false);
+  render();
+});
+
+document.getElementById("c-mode-ok").addEventListener("click", function () {
+  S.valid = true;
+  PH.keep("valid", true);
+  render();
+});
+
+document.getElementById("c-add").addEventListener("click", function () {
+  if (!S.valid && S.n < 14) {
+    S.n++;
+    PH.keep("n", S.n);
+    render();
+  }
+});
+
+document.getElementById("c-sub").addEventListener("click", function () {
+  if (!S.valid && S.n > 4) {
+    S.n--;
+    PH.keep("n", S.n);
+    render();
+  }
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.n = 10;
+  S.valid = false;
+  PH.keep("n", null);
+  PH.keep("valid", null);
+  render();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

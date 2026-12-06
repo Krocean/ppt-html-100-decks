@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>상대 인정: 첫 입 쾌감은 머리파가 이긴다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s8-cards { display: flex; gap: 24px; height: 360px; }
+  .ack-card {
+    flex: 1; height: 360px; background: var(--b96-panel); border: 2px solid var(--b96-line-hi);
+    border-top: 5px solid var(--b96-head-bg); border-radius: 6px; padding: 20px;
+    text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    transition: border-color 160ms ease-out, background-color 160ms ease-out;
+  }
+  .ack-card.is-ack {
+    border-color: var(--b96-tail); border-top-color: var(--b96-tail); background: #161F38;
+  }
+  .ack-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ack-title { font-size: 22px; font-weight: 900; color: var(--b96-head-ink); }
+  .ack-card.is-ack .ack-title { color: var(--b96-tail); }
+  .ack-claim { font-size: 20px; font-weight: 700; color: var(--b96-ink); line-height: 1.42; }
+
+  .ack-counter {
+    background: var(--b96-bg); border: 2px solid var(--b96-line); border-radius: 6px;
+    padding: 14px 16px; min-height: 128px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  }
+  .ack-card.is-ack .ack-counter {
+    background: #102B3A; border-color: var(--b96-cyan);
+  }
+  .ack-clabel { font-size: 18px; font-weight: 900; color: var(--b96-muted); }
+  .ack-card.is-ack .ack-clabel { color: var(--b96-cyan); }
+  .ack-ctxt { font-size: 19px; font-weight: 700; color: var(--b96-muted); line-height: 1.4; }
+  .ack-card.is-ack .ack-ctxt { color: var(--b96-ink); }
+
+  .s8-bar {
+    position: absolute; left: 0; top: 380px; width: 1200px; height: 116px;
+    background: var(--b96-panel); border: 2px solid var(--b96-line); border-radius: 6px;
+    padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .s8-bar.is-done { background: var(--b96-win-bg); border-color: var(--b96-win); }
+  .s8-left { display: flex; align-items: center; gap: 18px; flex: 1; min-width: 0; }
+  #ack-count {
+    font-size: 32px; font-weight: 900; color: var(--b96-tail); font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+  .s8-bar.is-done #ack-count { color: var(--b96-win); }
+  #ack-banner { font-size: 21px; font-weight: 700; color: var(--b96-ink); line-height: 1.35; }
+  .s8-actions { display: flex; gap: 10px; flex: none; }
+</style>
+</head>
+<body>
+  <div id="b96-bug"></div>
+  <div class="b96-headbar">
+    <div class="b96-headbar-accent is-head"></div>
+    <h1 class="b96-h1">인정할 건 인정해. 첫 입의 짜릿함은 머리파가 이겨</h1>
+  </div>
+
+  <main class="b96-stage">
+    <div id="ack-cards" class="s8-cards"></div>
+
+    <div id="s8-bar" class="s8-bar">
+      <div class="s8-left">
+        <span id="ack-count">인정 1 / 3</span>
+        <span id="ack-banner">머리파 논리를 눌러서 인정해 줘. 인정하는 순간 바로 카운터 나간다.</span>
+      </div>
+      <div class="s8-actions">
+        <button type="button" id="btn-ack-all" class="b96-btn is-gold">전부 인정</button>
+        <button type="button" id="btn-ack-reset" class="b96-btn">초기화</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="b96-chyron"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+B96.mountChrome({
+  slide: 8, round: "R08", label: "상대 편 인정", accent: "head",
+  chyronTag: "머리파 존중", tagTone: "head",
+  chyronText: "공정하게 머리파 장점 세 가지를 먼저 인정한다. 근데 반박도 준비됐어."
+});
+
+var ITEMS = B96.DATA.CONCESSIONS;
+var kept = PH.kept("ack", null);
+var S = {
+  acked: (kept && kept.length === 3) ? kept.slice() : [true, false, false]
+};
+
+var box = document.getElementById("ack-cards");
+ITEMS.forEach(function (it, idx) {
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "ack-card";
+  btn.setAttribute("data-idx", String(idx));
+  btn.innerHTML =
+    '<div class="ack-head"><span class="ack-title">' + it.title + '</span><span class="b96-pill"></span></div>' +
+    '<div class="ack-claim">"' + it.claim + '"</div>' +
+    '<div class="ack-counter"><div class="ack-clabel"></div><div class="ack-ctxt"></div></div>';
+  box.appendChild(btn);
+});
+
+function countAck() {
+  var n = 0, i;
+  for (i = 0; i < 3; i++) { if (S.acked[i]) { n++; } }
+  return n;
+}
+
+function render() {
+  var cards = box.querySelectorAll(".ack-card");
+  for (var i = 0; i < 3; i++) {
+    var on = !!S.acked[i];
+    var c = cards[i];
+    c.classList.toggle("is-ack", on);
+    var pill = c.querySelector(".b96-pill");
+    pill.className = "b96-pill " + (on ? "is-tail" : "is-head");
+    pill.textContent = on ? "인정 완료" : "눌러서 인정";
+    c.querySelector(".ack-clabel").textContent = on ? "그렇지만 · 꼬리파 카운터" : "눌러서 카운터 열기";
+    c.querySelector(".ack-ctxt").textContent = on ? ITEMS[i].counter : "인정 도장을 찍으면 반박 한 줄이 열린다.";
+  }
+  var n = countAck();
+  var bar = document.getElementById("s8-bar");
+  bar.classList.toggle("is-done", n === 3);
+  document.getElementById("ack-count").textContent = "인정 " + n + " / 3";
+  document.getElementById("ack-banner").textContent = n === 3
+    ? "머리파 최강 논리 3개 다 인정 끝! 근데 셋 다 꼬리파가 반박 완료."
+    : "머리파 논리를 눌러서 인정해 줘. 인정하는 순간 바로 카운터 나간다.";
+
+  B96.setChyron(
+    n === 3
+      ? "인정할 건 쿨하게 다 인정했지? 이제 9장에서 너희 현장 반론 받는다!"
+      : "현재 " + n + "개 인정! 나머지 머리파 주장도 눌러서 바로 확인해 봐.",
+    n === 3 ? "반박 완료" : "머리파 존중",
+    n === 3 ? "cyan" : "head"
+  );
+}
+
+box.addEventListener("click", function (e) {
+  var c = e.target.closest(".ack-card");
+  if (!c) { return; }
+  var i = Number(c.getAttribute("data-idx"));
+  S.acked[i] = !S.acked[i];
+  PH.keep("ack", S.acked.slice());
+  render();
+});
+
+document.getElementById("btn-ack-all").addEventListener("click", function () {
+  S.acked = [true, true, true];
+  PH.keep("ack", S.acked.slice());
+  render();
+});
+
+document.getElementById("btn-ack-reset").addEventListener("click", function () {
+  S.acked = [true, false, false];
+  PH.keep("ack", null);
+  render();
+});
+
+B96.probe = function () {
+  return "acked=" + countAck() + "/3";
+};
+
+B96.zero = function () {
+  S.acked = [true, false, false];
+  PH.keep("ack", null);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>100세까지</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-head {
+    position: absolute;
+    left: 40px;
+    right: 40px;
+    top: 50px;
+    height: 36px;
+    margin: 0;
+    text-align: center;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .s2-numrow {
+    position: absolute;
+    left: 40px;
+    right: 40px;
+    top: 86px;
+    height: 128px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .s2-old {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 34px;
+    line-height: 1;
+    color: var(--faint);
+    text-decoration: line-through;
+    white-space: nowrap;
+  }
+
+  .s2-age {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: 128px;
+    line-height: 0.96;
+    letter-spacing: -0.03em;
+    color: var(--red);
+    white-space: nowrap;
+  }
+
+  .s2-age.is-green {
+    color: var(--green);
+  }
+
+  .s2-unit {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 44px;
+    line-height: 1;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .s2-sub {
+    position: absolute;
+    left: 40px;
+    width: 1200px;
+    top: 218px;
+    height: 28px;
+    margin: 0;
+    text-align: center;
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 1.25;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* Left column: 3 scenario cards (x 40~300, y 256~644) */
+  .s2-cards {
+    position: absolute;
+    left: 40px;
+    top: 256px;
+    width: 260px;
+    height: 388px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ev-card {
+    position: relative;
+    width: 260px;
+    height: 124px;
+    padding: 6px 12px 8px 12px;
+    background: var(--card);
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    border-left: 0 solid var(--red);
+    border-right: 0 solid transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .ev-card.is-on {
+    background: var(--paper);
+    border-left: 4px solid var(--red);
+    padding-left: 8px;
+  }
+
+  .ev-card.is-dragging {
+    outline: 1.5px solid var(--red);
+    outline-offset: -1.5px;
+  }
+
+  .ev-card .grab {
+    touch-action: none;
+    cursor: grab;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ev-card .grab:active {
+    cursor: grabbing;
+  }
+
+  .ev-card .card-dash {
+    width: 24px;
+    height: 2px;
+  }
+
+  .ev-card .card-q {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -0.05em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .ev-card .card-mid {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ev-card .card-desc {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+
+  .ev-card .btn-who {
+    height: 36px;
+    min-width: 60px;
+    padding: 0 10px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .ev-card .btn-who.is-on {
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 700;
+  }
+
+  .ev-card .who-suf {
+    font-size: 18px;
+    color: var(--ink2);
+    margin-left: 2px;
+  }
+
+  .ev-card .card-ctrl {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .ev-card .age-box {
+    width: 48px;
+    height: 36px;
+  }
+
+  .ev-card .age-suf {
+    font-size: 18px;
+    color: var(--ink);
+    margin: 0 4px 0 2px;
+  }
+
+  .ev-card .btn-put {
+    width: 64px;
+    height: 36px;
+    padding: 0;
+    margin-left: auto;
+  }
+
+  /* Bottom-left action bar (x 40~300, y 654~698) */
+  .s2-actions {
+    position: absolute;
+    left: 40px;
+    top: 654px;
+    width: 260px;
+    height: 44px;
+  }
+
+  #demo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 160px;
+    height: 44px;
+    padding: 0 6px;
+    letter-spacing: -0.04em;
+  }
+
+  #reset {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 92px;
+    height: 44px;
+    padding: 0 8px;
+    z-index: 5;
+  }
+
+  #reset.is-armed {
+    width: 260px;
+    padding: 0 10px;
+    letter-spacing: -0.03em;
+  }
+
+  /* SVG chart + bands (x 310~1240, y 256~624) */
+  .s2-chart {
+    position: absolute;
+    left: 310px;
+    top: 256px;
+    width: 930px;
+    height: 368px;
+    display: block;
+    overflow: visible;
+  }
+
+  .s2-chart .ax-lbl {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 18px;
+    fill: var(--ink2);
+  }
+
+  .s2-chart .note-lbl {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 18px;
+    fill: var(--ink);
+  }
+
+  .s2-chart .dep-lbl {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 18px;
+    fill: var(--red);
+  }
+
+  .s2-chart .ghost-lbl {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 18px;
+    fill: var(--ink2);
+  }
+
+  .s2-chart .band-name {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 18px;
+    fill: var(--ink);
+  }
+
+  .s2-chart .band-empty {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 18px;
+    fill: var(--ink2);
+  }
+
+  .s2-chart .band-lab {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 18px;
+    fill: var(--ink);
+  }
+
+  .s2-chart .band-bar {
+    touch-action: none;
+    cursor: ew-resize;
+  }
+
+  /* Assumptions bar (x 336~984, y 632~668) */
+  .s2-assump {
+    position: absolute;
+    left: 336px;
+    top: 632px;
+    width: 648px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .as-tag {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--red);
+    white-space: nowrap;
+  }
+
+  .as-grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .as-lbl {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--ink);
+    white-space: nowrap;
+    margin-right: 2px;
+  }
+
+  .as-val {
+    display: inline-block;
+    min-width: 46px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .s2-asnote {
+    position: absolute;
+    left: 336px;
+    top: 676px;
+    width: 648px;
+    height: 28px;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--ink2);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* Method footnote (x 1000~1240, y 632~706) */
+  .s2-method {
+    position: absolute;
+    left: 1000px;
+    top: 630px;
+    width: 240px;
+    height: 82px;
+    padding: 4px 2px 2px;
+    line-height: 1.24;
+    letter-spacing: -0.025em;
+  }
+
+  .s2-method p {
+    margin: 0;
+  }
+
+  /* Dragging chip */
+  .s2-chip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 132px;
+    height: 40px;
+    border-radius: 20px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 40;
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <span>열두 달 재무설계 사무소 · 상담 노트 · 탁은재</span>
+  <span class="tnum">2 / 3</span>
+</header>
+
+<h1 class="s2-head" data-clear>두 분의 통장은 몇 살에 바닥납니까</h1>
+
+<div class="s2-numrow ph-noedit">
+  <span id="old" class="s2-old tnum" data-clear style="display:none"></span>
+  <span id="age" class="s2-age tnum" data-clear>87</span>
+  <span id="unit" class="s2-unit" data-clear>세</span>
+</div>
+
+<p id="sub" class="s2-sub ph-noedit" data-clear data-fit>지금 그대로 가면 100세까지 14년이 빕니다.</p>
+
+<section class="s2-cards" aria-label="삶의 사건 카드">
+  <div class="ev-card" id="card-kid2">
+    <div class="grab" data-ev="kid2">
+      <span class="rdash card-dash"></span>
+      <span class="card-q">둘째를 낳으면요</span>
+    </div>
+    <div class="card-mid">
+      <span class="card-desc">월 60만 원씩 22년</span>
+    </div>
+    <div class="card-ctrl">
+      <button type="button" class="btn btn-sec btn-sq" id="minus-kid2" aria-label="둘째 나이 1년 줄이기">−</button>
+      <input type="text" inputmode="numeric" autocomplete="off" class="num-input age-box" id="box-kid2" value="40" aria-label="둘째 나이">
+      <button type="button" class="btn btn-sec btn-sq" id="plus-kid2" aria-label="둘째 나이 1년 늘리기">+</button>
+      <span class="age-suf">세</span>
+      <button type="button" class="btn btn-sec btn-put" id="put-kid2">놓기</button>
+    </div>
+  </div>
+
+  <div class="ev-card" id="card-retire">
+    <div class="grab" data-ev="retire">
+      <span class="rdash card-dash"></span>
+      <span class="card-q">한 사람이 그만두면요</span>
+    </div>
+    <div class="card-mid">
+      <button type="button" class="btn btn-sec btn-who is-on" id="who1" aria-pressed="true">가을</button>
+      <button type="button" class="btn btn-sec btn-who" id="who2" aria-pressed="false">현우</button>
+      <span class="who-suf">님이</span>
+    </div>
+    <div class="card-ctrl">
+      <button type="button" class="btn btn-sec btn-sq" id="minus-retire" aria-label="퇴직 나이 1년 줄이기">−</button>
+      <input type="text" inputmode="numeric" autocomplete="off" class="num-input age-box" id="box-retire" value="55" aria-label="퇴직 나이">
+      <button type="button" class="btn btn-sec btn-sq" id="plus-retire" aria-label="퇴직 나이 1년 늘리기">+</button>
+      <span class="age-suf">세</span>
+      <button type="button" class="btn btn-sec btn-put" id="put-retire">놓기</button>
+    </div>
+  </div>
+
+  <div class="ev-card" id="card-care">
+    <div class="grab" data-ev="care">
+      <span class="rdash card-dash"></span>
+      <span class="card-q">부모님 간병을 하게 되면요</span>
+    </div>
+    <div class="card-mid">
+      <span class="card-desc">월 150만 원씩 5년</span>
+    </div>
+    <div class="card-ctrl">
+      <button type="button" class="btn btn-sec btn-sq" id="minus-care" aria-label="간병 나이 1년 줄이기">−</button>
+      <input type="text" inputmode="numeric" autocomplete="off" class="num-input age-box" id="box-care" value="58" aria-label="간병 나이">
+      <button type="button" class="btn btn-sec btn-sq" id="plus-care" aria-label="간병 나이 1년 늘리기">+</button>
+      <span class="age-suf">세</span>
+      <button type="button" class="btn btn-sec btn-put" id="put-care">놓기</button>
+    </div>
+  </div>
+</section>
+
+<div class="s2-actions">
+  <button type="button" class="btn btn-pri" id="demo">다음 예시 놓기</button>
+  <button type="button" class="btn btn-sec" id="reset">처음으로</button>
+</div>
+
+<svg id="chart" class="s2-chart ph-noedit" viewBox="310 256 930 368" width="930" height="368" aria-label="36세부터 100세까지 통장 잔고 곡선">
+  <!-- Grid lines & Y ticks -->
+  <g id="gridG">
+    <line id="gl1" x1="380" y1="449.5" x2="1180" y2="449.5" stroke="var(--rule)" stroke-width="1"></line>
+    <line id="gl2" x1="380" y1="387.0" x2="1180" y2="387.0" stroke="var(--rule)" stroke-width="1"></line>
+    <line id="gl3" x1="380" y1="324.5" x2="1180" y2="324.5" stroke="var(--rule)" stroke-width="1"></line>
+    <text id="gt1" class="ax-lbl tnum" x="372" y="455.5" text-anchor="end" data-clear>2.5억</text>
+    <text id="gt2" class="ax-lbl tnum" x="372" y="393.0" text-anchor="end" data-clear>5억</text>
+    <text id="gt3" class="ax-lbl tnum" x="372" y="330.5" text-anchor="end" data-clear>7.5억</text>
+  </g>
+
+  <!-- Milestone annotations (lines behind curves, labels on top) -->
+  <g id="noteLinesG">
+    <line id="nl-loan" x1="630.0" y1="283" x2="630.0" y2="512" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="3 3"></line>
+    <line id="nl-work" x1="705.0" y1="308" x2="705.0" y2="512" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="3 3"></line>
+    <line id="nl-pen" x1="742.5" y1="333" x2="742.5" y2="512" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="3 3"></line>
+  </g>
+
+  <!-- Event vertical marks (curve to band) -->
+  <g id="mark-kid2" style="display:none">
+    <line id="ml-kid2" x1="430.0" y1="471.1" x2="430.0" y2="559" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="2 3"></line>
+    <circle id="mc-kid2" cx="430.0" cy="471.1" r="4" fill="var(--ink)"></circle>
+  </g>
+  <g id="mark-retire" style="display:none">
+    <line id="ml-retire" x1="617.5" y1="395.0" x2="617.5" y2="585" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="2 3"></line>
+    <circle id="mc-retire" cx="617.5" cy="395.0" r="4" fill="var(--ink)"></circle>
+  </g>
+  <g id="mark-care" style="display:none">
+    <line id="ml-care" x1="655.0" y1="380.0" x2="655.0" y2="611" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="2 3"></line>
+    <circle id="mc-care" cx="655.0" cy="380.0" r="4" fill="var(--ink)"></circle>
+  </g>
+
+  <!-- Baseline & X ticks -->
+  <line x1="380" y1="512" x2="1180" y2="512" stroke="var(--ink)" stroke-width="1.5"></line>
+  <g id="xticksG">
+    <text class="ax-lbl tnum" x="380.0" y="536" text-anchor="middle" data-clear>36세</text>
+    <text class="ax-lbl tnum" x="430.0" y="536" text-anchor="middle" data-clear>40</text>
+    <text class="ax-lbl tnum" x="555.0" y="536" text-anchor="middle" data-clear>50</text>
+    <text class="ax-lbl tnum" x="680.0" y="536" text-anchor="middle" data-clear>60</text>
+    <text class="ax-lbl tnum" x="805.0" y="536" text-anchor="middle" data-clear>70</text>
+    <text class="ax-lbl tnum" x="930.0" y="536" text-anchor="middle" data-clear>80</text>
+    <text class="ax-lbl tnum" x="1055.0" y="536" text-anchor="middle" data-clear>90</text>
+    <text class="ax-lbl tnum" x="1180.0" y="536" text-anchor="middle" data-clear>100세</text>
+  </g>
+
+  <!-- Curves & gap -->
+  <path id="ghost" d="" fill="none" stroke="var(--faint)" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round" style="display:none"></path>
+  <path id="curveA" d="" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path id="curveB" class="curve-draw" pathLength="1" d="" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+  <line id="gap" x1="1014.9" y1="512" x2="1180.0" y2="512" stroke="var(--red)" stroke-width="4"></line>
+  <circle id="depDot" cx="1014.9" cy="512" r="6" fill="var(--red)"></circle>
+
+  <!-- Chart labels -->
+  <text id="note-loan" class="note-lbl tnum" x="636.0" y="279" text-anchor="start" data-clear>대출 56세까지</text>
+  <text id="note-work" class="note-lbl tnum" x="711.0" y="304" text-anchor="start" data-clear>일 62세까지</text>
+  <text id="note-pen" class="note-lbl tnum" x="748.5" y="329" text-anchor="start" data-clear>연금 65세부터</text>
+  <text id="ghostLab" class="ghost-lbl tnum" x="1022.9" y="503" text-anchor="start" data-clear style="display:none"></text>
+  <text id="depLab" class="dep-lbl tnum" x="1022.9" y="503" text-anchor="start" data-clear>87세</text>
+
+  <!-- Three event bands (y 546~572, 572~598, 598~624) -->
+  <g id="bandsG">
+    <line x1="336" y1="572" x2="1240" y2="572" stroke="var(--rule)" stroke-width="1"></line>
+    <line x1="336" y1="598" x2="1240" y2="598" stroke="var(--rule)" stroke-width="1"></line>
+    <line x1="336" y1="624" x2="1240" y2="624" stroke="var(--rule)" stroke-width="1"></line>
+
+    <text class="band-name" x="336" y="565" text-anchor="start" data-clear>둘째</text>
+    <text id="empty-kid2" class="band-empty" x="392" y="565" text-anchor="start" data-clear>아직 놓지 않았습니다</text>
+    <rect id="bar-kid2" class="band-bar" data-ev="kid2" x="430.0" y="550" width="275.0" height="18" rx="3" ry="3" fill="var(--ink)" style="display:none"></rect>
+    <text id="lab-kid2" class="band-lab tnum" x="713.0" y="565" text-anchor="start" data-clear style="display:none"></text>
+
+    <text class="band-name" x="336" y="591" text-anchor="start" data-clear>퇴직</text>
+    <text id="empty-retire" class="band-empty" x="392" y="591" text-anchor="start" data-clear>아직 놓지 않았습니다</text>
+    <rect id="bar-retire" class="band-bar" data-ev="retire" x="617.5" y="576" width="37.5" height="18" rx="3" ry="3" fill="var(--ink)" style="display:none"></rect>
+    <text id="lab-retire" class="band-lab tnum" x="663.0" y="591" text-anchor="start" data-clear style="display:none"></text>
+
+    <text class="band-name" x="336" y="617" text-anchor="start" data-clear>간병</text>
+    <text id="empty-care" class="band-empty" x="392" y="617" text-anchor="start" data-clear>아직 놓지 않았습니다</text>
+    <rect id="bar-care" class="band-bar" data-ev="care" x="655.0" y="602" width="62.5" height="18" rx="3" ry="3" fill="var(--ink)" style="display:none"></rect>
+    <text id="lab-care" class="band-lab tnum" x="725.5" y="617" text-anchor="start" data-clear style="display:none"></text>
+  </g>
+
+  <!-- Drag vertical guide line -->
+  <line id="guide" x1="430.0" y1="262" x2="430.0" y2="624" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 4" style="display:none"></line>
+</svg>
+
+<div class="s2-assump" aria-label="계산 가정 조절">
+  <span class="as-tag" data-clear>가정</span>
+  <div class="as-grp">
+    <span class="as-lbl">수익률</span>
+    <button type="button" class="btn btn-sec btn-sq" id="ror-minus" aria-label="수익률 낮추기">−</button>
+    <span id="ror-val" class="as-val tnum ph-noedit" data-clear>3.0%</span>
+    <button type="button" class="btn btn-sec btn-sq" id="ror-plus" aria-label="수익률 높이기">+</button>
+  </div>
+  <div class="as-grp">
+    <span class="as-lbl">물가</span>
+    <button type="button" class="btn btn-sec btn-sq" id="inf-minus" aria-label="물가 낮추기">−</button>
+    <span id="inf-val" class="as-val tnum ph-noedit" data-clear>2.0%</span>
+    <button type="button" class="btn btn-sec btn-sq" id="inf-plus" aria-label="물가 높이기">+</button>
+  </div>
+  <div class="as-grp">
+    <span class="as-lbl">은퇴 뒤 생활비</span>
+    <button type="button" class="btn btn-sec btn-sq" id="after-minus" aria-label="은퇴 뒤 생활비 낮추기">−</button>
+    <span id="after-val" class="as-val tnum ph-noedit" data-clear>90%</span>
+    <button type="button" class="btn btn-sec btn-sq" id="after-plus" aria-label="은퇴 뒤 생활비 높이기">+</button>
+  </div>
+</div>
+
+<p class="s2-asnote" data-clear data-fit>가정은 정답이 아니라 출발점입니다. 바꾸면 곡선 전체가 다시 그려집니다.</p>
+
+<div id="method" class="footbox s2-method" data-zoom>
+  <div class="footbox-title">그린 방법 (누르면 크게)</div>
+  <p>금액은 모두 오늘 물가, 세금 뗀 돈입니다. 남은 돈에는 해마다 (수익률 − 물가)만큼 붙습니다. 집값과 상속은 넣지 않았습니다.</p>
+</div>
+
+<div id="chip" class="s2-chip ph-noedit" style="display:none">둘째</div>
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var NOEV = D87.fixEv(null);
+var NOLV = D87.fixLv(null);
+var SHORT = { kid2: "둘째", retire: "퇴직", care: "간병" };
+var BAND_Y = { kid2: 559, retire: 585, care: 611 };
+
+var seenInit = PH.kept("seen", null);
+var nowSh = shGet("now", null);
+var S = {
+  now: D87.fixNow(nowSh || (seenInit && seenInit.now) || null),
+  ev: D87.fixEv(PH.kept("ev", null)),
+  as: D87.fixAs(PH.kept("as", null)),
+  cut: 36,
+  armed: "",
+  drag: null,
+  barDrag: null
+};
+shSet("ev", S.ev);
+shSet("as", S.as);
+
+var lastState = { dep: -1, any: false, old: "" };
+
+function el(id) { return document.getElementById(id); }
+function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+function X(a) { return 380 + (a - 36) * 12.5; }
+function Y(v, topV) { return 512 - 250 * Math.max(v, 0) / topV; }
+
+function zeroX(res) {
+  if (!res.dep) { return 1180; }
+  var p = res.bal[res.dep - 1], q = res.bal[res.dep];
+  if (p <= 0) { return X(res.dep - 1); }
+  return X(res.dep - 1) + 12.5 * p / (p - q);
+}
+
+function buildPath(res, aStart, aLimit, topV, includeZero) {
+  var pts = [], a, endA = res.dep ? res.dep - 1 : 100;
+  if (aLimit < endA) { endA = aLimit; }
+  if (res.dep && aStart >= res.dep) { return ""; }
+  for (a = aStart; a <= endA; a++) {
+    pts.push((pts.length ? "L" : "M") + X(a).toFixed(1) + "," + Y(res.bal[a], topV).toFixed(1));
+  }
+  if (includeZero && res.dep && aLimit >= res.dep) {
+    pts.push((pts.length ? "L" : "M") + zeroX(res).toFixed(1) + ",512.0");
+  }
+  return pts.join(" ");
+}
+
+function saveEv() {
+  PH.keep("ev", S.ev);
+  shSet("ev", S.ev);
+  PH.keep("seen", { now: S.now });
+}
+
+function saveAs() {
+  PH.keep("as", S.as);
+  shSet("as", S.as);
+  PH.keep("seen", { now: S.now });
+}
+
+function disarm() {
+  if (!S.armed) { return; }
+  S.armed = "";
+  var b = el("reset");
+  b.textContent = "처음으로";
+  b.classList.remove("is-armed");
+}
+
+function hideDragUI() {
+  el("chip").style.display = "none";
+  el("guide").style.display = "none";
+  for (var i = 0; i < D87.ORDER.length; i++) {
+    el("card-" + D87.ORDER[i]).classList.remove("is-dragging");
+  }
+}
+
+function inDropZone(x, y) {
+  return x >= 374 && x <= 1186 && y >= 256 && y <= 624;
+}
+
+function render(anim, animEvId) {
+  var b = D87.run(S.now, S.as, NOEV, NOLV);
+  var r = D87.run(S.now, S.as, S.ev, NOLV);
+  var topV = D87.top(b.peak, 0.7);
+  var any = !!(S.ev.kid2.on || S.ev.retire.on || S.ev.care.on);
+  var tail = D87.tail(r);
+  var oldText = "", subText = "";
+
+  if (!any) {
+    oldText = "";
+    subText = (r.dep ? "지금 그대로 가면 " : "지금 그대로 가도 ") + tail;
+  } else if (b.dep === r.dep) {
+    oldText = "";
+    subText = (r.dep ? "놓았지만 나이는 그대로입니다. " : "놓아도 100세까지 남습니다. ") + tail;
+  } else if (!b.dep && r.dep) {
+    oldText = "100세까지";
+    subText = "놓기 전에는 100세까지 남았습니다. " + tail;
+  } else {
+    oldText = b.dep + "세";
+    subText = "놓기 전보다 " + (b.dep - r.dep) + "년 당겨졌습니다. " + tail;
+  }
+
+  var oldEl = el("old"), ageEl = el("age"), unitEl = el("unit"), subEl = el("sub");
+  oldEl.textContent = oldText;
+  oldEl.style.display = oldText ? "" : "none";
+  ageEl.textContent = r.dep ? String(r.dep) : "100";
+  ageEl.classList.toggle("is-green", !r.dep);
+  unitEl.textContent = r.dep ? "세" : "세까지 남습니다";
+  subEl.textContent = subText;
+
+  /* Grid Y labels */
+  el("gt1").textContent = D87.axis(topV * 1 / 4);
+  el("gt2").textContent = D87.axis(topV * 2 / 4);
+  el("gt3").textContent = D87.axis(topV * 3 / 4);
+
+  /* Sorted milestone annotations */
+  var notes = [];
+  if (S.now.loan > 0 && S.now.loanEnd > 36) {
+    notes.push({ key: "loan", order: 0, age: S.now.loanEnd, text: "대출 " + S.now.loanEnd + "세까지" });
+  }
+  if (r.lastWork > 0) {
+    notes.push({ key: "work", order: 1, age: r.lastWork, text: "일 " + r.lastWork + "세까지" });
+  }
+  notes.push({ key: "pen", order: 2, age: D87.C.PEN_FROM, text: "연금 65세부터" });
+  notes.sort(function (u, v) { return (u.age - v.age) || (u.order - v.order); });
+
+  var allKeys = ["loan", "work", "pen"], shownNotes = {}, rows = [279, 304, 329], i, n, nx, ny;
+  for (i = 0; i < notes.length; i++) {
+    n = notes[i];
+    shownNotes[n.key] = true;
+    nx = X(n.age);
+    ny = rows[i];
+    el("note-" + n.key).setAttribute("x", (nx + 6).toFixed(1));
+    el("note-" + n.key).setAttribute("y", String(ny));
+    el("note-" + n.key).textContent = n.text;
+    el("note-" + n.key).style.display = "";
+    el("nl-" + n.key).setAttribute("x1", nx.toFixed(1));
+    el("nl-" + n.key).setAttribute("x2", nx.toFixed(1));
+    el("nl-" + n.key).setAttribute("y1", String(ny + 4));
+    el("nl-" + n.key).style.display = "";
+  }
+  for (i = 0; i < allKeys.length; i++) {
+    if (!shownNotes[allKeys[i]]) {
+      el("note-" + allKeys[i]).textContent = "";
+      el("note-" + allKeys[i]).style.display = "none";
+      el("nl-" + allKeys[i]).style.display = "none";
+    }
+  }
+
+  /* Ghost curve */
+  var ghostEl = el("ghost");
+  if (any) {
+    ghostEl.setAttribute("d", buildPath(b, 36, 100, topV, true));
+    ghostEl.style.display = "";
+  } else {
+    ghostEl.setAttribute("d", "");
+    ghostEl.style.display = "none";
+  }
+
+  /* Main curve A (36..S.cut) & B (S.cut..end) */
+  var cutAge = clamp(S.cut, 36, 100);
+  var dA = "", dB = "";
+  if (cutAge <= 36) {
+    dB = buildPath(r, 36, 100, topV, true);
+  } else if (r.dep && cutAge >= r.dep) {
+    dA = buildPath(r, 36, 100, topV, true);
+  } else {
+    dA = buildPath(r, 36, cutAge, topV, false);
+    dB = buildPath(r, cutAge, 100, topV, true);
+  }
+  var cA = el("curveA"), cB = el("curveB");
+  cA.setAttribute("d", dA);
+  cA.style.display = dA ? "" : "none";
+  cB.setAttribute("d", dB);
+  cB.style.display = dB ? "" : "none";
+
+  /* Deficit bar, depDot, depLab, ghostLab */
+  var zx = zeroX(r), bzx = zeroX(b);
+  var gapEl = el("gap"), dotEl = el("depDot"), depLab = el("depLab"), gLab = el("ghostLab");
+  if (r.dep) {
+    gapEl.setAttribute("x1", zx.toFixed(1));
+    gapEl.setAttribute("x2", "1180.0");
+    gapEl.style.display = "";
+    dotEl.setAttribute("cx", zx.toFixed(1));
+    dotEl.style.display = "";
+    depLab.setAttribute("x", (zx + 8).toFixed(1));
+    depLab.textContent = r.dep + "세";
+    depLab.style.display = "";
+  } else {
+    gapEl.style.display = "none";
+    dotEl.style.display = "none";
+    depLab.textContent = "";
+    depLab.style.display = "none";
+  }
+  if (any && b.dep && r.dep && (b.dep - r.dep >= 5)) {
+    gLab.setAttribute("x", (bzx + 8).toFixed(1));
+    gLab.textContent = b.dep + "세";
+    gLab.style.display = "";
+  } else {
+    gLab.textContent = "";
+    gLab.style.display = "none";
+  }
+
+  /* Event marks, bands, and cards */
+  var allOn = true, id, ev, rng, mx, my, bw, bx, labTxt, planLast, lateRet, barEl, labEl, empEl, boxEl, putEl, cardEl;
+  for (i = 0; i < D87.ORDER.length; i++) {
+    id = D87.ORDER[i];
+    ev = S.ev[id];
+    rng = D87.RNG.ev[id];
+    if (!ev.on) { allOn = false; }
+
+    /* Card state */
+    cardEl = el("card-" + id);
+    cardEl.classList.toggle("is-on", !!ev.on);
+    putEl = el("put-" + id);
+    putEl.textContent = ev.on ? "빼기" : "놓기";
+    putEl.classList.toggle("btn-pri", !!ev.on);
+    putEl.classList.toggle("btn-sec", !ev.on);
+    el("minus-" + id).disabled = (ev.age <= rng.min);
+    el("plus-" + id).disabled = (ev.age >= rng.max);
+    boxEl = el("box-" + id);
+    if (document.activeElement !== boxEl && !boxEl.classList.contains("bad")) {
+      boxEl.value = String(ev.age);
+    }
+
+    /* Mark & band */
+    barEl = el("bar-" + id);
+    labEl = el("lab-" + id);
+    empEl = el("empty-" + id);
+    if (ev.on) {
+      mx = X(ev.age);
+      my = Y(Math.max(r.bal[ev.age], 0), topV);
+      el("ml-" + id).setAttribute("x1", mx.toFixed(1));
+      el("ml-" + id).setAttribute("x2", mx.toFixed(1));
+      el("ml-" + id).setAttribute("y1", my.toFixed(1));
+      el("ml-" + id).setAttribute("y2", String(BAND_Y[id]));
+      el("mc-" + id).setAttribute("cx", mx.toFixed(1));
+      el("mc-" + id).setAttribute("cy", my.toFixed(1));
+      el("mark-" + id).style.display = "";
+
+      bx = mx;
+      lateRet = false;
+      if (id === "kid2") {
+        bw = D87.C.K2_YEARS * 12.5;
+        labTxt = ev.age + "세부터 22년 · 월 60만 원";
+      } else if (id === "care") {
+        bw = D87.C.CARE_YEARS * 12.5;
+        labTxt = ev.age + "세부터 5년 · 월 150만 원";
+      } else {
+        planLast = (ev.who === 1) ? S.now.ret1 : (S.now.ret2 + D87.C.GAP);
+        if (ev.age <= planLast) {
+          bw = (Math.min(100, planLast + 1) - ev.age) * 12.5;
+          labTxt = ev.age + "세부터 · " + (planLast - ev.age + 1) + "년 일찍";
+        } else {
+          lateRet = true;
+          bw = 6.0;
+          labTxt = "원래 그만두는 나이 뒤라 달라지지 않습니다";
+        }
+      }
+
+      barEl.setAttribute("x", bx.toFixed(1));
+      barEl.setAttribute("width", bw.toFixed(1));
+      barEl.setAttribute("fill", lateRet ? "none" : "var(--ink)");
+      barEl.setAttribute("stroke", lateRet ? "var(--ink)" : "none");
+      barEl.setAttribute("stroke-width", lateRet ? "1.5" : "0");
+      barEl.style.display = "";
+
+      labEl.setAttribute("x", (bx + bw + 8).toFixed(1));
+      labEl.textContent = labTxt;
+      labEl.style.display = "";
+      empEl.style.display = "none";
+    } else {
+      el("mark-" + id).style.display = "none";
+      barEl.style.display = "none";
+      labEl.textContent = "";
+      labEl.style.display = "none";
+      empEl.style.display = "";
+    }
+  }
+
+  /* Who toggle */
+  el("who1").setAttribute("aria-pressed", S.ev.retire.who === 1 ? "true" : "false");
+  el("who1").classList.toggle("is-on", S.ev.retire.who === 1);
+  el("who2").setAttribute("aria-pressed", S.ev.retire.who === 2 ? "true" : "false");
+  el("who2").classList.toggle("is-on", S.ev.retire.who === 2);
+
+  /* Demo & Reset buttons */
+  var demoEl = el("demo");
+  demoEl.disabled = allOn;
+  demoEl.textContent = allOn ? "예시를 다 놓았습니다" : "다음 예시 놓기";
+  var resetEl = el("reset");
+  resetEl.textContent = S.armed === "reset" ? "한 번 더 누르면 되돌립니다" : "처음으로";
+  resetEl.classList.toggle("is-armed", S.armed === "reset");
+
+  /* Assumptions */
+  el("ror-val").textContent = (S.as.ror / 10).toFixed(1) + "%";
+  el("inf-val").textContent = (S.as.inf / 10).toFixed(1) + "%";
+  el("after-val").textContent = S.as.after + "%";
+  el("ror-minus").disabled = (S.as.ror <= D87.RNG.as.ror.min);
+  el("ror-plus").disabled = (S.as.ror >= D87.RNG.as.ror.max);
+  el("inf-minus").disabled = (S.as.inf <= D87.RNG.as.inf.min);
+  el("inf-plus").disabled = (S.as.inf >= D87.RNG.as.inf.max);
+  el("after-minus").disabled = (S.as.after <= D87.RNG.as.after.min);
+  el("after-plus").disabled = (S.as.after >= D87.RNG.as.after.max);
+
+  /* One-shot animations (skipped in ph-lite / PH.still()) */
+  if (anim && !PH.still()) {
+    if (dB) { D87.replay(cB, "anim-draw"); }
+    if (r.dep !== lastState.dep) { D87.replay(ageEl, "anim-rise"); }
+    if (oldText && oldText !== lastState.old) { D87.replay(oldEl, "anim-fade"); }
+    if (any && !lastState.any) { D87.replay(ghostEl, "anim-fade"); }
+    if (animEvId && S.ev[animEvId].on) { D87.replay(el("bar-" + animEvId), "anim-bar"); }
+  }
+  lastState.dep = r.dep;
+  lastState.any = any;
+  lastState.old = oldText;
+}
+
+/* Actions */
+function toggleEvent(id) {
+  disarm();
+  var ev = S.ev[id];
+  ev.on = ev.on ? 0 : 1;
+  S.cut = Math.max(36, ev.age - 1);
+  saveEv();
+  render(true, ev.on ? id : null);
+}
+
+function placeEvent(id, age) {
+  if (!S.ev[id]) { return; }
+  disarm();
+  var rng = D87.RNG.ev[id];
+  var next = clamp(Math.round(Number(age)), rng.min, rng.max);
+  var prev = S.ev[id].on ? S.ev[id].age : next;
+  S.ev[id].age = next;
+  S.ev[id].on = 1;
+  S.cut = Math.max(36, Math.min(prev, next) - 1);
+  var boxEl = el("box-" + id);
+  boxEl.classList.remove("bad");
+  boxEl.value = String(next);
+  saveEv();
+  render(true, id);
+}
+
+function stepEventAge(id, delta) {
+  disarm();
+  var rng = D87.RNG.ev[id];
+  var oldAge = S.ev[id].age;
+  var next = clamp(oldAge + delta, rng.min, rng.max);
+  if (next === oldAge) { return; }
+  S.ev[id].age = next;
+  var boxEl = el("box-" + id);
+  boxEl.classList.remove("bad");
+  boxEl.value = String(next);
+  if (S.ev[id].on) { S.cut = Math.max(36, Math.min(oldAge, next) - 1); }
+  saveEv();
+  render(!!S.ev[id].on, S.ev[id].on ? id : null);
+}
+
+function setWho(n) {
+  disarm();
+  var next = (n === 2) ? 2 : 1;
+  if (S.ev.retire.who === next) { return; }
+  S.ev.retire.who = next;
+  if (S.ev.retire.on) { S.cut = Math.max(36, S.ev.retire.age - 1); }
+  saveEv();
+  render(!!S.ev.retire.on, S.ev.retire.on ? "retire" : null);
+}
+
+function setAssumption(k, val) {
+  if (!D87.RNG.as[k]) { return; }
+  disarm();
+  var rng = D87.RNG.as[k];
+  var next = clamp(Math.round(Number(val)), rng.min, rng.max);
+  if (S.as[k] === next) { return; }
+  S.as[k] = next;
+  S.cut = 36;
+  saveAs();
+  render(true, null);
+}
+
+function doReset() {
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render(false, null);
+    if (!PH.still()) { PH.wait(4000, disarm); }
+    return;
+  }
+  S.armed = "";
+  S.ev = D87.fixEv(null);
+  S.as = D87.fixAs(null);
+  S.cut = 36;
+  hideDragUI();
+  for (var i = 0; i < D87.ORDER.length; i++) {
+    var id = D87.ORDER[i];
+    var bx = el("box-" + id);
+    bx.classList.remove("bad");
+    bx.value = String(S.ev[id].age);
+  }
+  PH.keep("ev", null);
+  PH.keep("as", null);
+  shSet("ev", S.ev);
+  shSet("as", S.as);
+  render(false, null);
+}
+
+/* Wire card controls */
+(function () {
+  var i, id;
+  function bindEv(evId) {
+    el("put-" + evId).addEventListener("click", function () { toggleEvent(evId); });
+    el("minus-" + evId).addEventListener("click", function () { stepEventAge(evId, -1); });
+    el("plus-" + evId).addEventListener("click", function () { stepEventAge(evId, 1); });
+    var box = el("box-" + evId);
+    box.addEventListener("input", function () {
+      var raw = box.value.trim(), rng = D87.RNG.ev[evId];
+      if (/^-?\d+$/.test(raw)) {
+        var num = Number(raw);
+        if (num >= rng.min && num <= rng.max) {
+          box.classList.remove("bad");
+          var oldAge = S.ev[evId].age;
+          S.ev[evId].age = num;
+          if (S.ev[evId].on) { S.cut = Math.max(36, Math.min(oldAge, num) - 1); }
+          saveEv();
+          render(!!S.ev[evId].on, S.ev[evId].on ? evId : null);
+          return;
+        }
+      }
+      box.classList.add("bad");
+    });
+    function syncBox() {
+      box.classList.remove("bad");
+      box.value = String(S.ev[evId].age);
+    }
+    box.addEventListener("change", syncBox);
+    box.addEventListener("blur", syncBox);
+  }
+  for (i = 0; i < D87.ORDER.length; i++) {
+    id = D87.ORDER[i];
+    bindEv(id);
+  }
+
+  el("who1").addEventListener("click", function () { setWho(1); });
+  el("who2").addEventListener("click", function () { setWho(2); });
+
+  el("demo").addEventListener("click", function () {
+    disarm();
+    for (var j = 0; j < D87.ORDER.length; j++) {
+      var k = D87.ORDER[j];
+      if (!S.ev[k].on) {
+        toggleEvent(k);
+        return;
+      }
+    }
+  });
+
+  el("reset").addEventListener("click", function (e) {
+    e.stopPropagation();
+    doReset();
+  });
+
+  document.addEventListener("click", function (e) {
+    if (S.armed && e.target !== el("reset") && !el("reset").contains(e.target)) {
+      disarm();
+    }
+  });
+
+  /* Assumption steppers */
+  var asKeys = ["ror", "inf", "after"];
+  function bindAs(k) {
+    var step = D87.RNG.as[k].step;
+    el(k + "-minus").addEventListener("click", function () { setAssumption(k, S.as[k] - step); });
+    el(k + "-plus").addEventListener("click", function () { setAssumption(k, S.as[k] + step); });
+  }
+  for (i = 0; i < asKeys.length; i++) { bindAs(asKeys[i]); }
+}());
+
+/* Pointer drag: card grab -> chart */
+function showDragPreview(id, x, y) {
+  var chip = el("chip"), guide = el("guide"), rng = D87.RNG.ev[id];
+  for (var i = 0; i < D87.ORDER.length; i++) {
+    el("card-" + D87.ORDER[i]).classList.toggle("is-dragging", D87.ORDER[i] === id);
+  }
+  chip.style.display = "flex";
+  chip.style.transform = "translate3d(" + (x - 66).toFixed(1) + "px," + (y - 20).toFixed(1) + "px,0)";
+  if (inDropZone(x, y)) {
+    var age = clamp(D87.ageAt(x), rng.min, rng.max);
+    var gx = X(age).toFixed(1);
+    guide.setAttribute("x1", gx);
+    guide.setAttribute("x2", gx);
+    guide.style.display = "";
+    chip.textContent = SHORT[id] + " " + age + "세";
+  } else {
+    guide.style.display = "none";
+    chip.textContent = SHORT[id];
+  }
+}
+
+(function () {
+  var grabs = document.querySelectorAll(".grab"), i;
+  for (i = 0; i < grabs.length; i++) {
+    (function (g) {
+      var id = g.getAttribute("data-ev");
+      g.addEventListener("pointerdown", function (e) {
+        if (e.button !== undefined && e.button !== 0) { return; }
+        disarm();
+        S.drag = { id: id, x0: e.clientX, y0: e.clientY, live: false };
+        try { g.setPointerCapture(e.pointerId); } catch (err) { }
+      });
+    }(grabs[i]));
+  }
+
+  /* Band bar horizontal drag */
+  var bars = document.querySelectorAll(".band-bar");
+  for (i = 0; i < bars.length; i++) {
+    (function (bar) {
+      var id = bar.getAttribute("data-ev");
+      bar.addEventListener("pointerdown", function (e) {
+        if (!S.ev[id].on) { return; }
+        disarm();
+        S.barDrag = { id: id, x0: e.clientX, age0: S.ev[id].age, moved: false };
+        try { bar.setPointerCapture(e.pointerId); } catch (err) { }
+      });
+    }(bars[i]));
+  }
+
+  window.addEventListener("pointermove", function (e) {
+    if (S.drag) {
+      var dx = e.clientX - S.drag.x0, dy = e.clientY - S.drag.y0;
+      if (!S.drag.live && (dx * dx + dy * dy > 36)) {
+        S.drag.live = true;
+      }
+      if (S.drag.live) {
+        showDragPreview(S.drag.id, e.clientX, e.clientY);
+      }
+      return;
+    }
+    if (S.barDrag) {
+      var bid = S.barDrag.id;
+      var rng = D87.RNG.ev[bid];
+      var next = clamp(S.barDrag.age0 + Math.round((e.clientX - S.barDrag.x0) / 12.5), rng.min, rng.max);
+      if (next !== S.ev[bid].age) {
+        S.barDrag.moved = true;
+        S.ev[bid].age = next;
+        S.cut = 36;
+        var bx = el("box-" + bid);
+        bx.classList.remove("bad");
+        bx.value = String(next);
+        render(false, null);
+      }
+    }
+  });
+
+  function finishDrag(e, commit) {
+    if (S.drag) {
+      var dragInfo = S.drag;
+      S.drag = null;
+      hideDragUI();
+      if (commit && dragInfo.live && inDropZone(e.clientX, e.clientY)) {
+        D87.drop(dragInfo.id, e.clientX, e.clientY);
+      }
+    }
+    if (S.barDrag) {
+      var moved = S.barDrag.moved;
+      S.barDrag = null;
+      if (moved) { saveEv(); }
+    }
+  }
+
+  window.addEventListener("pointerup", function (e) { finishDrag(e, true); });
+  window.addEventListener("pointercancel", function (e) { finishDrag(e, false); });
+}());
+
+/* Slide-2 D87 API */
+D87.probe = function () {
+  var b = D87.run(S.now, S.as, NOEV, NOLV);
+  var r = D87.run(S.now, S.as, S.ev, NOLV);
+  return "dep=" + r.dep + " base=" + b.dep + " ev=" + D87.evKey(S.ev) + " end=" + r.end;
+};
+
+D87.scale = function () {
+  var b = D87.run(S.now, S.as, NOEV, NOLV);
+  return "as=" + D87.asKey(S.as) + " top=" + D87.top(b.peak, 0.7);
+};
+
+D87.say = function () {
+  return D87.t("old") + ">" + D87.t("age") + D87.t("unit") + " / " + D87.t("sub");
+};
+
+D87.place = function (id, age) { placeEvent(id, age); };
+D87.who = function (n) { D87.tap(n === 2 ? "who2" : "who1"); };
+D87.setAs = function (k, v) { setAssumption(k, v); };
+D87.ageAt = function (x) { return Math.round(36 + (x - 380) / 12.5); };
+
+D87.dragAt = function (id, x, y) {
+  if (!S.ev[id]) { return; }
+  showDragPreview(id, x, y);
+};
+
+D87.drop = function (id, x, y) {
+  hideDragUI();
+  if (!S.ev[id] || !inDropZone(x, y)) { return; }
+  var rng = D87.RNG.ev[id];
+  placeEvent(id, clamp(D87.ageAt(x), rng.min, rng.max));
+};
+
+D87.feed = function (o) {
+  o = o || {};
+  if (o.now) {
+    var mNow = Object.assign({}, D87.DEF.now, o.now);
+    shSet("now", D87.fixNow(mNow));
+  }
+  var v = shGet("now", null);
+  if (v) { S.now = D87.fixNow(v); }
+  S.cut = 36;
+  render(false, null);
+};
+
+/* Lifecycle */
+PH.onShow(function () {
+  var v = shGet("now", null);
+  if (v) { S.now = D87.fixNow(v); }
+  render(false, null);
+});
+
+PH.onHide(function () {
+  disarm();
+  S.drag = null;
+  S.barDrag = null;
+  hideDragUI();
+});
+
+render(false, null);
+</script>
+</body>
+</html>

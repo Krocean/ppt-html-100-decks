@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>화면 둘러보기: 주문 목록</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-bar {
+    height: 46px;
+    flex: 0 0 46px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .s3-flts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s3-flt {
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 4px;
+    border: 2px solid var(--o-line-strong);
+    background: var(--o-surface);
+    color: var(--o-ink);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .s3-flt.is-on {
+    background: var(--o-navy);
+    border-color: var(--o-navy);
+    color: #FCD34D;
+  }
+  .s3-hint {
+    font-size: 18px;
+    color: var(--o-ink2);
+    font-weight: 500;
+  }
+
+  .s3-grid {
+    display: grid;
+    grid-template-columns: 764px 452px;
+    gap: 16px;
+    height: 522px;
+  }
+  .s3-list-wrap {
+    height: 522px;
+    overflow: hidden;
+  }
+  .s3-table th {
+    padding: 10px 10px;
+  }
+  .s3-table td {
+    padding: 12px 10px;
+  }
+  .s3-row {
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .s3-row:hover td {
+    background: #F8FAFC;
+  }
+  .s3-row.is-on td {
+    background: var(--o-blue-soft);
+    color: var(--o-blue-ink);
+    font-weight: 700;
+  }
+  .s3-row.is-on td:first-child {
+    box-shadow: inset 5px 0 0 var(--o-blue);
+  }
+  .s3-open-link {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    font-weight: 700;
+    color: var(--o-blue);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .s3-row.is-on .s3-open-link {
+    color: var(--o-blue-ink);
+  }
+
+  .s3-drawer {
+    height: 522px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .s3-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--o-line);
+  }
+  .s3-drawer-head h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .s3-guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .s3-guide-item {
+    background: var(--o-bg);
+    border: 1px solid var(--o-line);
+    border-left: 5px solid var(--o-blue);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 18px;
+  }
+  .s3-guide-item strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--o-ink);
+  }
+  .s3-kv {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 4px 10px;
+    font-size: 18px;
+    margin: 0;
+  }
+  .s3-kv dt {
+    color: var(--o-ink2);
+    font-weight: 700;
+  }
+  .s3-kv dd {
+    margin: 0;
+    color: var(--o-ink);
+    font-weight: 500;
+  }
+  .s3-mini-tbl th, .s3-mini-tbl td {
+    padding: 5px 6px;
+    font-size: 18px;
+  }
+  .s3-drawer-foot {
+    margin-top: auto;
+    background: var(--o-disabled-bg);
+    color: var(--o-ink2);
+    border: 1px solid var(--o-line);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<div class="oms-shell">
+  <header class="oms-topbar">
+    <div class="oms-brand-wrap">
+      <span class="oms-brand"><i class="oms-brand-sq"></i>살림OMS</span>
+      <span class="oms-sandbox-pill">연습 환경 · 실고객 미연동</span>
+    </div>
+    <nav class="oms-nav-tabs" aria-label="화면 구분">
+      <span class="oms-nav-tab is-on">주문 목록</span>
+      <span class="oms-nav-tab" id="tabDetail">주문 상세</span>
+      <span class="oms-nav-tab">부분 환불</span>
+    </nav>
+    <span class="oms-chrome-meta">03 / 11</span>
+  </header>
+
+  <div class="oms-titlebar">
+    <h1>주문 목록을 직접 눌러 주문 상세 서랍을 열어 봅니다</h1>
+    <div class="oms-title-actions">
+      <button type="button" class="o-btn o-btn-sm o-btn-ghost ph-hot" id="resetBtn">초기화</button>
+    </div>
+  </div>
+
+  <main class="oms-main">
+    <div class="s3-bar">
+      <div class="s3-flts">
+        <button type="button" class="s3-flt ph-hot is-on" id="fltAll" data-flt="all">전체 (6)</button>
+        <button type="button" class="s3-flt ph-hot" id="fltPrep" data-flt="prep">결제·준비 (2)</button>
+        <button type="button" class="s3-flt ph-hot" id="fltShip" data-flt="ship">출고·배송 (2)</button>
+        <button type="button" class="s3-flt ph-hot" id="fltDone" data-flt="done">배송완료 (2)</button>
+      </div>
+      <span class="s3-hint">표의 한 줄을 누르면 오른쪽에 주문 상세가 열립니다.</span>
+    </div>
+
+    <div class="s3-grid">
+      <section class="o-panel s3-list-wrap">
+        <table class="o-table s3-table">
+          <thead>
+            <tr>
+              <th style="width:182px;">주문번호</th>
+              <th style="width:88px;">고객명</th>
+              <th style="width:242px;">대표 상품</th>
+              <th class="num" style="width:128px;">결제금액</th>
+              <th style="width:122px;">상태</th>
+            </tr>
+          </thead>
+          <tbody id="ordBody"></tbody>
+        </table>
+      </section>
+
+      <aside class="o-panel s3-drawer" id="drawer"></aside>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var S = { flt: "all", sel: "" };
+
+function filteredOrders() {
+  var list = O62.DATA.orders, out = [], i;
+  for (i = 0; i < list.length; i++) {
+    if (S.flt === "all" || list[i].group === S.flt) { out.push(list[i]); }
+  }
+  return out;
+}
+
+function rowIdOf(ordId) {
+  return "row" + ordId.slice(-3);
+}
+
+function render() {
+  var flts = ["all", "prep", "ship", "done"], i, btn;
+  var ids = { all: "fltAll", prep: "fltPrep", ship: "fltShip", done: "fltDone" };
+  for (i = 0; i < flts.length; i++) {
+    btn = document.getElementById(ids[flts[i]]);
+    btn.className = "s3-flt ph-hot" + (S.flt === flts[i] ? " is-on" : "");
+  }
+
+  var rows = filteredOrders();
+  var foundSel = false;
+  for (i = 0; i < rows.length; i++) {
+    if (rows[i].id === S.sel) { foundSel = true; break; }
+  }
+  if (!foundSel) { S.sel = ""; }
+
+  var tbody = document.getElementById("ordBody");
+  var html = "", o, firstItem, extra;
+  for (i = 0; i < rows.length; i++) {
+    o = rows[i];
+    firstItem = o.items[0].name;
+    extra = o.items.length > 1 ? " 외 " + (o.items.length - 1) + "건" : "";
+    html += "<tr class='s3-row ph-hot" + (S.sel === o.id ? " is-on" : "") + "' id='" + rowIdOf(o.id) + "' data-id='" + o.id + "'>" +
+      "<td class='oms-num'><button type='button' class='s3-open-link'>" + o.id + "</button></td>" +
+      "<td>" + o.name + "</td>" +
+      "<td>" + firstItem + extra + "</td>" +
+      "<td class='num'>" + O62.fmtWon(o.paid) + "</td>" +
+      "<td><span class='" + O62.statusBadgeClass(o.status) + "'>" + o.status + "</span></td>" +
+      "</tr>";
+  }
+  tbody.innerHTML = html;
+
+  document.getElementById("tabDetail").className = "oms-nav-tab" + (S.sel ? " is-on" : "");
+  var drawer = document.getElementById("drawer");
+  if (!S.sel) {
+    drawer.innerHTML =
+      "<div class='s3-drawer-head'><h2>주문 상세 서랍</h2><span class='o-badge o-badge-gray'>미선택</span></div>" +
+      "<div class='s3-guide-list'>" +
+      "<div class='s3-guide-item'><strong>1. 고객·연락처 확인 구역</strong>성함과 마스킹된 연락처 끝 4자리를 대조합니다.</div>" +
+      "<div class='s3-guide-item'><strong>2. 품목·결제 금액 구역</strong>상품별 단가와 배송비, 총 결제액을 확인합니다.</div>" +
+      "<div class='s3-guide-item'><strong>3. 배송 상태 구역</strong>출고 전·후에 따라 배송지 변경 가능 여부가 갈립니다.</div>" +
+      "</div>" +
+      "<div class='s3-drawer-foot'>왼쪽 표에서 아무 주문이나 눌러 구조를 확인해 보세요.</div>";
+    return;
+  }
+
+  var cur = O62.getOrder(S.sel);
+  var itemRows = "";
+  for (i = 0; i < cur.items.length; i++) {
+    itemRows += "<tr><td>" + cur.items[i].name + "</td><td class='num'>" + O62.fmtWon(cur.items[i].price) + "</td></tr>";
+  }
+  itemRows += "<tr><td>배송비</td><td class='num'>" + O62.fmtWon(cur.shipFee) + "</td></tr>";
+
+  drawer.innerHTML =
+    "<div class='s3-drawer-head'><h2 class='oms-num'>" + cur.id + "</h2><span class='" + O62.statusBadgeClass(cur.status) + "'>" + cur.status + "</span></div>" +
+    "<dl class='s3-kv'>" +
+    "<dt>고객명</dt><dd>" + cur.name + " (" + cur.phoneMask + ")</dd>" +
+    "<dt>결제수단</dt><dd>" + cur.payMethod + "</dd>" +
+    "<dt>배송지</dt><dd>" + cur.addr + "</dd>" +
+    "</dl>" +
+    "<table class='o-table s3-mini-tbl'>" +
+    "<thead><tr><th>품목</th><th class='num'>금액</th></tr></thead>" +
+    "<tbody>" + itemRows + "</tbody>" +
+    "<tfoot><tr><td>총 결제금액</td><td class='num'>" + O62.fmtWon(cur.paid) + "</td></tr></tfoot>" +
+    "</table>" +
+    "<div class='s3-drawer-foot'>둘러보기 전용 화면입니다. 실제 처리는 4장부터 시작합니다.</div>";
+}
+
+document.getElementById("ordBody").addEventListener("click", function (e) {
+  var tr = e.target.closest("tr[data-id]");
+  if (!tr) { return; }
+  S.sel = tr.getAttribute("data-id");
+  render();
+});
+
+document.getElementById("fltAll").addEventListener("click", function () { S.flt = "all"; render(); });
+document.getElementById("fltPrep").addEventListener("click", function () { S.flt = "prep"; render(); });
+document.getElementById("fltShip").addEventListener("click", function () { S.flt = "ship"; render(); });
+document.getElementById("fltDone").addEventListener("click", function () { S.flt = "done"; render(); });
+document.getElementById("resetBtn").addEventListener("click", function () { S.flt = "all"; S.sel = ""; render(); });
+
+window.go = function (opt) {
+  if (opt && opt.flt) { S.flt = opt.flt; }
+  if (opt && opt.hasOwnProperty("sel")) { S.sel = opt.sel; }
+  render();
+};
+window.zero = function () { S.flt = "all"; S.sel = ""; render(); };
+window.probe = function () {
+  return "flt=" + S.flt + ";rows=" + filteredOrders().length + ";sel=" + S.sel;
+};
+
+render();
+</script>
+</body>
+</html>

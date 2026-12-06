@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>청구액 계산: 증거대로 4,398만 원 대 피고 주장 2,904만 원</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .calc-bar {
+    position: absolute;
+    left: 72px;
+    top: 106px;
+    width: 1180px;
+    height: 54px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .bar-grp {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bar-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-navy);
+    white-space: nowrap;
+  }
+
+  .day-read {
+    display: inline-block;
+    min-width: 58px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--d-crimson);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calc-grid {
+    position: absolute;
+    left: 72px;
+    top: 174px;
+    width: 1180px;
+    height: 392px;
+    display: flex;
+    gap: 32px;
+  }
+
+  .calc-card {
+    flex: 1 1 0;
+    background: var(--d-surface);
+    border: 2px solid var(--d-plaintiff);
+    border-top: 8px solid var(--d-plaintiff);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .calc-card.is-def {
+    border-color: var(--d-crimson);
+    border-top-color: var(--d-crimson);
+  }
+
+  .calc-card-h {
+    font-family: var(--d-serif);
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--d-plaintiff);
+    margin-bottom: 10px;
+  }
+
+  .calc-card.is-def .calc-card-h {
+    color: var(--d-crimson);
+  }
+
+  .calc-tbl {
+    width: 100%;
+  }
+
+  .calc-tbl td {
+    padding: 8px 2px;
+    border-bottom: 1px solid var(--d-line);
+    font-size: 18px;
+  }
+
+  .calc-tbl td:first-child {
+    white-space: nowrap;
+  }
+
+  .calc-tbl td.r {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .calc-tbl td.neg {
+    color: var(--d-crimson);
+  }
+
+  .calc-tot {
+    border-top: 2px solid var(--d-navy);
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .calc-tot-l {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink2);
+  }
+
+  .calc-tot-v {
+    font-family: var(--d-serif);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--d-plaintiff);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calc-card.is-def .calc-tot-v {
+    color: var(--d-crimson);
+  }
+
+  .diff-band {
+    position: absolute;
+    left: 72px;
+    top: 580px;
+    width: 1180px;
+    height: 66px;
+    background: var(--d-navy);
+    color: #FFFFFF;
+    padding: 0 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .diff-left {
+    font-size: 19px;
+    color: #E2E8F0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .diff-left b {
+    color: #FFFFFF;
+  }
+
+  .diff-val {
+    font-family: var(--d-serif);
+    font-size: 30px;
+    font-weight: 700;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calc-note {
+    position: absolute;
+    left: 72px;
+    top: 660px;
+    width: 1180px;
+    font-size: 18px;
+    color: var(--d-ink2);
+  }
+</style>
+</head>
+<body>
+  <header class="doc-head">
+    <div class="doc-head-left">
+      <div class="doc-kicker">2025가단48102 용역대금 · Ⅴ. 청구액 산출 대조 (변론기일 2025. 10. 16. 기준)</div>
+      <h1 class="doc-title">증거대로 43,981,478원 대 피고 주장 29,040,218원 — 차액 14,941,260원</h1>
+    </div>
+    <div class="doc-head-right">
+      <span class="doc-badge is-plaintiff">일할 계산</span>
+    </div>
+  </header>
+
+  <section class="calc-bar" aria-label="계산 조건 전환">
+    <div class="bar-grp">
+      <button id="rate-split" class="is-plaintiff is-active" type="button" data-rate="split">약정 6% + 예시 12%</button>
+      <button id="rate-flat6" class="is-plaintiff" type="button" data-rate="flat6">전 구간 약정 6%</button>
+    </div>
+    <div class="bar-grp">
+      <span class="bar-lbl">가정 지체일수:</span>
+      <button id="day-0" type="button">0일(증거)</button>
+      <button id="day-minus" type="button">−5일</button>
+      <b id="day-val" class="day-read">50일</b>
+      <button id="day-plus" type="button">+5일</button>
+      <button id="day-50" type="button">50일(피고)</button>
+      <button id="btn-reset-12" type="button">처음으로</button>
+    </div>
+  </section>
+
+  <main class="calc-grid">
+    <article class="calc-card">
+      <div>
+        <div class="calc-card-h">증거대로 (원고 청구 · 3.28. 완성 · 지체 0일)</div>
+        <table class="calc-tbl">
+          <tr><td>미지급 잔금 원금 (총액 1.4억의 30%)</td><td class="r">42,000,000원</td></tr>
+          <tr><td>지체상금 공제 (지체 0일 × 280,000원)</td><td class="r">0원</td></tr>
+          <tr><td id="p-lbl1">지연손해금 구간 1 (4.11.~7.10., 91일·연 6%)</td><td id="p-int1" class="r">628,273원</td></tr>
+          <tr><td id="p-lbl2">지연손해금 구간 2 (7.11.~10.16., 98일·예시 12%)</td><td id="p-int2" class="r">1,353,205원</td></tr>
+          <tr><td>지연손해금 소계 (189일)</td><td id="p-intsum" class="r">1,981,478원</td></tr>
+        </table>
+      </div>
+      <div class="calc-tot">
+        <span class="calc-tot-l">변론기일 기준 총 청구액</span>
+        <span id="p-total" class="calc-tot-v">43,981,478원</span>
+      </div>
+    </article>
+
+    <article class="calc-card is-def">
+      <div>
+        <div id="d-head" class="calc-card-h">피고 주장 (5.20. 완성 가정 · 지체 50일 공제)</div>
+        <table class="calc-tbl">
+          <tr><td>잔금 원금 (공제 전)</td><td class="r">42,000,000원</td></tr>
+          <tr><td id="d-pen-lbl">지체상금 공제 (50일 × 280,000원)</td><td id="d-pen" class="r neg">-14,000,000원</td></tr>
+          <tr><td>공제 후 잔금 원금</td><td id="d-prin" class="r">28,000,000원</td></tr>
+          <tr><td id="d-lbl1">지연손해금 구간 1 (6.11.~7.10., 30일·연 6%)</td><td id="d-int1" class="r">138,082원</td></tr>
+          <tr><td id="d-lbl2">지연손해금 구간 2 (7.11.~10.16., 98일·예시 12%)</td><td id="d-int2" class="r">902,136원</td></tr>
+        </table>
+      </div>
+      <div class="calc-tot">
+        <span class="calc-tot-l">변론기일 기준 산출액</span>
+        <span id="d-total" class="calc-tot-v">29,040,218원</span>
+      </div>
+    </article>
+  </main>
+
+  <section class="diff-band">
+    <div class="diff-left">두 주장의 차액 (원금 차액 <b id="diff-prin">14,000,000원</b> + 지연손해금 차액 <b id="diff-int">941,260원</b>)</div>
+    <div id="diff-total" class="diff-val">14,941,260원</div>
+  </section>
+
+  <footer class="calc-note">※ 변론기일(2025. 10. 16.) 기준 일할 계산(연 365일, 원 미만 버림). 적용 이율과 계약 금액은 변론 예시를 위해 지어낸 수치입니다.</footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D84.renderSpine(12);
+
+var S = {
+  rate: PH.kept("s12_rate", "split"),
+  days: PH.kept("s12_days", 50)
+};
+if (S.rate !== "split" && S.rate !== "flat6") { S.rate = "split"; }
+S.days = Math.max(0, Math.min(50, Math.round(Number(S.days) || 0)));
+
+function render() {
+  var r = D84.calc(S.days, S.rate);
+  var isSplit = S.rate === "split";
+  var rate2Txt = isSplit ? "예시 12%" : "연 6%";
+
+  document.getElementById("rate-split").classList.toggle("is-active", isSplit);
+  document.getElementById("rate-flat6").classList.toggle("is-active", !isSplit);
+  document.getElementById("day-val").textContent = r.days + "일";
+  document.getElementById("day-minus").disabled = r.days <= 0;
+  document.getElementById("day-plus").disabled = r.days >= 50;
+
+  document.getElementById("p-lbl2").textContent = "지연손해금 구간 2 (7.11.~10.16., 98일·" + rate2Txt + ")";
+  document.getElementById("p-int1").textContent = D84.fmtWon(r.p.int1);
+  document.getElementById("p-int2").textContent = D84.fmtWon(r.p.int2);
+  document.getElementById("p-intsum").textContent = D84.fmtWon(r.p.intSum);
+  document.getElementById("p-total").textContent = D84.fmtWon(r.p.total);
+
+  document.getElementById("d-head").textContent = r.days === 0
+    ? "지체 0일 적용 시 (원고 청구와 일치)"
+    : "피고 주장 반영 (지체 " + r.days + "일 공제)";
+  document.getElementById("d-pen-lbl").textContent = "지체상금 공제 (" + r.days + "일 × 280,000원)";
+  document.getElementById("d-pen").textContent = r.d.penalty > 0 ? ("-" + D84.fmtWon(r.d.penalty)) : "0원";
+  document.getElementById("d-prin").textContent = D84.fmtWon(r.d.prin);
+  document.getElementById("d-lbl1").textContent = "지연손해금 구간 1 (" + r.d.dueLabel + ", " + r.d.d1 + "일·연 6%)";
+  document.getElementById("d-lbl2").textContent = "지연손해금 구간 2 (7.11.~10.16., 98일·" + rate2Txt + ")";
+  document.getElementById("d-int1").textContent = D84.fmtWon(r.d.int1);
+  document.getElementById("d-int2").textContent = D84.fmtWon(r.d.int2);
+  document.getElementById("d-total").textContent = D84.fmtWon(r.d.total);
+
+  document.getElementById("diff-prin").textContent = D84.fmtWon(r.diff.prin);
+  document.getElementById("diff-int").textContent = D84.fmtWon(r.diff.intSum);
+  document.getElementById("diff-total").textContent = D84.fmtWon(r.diff.total);
+}
+
+function setDays(v) {
+  S.days = Math.max(0, Math.min(50, v));
+  PH.keep("s12_days", S.days);
+  render();
+}
+
+document.getElementById("rate-split").addEventListener("click", function () {
+  S.rate = "split"; PH.keep("s12_rate", S.rate); render();
+});
+document.getElementById("rate-flat6").addEventListener("click", function () {
+  S.rate = "flat6"; PH.keep("s12_rate", S.rate); render();
+});
+document.getElementById("day-0").addEventListener("click", function () { setDays(0); });
+document.getElementById("day-50").addEventListener("click", function () { setDays(50); });
+document.getElementById("day-minus").addEventListener("click", function () { setDays(S.days - 5); });
+document.getElementById("day-plus").addEventListener("click", function () { setDays(S.days + 5); });
+document.getElementById("btn-reset-12").addEventListener("click", function () {
+  S.rate = "split"; S.days = 50;
+  PH.keep("s12_rate", null); PH.keep("s12_days", null);
+  render();
+});
+
+PH.onShow(function () {
+  S.rate = PH.kept("s12_rate", S.rate);
+  S.days = PH.kept("s12_days", S.days);
+  render();
+});
+
+D84.probe = function () {
+  return "rate=" + S.rate + ";days=" + S.days +
+    ";p=" + document.getElementById("p-total").textContent +
+    ";d=" + document.getElementById("d-total").textContent +
+    ";diff=" + document.getElementById("diff-total").textContent;
+};
+
+D84.zero = function () {
+  S.rate = "split"; S.days = 50;
+  PH.keep("s12_rate", null); PH.keep("s12_days", null);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

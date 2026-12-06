@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>첫째 길: 진로를 정한 학생의 노선</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .st-detail {
+    color: var(--d-ink2);
+    font-size: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+</head>
+<body>
+<header class="tr-head">
+  <div class="tr-head-left">
+    <span class="tr-num">03</span>
+    <h1 class="tr-title">희망 계열을 누르면 3학년 2학기까지 탈 노선이 켜집니다</h1>
+  </div>
+  <span class="tr-tag">첫째 길 · 진로를 정했다</span>
+</header>
+
+<main class="tr-body">
+  <div class="ctrl-strip">
+    <div class="line-grid" id="line-grid"></div>
+  </div>
+
+  <div class="map-box">
+    <svg id="map" viewBox="0 0 1200 454" role="img" aria-label="단일 희망 계열의 3년 과목 노선도"></svg>
+  </div>
+
+  <footer class="tr-foot">
+    <div class="foot-main">
+      <div class="foot-verdict" id="s3-verdict"></div>
+      <div class="foot-sub" id="s3-sub"></div>
+    </div>
+    <div class="foot-acts">
+      <button type="button" class="tr-btn primary" id="send-s3">6장에 담기 →</button>
+      <button type="button" class="tr-btn" data-goto="1">갈림길</button>
+      <button type="button" class="tr-btn" id="clear-s3">비우기</button>
+      <button type="button" class="tr-btn" id="reset-s3">처음으로</button>
+    </div>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var DEFAULT_PICK = "L7";
+var keptPick = PH.kept("singlePick", DEFAULT_PICK);
+var S = {
+  pick: (keptPick === "" || D58.DATA.lineMap[keptPick]) ? keptPick : DEFAULT_PICK,
+  calls: (function () {
+    var v = PH.kept("singleCalls", {});
+    return v && typeof v === "object" ? Object.assign({}, v) : {};
+  })(),
+  focusSt: ""
+};
+
+var gridEl = document.getElementById("line-grid");
+var mapEl = document.getElementById("map");
+var verdictEl = document.getElementById("s3-verdict");
+var subEl = document.getElementById("s3-sub");
+var sendBtn = document.getElementById("send-s3");
+
+D58.DATA.lines.forEach(function (ln) {
+  var lb = document.createElement("label");
+  lb.className = "line-opt";
+  lb.style.setProperty("--lc", ln.color);
+  var inp = document.createElement("input");
+  inp.type = "radio";
+  inp.name = "line";
+  inp.value = ln.id;
+  inp.addEventListener("change", function () { onPick(ln.id); });
+  var num = document.createElement("span");
+  num.className = "badge-num";
+  num.textContent = String(ln.num);
+  var txt = document.createElement("span");
+  txt.textContent = ln.name;
+  lb.appendChild(inp);
+  lb.appendChild(num);
+  lb.appendChild(txt);
+  gridEl.appendChild(lb);
+});
+
+function totalCalls() {
+  return Object.keys(S.calls).reduce(function (acc, k) { return acc + (Number(S.calls[k]) || 0); }, 0);
+}
+
+function onPick(id) {
+  S.pick = id;
+  S.focusSt = "";
+  S.calls[id] = (S.calls[id] || 0) + 1;
+  PH.keep("singlePick", id);
+  PH.keep("singleCalls", S.calls);
+  D58.shSet("singleCalls", S.calls);
+  render(true);
+}
+
+function render(animate) {
+  var inputs = gridEl.querySelectorAll("input[name='line']");
+  for (var i = 0; i < inputs.length; i++) {
+    inputs[i].checked = (inputs[i].value === S.pick);
+  }
+
+  var ln = S.pick ? D58.DATA.lineMap[S.pick] : null;
+  D58.renderMap(mapEl, {
+    mode: "single",
+    activeLines: ln ? [ln.id] : [],
+    focusSt: S.focusSt,
+    animate: !!animate,
+    onStation: function (st) {
+      S.focusSt = st.id;
+      render(false);
+    }
+  });
+
+  subEl.textContent = "";
+  if (!ln) {
+    verdictEl.style.color = "var(--d-gold)";
+    verdictEl.textContent = "위에서 희망 계열 하나를 눌러 주세요";
+    var emptyMsg = document.createElement("span");
+    emptyMsg.textContent = "계열을 고르면 2학년 1학기부터 3학년 2학기까지 권장 8과목이 켜집니다.";
+    subEl.appendChild(emptyMsg);
+    sendBtn.disabled = true;
+    return;
+  }
+
+  verdictEl.style.color = ln.color;
+  verdictEl.textContent = "이 노선을 그대로 타시면 됩니다";
+
+  var pill = document.createElement("span");
+  pill.className = "line-pill";
+  pill.style.setProperty("--lc", ln.color);
+  pill.textContent = ln.num + "호선 " + ln.name;
+  subEl.appendChild(pill);
+
+  var stat = document.createElement("span");
+  stat.className = "st-chip tnum";
+  stat.textContent = ln.stations.length + "과목 · " + ln.credits + "학점";
+  subEl.appendChild(stat);
+
+  var det = document.createElement("span");
+  det.className = "st-detail";
+  if (S.focusSt && D58.DATA.stMap[S.focusSt]) {
+    var fs = D58.DATA.stMap[S.focusSt];
+    det.textContent = fs.name + "(" + fs.sem + "·" + fs.cr + "학점) " + fs.note;
+  } else {
+    det.textContent = "지도에서 역을 누르면 과목 설명이 여기 뜹니다.";
+  }
+  subEl.appendChild(det);
+
+  sendBtn.disabled = false;
+}
+
+sendBtn.addEventListener("click", function () {
+  var ln = S.pick ? D58.DATA.lineMap[S.pick] : null;
+  if (!ln) { return; }
+  D58.shSet("basket", ln.stations.slice());
+  D58.shSet("basketFrom", "3장 · " + ln.name + " 노선");
+  if (window.pptHtml && pptHtml.gotoSlide) { pptHtml.gotoSlide(6); }
+});
+
+document.getElementById("clear-s3").addEventListener("click", function () {
+  S.pick = "";
+  S.focusSt = "";
+  PH.keep("singlePick", "");
+  render(false);
+});
+
+document.getElementById("reset-s3").addEventListener("click", function () {
+  D58.zero();
+});
+
+D58.probe = function () {
+  var ln = S.pick ? D58.DATA.lineMap[S.pick] : null;
+  var stCnt = ln ? ln.stations.length : 0;
+  var crSum = ln ? ln.credits : 0;
+  return "pick=" + S.pick + ";st=" + stCnt + ";cr=" + crSum + ";calls=" + totalCalls();
+};
+
+D58.zero = function () {
+  S.pick = DEFAULT_PICK;
+  S.calls = {};
+  S.focusSt = "";
+  PH.keep("singlePick", null);
+  PH.keep("singleCalls", null);
+  D58.shSet("singleCalls", {});
+  render(false);
+};
+
+render(false);
+PH.onShow(function () { render(true); });
+</script>
+</body>
+</html>

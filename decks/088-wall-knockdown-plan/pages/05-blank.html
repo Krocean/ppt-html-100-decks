@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>바닥과 주방 상판</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-grid {
+    display: flex;
+    gap: 16px;
+    height: 598px;
+  }
+  .s5-left {
+    width: 772px;
+    height: 598px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mat-sec {
+    height: 292px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mat-sec-head {
+    height: 28px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mat-row {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .mat-card {
+    padding: 12px;
+    border: 1.5px solid var(--bp-line);
+    border-radius: 2px;
+    background: var(--bp-panel);
+    color: var(--bp-ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .mat-card:hover { border-color: var(--bp-ink); background: var(--bp-panel2); }
+  .mat-card.is-on {
+    border-color: var(--bp-amber);
+    border-width: 2.5px;
+    background: var(--bp-panel2);
+  }
+  .mat-swatch {
+    width: 100%;
+    height: 82px;
+    border: 1px solid var(--bp-line);
+    border-radius: 2px;
+  }
+  /* Pure CSS Architectural Material Textures */
+  .sw-maru {
+    background-color: #B4946E;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(64,44,24,0.22) 0px, rgba(64,44,24,0.22) 1px, transparent 1px, transparent 16px),
+      repeating-linear-gradient(90deg, rgba(255,245,230,0.08) 0px, rgba(255,245,230,0.08) 44px, transparent 44px, transparent 88px);
+  }
+  .sw-wood {
+    background-color: #8E643B;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(42,24,10,0.34) 0px, rgba(42,24,10,0.34) 2px, transparent 2px, transparent 20px),
+      linear-gradient(90deg, rgba(255,220,180,0.12), rgba(0,0,0,0.12));
+  }
+  .sw-tile {
+    background-color: #C4C9CE;
+    background-image:
+      linear-gradient(to right, rgba(40,56,74,0.38) 1.5px, transparent 1.5px),
+      linear-gradient(to bottom, rgba(40,56,74,0.38) 1.5px, transparent 1.5px);
+    background-size: 38px 38px;
+  }
+  .sw-acrylic {
+    background-color: #E8ECEF;
+    background-image: radial-gradient(rgba(120,132,146,0.22) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+  .sw-stone {
+    background-color: #D2CEC6;
+    background-image:
+      radial-gradient(rgba(82,76,68,0.28) 1.5px, transparent 1.5px),
+      radial-gradient(rgba(255,255,255,0.45) 1px, transparent 1px);
+    background-size: 18px 18px;
+    background-position: 0 0, 9px 9px;
+  }
+  .sw-ceramic {
+    background-color: #464E57;
+    background-image:
+      linear-gradient(125deg, transparent 42%, rgba(236,242,248,0.24) 45%, transparent 48%),
+      linear-gradient(35deg, transparent 60%, rgba(236,242,248,0.14) 63%, transparent 66%);
+  }
+  .mat-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--bp-ink);
+  }
+  .mat-tag {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-amber);
+  }
+  .mat-desc {
+    font-size: 18px;
+    color: var(--bp-ink2);
+    line-height: 1.3;
+  }
+  .s5-right {
+    width: 428px;
+    height: 598px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #s5-pair-box {
+    height: 148px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .pair-preview {
+    height: 64px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1.5px solid var(--bp-line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  #s5-calc-box {
+    height: 322px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .calc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--bp-grid);
+    font-size: 18px;
+  }
+  .calc-row span:last-child {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .calc-tot-wrap {
+    padding-top: 8px;
+    border-top: 2px solid var(--bp-line);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #mat-total {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  #s5-actions {
+    height: 54px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #s5-actions .bp-btn { height: 54px; }
+  #s5-tb { height: 44px; }
+</style>
+</head>
+<body>
+<div class="bp-sheet">
+  <div class="bp-frame"></div>
+  <div class="bp-zones-x bp-zones-top cad-decor"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+  <div class="bp-zones-x bp-zones-bot cad-decor"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+  <div class="bp-zones-y bp-zones-left cad-decor"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+  <div class="bp-zones-y bp-zones-right cad-decor"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+
+  <header class="bp-head">
+    <div class="bp-head-left">
+      <span class="dwg-code">A-105</span>
+      <h1 class="bp-title no-clip">바닥과 주방 상판을 고르면 견적 합계에 바로 담깁니다</h1>
+    </div>
+    <nav class="sheet-nav" aria-label="도면 이동"></nav>
+  </header>
+
+  <main class="bp-body">
+    <div class="s5-grid">
+      <div class="s5-left">
+        <section id="s5-floor-sec" class="mat-sec">
+          <div class="mat-sec-head">
+            <span>1. 거실·방 바닥재 (전용 84㎡ 기준)</span>
+            <span class="txt-ink2">기본 강마루 대비 차액</span>
+          </div>
+          <div class="mat-row" id="floor-grid"></div>
+        </section>
+
+        <section id="s5-counter-sec" class="mat-sec">
+          <div class="mat-sec-head">
+            <span>2. 주방 상판 (3.2m 기준)</span>
+            <span class="txt-ink2">기본 인조대리석 대비 차액</span>
+          </div>
+          <div class="mat-row" id="counter-grid"></div>
+        </section>
+      </div>
+
+      <aside class="s5-right">
+        <section id="s5-pair-box" class="bp-panel">
+          <span class="txt-ink2">선택 마감 배합 미리보기 (바닥 | 상판)</span>
+          <div class="pair-preview">
+            <div id="pv-floor" class="sw-maru"></div>
+            <div id="pv-counter" class="sw-acrylic"></div>
+          </div>
+          <div id="pair-label" class="txt-cyan no-clip">친환경 강마루 × 인조대리석</div>
+        </section>
+
+        <section id="s5-calc-box" class="bp-panel">
+          <div>
+            <div class="calc-row"><span>기본 리모델링 공사</span><span class="tnum">2,500만</span></div>
+            <div class="calc-row"><span id="lbl-wall">선택 벽체(원안)</span><span id="val-wall" class="tnum txt-muted">+0만</span></div>
+            <div class="calc-row"><span id="lbl-floor">바닥 · 친환경 강마루</span><span id="val-floor" class="tnum txt-muted">+0만</span></div>
+            <div class="calc-row"><span id="lbl-counter">상판 · 인조대리석</span><span id="val-counter" class="tnum txt-muted">+0만</span></div>
+          </div>
+          <div class="calc-tot-wrap">
+            <span class="txt-ink2">벽 + 마감 합산 예상 견적</span>
+            <div id="mat-total" class="tnum no-clip">2,500만 원</div>
+            <div id="mat-budget" class="tnum txt-cyan no-clip">예산 4,000만 중 1,500만 원 여유</div>
+            <div id="mat-days" class="tnum txt-ink2 no-clip">총 작업일 12일 · 준공 11/17(화)</div>
+          </div>
+        </section>
+
+        <section id="s5-actions">
+          <button type="button" class="bp-btn" id="btn-mat-reset">기본 마감으로</button>
+          <button type="button" class="bp-btn is-cyan" data-goto="6">6장 달력 확인</button>
+        </section>
+
+        <section id="s5-tb" class="bp-titleblock">
+          <div class="tb-row"><span>도면 A-105 · 마감재 명세</span><span class="tnum txt-ink2">05/07</span></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D88.mountNav(5);
+D88.blocks = ["#s5-floor-sec", "#s5-counter-sec", "#s5-pair-box", "#s5-calc-box", "#s5-actions", "#s5-tb"];
+
+var S = D88.sync();
+
+function buildCards(containerId, list, group) {
+  var html = [];
+  list.forEach(function (item) {
+    html.push(
+      '<button type="button" class="mat-card" data-group="' + group + '" data-val="' + item.id + '">' +
+        '<div class="mat-swatch sw-' + item.id + '"></div>' +
+        '<div class="mat-name no-clip">' + item.name + '</div>' +
+        '<div class="mat-tag tnum">' + item.tag + '</div>' +
+        '<div class="mat-desc">' + item.desc + '</div>' +
+      '</button>'
+    );
+  });
+  document.getElementById(containerId).innerHTML = html.join("");
+}
+
+buildCards("floor-grid", D88.DATA.floors, "floor");
+buildCards("counter-grid", D88.DATA.counters, "counter");
+
+function runVisual(fn) {
+  D88.runVisual(fn);
+}
+
+function render() {
+  var c = D88.calc(S);
+  var cards = document.querySelectorAll(".mat-card");
+  for (var i = 0; i < cards.length; i++) {
+    var g = cards[i].getAttribute("data-group");
+    var v = cards[i].getAttribute("data-val");
+    var on = (g === "floor" && v === S.floor) || (g === "counter" && v === S.counter);
+    cards[i].className = "mat-card" + (on ? " is-on" : "");
+  }
+
+  document.getElementById("pv-floor").className = "sw-" + S.floor;
+  document.getElementById("pv-counter").className = "sw-" + S.counter;
+  document.getElementById("pair-label").textContent = c.floorObj.name + " × " + c.counterObj.name;
+
+  document.getElementById("lbl-wall").textContent = "선택 벽체 (" + c.openShort + ")";
+  var vw = document.getElementById("val-wall");
+  vw.textContent = "+" + D88.fmt(c.wallCost) + "만";
+  vw.className = "tnum " + (c.wallCost > 0 ? "txt-cyan" : "txt-muted");
+
+  document.getElementById("lbl-floor").textContent = "바닥 · " + c.floorObj.name;
+  var vf = document.getElementById("val-floor");
+  vf.textContent = "+" + D88.fmt(c.floorObj.cost) + "만";
+  vf.className = "tnum " + (c.floorObj.cost > 0 ? "txt-amber" : "txt-muted");
+
+  document.getElementById("lbl-counter").textContent = "상판 · " + c.counterObj.name;
+  var vc = document.getElementById("val-counter");
+  vc.textContent = "+" + D88.fmt(c.counterObj.cost) + "만";
+  vc.className = "tnum " + (c.counterObj.cost > 0 ? "txt-amber" : "txt-muted");
+
+  document.getElementById("mat-total").textContent = D88.fmt(c.totalCost) + "만 원";
+  var mb = document.getElementById("mat-budget");
+  mb.className = "tnum no-clip " + (c.overBudget ? "txt-red" : "txt-cyan");
+  mb.textContent = c.overBudget
+    ? ("예산 4,000만 대비 " + D88.fmt(-c.budgetDiff) + "만 원 초과")
+    : ("예산 4,000만 중 " + D88.fmt(c.budgetDiff) + "만 원 여유");
+
+  document.getElementById("mat-days").textContent = "총 작업일 " + c.totalDays + "일 · 준공 " + c.endDate;
+}
+
+document.querySelector(".s5-left").addEventListener("click", function (e) {
+  var card = e.target.closest && e.target.closest(".mat-card");
+  if (!card) return;
+  var g = card.getAttribute("data-group");
+  var v = card.getAttribute("data-val");
+  if (g === "floor") S.floor = v;
+  else if (g === "counter") S.counter = v;
+  S = D88.save(S);
+  runVisual(render);
+});
+
+document.getElementById("btn-mat-reset").addEventListener("click", function () {
+  S.floor = "maru";
+  S.counter = "acrylic";
+  S = D88.save(S);
+  runVisual(render);
+});
+
+PH.onShow(function () {
+  S = D88.sync();
+  render();
+});
+
+D88.zero = function () {
+  D88._clearMem();
+  S = D88.clone(D88.DEFAULT);
+  render();
+};
+
+D88.inject = function (patch) {
+  S = D88.clone(Object.assign({}, S, patch));
+  D88.write(S);
+  render();
+};
+
+D88.probe = function () {
+  var c = D88.calc(S);
+  var err = window.__ihErr ? window.__ihErr.length : 0;
+  return "floor=" + S.floor + ";counter=" + S.counter + ";matCost=" + c.matCost + ";total=" + c.totalCost + ";days=" + c.totalDays + ";err=" + err;
+};
+
+render();
+</script>
+</body>
+</html>

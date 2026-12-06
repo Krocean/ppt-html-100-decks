@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>같이 읽기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .ws {
+    margin-top: 12px;
+    height: 600px;
+    display: grid;
+    grid-template-columns: 340px 470px 390px;
+    gap: 16px;
+  }
+  .col {
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* Left column: scrollable client page */
+  .col-bar {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+  #pos-label {
+    width: 82px;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    background: var(--g-bg2);
+    border: 1px solid var(--g-line);
+    border-radius: 4px;
+    height: 40px;
+    line-height: 38px;
+  }
+  .nav-sm { width: 38px; height: 40px; padding: 0; font-weight: 700; }
+  #btn-jump-price {
+    flex: 1;
+    height: 40px;
+    padding: 0 8px;
+    font-weight: 700;
+    background: var(--g-fix-soft);
+    color: var(--g-fix-ink);
+    border-color: var(--g-fix);
+    white-space: nowrap;
+  }
+  #client-scroll {
+    height: 514px;
+    background: var(--g-bg2);
+    border: 2px solid var(--g-ink);
+    border-radius: 4px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .zone {
+    width: 100%;
+    height: 204px;
+    flex-shrink: 0;
+    padding: 8px 8px 8px 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--g-surface);
+    border: 2px solid var(--g-line);
+    border-left: 6px solid var(--g-line);
+    border-radius: 4px;
+  }
+  .zone.is-cur { border-color: var(--g-sel); border-left-color: var(--g-sel); background: var(--g-sel-soft); }
+  .zone.is-fix { border-left-color: var(--g-fix); }
+  .zone.is-keep { border-left-color: var(--g-keep); }
+  .z-top {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .z-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--g-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .z-badge {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .z-badge.is-fix { background: var(--g-fix); color: #FFFFFF; }
+  .z-badge.is-keep { background: var(--g-keep); color: #FFFFFF; }
+  .z-foot {
+    height: 34px;
+    line-height: 34px;
+    font-size: 18px;
+    color: var(--g-ink2);
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  /* Middle column: zoom & mark controls */
+  .col-mid { padding: 14px 16px; }
+  .mid-bar {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  #zoom-title {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .z-grp { display: flex; gap: 4px; flex-shrink: 0; }
+  .z-btn { height: 38px; padding: 0 9px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .z-btn.is-on { background: var(--g-ink); color: #FFFFFF; border-color: var(--g-ink); }
+  #btn-fullzoom { height: 38px; padding: 0 10px; font-weight: 700; background: var(--g-bg2); }
+
+  #zoom-viewport {
+    position: relative;
+    margin-top: 10px;
+    width: 438px;
+    height: 208px;
+    overflow: hidden;
+    border: 1px solid var(--g-line);
+    border-radius: 4px;
+    background: var(--g-surface);
+    touch-action: none;
+    flex-shrink: 0;
+  }
+  #zoom-viewport.is-zoomed { cursor: grab; border-color: var(--g-sel); }
+  #zoom-viewport.is-drag { cursor: grabbing; }
+  #zoom-inner {
+    width: 438px;
+    height: 208px;
+    transform-origin: center center;
+    transition: transform 220ms cubic-bezier(.2, .7, .2, 1);
+  }
+  #zoom-viewport.is-drag #zoom-inner { transition: none; }
+  #zoom-stamp {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 4;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 18px;
+    font-weight: 700;
+    pointer-events: none;
+  }
+  #zoom-stamp.is-fix { background: var(--g-fix); color: #FFFFFF; }
+  #zoom-stamp.is-keep { background: var(--g-keep); color: #FFFFFF; }
+  .pan-bar {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    z-index: 5;
+    display: flex;
+    gap: 4px;
+    background: rgba(247, 246, 242, 0.94);
+    padding: 3px;
+    border: 1px solid var(--g-line);
+    border-radius: 4px;
+  }
+  .pan-bar[hidden] { display: none; }
+  .pan-btn { height: 32px; min-width: 32px; padding: 0 6px; font-size: 18px; font-weight: 700; }
+
+  #fact-box {
+    margin-top: 10px;
+    height: 66px;
+    padding: 7px 12px;
+    background: var(--g-bg2);
+    border-left: 4px solid var(--g-ink);
+    border-radius: 3px;
+    font-size: 18px;
+    line-height: 1.42;
+    color: var(--g-ink);
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .kind-row {
+    margin-top: 10px;
+    height: 44px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .kind-btn { height: 44px; font-weight: 700; }
+  #btn-kind-fix.is-on { background: var(--g-fix); color: #FFFFFF; border-color: var(--g-fix); }
+  #btn-kind-keep.is-on { background: var(--g-keep); color: #FFFFFF; border-color: var(--g-keep); }
+
+  #reason-box {
+    margin-top: 10px;
+    height: 96px;
+    flex-shrink: 0;
+  }
+  #fix-reasons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  #fix-reasons[hidden] { display: none; }
+  .rbtn {
+    position: relative;
+    height: 44px;
+    padding: 0 4px;
+    font-size: 18px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .rbtn.is-rec { border-color: var(--g-fix); }
+  .rbtn.is-on { background: var(--g-fix-soft); color: var(--g-fix-ink); border: 2px solid var(--g-fix); font-weight: 700; }
+
+  #keep-reasons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #keep-reasons[hidden] { display: none; }
+  .kbtn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kbtn { height: 44px; font-size: 18px; font-weight: 500; }
+  .kbtn.is-on { background: var(--g-keep-soft); color: var(--g-keep-ink); border: 2px solid var(--g-keep); font-weight: 700; }
+  #keep-desc {
+    height: 44px;
+    padding: 0 10px;
+    background: var(--g-keep-soft);
+    color: var(--g-keep-ink);
+    border-radius: 4px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+  }
+
+  .act-row {
+    margin-top: 12px;
+    height: 46px;
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  #btn-apply {
+    flex: 1;
+    height: 46px;
+    font-weight: 700;
+    background: var(--g-ink);
+    color: #FFFFFF;
+    border-color: var(--g-ink);
+  }
+  #btn-apply.is-fix { background: var(--g-fix); border-color: var(--g-fix); }
+  #btn-apply.is-keep { background: var(--g-keep); border-color: var(--g-keep); }
+  #btn-remove { width: 104px; height: 46px; font-weight: 700; }
+  #btn-pen { width: 64px; height: 46px; font-weight: 700; background: var(--g-bg2); }
+  #btn-pen.is-on { background: var(--g-sel); color: #FFFFFF; border-color: var(--g-sel); }
+
+  /* Right column: scope list */
+  .col-right { padding: 14px 16px; }
+  .sum-bar {
+    height: 60px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .sum-box {
+    background: var(--g-bg2);
+    border: 1px solid var(--g-line);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .sum-box b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .sum-box.is-fix { background: var(--g-fix-soft); border-color: var(--g-fix); color: var(--g-fix-ink); }
+  .sum-box.is-keep { background: var(--g-keep-soft); border-color: var(--g-keep); color: var(--g-keep-ink); }
+
+  .flt-row {
+    margin-top: 8px;
+    height: 40px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .flt-btn { height: 40px; font-weight: 500; }
+  .flt-btn.is-on { background: var(--g-ink); color: #FFFFFF; border-color: var(--g-ink); font-weight: 700; }
+
+  #scope-list {
+    margin-top: 8px;
+    height: 396px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 4px;
+  }
+  #scope-empty {
+    padding: 20px 14px;
+    background: var(--g-bg);
+    border: 1px dashed var(--g-line);
+    border-radius: 4px;
+    color: var(--g-ink2);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .scope-item {
+    border: 1px solid var(--g-line);
+    border-left: 5px solid var(--g-ink);
+    border-radius: 4px;
+    background: var(--g-surface);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .scope-item.is-fix { border-left-color: var(--g-fix); }
+  .scope-item.is-keep { border-left-color: var(--g-keep); }
+  .scope-item.is-cur { background: var(--g-sel-soft); border-color: var(--g-sel); }
+  .sc-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .sc-jump {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--g-ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sc-jump span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-tag {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .sc-tag.is-fix { background: var(--g-fix-soft); color: var(--g-fix-ink); }
+  .sc-tag.is-keep { background: var(--g-keep-soft); color: var(--g-keep-ink); }
+  .scope-del {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--g-ink2);
+    flex-shrink: 0;
+  }
+  .sc-reason { font-size: 18px; color: var(--g-ink2); line-height: 1.35; }
+
+  .foot-bar {
+    margin-top: 8px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  #save-note {
+    font-size: 18px;
+    color: var(--g-ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #save-note[hidden] { display: none; }
+  #btn-wipe {
+    height: 44px;
+    padding: 0 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #btn-wipe.is-armed {
+    flex: 1;
+    background: var(--g-fix);
+    color: #FFFFFF;
+    border-color: var(--g-fix);
+  }
+</style>
+</head>
+<body>
+<div class="g-slide is-tight">
+  <header class="g-head">
+    <div class="g-head-left">
+      <div class="deco-code">SPEC 04 · 같이 읽기</div>
+      <h1>가격을 보려면 화면을 일곱 번 내려야 합니다</h1>
+    </div>
+    <div class="g-head-meta">구운오트 지금 페이지 · 전 8화면</div>
+  </header>
+
+  <main class="ws">
+    <!-- Column 1: Scrollable Client Page -->
+    <section class="col" aria-label="구운오트 지금 상세페이지">
+      <div class="col-bar">
+        <div id="pos-label" class="num">1/8화면</div>
+        <button type="button" class="nav-sm" id="btn-zprev" aria-label="이전 화면">▲</button>
+        <button type="button" class="nav-sm" id="btn-znext" aria-label="다음 화면">▼</button>
+        <button type="button" id="btn-jump-price">8화면 가격</button>
+      </div>
+      <div id="client-scroll" class="g-scroll"></div>
+      <div class="z-foot">구역을 눌러 가운데서 확대하세요</div>
+    </section>
+
+    <!-- Column 2: Enlarged Inspection & Marking Controls -->
+    <section class="col g-panel col-mid" aria-label="확대 보기와 표시 놓기">
+      <div class="mid-bar">
+        <div id="zoom-title">1화면 · 상단 표지</div>
+        <div class="z-grp">
+          <button type="button" class="z-btn" id="z-10" data-z="1">1×</button>
+          <button type="button" class="z-btn" id="z-15" data-z="1.5">1.5×</button>
+          <button type="button" class="z-btn" id="z-20" data-z="2">2×</button>
+          <button type="button" id="btn-fullzoom">크게</button>
+        </div>
+      </div>
+
+      <div id="zoom-viewport">
+        <div id="zoom-stamp" hidden></div>
+        <div id="zoom-inner"></div>
+        <div class="pan-bar" id="pan-bar" hidden>
+          <button type="button" class="pan-btn" id="pan-left" aria-label="왼쪽 이동">◀</button>
+          <button type="button" class="pan-btn" id="pan-up" aria-label="위로 이동">▲</button>
+          <button type="button" class="pan-btn" id="pan-down" aria-label="아래로 이동">▼</button>
+          <button type="button" class="pan-btn" id="pan-right" aria-label="오른쪽 이동">▶</button>
+          <button type="button" class="pan-btn" id="pan-reset">중심</button>
+        </div>
+      </div>
+
+      <div id="fact-box"></div>
+
+      <div class="kind-row">
+        <button type="button" class="kind-btn" id="btn-kind-fix">고칠 곳</button>
+        <button type="button" class="kind-btn" id="btn-kind-keep">지킬 곳</button>
+      </div>
+
+      <div id="reason-box">
+        <div id="fix-reasons"></div>
+        <div id="keep-reasons" hidden>
+          <div class="kbtn-row" id="keep-btns"></div>
+          <div id="keep-desc"></div>
+        </div>
+      </div>
+
+      <div class="act-row">
+        <button type="button" id="btn-apply">범위 목록에 담기</button>
+        <button type="button" id="btn-remove">표시 빼기</button>
+        <button type="button" id="btn-pen">펜</button>
+      </div>
+    </section>
+
+    <!-- Column 3: Scope List -->
+    <section class="col g-panel col-right" aria-label="이번 작업 범위 목록">
+      <div class="sum-bar">
+        <div class="sum-box"><span>표시</span><div><b id="cnt-total">0</b>/8</div></div>
+        <div class="sum-box is-fix"><span>고칠 곳</span><b id="cnt-fix">0</b></div>
+        <div class="sum-box is-keep"><span>지킬 곳</span><b id="cnt-keep">0</b></div>
+      </div>
+
+      <div class="flt-row">
+        <button type="button" class="flt-btn" id="flt-all" data-flt="all">전체</button>
+        <button type="button" class="flt-btn" id="flt-fix" data-flt="fix">고칠 곳</button>
+        <button type="button" class="flt-btn" id="flt-keep" data-flt="keep">지킬 곳</button>
+      </div>
+
+      <div id="scope-list" class="g-scroll"></div>
+
+      <div class="foot-bar">
+        <div id="save-note">표시하면 파일에 남습니다</div>
+        <button type="button" id="btn-wipe">표시 비우기</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  zone: "z1",
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  kind: "fix",
+  rule: 1,
+  keepReason: "photo",
+  filter: "all",
+  armed: "",
+  pen: false,
+  marks: D38.validateMarks(PH.kept("marks", {}))
+};
+
+var clientScroll = document.getElementById("client-scroll");
+var zoomViewport = document.getElementById("zoom-viewport");
+var zoomInner = document.getElementById("zoom-inner");
+var zoomStamp = document.getElementById("zoom-stamp");
+var panBar = document.getElementById("pan-bar");
+var fixReasons = document.getElementById("fix-reasons");
+var keepReasons = document.getElementById("keep-reasons");
+var keepBtns = document.getElementById("keep-btns");
+var keepDesc = document.getElementById("keep-desc");
+var scopeList = document.getElementById("scope-list");
+var wipeTimer = 0;
+
+function buildStaticUI() {
+  var html = "", i, z, r, k;
+  for (i = 0; i < D38.DATA.zones.length; i++) {
+    z = D38.DATA.zones[i];
+    html += '<button type="button" class="zone" data-zone="' + z.id + '">' +
+      '<div class="z-top"><span class="z-name">' + z.title + '</span><span class="z-badge" hidden></span></div>' +
+      D38.renderClientZone(z.id, false) +
+      '</button>';
+  }
+  clientScroll.innerHTML = html;
+
+  html = "";
+  for (i = 0; i < D38.DATA.rules.length; i++) {
+    r = D38.DATA.rules[i];
+    html += '<button type="button" class="rbtn" data-r="' + r.no + '">' + r.short + '</button>';
+  }
+  fixReasons.innerHTML = html;
+
+  html = "";
+  for (i = 0; i < D38.DATA.keepReasons.length; i++) {
+    k = D38.DATA.keepReasons[i];
+    html += '<button type="button" class="kbtn" data-k="' + k.id + '">' + k.label + '</button>';
+  }
+  keepBtns.innerHTML = html;
+}
+
+function counts() {
+  var total = 0, fix = 0, keep = 0, k;
+  for (k in S.marks) {
+    if (!S.marks.hasOwnProperty(k)) { continue; }
+    total++;
+    if (S.marks[k].kind === "fix") { fix++; } else { keep++; }
+  }
+  return { total: total, fix: fix, keep: keep };
+}
+
+function disarmWipe() {
+  if (wipeTimer) { PH.stop(wipeTimer); wipeTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function scrollZoneIntoView(zoneId) {
+  var idx = 0, i;
+  for (i = 0; i < D38.DATA.zones.length; i++) {
+    if (D38.DATA.zones[i].id === zoneId) { idx = i; break; }
+  }
+  clientScroll.scrollTop = Math.max(0, idx * 212 - 40);
+}
+
+function selectZone(zoneId, doScroll) {
+  var z = D38.getZone(zoneId), m = S.marks[z.id];
+  S.zone = z.id;
+  S.zoom = 1;
+  S.panX = 0;
+  S.panY = 0;
+  S.armed = "";
+  if (m) {
+    S.kind = m.kind;
+    if (m.kind === "fix") { S.rule = Number(m.reason); }
+    else { S.keepReason = m.reason; }
+  } else {
+    S.kind = "fix";
+    S.rule = z.recRule;
+    S.keepReason = z.recKeep;
+  }
+  if (doScroll !== false) { scrollZoneIntoView(z.id); }
+  render();
+}
+
+function render(lastAdded) {
+  var z = D38.getZone(S.zone);
+  var c = counts();
+  var curMark = S.marks[S.zone] || null;
+  var p = D38.clampPan(S.panX, S.panY, S.zoom, 438, 208);
+  S.panX = p.x; S.panY = p.y;
+
+  document.getElementById("pos-label").textContent = z.screen + "/8화면";
+  document.getElementById("btn-zprev").disabled = (z.screen <= 1);
+  document.getElementById("btn-znext").disabled = (z.screen >= 8);
+
+  var zEls = clientScroll.querySelectorAll(".zone"), i, el, zid, m, bd;
+  for (i = 0; i < zEls.length; i++) {
+    el = zEls[i];
+    zid = el.getAttribute("data-zone");
+    m = S.marks[zid];
+    el.classList.toggle("is-cur", zid === S.zone);
+    el.classList.toggle("is-fix", !!(m && m.kind === "fix"));
+    el.classList.toggle("is-keep", !!(m && m.kind === "keep"));
+    bd = el.querySelector(".z-badge");
+    if (m) {
+      bd.hidden = false;
+      bd.className = "z-badge " + (m.kind === "fix" ? "is-fix" : "is-keep");
+      bd.textContent = m.kind === "fix" ? ("고칠 곳 · 0" + m.reason) : "지킬 곳";
+    } else {
+      bd.hidden = true;
+      bd.textContent = "";
+    }
+  }
+
+  document.getElementById("zoom-title").textContent = z.title;
+  var zBtns = document.querySelectorAll(".z-btn");
+  for (i = 0; i < zBtns.length; i++) {
+    zBtns[i].classList.toggle("is-on", Number(zBtns[i].getAttribute("data-z")) === S.zoom);
+  }
+  if (zoomInner.getAttribute("data-rendered") !== S.zone) {
+    zoomInner.innerHTML = D38.renderClientZone(S.zone, true);
+    zoomInner.setAttribute("data-rendered", S.zone);
+  }
+  zoomInner.style.transform = "translate3d(" + S.panX + "px," + S.panY + "px,0) scale(" + S.zoom + ")";
+  zoomViewport.classList.toggle("is-zoomed", S.zoom > 1);
+  panBar.hidden = !(S.zoom > 1);
+
+  if (curMark) {
+    zoomStamp.hidden = false;
+    zoomStamp.className = curMark.kind === "fix" ? "is-fix" : "is-keep";
+    zoomStamp.textContent = curMark.kind === "fix"
+      ? ("고칠 곳 · R0" + curMark.reason)
+      : ("지킬 곳 · " + D38.getKeepReason(curMark.reason).label);
+  } else {
+    zoomStamp.hidden = true;
+  }
+
+  document.getElementById("fact-box").textContent = z.fact;
+  document.getElementById("btn-kind-fix").classList.toggle("is-on", S.kind === "fix");
+  document.getElementById("btn-kind-keep").classList.toggle("is-on", S.kind === "keep");
+
+  fixReasons.hidden = (S.kind !== "fix");
+  keepReasons.hidden = (S.kind !== "keep");
+
+  var rBtns = fixReasons.querySelectorAll(".rbtn");
+  for (i = 0; i < rBtns.length; i++) {
+    var rno = Number(rBtns[i].getAttribute("data-r"));
+    rBtns[i].classList.toggle("is-on", rno === S.rule);
+    rBtns[i].classList.toggle("is-rec", rno === z.recRule);
+  }
+  var kBtns = keepBtns.querySelectorAll(".kbtn");
+  for (i = 0; i < kBtns.length; i++) {
+    kBtns[i].classList.toggle("is-on", kBtns[i].getAttribute("data-k") === S.keepReason);
+  }
+  keepDesc.textContent = D38.getKeepReason(S.keepReason).desc;
+
+  var applyBtn = document.getElementById("btn-apply");
+  applyBtn.textContent = curMark ? "표시 바꾸기" : "범위 목록에 담기";
+  applyBtn.className = S.kind === "fix" ? "is-fix" : "is-keep";
+  document.getElementById("btn-remove").disabled = !curMark;
+  document.getElementById("btn-pen").classList.toggle("is-on", S.pen);
+
+  document.getElementById("cnt-total").textContent = String(c.total);
+  document.getElementById("cnt-fix").textContent = String(c.fix);
+  document.getElementById("cnt-keep").textContent = String(c.keep);
+
+  var fBtns = document.querySelectorAll(".flt-btn");
+  for (i = 0; i < fBtns.length; i++) {
+    fBtns[i].classList.toggle("is-on", fBtns[i].getAttribute("data-flt") === S.filter);
+  }
+
+  /* Render scope list */
+  var listHtml = "", shown = 0, reasonText, cls;
+  for (i = 0; i < D38.DATA.zones.length; i++) {
+    var zi = D38.DATA.zones[i];
+    m = S.marks[zi.id];
+    if (!m) { continue; }
+    if (S.filter !== "all" && m.kind !== S.filter) { continue; }
+    shown++;
+    reasonText = m.kind === "fix"
+      ? ("규칙 0" + m.reason + " · " + D38.getRule(m.reason).title)
+      : ("지킬 이유 · " + D38.getKeepReason(m.reason).label);
+    cls = "scope-item " + (m.kind === "fix" ? "is-fix" : "is-keep") +
+      (zi.id === S.zone ? " is-cur" : "") + (lastAdded === zi.id ? " g-anim-in" : "");
+    listHtml += '<div class="' + cls + '" data-zone="' + zi.id + '">' +
+      '<div class="sc-head">' +
+      '<button type="button" class="sc-jump" data-jump="' + zi.id + '">' +
+      '<span class="sc-tag ' + (m.kind === "fix" ? "is-fix" : "is-keep") + '">' + (m.kind === "fix" ? "고칠 곳" : "지킬 곳") + '</span>' +
+      '<span>' + zi.title + '</span></button>' +
+      '<button type="button" class="scope-del" data-del="' + zi.id + '" aria-label="표시 제거">×</button>' +
+      '</div>' +
+      '<div class="sc-reason">' + reasonText + '</div></div>';
+  }
+  if (shown === 0) {
+    listHtml = '<div id="scope-empty">' +
+      (c.total === 0
+        ? "왼쪽 페이지에서 구역을 누르고 고칠 곳이나 지킬 곳을 담아 주세요."
+        : "이 분류에 담긴 표시가 아직 없습니다.") +
+      '</div>';
+  }
+  scopeList.innerHTML = listHtml;
+
+  var saveNote = document.getElementById("save-note");
+  var wipeBtn = document.getElementById("btn-wipe");
+  if (S.armed === "wipe") {
+    saveNote.hidden = true;
+    wipeBtn.disabled = false;
+    wipeBtn.className = "is-armed";
+    wipeBtn.textContent = "한 번 더 누르면 비웁니다";
+  } else {
+    saveNote.hidden = false;
+    saveNote.textContent = c.total === 8
+      ? "8/8 모두 확인 · 파일에 남음"
+      : (c.total > 0 ? "파일에 남음 (저장 시 유지)" : "표시하면 파일에 남습니다");
+    wipeBtn.disabled = (c.total === 0);
+    wipeBtn.className = "";
+    wipeBtn.textContent = "표시 비우기";
+  }
+}
+
+/* Events */
+clientScroll.addEventListener("click", function (e) {
+  var b = e.target.closest("button.zone");
+  if (b) { selectZone(b.getAttribute("data-zone"), false); }
+});
+
+document.getElementById("btn-zprev").addEventListener("click", function () {
+  var cur = D38.getZone(S.zone).screen;
+  if (cur > 1) { selectZone("z" + (cur - 1), true); }
+});
+document.getElementById("btn-znext").addEventListener("click", function () {
+  var cur = D38.getZone(S.zone).screen;
+  if (cur < 8) { selectZone("z" + (cur + 1), true); }
+});
+document.getElementById("btn-jump-price").addEventListener("click", function () {
+  selectZone("z8", true);
+});
+
+document.querySelector(".z-grp").addEventListener("click", function (e) {
+  var b = e.target.closest("button.z-btn");
+  if (!b) { return; }
+  S.zoom = Number(b.getAttribute("data-z"));
+  if (S.zoom === 1) { S.panX = 0; S.panY = 0; }
+  render();
+});
+
+document.getElementById("btn-fullzoom").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (window.PH && PH.zoom) { PH.zoom.on(zoomViewport); }
+});
+
+panBar.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("button");
+  var id = b ? b.id : "";
+  if (id === "pan-left") { S.panX += 44; }
+  else if (id === "pan-right") { S.panX -= 44; }
+  else if (id === "pan-up") { S.panY += 32; }
+  else if (id === "pan-down") { S.panY -= 32; }
+  else if (id === "pan-reset") { S.panX = 0; S.panY = 0; }
+  else { return; }
+  render();
+});
+
+/* Drag pan with 4px threshold before setPointerCapture (deck-rules.md Section 5) */
+var drag = null;
+zoomViewport.addEventListener("pointerdown", function (e) {
+  if (S.zoom <= 1 || (e.target.closest && e.target.closest("button"))) { return; }
+  drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: S.panX, oy: S.panY, moved: false };
+});
+zoomViewport.addEventListener("pointermove", function (e) {
+  if (!drag || e.pointerId !== drag.id) { return; }
+  var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (!drag.moved) {
+    if (Math.hypot(dx, dy) <= 4) { return; }
+    drag.moved = true;
+    zoomViewport.classList.add("is-drag");
+    try { zoomViewport.setPointerCapture(e.pointerId); } catch (err) { }
+  }
+  var p = D38.clampPan(drag.ox + dx, drag.oy + dy, S.zoom, 438, 208);
+  S.panX = p.x; S.panY = p.y;
+  zoomInner.style.transform = "translate3d(" + S.panX + "px," + S.panY + "px,0) scale(" + S.zoom + ")";
+});
+function endDrag(e) {
+  if (!drag) { return; }
+  if (drag.moved) {
+    zoomViewport.classList.remove("is-drag");
+    try { zoomViewport.releasePointerCapture(e.pointerId); } catch (err) { }
+  }
+  drag = null;
+}
+zoomViewport.addEventListener("pointerup", endDrag);
+zoomViewport.addEventListener("pointercancel", endDrag);
+
+document.getElementById("btn-kind-fix").addEventListener("click", function () {
+  S.kind = "fix"; S.armed = ""; render();
+});
+document.getElementById("btn-kind-keep").addEventListener("click", function () {
+  S.kind = "keep"; S.armed = ""; render();
+});
+
+fixReasons.addEventListener("click", function (e) {
+  var b = e.target.closest("button.rbtn");
+  if (b) { S.rule = Number(b.getAttribute("data-r")); S.armed = ""; render(); }
+});
+keepBtns.addEventListener("click", function (e) {
+  var b = e.target.closest("button.kbtn");
+  if (b) { S.keepReason = b.getAttribute("data-k"); S.armed = ""; render(); }
+});
+
+document.getElementById("btn-apply").addEventListener("click", function () {
+  S.armed = "";
+  S.marks[S.zone] = S.kind === "fix"
+    ? { kind: "fix", reason: String(S.rule) }
+    : { kind: "keep", reason: S.keepReason };
+  PH.keep("marks", S.marks);
+  render(S.zone);
+});
+
+document.getElementById("btn-remove").addEventListener("click", function () {
+  if (!S.marks[S.zone]) { return; }
+  S.armed = "";
+  delete S.marks[S.zone];
+  PH.keep("marks", Object.keys(S.marks).length ? S.marks : null);
+  render();
+});
+
+document.getElementById("btn-pen").addEventListener("click", function () {
+  S.pen = !S.pen;
+  if (window.PH && PH.pen) { if (S.pen) { PH.pen.on(); } else { PH.pen.off(); } }
+  render();
+});
+
+document.querySelector(".flt-row").addEventListener("click", function (e) {
+  var b = e.target.closest("button.flt-btn");
+  if (b) { S.filter = b.getAttribute("data-flt"); render(); }
+});
+
+scopeList.addEventListener("click", function (e) {
+  var del = e.target.closest("button.scope-del");
+  if (del) {
+    var dz = del.getAttribute("data-del");
+    delete S.marks[dz];
+    S.armed = "";
+    PH.keep("marks", Object.keys(S.marks).length ? S.marks : null);
+    render();
+    return;
+  }
+  var jmp = e.target.closest("button.sc-jump");
+  if (jmp) { selectZone(jmp.getAttribute("data-jump"), true); }
+});
+
+document.getElementById("btn-wipe").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (counts().total === 0) { return; }
+  if (S.armed === "wipe") {
+    if (wipeTimer) { PH.stop(wipeTimer); wipeTimer = 0; }
+    S.armed = "";
+    S.marks = {};
+    PH.keep("marks", null);
+    render();
+    return;
+  }
+  S.armed = "wipe";
+  render();
+  if (!PH.still()) { wipeTimer = PH.wait(4000, disarmWipe); }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed === "wipe" && (!e.target.closest || !e.target.closest("#btn-wipe"))) {
+    disarmWipe();
+  }
+});
+
+/* Probe & View Helpers */
+D38.probe = function () {
+  var c = counts();
+  return "zone=" + S.zone + ";zoom=" + S.zoom + ";total=" + c.total + ";fix=" + c.fix + ";keep=" + c.keep + ";flt=" + S.filter;
+};
+D38.zero = function () {
+  if (wipeTimer) { PH.stop(wipeTimer); wipeTimer = 0; }
+  PH.keep("marks", null);
+  S.zone = "z1"; S.zoom = 1; S.panX = 0; S.panY = 0;
+  S.kind = "fix"; S.rule = 1; S.keepReason = "photo";
+  S.filter = "all"; S.armed = ""; S.marks = {};
+  clientScroll.scrollTop = 0;
+  render();
+};
+D38.go = function (opts) {
+  if (!opts) { return; }
+  if (opts.marks) { S.marks = D38.validateMarks(opts.marks); }
+  if (opts.zone) { selectZone(opts.zone, true); }
+  if (opts.zoom) { S.zoom = Number(opts.zoom); }
+  if (opts.kind) { S.kind = opts.kind; }
+  if (opts.rule) { S.rule = Number(opts.rule); }
+  if (opts.keepReason) { S.keepReason = opts.keepReason; }
+  if (opts.filter) { S.filter = opts.filter; }
+  if (opts.armed !== undefined) { S.armed = opts.armed; }
+  render();
+};
+
+buildStaticUI();
+render();
+
+PH.onShow(function () { render(); });
+PH.onHide(function () {
+  S.pen = false;
+  if (window.PH && PH.pen) { PH.pen.off(); }
+  disarmWipe();
+});
+</script>
+</body>
+</html>

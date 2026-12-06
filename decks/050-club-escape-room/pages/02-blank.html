@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>자물쇠 셋</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #hd { position: absolute; left: 32px; top: 16px; width: 760px; height: 44px; display: flex; align-items: center; justify-content: space-between; }
+  #hd h1 { font-size: 26px; font-weight: 900; line-height: 1; white-space: nowrap; letter-spacing: -0.02em; color: var(--lk-ink); }
+  .hd-slot { width: 216px; height: 44px; flex-shrink: 0; }
+  .hd-act { width: 216px; height: 44px; padding: 0 6px; letter-spacing: -0.02em; }
+
+  #tabs { position: absolute; left: 32px; top: 72px; width: 760px; height: 56px; display: flex; gap: 12px; }
+  .tab { height: 56px; padding: 0 6px; gap: 8px; font-size: 18px; font-weight: 700; }
+  #tab0 { width: 96px; flex-shrink: 0; }
+  #tab1, #tab2, #tab3 { width: 208px; flex-shrink: 0; }
+  .tab[data-state="on"] { background: var(--lk-gold); color: var(--lk-ink0); font-weight: 900; box-shadow: inset 0 -4px 0 var(--lk-amber); }
+  .tab[data-state="can"] { background: var(--lk-panel2); color: var(--lk-ink); font-weight: 700; box-shadow: inset 0 0 0 2px var(--lk-line); }
+  .tab[data-state="off"], .tab[data-state="lock"] { background: var(--lk-panel); color: var(--lk-mute); font-weight: 700; box-shadow: inset 0 0 0 2px var(--lk-line2); cursor: default; }
+  .tab[data-state="off"]:active, .tab[data-state="lock"]:active { transform: none; }
+
+  #view { position: absolute; left: 32px; top: 140px; width: 760px; height: 556px; overflow: hidden; }
+  .pane { position: absolute; left: 20px; top: 16px; width: 712px; height: 516px; }
+  .pane .line { font-size: 22px; font-weight: 500; line-height: 40px; color: var(--lk-ink); }
+
+  /* 방 #room */
+  .shelf { position: absolute; left: 0; width: 712px; height: 12px; background: var(--lk-shelf); border-bottom: 4px solid var(--lk-ink0); }
+  .prop { position: absolute; }
+  .room-foot { position: absolute; left: 0; top: 472px; font-size: 18px; line-height: 26px; color: var(--lk-ink2); }
+
+  /* 칸 1 #p1 */
+  .map-sub { margin-top: 12px; }
+  .map { position: relative; margin-top: 8px; width: 624px; height: 252px; }
+  .mcell { position: absolute; width: 200px; height: 120px; background: var(--lk-panel2); border: 4px solid var(--lk-ink0); display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 24px; font-weight: 900; color: var(--lk-ink); }
+  .mcell.in { background: var(--lk-bg); color: var(--lk-gold); }
+
+  /* 칸 2 #p2 */
+  .cal { margin-top: 12px; }
+  .crow { height: 56px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+  .crow:last-child { margin-bottom: 0; }
+  .cbadge { width: 104px; height: 44px; border: 4px solid var(--lk-ink0); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: var(--lk-ink0); flex-shrink: 0; }
+  .cname { width: 64px; font-size: 22px; font-weight: 900; color: var(--lk-ink); flex-shrink: 0; }
+  .cblocks { width: 216px; display: flex; gap: 4px; flex-shrink: 0; }
+  .cblk { width: 40px; height: 40px; border: 4px solid var(--lk-ink0); }
+  .cwks { font-size: 22px; font-weight: 900; color: var(--lk-ink); }
+
+  /* 칸 3 #p3 */
+  .days { margin-top: 16px; display: flex; gap: 8px; }
+  .day { width: 72px; height: 56px; background: var(--lk-panel2); border: 4px solid var(--lk-ink0); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: var(--lk-ink2); }
+  .day.on { background: var(--lk-gold); color: var(--lk-ink0); font-weight: 900; }
+  .door-row { margin-top: 20px; display: flex; align-items: center; gap: 20px; }
+  .plate { display: inline-flex; background: var(--lk-ink); border: 4px solid var(--lk-ink0); padding: 8px 12px; }
+  .door-note { margin-top: 12px; font-size: 18px; line-height: 26px; color: var(--lk-ink2); }
+
+  /* 창살 */
+  #slats { position: absolute; left: 0; top: 0; width: 752px; height: 548px; display: grid; grid-template-rows: repeat(6, 1fr); pointer-events: none; z-index: 5; }
+  .slat { background: var(--lk-panel2); border-bottom: 4px solid var(--lk-ink0); box-shadow: inset 0 4px 0 var(--lk-line2); transform: translateX(-101%); }
+  #view.shut .slat { transform: none; }
+  #shutmsg { position: absolute; left: 0; top: 0; width: 752px; height: 548px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; z-index: 6; pointer-events: none; }
+  #shuttxt { font-size: 24px; font-weight: 900; line-height: 34px; color: var(--lk-ink); }
+
+  /* 시계 #clock */
+  #clock { position: absolute; left: 816px; top: 16px; width: 432px; height: 100px; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .clk-l { display: flex; flex-direction: column; justify-content: center; }
+  #clab { font-size: 18px; font-weight: 700; line-height: 26px; color: var(--lk-ink2); margin-bottom: 6px; }
+  #cdig { height: 42px; display: flex; align-items: center; }
+  #cst { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; text-align: right; font-size: 18px; line-height: 26px; color: var(--lk-ink2); white-space: nowrap; letter-spacing: -0.02em; }
+
+  /* 자물쇠 상자 #lock */
+  #lock { position: absolute; left: 816px; top: 128px; width: 432px; height: 568px; padding: 12px; }
+  .lpanel { width: 400px; height: 536px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* (가) ready */
+  .r-title { font-size: 24px; font-weight: 900; line-height: 34px; color: var(--lk-gold); }
+  .r-list { display: flex; flex-direction: column; font-size: 20px; line-height: 34px; color: var(--lk-ink); }
+  .r-desc { font-size: 20px; line-height: 30px; color: var(--lk-ink2); }
+  .sp { flex: 1; }
+  #start { width: 100%; height: 72px; font-size: 26px; }
+
+  /* (나) run */
+  #lhead { height: 28px; font-size: 20px; font-weight: 900; line-height: 28px; color: var(--lk-gold); white-space: nowrap; }
+  #lprompt { height: 56px; font-size: 20px; font-weight: 500; line-height: 28px; color: var(--lk-ink); }
+  #ldev { height: 188px; display: flex; align-items: center; justify-content: center; }
+  #lsay { height: 28px; font-size: 18px; font-weight: 700; line-height: 28px; white-space: nowrap; }
+  #lsay.s-wrong { color: var(--lk-red); }
+  #lsay.s-open { color: var(--lk-green); }
+  #lsay.s-gold { color: var(--lk-gold); }
+  .act-row { height: 52px; display: flex; gap: 10px; }
+  #open { flex: 2; height: 52px; font-size: 20px; }
+  #clear { flex: 1; height: 52px; font-size: 20px; }
+  #hint { width: 100%; height: 44px; font-size: 18px; }
+  #lhint { height: 80px; font-size: 18px; font-weight: 500; line-height: 26px; color: var(--lk-ink2); }
+
+  /* 장치 #d1 #d2 #d3 */
+  #d1 { display: flex; gap: 16px; justify-content: center; align-items: flex-end; }
+  .wcol { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #d2 { display: flex; gap: 20px; align-items: center; width: 400px; height: 188px; }
+  .dpad { position: relative; width: 176px; height: 176px; flex-shrink: 0; }
+  .dir-btn { position: absolute; width: 56px; height: 56px; padding: 0; }
+  #dU { left: 60px; top: 0; }
+  #dL { left: 0; top: 60px; }
+  #dR { left: 120px; top: 60px; }
+  #dD { left: 60px; top: 120px; }
+  .d2-r { width: 204px; display: flex; flex-direction: column; gap: 10px; }
+  .dev-lab { font-size: 18px; font-weight: 700; line-height: 24px; color: var(--lk-ink2); }
+  .dslots { display: flex; gap: 6px; }
+  .dslot { width: 36px; height: 48px; background: var(--lk-bg); border: 4px solid var(--lk-ink0); display: flex; align-items: center; justify-content: center; }
+  #d3 { display: flex; flex-direction: column; gap: 10px; width: 400px; }
+  .cbtns { display: flex; gap: 10px; }
+  .col-btn { width: 72px; height: 64px; padding: 0; font-size: 20px; font-weight: 900; color: var(--lk-ink0); box-shadow: none; }
+  .col-btn.off { background: var(--lk-panel) !important; color: var(--lk-mute); box-shadow: inset 0 0 0 2px var(--lk-line2); }
+  .cslots { display: flex; gap: 10px; }
+  .cslot { width: 72px; height: 56px; background: var(--lk-bg); border: 4px solid var(--lk-ink0); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: var(--lk-ink0); }
+
+  /* (다) out */
+  .out-top { display: flex; align-items: center; gap: 16px; }
+  .out-hed { font-size: 24px; font-weight: 900; line-height: 34px; color: var(--lk-green); }
+  .out-time { font-size: 24px; font-weight: 900; line-height: 34px; color: var(--lk-ink); }
+  .out-hint { font-size: 20px; line-height: 30px; color: var(--lk-ink2); }
+  #verdict { font-size: 20px; line-height: 30px; color: var(--lk-ink); }
+  .out-foot { font-size: 20px; line-height: 30px; color: var(--lk-ink2); }
+  #exit { width: 100%; height: 72px; font-size: 24px; }
+
+  /* 움직임 (작은 요소의 transform/opacity, steps()) */
+  @keyframes slat-a { from { transform: translateX(0); } to { transform: translateX(-101%); } }
+  @keyframes slat-b { from { transform: translateX(0); } to { transform: translateX(-101%); } }
+  #view[data-fx="a"] .slat { animation: slat-a 480ms steps(6, end) backwards; }
+  #view[data-fx="b"] .slat { animation: slat-b 480ms steps(6, end) backwards; }
+  .slat:nth-child(2) { animation-delay: 40ms; }
+  .slat:nth-child(3) { animation-delay: 80ms; }
+  .slat:nth-child(4) { animation-delay: 120ms; }
+  .slat:nth-child(5) { animation-delay: 160ms; }
+  .slat:nth-child(6) { animation-delay: 200ms; }
+
+  @keyframes line-a { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes line-b { from { opacity: 0; transform: translateY(8px); } }
+  #view[data-fx="a"] .pane:not([hidden]) .line { animation: line-a 240ms steps(3, end) backwards; }
+  #view[data-fx="b"] .pane:not([hidden]) .line { animation: line-b 240ms steps(3, end) backwards; }
+  .pane .line:nth-of-type(1) { animation-delay: 500ms; }
+  .pane .line:nth-of-type(2) { animation-delay: 650ms; }
+  .pane .line:nth-of-type(3) { animation-delay: 800ms; }
+
+  @keyframes shake-a { 0% { transform: translateX(0); } 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } 100% { transform: translateX(0); } }
+  @keyframes shake-b { 0% { transform: translateX(0); } 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } 100% { transform: translateX(0); } }
+  #ldev[data-fx="a"] { animation: shake-a 240ms steps(1); }
+  #ldev[data-fx="b"] { animation: shake-b 240ms steps(1); }
+
+  @keyframes pop-a { from { transform: scale(1.3); } }
+  @keyframes pop-b { from { transform: scale(1.3); } }
+  #outp[data-fx="a"] .out-ico { animation: pop-a 240ms steps(3, end) backwards; }
+  #outp[data-fx="b"] .out-ico { animation: pop-b 240ms steps(3, end) backwards; }
+</style>
+</head>
+<body>
+  <header id="hd">
+    <h1>동아리 소개는 없어요. 첫 자물쇠부터 열게요</h1>
+    <div class="hd-slot">
+      <button type="button" id="again" class="btn hd-act" hidden>새 판</button>
+      <button type="button" id="wipe" class="btn hd-act" hidden>기록 지우기</button>
+    </div>
+  </header>
+
+  <nav id="tabs">
+    <button type="button" id="tab0" class="btn tab" data-state="off">방</button>
+    <button type="button" id="tab1" class="btn tab" data-state="lock"></button>
+    <button type="button" id="tab2" class="btn tab" data-state="lock"></button>
+    <button type="button" id="tab3" class="btn tab" data-state="lock"></button>
+  </nav>
+
+  <section id="view" class="box shut">
+    <div id="room" class="pane" data-fit></div>
+    <div id="p1" class="pane" data-fit hidden></div>
+    <div id="p2" class="pane" data-fit hidden></div>
+    <div id="p3" class="pane" data-fit hidden></div>
+    <div id="slats"><div class="slat"></div><div class="slat"></div><div class="slat"></div><div class="slat"></div><div class="slat"></div><div class="slat"></div></div>
+    <div id="shutmsg"><div id="shutico"></div><div id="shuttxt"></div></div>
+  </section>
+
+  <section id="clock" class="box" data-fit>
+    <div class="clk-l">
+      <div id="clab">남은 시간</div>
+      <div id="cdig"></div>
+    </div>
+    <div id="cst"></div>
+  </section>
+
+  <section id="lock" class="box">
+    <div id="readyp" class="lpanel" data-fit>
+      <div id="rtitle" class="r-title"></div>
+      <div class="r-list">
+        <div>자물쇠 1 · 숫자 네 자리</div>
+        <div>자물쇠 2 · 방향 다섯 번</div>
+        <div>자물쇠 3 · 색 다섯 개</div>
+      </div>
+      <p class="r-desc">시작을 누르면 방이 열리고 8분이 흐르기 시작해요. 힌트는 자물쇠마다 세 번, 볼 때마다 20초가 더해져요.</p>
+      <div class="sp"></div>
+      <button type="button" id="start" class="btn gold">시작</button>
+    </div>
+
+    <div id="runp" class="lpanel" hidden>
+      <div id="lhead" data-fit></div>
+      <div id="lprompt" data-fit></div>
+      <div id="ldev" data-fit>
+        <div id="d1"></div>
+        <div id="d2" hidden></div>
+        <div id="d3" hidden></div>
+      </div>
+      <div id="lsay" data-fit></div>
+      <div class="act-row">
+        <button type="button" id="open" class="btn gold">열기</button>
+        <button type="button" id="clear" class="btn">지우기</button>
+      </div>
+      <button type="button" id="hint" class="btn"></button>
+      <div id="lhint" data-fit></div>
+    </div>
+
+    <div id="outp" class="lpanel" data-fit hidden>
+      <div class="out-top">
+        <div id="outico" class="out-ico"></div>
+        <div class="out-hed"><div>세 자물쇠를</div><div>모두 열었어요!</div></div>
+      </div>
+      <div id="outtime" class="out-time"></div>
+      <div id="outhint" class="out-hint"></div>
+      <div id="verdict"></div>
+      <div class="sp"></div>
+      <div class="out-foot">가입 신청서는 문밖에 있어요.</div>
+      <button type="button" id="exit" class="btn gold" data-next>문밖으로 나가기 →</button>
+    </div>
+  </section>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.lite(false);
+var D = LK.DATA;
+var TAB_LABELS = ["방", "칸 1 · 만드는 것", "칸 2 · 돈과 시간", "칸 3 · 모이는 때"];
+var LOCK_INFO = [
+  {
+    head: "자물쇠 1 · 숫자 네 자리",
+    prompt: "이 방에 몇 개씩 있을까요? 그림 순서대로 네 자리예요.",
+    hints: [
+      "자물쇠 위 그림 네 개를 방에서 찾아 하나씩 세어 봐요.",
+      "왼쪽부터 열쇠, 초, 책, 화분 차례예요. 열쇠는 2개예요.",
+      "2, 4, 1까지 맞아요. 화분만 세면 돼요."
+    ],
+    wrong: "아직 아니에요. 다시 세어 봐요."
+  },
+  {
+    head: "자물쇠 2 · 방향 다섯 번",
+    prompt: "저희가 지난 학기에 걸어온 길 그대로, 입구에서 다섯 걸음이에요.",
+    hints: [
+      "칸 1의 작업 지도를 봐요. 입구에서 출발해요.",
+      "기획, 퍼즐, 소품, 시험, 공개 차례로 칸을 옮겨 가요.",
+      "입구에서 기획은 위쪽이에요. 위, 오른쪽, 오른쪽까지 맞아요. 남은 두 걸음만 찾아요."
+    ],
+    wrong: "아직 아니에요. 입구부터 다시 걸어요."
+  },
+  {
+    head: "자물쇠 3 · 색 다섯 개",
+    prompt: "가장 오래 붙잡는 일부터 차례로, 색 다섯 개를 눌러요.",
+    hints: [
+      "칸 2의 학기 달력을 봐요. 주 수가 많은 일부터예요.",
+      "가장 긴 건 퍼즐 5주, 노랑이에요. 다음은 4주예요.",
+      "노랑, 초록, 파랑까지 맞아요. 남은 둘은 2주와 1주예요."
+    ],
+    wrong: "아직 아니에요. 주 수를 다시 봐요."
+  }
+];
+var SAY_OTHER = {
+  go: "시작! 방을 둘러봐요.",
+  full: "다섯 걸음이 찼어요. 열기를 눌러요.",
+  open1: "열렸어요! 칸 1을 읽어 봐요.",
+  open2: "열렸어요! 칸 2를 읽어 봐요."
+};
+var CELL_ICO = { in: "door", plan: "candle", puzzle: "lock", prop: "box", test: "clock", open: "unlock" };
+var COL_ORDER = ["R", "Y", "G", "B", "P"];
+
+function cleanRuns(raw) {
+  var out = [], i, r;
+  if (!Array.isArray(raw)) { return out; }
+  for (i = 0; i < raw.length; i++) {
+    r = raw[i];
+    if (r && typeof r === "object" &&
+        typeof r.n === "number" && isFinite(r.n) && r.n >= 1 &&
+        typeof r.ms === "number" && isFinite(r.ms) && r.ms >= 0 && r.ms <= LK.cap &&
+        typeof r.hints === "number" && isFinite(r.hints) && r.hints >= 0 && r.hints <= 9) {
+      out.push({ n: Math.floor(r.n), ms: Math.min(r.ms, LK.cap), hints: Math.floor(r.hints) });
+    }
+  }
+  return out.slice(-D.keepRuns);
+}
+
+function initState(runs) {
+  return {
+    phase: "ready", open: 0, view: 0, ms: 0,
+    hints: [0, 0, 0], input: ["0000", "", ""], say: "",
+    runs: runs, hold: false, armed: ""
+  };
+}
+
+function restoreState() {
+  var runs = cleanRuns(PH.kept("runs", []));
+  var g = PH.kept("game", null);
+  var s = initState(runs);
+  if (!g || typeof g !== "object") { return s; }
+  var okPhase = g.phase === "ready" || g.phase === "run" || g.phase === "out";
+  var okOpen = typeof g.open === "number" && g.open >= 0 && g.open <= 3 && g.open === Math.floor(g.open);
+  var okView = typeof g.view === "number" && g.view >= 0 && g.view <= 3 && g.view === Math.floor(g.view);
+  var okMs = typeof g.ms === "number" && isFinite(g.ms) && g.ms >= 0 && g.ms <= LK.cap;
+  var okHints = Array.isArray(g.hints) && g.hints.length === 3 &&
+    g.hints.every(function (v) { return typeof v === "number" && v >= 0 && v <= 3 && v === Math.floor(v); });
+  var okInput = Array.isArray(g.input) && g.input.length === 3 &&
+    typeof g.input[0] === "string" && /^\d{4}$/.test(g.input[0]) &&
+    typeof g.input[1] === "string" && /^[UDLR]{0,5}$/.test(g.input[1]) &&
+    typeof g.input[2] === "string" && /^[RYGBP]{0,5}$/.test(g.input[2]);
+  var okSay = typeof g.say === "string" && ["", "go", "wrong", "full", "open1", "open2", "open3"].indexOf(g.say) >= 0;
+  if (!okPhase || !okOpen || !okView || !okMs || !okHints || !okInput || !okSay) { return s; }
+  if (g.view > g.open) { return s; }
+  if (g.phase === "out" && (g.open !== 3 || runs.length < 1)) { return s; }
+  if (g.phase === "ready" && g.open !== 0) { return s; }
+  s.phase = g.phase; s.open = g.open; s.view = g.view; s.ms = g.ms;
+  s.hints = g.hints.slice(); s.input = g.input.slice(); s.say = g.say;
+  return s;
+}
+
+var S = restoreState();
+var fx = "a", armTid = 0;
+
+function save() {
+  PH.keep("game", {
+    phase: S.phase, open: S.open, view: S.view, ms: S.ms,
+    hints: S.hints.slice(), input: S.input.slice(), say: S.say
+  });
+  PH.keep("runs", S.runs.slice());
+  LK.sh.set("room", LK.pub(S));
+}
+
+function disarm() {
+  if (armTid) { PH.stop(armTid); armTid = 0; }
+  S.armed = "";
+}
+
+/* 정적 칸 넷과 장치 DOM 을 한 번만 만든다 */
+function buildStatic() {
+  var i, j, item, cell, st, html, totalWeeks = 0;
+  for (i = 0; i < D.stages.length; i++) { totalWeeks += D.stages[i].weeks; }
+
+  /* 방 #room */
+  html = '<div class="sub">지난 학기에 저희가 만든 방 「분실물 보관소」</div>' +
+    '<div class="shelf" style="top:124px"></div>' +
+    '<div class="shelf" style="top:276px"></div>' +
+    '<div class="shelf" style="top:444px"></div>';
+  for (i = 0; i < D.scene.length; i++) {
+    item = D.scene[i];
+    html += '<div class="prop" style="left:' + item.x + 'px;top:' + item.y + 'px">' + LK.sprite(item.kind, 4) + "</div>";
+  }
+  html += '<div class="room-foot">단서는 전부 이 화면 안에 있어요. 보이는 대로 외쳐 주세요.</div>';
+  document.getElementById("room").innerHTML = html;
+
+  /* 칸 1 #p1 */
+  html = '<p class="line">한 학기에 방탈출 테마 하나를 처음부터 끝까지 만들어요.</p>' +
+    '<p class="line"><span class="em">기획 → 퍼즐 → 소품 → 시험 → 공개</span>, 다섯 단계예요.</p>' +
+    '<p class="line">지난 학기 테마는 축제 사흘 동안 <span class="em">212명</span>이 풀었어요.</p>' +
+    '<div class="sub map-sub">지난 학기 「분실물 보관소」 작업 지도</div>' +
+    '<div class="map">';
+  for (i = 0; i < D.cells.length; i++) {
+    cell = D.cells[i];
+    html += '<div class="mcell' + (cell.id === "in" ? " in" : "") + '" style="left:' + (cell.c * 212) + "px;top:" + (cell.r * 132) + 'px">' +
+      LK.sprite(CELL_ICO[cell.id], 3) + "<span>" + cell.name + "</span></div>";
+  }
+  html += "</div>";
+  document.getElementById("p1").innerHTML = html;
+
+  /* 칸 2 #p2 */
+  html = '<p class="line">회비는 한 학기 <span class="em">20,000원</span>이에요. 소품 재료비까지 들어 있어요.</p>' +
+    '<p class="line">모임은 매주 한 번, 두 시간이에요. 한 학기 <span class="em">' + totalWeeks + '주</span>는 이렇게 써요.</p>' +
+    '<div class="cal">';
+  for (i = 0; i < D.stages.length; i++) {
+    st = D.stages[i];
+    html += '<div class="crow">' +
+      '<div class="cbadge" style="background:' + D.fills[st.color] + '">' + D.colors[st.color] + "</div>" +
+      '<div class="cname">' + st.name + "</div>" +
+      '<div class="cblocks">';
+    for (j = 0; j < st.weeks; j++) {
+      html += '<div class="cblk" style="background:' + D.fills[st.color] + '"></div>';
+    }
+    html += '</div><div class="cwks">' + st.weeks + "주</div></div>";
+  }
+  html += "</div>";
+  document.getElementById("p2").innerHTML = html;
+
+  /* 칸 3 #p3 */
+  var days = ["월", "화", "수", "목", "금", "토", "일"];
+  html = '<p class="line">매주 <span class="em">목요일 저녁 7시</span>에 모여요.</p>' +
+    '<p class="line">학생회관 <span class="em">' + D.door + '호</span> 동아리방이에요.</p>' +
+    '<p class="line">첫 모임은 <span class="em">3월 11일 목요일</span>이에요.</p>' +
+    '<div class="days">';
+  for (i = 0; i < days.length; i++) {
+    html += '<div class="day' + (days[i] === "목" ? " on" : "") + '">' + days[i] + "</div>";
+  }
+  html += '</div><div class="door-row">' + LK.sprite("door", 8) +
+    '<div><div class="plate">' + LK.glyphs(D.door, 8, LK.C.ink0) + '</div>' +
+    '<div class="door-note">문패 번호를 기억해 두세요. 나갈 때 써요.</div></div></div>';
+  document.getElementById("p3").innerHTML = html;
+
+  document.getElementById("shutico").innerHTML = LK.sprite("lock", 8);
+  document.getElementById("outico").innerHTML = LK.sprite("unlock", 5);
+
+  /* 장치 #d1 */
+  html = "";
+  for (i = 0; i < 4; i++) {
+    html += '<div class="wcol">' + LK.sprite(D.order1[i], 2) +
+      '<div class="wh">' +
+      '<button type="button" id="w' + i + 'u" class="btn wh-btn">' + LK.glyph("U", 3, LK.C.ink) + "</button>" +
+      '<div id="w' + i + 'v" class="wh-win"></div>' +
+      '<button type="button" id="w' + i + 'd" class="btn wh-btn">' + LK.glyph("D", 3, LK.C.ink) + "</button>" +
+      "</div></div>";
+  }
+  document.getElementById("d1").innerHTML = html;
+
+  /* 장치 #d2 */
+  html = '<div class="dpad">' +
+    '<button type="button" id="dU" class="btn dir-btn">' + LK.glyph("U", 4, LK.C.ink) + "</button>" +
+    '<button type="button" id="dL" class="btn dir-btn">' + LK.glyph("L", 4, LK.C.ink) + "</button>" +
+    '<button type="button" id="dR" class="btn dir-btn">' + LK.glyph("R", 4, LK.C.ink) + "</button>" +
+    '<button type="button" id="dD" class="btn dir-btn">' + LK.glyph("D", 4, LK.C.ink) + "</button>" +
+    '</div><div class="d2-r"><div id="d2cnt" class="dev-lab"></div><div id="d2slots" class="dslots">';
+  for (i = 0; i < 5; i++) { html += '<div class="dslot"></div>'; }
+  html += '</div><div class="dev-lab">화면의 화살표를 눌러요.</div></div>';
+  document.getElementById("d2").innerHTML = html;
+
+  /* 장치 #d3 */
+  html = '<div class="cbtns">';
+  for (i = 0; i < COL_ORDER.length; i++) {
+    var code = COL_ORDER[i];
+    html += '<button type="button" id="c' + code + '" class="btn col-btn" style="background:' + D.fills[code] + '">' + D.colors[code] + "</button>";
+  }
+  html += '</div><div id="d3cnt" class="dev-lab"></div><div id="d3slots" class="cslots">';
+  for (i = 0; i < 5; i++) { html += '<div class="cslot"></div>'; }
+  html += "</div>";
+  document.getElementById("d3").innerHTML = html;
+}
+function renderClock() {
+  var clab = document.getElementById("clab");
+  var cdig = document.getElementById("cdig");
+  var cst = document.getElementById("cst");
+  var lab, txt, col, tone, th, lockNum, prev, top;
+  if (S.phase === "ready") {
+    lab = "남은 시간"; txt = LK.clock(D.limitSec); col = LK.C.ink;
+  } else if (S.phase === "out") {
+    lab = "탈출 기록"; txt = LK.clock(Math.floor(S.ms / 1000)); col = LK.C.gold;
+  } else {
+    tone = LK.tone(S.ms);
+    lab = tone === "over" ? "연장전" : "남은 시간";
+    txt = LK.left(S.ms);
+    col = tone === "over" || tone === "danger" ? LK.C.red : (tone === "warn" ? LK.C.amber : LK.C.ink);
+  }
+  clab.textContent = lab;
+  cdig.innerHTML = LK.glyphs(txt, 6, col);
+
+  th = S.hints[0] + S.hints[1] + S.hints[2];
+  lockNum = S.phase === "run" ? (S.open + 1) : (S.phase === "out" ? 3 : 1);
+  prev = S.phase === "out" ? S.runs.slice(0, S.runs.length - 1) : S.runs;
+  top = LK.best(prev);
+  cst.innerHTML =
+    '<div><span class="b7">' + LK.round(S) + '회차</span> · 자물쇠 ' + lockNum + '/3</div>' +
+    '<div>힌트 ' + th + '개 · +' + (th * D.penaltySec) + '초</div>' +
+    '<div>넘을 기록 <span class="b7">' + LK.clock(Math.floor(top.ms / 1000)) + '</span> ' + LK.label(top.n) + '</div>';
+}
+
+function render() {
+  var i, st, tb, k, info, h, ch, slots, sec, th;
+  var viewEl = document.getElementById("view");
+  var ldev = document.getElementById("ldev");
+  var outp = document.getElementById("outp");
+  viewEl.removeAttribute("data-fx");
+  ldev.removeAttribute("data-fx");
+  outp.removeAttribute("data-fx");
+
+  /* 머리 단추 */
+  var againBtn = document.getElementById("again");
+  var wipeBtn = document.getElementById("wipe");
+  againBtn.hidden = (S.phase === "ready");
+  againBtn.textContent = S.armed === "again" ? "한 번 더 누르면 새 판" : "새 판";
+  againBtn.className = "btn hd-act" + (S.armed === "again" ? " armed" : "");
+  wipeBtn.hidden = !(S.phase === "ready" && S.runs.length > 0);
+  wipeBtn.textContent = S.armed === "wipe" ? "한 번 더 누르면 지워요" : "기록 지우기";
+  wipeBtn.className = "btn hd-act" + (S.armed === "wipe" ? " armed" : "");
+
+  /* 탭 */
+  for (i = 0; i < 4; i++) {
+    tb = document.getElementById("tab" + i);
+    if (S.phase === "ready") {
+      st = i === 0 ? "off" : "lock";
+    } else if (i > S.open) {
+      st = "lock";
+    } else if (i === S.view) {
+      st = "on";
+    } else {
+      st = "can";
+    }
+    tb.setAttribute("data-state", st);
+    tb.innerHTML = st === "lock" ? (LK.sprite("lock", 2) + "<span>" + TAB_LABELS[i] + "</span>") : TAB_LABELS[i];
+  }
+
+  /* 방·칸·창살 */
+  PH.toggle(viewEl, "shut", S.phase === "ready");
+  document.getElementById("shutmsg").hidden = (S.phase !== "ready");
+  document.getElementById("shuttxt").textContent = LK.round(S) + "회차 · 방은 아직 잠겨 있어요";
+  document.getElementById("room").hidden = (S.view !== 0);
+  document.getElementById("p1").hidden = (S.view !== 1);
+  document.getElementById("p2").hidden = (S.view !== 2);
+  document.getElementById("p3").hidden = (S.view !== 3);
+
+  /* 시계 */
+  renderClock();
+
+  /* 자물쇠 상자 */
+  document.getElementById("readyp").hidden = (S.phase !== "ready");
+  document.getElementById("runp").hidden = (S.phase !== "run");
+  outp.hidden = (S.phase !== "out");
+
+  var exitBtn = document.getElementById("exit");
+  if (S.phase === "out") { exitBtn.setAttribute("data-next", ""); }
+  else { exitBtn.removeAttribute("data-next"); }
+
+  if (S.phase === "ready") {
+    document.getElementById("rtitle").textContent = LK.round(S) + "회차 탈출을 시작할까요?";
+  } else if (S.phase === "run") {
+    k = S.open;
+    info = LOCK_INFO[k];
+    document.getElementById("lhead").textContent = info.head;
+    document.getElementById("lprompt").textContent = info.prompt;
+    document.getElementById("d1").hidden = (k !== 0);
+    document.getElementById("d2").hidden = (k !== 1);
+    document.getElementById("d3").hidden = (k !== 2);
+
+    if (k === 0) {
+      for (i = 0; i < 4; i++) {
+        document.getElementById("w" + i + "v").innerHTML = LK.glyph(S.input[0].charAt(i), 6, LK.C.ink0);
+      }
+    } else if (k === 1) {
+      document.getElementById("d2cnt").textContent = "걸음 " + S.input[1].length + "/5";
+      slots = document.getElementById("d2slots").children;
+      for (i = 0; i < 5; i++) {
+        ch = S.input[1].charAt(i);
+        slots[i].innerHTML = ch ? LK.glyph(ch, 3, LK.C.gold) : "";
+      }
+    } else if (k === 2) {
+      document.getElementById("d3cnt").textContent = "누른 색 " + S.input[2].length + "/5";
+      for (i = 0; i < COL_ORDER.length; i++) {
+        ch = COL_ORDER[i];
+        PH.toggle(document.getElementById("c" + ch), "off", S.input[2].indexOf(ch) >= 0);
+      }
+      slots = document.getElementById("d3slots").children;
+      for (i = 0; i < 5; i++) {
+        ch = S.input[2].charAt(i);
+        slots[i].style.background = ch ? D.fills[ch] : "";
+        slots[i].textContent = ch ? D.colors[ch] : "";
+      }
+    }
+
+    var lsay = document.getElementById("lsay");
+    if (S.say === "wrong") {
+      lsay.textContent = info.wrong; lsay.className = "s-wrong";
+    } else if (S.say === "open1" || S.say === "open2") {
+      lsay.textContent = SAY_OTHER[S.say]; lsay.className = "s-open";
+    } else if (S.say === "go" || S.say === "full") {
+      lsay.textContent = SAY_OTHER[S.say]; lsay.className = "s-gold";
+    } else {
+      lsay.textContent = ""; lsay.className = "";
+    }
+
+    var openBtn = document.getElementById("open");
+    openBtn.className = (k > 0 && S.input[k].length < 5) ? "btn off" : "btn gold";
+
+    h = S.hints[k];
+    var hintBtn = document.getElementById("hint");
+    if (h >= 3) {
+      hintBtn.className = "btn off";
+      hintBtn.textContent = "힌트를 다 봤어요 · 3/3";
+    } else {
+      hintBtn.className = "btn";
+      hintBtn.textContent = "힌트 보기 (+20초) · " + h + "/3";
+    }
+    document.getElementById("lhint").textContent = h > 0 ? ("힌트 " + h + ". " + info.hints[h - 1]) : "";
+  } else if (S.phase === "out") {
+    sec = Math.floor(S.ms / 1000);
+    th = S.hints[0] + S.hints[1] + S.hints[2];
+    document.getElementById("outtime").textContent = "걸린 시간 " + LK.ko(sec);
+    document.getElementById("outhint").textContent = th > 0
+      ? ("힌트 " + th + "개 · 더해진 시간 " + LK.ko(th * D.penaltySec) + " 포함")
+      : "힌트 없이 풀었어요";
+    document.getElementById("verdict").textContent = LK.verdict(S.runs);
+  }
+}
+
+function playFx(el) {
+  if (PH.still()) { return; }
+  fx = fx === "a" ? "b" : "a";
+  el.setAttribute("data-fx", fx);
+}
+function bindEvents() {
+  var i;
+  function clearArm() {
+    var had = !!S.armed;
+    disarm();
+    return had;
+  }
+
+  document.getElementById("start").addEventListener("click", function () {
+    var had = clearArm();
+    if (S.phase !== "ready") { if (had) { render(); } return; }
+    S.phase = "run"; S.say = "go";
+    save(); render();
+    playFx(document.getElementById("view"));
+  });
+
+  function spinWheel(idx, delta) {
+    var had = clearArm();
+    if (S.phase !== "run" || S.open !== 0) { if (had) { render(); } return; }
+    var arr = S.input[0].split("");
+    arr[idx] = String((Number(arr[idx]) + delta + 10) % 10);
+    S.input[0] = arr.join("");
+    S.say = "";
+    save(); render();
+  }
+  for (i = 0; i < 4; i++) {
+    (function (idx) {
+      document.getElementById("w" + idx + "u").addEventListener("click", function () { spinWheel(idx, 1); });
+      document.getElementById("w" + idx + "d").addEventListener("click", function () { spinWheel(idx, -1); });
+    }(i));
+  }
+
+  ["U", "D", "L", "R"].forEach(function (dir) {
+    document.getElementById("d" + dir).addEventListener("click", function () {
+      var had = clearArm();
+      if (S.phase !== "run" || S.open !== 1) { if (had) { render(); } return; }
+      if (S.input[1].length < 5) { S.input[1] += dir; S.say = ""; }
+      else { S.say = "full"; }
+      save(); render();
+    });
+  });
+
+  COL_ORDER.forEach(function (code) {
+    document.getElementById("c" + code).addEventListener("click", function () {
+      var had = clearArm();
+      if (S.phase !== "run" || S.open !== 2) { if (had) { render(); } return; }
+      if (S.input[2].length >= 5 || S.input[2].indexOf(code) >= 0) { if (had) { render(); } return; }
+      S.input[2] += code; S.say = "";
+      save(); render();
+    });
+  });
+
+  document.getElementById("clear").addEventListener("click", function () {
+    var had = clearArm();
+    if (S.phase !== "run") { if (had) { render(); } return; }
+    S.input[S.open] = S.open === 0 ? "0000" : "";
+    S.say = "";
+    save(); render();
+  });
+
+  document.getElementById("hint").addEventListener("click", function () {
+    var had = clearArm();
+    if (S.phase !== "run" || S.hints[S.open] >= 3) { if (had) { render(); } return; }
+    S.hints[S.open] += 1;
+    S.ms = Math.min(S.ms + D.penaltySec * 1000, LK.cap);
+    save(); render();
+  });
+
+  document.getElementById("open").addEventListener("click", function () {
+    var had = clearArm();
+    if (S.phase !== "run") { if (had) { render(); } return; }
+    var k = S.open;
+    if (k > 0 && S.input[k].length < 5) { if (had) { render(); } return; }
+    if (S.input[k] === LK.answer(k + 1)) {
+      S.open += 1;
+      S.view = S.open;
+      S.say = "open" + S.open;
+      if (S.open === 3) {
+        var th = S.hints[0] + S.hints[1] + S.hints[2];
+        S.runs = S.runs.concat([{ n: LK.round(S), ms: S.ms, hints: th }]).slice(-D.keepRuns);
+        S.phase = "out";
+      }
+      save(); render();
+      playFx(document.getElementById("view"));
+      if (S.phase === "out") { playFx(document.getElementById("outp")); }
+    } else {
+      S.say = "wrong";
+      if (k > 0) { S.input[k] = ""; }
+      save(); render();
+      playFx(document.getElementById("ldev"));
+    }
+  });
+
+  for (i = 0; i < 4; i++) {
+    (function (idx) {
+      document.getElementById("tab" + idx).addEventListener("click", function () {
+        var had = clearArm();
+        if (S.phase === "ready" || (idx > 0 && idx > S.open)) { if (had) { render(); } return; }
+        S.view = idx;
+        save(); render();
+      });
+    }(i));
+  }
+
+  function arm(id) {
+    disarm();
+    S.armed = id;
+    render();
+    if (!PH.still()) { armTid = PH.wait(4000, function () { disarm(); render(); }); }
+  }
+
+  document.getElementById("again").addEventListener("click", function () {
+    if (S.phase === "ready") { return; }
+    if (S.armed === "again") {
+      disarm();
+      var keep = S.runs.slice();
+      S = initState(keep);
+      save(); render();
+    } else {
+      arm("again");
+    }
+  });
+
+  document.getElementById("wipe").addEventListener("click", function () {
+    if (S.phase !== "ready" || S.runs.length < 1) { return; }
+    if (S.armed === "wipe") {
+      disarm();
+      S.runs = [];
+      save(); render();
+    } else {
+      arm("wipe");
+    }
+  });
+}
+
+/* 시계 루프 */
+PH.loop(function (t, dt) {
+  if (S.phase === "run" && !S.hold) {
+    var prev = Math.floor(S.ms / 1000);
+    S.ms = Math.min(S.ms + dt, LK.cap);
+    if (Math.floor(S.ms / 1000) !== prev) {
+      renderClock();
+    }
+  }
+});
+
+var showed = false;
+PH.onShow(function () { if (showed) { disarm(); } showed = true; render(); });
+PH.onHide(function () { disarm(); render(); });
+
+/* 확인용 도우미 */
+LK.probe = function () {
+  return [
+    S.phase, S.open, S.view,
+    S.input.join("|"),
+    S.hints.join(","),
+    Math.floor(S.ms / 1000),
+    S.say,
+    LK.round(S),
+    S.runs.length
+  ].join(";");
+};
+
+LK.tabs = function () {
+  var out = [], i;
+  for (i = 0; i < 4; i++) {
+    out.push(document.getElementById("tab" + i).getAttribute("data-state"));
+  }
+  return out.join(",");
+};
+
+LK.zero = function () {
+  disarm();
+  PH.keep("game", null);
+  PH.keep("runs", null);
+  S = initState([]);
+  LK.sh.set("room", LK.pub(S));
+  render();
+};
+
+LK.put = function (text) {
+  var s = String(text), i, cur, tgt, steps;
+  if (S.phase !== "run") { return; }
+  if (S.open === 0) {
+    for (i = 0; i < 4; i++) {
+      cur = Number(S.input[0].charAt(i));
+      tgt = Number(s.charAt(i));
+      steps = (tgt - cur + 10) % 10;
+      if (steps > 0) { LK.tap("w" + i + "u*" + steps); }
+    }
+  } else if (S.open === 1) {
+    LK.tap("clear");
+    for (i = 0; i < s.length; i++) { LK.tap("d" + s.charAt(i)); }
+  } else if (S.open === 2) {
+    LK.tap("clear");
+    for (i = 0; i < s.length; i++) { LK.tap("c" + s.charAt(i)); }
+  }
+};
+
+LK.solve = function (k) {
+  while (S.phase === "run" && S.open < k) {
+    LK.put(LK.answer(S.open + 1));
+    LK.tap("open");
+  }
+};
+
+LK.at = function (ms) {
+  S.ms = Math.min(ms, LK.cap);
+  S.hold = true;
+  render();
+};
+
+LK.win = function () {
+  LK.zero();
+  LK.tap("start");
+  LK.solve(2);
+  LK.at(401000);
+  LK.solve(3);
+};
+
+LK.go = function (name) {
+  var m, k, h, v, w;
+  if (name === "ready") {
+    LK.zero(); S.hold = true; return;
+  }
+  if (name === "ready2") {
+    LK.zero(); S.hold = true;
+    S.runs = [{ n: 1, ms: 401000, hints: 0 }];
+    S.armed = "wipe";
+    render(); return;
+  }
+  if (name === "again") {
+    LK.go("run0h0v0");
+    S.armed = "again";
+    render(); return;
+  }
+  if (name === "out") {
+    LK.zero(); S.hold = true; LK.tap("start");
+    LK.tap("hint"); LK.put(LK.answer(1)); LK.tap("open");
+    LK.tap("hint"); LK.put(LK.answer(2)); LK.tap("open");
+    LK.tap("hint"); LK.put(LK.answer(3)); LK.tap("open");
+    return;
+  }
+  if (name === "outslow") {
+    LK.zero(); S.hold = true;
+    S.runs = [{ n: 1, ms: 310000, hints: 0 }];
+    render();
+    LK.tap("start"); LK.at(LK.cap);
+    LK.tap("hint*3"); LK.put(LK.answer(1)); LK.tap("open");
+    LK.tap("hint*3"); LK.put(LK.answer(2)); LK.tap("open");
+    LK.tap("hint*3"); LK.put(LK.answer(3)); LK.tap("open");
+    return;
+  }
+  if (name === "warn") {
+    LK.go("run0h0v0"); LK.at(400000); return;
+  }
+  if (name === "over") {
+    LK.go("run0h0v0"); LK.at(492500); return;
+  }
+  if (name === "overmax") {
+    LK.zero(); S.hold = true;
+    S.runs = [{ n: 1, ms: LK.cap, hints: 9 }];
+    render();
+    LK.tap("start");
+    LK.tap("hint*3"); LK.put(LK.answer(1)); LK.tap("open");
+    LK.tap("hint*3"); LK.put(LK.answer(2)); LK.tap("open");
+    LK.tap("hint*3"); LK.at(LK.cap);
+    return;
+  }
+  m = /^run([0-2])h([0-3])(w)?v([0-2])$/.exec(name);
+  if (m) {
+    k = Number(m[1]); h = Number(m[2]); w = !!m[3]; v = Number(m[4]);
+    LK.zero(); S.hold = true;
+    LK.tap("start");
+    LK.solve(k);
+    if (h > 0) { LK.tap("hint*" + h); }
+    if (w) {
+      if (k === 0) { LK.tap("w0d open"); }
+      else if (k === 1) { LK.tap("dU*2 dL*3 dD"); }
+      else if (k === 2) { LK.tap("cR cP"); }
+    }
+    LK.tap("tab" + v);
+  }
+};
+
+LK.sweep = function () {
+  var names = ["ready"], k, h, v, w, i, bad = [], res;
+  for (k = 0; k <= 2; k++) {
+    for (h = 0; h <= 3; h++) {
+      for (v = 0; v <= k; v++) {
+        for (w = 0; w <= 1; w++) {
+          names.push("run" + k + "h" + h + (w ? "w" : "") + "v" + v);
+        }
+      }
+    }
+  }
+  names.push("out", "outslow", "warn", "over", "overmax", "again", "ready2");
+  for (i = 0; i < names.length; i++) {
+    LK.go(names[i]);
+    res = LK.fit();
+    if (res !== "ok") { bad.push(names[i] + "=" + res); }
+  }
+  return bad.length ? bad.join(" | ") : ("ok:" + names.length);
+};
+
+buildStatic();
+bindEvents();
+LK.sh.set("room", LK.pub(S));
+render();
+var startState = document.documentElement.getAttribute("data-start");
+if (startState) { LK.go(startState); }
+</script>
+</body>
+</html>

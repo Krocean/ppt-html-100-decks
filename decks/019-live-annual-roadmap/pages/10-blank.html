@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>사람: 팀마다 달마다 쓰는 사람 수</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s10-bar {
+    position: absolute; left: 36px; top: 98px; width: 1208px; height: 46px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .s10-bar-l, .s10-bar-r { display: flex; align-items: center; gap: 8px; }
+  .s10-bar button { height: 42px; padding: 0 14px; }
+
+  .heat-box {
+    position: absolute; left: 36px; top: 156px; width: 808px; height: 410px;
+    background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 8px;
+    overflow: hidden;
+  }
+  .h-head {
+    display: flex; height: 30px; background: #131C2E; border-bottom: 1px solid var(--d-line);
+  }
+  .h-hlbl {
+    width: 146px; padding: 0 10px; display: flex; align-items: center;
+    border-right: 1px solid var(--d-line); color: var(--d-ink2);
+  }
+  .h-mcell {
+    width: 55px; display: flex; align-items: center; justify-content: center;
+    border-right: 1px solid #22304A; color: var(--d-ink3);
+  }
+  .h-mcell:last-child { border-right: none; }
+
+  .h-row {
+    display: flex; height: 84px; border-bottom: 1px solid var(--d-line);
+  }
+  .h-row.is-sel { background: #1D2B44; }
+  .h-rlbl {
+    width: 146px; padding: 10px; border: none; border-right: 1px solid var(--d-line);
+    border-radius: 0; background: transparent; color: var(--d-ink);
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px;
+    text-align: left;
+  }
+  .h-rlbl:hover { background: #223352; }
+  .h-rname { display: flex; align-items: center; gap: 7px; font-size: 18px; font-weight: 700; }
+  .h-rcap { font-size: 18px; color: var(--d-ink2); font-weight: 400; }
+
+  .h-cells { display: flex; width: 660px; }
+  .h-cell {
+    position: relative; width: 55px; height: 84px;
+    border-right: 1px solid #22304A;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    overflow: hidden;
+  }
+  .h-cell:last-child { border-right: none; }
+  .h-cell.is-full { background: var(--d-warn-bg); }
+  .h-cell.is-over { background: var(--d-bad-bg); box-shadow: inset 0 0 0 2px var(--d-bad-bd); }
+  .h-val { font-size: 18px; font-weight: 700; color: var(--d-ink); position: relative; z-index: 2; }
+  .h-cell.is-zero .h-val { color: var(--d-ink3); font-weight: 400; }
+  .h-cell.is-full .h-val { color: var(--d-warn-ink); }
+  .h-cell.is-over .h-val { color: var(--d-bad-ink); }
+  .h-diff { font-size: 14px; font-weight: 700; position: relative; z-index: 2; }
+  .h-diff.is-up { color: #FCA5A5; }
+  .h-diff.is-dn { color: #A7F3D0; }
+  .h-bar-wrap {
+    position: absolute; left: 8px; right: 8px; bottom: 5px; height: 6px;
+    background: #0F172A; border-radius: 3px; overflow: hidden;
+  }
+  .h-bar-fill {
+    width: 100%; height: 100%; transform-origin: 0 50%;
+    transition: transform 240ms cubic-bezier(0, 0, 0.32, 1);
+  }
+
+  .h-tot {
+    display: flex; height: 42px; background: #131C2E;
+  }
+  .h-tot-lbl {
+    width: 146px; padding: 0 10px; border-right: 1px solid var(--d-line);
+    display: flex; align-items: center; font-size: 18px; font-weight: 700; color: var(--d-ink2);
+  }
+  .h-tot-cell {
+    width: 55px; border-right: 1px solid #22304A;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: var(--d-ink);
+  }
+  .h-tot-cell:last-child { border-right: none; }
+
+  .s10-kpis {
+    position: absolute; left: 36px; top: 578px; width: 808px; height: 108px;
+    display: flex; gap: 16px;
+  }
+  .k10 {
+    flex: 1; padding: 14px 18px;
+    background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 8px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .k10-lbl { font-size: 18px; color: var(--d-ink2); }
+  .k10-val { font-size: 30px; font-weight: 700; color: var(--d-ink); line-height: 1.15; }
+  .k10-val.is-bad { color: #FCA5A5; }
+  .k10-val.is-ok { color: var(--d-ok-ink); }
+
+  .s10-side {
+    position: absolute; left: 862px; top: 156px; width: 382px; height: 530px;
+    background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 8px;
+    padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .s10-side-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 10px; border-bottom: 1px solid var(--d-line);
+  }
+  .s10-side-title { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; }
+  .s10-stat-grid { display: flex; gap: 10px; }
+  .s10-stat {
+    flex: 1; padding: 8px 12px; background: var(--d-bg);
+    border: 1px solid var(--d-line); border-radius: 6px;
+  }
+  .s10-stat-l { font-size: 18px; color: var(--d-ink2); }
+  .s10-stat-v { font-size: 22px; font-weight: 700; color: var(--d-ink); margin-top: 2px; }
+
+  .s10-list { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .s10-item {
+    padding: 9px 14px; background: var(--d-bg);
+    border: 1px solid var(--d-line); border-radius: 6px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .s10-item-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+  .s10-item-sub { font-size: 18px; color: var(--d-ink2); }
+
+  .s10-note {
+    padding: 10px 14px; border-radius: 6px; border: 1px solid var(--d-line2);
+    background: var(--d-surface2); font-size: 18px; line-height: 1.4; color: var(--d-ink);
+  }
+  .s10-note.is-bad { background: var(--d-bad-bg); border-color: var(--d-bad-bd); color: var(--d-bad-ink); }
+  .s10-note.is-ok { background: var(--d-ok-bg); border-color: var(--d-ok-bd); color: var(--d-ok-ink); }
+</style>
+</head>
+<body>
+  <header class="d-head">
+    <div class="d-head-top">
+      <span class="t-meta">10 / 13 · 2027 연간 사업 계획 · 포근</span>
+      <span class="t-meta sync-pill" id="sync-pill">기준안 반영</span>
+    </div>
+    <h1>월별 인력표를 열어 보면 어느 팀이 어느 달에 한계에 닿는지 바로 보입니다</h1>
+  </header>
+
+  <section class="s10-bar">
+    <div class="s10-bar-l" id="team-chips"></div>
+    <div class="s10-bar-r">
+      <button type="button" id="btn-cmp">기준안과 견주기</button>
+    </div>
+  </section>
+
+  <section class="heat-box">
+    <div class="h-head" id="h-head"></div>
+    <div id="h-rows"></div>
+    <div class="h-tot" id="h-tot"></div>
+  </section>
+
+  <section class="s10-kpis">
+    <div class="k10">
+      <span class="k10-lbl">최대 동시 투입 월</span>
+      <span class="k10-val num" id="m10-peak">2월 · 10 / 17명</span>
+    </div>
+    <div class="k10">
+      <span class="k10-lbl">정원 초과 월-팀</span>
+      <span class="k10-val num" id="m10-over">0칸</span>
+    </div>
+    <div class="k10">
+      <span class="k10-lbl">정원 100% 포화 칸</span>
+      <span class="k10-val num" id="m10-full">0칸</span>
+    </div>
+  </section>
+
+  <aside class="s10-side" id="s10-side"></aside>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var TEAMS = D19.DATA.TEAMS;
+var TEAM_ORDER = D19.DATA.TEAM_ORDER;
+var TASKS = D19.DATA.TASKS;
+
+var initSch = D19.readSchedule();
+var S = {
+  starts: initSch.starts,
+  lastMoved: initSch.lastMoved,
+  team: "dev",
+  compare: false
+};
+
+var BASE_CALC = D19.calc(D19.baseStarts(), "");
+
+function buildHeaderAndChips() {
+  var hh = document.getElementById("h-head");
+  var html = '<div class="h-hlbl t-axis">팀 (정원)</div>';
+  var m;
+  for (m = 1; m <= 12; m++) { html += '<div class="h-mcell t-axis">' + m + '월</div>'; }
+  hh.innerHTML = html;
+
+  var tc = document.getElementById("team-chips");
+  var out = [];
+  for (var i = 0; i < TEAM_ORDER.length; i++) {
+    var tid = TEAM_ORDER[i];
+    out.push('<button type="button" class="tchip10" data-team="' + tid + '">' + TEAMS[tid].name + ' (' + TEAMS[tid].cap + '명)</button>');
+  }
+  tc.innerHTML = out.join("");
+}
+
+function render() {
+  var c = D19.calc(S.starts, S.lastMoved);
+  var pill = document.getElementById("sync-pill");
+  pill.className = "t-meta sync-pill" + (c.conflicts > 0 ? " is-alert" : (c.changed > 0 ? " is-resolved" : ""));
+  pill.textContent = c.conflicts > 0
+    ? ("9장 배치 · 충돌 " + c.conflicts + "칸")
+    : (c.changed > 0 ? ("9장 조정 배치 · 변경 " + c.changed + "건") : "기준안 반영");
+
+  var chips = document.querySelectorAll(".tchip10");
+  for (var k = 0; k < chips.length; k++) {
+    chips[k].classList.toggle("is-on", chips[k].getAttribute("data-team") === S.team);
+  }
+  document.getElementById("btn-cmp").classList.toggle("is-on", S.compare);
+
+  /* Heatmap rows */
+  var hr = document.getElementById("h-rows");
+  var rowsHtml = [];
+  var i, m, tid, tm, cell, bCell;
+  for (i = 0; i < TEAM_ORDER.length; i++) {
+    tid = TEAM_ORDER[i];
+    tm = TEAMS[tid];
+    var r = '<div class="h-row' + (tid === S.team ? ' is-sel' : '') + '">';
+    r += '<button type="button" class="h-rlbl" data-team="' + tid + '"><span class="h-rname"><span class="tdot tdot-' + tid + '"></span>' + tm.name + '</span><span class="h-rcap num">정원 ' + tm.cap + '명</span></button>';
+    r += '<div class="h-cells">';
+    for (m = 1; m <= 12; m++) {
+      cell = c.matrix[tid][m];
+      bCell = BASE_CALC.matrix[tid][m];
+      var cls = "h-cell" + (cell.load === 0 ? " is-zero" : "") + (cell.load > 0 && cell.load === cell.cap ? " is-full" : "") + (cell.over > 0 ? " is-over" : "");
+      var ratio = Math.min(1, cell.load / cell.cap);
+      var barCol = cell.over > 0 ? "#F87171" : (cell.load === cell.cap ? "#F59E0B" : tm.hi);
+      var diffHtml = "";
+      if (S.compare) {
+        var d = cell.load - bCell.load;
+        if (d !== 0) {
+          diffHtml = '<span class="h-diff t-axis ' + (d > 0 ? 'is-up' : 'is-dn') + '">' + (d > 0 ? '+' + d : String(d)) + '</span>';
+        }
+      }
+      var tip = tm.name + " " + m + "월: " + cell.load + "/" + cell.cap + "명";
+      r += '<div class="' + cls + '" data-cell="' + tid + '-' + m + '" data-tip="' + tip + '">';
+      r += '<span class="h-val num">' + (cell.load === 0 ? '-' : cell.load) + '</span>' + diffHtml;
+      r += '<div class="h-bar-wrap"><div class="h-bar-fill" style="background:' + barCol + ';transform:scaleX(' + ratio.toFixed(2) + ')"></div></div>';
+      r += '</div>';
+    }
+    r += '</div></div>';
+    rowsHtml.push(r);
+  }
+  hr.innerHTML = rowsHtml.join("");
+
+  /* Monthly total row */
+  var th = '<div class="h-tot-lbl">월 합계</div>';
+  for (m = 1; m <= 12; m++) {
+    th += '<div class="h-tot-cell num">' + c.monthTotals[m] + '</div>';
+  }
+  document.getElementById("h-tot").innerHTML = th;
+
+  /* KPIs */
+  document.getElementById("m10-peak").textContent = c.peakMonth + "월 · " + c.peakVal + " / 17명";
+  var ovEl = document.getElementById("m10-over");
+  ovEl.textContent = c.conflicts + "칸";
+  ovEl.className = "k10-val num " + (c.conflicts > 0 ? "is-bad" : "is-ok");
+  document.getElementById("m10-full").textContent = c.fullCount + "칸";
+
+  /* Side breakdown */
+  var selTm = TEAMS[S.team];
+  var maxL = 0, maxM = 1, overMs = [];
+  for (m = 1; m <= 12; m++) {
+    var cl = c.matrix[S.team][m];
+    if (cl.load > maxL) { maxL = cl.load; maxM = m; }
+    if (cl.over > 0) { overMs.push(m + "월(" + cl.load + "/" + cl.cap + ")"); }
+  }
+  var teamTasks = TASKS.filter(function (t) { return t.team === S.team; });
+  var listHtml = teamTasks.map(function (t) {
+    var st = S.starts[t.id];
+    var en = st + t.dur - 1;
+    var shifted = st !== t.baseStart;
+    return '<div class="s10-item"><div class="s10-item-top"><span>' + t.short + '</span><span class="num">' + st + '~' + en + '월</span></div>' +
+      '<div class="s10-item-sub num">투입 ' + t.need + '명 · ' + D19.fmtBillion(t.budget10) + (shifted ? ' · 기존 ' + t.baseStart + '월' : '') + '</div></div>';
+  }).join("");
+
+  var noteCls = overMs.length ? "s10-note is-bad" : "s10-note is-ok";
+  var noteTxt = overMs.length
+    ? (selTm.name + " " + overMs.join(", ") + " 정원 초과 — 9장에서 겹친 과제를 분리해야 합니다.")
+    : (selTm.name + "은 12개월 모두 정원 " + selTm.cap + "명 이내에서 안정적으로 집행 가능합니다.");
+
+  document.getElementById("s10-side").innerHTML =
+    '<div class="s10-side-head"><div class="s10-side-title"><span class="tdot tdot-' + selTm.id + '"></span>' + selTm.name + '</div><span class="badge ' + (overMs.length ? 'badge-bad' : 'badge-ok') + '">' + (overMs.length ? '초과 ' + overMs.length + '개월' : '정원 내') + '</span></div>' +
+    '<div class="s10-stat-grid">' +
+      '<div class="s10-stat"><div class="s10-stat-l">가용 정원</div><div class="s10-stat-v num">' + selTm.cap + '명</div></div>' +
+      '<div class="s10-stat"><div class="s10-stat-l">최대 부하</div><div class="s10-stat-v num">' + maxM + '월 · ' + maxL + '명</div></div>' +
+    '</div>' +
+    '<div class="s10-list">' + listHtml + '</div>' +
+    '<div class="' + noteCls + '">' + noteTxt + '</div>';
+}
+
+buildHeaderAndChips();
+
+document.getElementById("team-chips").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("button[data-team]") : null;
+  if (b) { S.team = b.getAttribute("data-team"); render(); }
+});
+document.getElementById("h-rows").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("button[data-team]") : null;
+  if (b) { S.team = b.getAttribute("data-team"); render(); }
+});
+document.getElementById("btn-cmp").addEventListener("click", function () {
+  S.compare = !S.compare;
+  render();
+});
+
+D19.register({
+  onReset: function () {
+    S.starts = D19.baseStarts();
+    S.lastMoved = "";
+    S.team = "dev";
+    S.compare = false;
+    render();
+  },
+  onInject: function (starts, lastMoved) {
+    S.starts = starts;
+    S.lastMoved = lastMoved;
+    render();
+  }
+});
+
+PH.onShow(function () {
+  var fresh = D19.readSchedule();
+  S.starts = fresh.starts;
+  S.lastMoved = fresh.lastMoved;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

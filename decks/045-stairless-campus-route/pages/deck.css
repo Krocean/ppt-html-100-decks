@@ -1,0 +1,179 @@
+/* Deck 045 — Transit Wayfinding & Schematic Signage System (D11) */
+:root {
+  --bg-fascia: #0F1B2D;
+  --sig-yellow: #FFC72C;
+  --bg-canvas: #EEF2F6;
+  --bg-board: #FFFFFF;
+  --bg-band: #E2E8F0;
+  --ink-1: #0F1B2D;
+  --ink-2: #334155;
+  --ink-off: #526071;
+  --line: #CBD5E1;
+  --line-dark: #94A3B8;
+  --route-free: #005EB8;
+  --route-free-ink: #004C97;
+  --route-free-bg: #DBEAFE;
+  --route-short: #D63626;
+  --bad-ink: #991B1B;
+  --bad-bg: #FEE2E2;
+  --warn-line: #D97706;
+  --warn-ink: #9A3412;
+  --warn-bg: #FEF3C7;
+  --easy-line: #15803D;
+  --easy-ink: #166534;
+  --easy-bg: #DCFCE7;
+  --elev-line: #0D9488;
+  --elev-ink: #0F766E;
+  --elev-bg: #CCFBF1;
+  --font-main: "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+html, body {
+  width: 1280px;
+  height: 720px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  color: var(--ink-1);
+  font-family: var(--font-main);
+  font-size: 18px;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+table { font: inherit; color: inherit; border-collapse: collapse; }
+button {
+  font-family: var(--font-main);
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+button:focus-visible { outline: 3px solid var(--sig-yellow); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Top Transit Fascia Bar (1280 x 84) */
+.sign-bar {
+  position: relative;
+  width: 1280px;
+  height: 84px;
+  background: var(--bg-fascia);
+  border-bottom: 4px solid var(--route-free);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 14px;
+  color: #FFFFFF;
+}
+.sign-num {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  background: var(--sig-yellow);
+  color: var(--bg-fascia);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.sign-route {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 12px;
+  background: #1E293B;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.sign-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* Main Content Frame (1280 x 636) */
+.stage {
+  position: relative;
+  width: 1280px;
+  height: 636px;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.badge-easy { background: var(--easy-bg); color: var(--easy-ink); border: 1px solid var(--easy-line); }
+.badge-hard { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-line); }
+.badge-blocked { background: var(--bad-bg); color: var(--bad-ink); border: 1px solid var(--route-short); }
+.badge-elev { background: var(--elev-bg); color: var(--elev-ink); border: 1px solid var(--elev-line); }
+.badge-free { background: var(--route-free-bg); color: var(--route-free-ink); border: 1px solid var(--route-free); }
+
+/* Fiction Disclosure (explicit <18px exception: 15px) */
+.fiction-note {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
+  line-height: 1.3;
+}
+
+/* SVG Transit Map Common Styles */
+.deck-map { display: block; user-select: none; }
+.map-contour-lbl {
+  font-size: 14px;
+  font-weight: 700;
+  fill: #475569;
+  font-family: var(--font-main);
+}
+.map-lbl {
+  font-size: 18px;
+  font-weight: 700;
+  fill: #0F1B2D;
+  font-family: var(--font-main);
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: #FFFFFF;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.map-node { cursor: pointer; }
+.map-elev { cursor: pointer; }
+.map-edge-hit { cursor: pointer; }
+
+/* One-shot SVG Stroke Draw Animation (M06) */
+@keyframes drawRoute {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.route-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: drawRoute 550ms cubic-bezier(.2, .7, .2, 1) 1;
+}
+@keyframes fadeShort {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+.short-appear {
+  animation: fadeShort 260ms ease 1;
+}

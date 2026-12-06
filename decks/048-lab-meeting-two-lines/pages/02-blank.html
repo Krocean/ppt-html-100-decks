@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>주차 손잡이</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Slide 2 layout */
+  .rd-bar {
+    position: absolute;
+    left: 40px;
+    top: 90px;
+    width: 1200px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #rd-week {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #rd-line {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  #wnow {
+    flex: 0 0 auto;
+    height: 40px;
+    padding: 0 14px;
+  }
+
+  /* Orders strip (y 134..198) */
+  .ord-strip {
+    position: absolute;
+    left: 40px;
+    top: 134px;
+    width: 1200px;
+    height: 64px;
+    display: flex;
+    align-items: stretch;
+  }
+
+  #ord-h {
+    width: 160px;
+    height: 64px;
+    margin-right: 16px;
+    padding: 6px 10px;
+    background: var(--bg-pane);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+    overflow: hidden;
+    flex: 0 0 160px;
+  }
+
+  #ord-h.is-locked {
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+
+  .ord-cards {
+    display: flex;
+    gap: 8px;
+    flex: 1 1 auto;
+  }
+
+  .ordc {
+    width: 336px;
+    height: 64px;
+    padding: 6px 10px;
+    background: var(--bg-pane);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    flex: 0 0 336px;
+  }
+
+  .ordc .tx {
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .ordc .tx.is-empty {
+    color: var(--ink-dim);
+  }
+
+  /* Left curve pane (x 40..660, y 208..548) */
+  .plot-pane {
+    position: absolute;
+    left: 40px;
+    top: 208px;
+    width: 620px;
+    height: 340px;
+    overflow: hidden;
+  }
+
+  .plot-hd {
+    height: 32px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    color: var(--ink-dim);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .plot-hd b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  #rd-delta.is-good { color: var(--ok); }
+  #rd-delta.is-bad { color: var(--no); }
+  #rd-delta.is-zero { color: var(--ink-dim); }
+
+  #plot {
+    width: 618px;
+    height: 306px;
+  }
+
+  /* Right config pane #cfg (x 676..1240, y 208..548) */
+  #cfg {
+    position: absolute;
+    left: 676px;
+    top: 208px;
+    width: 564px;
+    height: 340px;
+    overflow: hidden;
+  }
+
+  .cfg-hd {
+    height: 34px;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .cfg-hd-l {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .cfg-file {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  #cfg-mode {
+    font-size: 18px;
+    color: var(--ink-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #cfg-n {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 4px;
+    background: var(--bg-raise);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  #cfg-n.is-zero {
+    border-color: var(--line2);
+    color: var(--ink-dim);
+    font-weight: 400;
+  }
+
+  #cfg-commit {
+    font-size: 18px;
+    color: var(--ink-dim);
+    font-variant-numeric: tabular-nums;
+    flex: 0 0 auto;
+  }
+
+  #cfg-commit.is-diff {
+    color: var(--part);
+  }
+
+  .cfg-cols,
+  #cfg .row {
+    display: grid;
+    grid-template-columns: 30px 168px 126px 126px 64px;
+    column-gap: 8px;
+    padding: 0 8px;
+    align-items: center;
+  }
+
+  .cfg-cols {
+    height: 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-side);
+    font-size: 16px;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  .cfg-cols > span {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  #cfg .row {
+    height: 28px;
+    border-bottom: 1px solid var(--bg);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #cfg .row:last-child {
+    border-bottom: 0;
+  }
+
+  #cfg .row > * {
+    height: 28px;
+    line-height: 28px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  #cfg .ln {
+    text-align: right;
+    padding-right: 4px;
+    font-size: 15px;
+    color: var(--ink-faint);
+  }
+
+  #cfg .k {
+    color: var(--key);
+    font-weight: 400;
+  }
+
+  #cfg .vt,
+  #cfg .vn {
+    position: relative;
+    padding: 0 4px;
+  }
+
+  #cfg .diff-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 2px;
+    bottom: 2px;
+    border-radius: 3px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+
+  #cfg .vt .diff-bg { background: var(--del-bg); }
+  #cfg .vn .diff-bg { background: var(--add-bg); }
+
+  #cfg .val-tx {
+    position: relative;
+    z-index: 1;
+  }
+
+  #cfg .wh {
+    text-align: right;
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Syntax colors for week 9 */
+  #cfg .t-str { color: var(--str); }
+  #cfg .t-num { color: var(--num); }
+  #cfg .t-bool { color: var(--bool); }
+
+  /* Past week: unchanged row dimmed via color only (no opacity) */
+  #cfg .row.is-same .k,
+  #cfg .row.is-same .vt .val-tx {
+    color: var(--ink-dim);
+  }
+
+  /* Past week: changed row */
+  #cfg .row.is-diff .k {
+    color: var(--key);
+    font-weight: 700;
+  }
+
+  #cfg .row.is-diff .diff-bg {
+    opacity: 1;
+  }
+
+  #cfg .row.is-diff .vt .val-tx {
+    color: var(--del-ink);
+  }
+
+  #cfg .row.is-diff .vn .val-tx {
+    color: var(--add-ink);
+  }
+
+  /* Bottom scrubber & ticks (y 596..688) */
+  #wprev {
+    position: absolute;
+    left: 40px;
+    top: 596px;
+    width: 80px;
+    height: 40px;
+    padding: 0 6px;
+    font-family: var(--font-mono);
+  }
+
+  #wnext {
+    position: absolute;
+    left: 1160px;
+    top: 596px;
+    width: 80px;
+    height: 40px;
+    padding: 0 6px;
+    font-family: var(--font-mono);
+  }
+
+  #band {
+    position: absolute;
+    left: 136px;
+    top: 600px;
+    width: 1008px;
+    height: 88px;
+  }
+
+  #wk {
+    display: block;
+    width: 1008px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  #wk:focus {
+    outline: none;
+  }
+
+  #wk::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line2);
+  }
+
+  #wk::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--bg);
+    margin-top: -13px;
+    cursor: grab;
+  }
+
+  #ticks {
+    position: absolute;
+    left: -45px;
+    top: 36px;
+    display: grid;
+    grid-template-columns: repeat(9, 122px);
+  }
+
+  .tick {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    height: 52px;
+    padding: 4px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    cursor: pointer;
+    color: var(--ink-dim);
+    font-size: 18px;
+    line-height: 1.2;
+    transition: transform 80ms ease;
+  }
+
+  .tick:hover {
+    color: var(--ink);
+  }
+
+  .tick:active {
+    transform: scale(0.96);
+  }
+
+  .tick .tw {
+    font-weight: 400;
+  }
+
+  .tick .tv {
+    font-size: 18px;
+    font-weight: 400;
+  }
+
+  .tick.is-on {
+    color: var(--accent);
+  }
+
+  .tick.is-on .tw {
+    font-weight: 600;
+  }
+
+  .tick.is-on .tv {
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="tabs" aria-label="슬라이드 탭">
+      <button type="button" class="tab" data-goto="1">01 이번 주</button>
+      <button type="button" class="tab is-here" aria-current="page">02 주차</button>
+      <button type="button" class="tab" data-goto="3">03 원인</button>
+      <button type="button" class="tab" data-goto="4">04 다음 주</button>
+    </nav>
+    <div class="top-meta">말소리 연구실 · 민가온 · 9주 2026-11-03</div>
+  </header>
+
+  <h1 class="title">가장 낮았던 6주와 지금은 설정 두 줄이 다릅니다</h1>
+
+  <div class="rd-bar">
+    <span id="rd-week">9주 · 11월 3일 보고(오늘)</span>
+    <span id="rd-line"></span>
+    <button type="button" id="wnow" class="btn" hidden>지금으로</button>
+  </div>
+
+  <section class="ord-strip" aria-label="해당 주차 지시">
+    <div id="ord-h">9주(11-03) 지시 · 초안</div>
+    <div class="ord-cards">
+      <div id="ord0" class="ordc"><span class="num-dot">1</span><span class="tx"></span></div>
+      <div id="ord1" class="ordc"><span class="num-dot">2</span><span class="tx"></span></div>
+      <div id="ord2" class="ordc"><span class="num-dot">3</span><span class="tx"></span></div>
+    </div>
+  </section>
+
+  <section class="pane plot-pane" aria-label="주차별 손실 곡선">
+    <div class="plot-hd">
+      <span>최저 검증 손실&nbsp;<b id="rd-best" class="mono">0.41</b>&nbsp;·&nbsp;<span id="rd-ep" class="mono">16</span>/<span id="rd-max" class="mono">40</span>&nbsp;에폭&nbsp;·&nbsp;CER&nbsp;<span id="rd-cer" class="mono">13.1</span>%<span id="rd-delta-wrap" hidden>&nbsp;·&nbsp;지금보다&nbsp;<b id="rd-delta" class="mono">0.00</b></span></span>
+    </div>
+    <svg id="plot" class="plot-svg" viewBox="0 0 620 308" role="img" aria-label="에폭별 검증 및 학습 손실 곡선">
+      <defs>
+        <clipPath id="clip-plot">
+          <rect x="52" y="12" width="552" height="262"/>
+        </clipPath>
+      </defs>
+      <g id="plot-grid-layer"></g>
+      <g id="plot-curves">
+        <path id="ghost" class="curve-ghost is-hide" clip-path="url(#clip-plot)"/>
+      </g>
+      <g class="plot-legend">
+        <line x1="400" y1="24" x2="424" y2="24" class="curve-val"/>
+        <text x="432" y="30" class="plot-legend-txt">검증 손실(이 주)</text>
+        <line x1="400" y1="50" x2="424" y2="50" class="curve-train"/>
+        <text x="432" y="56" class="plot-legend-txt">학습 손실(이 주)</text>
+        <g id="leg-ghost" class="is-hide">
+          <line x1="400" y1="76" x2="424" y2="76" class="curve-ghost"/>
+          <text x="432" y="82" class="plot-legend-txt">검증 손실(지금, 9주)</text>
+        </g>
+      </g>
+    </svg>
+  </section>
+
+  <section id="cfg" class="pane" aria-label="train.yaml 설정 비교">
+    <div class="cfg-hd">
+      <div class="cfg-hd-l">
+        <span class="cfg-file">train.yaml</span>
+        <span id="cfg-mode">9주 · 지금</span>
+        <span id="cfg-n" hidden>다른 줄 0</span>
+      </div>
+      <span id="cfg-commit">코드 c41e9a2</span>
+    </div>
+    <div class="cfg-cols">
+      <span></span>
+      <span>열쇠</span>
+      <span id="col-then">값(9주)</span>
+      <span id="col-now"></span>
+      <span id="col-wh"></span>
+    </div>
+    <div id="cfg-rows"></div>
+  </section>
+
+  <button type="button" id="wprev" class="btn" aria-label="이전 주차">[ 이전</button>
+  <div id="band">
+    <input id="wk" type="range" min="1" max="9" step="1" value="9" aria-label="주차 선택">
+    <div id="ticks"></div>
+  </div>
+  <button type="button" id="wnext" class="btn" aria-label="다음 주차">다음 ]</button>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { week: LAB.NOW, todo: null };
+var lastDiffCount = -1;
+
+var SVG_NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs) {
+  var el = document.createElementNS(SVG_NS, tag);
+  for (var k in attrs) {
+    if (attrs.hasOwnProperty(k)) { el.setAttribute(k, attrs[k]); }
+  }
+  return el;
+}
+
+function fmtShortDate(iso) {
+  return iso.slice(5);
+}
+
+function fmtKrDate(iso) {
+  var p = iso.split("-");
+  return Number(p[1]) + "월 " + Number(p[2]) + "일";
+}
+
+function valTypeClass(v) {
+  if (v === "true" || v === "false") { return "t-bool"; }
+  if (/^[0-9]+(\.[0-9]+)?(e[+-]?[0-9]+)?$/i.test(v)) { return "t-num"; }
+  return "t-str";
+}
+
+/* Build static DOM once at load */
+var plotGrid = document.getElementById("plot-grid-layer");
+var plotCurves = document.getElementById("plot-curves");
+var ghostEl = document.getElementById("ghost");
+var legGhostEl = document.getElementById("leg-ghost");
+var weekGroups = {};
+
+(function buildChart() {
+  var yVals = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2];
+  for (var i = 0; i < yVals.length; i++) {
+    var yv = yVals[i];
+    var yy = LAB.Y(yv).toFixed(1);
+    plotGrid.appendChild(svgEl("line", {
+      x1: "52", y1: yy, x2: "604", y2: yy,
+      "class": yv === 0 ? "plot-axis" : "plot-grid"
+    }));
+    var yt = svgEl("text", {
+      x: "44", y: (LAB.Y(yv) + 5).toFixed(1),
+      "text-anchor": "end", "class": "plot-tick"
+    });
+    yt.textContent = yv.toFixed(1);
+    plotGrid.appendChild(yt);
+  }
+
+  var xVals = [0, 10, 20, 30, 40];
+  for (var j = 0; j < xVals.length; j++) {
+    var xv = xVals[j];
+    var xx = LAB.X(xv).toFixed(1);
+    plotGrid.appendChild(svgEl("line", {
+      x1: xx, y1: "12", x2: xx, y2: "274",
+      "class": xv === 0 ? "plot-axis" : "plot-grid"
+    }));
+    if (xv < 40) {
+      var xt = svgEl("text", {
+        x: xx, y: "295",
+        "text-anchor": "middle", "class": "plot-tick"
+      });
+      xt.textContent = String(xv);
+      plotGrid.appendChild(xt);
+    }
+  }
+
+  var xt40 = svgEl("text", {
+    x: "616", y: "295",
+    "text-anchor": "end", "class": "plot-tick"
+  });
+  xt40.textContent = "40 에폭";
+  plotGrid.appendChild(xt40);
+
+  ghostEl.setAttribute("d", LAB.path(LAB.week(LAB.NOW).val));
+
+  for (var w = 1; w <= LAB.NOW; w++) {
+    var wkData = LAB.week(w);
+    var b = LAB.best(wkData.val);
+    var bx = LAB.X(b.e).toFixed(1);
+    var by = LAB.Y(b.v).toFixed(1);
+    var g = svgEl("g", { "class": "plot-grp wk", "data-week": String(w) });
+    g.appendChild(svgEl("path", { "class": "curve-train", d: LAB.path(wkData.train), "clip-path": "url(#clip-plot)" }));
+    g.appendChild(svgEl("path", { "class": "curve-val", d: LAB.path(wkData.val), "clip-path": "url(#clip-plot)" }));
+    g.appendChild(svgEl("line", { "class": "best-drop", x1: bx, y1: by, x2: bx, y2: "274" }));
+    g.appendChild(svgEl("circle", { "class": "best-dot", cx: bx, cy: by, r: "6" }));
+    plotCurves.appendChild(g);
+    weekGroups[w] = g;
+  }
+})();
+
+var rowEls = [];
+(function buildConfigRows() {
+  var host = document.getElementById("cfg-rows");
+  for (var i = 0; i < LAB.KEYS.length; i++) {
+    var k = LAB.KEYS[i];
+    var row = document.createElement("div");
+    row.id = "row" + i;
+    row.className = "row";
+    row.dataset.key = k;
+    row.innerHTML =
+      '<span class="ln">' + (i + 1) + '</span>' +
+      '<span class="k">' + k + '</span>' +
+      '<span class="vt"><span class="diff-bg"></span><span class="val-tx"></span></span>' +
+      '<span class="vn"><span class="diff-bg"></span><span class="val-tx"></span></span>' +
+      '<span class="wh"></span>';
+    host.appendChild(row);
+    rowEls.push({
+      el: row,
+      vtTx: row.querySelector(".vt .val-tx"),
+      vnTx: row.querySelector(".vn .val-tx"),
+      wh: row.querySelector(".wh")
+    });
+  }
+})();
+
+var tickEls = [];
+(function buildTicks() {
+  var host = document.getElementById("ticks");
+  for (var w = 1; w <= LAB.NOW; w++) {
+    var b = LAB.best(LAB.week(w).val);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "tick" + w;
+    btn.className = "tick";
+    btn.dataset.week = String(w);
+    btn.innerHTML = '<span class="tw">' + w + '주</span><span class="tv mono">' + LAB.f2(b.v) + '</span>';
+    host.appendChild(btn);
+    tickEls.push(btn);
+  }
+})();
+
+var wkEl = document.getElementById("wk");
+var rdWeekEl = document.getElementById("rd-week");
+var rdLineEl = document.getElementById("rd-line");
+var wnowEl = document.getElementById("wnow");
+var ordHEl = document.getElementById("ord-h");
+var ordTxEls = [
+  document.querySelector("#ord0 .tx"),
+  document.querySelector("#ord1 .tx"),
+  document.querySelector("#ord2 .tx")
+];
+var rdBestEl = document.getElementById("rd-best");
+var rdEpEl = document.getElementById("rd-ep");
+var rdMaxEl = document.getElementById("rd-max");
+var rdCerEl = document.getElementById("rd-cer");
+var rdDeltaWrapEl = document.getElementById("rd-delta-wrap");
+var rdDeltaEl = document.getElementById("rd-delta");
+var cfgModeEl = document.getElementById("cfg-mode");
+var cfgNEl = document.getElementById("cfg-n");
+var cfgCommitEl = document.getElementById("cfg-commit");
+var colThenEl = document.getElementById("col-then");
+var colNowEl = document.getElementById("col-now");
+var colWhEl = document.getElementById("col-wh");
+var wprevEl = document.getElementById("wprev");
+var wnextEl = document.getElementById("wnext");
+
+function isDraftEqual(list) {
+  return list[0] === LAB.DRAFT[0] && list[1] === LAB.DRAFT[1] && list[2] === LAB.DRAFT[2];
+}
+
+function render() {
+  var k = S.week;
+  var isNow = (k === LAB.NOW);
+  var wObj = LAB.week(k);
+  var nowObj = LAB.week(LAB.NOW);
+
+  document.documentElement.dataset.week = String(k);
+  wkEl.value = String(k);
+
+  /* Header readout */
+  rdWeekEl.textContent = k + "주 · " + fmtKrDate(wObj.date) + (isNow ? " 보고(오늘)" : " 보고");
+  rdLineEl.textContent = wObj.line;
+  wnowEl.hidden = isNow;
+
+  /* Orders strip */
+  var ordList;
+  if (isNow) {
+    var statusLabel;
+    if (!S.todo) {
+      ordList = LAB.DRAFT;
+      statusLabel = "초안";
+      ordHEl.classList.remove("is-locked");
+    } else if (S.todo.locked === 1) {
+      ordList = S.todo.list;
+      statusLabel = "확정";
+      ordHEl.classList.add("is-locked");
+    } else if (isDraftEqual(S.todo.list)) {
+      ordList = S.todo.list;
+      statusLabel = "초안";
+      ordHEl.classList.remove("is-locked");
+    } else {
+      ordList = S.todo.list;
+      statusLabel = "적는 중";
+      ordHEl.classList.remove("is-locked");
+    }
+    ordHEl.textContent = "9주(" + fmtShortDate(nowObj.date) + ") 지시 · " + statusLabel;
+  } else {
+    ordList = wObj.orders;
+    ordHEl.classList.remove("is-locked");
+    ordHEl.textContent = k + "주(" + fmtShortDate(wObj.date) + ")에 받은 지시";
+  }
+
+  for (var oi = 0; oi < 3; oi++) {
+    var val = ordList[oi];
+    if (val) {
+      ordTxEls[oi].textContent = val;
+      ordTxEls[oi].classList.remove("is-empty");
+    } else {
+      ordTxEls[oi].textContent = "(비어 있음)";
+      ordTxEls[oi].classList.add("is-empty");
+    }
+  }
+
+  /* Curve pane */
+  var b = LAB.best(wObj.val);
+  var nowB = LAB.best(nowObj.val);
+  rdBestEl.textContent = LAB.f2(b.v);
+  rdEpEl.textContent = String(b.e);
+  rdMaxEl.textContent = String(wObj.val.length * 2);
+  rdCerEl.textContent = wObj.cer.toFixed(1);
+
+  rdDeltaWrapEl.hidden = isNow;
+  if (!isNow) {
+    var dRaw = LAB.delta(b.v, nowB.v);
+    rdDeltaEl.textContent = dRaw.replace("-", "\u2212");
+    rdDeltaEl.className = "mono " + (dRaw.charAt(0) === "-" ? "is-good" : (dRaw.charAt(0) === "+" ? "is-bad" : "is-zero"));
+  }
+
+  ghostEl.classList.toggle("is-hide", isNow);
+  legGhostEl.classList.toggle("is-hide", isNow);
+  for (var wg = 1; wg <= LAB.NOW; wg++) {
+    weekGroups[wg].classList.toggle("is-on", wg === k);
+  }
+
+  /* Config pane */
+  var diffs = LAB.diff(k, LAB.NOW);
+  var diffCount = diffs.length;
+  cfgModeEl.textContent = isNow ? "9주 · 지금" : (k + "주 \u2194 지금");
+  cfgNEl.hidden = isNow;
+  if (!isNow) {
+    cfgNEl.textContent = diffCount === 0 ? "다른 줄 0 · 지금과 같음" : ("다른 줄 " + diffCount);
+    cfgNEl.classList.toggle("is-zero", diffCount === 0);
+    if (lastDiffCount !== -1 && lastDiffCount !== diffCount) {
+      cfgNEl.classList.remove("is-pop");
+      void cfgNEl.offsetWidth;
+      cfgNEl.classList.add("is-pop");
+    }
+    lastDiffCount = diffCount;
+  } else {
+    lastDiffCount = -1;
+    cfgNEl.classList.remove("is-pop");
+  }
+
+  if (isNow) {
+    cfgCommitEl.textContent = "코드 " + nowObj.commit;
+    cfgCommitEl.classList.remove("is-diff");
+    colThenEl.textContent = "값(9주)";
+    colNowEl.textContent = "";
+    colWhEl.textContent = "";
+  } else {
+    var sameCommit = (wObj.commit === nowObj.commit);
+    cfgCommitEl.textContent = sameCommit ? "코드는 지금과 같음" : ("코드도 다름 (" + wObj.commit + ")");
+    cfgCommitEl.classList.toggle("is-diff", !sameCommit);
+    colThenEl.textContent = "그때(" + k + "주)";
+    colNowEl.textContent = "지금(9주)";
+    colWhEl.textContent = "바뀐 주";
+  }
+
+  for (var ri = 0; ri < LAB.KEYS.length; ri++) {
+    var key = LAB.KEYS[ri];
+    var r = rowEls[ri];
+    var vThen = wObj.config[key];
+    var vNow = nowObj.config[key];
+    if (isNow) {
+      r.el.className = "row";
+      delete r.el.dataset.then;
+      delete r.el.dataset.now;
+      delete r.el.dataset.when;
+      r.vtTx.className = "val-tx " + valTypeClass(vNow);
+      r.vtTx.textContent = vNow;
+      r.vnTx.textContent = "";
+      r.wh.textContent = "";
+    } else if (vThen === vNow) {
+      r.el.className = "row is-same";
+      delete r.el.dataset.then;
+      delete r.el.dataset.now;
+      delete r.el.dataset.when;
+      r.vtTx.className = "val-tx";
+      r.vtTx.textContent = vThen;
+      r.vnTx.textContent = "";
+      r.wh.textContent = "";
+    } else {
+      var whW = LAB.when(k, key);
+      r.el.className = "row is-diff";
+      r.el.dataset.then = vThen;
+      r.el.dataset.now = vNow;
+      r.el.dataset.when = String(whW);
+      r.vtTx.className = "val-tx";
+      r.vtTx.textContent = "\u2212 " + vThen;
+      r.vnTx.textContent = "+ " + vNow;
+      r.wh.textContent = "\u2192 " + whW + "주";
+    }
+  }
+
+  /* Ticks & prev/next buttons */
+  for (var ti = 0; ti < tickEls.length; ti++) {
+    var tw = ti + 1;
+    var active = (tw === k);
+    tickEls[ti].classList.toggle("is-on", active);
+    tickEls[ti].setAttribute("aria-pressed", active ? "true" : "false");
+  }
+  wprevEl.setAttribute("aria-disabled", k <= 1 ? "true" : "false");
+  wnextEl.setAttribute("aria-disabled", k >= LAB.NOW ? "true" : "false");
+}
+
+function go(w) {
+  if (w === "" || w === null || w === undefined) { return; }
+  var n = Number(w);
+  if (!isFinite(n)) { return; }
+  n = Math.round(n);
+  if (n < 1) { n = 1; }
+  if (n > LAB.NOW) { n = LAB.NOW; }
+  if (n === S.week) { return; }
+  S.week = n;
+  render();
+}
+
+var todoPinned = false;
+
+function refresh(obj) {
+  var hasArg = arguments.length > 0;
+  var raw = hasArg ? obj : shGet("todo", null);
+  if (hasArg) { todoPinned = true; }
+  S.todo = LAB.parseTodo(raw);
+  render();
+}
+
+function probe() {
+  var wkAttr = document.documentElement.dataset.week || "";
+  var diffRows = document.querySelectorAll("#cfg .row.is-diff");
+  var diffKeys = Array.prototype.map.call(diffRows, function (r) { return r.dataset.key; });
+  var bestTxt = document.getElementById("rd-best").textContent.trim();
+  var epTxt = document.getElementById("rd-ep").textContent.trim();
+  var wNum = Number(wkAttr) || S.week;
+  var curBest = LAB.best(LAB.week(wNum).val).v;
+  var nowBest = LAB.best(LAB.week(LAB.NOW).val).v;
+  var deltaStr = LAB.delta(curBest, nowBest);
+  var onGrp = document.querySelector("#plot g.wk.is-on");
+  var onWk = onGrp ? onGrp.dataset.week : "";
+  var ghostOn = (!ghostEl.classList.contains("is-hide") && getComputedStyle(ghostEl).display !== "none") ? 1 : 0;
+  var rngVal = wkEl.value;
+  return "week=" + wkAttr +
+    ";n=" + diffRows.length +
+    ";diff=" + diffKeys.join(",") +
+    ";best=" + bestTxt + "@" + epTxt +
+    ";delta=" + deltaStr +
+    ";on=" + onWk +
+    ";ghost=" + ghostOn +
+    ";range=" + rngVal;
+}
+
+/* Events */
+wkEl.addEventListener("input", function () {
+  go(wkEl.value);
+});
+wkEl.addEventListener("change", function () {
+  go(wkEl.value);
+  wkEl.blur();
+});
+document.getElementById("ticks").addEventListener("click", function (e) {
+  var b = e.target.closest("button.tick");
+  if (b) { go(b.dataset.week); }
+});
+wprevEl.addEventListener("click", function () {
+  if (wprevEl.getAttribute("aria-disabled") === "true") { return; }
+  go(S.week - 1);
+});
+wnextEl.addEventListener("click", function () {
+  if (wnextEl.getAttribute("aria-disabled") === "true") { return; }
+  go(S.week + 1);
+});
+wnowEl.addEventListener("click", function () {
+  go(LAB.NOW);
+});
+
+document.addEventListener("keydown", function (e) {
+  var t = e.target;
+  if (t && t.closest && t.closest("input:not([type='range']), textarea, [contenteditable]")) { return; }
+  var code = e.keyCode || e.which || 0;
+  if (e.key === "[" || code === 219) {
+    go(S.week - 1);
+    e.preventDefault();
+  } else if (e.key === "]" || code === 221) {
+    go(S.week + 1);
+    e.preventDefault();
+  }
+}, true);
+
+/* Optional data-start for _view-* copies (never placed on real 02-blank.html) */
+(function init() {
+  var st = document.documentElement.dataset.start;
+  if (st !== undefined && st !== "") {
+    var sn = Number(st);
+    if (isFinite(sn)) {
+      sn = Math.round(sn);
+      if (sn < 1) { sn = 1; }
+      if (sn > LAB.NOW) { sn = LAB.NOW; }
+      S.week = sn;
+    }
+  }
+  refresh();
+})();
+
+PH.onShow(function () {
+  if (todoPinned) { return; }
+  refresh();
+});
+PH.onHide(function () {
+  todoPinned = false;
+});
+</script>
+</body>
+</html>

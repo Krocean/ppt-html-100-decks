@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>2등과 1등 결승: 셋이 남으면 한 명씩</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .hud-title { font-size: 25px; }
+  .hud-actions .nbtn { height: 58px; font-size: 20px; padding: 0 14px; }
+  .hud-actions .nbtn-sub { height: 58px; font-size: 18px; padding: 0 12px; }
+  #btn-cut { width: 256px; }
+  #btn-reset { width: 158px; }
+  .footer-msg.is-big { font-size: 22px; }
+</style>
+</head>
+<body>
+  <header class="topbar" id="topbar" data-box="1"></header>
+
+  <section class="board-hud" data-box="1">
+    <div class="hud-title-wrap">
+      <h1 class="hud-title">2등과 1등 결승. 셋이 남으면 한 분씩 끕니다</h1>
+      <p class="hud-sub" id="final-sub">출석 48명 전원 참가 · 씨앗 #<span class="tnum" id="seed-num">20261219</span></p>
+    </div>
+    <div class="hud-counter">
+      <span class="hud-num tnum" id="rem-count">48</span>
+      <span class="hud-unit" id="rem-unit">명 생존</span>
+    </div>
+    <div class="hud-actions">
+      <button type="button" class="nbtn nbtn-cyan" id="btn-cut">절반 불 끄기 (24명)</button>
+      <button type="button" class="nbtn nbtn-sub" id="btn-reset">새 판 (씨앗+1)</button>
+    </div>
+  </section>
+
+  <main class="neon-board" id="board" data-box="1"></main>
+
+  <footer class="footer-bar" id="foot" data-box="1">
+    <div class="footer-msg" id="draw-msg">전원 기립! 끝까지 서 있는 한 분이 1등 태블릿 PC의 주인공입니다.</div>
+    <button type="button" class="nbtn nbtn-amber" data-next>최종 당첨 대장 →</button>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = D97.readMerged(null);
+S.armed = "";
+var armTimer = 0;
+
+D97.buildTopbar(11, "2등과 1등 결승");
+D97.buildBoard("board", false);
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function getExclMap() {
+  var m = {};
+  if (S.d3 && S.d3.done && S.d3.winners) {
+    S.d3.winners.forEach(function (id) { m[id] = true; });
+  }
+  return m;
+}
+
+function getEligible() {
+  var excl = getExclMap();
+  return D97.presentIds(S).filter(function (id) { return !excl[id]; });
+}
+
+function getAlive() {
+  var outMap = {};
+  S.df.out.forEach(function (id) { outMap[id] = true; });
+  return getEligible().filter(function (id) { return !outMap[id]; });
+}
+
+function countOverlap3() {
+  var excl = getExclMap(), c = 0;
+  if (S.df.w1 && excl[S.df.w1]) { c++; }
+  if (S.df.w2 && excl[S.df.w2]) { c++; }
+  return c;
+}
+
+function render() {
+  var absMap = {}, exclMap = getExclMap(), outMap = {}, lastMap = {};
+  S.absent.forEach(function (id) { absMap[id] = true; });
+  S.df.out.forEach(function (id) { outMap[id] = true; });
+  S.df.lastOut.forEach(function (id) { lastMap[id] = true; });
+
+  var exclIds = Object.keys(exclMap);
+  var elig = getEligible();
+  var alive = getAlive();
+  var rem = alive.length;
+  var d = S.df;
+
+  D97.updateTopbarAtt(S);
+  var subEl = document.getElementById("final-sub");
+  if (exclIds.length > 0) {
+    subEl.innerHTML = '3등 ' + exclIds.length + '명 제외 · ' + elig.length + '명 참가 · 씨앗 #<span class="tnum" id="seed-num">' + d.seed + '</span>';
+  } else {
+    subEl.innerHTML = '3등 미진행 · 출석 ' + elig.length + '명 전원 참가 · 씨앗 #<span class="tnum" id="seed-num">' + d.seed + '</span>';
+  }
+
+  var numEl = document.getElementById("rem-count");
+  var unitEl = document.getElementById("rem-unit");
+  if (d.done) {
+    numEl.textContent = "1등";
+    numEl.className = "hud-num tnum is-amber";
+    unitEl.textContent = "확정";
+  } else {
+    numEl.textContent = String(rem);
+    numEl.className = "hud-num tnum" + (rem <= 2 ? " is-amber" : (rem === 3 ? " is-mag" : ""));
+    unitEl.textContent = "명 생존";
+  }
+
+  var tiles = document.querySelectorAll("#board .tile"), i, r, cnt;
+  for (i = 0; i < tiles.length; i++) {
+    var tile = tiles[i];
+    var id = tile.getAttribute("data-id");
+    var badge = tile.querySelector(".tile-badge");
+    if (absMap[id]) {
+      tile.className = "tile is-absent";
+      badge.textContent = "결석";
+    } else if (exclMap[id]) {
+      tile.className = "tile is-excl";
+      badge.textContent = "3등";
+    } else if (d.done && id === d.w1) {
+      tile.className = "tile is-rank1";
+      badge.textContent = "1등";
+    } else if (d.done && id === d.w2) {
+      tile.className = "tile is-rank2";
+      badge.textContent = "2등";
+    } else if (outMap[id]) {
+      tile.className = "tile is-off" + (lastMap[id] ? " is-just" : "");
+      badge.textContent = "";
+    } else if (rem <= 3) {
+      tile.className = "tile is-final";
+      badge.textContent = "";
+    } else {
+      tile.className = "tile";
+      badge.textContent = "";
+    }
+  }
+
+  for (r = 1; r <= 6; r++) {
+    cnt = 0;
+    for (i = (r - 1) * 8; i < r * 8; i++) {
+      var sid = D97.DATA.staff[i].id;
+      if (!absMap[sid] && !exclMap[sid] && !outMap[sid]) { cnt++; }
+    }
+    var cEl = document.getElementById("tm-cnt-" + r);
+    if (cEl) { cEl.textContent = String(cnt); }
+  }
+
+  var cutBtn = document.getElementById("btn-cut");
+  var foot = document.getElementById("foot");
+  var msg = document.getElementById("draw-msg");
+
+  if (elig.length === 0) {
+    cutBtn.disabled = true;
+    cutBtn.textContent = "참가자 없음";
+    cutBtn.className = "nbtn";
+    foot.className = "footer-bar";
+    msg.className = "footer-msg";
+    msg.textContent = "결승 참가자가 0명입니다. 2장 출석판을 확인해 주세요.";
+  } else if (d.done) {
+    cutBtn.disabled = true;
+    cutBtn.textContent = "결승 종료";
+    cutBtn.className = "nbtn";
+    foot.className = "footer-bar is-amber";
+    msg.className = "footer-msg is-big";
+    if (d.w2) {
+      msg.textContent = "★ 1등(태블릿 PC): " + D97.staffName(d.w1) + " 님   |   ★ 2등(스마트 워치): " + D97.staffName(d.w2) + " 님";
+    } else {
+      msg.textContent = "★ 1등(태블릿 PC): " + D97.staffName(d.w1) + " 님 — 단독 1등 확정!";
+    }
+  } else if (rem === 1) {
+    cutBtn.disabled = false;
+    cutBtn.textContent = "1등 단독 확정";
+    cutBtn.className = "nbtn nbtn-amber";
+    foot.className = "footer-bar is-amber";
+    msg.className = "footer-msg";
+    msg.textContent = "참가자 1명(" + D97.staffName(alive[0]) + " 님)입니다. 눌러서 1등을 확정해 주세요.";
+  } else if (rem === 2) {
+    cutBtn.disabled = false;
+    cutBtn.textContent = "최후의 2인: 1등 가리기!";
+    cutBtn.className = "nbtn nbtn-amber";
+    foot.className = "footer-bar is-amber";
+    msg.className = "footer-msg is-big";
+    msg.textContent = "★ 최후의 2인: " + D97.staffName(alive[0]) + " vs " + D97.staffName(alive[1]) + " — 다음 한 번에 2등과 1등이 갈립니다!";
+  } else if (rem === 3) {
+    cutBtn.disabled = false;
+    cutBtn.textContent = "결승 3인: 한 명 불 끄기";
+    cutBtn.className = "nbtn nbtn-mag";
+    foot.className = "footer-bar is-mag";
+    msg.className = "footer-msg is-big";
+    msg.textContent = "★ 결승 3인 생존: " + alive.map(D97.staffName).join(" · ") + " — 이제 한 분씩 불이 꺼집니다!";
+  } else {
+    var k = D97.dropF(rem);
+    cutBtn.disabled = false;
+    cutBtn.textContent = "절반 불 끄기 (" + k + "명)";
+    cutBtn.className = "nbtn nbtn-cyan";
+    foot.className = "footer-bar";
+    msg.className = "footer-msg";
+    if (d.round === 0) {
+      msg.textContent = "전원 기립! " + rem + "명이 서 있습니다. 단추를 누르면 첫 " + k + "명의 불이 꺼집니다.";
+    } else {
+      msg.textContent = d.round + "라운드 완료 · " + d.lastOut.length + "명 소등 · " + rem + "명 생존 중 (셋이 남으면 한 명씩 끕니다)";
+    }
+  }
+
+  var rBtn = document.getElementById("btn-reset");
+  rBtn.textContent = S.armed === "reset" ? "한 번 더 클릭" : "새 판 (씨앗+1)";
+  rBtn.className = "nbtn nbtn-sub" + (S.armed === "reset" ? " is-armed" : "");
+}
+
+function stepCut(doCommit) {
+  var alive = getAlive();
+  if (S.df.done || alive.length === 0) { return; }
+  if (alive.length === 1) {
+    S.df.w1 = alive[0];
+    S.df.w2 = "";
+    S.df.done = true;
+  } else {
+    var k = D97.dropF(alive.length);
+    var nextRound = S.df.round + 1;
+    var cut = D97.pickOut(alive, k, S.df.seed, nextRound);
+    S.df.round = nextRound;
+    S.df.out = S.df.out.concat(cut);
+    S.df.lastOut = cut;
+    var cutMap = {};
+    cut.forEach(function (id) { cutMap[id] = true; });
+    var left = alive.filter(function (id) { return !cutMap[id]; });
+    if (left.length === 1) {
+      S.df.done = true;
+      S.df.w1 = left[0];
+      S.df.w2 = cut[cut.length - 1] || "";
+    }
+  }
+  S.tDF = D97.nextTs(S);
+  if (doCommit) { D97.commit(S); }
+  render();
+}
+
+document.getElementById("btn-cut").addEventListener("click", function () {
+  disarm();
+  stepCut(true);
+});
+
+document.getElementById("btn-reset").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "reset") {
+    disarm();
+    S.df = { seed: S.df.seed + 1, round: 0, out: [], lastOut: [], w2: "", w1: "", done: false };
+    S.tDF = D97.nextTs(S);
+    D97.commit(S);
+    render();
+    return;
+  }
+  S.armed = "reset";
+  render();
+  if (!PH.still()) { armTimer = PH.wait(4000, disarm); }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && !(e.target && e.target.closest && e.target.closest("#btn-reset"))) { disarm(); }
+});
+
+PH.onShow(function () {
+  D97.copyInto(S, D97.readMerged(S));
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+D97.probe = function () {
+  var alive = getAlive();
+  var exclCnt = Object.keys(getExclMap()).length;
+  return "round=" + S.df.round + ";rem=" + alive.length + ";excl=" + exclCnt + ";done=" + S.df.done + ";w1=" + S.df.w1 + ";w2=" + S.df.w2 + ";overlap3=" + countOverlap3();
+};
+
+D97.zero = function () {
+  disarm();
+  if (window.PH && PH.keep) { PH.keep("snap", null); }
+  D97.shDel("snap");
+  D97.copyInto(S, D97.freshSnap());
+  render();
+};
+
+D97.inject = function (patch) {
+  D97.copyInto(S, D97.mergeSnap(S, patch));
+  D97.shSet("snap", D97.sanitizeSnap(S));
+  render();
+};
+
+D97.go = function (n) {
+  var i;
+  S.df.round = 0; S.df.out = []; S.df.lastOut = []; S.df.w2 = ""; S.df.w1 = ""; S.df.done = false;
+  for (i = 0; i < n; i++) { stepCut(false); }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

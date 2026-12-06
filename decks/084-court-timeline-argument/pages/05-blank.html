@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>피고의 주장대로 놓으면 증거 셋이 외톨이로 남습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .sw-bar {
+    position: absolute;
+    left: 72px;
+    top: 104px;
+    width: 1180px;
+    height: 54px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .sw-group {
+    display: inline-flex;
+    border: 2px solid var(--d-navy);
+    background: var(--d-surface);
+  }
+
+  .sw-btn {
+    border: 0;
+    border-radius: 0;
+    padding: 9px 18px;
+    font-weight: 700;
+    background: var(--d-surface);
+    color: var(--d-ink2);
+  }
+
+  .sw-btn + .sw-btn {
+    border-left: 2px solid var(--d-navy);
+  }
+
+  .sw-btn.is-on-p {
+    background: var(--d-plaintiff);
+    color: #FFFFFF;
+  }
+
+  .sw-btn.is-on-d {
+    background: var(--d-crimson);
+    color: #FFFFFF;
+  }
+
+  .story-badge {
+    padding: 8px 16px;
+    font-size: 19px;
+    font-weight: 700;
+    border: 2px solid var(--d-plaintiff);
+    background: var(--d-plaintiff-bg);
+    color: var(--d-plaintiff);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .story-badge.is-def {
+    border-color: var(--d-crimson);
+    background: var(--d-crimson-bg);
+    color: var(--d-crimson);
+  }
+
+  .tl-stage {
+    view-transition-name: tl-stage;
+  }
+
+  /* Animated SVG path (1-time draw on switch) */
+  .tl-chain {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.46s cubic-bezier(.2, .7, .2, 1), opacity 0.2s ease;
+  }
+
+  .tl-chain.is-hidden {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  #line-plaintiff.is-hidden {
+    transition-duration: 0.16s;
+  }
+
+  #line-defendant:not(.is-hidden) {
+    transition-delay: 0.14s;
+  }
+
+  .orphan-pill {
+    transition: opacity 0.26s cubic-bezier(.2, .7, .2, 1), transform 0.26s cubic-bezier(.2, .7, .2, 1);
+    transform-origin: center;
+  }
+
+  .orphan-pill[data-id="e06"]:not(.is-off) { transition-delay: 0.38s; }
+  .orphan-pill[data-id="e08"]:not(.is-off) { transition-delay: 0.44s; }
+  .orphan-pill[data-id="e11"]:not(.is-off) { transition-delay: 0.50s; }
+
+  .orphan-pill.is-off {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  /* Bottom judge call bar */
+  .judge-bar {
+    position: absolute;
+    left: 72px;
+    top: 526px;
+    width: 1180px;
+    height: 168px;
+    background: var(--d-surface);
+    border: 2px solid var(--d-navy);
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .num-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .num-label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-navy);
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+
+  .ex-num {
+    width: 66px;
+    height: 38px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    border: 1.5px solid var(--d-navy);
+    background: var(--d-bg);
+    color: var(--d-ink);
+  }
+
+  .ex-num.is-orphan-btn {
+    border: 2px solid var(--d-crimson);
+    background: var(--d-crimson-bg);
+    color: var(--d-crimson);
+  }
+
+  .ex-num.is-seen {
+    border-bottom-width: 4px;
+    border-bottom-color: var(--d-plaintiff);
+  }
+
+  .ex-num.is-sel {
+    background: var(--d-navy);
+    color: #FFFFFF;
+    border-color: var(--d-navy);
+  }
+
+  .ex-num.is-orphan-btn.is-sel {
+    background: var(--d-crimson);
+    color: #FFFFFF;
+    border-color: var(--d-crimson);
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    border-top: 1px solid var(--d-line);
+    padding-top: 8px;
+  }
+
+  .detail-text {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .detail-head {
+    font-family: var(--d-serif);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--d-ink);
+    margin-bottom: 3px;
+  }
+
+  .detail-sub {
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--d-ink2);
+  }
+
+  .detail-sub.is-orphan-txt {
+    color: var(--d-crimson);
+    font-weight: 700;
+  }
+
+  .detail-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .detail-acts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .all-checked-pill {
+    display: none;
+    padding: 2px 10px;
+    background: var(--d-crimson);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .all-checked-pill.is-on {
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+  <header class="doc-head">
+    <div class="doc-head-left">
+      <div class="doc-kicker">2025가단48102 용역대금 · 결정적 논증 (같은 증거 14개 대조)</div>
+      <h1 class="doc-title">같은 증거 14개를 피고의 주장대로 이으면 셋이 외톨이로 남습니다</h1>
+    </div>
+    <div class="doc-head-right">
+      <div id="t5-chip" class="timer-chip ph-noedit">변론 <span id="t5-val" class="num">15:00</span></div>
+      <span class="doc-badge is-crimson">핵심 변론</span>
+    </div>
+  </header>
+
+  <section class="sw-bar" aria-label="줄거리 전환">
+    <div class="sw-group" role="tablist">
+      <button id="sw-plaintiff" class="sw-btn is-on-p" type="button" data-story="plaintiff">원고의 줄거리 (3.28. 완성)</button>
+      <button id="sw-defendant" class="sw-btn" type="button" data-story="defendant">피고의 주장대로 놓기 (5.20. 완성)</button>
+    </div>
+    <div id="story-badge" class="story-badge">연결 14 / 14 · 설명 불가 0</div>
+  </section>
+
+  <main id="tl-stage" class="tl-stage">
+    <svg id="tl-svg" class="tl-svg" viewBox="0 0 1188 346" aria-hidden="true"></svg>
+    <div id="tl-cards"></div>
+  </main>
+
+  <section class="judge-bar" aria-label="재판부 호증 호출">
+    <div class="num-row" id="num-row">
+      <span class="num-label">재판부 호증 호출:</span>
+    </div>
+    <div class="detail-row">
+      <div class="detail-text">
+        <div id="detail-head" class="detail-head"></div>
+        <div id="detail-sub" class="detail-sub"></div>
+      </div>
+      <div class="detail-right">
+        <span id="all-checked" class="all-checked-pill">외톨이 증거 3건 모두 확인 완료</span>
+        <div class="detail-acts">
+          <button id="btn-open-doc" type="button" class="is-active">원본 크게 열기</button>
+          <button id="btn-go-slide" type="button">상세 장 이동</button>
+          <button id="btn-reset-5" type="button">처음으로</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="doc-modal" class="doc-dialog" aria-labelledby="dlg-title">
+    <div class="dlg-head">
+      <span id="dlg-title" class="dlg-head-title"></span>
+      <span id="dlg-stamp" class="ex-stamp"></span>
+    </div>
+    <div class="dlg-body">
+      <table class="dlg-meta">
+        <tr><th>작성 일자</th><td id="dlg-date" class="num"></td><th>발신 / 작성</th><td id="dlg-from"></td></tr>
+        <tr><th>수신 / 대상</th><td id="dlg-to"></td><th>상세 변론 장</th><td id="dlg-slide-txt"></td></tr>
+      </table>
+      <div id="dlg-excerpt" class="dlg-excerpt"></div>
+      <div id="dlg-verdict" class="dlg-verdict"></div>
+      <div class="dlg-foot">
+        <div>
+          <button id="dlg-zoom-btn" type="button">글자 크게 보기 (1.25×)</button>
+          <button id="dlg-goto-btn" type="button" class="is-active">상세 장으로 이동</button>
+        </div>
+        <button id="dlg-close-btn" type="button">닫기 (Esc)</button>
+      </div>
+    </div>
+  </dialog>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D84.renderSpine(5);
+
+var S = {
+  story: PH.kept("story", D84.shGet("story", "plaintiff")),
+  sel: PH.kept("sel", "e06"),
+  modal: "",
+  visited: PH.kept("visited", D84.shGet("visited", [])),
+  bigText: false,
+  timerOn: D84.shGet("timerOn", true)
+};
+
+if (S.story !== "plaintiff" && S.story !== "defendant") { S.story = "plaintiff"; }
+if (!Array.isArray(S.visited)) { S.visited = []; }
+if (!D84.findEx(S.sel)) { S.sel = "e06"; }
+
+var cardsBox = document.getElementById("tl-cards");
+var svgEl = document.getElementById("tl-svg");
+var numRow = document.getElementById("num-row");
+var modalEl = document.getElementById("doc-modal");
+
+PH.timer(document.getElementById("t5-val"), 900);
+
+function buildStatic() {
+  cardsBox.innerHTML = "";
+  D84.EXHIBITS.forEach(function (ex) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "ex-card";
+    b.dataset.id = ex.id;
+    b.style.left = (ex.cx - 77) + "px";
+    b.style.top = (ex.row === "top" ? 2 : 248) + "px";
+    b.innerHTML =
+      '<div class="ex-top"><span class="ex-no">' + ex.no + '</span><span class="ex-dt">' + ex.date + '</span></div>' +
+      '<div class="ex-nm">' + ex.short + '</div>';
+    b.addEventListener("click", function () { openExhibit(ex.id); });
+    cardsBox.appendChild(b);
+
+    var nb = document.createElement("button");
+    nb.type = "button";
+    nb.className = "ex-num";
+    nb.dataset.id = ex.id;
+    nb.textContent = ex.no;
+    nb.addEventListener("click", function () { openExhibit(ex.id); });
+    numRow.appendChild(nb);
+  });
+
+  var axisY = 172;
+  var out = [];
+  out.push('<line x1="28" y1="' + axisY + '" x2="1160" y2="' + axisY + '" stroke="#9AA5B4" stroke-width="2" />');
+
+  /* Milestone markers */
+  out.push('<g id="ms-plaintiff">' +
+    '<rect x="422" y="126" width="140" height="28" fill="#1D4E89" />' +
+    '<polygon points="447,162 441,154 453,154" fill="#1D4E89" />' +
+    '<text x="492" y="146" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">3.28. 완성</text>' +
+    '</g>');
+  out.push('<g id="ms-defendant">' +
+    '<rect x="958" y="192" width="140" height="28" fill="#3A4454" />' +
+    '<polygon points="950,206 958,200 958,212" fill="#3A4454" />' +
+    '<text x="1028" y="212" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">5.20. 주장</text>' +
+    '</g>');
+
+  /* Stems for each exhibit */
+  D84.EXHIBITS.forEach(function (ex) {
+    var y1 = ex.row === "top" ? 96 : 248;
+    out.push('<line class="ex-stem" data-id="' + ex.id + '" x1="' + ex.cx + '" y1="' + y1 + '" x2="' + ex.cx + '" y2="' + axisY + '" stroke="#434D5E" stroke-width="2" />');
+  });
+
+  /* Plaintiff continuous chain (all 14) */
+  out.push('<path id="line-plaintiff" class="tl-chain" pathLength="1" d="M 77 172 L 1111 172" stroke="#1D4E89" stroke-width="5" />');
+
+  /* Defendant 11-node chain arcing over e06(447), e08(613), e11(907) */
+  out.push('<path id="line-defendant" class="tl-chain is-hidden" pathLength="1" d="M 77 172 L 409 172 Q 492 126 575 172 Q 658 126 741 172 L 779 172 Q 862 218 945 172 L 1111 172" stroke="#3A4454" stroke-width="5" />');
+
+  /* Nodes */
+  D84.EXHIBITS.forEach(function (ex) {
+    out.push('<circle class="ex-node" data-id="' + ex.id + '" cx="' + ex.cx + '" cy="' + axisY + '" r="7" fill="#FFFFFF" stroke="#1D4E89" stroke-width="3" />');
+  });
+
+  /* Orphan crimson badges & broken X marks */
+  D84.EXHIBITS.forEach(function (ex) {
+    if (!ex.orphan) { return; }
+    var py = ex.row === "top" ? 112 : 204;
+    out.push('<g class="orphan-pill is-off" data-id="' + ex.id + '">' +
+      '<line x1="' + (ex.cx - 8) + '" y1="' + (axisY - 8) + '" x2="' + (ex.cx + 8) + '" y2="' + (axisY + 8) + '" stroke="#B42318" stroke-width="3" />' +
+      '<line x1="' + (ex.cx + 8) + '" y1="' + (axisY - 8) + '" x2="' + (ex.cx - 8) + '" y2="' + (axisY + 8) + '" stroke="#B42318" stroke-width="3" />' +
+      '<rect x="' + (ex.cx - 48) + '" y="' + py + '" width="96" height="28" fill="#B42318" />' +
+      '<text x="' + ex.cx + '" y="' + (py + 20) + '" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">설명 불가</text>' +
+      '</g>');
+  });
+
+  svgEl.innerHTML = out.join("");
+}
+
+function render() {
+  var isDef = S.story === "defendant";
+  document.documentElement.dataset.story = S.story;
+
+  var swP = document.getElementById("sw-plaintiff");
+  var swD = document.getElementById("sw-defendant");
+  swP.classList.toggle("is-on-p", !isDef);
+  swD.classList.toggle("is-on-d", isDef);
+
+  var badge = document.getElementById("story-badge");
+  badge.classList.toggle("is-def", isDef);
+  badge.textContent = isDef
+    ? "연결 11 / 14 · 외톨이 3 (갑6 · 갑8 · 갑11)"
+    : "연결 14 / 14 · 설명 불가 0";
+
+  var lineP = document.getElementById("line-plaintiff");
+  var lineD = document.getElementById("line-defendant");
+  lineP.classList.toggle("is-hidden", isDef);
+  lineD.classList.toggle("is-hidden", !isDef);
+
+  document.getElementById("ms-plaintiff").style.display = isDef ? "none" : "";
+  document.getElementById("ms-defendant").style.display = isDef ? "" : "none";
+
+  var cards = cardsBox.querySelectorAll(".ex-card");
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    var ex = D84.findEx(c.dataset.id);
+    c.classList.toggle("is-sel", ex.id === S.sel && !(isDef && ex.orphan));
+    c.classList.toggle("is-orphan", isDef && ex.orphan);
+    c.classList.toggle("is-def-link", isDef && !ex.orphan);
+  }
+
+  var stems = svgEl.querySelectorAll(".ex-stem");
+  for (var s = 0; s < stems.length; s++) {
+    var st = stems[s];
+    var exS = D84.findEx(st.dataset.id);
+    if (isDef && exS.orphan) {
+      st.setAttribute("stroke", "#B42318");
+      st.setAttribute("stroke-dasharray", "5 4");
+    } else if (isDef) {
+      st.setAttribute("stroke", "#3A4454");
+      st.removeAttribute("stroke-dasharray");
+    } else {
+      st.setAttribute("stroke", "#1D4E89");
+      st.removeAttribute("stroke-dasharray");
+    }
+  }
+
+  var nodes = svgEl.querySelectorAll(".ex-node");
+  for (var k = 0; k < nodes.length; k++) {
+    var nd = nodes[k];
+    var exN = D84.findEx(nd.dataset.id);
+    if (isDef && exN.orphan) {
+      nd.setAttribute("stroke", "#B42318");
+      nd.setAttribute("fill", "#FDECEB");
+    } else if (isDef) {
+      nd.setAttribute("stroke", "#3A4454");
+      nd.setAttribute("fill", "#FFFFFF");
+    } else {
+      nd.setAttribute("stroke", "#1D4E89");
+      nd.setAttribute("fill", "#FFFFFF");
+    }
+  }
+
+  var pills = svgEl.querySelectorAll(".orphan-pill");
+  for (var p = 0; p < pills.length; p++) {
+    pills[p].classList.toggle("is-off", !isDef);
+  }
+
+  var nums = numRow.querySelectorAll(".ex-num");
+  for (var j = 0; j < nums.length; j++) {
+    var nb = nums[j];
+    var exB = D84.findEx(nb.dataset.id);
+    nb.classList.toggle("is-orphan-btn", isDef && exB.orphan);
+    nb.classList.toggle("is-seen", S.visited.indexOf(exB.id) >= 0);
+    nb.classList.toggle("is-sel", exB.id === S.sel);
+  }
+
+  var cur = D84.findEx(S.sel) || D84.EXHIBITS[5];
+  document.getElementById("detail-head").textContent = cur.fullNo + " (" + cur.fullDate + ") · " + cur.title;
+  var subEl = document.getElementById("detail-sub");
+  subEl.textContent = isDef ? cur.dRole : cur.pRole;
+  subEl.classList.toggle("is-orphan-txt", isDef && cur.orphan);
+
+  var goBtn = document.getElementById("btn-go-slide");
+  goBtn.textContent = cur.slide + "장으로 이동 →";
+  goBtn.dataset.goto = String(cur.slide);
+
+  var allOrphans = S.visited.indexOf("e06") >= 0 && S.visited.indexOf("e08") >= 0 && S.visited.indexOf("e11") >= 0;
+  document.getElementById("all-checked").classList.toggle("is-on", isDef && allOrphans);
+
+  document.getElementById("t5-chip").classList.toggle("is-hidden", !S.timerOn);
+}
+
+function setStory(mode) {
+  if (mode !== "plaintiff" && mode !== "defendant") { return; }
+  S.story = mode;
+  PH.keep("story", S.story);
+  D84.shSet("story", S.story);
+  if (!PH.still() && document.startViewTransition) {
+    document.startViewTransition(render);
+  } else {
+    render();
+  }
+}
+
+function openExhibit(id) {
+  var ex = D84.findEx(id);
+  if (!ex) { return; }
+  S.sel = ex.id;
+  S.modal = ex.id;
+  S.bigText = false;
+  if (S.visited.indexOf(ex.id) < 0) {
+    S.visited = S.visited.concat([ex.id]);
+  }
+  PH.keep("sel", S.sel);
+  PH.keep("visited", S.visited);
+  D84.shSet("visited", S.visited);
+
+  document.getElementById("dlg-title").textContent = ex.fullNo + " · " + ex.title;
+  document.getElementById("dlg-stamp").textContent = ex.orphan && S.story === "defendant" ? "설명 불가 · 외톨이" : ex.fullNo;
+  document.getElementById("dlg-date").textContent = ex.fullDate;
+  document.getElementById("dlg-from").textContent = ex.from;
+  document.getElementById("dlg-to").textContent = ex.to;
+  document.getElementById("dlg-slide-txt").textContent = ex.slide + "장 (상세 변론)";
+
+  var exc = document.getElementById("dlg-excerpt");
+  exc.textContent = ex.excerpt;
+  exc.classList.remove("is-big");
+
+  var verd = document.getElementById("dlg-verdict");
+  var isDef = S.story === "defendant";
+  verd.classList.toggle("is-orphan", isDef && ex.orphan);
+  verd.textContent = isDef ? ("피고 줄거리 대조: " + ex.dRole) : ("원고 줄거리 의미: " + ex.pRole);
+
+  var gotoBtn = document.getElementById("dlg-goto-btn");
+  gotoBtn.textContent = "상세 장(" + ex.slide + "장)으로 이동 →";
+  gotoBtn.dataset.target = String(ex.slide);
+
+  render();
+  if (!modalEl.open) { modalEl.showModal(); }
+}
+
+function closeModal() {
+  S.modal = "";
+  if (modalEl.open) { modalEl.close(); }
+  render();
+}
+
+document.getElementById("sw-plaintiff").addEventListener("click", function () { setStory("plaintiff"); });
+document.getElementById("sw-defendant").addEventListener("click", function () { setStory("defendant"); });
+document.getElementById("btn-open-doc").addEventListener("click", function () { openExhibit(S.sel); });
+document.getElementById("btn-go-slide").addEventListener("click", function (e) {
+  e.preventDefault();
+  e.stopPropagation();
+  var cur = D84.findEx(S.sel);
+  if (cur) { D84.goto(cur.slide); }
+});
+document.getElementById("btn-reset-5").addEventListener("click", function () {
+  S.story = "plaintiff";
+  S.sel = "e06";
+  S.visited = [];
+  closeModal();
+  PH.keep("story", null);
+  PH.keep("sel", null);
+  PH.keep("visited", null);
+  D84.shSet("story", "plaintiff");
+  D84.shSet("visited", []);
+  render();
+});
+
+document.getElementById("dlg-zoom-btn").addEventListener("click", function () {
+  S.bigText = !S.bigText;
+  document.getElementById("dlg-excerpt").classList.toggle("is-big", S.bigText);
+  this.textContent = S.bigText ? "글자 원래 크기" : "글자 크게 보기 (1.25×)";
+});
+document.getElementById("dlg-goto-btn").addEventListener("click", function () {
+  var t = Number(this.dataset.target);
+  closeModal();
+  D84.goto(t);
+});
+document.getElementById("dlg-close-btn").addEventListener("click", closeModal);
+modalEl.addEventListener("close", function () { S.modal = ""; render(); });
+
+PH.onHide(function () {
+  closeModal();
+});
+
+PH.onShow(function () {
+  S.story = PH.kept("story", D84.shGet("story", S.story));
+  if (S.story !== "plaintiff" && S.story !== "defendant") { S.story = "plaintiff"; }
+  S.visited = PH.kept("visited", D84.shGet("visited", S.visited));
+  if (!Array.isArray(S.visited)) { S.visited = []; }
+  S.timerOn = D84.shGet("timerOn", true);
+  render();
+});
+
+D84.probe = function () {
+  return "story=" + S.story +
+    ";conn=" + (S.story === "plaintiff" ? 14 : 11) +
+    ";orphans=" + document.querySelectorAll(".ex-card.is-orphan").length +
+    ";modal=" + (S.modal || "none") +
+    ";visited=" + S.visited.length;
+};
+
+D84.zero = function () {
+  S.story = "plaintiff";
+  S.sel = "e06";
+  S.modal = "";
+  S.visited = [];
+  S.bigText = false;
+  S.timerOn = true;
+  if (modalEl.open) { modalEl.close(); }
+  PH.keep("story", null);
+  PH.keep("sel", null);
+  PH.keep("visited", null);
+  D84.shDel("story");
+  D84.shDel("visited");
+  render();
+};
+
+buildStatic();
+render();
+</script>
+</body>
+</html>

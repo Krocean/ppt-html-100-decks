@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>수강생이 놓은 자리 위에 강사의 답을 겹쳐 한 글자씩 견줍니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-bar {
+    position: absolute;
+    top: 128px;
+    left: 48px;
+    width: 1184px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s4-srcs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s4-stage {
+    position: absolute;
+    top: 194px;
+    left: 48px;
+    width: 1184px;
+    height: 238px;
+    border-top: 2px solid var(--d-ink);
+    border-bottom: 2px solid var(--d-ink);
+    background-color: var(--d-bg);
+    overflow: hidden;
+  }
+  .s4-stage-top {
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    right: 20px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s4-legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .s4-sw {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .s4-sw i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+  }
+  .s4-sw.is-stu i {
+    background: var(--d-ink);
+  }
+  .s4-sw.is-tea i {
+    background: var(--d-red);
+  }
+  .s4-summary {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .s4-type-wrap {
+    position: absolute;
+    top: 56px;
+    left: 0;
+    width: 1184px;
+    height: 112px;
+  }
+  .s4-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1184px;
+    height: 112px;
+  }
+  .s4-glyph {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 78px;
+    height: 108px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 84px;
+    font-weight: 700;
+    line-height: 1;
+    transition: transform 240ms cubic-bezier(0, 0, 0.32, 1), color 160ms ease-out;
+  }
+  .s4-layer.is-stu .s4-glyph {
+    color: var(--d-ink);
+  }
+  .s4-layer.is-stu .s4-glyph.is-dim {
+    color: var(--d-dim-glyph);
+  }
+  .s4-layer.is-tea {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .s4-layer.is-tea.is-on {
+    opacity: 1;
+  }
+  .s4-layer.is-tea .s4-glyph {
+    color: var(--d-ghost);
+  }
+  .s4-layer.is-tea .s4-glyph.is-dim {
+    color: rgba(217, 35, 26, 0.14);
+  }
+  .s4-bracket {
+    position: absolute;
+    top: 178px;
+    left: 0;
+    width: 1184px;
+    height: 46px;
+    pointer-events: none;
+  }
+  .s4-bracket-bar {
+    position: absolute;
+    top: 2px;
+    height: 4px;
+    background: var(--d-red);
+  }
+  .s4-bracket-tag {
+    position: absolute;
+    top: 12px;
+    padding: 3px 12px;
+    background: var(--d-ink);
+    color: var(--d-bg);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .s4-diffs {
+    position: absolute;
+    top: 446px;
+    left: 48px;
+    width: 1184px;
+    height: 86px;
+    display: flex;
+    gap: 16px;
+  }
+  .diff-cell {
+    flex: 1;
+    height: 86px;
+    padding: 10px 12px;
+    border: 1px solid var(--d-line);
+    border-top: 3px solid var(--d-ink);
+    background: var(--d-bg);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    text-align: left;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out;
+  }
+  .diff-cell:hover {
+    border-color: var(--d-ink);
+  }
+  .diff-cell.is-focus {
+    background: var(--d-red-soft);
+    border-color: var(--d-red);
+    border-top-width: 4px;
+  }
+  .diff-cell-pair {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    line-height: 1.1;
+  }
+  .diff-cell-stat {
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    padding: 3px 8px;
+  }
+  .diff-cell-stat.is-wait {
+    padding: 0;
+    color: var(--d-ink2);
+    font-weight: 500;
+  }
+  .diff-cell-stat.is-ok {
+    background: var(--d-ink);
+    color: var(--d-bg);
+  }
+  .diff-cell-stat.is-bad {
+    background: var(--d-red-soft);
+    color: var(--d-red-ink);
+  }
+  .diff-cell.is-focus .diff-cell-stat.is-bad {
+    background: var(--d-bg);
+    color: var(--d-red-ink);
+  }
+  .s4-coach {
+    position: absolute;
+    top: 546px;
+    left: 48px;
+    width: 1184px;
+    height: 108px;
+    padding: 14px 22px;
+    background: var(--d-bg2);
+    border: 1px solid var(--d-line);
+    border-left: 4px solid var(--d-red);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .s4-coach-text {
+    width: 820px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .s4-coach-head {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--d-red-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .s4-coach-body {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-ink);
+    line-height: 1.4;
+  }
+  .s4-steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s4-steps .d-btn {
+    height: 44px;
+    padding: 0 14px;
+  }
+</style>
+</head>
+<body>
+<div class="d-slide">
+  <div class="d-top-bar"></div>
+  <div id="head-slot"></div>
+  <h1 class="d-title">수강생이 놓은 자리 위에 강사의 답을 겹쳐 한 글자씩 견줍니다</h1>
+
+  <div class="s4-bar">
+    <div class="s4-srcs" id="s4-srcs">
+      <button type="button" class="d-btn src-btn" data-src="live">내 실습(3장)</button>
+      <button type="button" class="d-btn src-btn" data-src="seoyeon">김서연 제출본</button>
+      <button type="button" class="d-btn src-btn" data-src="dohyun">박도현 제출본</button>
+      <button type="button" class="d-btn src-btn" data-src="raw">미교정 원본</button>
+    </div>
+    <button type="button" class="d-btn is-red" id="btn-overlay" style="min-width:210px;">강사 답 겹치기</button>
+  </div>
+
+  <div class="s4-stage d-grid-bg" id="stage-overlay" data-zoom>
+    <div class="s4-stage-top">
+      <div class="s4-legend" id="s4-legend">
+        <span class="s4-sw is-stu"><i></i><span id="stu-name">김서연 제출본</span></span>
+        <span class="s4-sw is-tea"><i></i><span id="tea-state">강사 기준 답 (대기)</span></span>
+      </div>
+      <div class="s4-summary" id="s4-summary">허용(±2px) 일치 4 / 6칸 · 폭 차 0px</div>
+    </div>
+    <div class="s4-type-wrap">
+      <div class="s4-layer is-stu" id="student-layer"></div>
+      <div class="s4-layer is-tea" id="teacher-layer"></div>
+    </div>
+    <div class="s4-bracket" id="spot-bracket" style="display:none;">
+      <div class="s4-bracket-bar" id="bracket-bar"></div>
+      <div class="s4-bracket-tag" id="bracket-tag"></div>
+    </div>
+  </div>
+
+  <div class="s4-diffs" id="s4-diffs"></div>
+
+  <div class="s4-coach" id="s4-coach">
+    <div class="s4-coach-text">
+      <div class="s4-coach-head" id="coach-head">전체 비교 대기</div>
+      <div class="s4-coach-body" id="coach-body">오른쪽 위 ‘강사 답 겹치기’를 누르시면 수강생 글자 위에 강사의 기준 자리가 반투명 붉은색으로 포개집니다.</div>
+    </div>
+    <div class="s4-steps">
+      <button type="button" class="d-btn" id="step-prev">이전 칸</button>
+      <button type="button" class="d-btn" id="step-all">전체</button>
+      <button type="button" class="d-btn is-solid" id="step-next">다음 칸</button>
+    </div>
+  </div>
+
+  <div class="d-foot">
+    <div class="d-foot-msg" id="s4-foot-msg">무대를 누르면 확대됩니다 · 발표 도구 펜으로 간격을 짚어 보세요</div>
+    <div class="d-foot-actions">
+      <button type="button" class="d-btn is-sub" id="btn-reset">처음으로</button>
+      <button type="button" class="d-btn is-solid" data-goto="5">5장 줄바꿈으로 →</button>
+      <span class="d-page-idx" data-deco="1">04 / 09</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var BASE_X = 220;
+var DATA = D66.DATA;
+
+var liveGaps = null;
+var S = {
+  src: "seoyeon",
+  manualSource: false,
+  overlay: false,
+  step: 0,
+  overlayViewed: false
+};
+
+document.getElementById("head-slot").innerHTML = D66.buildHeader(4);
+
+var stuLayer = document.getElementById("student-layer");
+var teaLayer = document.getElementById("teacher-layer");
+var diffsEl = document.getElementById("s4-diffs");
+var stuEls = [], teaEls = [], diffEls = [];
+
+(function buildDOM() {
+  var i, s, t, d, sp;
+  for (i = 0; i < DATA.glyphs.length; i++) {
+    s = document.createElement("div");
+    s.className = "s4-glyph";
+    s.textContent = DATA.glyphs[i];
+    stuLayer.appendChild(s);
+    stuEls.push(s);
+
+    t = document.createElement("div");
+    t.className = "s4-glyph";
+    t.textContent = DATA.glyphs[i];
+    teaLayer.appendChild(t);
+    teaEls.push(t);
+  }
+  for (i = 0; i < 6; i++) {
+    sp = DATA.gapSpecs[i];
+    d = document.createElement("button");
+    d.type = "button";
+    d.className = "diff-cell";
+    d.setAttribute("data-step", String(i + 1));
+    d.innerHTML = '<span class="diff-cell-pair">' + (i + 1) + ' · ' + sp.pair + '</span>' +
+      '<span class="diff-cell-stat is-wait"></span>';
+    diffsEl.appendChild(d);
+    diffEls.push(d);
+  }
+})();
+
+function syncFromStore() {
+  var stored = D66.shGet("gaps", null);
+  if (stored && stored.v && stored.v.length === 6 && stored.touched) {
+    liveGaps = D66.cloneArr(stored.v);
+    if (!S.manualSource) { S.src = "live"; }
+  } else {
+    liveGaps = null;
+    if (!S.manualSource) { S.src = "seoyeon"; }
+  }
+}
+
+function loadKept() {
+  var k = PH.kept("s4", null);
+  if (k && typeof k === "object") {
+    S.overlay = !!k.overlay;
+    S.step = typeof k.step === "number" ? D66.clamp(k.step, 0, 6) : 0;
+    S.overlayViewed = !!k.overlayViewed;
+    if (k.manualSource && k.src) {
+      S.manualSource = true;
+      S.src = k.src;
+    }
+    if (S.overlayViewed) {
+      D66.shSet("s4", { overlayViewed: true });
+    }
+  }
+  syncFromStore();
+}
+
+function saveState() {
+  var payload = {
+    src: S.src,
+    manualSource: S.manualSource,
+    overlay: S.overlay,
+    step: S.step,
+    overlayViewed: S.overlayViewed
+  };
+  PH.keep("s4", payload);
+  D66.shSet("s4", { overlayViewed: S.overlayViewed });
+}
+
+function currentGaps() {
+  if (S.src === "live" && liveGaps) { return liveGaps; }
+  if (S.src === "dohyun") { return DATA.samples.dohyun.gaps; }
+  if (S.src === "raw") { return DATA.samples.raw.gaps; }
+  return DATA.samples.seoyeon.gaps;
+}
+
+function currentLabel() {
+  if (S.src === "live") { return liveGaps ? "내 실습 답안 (3장)" : "내 실습 (3장 미수정 · 원본 기준)"; }
+  if (S.src === "dohyun") { return DATA.samples.dohyun.name; }
+  if (S.src === "raw") { return DATA.samples.raw.name; }
+  return DATA.samples.seoyeon.name;
+}
+
+function render() {
+  var g = (S.src === "live" && !liveGaps) ? DATA.rawGaps : currentGaps();
+  var tg = DATA.teacherGaps;
+  var xs = D66.calcPositions(7, DATA.cellW, g);
+  var xt = D66.calcPositions(7, DATA.cellW, tg);
+  var st = D66.diffGaps(g, tg);
+
+  var srcBtns = document.querySelectorAll(".src-btn");
+  for (var i = 0; i < srcBtns.length; i++) {
+    var code = srcBtns[i].getAttribute("data-src");
+    srcBtns[i].classList.toggle("is-on", code === S.src);
+  }
+
+  var ovBtn = document.getElementById("btn-overlay");
+  ovBtn.textContent = S.overlay ? "강사 답 숨기기" : "강사 답 겹치기";
+  ovBtn.className = S.overlay ? "d-btn is-solid" : "d-btn is-red";
+
+  document.getElementById("stu-name").textContent = currentLabel();
+  document.getElementById("tea-state").textContent = S.overlay ? "강사 기준 답 (겹침 켜짐)" : "강사 기준 답 (숨김)";
+  var wdStr = (st.wdiff > 0 ? "+" : "") + st.wdiff + "px";
+  document.getElementById("s4-summary").textContent =
+    S.overlay ? ("허용(±2px) 일치 " + st.ok + " / 6칸 · 폭 차 " + wdStr) : ("전체 폭 " + st.sw + "px · 겹치기 전");
+
+  teaLayer.classList.toggle("is-on", S.overlay);
+
+  for (var j = 0; j < 7; j++) {
+    stuEls[j].style.transform = "translate3d(" + (BASE_X + xs[j]) + "px, 0, 0)";
+    teaEls[j].style.transform = "translate3d(" + (BASE_X + xt[j]) + "px, 0, 0)";
+    var dim = S.step > 0 && j !== S.step - 1 && j !== S.step;
+    stuEls[j].classList.toggle("is-dim", dim);
+    teaEls[j].classList.toggle("is-dim", dim);
+  }
+
+  for (var k = 0; k < 6; k++) {
+    var cell = diffEls[k];
+    var stat = cell.querySelector(".diff-cell-stat");
+    var d = st.diffs[k];
+    cell.classList.toggle("is-focus", S.step === k + 1);
+    if (!S.overlay) {
+      stat.className = "diff-cell-stat is-wait";
+      stat.textContent = "수강생 " + g[k] + "px";
+    } else if (Math.abs(d) <= 2) {
+      stat.className = "diff-cell-stat is-ok";
+      stat.textContent = "일치 (" + (d > 0 ? "+" : "") + d + "px)";
+    } else if (d > 2) {
+      stat.className = "diff-cell-stat is-bad";
+      stat.textContent = "+" + d + "px 넓음";
+    } else {
+      stat.className = "diff-cell-stat is-bad";
+      stat.textContent = "−" + Math.abs(d) + "px 좁음";
+    }
+  }
+
+  var br = document.getElementById("spot-bracket");
+  if (S.step >= 1) {
+    var idx = S.step - 1;
+    var sp = DATA.gapSpecs[idx];
+    var dVal = st.diffs[idx];
+    var x1 = BASE_X + xs[idx];
+    var x2 = BASE_X + xs[idx + 1] + DATA.cellW;
+    var bar = document.getElementById("bracket-bar");
+    var tag = document.getElementById("bracket-tag");
+    bar.style.left = x1 + "px";
+    bar.style.width = (x2 - x1) + "px";
+    var dTxt = Math.abs(dVal) <= 2 ? "일치" : (dVal > 0 ? "+" + dVal + "px 넓음" : "−" + Math.abs(dVal) + "px 좁음");
+    tag.textContent = S.step + "/6 · " + sp.pair + " · " + dTxt;
+    var tagLeft = D66.clamp(Math.round((x1 + x2) / 2 - 115), 24, 920);
+    tag.style.left = tagLeft + "px";
+    br.style.display = "block";
+  } else {
+    br.style.display = "none";
+  }
+
+  var ch = document.getElementById("coach-head");
+  var cb = document.getElementById("coach-body");
+  if (S.step >= 1) {
+    var sp2 = DATA.gapSpecs[S.step - 1];
+    var diff2 = st.diffs[S.step - 1];
+    var diffLbl = (diff2 > 0 ? "+" : "") + diff2 + "px";
+    ch.textContent = S.step + " / 6 · " + sp2.pair + " (" + sp2.kind + ") — 수강생 " + g[S.step - 1] + "px · 강사 " + tg[S.step - 1] + "px · 차이 " + diffLbl;
+    cb.textContent = sp2.comment;
+  } else if (!S.overlay) {
+    ch.textContent = currentLabel() + " · 강사 답 겹치기 전";
+    cb.textContent = "‘강사 답 겹치기’를 누르시면 수강생이 놓은 자리 그대로 위에 강사 기준 답이 겹쳐지며 6칸의 픽셀 차이가 열립니다.";
+  } else if (S.src === "live") {
+    ch.textContent = "내 실습 답안 총평 · 일치 " + st.ok + " / 6칸 · 폭 차 " + wdStr;
+    cb.textContent = st.ok === 6
+      ? "여섯 칸 모두 강사 기준의 ±2px 안에 들어왔습니다. 글자 모양을 눈으로 읽는 감각이 잡혔습니다."
+      : "붉게 표시된 칸을 눌러 한 글자씩 비교해 보세요. 3장으로 돌아가 몇 px만 더 다듬어 보시면 훨씬 단단해집니다.";
+  } else {
+    var smp = DATA.samples[S.src] || DATA.samples.seoyeon;
+    ch.textContent = smp.name + " 총평 · 일치 " + st.ok + " / 6칸 · 폭 차 " + wdStr;
+    cb.textContent = smp.summary;
+  }
+
+  document.getElementById("step-all").classList.toggle("is-on", S.step === 0);
+}
+
+document.getElementById("s4-srcs").addEventListener("click", function (e) {
+  var b = e.target.closest(".src-btn");
+  if (!b) { return; }
+  var code = b.getAttribute("data-src");
+  S.src = code;
+  S.manualSource = (code !== "live");
+  if (code === "live") { syncFromStore(); S.src = "live"; }
+  saveState();
+  render();
+});
+
+document.getElementById("btn-overlay").addEventListener("click", function () {
+  S.overlay = !S.overlay;
+  if (S.overlay) { S.overlayViewed = true; }
+  saveState();
+  render();
+});
+
+diffsEl.addEventListener("click", function (e) {
+  var c = e.target.closest(".diff-cell");
+  if (!c) { return; }
+  var n = Number(c.getAttribute("data-step"));
+  S.step = (S.step === n) ? 0 : n;
+  if (!S.overlay) { S.overlay = true; S.overlayViewed = true; }
+  saveState();
+  render();
+});
+
+document.getElementById("step-prev").addEventListener("click", function () {
+  S.step = S.step <= 1 ? 6 : S.step - 1;
+  if (!S.overlay) { S.overlay = true; S.overlayViewed = true; }
+  saveState();
+  render();
+});
+
+document.getElementById("step-next").addEventListener("click", function () {
+  S.step = S.step >= 6 ? 1 : S.step + 1;
+  if (!S.overlay) { S.overlay = true; S.overlayViewed = true; }
+  saveState();
+  render();
+});
+
+document.getElementById("step-all").addEventListener("click", function () {
+  S.step = 0;
+  saveState();
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S = { src: "seoyeon", manualSource: false, overlay: false, step: 0, overlayViewed: false };
+  PH.keep("s4", null);
+  D66.shDel("s4");
+  syncFromStore();
+  render();
+});
+
+PH.onShow(function () {
+  syncFromStore();
+  render();
+});
+
+D66._overlapSelectors = ["#s4-legend", "#s4-summary", "#bracket-tag", ".diff-cell", "#s4-coach"];
+
+D66.probe = function () {
+  var g = (S.src === "live" && !liveGaps) ? DATA.rawGaps : currentGaps();
+  var st = D66.diffGaps(g, DATA.teacherGaps);
+  return "src=" + S.src + ";overlay=" + (S.overlay ? 1 : 0) + ";step=" + S.step + ";ok=" + st.ok + ";wdiff=" + st.wdiff;
+};
+
+D66.zero = function () {
+  liveGaps = null;
+  S = { src: "seoyeon", manualSource: false, overlay: false, step: 0, overlayViewed: false };
+  PH.keep("s4", null);
+  D66.shDel("s4");
+  D66.shDel("gaps");
+  render();
+};
+
+D66.injectLive = function (arr) {
+  liveGaps = D66.cloneArr(arr);
+  D66.shSet("gaps", { v: D66.cloneArr(arr), touched: true });
+  S.manualSource = false;
+  S.src = "live";
+  render();
+};
+
+D66.go = function (st) {
+  if (!st) { return; }
+  if (st.src) { S.src = st.src; S.manualSource = (st.src !== "live"); }
+  if (typeof st.overlay === "boolean") { S.overlay = st.overlay; if (st.overlay) { S.overlayViewed = true; } }
+  if (typeof st.step === "number") { S.step = D66.clamp(st.step, 0, 6); }
+  render();
+};
+
+loadKept();
+render();
+</script>
+</body>
+</html>

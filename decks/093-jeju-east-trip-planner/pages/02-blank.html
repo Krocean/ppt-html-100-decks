@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다섯이 던진 후보 22곳, 지도 위에 다 펼쳐 놓았다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-filters {
+    height: 44px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .fgroup {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fbtn {
+    height: 38px;
+    padding: 0 11px;
+    font-size: 18px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .fbtn.is-on {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .fbtn.is-on .dot {
+    border: 1.5px solid #FFFFFF;
+  }
+
+  .s2-body {
+    height: 542px;
+    display: flex;
+    gap: 20px;
+  }
+  .s2-left {
+    width: 560px;
+    height: 542px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s2-map-card {
+    width: 560px;
+    height: 396px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .s2-detail {
+    width: 560px;
+    height: 136px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .s2-det-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .s2-det-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .s2-det-meta {
+    font-size: 18px;
+    color: var(--ink2);
+    font-weight: 500;
+  }
+  .s2-det-note {
+    font-size: 18px;
+    color: var(--ink);
+    font-weight: 500;
+    background: var(--bg);
+    border-left: 3px solid var(--accent);
+    padding: 4px 10px;
+    border-radius: 3px;
+  }
+
+  .s2-grid {
+    width: 628px;
+    height: 542px;
+    display: grid;
+    grid-template-columns: 309px 309px;
+    grid-auto-rows: 43px;
+    column-gap: 10px;
+    row-gap: 6px;
+    align-content: start;
+  }
+  .scard {
+    width: 309px;
+    height: 43px;
+    padding: 0 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left-width: 5px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .scard:hover {
+    border-color: var(--ink);
+  }
+  .scard.is-dim {
+    background: var(--dim-bg);
+    color: var(--dim-ink);
+    border-color: var(--dim-line);
+    border-left-color: var(--dim-line);
+  }
+  .scard.is-dim .sno,
+  .scard.is-dim .mtag {
+    background: #DFE4DE;
+    color: var(--dim-ink);
+  }
+  .scard.is-sel {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    border-width: 2px;
+    border-left-width: 6px;
+    font-weight: 700;
+  }
+  .sno {
+    width: 28px;
+    height: 26px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background: var(--surface2);
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .sname {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pin {
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-frame"></div>
+
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="sheet-code">SHEET 02/06 · JEJU EAST · 연필 도구로 장소 이름 수정 가능</div>
+      <h1>다섯이 던진 후보 22곳, 지도 위에 다 펼쳐 놓았다</h1>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" id="btn-all" class="btn-soft">필터 풀기</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="s2-filters">
+      <div class="fgroup" id="who-filters"></div>
+      <div class="fgroup" id="cat-filters"></div>
+    </div>
+
+    <div class="s2-body">
+      <div class="s2-left">
+        <div class="s2-map-card">
+          <svg id="spot-map" class="map-svg" viewBox="0 0 560 400" aria-label="후보 22곳 지형도"></svg>
+        </div>
+        <section id="spot-detail" class="s2-detail"></section>
+      </div>
+
+      <section id="spot-grid" class="s2-grid" aria-label="후보 22장 카드"></section>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { who: "", cat: "", sel: "" };
+var CATS = ["", "해변", "오름·숲", "밥", "카페", "풍경"];
+var draftSet = {};
+J93.DATA.defaultPlan.forEach(function (arr) {
+  arr.forEach(function (id) { draftSet[id] = true; });
+});
+
+function buildStaticUI() {
+  var wf = document.getElementById("who-filters");
+  var wh = '<button type="button" class="fbtn f-who" data-who="">전체 <span class="num">22</span></button>';
+  J93.DATA.members.forEach(function (m) {
+    var cnt = J93.DATA.spots.filter(function (s) { return s.who === m.id; }).length;
+    wh += '<button type="button" class="fbtn f-who" data-who="' + m.id + '">'
+      + '<span class="dot d-' + m.id + '"></span>' + m.short + ' <span class="num">' + cnt + '</span></button>';
+  });
+  wf.innerHTML = wh;
+
+  var cf = document.getElementById("cat-filters");
+  var ch = "";
+  CATS.forEach(function (c) {
+    ch += '<button type="button" class="fbtn f-cat" data-cat="' + c + '">' + (c || "전부") + '</button>';
+  });
+  cf.innerHTML = ch;
+
+  /* 22장 카드는 처음 한 번만 생성 (연필 도구로 .sname 수정 시 DOM 보존) */
+  var grid = document.getElementById("spot-grid");
+  var gh = "";
+  J93.DATA.spots.forEach(function (sp) {
+    var m = J93.getMember(sp.who);
+    gh += '<button type="button" class="scard" data-spot="' + sp.id + '" style="border-left-color:' + m.dot + '">'
+      + '<span class="sno num">' + sp.no + '</span>'
+      + '<span class="sname">' + sp.name + '</span>'
+      + '<span class="mtag m-' + sp.who + '">' + m.short + '</span>'
+      + '</button>';
+  });
+  grid.innerHTML = gh;
+
+  /* 지도 핀도 한 번 생성하고 render()에서 속성·클래스만 바꿈 */
+  var svg = document.getElementById("spot-map");
+  var pins = "";
+  J93.DATA.spots.forEach(function (sp) {
+    var m = J93.getMember(sp.who);
+    pins += '<g class="pin" data-spot="' + sp.id + '">'
+      + '<circle class="pin-ring" cx="' + sp.mx + '" cy="' + sp.my + '" r="16" fill="none" stroke="#1A2421" stroke-width="2.6" style="display:none"/>'
+      + '<circle class="pin-dot" cx="' + sp.mx + '" cy="' + sp.my + '" r="12" fill="' + m.dot + '" stroke="#FFFFFF" stroke-width="1.8"/>'
+      + '<text class="pin-num" x="' + sp.mx + '" y="' + sp.my + '">' + sp.no + '</text>'
+      + '</g>';
+  });
+  svg.innerHTML = J93.mapBaseSVG(400) + '<g id="pins-layer">' + pins + '</g>';
+}
+
+function matches(sp) {
+  if (S.who && sp.who !== S.who) { return false; }
+  if (S.cat && sp.cat !== S.cat) { return false; }
+  return true;
+}
+
+function render() {
+  var shown = 0;
+  var draftShown = 0;
+  var cards = document.querySelectorAll("#spot-grid .scard");
+  for (var i = 0; i < cards.length; i++) {
+    var id = cards[i].getAttribute("data-spot");
+    var sp = J93.getSpot(id);
+    var m = J93.getMember(sp.who);
+    var ok = matches(sp);
+    if (ok) {
+      shown++;
+      if (draftSet[id]) { draftShown++; }
+    }
+    cards[i].classList.toggle("is-dim", !ok);
+    cards[i].classList.toggle("is-sel", S.sel === id);
+    cards[i].style.borderLeftColor = ok ? m.dot : "#CFD6CC";
+
+    var pin = document.querySelector('#pins-layer .pin[data-spot="' + id + '"]');
+    if (pin) {
+      var dot = pin.querySelector(".pin-dot");
+      var ring = pin.querySelector(".pin-ring");
+      var num = pin.querySelector(".pin-num");
+      var isSel = (S.sel === id);
+      if (dot) {
+        dot.setAttribute("r", isSel ? "13" : (ok ? "12" : "7"));
+        dot.setAttribute("fill", ok ? m.dot : "#B5C0B2");
+      }
+      if (ring) { ring.style.display = isSel ? "block" : "none"; }
+      if (num) { num.style.display = ok ? "block" : "none"; }
+    }
+  }
+
+  var wbs = document.querySelectorAll(".f-who");
+  for (var w = 0; w < wbs.length; w++) {
+    wbs[w].classList.toggle("is-on", wbs[w].getAttribute("data-who") === S.who);
+  }
+  var cbs = document.querySelectorAll(".f-cat");
+  for (var c = 0; c < cbs.length; c++) {
+    cbs[c].classList.toggle("is-on", cbs[c].getAttribute("data-cat") === S.cat);
+  }
+
+  var det = document.getElementById("spot-detail");
+  if (S.sel) {
+    var cur = J93.getSpot(S.sel);
+    var mem = J93.getMember(cur.who);
+    var curCardName = document.querySelector('.scard[data-spot="' + cur.id + '"] .sname');
+    var shownName = curCardName ? curCardName.textContent : cur.name;
+    var statusTxt = draftSet[cur.id] ? "초안 포함" : "대기 후보";
+    det.innerHTML = ''
+      + '<div class="s2-det-top">'
+      + '  <span class="s2-det-title"><span class="num">[' + cur.no + ']</span> ' + shownName + '</span>'
+      + '  <span class="mtag m-' + cur.who + '">' + mem.name + ' 추천</span>'
+      + '</div>'
+      + '<div class="s2-det-meta">' + cur.zone + ' · ' + cur.cat + ' · 머묾 약 <span class="num">' + cur.stay + '분</span> · ' + statusTxt + '</div>'
+      + '<div class="s2-det-note">"' + cur.note + '"</div>';
+  } else if (shown === 0) {
+    det.innerHTML = ''
+      + '<div class="s2-det-title">조건에 맞는 후보가 없어</div>'
+      + '<div class="s2-det-meta">친구 필터나 분류 필터를 하나 풀어 봐.</div>';
+  } else {
+    det.innerHTML = ''
+      + '<div class="s2-det-title">보이는 후보 <span class="num">' + shown + '</span> / 22곳 (초안 ' + draftShown + ' · 대기 ' + (shown - draftShown) + ')</div>'
+      + '<div class="s2-det-meta">지도 핀이나 오른쪽 카드를 누르면 추천 이유랑 머무는 시간이 뜬다.</div>';
+  }
+}
+
+document.getElementById("who-filters").addEventListener("click", function (e) {
+  var b = e.target.closest(".f-who");
+  if (!b) { return; }
+  S.who = b.getAttribute("data-who");
+  if (S.sel && !matches(J93.getSpot(S.sel))) { S.sel = ""; }
+  render();
+});
+
+document.getElementById("cat-filters").addEventListener("click", function (e) {
+  var b = e.target.closest(".f-cat");
+  if (!b) { return; }
+  S.cat = b.getAttribute("data-cat");
+  if (S.sel && !matches(J93.getSpot(S.sel))) { S.sel = ""; }
+  render();
+});
+
+document.getElementById("btn-all").addEventListener("click", function () {
+  S.who = "";
+  S.cat = "";
+  S.sel = "";
+  render();
+});
+
+document.getElementById("spot-grid").addEventListener("click", function (e) {
+  var c = e.target.closest(".scard[data-spot]");
+  if (!c) { return; }
+  var id = c.getAttribute("data-spot");
+  S.sel = (S.sel === id) ? "" : id;
+  render();
+});
+
+document.getElementById("spot-map").addEventListener("click", function (e) {
+  var p = e.target.closest(".pin[data-spot]");
+  if (!p) { return; }
+  var id = p.getAttribute("data-spot");
+  S.sel = (S.sel === id) ? "" : id;
+  render();
+});
+
+PH.onShow(render);
+
+J93.probe = function () {
+  var shown = J93.DATA.spots.filter(matches).length;
+  return "who=" + S.who + ";cat=" + S.cat + ";sel=" + S.sel + ";shown=" + shown;
+};
+J93.zero = function () {
+  S.who = "";
+  S.cat = "";
+  S.sel = "";
+  render();
+};
+
+buildStaticUI();
+render();
+</script>
+</body>
+</html>

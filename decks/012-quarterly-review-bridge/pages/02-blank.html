@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>사업부 넷의 목표와 실적</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .sort-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 46px;
+    margin-top: 4px;
+    margin-bottom: 12px;
+  }
+  .sort-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sort-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .hint-txt {
+    font-size: 18px;
+    color: var(--d-ink2);
+  }
+
+  .mid-row {
+    display: flex;
+    gap: 24px;
+    height: 362px;
+    margin-bottom: 14px;
+  }
+  .chart-card {
+    width: 560px;
+    height: 362px;
+    display: flex;
+    flex-direction: column;
+  }
+  #chart-div {
+    display: block;
+    width: 558px;
+    height: 312px;
+  }
+  #chart-div .bar-grp {
+    cursor: pointer;
+  }
+
+  .tbl-card {
+    width: 600px;
+    height: 362px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .btn-zoom-mini {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--d-off-border);
+    border-radius: 4px;
+    background: var(--d-surface);
+    color: var(--d-ink);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .btn-zoom-mini:hover {
+    border-color: var(--d-accent);
+    background: var(--d-accent-soft);
+    color: var(--d-accent);
+  }
+  #tbl-div th {
+    padding: 9px 10px;
+  }
+  #tbl-div td {
+    height: 52px;
+    padding: 6px 10px;
+  }
+  #tbl-div tfoot td {
+    height: 52px;
+    padding: 8px 10px;
+  }
+
+  .brief-card {
+    height: 122px;
+    padding: 14px 20px;
+    border-left: 5px solid var(--d-accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .brief-card.is-under {
+    border-left-color: var(--d-neg);
+  }
+  .brief-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .brief-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brief-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .brief-nums {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .brief-desc {
+    font-size: 18px;
+    color: var(--d-ink);
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="doc-meta">
+    <span>맑은기술 2026년 3분기 경영리뷰 · 결산기준 2026.09.30</span>
+    <span class="tnum">(단위: 억 원, %) · 02 / 09</span>
+  </header>
+
+  <h1 class="slide-title">보고 기준은 의료·바이오만 목표를 넘겼습니다</h1>
+
+  <main class="stage">
+    <section class="sort-bar">
+      <div class="sort-left">
+        <span class="sort-lbl">정렬 기준:</span>
+        <button type="button" class="btn sort-btn" data-sort="rate">달성률순</button>
+        <button type="button" class="btn sort-btn" data-sort="target">목표 규모순</button>
+        <button type="button" class="btn sort-btn" data-sort="var">차이 금액순</button>
+      </div>
+      <div class="hint-txt">행을 누르면 아래 상세가 열립니다 · 우측 단추로 표 확대</div>
+    </section>
+
+    <section class="mid-row">
+      <div class="sheet chart-card">
+        <div class="sheet-head">
+          <span>사업부별 목표 대 보고 실적 (0-기준선)</span>
+          <span class="c-muted">목표(회색) · 실적(막대)</span>
+        </div>
+        <svg id="chart-div" viewBox="0 0 558 312" aria-label="사업부별 목표 대비 실적 가로 막대"></svg>
+      </div>
+
+      <div id="tbl-card" class="sheet tbl-card zoom-target">
+        <div class="sheet-head">
+          <span>3분기 사업부 실적 요약표</span>
+          <button type="button" class="btn-zoom-mini" id="btn-tbl-zoom">표 확대</button>
+        </div>
+        <table id="tbl-div" class="fin-table">
+          <thead>
+            <tr>
+              <th style="width:154px">사업부</th>
+              <th class="num" style="width:102px">목표</th>
+              <th class="num" style="width:102px">실적</th>
+              <th class="num" style="width:110px">차이</th>
+              <th class="num" style="width:130px">달성률</th>
+            </tr>
+          </thead>
+          <tbody id="div-tbody"></tbody>
+          <tfoot>
+            <tr>
+              <td>전사 합계</td>
+              <td class="num tnum">200.0</td>
+              <td class="num tnum">208.0</td>
+              <td class="num tnum c-pos">+8.0</td>
+              <td class="num tnum c-accent">104.0%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section id="div-brief" class="sheet brief-card">
+      <div class="brief-left">
+        <div class="brief-top">
+          <span id="br-name" class="brief-name">의료·바이오</span>
+          <span id="br-nums" class="brief-nums tnum c-accent"></span>
+          <span id="br-badge" class="badge badge-accent">목표 초과</span>
+        </div>
+        <div id="br-desc" class="brief-desc"></div>
+      </div>
+      <button type="button" class="btn is-on" id="btn-go-div4">4장 사업부 다리 →</button>
+    </section>
+  </main>
+
+  <footer class="doc-foot">
+    <span>주1. 의료·바이오 실적 68.0억에는 한빛의료원 일회성 매각 26.0억(황토색 구간)이 포함되어 있습니다.</span>
+    <span>이 덱의 회사와 인물, 숫자는 지어낸 예시입니다.</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { sort: "rate", sel: "med" };
+var baseRes = D12.calc(D12.allTrueMask());
+var svg = document.getElementById("chart-div");
+var tbody = document.getElementById("div-tbody");
+
+function sortedDivs() {
+  var arr = baseRes.divs.slice();
+  arr.sort(function (a, b) {
+    if (S.sort === "target") {
+      if (b.target !== a.target) { return b.target - a.target; }
+    } else if (S.sort === "var") {
+      if (b.variance !== a.variance) { return b.variance - a.variance; }
+    } else {
+      if (b.rate !== a.rate) { return b.rate - a.rate; }
+    }
+    return a.orderIdx - b.orderIdx;
+  });
+  return arr;
+}
+
+function getOrigDiv(id) {
+  var i;
+  for (i = 0; i < D12.DATA.divs.length; i++) {
+    if (D12.DATA.divs[i].id === id) { return D12.DATA.divs[i]; }
+  }
+  return D12.DATA.divs[0];
+}
+
+function drawChart(list) {
+  var svgEl = D12.svgEl;
+  while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+
+  var x0 = 114, maxW = 368, maxV = 75;
+  function wOf(v) { return Math.round((v / maxV) * maxW); }
+
+  // X축 눈금 0, 25, 50, 75 (0-기준선)
+  var ticks = [0, 25, 50, 75], i, tv, tx;
+  for (i = 0; i < ticks.length; i++) {
+    tv = ticks[i];
+    tx = x0 + wOf(tv);
+    svg.appendChild(svgEl("line", {
+      x1: tx, y1: 16, x2: tx, y2: 268,
+      stroke: tv === 0 ? "#1E293B" : "#E2E8F0",
+      "stroke-width": tv === 0 ? 1.5 : 1
+    }));
+    svg.appendChild(svgEl("text", {
+      x: tx, y: 294, "text-anchor": "middle",
+      fill: "#4B5563", "font-size": 18, "class": "tnum"
+    }, String(tv)));
+  }
+
+  for (i = 0; i < list.length; i++) {
+    var d = list[i];
+    var yBase = 24 + i * 62;
+    var g = svgEl("g", { "class": "bar-grp", "data-div": d.id });
+    if (d.id === S.sel) {
+      g.appendChild(svgEl("rect", {
+        x: 6, y: yBase - 6, width: 544, height: 54, rx: 4,
+        fill: "#E8EFF7", stroke: "#1B3A5C", "stroke-width": 1
+      }));
+    }
+
+    g.appendChild(svgEl("text", {
+      x: 104, y: yBase + 27, "text-anchor": "end",
+      fill: "#111827", "font-size": 18, "font-weight": d.id === S.sel ? 700 : 500
+    }, d.name));
+
+    // 목표 막대 (상단)
+    var wT = wOf(d.target);
+    g.appendChild(svgEl("rect", { x: x0, y: yBase + 2, width: wT, height: 14, rx: 2, fill: "#CBD5E1" }));
+
+    // 실적 막대 (하단)
+    var wA = wOf(d.actual);
+    if (d.id === "med") {
+      var wCore = wOf(42.0);
+      g.appendChild(svgEl("rect", { x: x0, y: yBase + 20, width: wCore, height: 22, rx: 2, fill: "#1B3A5C" }));
+      g.appendChild(svgEl("rect", { x: x0 + wCore, y: yBase + 20, width: wA - wCore, height: 22, rx: 2, fill: "#92530A" }));
+    } else {
+      g.appendChild(svgEl("rect", { x: x0, y: yBase + 20, width: wA, height: 22, rx: 2, fill: d.rate >= 100 ? "#1B3A5C" : "#A61C31" }));
+    }
+
+    g.appendChild(svgEl("text", {
+      x: x0 + Math.max(wT, wA) + 8, y: yBase + 37,
+      fill: d.rate >= 100 ? "#1B3A5C" : "#A61C31",
+      "font-size": 18, "font-weight": 700, "class": "tnum"
+    }, D12.fmt1(d.actual)));
+
+    svg.appendChild(g);
+  }
+}
+
+function render() {
+  var list = sortedDivs(), i, b;
+  var sBtns = document.querySelectorAll(".sort-btn");
+  for (i = 0; i < sBtns.length; i++) {
+    b = sBtns[i];
+    b.classList.toggle("is-on", b.getAttribute("data-sort") === S.sort);
+  }
+
+  tbody.innerHTML = "";
+  for (i = 0; i < list.length; i++) {
+    var d = list[i];
+    var tr = document.createElement("tr");
+    tr.className = "is-row-btn" + (d.id === S.sel ? " is-sel" : "");
+    tr.setAttribute("data-div", d.id);
+    var tipAttr = d.id === "med" ? ' data-tip="한빛의료원 일회성 매각 26.0억 포함(제외 시 42.0억, 84.0%)"' : "";
+    tr.innerHTML =
+      '<td>' + d.name + '</td>' +
+      '<td class="num tnum">' + D12.fmt1(d.target) + '</td>' +
+      '<td class="num tnum"><span' + tipAttr + '>' + D12.fmt1(d.actual) + '</span></td>' +
+      '<td class="num tnum ' + (d.variance >= 0 ? "c-pos" : "c-neg") + '">' + D12.fmtSigned(d.variance) + '</td>' +
+      '<td class="num tnum ' + (d.rate >= 100 ? "c-accent" : "c-neg") + '" style="font-weight:700">' + D12.fmtPct(d.rate) + '</td>';
+    tbody.appendChild(tr);
+  }
+
+  drawChart(list);
+
+  // 선택 사업부 브리프
+  var cur = list[0];
+  for (i = 0; i < list.length; i++) { if (list[i].id === S.sel) { cur = list[i]; break; } }
+  var oDiv = getOrigDiv(cur.id);
+  var brBox = document.getElementById("div-brief");
+  brBox.classList.toggle("is-under", cur.rate < 100);
+  document.getElementById("br-name").textContent = cur.name;
+  var brNums = document.getElementById("br-nums");
+  brNums.textContent = "목표 " + D12.fmt1(cur.target) + "억 · 실적 " + D12.fmt1(cur.actual) + "억 (" + D12.fmtSigned(cur.variance) + "억, " + D12.fmtPct(cur.rate) + ")";
+  brNums.className = "brief-nums tnum " + (cur.rate >= 100 ? "c-accent" : "c-neg");
+  var brBadge = document.getElementById("br-badge");
+  brBadge.textContent = cur.rate >= 100 ? "목표 초과" : "목표 미달";
+  brBadge.className = "badge " + (cur.rate >= 100 ? "badge-accent" : "badge-neg");
+  document.getElementById("br-desc").textContent = oDiv.brief;
+}
+
+document.querySelector(".sort-left").addEventListener("click", function (e) {
+  var b = e.target.closest(".sort-btn");
+  if (!b) { return; }
+  S.sort = b.getAttribute("data-sort");
+  render();
+});
+
+tbody.addEventListener("click", function (e) {
+  var tr = e.target.closest("tr[data-div]");
+  if (!tr) { return; }
+  e.stopPropagation();
+  S.sel = tr.getAttribute("data-div");
+  render();
+});
+
+svg.addEventListener("click", function (e) {
+  var g = e.target.closest(".bar-grp");
+  if (!g) { return; }
+  S.sel = g.getAttribute("data-div");
+  render();
+});
+
+document.getElementById("btn-tbl-zoom").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (window.PH && window.PH.zoom) { window.PH.zoom.on(document.getElementById("tbl-card")); }
+});
+
+document.getElementById("btn-go-div4").addEventListener("click", function () {
+  D12.shSet("div", S.sel);
+  if (window.pptHtml && window.pptHtml.gotoSlide) { window.pptHtml.gotoSlide(4); }
+});
+
+D12.zero = function () { S = { sort: "rate", sel: "med" }; render(); };
+D12.probe = function () {
+  return sortedDivs().map(function (d) { return d.id; }).join(",");
+};
+
+render();
+</script>
+</body>
+</html>

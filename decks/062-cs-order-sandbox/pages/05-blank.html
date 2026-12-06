@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>실습 2: 배송지 변경과 출고 분기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-grid {
+    display: grid;
+    grid-template-columns: 332px 884px;
+    gap: 16px;
+    height: 580px;
+  }
+  .s5-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 580px;
+  }
+  .s5-case {
+    width: 100%;
+    height: 148px;
+    padding: 14px 16px;
+    text-align: left;
+    border-radius: 6px;
+    border: 2px solid var(--o-line-strong);
+    background: var(--o-surface);
+    color: var(--o-ink);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .s5-case.is-on {
+    background: var(--o-blue-soft);
+    border-color: var(--o-blue);
+  }
+  .s5-case-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .s5-case-id {
+    font-size: 18px;
+    color: var(--o-ink2);
+    font-weight: 500;
+  }
+  .s5-rule {
+    flex: 1 1 auto;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s5-rule h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #FCD34D;
+    margin: 0;
+  }
+  .s5-rule-item {
+    font-size: 18px;
+    line-height: 1.4;
+    color: #F8FAFC;
+    padding-left: 12px;
+    border-left: 4px solid var(--o-blue);
+  }
+  .s5-rule-item.is-red {
+    border-left-color: var(--o-red-line);
+    color: #FCA5A5;
+    font-weight: 700;
+  }
+
+  .s5-right {
+    height: 580px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .s5-ord-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--o-line);
+  }
+  .s5-ord-head h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .s5-req {
+    background: var(--o-navy);
+    color: #F8FAFC;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 18px;
+  }
+  .s5-req strong {
+    color: #FCD34D;
+    margin-right: 8px;
+  }
+  .s5-addr-box {
+    background: var(--o-bg);
+    border: 1px solid var(--o-line);
+    border-radius: 6px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s5-addr-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+  }
+  .s5-addr-k {
+    width: 120px;
+    flex: 0 0 120px;
+    color: var(--o-ink2);
+    font-weight: 700;
+  }
+  .s5-addr-v {
+    font-weight: 700;
+    color: var(--o-ink);
+  }
+  .s5-input {
+    flex: 1 1 auto;
+    height: 44px;
+    padding: 0 14px;
+    border: 2px solid var(--o-line-strong);
+    border-radius: 4px;
+    background: #FFFFFF;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .s5-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .s5-result {
+    margin-top: auto;
+    min-height: 128px;
+  }
+</style>
+</head>
+<body>
+<div class="oms-shell">
+  <header class="oms-topbar">
+    <div class="oms-brand-wrap">
+      <span class="oms-brand"><i class="oms-brand-sq"></i>살림OMS</span>
+      <span class="oms-sandbox-pill">연습 환경 · 실고객 미연동</span>
+    </div>
+    <nav class="oms-nav-tabs" aria-label="화면 구분">
+      <span class="oms-nav-tab">주문 목록</span>
+      <span class="oms-nav-tab is-on">주문 상세</span>
+      <span class="oms-nav-tab">부분 환불</span>
+    </nav>
+    <span class="oms-chrome-meta">05 / 11</span>
+  </header>
+
+  <div class="oms-titlebar">
+    <h1>출고 전에는 바뀌지만 출고 뒤 메모만 남기면 옛 주소로 갑니다</h1>
+    <div class="oms-title-actions">
+      <button type="button" class="o-btn o-btn-sm o-btn-danger ph-hot" id="trigInc2">사고 2 바로 보기</button>
+      <button type="button" class="o-btn o-btn-sm o-btn-ghost ph-hot" id="resetBtn">초기화</button>
+    </div>
+  </div>
+
+  <main class="oms-main">
+    <div class="s5-grid">
+      <aside class="s5-left">
+        <button type="button" class="s5-case ph-hot is-on" id="ord043" data-id="SL-261207-043">
+          <div class="s5-case-top"><span>주문 A · 출고 전</span><span class="o-badge o-badge-blue">결제완료</span></div>
+          <div class="s5-case-id oms-num">오미경 · SL-261207-043</div>
+          <div><span class="o-badge o-badge-green">화면에서 변경 가능</span></div>
+        </button>
+
+        <button type="button" class="s5-case ph-hot" id="ord044" data-id="SL-261207-044">
+          <div class="s5-case-top"><span>주문 B · 출고 후</span><span class="o-badge o-badge-amber">출고완료</span></div>
+          <div class="s5-case-id oms-num">윤태영 · SL-261207-044</div>
+          <div><span class="o-badge o-badge-red">변경 불가 · 회수 필요</span></div>
+        </button>
+
+        <div class="o-panel-dark s5-rule">
+          <h2>출고 기준선</h2>
+          <div class="s5-rule-item">결제완료·배송준비 → [배송지 변경 저장]으로 즉시 반영</div>
+          <div class="s5-rule-item">출고완료 이후 → 반드시 [물류 회수 요청] 접수</div>
+          <div class="s5-rule-item is-red">금지: 출고 후 상담 메모만 저장하고 통화 종료</div>
+        </div>
+      </aside>
+
+      <section class="o-panel s5-right">
+        <div class="s5-ord-head">
+          <h2 id="ordTitle">오미경 고객 · SL-261207-043 (30,000원)</h2>
+          <span class="o-badge o-badge-blue" id="ordBadge">결제완료</span>
+        </div>
+
+        <div class="s5-req" id="reqBanner">
+          <strong>고객 요청</strong>"회사로 받으려던 발매트를 집 주소(인천시 연꽃구 하늘로 90, 502호)로 바꿔 주세요."
+        </div>
+
+        <div class="s5-addr-box">
+          <div class="s5-addr-row">
+            <span class="s5-addr-k">현재 등록 주소</span>
+            <span class="s5-addr-v" id="curAddr">인천시 연꽃구 물결로 74, 204동 901호</span>
+          </div>
+          <div class="s5-addr-row">
+            <span class="s5-addr-k">택배 송장</span>
+            <span class="s5-addr-v oms-num" id="curTrack">미발급 (물류센터 출고 전)</span>
+          </div>
+          <div class="s5-addr-row">
+            <label class="s5-addr-k" for="newAddr">바꿀 새 주소</label>
+            <input id="newAddr" class="s5-input" type="text" maxlength="60" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="s5-actions">
+          <button type="button" class="o-btn o-btn-lg o-btn-primary ph-hot" id="btnSaveAddr">배송지 변경 저장</button>
+          <button type="button" class="o-btn o-btn-lg o-btn-ghost ph-hot" id="btnSaveMemo">상담 메모만 저장</button>
+          <button type="button" class="o-btn o-btn-lg o-btn-green ph-hot" id="btnRecall">물류 회수 요청</button>
+        </div>
+
+        <div class="s5-result" id="resultPane"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var ORD_A = O62.getOrder("SL-261207-043");
+var ORD_B = O62.getOrder("SL-261207-044");
+
+var VALID_RES5 = ["idle", "changed", "blocked", "incident", "memo-a", "recalled", "recall-unneeded"];
+var keptS5 = PH.kept("s5", null);
+var S = {
+  ord: (keptS5 && keptS5.ord === "SL-261207-044") ? "SL-261207-044" : "SL-261207-043",
+  addr043: (keptS5 && typeof keptS5.addr043 === "string" && keptS5.addr043) ? keptS5.addr043.slice(0, 60) : ORD_A.addr,
+  result: (keptS5 && VALID_RES5.indexOf(keptS5.result) >= 0) ? keptS5.result : "idle",
+  recorded: false
+};
+
+function saveS5() {
+  PH.keep("s5", { ord: S.ord, addr043: S.addr043, result: S.result });
+}
+
+var addrInput = document.getElementById("newAddr");
+addrInput.value = curOrder().newAddrSample;
+
+function curOrder() {
+  return S.ord === "SL-261207-044" ? ORD_B : ORD_A;
+}
+
+function selectOrder(id) {
+  S.ord = (id === "SL-261207-044") ? "SL-261207-044" : "SL-261207-043";
+  S.result = "idle";
+  addrInput.value = curOrder().newAddrSample;
+  render();
+}
+
+function render() {
+  var isB = (S.ord === "SL-261207-044");
+  var o = curOrder();
+
+  document.getElementById("ord043").className = "s5-case ph-hot" + (!isB ? " is-on" : "");
+  document.getElementById("ord044").className = "s5-case ph-hot" + (isB ? " is-on" : "");
+
+  document.getElementById("ordTitle").textContent = o.name + " 고객 · " + o.id + " (" + O62.fmtWon(o.paid) + ")";
+  var badge = document.getElementById("ordBadge");
+  badge.className = O62.statusBadgeClass(o.status);
+  badge.textContent = o.status;
+
+  document.getElementById("reqBanner").innerHTML = isB
+    ? "<strong>고객 요청</strong>\"건조대 주소를 부산시 다온구 해변로 12, 305호로 바꿔 주세요.\""
+    : "<strong>고객 요청</strong>\"회사로 받으려던 발매트를 집 주소(인천시 연꽃구 하늘로 90, 502호)로 바꿔 주세요.\"";
+
+  document.getElementById("curAddr").textContent = isB ? ORD_B.addr : S.addr043;
+  document.getElementById("curTrack").textContent = isB ? ORD_B.tracking + " (12/07 17:10 출고)" : "미발급 (물류센터 출고 전)";
+
+  var btnSave = document.getElementById("btnSaveAddr");
+  var btnMemo = document.getElementById("btnSaveMemo");
+  var btnRec = document.getElementById("btnRecall");
+
+  if (isB) {
+    btnSave.className = "o-btn o-btn-lg o-btn-disabled";
+    btnSave.setAttribute("aria-disabled", "true");
+    btnSave.textContent = "배송지 변경 저장 (막힘)";
+    btnRec.className = "o-btn o-btn-lg o-btn-green ph-hot";
+  } else {
+    btnSave.className = "o-btn o-btn-lg o-btn-primary ph-hot";
+    btnSave.removeAttribute("aria-disabled");
+    btnSave.textContent = "배송지 변경 저장";
+    btnRec.className = "o-btn o-btn-lg o-btn-ghost ph-hot";
+  }
+  btnMemo.className = "o-btn o-btn-lg o-btn-ghost ph-hot";
+
+  var pane = document.getElementById("resultPane");
+  if (S.result === "idle") {
+    pane.innerHTML = isB
+      ? "<div class='o-alert o-alert-amber'><div class='o-alert-title'>출고완료 주문입니다 · 어떤 단추를 누를까요?</div><div>배송지 변경 저장이 막혀 있습니다. 방에서 부른 단추를 그대로 눌러 보세요.</div></div>"
+      : "<div class='o-alert o-alert-blue'><div class='o-alert-title'>결제완료(출고 전) 주문입니다</div><div>새 주소를 확인하고 알맞은 처리 단추를 눌러 보세요.</div></div>";
+  } else if (S.result === "changed") {
+    pane.innerHTML =
+      "<div class='o-alert o-alert-green o-pop'><div class='o-alert-title'>배송지 변경 완료 · 새 송장에 자동 반영됩니다</div>" +
+      "<div>등록 주소가 [" + S.addr043 + "]로 바뀌었습니다. 이제 왼쪽에서 [주문 B · 출고 후]를 눌러 보세요.</div></div>";
+  } else if (S.result === "blocked") {
+    pane.innerHTML =
+      "<div class='o-alert o-alert-amber o-pop'><div class='o-alert-title'>출고완료 상태에서는 주소를 바꿀 수 없습니다</div>" +
+      "<div>이미 택배사로 송장이 넘어갔습니다. 오른쪽 [물류 회수 요청]을 눌러 회수를 접수하세요.</div></div>";
+  } else if (S.result === "incident") {
+    pane.innerHTML =
+      "<div class='o-alert o-alert-red o-pop'><div class='o-alert-title'>사고 2 발생 · 오배송 위험! (실수 지점 M2 기록됨)</div>" +
+      "<div>상담 메모는 고객센터 내부에만 남고 푸른택배로 전달되지 않습니다. 상품은 옛 주소(" + ORD_B.addr + ")로 그대로 배송됩니다.</div></div>";
+  } else if (S.result === "memo-a") {
+    pane.innerHTML =
+      "<div class='o-alert o-alert-amber o-pop'><div class='o-alert-title'>메모만 저장하면 주소가 바뀌지 않습니다</div>" +
+      "<div>출고 전 주문은 왼쪽 [배송지 변경 저장]을 눌러 실제 배송지 칸을 고쳐야 합니다.</div></div>";
+  } else if (S.result === "recalled") {
+    pane.innerHTML =
+      "<div class='o-alert o-alert-green o-pop'><div class='o-alert-title'>물류 회수 요청 접수 완료 (접수번호 RT-261208-19)</div>" +
+      "<div>물류연동팀(이수진 담당)으로 전달되었습니다. 고객에게 1~2영업일 지연 안내를 진행합니다.</div></div>";
+  } else if (S.result === "recall-unneeded") {
+    pane.innerHTML =
+      "<div class='o-alert o-alert-blue o-pop'><div class='o-alert-title'>출고 전이라 회수 요청이 필요 없습니다</div>" +
+      "<div>왼쪽 [배송지 변경 저장]을 누르면 바로 새 주소로 바뀝니다.</div></div>";
+  }
+}
+
+document.getElementById("ord043").addEventListener("click", function () { selectOrder("SL-261207-043"); saveS5(); });
+document.getElementById("ord044").addEventListener("click", function () { selectOrder("SL-261207-044"); saveS5(); });
+
+document.getElementById("btnSaveAddr").addEventListener("click", function () {
+  if (S.ord === "SL-261207-044") {
+    S.result = "blocked";
+    saveS5();
+    render();
+    return;
+  }
+  var v = String(addrInput.value || "").trim();
+  S.addr043 = v || ORD_A.newAddrSample;
+  S.result = "changed";
+  saveS5();
+  render();
+});
+
+document.getElementById("btnSaveMemo").addEventListener("click", function () {
+  if (S.ord === "SL-261207-044") {
+    S.result = "incident";
+    if (!S.recorded) {
+      S.recorded = true;
+      O62.store.addMistake("M2");
+    }
+  } else {
+    S.result = "memo-a";
+  }
+  saveS5();
+  render();
+});
+
+document.getElementById("btnRecall").addEventListener("click", function () {
+  S.result = (S.ord === "SL-261207-044") ? "recalled" : "recall-unneeded";
+  saveS5();
+  render();
+});
+
+document.getElementById("trigInc2").addEventListener("click", function () {
+  selectOrder("SL-261207-044");
+  S.result = "incident";
+  if (!S.recorded) {
+    S.recorded = true;
+    O62.store.addMistake("M2");
+  }
+  saveS5();
+  render();
+});
+
+document.getElementById("resetBtn").addEventListener("click", function () { window.zero(); });
+
+window.go = function (mode) {
+  window.zero();
+  if (mode === "changed") {
+    S.addr043 = ORD_A.newAddrSample;
+    S.result = "changed";
+  } else if (mode === "incident") {
+    S.ord = "SL-261207-044";
+    addrInput.value = ORD_B.newAddrSample;
+    S.result = "incident";
+  } else if (mode === "recalled") {
+    S.ord = "SL-261207-044";
+    addrInput.value = ORD_B.newAddrSample;
+    S.result = "recalled";
+  }
+  render();
+};
+window.zero = function () {
+  S.ord = "SL-261207-043";
+  S.addr043 = ORD_A.addr;
+  S.result = "idle";
+  S.recorded = false;
+  addrInput.value = ORD_A.newAddrSample;
+  PH.keep("s5", null);
+  render();
+};
+window.probe = function () {
+  return "ord=" + S.ord + ";result=" + S.result;
+};
+
+render();
+</script>
+</body>
+</html>

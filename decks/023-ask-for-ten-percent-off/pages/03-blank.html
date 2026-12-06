@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free" data-src="first" data-lock="0">
+<head>
+<meta charset="utf-8">
+<title>고른 조건을 양쪽이 확인하면 합의본으로 남습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #doc {
+    position: absolute;
+    left: 40px;
+    top: 26px;
+    width: 600px;
+    height: 650px;
+    padding: 16px 32px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .doc-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .doc-title {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 32px;
+    letter-spacing: 0.28em;
+  }
+
+  .doc-no {
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--c-ink2);
+    white-space: nowrap;
+  }
+
+  .doc-meta {
+    font-size: 18px;
+    line-height: 25px;
+    color: var(--c-ink2);
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+
+  .doc-meta + .doc-meta {
+    margin-bottom: 8px;
+  }
+
+  .doc-rows {
+    padding: 6px 0;
+  }
+
+  .doc-row {
+    display: grid;
+    grid-template-columns: 112px 1fr 90px;
+    align-items: center;
+    height: 40px;
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .doc-label {
+    color: var(--c-ink2);
+  }
+
+  .doc-val {
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+
+  .doc-val-fixed {
+    font-weight: 400;
+    color: var(--c-ink);
+  }
+
+  .doc-amt {
+    text-align: right;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+
+  .doc-row.is-diff .doc-val,
+  .doc-row.is-diff .doc-amt {
+    color: var(--c-red);
+  }
+
+  .doc-sum-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 8px 0 2px;
+  }
+
+  .doc-sum-label {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 30px;
+  }
+
+  #dsum {
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 46px;
+    color: var(--c-ink);
+    white-space: nowrap;
+  }
+
+  #dcmp {
+    width: 100%;
+    height: 26px;
+    line-height: 26px;
+    font-size: 18px;
+    color: var(--c-ink);
+    margin-bottom: 6px;
+  }
+
+  .doc-totals {
+    padding: 8px 0 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .doc-tot-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .doc-tot-year {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
+  }
+
+  #dway {
+    width: 100%;
+    height: 26px;
+    line-height: 26px;
+    font-size: 18px;
+    color: var(--c-ink2);
+    margin-top: 2px;
+    margin-bottom: 8px;
+  }
+
+  .doc-notes {
+    padding: 10px 0 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .doc-edit {
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--c-ink);
+  }
+
+  .doc-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 2px dashed var(--c-rule);
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--c-ink2);
+    white-space: nowrap;
+  }
+
+  /* Right column */
+  .right-col {
+    position: absolute;
+    left: 680px;
+    top: 0;
+    width: 560px;
+    height: 720px;
+  }
+
+  .right-h1 {
+    position: absolute;
+    left: 0;
+    top: 24px;
+    width: 560px;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 42px;
+    color: var(--c-light);
+  }
+
+  #state {
+    position: absolute;
+    left: 0;
+    top: 124px;
+    width: 560px;
+    font-size: 20px;
+    line-height: 28px;
+    color: var(--c-light);
+  }
+
+  .ok-grid {
+    position: absolute;
+    left: 0;
+    top: 200px;
+    width: 560px;
+    height: 160px;
+    display: flex;
+    gap: 20px;
+  }
+
+  .ok-card {
+    width: 270px;
+    height: 160px;
+    padding: 16px 20px 14px;
+    border: 0;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .ok-card:active {
+    transform: translate(1px, 1px);
+  }
+
+  .ok-role {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 26px;
+    color: var(--c-ink);
+  }
+
+  .ok-person {
+    margin-top: 2px;
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--c-ink2);
+  }
+
+  .ok-slot {
+    margin-top: auto;
+    align-self: flex-end;
+    width: 120px;
+    height: 56px;
+    border: 2px dashed var(--c-rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ok-card[aria-pressed="true"] .ok-slot {
+    border-color: transparent;
+  }
+
+  .ok-wait {
+    font-size: 18px;
+    color: var(--c-ink2);
+  }
+
+  .ok-wait[hidden] {
+    display: none;
+  }
+
+  #stale {
+    position: absolute;
+    left: 0;
+    top: 376px;
+    width: 560px;
+    padding: 10px 16px;
+    background: var(--c-paper);
+    color: var(--c-red);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    box-shadow: 6px 6px 0 var(--c-drop);
+  }
+
+  #stale[hidden] {
+    display: none;
+  }
+
+  #hand {
+    position: absolute;
+    left: 0;
+    top: 444px;
+    width: 560px;
+    padding: 14px 16px;
+    border: 1px solid var(--c-ink2);
+  }
+
+  #hand[hidden] {
+    display: none;
+  }
+
+  .hand-label {
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--c-light2);
+    margin-bottom: 12px;
+  }
+
+  .hand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .hand-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hand-name {
+    font-size: 18px;
+    color: var(--c-light);
+    white-space: nowrap;
+  }
+
+  .hand-btns {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .right-guide {
+    position: absolute;
+    left: 0;
+    top: 572px;
+    width: 560px;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--c-light2);
+  }
+
+  #reset {
+    position: absolute;
+    left: 0;
+    top: 636px;
+    width: 220px;
+    height: 44px;
+    padding: 0 10px;
+  }
+
+  #reset.is-armed {
+    letter-spacing: -0.02em;
+  }
+</style>
+</head>
+<body>
+  <section id="doc" class="paper paper-saw" aria-label="합의본">
+    <div class="doc-head">
+      <span class="doc-title">합 의 본</span>
+      <span class="doc-no">견적 제 OG-2703-118 호</span>
+    </div>
+    <div class="doc-meta">공급 온결포장(주) · 받는 곳 카페 모닥 본사 구매팀</div>
+    <div class="doc-meta">13온스 이중벽 종이컵 · 전용 인쇄 · 공급 2027. 4. 1. ~ 2028. 3. 31.</div>
+
+    <hr class="rule">
+
+    <div class="doc-rows">
+      <div id="drowq" class="doc-row">
+        <span class="doc-label">월 수량</span>
+        <span id="dq" class="doc-val">30만 개</span>
+        <span id="daq" class="doc-amt">102</span>
+      </div>
+      <div id="drowp" class="doc-row">
+        <span class="doc-label">인쇄</span>
+        <span id="dp" class="doc-val">3도</span>
+        <span id="dap" class="doc-amt">+18</span>
+      </div>
+      <div id="drowl" class="doc-row">
+        <span class="doc-label">납기</span>
+        <span id="dl" class="doc-val">2주</span>
+        <span id="dal" class="doc-amt">+6</span>
+      </div>
+      <div class="doc-row">
+        <span class="doc-label">약정</span>
+        <span class="doc-val-fixed">12개월</span>
+        <span class="doc-amt">−6</span>
+      </div>
+    </div>
+
+    <hr class="rule-double">
+
+    <div class="doc-sum-row">
+      <span class="doc-sum-label">합계 · 컵 한 개</span>
+      <span id="dsum">120원</span>
+    </div>
+    <div id="dcmp" data-fit>첫 견적 120원 그대로입니다</div>
+
+    <hr class="rule">
+
+    <div class="doc-totals">
+      <div class="doc-tot-line">
+        <span>월 납품액</span>
+        <span id="dmon">36,000,000원</span>
+      </div>
+      <div class="doc-tot-line doc-tot-year">
+        <span>연 총액 (12개월)</span>
+        <span id="dyear">432,000,000원</span>
+      </div>
+    </div>
+    <div id="dway" data-fit>첫 견적 그대로입니다</div>
+
+    <hr class="rule">
+
+    <div class="doc-notes">
+      <p id="note1" class="doc-edit">특이 사항: 없음</p>
+      <p id="valid" class="doc-edit">이 조건은 2027년 3월 31일까지 유효합니다.</p>
+    </div>
+
+    <div class="doc-foot">부가세 별도 · 이 덱의 회사와 사람, 단가는 지어낸 예시입니다.</div>
+  </section>
+
+  <section class="right-col" aria-label="양쪽 확인">
+    <h1 class="right-h1">고른 조건을 양쪽이 확인하면<br>합의본으로 남습니다</h1>
+    <p id="state">2장에서 정한 조건이 아직 없습니다. 지금은 첫 견적의 조건입니다.</p>
+
+    <div class="ok-grid">
+      <button type="button" id="okS" class="paper ok-card" aria-pressed="false">
+        <span class="ok-role">공급자 확인</span>
+        <span class="ok-person">온결포장 표선우 과장</span>
+        <span class="ok-slot">
+          <span class="ok-wait">확인 전</span>
+          <span class="stamp stamp-lg" hidden>확인</span>
+        </span>
+      </button>
+
+      <button type="button" id="okB" class="paper ok-card" aria-pressed="false">
+        <span class="ok-role">구매자 확인</span>
+        <span class="ok-person">카페 모닥 연미경 팀장</span>
+        <span class="ok-slot">
+          <span class="ok-wait">확인 전</span>
+          <span class="stamp stamp-lg" hidden>확인</span>
+        </span>
+      </button>
+    </div>
+
+    <div id="stale" hidden>확인한 뒤에 2장의 조건이 바뀌었습니다. 확인을 모두 풀면 새 조건을 받습니다.</div>
+
+    <div id="hand">
+      <p class="hand-label">2장의 값이 넘어오지 않았습니다. 여기서 맞춥니다.</p>
+      <div class="hand-row">
+        <div class="hand-item">
+          <span class="hand-name">월 수량</span>
+          <span class="hand-btns">
+            <button type="button" id="hqm" class="btn-floor step-btn" aria-label="월 수량 내리기">−</button>
+            <button type="button" id="hqp" class="btn-floor step-btn" aria-label="월 수량 올리기">+</button>
+          </span>
+        </div>
+        <div class="hand-item">
+          <span class="hand-name">인쇄</span>
+          <span class="hand-btns">
+            <button type="button" id="hpm" class="btn-floor step-btn" aria-label="인쇄 도수 줄이기">−</button>
+            <button type="button" id="hpp" class="btn-floor step-btn" aria-label="인쇄 도수 늘리기">+</button>
+          </span>
+        </div>
+        <div class="hand-item">
+          <span class="hand-name">납기</span>
+          <span class="hand-btns">
+            <button type="button" id="hlm" class="btn-floor step-btn" aria-label="납기 앞당기기">−</button>
+            <button type="button" id="hlp" class="btn-floor step-btn" aria-label="납기 늦추기">+</button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-guide">
+      <div>특이 사항과 유효 기간은 연필 도구로 고칩니다.</div>
+      <div>PowerPoint를 닫을 때 저장하면 이 장이 파일에 남습니다.</div>
+    </div>
+
+    <button type="button" id="reset" class="btn-floor" disabled>처음으로</button>
+  </section>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var ROOT = document.documentElement;
+var EL = {
+  doc: document.getElementById("doc"),
+  drowq: document.getElementById("drowq"),
+  drowp: document.getElementById("drowp"),
+  drowl: document.getElementById("drowl"),
+  dq: document.getElementById("dq"),
+  dp: document.getElementById("dp"),
+  dl: document.getElementById("dl"),
+  daq: document.getElementById("daq"),
+  dap: document.getElementById("dap"),
+  dal: document.getElementById("dal"),
+  dsum: document.getElementById("dsum"),
+  dcmp: document.getElementById("dcmp"),
+  dmon: document.getElementById("dmon"),
+  dyear: document.getElementById("dyear"),
+  dway: document.getElementById("dway"),
+  state: document.getElementById("state"),
+  okS: document.getElementById("okS"),
+  okB: document.getElementById("okB"),
+  stale: document.getElementById("stale"),
+  hand: document.getElementById("hand"),
+  hqm: document.getElementById("hqm"),
+  hqp: document.getElementById("hqp"),
+  hpm: document.getElementById("hpm"),
+  hpp: document.getElementById("hpp"),
+  hlm: document.getElementById("hlm"),
+  hlp: document.getElementById("hlp"),
+  reset: document.getElementById("reset")
+};
+
+function baseDeal() {
+  return { v: 1, q: D23.BASE.q, p: D23.BASE.p, l: D23.BASE.l, ask: 0, pick: "" };
+}
+
+function cleanOk(o) {
+  return { s: (o && o.s) ? 1 : 0, b: (o && o.b) ? 1 : 0 };
+}
+
+function sameDeal(a, b) {
+  return !!a && !!b && a.q === b.q && a.p === b.p && a.l === b.l && a.ask === b.ask && a.pick === b.pick;
+}
+
+function cloneDeal(d) {
+  return { v: 1, q: d.q, p: d.p, l: d.l, ask: d.ask, pick: d.pick };
+}
+
+var keptDeal = D23.deal(PH.kept("deal", null));
+var S = {
+  deal: keptDeal || baseDeal(),
+  ok: cleanOk(PH.kept("ok", null)),
+  src: keptDeal ? "kept" : "first",
+  stale: 0,
+  armed: ""
+};
+
+function isLocked() {
+  return !!(S.ok.s || S.ok.b);
+}
+
+function handVisible() {
+  return !isLocked() && S.src !== "p2";
+}
+
+function canReset() {
+  return isLocked() || S.src === "hand" || S.src === "kept";
+}
+
+function restartAnim(el, cls) {
+  el.classList.remove(cls);
+  if (PH.still()) { return; }
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+function renderOkCard(btn, checked, animate) {
+  var waitEl = btn.querySelector(".ok-wait");
+  var stampEl = btn.querySelector(".stamp");
+  btn.setAttribute("aria-pressed", checked ? "true" : "false");
+  waitEl.hidden = !!checked;
+  stampEl.hidden = !checked;
+  if (animate && checked) {
+    restartAnim(stampEl, "anim-stamp-ok");
+  } else {
+    stampEl.classList.remove("anim-stamp-ok");
+  }
+}
+
+function render(opts) {
+  var d = S.deal;
+  var sum = D23.price(d);
+  var baseSum = D23.price(D23.BASE);
+  var locked = isLocked();
+  var showHand = handVisible();
+  var qs = D23.T.qs;
+  var atBase = d.q === D23.BASE.q && d.p === D23.BASE.p && d.l === D23.BASE.l;
+
+  ROOT.setAttribute("data-src", S.src);
+  ROOT.setAttribute("data-lock", locked ? "1" : "0");
+
+  EL.doc.classList.toggle("paper-locked", locked);
+
+  EL.drowq.classList.toggle("is-diff", d.q !== D23.BASE.q);
+  EL.dq.textContent = d.q === D23.BASE.q ? (d.q + "만 개") : ("30만 → " + d.q + "만 개");
+  EL.daq.textContent = String(D23.T.body[d.q]);
+
+  EL.drowp.classList.toggle("is-diff", d.p !== D23.BASE.p);
+  EL.dp.textContent = d.p === D23.BASE.p ? (d.p + "도") : ("3도 → " + d.p + "도");
+  EL.dap.textContent = "+" + D23.T.print[d.p];
+
+  var lpVal = D23.T.lead[d.l];
+  EL.drowl.classList.toggle("is-diff", d.l !== D23.BASE.l);
+  EL.dl.textContent = d.l === D23.BASE.l ? (d.l + "주") : ("2주 → " + d.l + "주");
+  EL.dal.textContent = lpVal > 0 ? ("+" + lpVal) : "0";
+
+  EL.dsum.textContent = sum + "원";
+
+  if (sum < baseSum) {
+    EL.dcmp.textContent = "첫 견적 120원에서 " + (baseSum - sum) + "원(" + D23.pct(baseSum, sum) + "%) 내렸습니다";
+  } else if (sum > baseSum) {
+    EL.dcmp.textContent = "첫 견적 120원에서 " + (sum - baseSum) + "원 올랐습니다";
+  } else {
+    EL.dcmp.textContent = "첫 견적 120원 그대로입니다";
+  }
+
+  EL.dmon.textContent = D23.fmt(D23.month(d)) + "원";
+  EL.dyear.textContent = D23.fmt(D23.year(d)) + "원";
+
+  if (d.ask > 0 && d.pick) {
+    var wayName = d.pick === "a" ? "길 가(월 수량 올리기)" :
+      (d.pick === "b" ? ("길 나(인쇄를 " + d.p + "도로)") : ("길 다(납기를 " + d.l + "주로)"));
+    EL.dway.textContent = "요청 " + d.ask + "원 → " + wayName + " → " + sum + "원";
+  } else if (d.ask > 0) {
+    EL.dway.textContent = "요청 " + d.ask + "원 · 길을 아직 고르지 않았습니다";
+  } else if (!atBase) {
+    EL.dway.textContent = "줄을 직접 고친 조건입니다";
+  } else {
+    EL.dway.textContent = "첫 견적 그대로입니다";
+  }
+
+  if (S.ok.s && S.ok.b) {
+    EL.state.textContent = "양쪽 확인이 끝났습니다. 이 장을 그대로 품의에 붙이시면 됩니다.";
+  } else if (locked) {
+    EL.state.textContent = "한쪽이 확인했습니다. 조건은 이 장에 고정됐습니다.";
+  } else if (S.src === "p2") {
+    EL.state.textContent = "2장에서 정한 조건입니다. 양쪽이 확인하면 이 장에 남습니다.";
+  } else if (S.src === "hand") {
+    EL.state.textContent = "이 장에서 직접 맞춘 조건입니다. 양쪽이 확인하면 이 장에 남습니다.";
+  } else if (S.src === "kept") {
+    EL.state.textContent = "지난번에 이 장에 남긴 조건입니다.";
+  } else {
+    EL.state.textContent = "2장에서 정한 조건이 아직 없습니다. 지금은 첫 견적의 조건입니다.";
+  }
+
+  renderOkCard(EL.okS, S.ok.s, opts && opts.stamp === "s");
+  renderOkCard(EL.okB, S.ok.b, opts && opts.stamp === "b");
+
+  EL.stale.hidden = !S.stale;
+  EL.hand.hidden = !showHand;
+
+  EL.hqm.disabled = !showHand || d.q <= qs[0];
+  EL.hqp.disabled = !showHand || d.q >= qs[qs.length - 1];
+  EL.hpm.disabled = !showHand || d.p <= 1;
+  EL.hpp.disabled = !showHand || d.p >= 3;
+  EL.hlm.disabled = !showHand || d.l <= 2;
+  EL.hlp.disabled = !showHand || d.l >= 4;
+
+  var resetable = canReset();
+  if (!resetable) { S.armed = ""; }
+  EL.reset.disabled = !resetable;
+  EL.reset.classList.toggle("is-armed", S.armed === "wipe");
+  EL.reset.textContent = S.armed === "wipe" ? "한 번 더 누르면 지웁니다" : "처음으로";
+}
+
+function disarm() {
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+function take(x) {
+  var d = D23.deal(x);
+  if (isLocked()) {
+    S.stale = (d && !sameDeal(d, S.deal)) ? 1 : 0;
+  } else {
+    S.stale = 0;
+    if (d) {
+      S.deal = d;
+      S.src = "p2";
+    }
+  }
+  render();
+}
+
+function confirmBy(who) {
+  if (who !== "s" && who !== "b") { return; }
+  S.armed = "";
+  S.ok[who] = S.ok[who] ? 0 : 1;
+  if (!isLocked()) {
+    S.stale = 0;
+    take(D23.shGet("deal", null));
+    PH.keep("ok", { s: S.ok.s, b: S.ok.b });
+    PH.keep("deal", cloneDeal(S.deal));
+  } else {
+    PH.keep("ok", { s: S.ok.s, b: S.ok.b });
+    PH.keep("deal", cloneDeal(S.deal));
+    render({ stamp: S.ok[who] ? who : "" });
+  }
+}
+
+function step(key, dir) {
+  if (isLocked() || S.src === "p2") { return; }
+  S.armed = "";
+  var d = S.deal;
+  if (key === "q") {
+    var idx = D23.T.qs.indexOf(d.q) + dir;
+    if (idx < 0 || idx >= D23.T.qs.length) { return; }
+    d.q = D23.T.qs[idx];
+  } else if (key === "p") {
+    var np = d.p + dir;
+    if (np < 1 || np > 3) { return; }
+    d.p = np;
+  } else if (key === "l") {
+    var nl = d.l + dir;
+    if (nl < 2 || nl > 4) { return; }
+    d.l = nl;
+  } else {
+    return;
+  }
+  d.ask = 0;
+  d.pick = "";
+  S.src = "hand";
+  PH.keep("deal", cloneDeal(d));
+  render();
+}
+
+function onResetClick() {
+  if (!canReset()) { return; }
+  if (S.armed !== "wipe") {
+    S.armed = "wipe";
+    render();
+    if (!PH.still()) {
+      PH.wait(4000, disarm);
+    }
+    return;
+  }
+  S.armed = "";
+  S.ok = { s: 0, b: 0 };
+  S.stale = 0;
+  S.deal = baseDeal();
+  S.src = "first";
+  PH.keep("ok", null);
+  PH.keep("deal", null);
+  take(D23.shGet("deal", null));
+}
+
+function parseDealSpec(v) {
+  var p = String(v || "").split("/");
+  if (p.length < 3) { return null; }
+  return {
+    v: 1,
+    q: Number(p[0]),
+    p: Number(p[1]),
+    l: Number(p[2]),
+    ask: (p.length > 3 && p[3] !== "") ? Number(p[3]) : 0,
+    pick: p.length > 4 ? p[4] : ""
+  };
+}
+
+D23.take = function (x) {
+  take(x);
+  return "take";
+};
+
+D23.zero = function () {
+  S.armed = "";
+  S.ok = { s: 0, b: 0 };
+  S.stale = 0;
+  S.deal = baseDeal();
+  S.src = "first";
+  PH.keep("ok", null);
+  PH.keep("deal", null);
+  take(D23.shGet("deal", null));
+  return D23.probe();
+};
+
+D23.probe = function () {
+  var d = S.deal;
+  return "src=" + S.src +
+    ";deal=" + d.q + "/" + d.p + "/" + d.l +
+    ";sum=" + D23.price(d) +
+    ";ask=" + d.ask +
+    ";pick=" + d.pick +
+    ";ok=" + S.ok.s + S.ok.b +
+    ";lock=" + (isLocked() ? 1 : 0) +
+    ";stale=" + S.stale +
+    ";hand=" + (handVisible() ? 1 : 0);
+};
+
+D23.go = function (spec) {
+  S.armed = "";
+  S.ok = { s: 0, b: 0 };
+  S.stale = 0;
+  S.deal = baseDeal();
+  S.src = "first";
+  var parts = String(spec || "").split(";"), i, kv, k, v;
+  for (i = 0; i < parts.length; i++) {
+    if (!parts[i]) { continue; }
+    kv = parts[i].split("=");
+    k = kv[0]; v = kv.slice(1).join("=");
+    if (k === "deal") {
+      take(parseDealSpec(v));
+    } else if (k === "ok") {
+      S.ok.s = v.charAt(0) === "1" ? 1 : 0;
+      S.ok.b = v.charAt(1) === "1" ? 1 : 0;
+    } else if (k === "then") {
+      take(parseDealSpec(v));
+    }
+  }
+  render();
+  return D23.probe();
+};
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (S.armed && (!t || !t.closest || !t.closest("#reset"))) {
+    disarm();
+  }
+}, true);
+
+EL.okS.addEventListener("click", function () { this.blur(); confirmBy("s"); });
+EL.okB.addEventListener("click", function () { this.blur(); confirmBy("b"); });
+EL.hqm.addEventListener("click", function () { this.blur(); step("q", -1); });
+EL.hqp.addEventListener("click", function () { this.blur(); step("q", 1); });
+EL.hpm.addEventListener("click", function () { this.blur(); step("p", -1); });
+EL.hpp.addEventListener("click", function () { this.blur(); step("p", 1); });
+EL.hlm.addEventListener("click", function () { this.blur(); step("l", -1); });
+EL.hlp.addEventListener("click", function () { this.blur(); step("l", 1); });
+EL.reset.addEventListener("click", function () { this.blur(); onResetClick(); });
+
+render();
+if (ROOT.hasAttribute("data-start")) {
+  D23.go(ROOT.getAttribute("data-start"));
+}
+PH.onShow(function () {
+  var v = D23.shGet("deal", null);
+  if (v !== null || !ROOT.hasAttribute("data-start")) {
+    take(v);
+  }
+});
+PH.onHide(disarm);
+</script>
+</body>
+</html>

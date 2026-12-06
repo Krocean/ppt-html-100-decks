@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>4분기 도시락</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p3-wrap {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    padding: 14px 36px 14px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .p3-top {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .p3-eyebrow {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink-2);
+  }
+  .p3-title {
+    margin-top: 2px;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    color: var(--rm-ink);
+    white-space: nowrap;
+  }
+
+  /* Capacity Bento Bar */
+  .cap-bar {
+    height: 44px;
+    padding: 0 18px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .cap-summary {
+    width: 136px;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--rm-ink);
+    white-space: nowrap;
+  }
+  .cap-summary.is-over { color: var(--rm-alarm-ink); }
+  .cap-track {
+    position: relative;
+    flex: 1;
+    height: 16px;
+    border-radius: 8px;
+    background: var(--rm-tray);
+    overflow: hidden;
+  }
+  .cap-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    background: var(--rm-ok);
+    transform-origin: left center;
+    transform: scaleX(0.75);
+    transition: transform 260ms ease-out;
+  }
+  .cap-fill.is-over {
+    background: var(--rm-alarm);
+  }
+  .cap-status {
+    min-width: 150px;
+    text-align: right;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--rm-ok);
+    white-space: nowrap;
+  }
+  .cap-status.is-over { color: var(--rm-alarm-ink); }
+
+  /* Bento 2-column Stage */
+  .p3-main {
+    display: flex;
+    gap: 20px;
+    height: 504px;
+  }
+
+  .p3-left {
+    width: 728px;
+    height: 504px;
+    padding: 10px 16px 12px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+  }
+  .p3-right {
+    width: 460px;
+    height: 504px;
+    padding: 10px 16px 12px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+  }
+  .box-head {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .box-head-title {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--rm-ink);
+  }
+  .box-head-sub {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rm-ink-2);
+  }
+
+  /* 2 cols x 5 rows = 10 slots max */
+  .commit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 78px;
+    column-gap: 12px;
+    row-gap: 10px;
+    flex: 1;
+  }
+  .q4-tile {
+    width: 100%;
+    height: 78px;
+    padding: 10px 14px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background: var(--rm-surface);
+    border: 1.5px solid var(--rm-line-strong);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .q4-tile.q4-locked {
+    background: var(--rm-alarm-soft);
+    border: 2px solid var(--rm-alarm);
+    box-shadow: 0 0 0 1.5px var(--rm-surface), 0 0 0 3.5px var(--rm-alarm);
+    cursor: default;
+  }
+  .q4-tile.is-ring2 {
+    border: 2px solid var(--rm-ring-2);
+    background: #FFFBF5;
+  }
+  .q4-tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .q4-tile-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink);
+    white-space: nowrap;
+  }
+  .q4-tile-wk {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--rm-ink);
+    white-space: nowrap;
+  }
+  .q4-tile-bot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rm-ink-2);
+    white-space: nowrap;
+  }
+  .q4-locked .q4-tile-bot {
+    color: var(--rm-alarm-ink);
+    font-weight: 700;
+  }
+  .q4-move-cue {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink-muted);
+  }
+
+  /* Right list: up to 8 rows of 46px + 8px gap = 424px <= 434px */
+  .stretch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .q4-row {
+    width: 100%;
+    height: 46px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border-radius: 9px;
+    background: var(--rm-surface);
+    border: 1.5px solid var(--rm-line-strong);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+  }
+  .q4-row.is-ring2 {
+    border: 2px solid var(--rm-ring-2);
+    background: var(--rm-warn-soft);
+  }
+  .q4-row-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink);
+    white-space: nowrap;
+  }
+  .q4-row-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .q4-row-warn {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-warn-ink);
+    background: #FFFDF9;
+    border: 1.5px solid var(--rm-ring-2);
+    border-radius: 6px;
+    padding: 1px 7px;
+    line-height: 1.2;
+  }
+  .q4-row-wk {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ink-2);
+  }
+  .q4-row-cue {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rm-ok);
+  }
+
+  .empty-box {
+    grid-column: 1 / -1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    border-radius: 10px;
+    border: 2px dashed var(--rm-line-strong);
+    color: var(--rm-ink-2);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .p3-foot {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .p3-foot-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="p3-wrap">
+    <header class="p3-top">
+      <div>
+        <div class="p3-eyebrow num">3장 · 4분기 도시락 (개발팀 가용 한도 16주)</div>
+        <h1 class="p3-title num" id="p3Title">4분기 약속 5건(12주) — 16주 한도 안에 들어옵니다</h1>
+      </div>
+      <span class="rm-badge rm-badge-neutral num" id="syncBadge">2장 마감 전 · 예상 이월 반영</span>
+    </header>
+
+    <section class="bento-cell cap-bar">
+      <div class="cap-summary num" id="capSummary">12주 / 16주</div>
+      <div class="cap-track">
+        <div class="cap-fill" id="capBarFill"></div>
+      </div>
+      <div class="cap-status num" id="capStatus">여유 4주</div>
+    </section>
+
+    <main class="p3-main">
+      <section class="bento-cell p3-left">
+        <div class="box-head">
+          <span class="box-head-title num" id="commitHead">약속하는 칸 · 5건 · 12주</span>
+          <span class="box-head-sub">누르면 보류로 이동 (3겹은 고정)</span>
+        </div>
+        <div class="commit-grid" id="commitGrid"></div>
+      </section>
+
+      <section class="bento-tray p3-right">
+        <div class="box-head">
+          <span class="box-head-title num" id="stretchHead">되면 하는 칸 · 3건 · 7주</span>
+          <span class="box-head-sub">누르면 약속으로</span>
+        </div>
+        <div class="stretch-list" id="stretchList"></div>
+      </section>
+    </main>
+
+    <footer class="p3-foot">
+      <button type="button" class="rm-btn" id="btnResetQ4" style="height:36px;">기본 배치로 되돌리기</button>
+      <div class="p3-foot-nav">
+        <button type="button" class="rm-nav-link" data-goto="2">← 2장 3분기 닫기</button>
+        <button type="button" class="rm-nav-link is-primary" data-goto="4">4장 안 한다 서랍 →</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var initialBoard = RM.normalizeBoard(PH.kept("q4Board", RM.defaultBoard()));
+RM.shSet("q4Board", initialBoard);
+
+var S = {
+  close: RM.normalizeClose(RM.shGet("closeState", RM.defaultClose())),
+  board: initialBoard
+};
+
+function saveBoard() {
+  PH.keep("q4Board", S.board.touched ? S.board : null);
+  RM.shSet("q4Board", S.board);
+}
+
+function toggleItem(id) {
+  if (!S.board.slots.hasOwnProperty(id)) { return; }
+  S.board.slots[id] = S.board.slots[id] === "commit" ? "stretch" : "commit";
+  S.board.touched = true;
+  saveBoard();
+  render();
+}
+
+function render() {
+  var calc = RM.calcQ4(S.close, S.board);
+  var titleEl = document.getElementById("p3Title");
+  if (calc.commitWeeks === 0) {
+    titleEl.textContent = "4분기 약속 칸이 비어 있습니다 — 오른쪽에서 옮겨 주세요";
+  } else if (calc.over > 0) {
+    titleEl.textContent = "4분기 약속 " + calc.committed.length + "건(" + calc.commitWeeks + "주) — 한도보다 " + calc.over + "주 넘칩니다";
+  } else {
+    titleEl.textContent = "4분기 약속 " + calc.committed.length + "건(" + calc.commitWeeks + "주) — 16주 한도 안에 들어옵니다";
+  }
+
+  var badge = document.getElementById("syncBadge");
+  if (calc.isClosed) {
+    badge.textContent = "2장 확정 반영 · 3겹 고정 " + calc.lockedCount + "건";
+    badge.className = "rm-badge rm-badge-ok num";
+  } else {
+    badge.textContent = "2장 마감 전 · 예상 이월 반영";
+    badge.className = "rm-badge rm-badge-neutral num";
+  }
+
+  var sumEl = document.getElementById("capSummary");
+  sumEl.textContent = calc.commitWeeks + "주 / 16주";
+  sumEl.className = "cap-summary num" + (calc.over > 0 ? " is-over" : "");
+
+  var fillEl = document.getElementById("capBarFill");
+  var ratio = Math.min(1, calc.commitWeeks / calc.limit);
+  fillEl.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  fillEl.className = "cap-fill" + (calc.over > 0 ? " is-over" : "");
+
+  var statusEl = document.getElementById("capStatus");
+  if (calc.over > 0) {
+    statusEl.textContent = calc.over + "주 초과";
+    statusEl.className = "cap-status num is-over";
+  } else if (calc.remain === 0) {
+    statusEl.textContent = "여유 0주 · 적정";
+    statusEl.className = "cap-status num";
+  } else {
+    statusEl.textContent = "여유 " + calc.remain + "주";
+    statusEl.className = "cap-status num";
+  }
+
+  document.getElementById("commitHead").textContent = "약속하는 칸 · " + calc.committed.length + "건 · " + calc.commitWeeks + "주";
+  document.getElementById("stretchHead").textContent = "되면 하는 칸 · " + calc.stretch.length + "건 · " + calc.stretchWeeks + "주";
+
+  /* Render Committed Grid */
+  var cg = document.getElementById("commitGrid");
+  if (calc.committed.length === 0) {
+    cg.innerHTML = '<div class="empty-box">약속한 기능이 없습니다.<br>오른쪽 \'되면 하는 칸\'에서 눌러 올리세요.</div>';
+  } else {
+    var cHtml = "";
+    calc.committed.forEach(function (item) {
+      if (item.locked) {
+        cHtml +=
+          '<div class="q4-tile q4-locked">' +
+            '<div class="q4-tile-top">' +
+              '<span class="q4-tile-name">' + item.title + '</span>' +
+              '<span class="q4-tile-wk num">' + item.weeks + '주</span>' +
+            '</div>' +
+            '<div class="q4-tile-bot num">' +
+              '<span>' + item.tag + '</span>' +
+              '<span>3겹 잠금</span>' +
+            '</div>' +
+          '</div>';
+      } else {
+        cHtml +=
+          '<button type="button" class="q4-tile' + (item.rings === 2 ? ' is-ring2' : '') + '" data-q4="' + item.id + '">' +
+            '<div class="q4-tile-top">' +
+              '<span class="q4-tile-name">' + item.title + '</span>' +
+              '<span class="q4-tile-wk num">' + item.weeks + '주</span>' +
+            '</div>' +
+            '<div class="q4-tile-bot num">' +
+              '<span>' + item.tag + '</span>' +
+              '<span class="q4-move-cue">보류 →</span>' +
+            '</div>' +
+          '</button>';
+      }
+    });
+    cg.innerHTML = cHtml;
+  }
+
+  /* Render Stretch List */
+  var sl = document.getElementById("stretchList");
+  if (calc.stretch.length === 0) {
+    sl.innerHTML = '<div class="empty-box">모든 후보를 약속하는 칸에 넣었습니다.<br>한도를 넘기면 왼쪽 카드를 눌러 내리세요.</div>';
+  } else {
+    var sHtml = "";
+    calc.stretch.forEach(function (item) {
+      var warn = item.rings === 2 ? '<span class="q4-row-warn num">2겹 주의</span>' : '';
+      sHtml +=
+        '<button type="button" class="q4-row' + (item.rings === 2 ? ' is-ring2' : '') + '" data-q4="' + item.id + '">' +
+          '<span class="q4-row-name">' + item.title + '</span>' +
+          '<span class="q4-row-right">' +
+            warn +
+            '<span class="q4-row-wk num">' + item.weeks + '주</span>' +
+            '<span class="q4-row-cue">← 약속</span>' +
+          '</span>' +
+        '</button>';
+    });
+    sl.innerHTML = sHtml;
+  }
+}
+
+document.getElementById("commitGrid").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-q4]");
+  if (b) { toggleItem(b.getAttribute("data-q4")); }
+});
+
+document.getElementById("stretchList").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-q4]");
+  if (b) { toggleItem(b.getAttribute("data-q4")); }
+});
+
+document.getElementById("btnResetQ4").addEventListener("click", function () {
+  S.board = RM.defaultBoard();
+  saveBoard();
+  render();
+});
+
+window.go = function (spec) {
+  if (spec === "mix") {
+    S.close = RM.demoClose("done-mix");
+    S.board = RM.defaultBoard();
+  } else if (spec === "worst-full") {
+    S.close = RM.demoClose("done-keep");
+    S.board = RM.defaultBoard();
+    Object.keys(S.board.slots).forEach(function (k) { S.board.slots[k] = "commit"; });
+    S.board.touched = true;
+  } else if (spec === "worst-empty") {
+    S.close = RM.demoClose("done-drop");
+    S.board = RM.defaultBoard();
+    Object.keys(S.board.slots).forEach(function (k) { S.board.slots[k] = "stretch"; });
+    S.board.touched = true;
+  }
+  RM.shSet("closeState", S.close);
+  RM.shSet("q4Board", S.board);
+  render();
+};
+
+render();
+
+PH.onShow(function () {
+  S.close = RM.normalizeClose(RM.shGet("closeState", RM.defaultClose()));
+  render();
+});
+</script>
+</body>
+</html>

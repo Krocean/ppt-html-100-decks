@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>기각 대안과 감수할 단점</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-layout {
+    height: 556px;
+    display: flex;
+    gap: 20px;
+  }
+
+  .s4-left {
+    width: 724px;
+    height: 556px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .alt-tabs {
+    height: 46px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .alt-tab {
+    flex: 1;
+    height: 46px;
+    border-radius: 8px;
+    border: 1px solid var(--doc-line-strong);
+    background: var(--doc-surface);
+    color: var(--doc-ink);
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .alt-tab.is-on {
+    background: var(--doc-accent);
+    border-color: var(--doc-accent);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .cmp-card {
+    height: 280px;
+    overflow: hidden;
+  }
+
+  .cmp-table {
+    width: 100%;
+    height: 100%;
+    table-layout: fixed;
+  }
+
+  .cmp-table th,
+  .cmp-table td {
+    padding: 8px 9px;
+    border-bottom: 1px solid var(--doc-line);
+    border-right: 1px solid var(--doc-line);
+    font-size: 18px;
+    line-height: 1.25;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .cmp-table th:last-child,
+  .cmp-table td:last-child {
+    border-right: none;
+  }
+
+  .cmp-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .cmp-table thead th {
+    height: 48px;
+    background: var(--doc-bg2);
+    font-weight: 700;
+    color: var(--doc-ink);
+  }
+
+  .cmp-table tbody td {
+    height: 56px;
+  }
+
+  .col-k { width: 122px; font-weight: 700; color: var(--doc-ink2); background: var(--doc-bg); }
+  .col-a { width: 210px; }
+  .col-b { width: 196px; }
+  .col-c { width: 196px; }
+
+  .cmp-table .is-hl {
+    background: var(--doc-accent-soft);
+    color: var(--doc-accent-ink);
+    font-weight: 700;
+  }
+
+  .verdict-bad { color: var(--doc-bad); font-weight: 700; }
+  .verdict-ok { color: var(--doc-ok); font-weight: 700; }
+
+  .detail-card {
+    height: 206px;
+    padding: 16px 20px;
+    border-left: 5px solid var(--doc-accent);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .detail-head {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--doc-accent-ink);
+  }
+
+  .detail-body {
+    font-size: 18px;
+    color: var(--doc-ink);
+    line-height: 1.5;
+  }
+
+  .detail-foot {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink2);
+  }
+
+  /* 오른쪽 단점 열 */
+  .s4-right {
+    width: 472px;
+    height: 556px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .draw-head {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .draw-head h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--doc-ink);
+  }
+
+  #ack-count {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--doc-warn-soft);
+    border: 1px solid var(--doc-warn-line);
+    color: var(--doc-warn);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #ack-count.is-done {
+    background: var(--doc-ok-soft);
+    border-color: var(--doc-ok-line);
+    color: var(--doc-ok);
+  }
+
+  .draw-card {
+    height: 158px;
+    padding: 14px 16px;
+    border-left: 5px solid var(--doc-warn-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .draw-card.is-acked {
+    border-left-color: var(--doc-ok-line);
+    background: var(--doc-ok-soft);
+  }
+
+  .draw-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .draw-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--doc-ink);
+  }
+
+  .ack-btn {
+    height: 34px;
+    padding: 0 12px;
+    flex-shrink: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .draw-desc {
+    font-size: 18px;
+    color: var(--doc-ink);
+    line-height: 1.35;
+  }
+
+  .draw-mit {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink2);
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+  <header class="doc-header" id="doc-header"></header>
+
+  <div class="doc-title-row">
+    <h1>대안 둘을 버린 이유와, 큐 전환으로 새로 감수할 단점 셋</h1>
+  </div>
+
+  <main class="doc-main">
+    <div class="s4-layout">
+      <section class="s4-left">
+        <div class="alt-tabs">
+          <button type="button" class="alt-tab is-on" id="alt-all" data-alt="all">전체 요약</button>
+          <button type="button" class="alt-tab" id="alt-a" data-alt="a">대안 A 스레드</button>
+          <button type="button" class="alt-tab" id="alt-b" data-alt="b">대안 B PG 2중화</button>
+          <button type="button" class="alt-tab" id="alt-c" data-alt="c">채택안 큐</button>
+        </div>
+
+        <div class="card cmp-card">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th class="col-k">검토 기준</th>
+                <th class="col-a" data-col="a">대안 A: 스레드 3배</th>
+                <th class="col-b" data-col="b">대안 B: PG 2중화</th>
+                <th class="col-c" data-col="c">채택안: 주문 큐</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-k">3초 지연 방어</td>
+                <td data-col="a">540스레드 포화 시 정지</td>
+                <td data-col="b">절체 20초간 일부 실패</td>
+                <td data-col="c">주문 503 0건 유지</td>
+              </tr>
+              <tr>
+                <td class="col-k">10배 폭주</td>
+                <td data-col="a">DB 커넥션 100개 고갈</td>
+                <td data-col="b">주문 서버 병목 잔존</td>
+                <td data-col="c">큐 적재 후 순차 처리</td>
+              </tr>
+              <tr>
+                <td class="col-k">비용 · 일정</td>
+                <td data-col="a">상시 증설 월 420만원</td>
+                <td data-col="b">계약·정산 연동 4개월</td>
+                <td data-col="c">기존 클러스터 · 6주</td>
+              </tr>
+              <tr>
+                <td class="col-k">검토 판정</td>
+                <td data-col="a" class="verdict-bad">기각 · 병목 미해결</td>
+                <td data-col="b" class="verdict-bad">기각 · 일정 초과</td>
+                <td data-col="c" class="verdict-ok">채택 · 병목 분리</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card detail-card" id="alt-detail">
+          <span class="detail-head" id="detail-head">비교 요약 · 주문 접수와 결제 대기의 물리적 분리</span>
+          <span class="detail-body" id="detail-body">주문 접수 스레드와 외부 결제 대기를 분리하는 방안만 3초 지연과 10배 폭주를 동시에 방어함. 대안 A·B는 근본 병목 또는 도입 일정 기준에서 기각.</span>
+          <span class="detail-foot" id="detail-foot">위 탭을 눌러 대안별 기각 수치와 채택 근거 확인</span>
+        </div>
+      </section>
+
+      <section class="s4-right">
+        <div class="draw-head">
+          <h2>이 설계가 더 나빠지는 점</h2>
+          <span id="ack-count">검토 0 / 3</span>
+        </div>
+
+        <article class="card draw-card" id="card-d1">
+          <div class="draw-top">
+            <span class="draw-title">1. 결과적 일관성 (0.2~3.0초 시차)</span>
+            <button type="button" class="btn ack-btn" id="ack-d1" data-d="d1">확인</button>
+          </div>
+          <span class="draw-desc">주문 접수(202) 직후 결제 완료까지 시차 발생.</span>
+          <span class="draw-mit">대책: 주문 화면에 '결제 확인 중' 상태와 5초 폴링 추가.</span>
+        </article>
+
+        <article class="card draw-card" id="card-d2">
+          <div class="draw-top">
+            <span class="draw-title">2. 운영 구성요소 2종 추가</span>
+            <button type="button" class="btn ack-btn" id="ack-d2" data-d="d2">확인</button>
+          </div>
+          <span class="draw-desc">브로커(MQ)와 격리 큐(DLQ) 경보 및 재처리 부담 증가.</span>
+          <span class="draw-mit">대책: 큐 적재량 경보 및 운영자 수동 재처리 도구 신설.</span>
+        </article>
+
+        <article class="card draw-card" id="card-d3">
+          <div class="draw-top">
+            <span class="draw-title">3. 최소 1회 전달에 따른 중복 위험</span>
+            <button type="button" class="btn ack-btn" id="ack-d3" data-d="d3">확인</button>
+          </div>
+          <span class="draw-desc">워커 재시도 중 동일 주문이 2회 결제될 가능성 존재.</span>
+          <span class="draw-mit">대책: 주문 단위 멱등키 24시간 DB 유일 제약 적용.</span>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="doc-footer" id="doc-footer"></footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D72.renderChrome(4, "RFC-042 · 대안 및 트레이드오프 기록");
+
+var DETAILS = {
+  all: {
+    head: "비교 요약 · 주문 접수와 결제 대기의 물리적 분리",
+    body: "주문 접수 스레드와 외부 결제 대기를 분리하는 방안만 3초 지연과 10배 폭주를 동시에 방어함. 대안 A·B는 근본 병목 또는 도입 일정 기준에서 기각.",
+    foot: "위 탭을 눌러 대안별 기각 수치와 채택 근거 확인"
+  },
+  a: {
+    head: "대안 A 기각 사유 · 스레드 3배 증설 (180 → 540개)",
+    body: "스레드를 540개로 늘려도 3초 지연과 10배 폭주가 겹치면 0.45초 만에 포화되며, 주문 DB 커넥션 100개가 먼저 고갈되어 장애가 재발함.",
+    foot: "상시 서버 증설 월 420만원 대비 근본 병목 제거 불가"
+  },
+  b: {
+    head: "대안 B 기각 사유 · 보조 외부 결제사 2중화",
+    body: "보조 결제사 계약·정산 대사·장애 감지 절체 구축에 최소 4개월 소요. 저녁 8시 정지가 매주 반복되는 현시점의 즉시 해법으로 부적합.",
+    foot: "큐 전환 완료 후 2단계 가용성 과제로 분리 검토"
+  },
+  c: {
+    head: "채택안 근거 · 비동기 주문 큐 + 결제 워커 분리",
+    body: "주문 API는 202 접수만 수행해 503 오류를 원천 차단함. 기존 사내 큐 클러스터 재활용으로 6주 내 구축 가능하며 워커 수평 확장과 DLQ 격리 확보.",
+    foot: "오른쪽 단점 3건의 완화 조건을 승인 조건에 포함"
+  }
+};
+
+var keptAlt = PH.kept("alt", "all");
+var keptAck = PH.kept("ack", []);
+var S = {
+  alt: DETAILS[keptAlt] ? keptAlt : "all",
+  ack: Array.isArray(keptAck) ? keptAck.filter(function (x) { return ["d1", "d2", "d3"].indexOf(x) >= 0; }) : []
+};
+
+function render() {
+  var tabs = document.querySelectorAll(".alt-tab");
+  for (var i = 0; i < tabs.length; i++) {
+    var v = tabs[i].getAttribute("data-alt");
+    if (v === S.alt) { tabs[i].classList.add("is-on"); }
+    else { tabs[i].classList.remove("is-on"); }
+  }
+
+  var cells = document.querySelectorAll(".cmp-table [data-col]");
+  for (var ci = 0; ci < cells.length; ci++) {
+    var col = cells[ci].getAttribute("data-col");
+    if (S.alt !== "all" && col === S.alt) { cells[ci].classList.add("is-hl"); }
+    else { cells[ci].classList.remove("is-hl"); }
+  }
+
+  var d = DETAILS[S.alt] || DETAILS.all;
+  document.getElementById("detail-head").textContent = d.head;
+  document.getElementById("detail-body").textContent = d.body;
+  document.getElementById("detail-foot").textContent = d.foot;
+
+  var ackIds = ["d1", "d2", "d3"];
+  for (var ai = 0; ai < ackIds.length; ai++) {
+    var id = ackIds[ai];
+    var on = S.ack.indexOf(id) >= 0;
+    var card = document.getElementById("card-" + id);
+    var btn = document.getElementById("ack-" + id);
+    if (on) {
+      card.classList.add("is-acked");
+      btn.className = "btn ack-btn is-ok";
+      btn.textContent = "확인함";
+    } else {
+      card.classList.remove("is-acked");
+      btn.className = "btn ack-btn";
+      btn.textContent = "확인";
+    }
+  }
+
+  var ac = document.getElementById("ack-count");
+  if (S.ack.length === 3) {
+    ac.textContent = "검토 3 / 3 · 완료";
+    ac.className = "is-done";
+  } else {
+    ac.textContent = "검토 " + S.ack.length + " / 3";
+    ac.className = "";
+  }
+
+  D72.updateStatusBadge(!!shGet("approved", false));
+}
+
+var altTabs = document.querySelectorAll(".alt-tab");
+for (var ti = 0; ti < altTabs.length; ti++) {
+  altTabs[ti].addEventListener("click", function () {
+    S.alt = this.getAttribute("data-alt");
+    PH.keep("alt", S.alt);
+    render();
+  });
+}
+
+var ackBtns = document.querySelectorAll(".ack-btn");
+for (var bi = 0; bi < ackBtns.length; bi++) {
+  ackBtns[bi].addEventListener("click", function () {
+    var id = this.getAttribute("data-d");
+    var idx = S.ack.indexOf(id);
+    if (idx >= 0) { S.ack.splice(idx, 1); }
+    else { S.ack.push(id); }
+    PH.keep("ack", S.ack);
+    render();
+  });
+}
+
+PH.onShow(render);
+
+D72.probe = function () {
+  return "alt=" + S.alt + ";ack=" + S.ack.length + " err=" + window.__ihErr.length;
+};
+
+D72.zero = function () {
+  S.alt = "all";
+  S.ack = [];
+  PH.keep("alt", null);
+  PH.keep("ack", null);
+  render();
+};
+
+D72.go = function (preset) {
+  D72.zero();
+  if (preset === "alt-a-done") {
+    S.alt = "a";
+    S.ack = ["d1", "d2", "d3"];
+    PH.keep("alt", S.alt);
+    PH.keep("ack", S.ack);
+    render();
+  }
+};
+
+render();
+</script>
+</body>
+</html>

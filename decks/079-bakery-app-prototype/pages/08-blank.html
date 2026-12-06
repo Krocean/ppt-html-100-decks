@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>큰 글씨, 어두운 화면, 한 손으로 닿는 범위</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .a11y-left {
+    position: absolute;
+    left: 52px; top: 108px; width: 368px; height: 588px;
+    padding: 18px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .sw-box {
+    background: #10141B;
+    border: 1px solid var(--dk-line);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .sw-t { font-size: 19px; font-weight: 700; color: var(--dk-ink); }
+  .sw-d { font-size: 18px; color: var(--dk-ink2); line-height: 1.35; }
+  .sw-r3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sw-r2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .sw-r3 .chip, .sw-r2 .chip { height: 42px; padding: 0 4px; font-size: 18px; }
+
+  .a11y-phone {
+    position: absolute;
+    left: 452px; top: 100px; width: 376px; height: 598px;
+  }
+
+  .a11y-right {
+    position: absolute;
+    left: 860px; top: 108px; width: 368px; height: 588px;
+    padding: 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .chk-card {
+    flex: 1;
+    background: #10141B;
+    border: 1px solid var(--dk-line);
+    border-radius: 12px;
+    padding: 12px 15px;
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  }
+  .chk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .chk-lbl { font-size: 18px; font-weight: 700; color: var(--dk-ink); }
+  .chk-val { font-size: 20px; font-weight: 800; color: var(--dk-ok); }
+  .chk-sub { font-size: 18px; color: var(--dk-ink2); line-height: 1.32; word-break: keep-all; }
+
+  /* Phone screen booking layout (bottom 240px holds all 3 primary actions) */
+  .oh-wrap {
+    position: relative;
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+    background: var(--abg); color: var(--aink);
+    overflow: hidden;
+  }
+  .oh-top {
+    flex: 1; min-height: 0;
+    padding: 10px 14px;
+    display: flex; flex-direction: column; gap: 7px;
+    overflow: hidden;
+  }
+  .oh-hero {
+    display: flex; align-items: center; gap: 11px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--acard);
+    border: 1px solid var(--aline);
+    flex-shrink: 0;
+  }
+  .oh-hero-meta {
+    display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  }
+  .oh-ingr {
+    font-size: 12px; color: var(--aink2); line-height: 1.3;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .oh-badge {
+    display: inline-block; align-self: flex-start;
+    padding: 2px 8px; border-radius: 6px;
+    background: var(--abrand-soft); color: var(--abrand);
+    font-size: 12px; font-weight: 800;
+  }
+  .oh-title {
+    font-size: 19px; font-weight: 800; color: var(--aink); line-height: 1.25;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .oh-desc {
+    font-size: 13.5px; color: var(--aink2); line-height: 1.4;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .oh-price {
+    font-size: 20px; font-weight: 800; color: var(--abrand); margin-top: 2px;
+  }
+  .oh-bottom {
+    height: 236px; flex-shrink: 0;
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--aline);
+    background: var(--acard);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .oh-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .oh-pickups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .oh-pchip {
+    min-height: 44px; border-radius: 8px;
+    border: 1px solid var(--aline); background: var(--abg); color: var(--aink);
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .oh-pchip.is-on {
+    background: var(--abrand-soft); border-color: var(--abrand); color: var(--abrand);
+  }
+  .oh-qbtn {
+    min-width: 44px; min-height: 44px; border-radius: 8px;
+    border: 1px solid var(--aline); background: var(--abg); color: var(--aink);
+    font-size: 17px; font-weight: 800; cursor: pointer;
+  }
+  .oh-cta {
+    width: 100%; min-height: 48px; border: 0; border-radius: 10px;
+    background: var(--abrand); color: var(--abrand-ink);
+    font-size: 15.5px; font-weight: 800; cursor: pointer;
+  }
+
+  .app-new.fs-125 .oh-title { font-size: 22px; }
+  .app-new.fs-125 .oh-desc { font-size: 15px; }
+  .app-new.fs-125 .oh-pchip { font-size: 14.5px; }
+  .app-new.fs-125 .oh-cta { font-size: 17px; min-height: 50px; }
+
+  .app-new.fs-150 .oh-title { font-size: 24px; }
+  .app-new.fs-150 .oh-desc { font-size: 16.5px; }
+  .app-new.fs-150 .oh-price { font-size: 23px; }
+  .app-new.fs-150 .oh-pchip { font-size: 15px; min-height: 46px; }
+  .app-new.fs-150 .oh-cta { font-size: 18px; min-height: 54px; }
+
+  .thumb-svg {
+    position: absolute;
+    inset: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 4;
+  }
+</style>
+</head>
+<body>
+<main class="slide">
+  <div class="spotlight" style="left:350px;top:40px;width:580px;height:640px;"></div>
+  <header class="topbar">
+    <span class="fig-meta">FIG 08 · 오븐종 리디자인 시안</span>
+    <span class="fig-meta">08 / 10</span>
+  </header>
+  <h1 class="slide-title stage-in">큰 글씨·어두운 화면·한 손 조작까지 한 벌로 설계했습니다</h1>
+
+  <section class="panel a11y-left stage-in">
+    <div class="sw-box">
+      <div class="sw-t">글씨 크기</div>
+      <div class="sw-r3">
+        <button type="button" class="chip is-on" id="a11y-100">100%</button>
+        <button type="button" class="chip" id="a11y-125">125%</button>
+        <button type="button" class="chip" id="a11y-150">150%</button>
+      </div>
+    </div>
+
+    <div class="sw-box">
+      <div class="sw-t">화면 밝기</div>
+      <div class="sw-r2">
+        <button type="button" class="chip is-on" id="theme-light">밝은 화면</button>
+        <button type="button" class="chip" id="theme-dark">어두운 화면</button>
+      </div>
+    </div>
+
+    <div class="sw-box">
+      <div class="sw-t">한 손 엄지 범위</div>
+      <div class="sw-d">핵심 버튼 셋이 모두 하단 240px 안에 놓입니다.</div>
+      <div class="sw-r3">
+        <button type="button" class="chip is-on" id="thumb-off">숨김</button>
+        <button type="button" class="chip" id="thumb-right">오른손</button>
+        <button type="button" class="chip" id="thumb-left">왼손</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-ghost" id="reset-a11y" style="margin-top:auto;width:100%;height:48px;">기본값으로 되돌리기</button>
+  </section>
+
+  <div class="phone a11y-phone stage-in">
+    <div class="phone-screen" id="phone-screen"></div>
+  </div>
+
+  <section class="panel a11y-right stage-in">
+    <div class="badge-ok" style="width:100%;justify-content:center;height:46px;">접근성 기준 4종 모두 통과</div>
+
+    <div class="chk-card">
+      <div class="chk-top"><span class="chk-lbl">본문 글자 대비</span><span class="chk-val tnum" id="v-body">17.7:1</span></div>
+      <div class="chk-sub">권장 기준 4.5:1의 세 배를 넘깁니다.</div>
+    </div>
+    <div class="chk-card">
+      <div class="chk-top"><span class="chk-lbl">강조 버튼 대비</span><span class="chk-val tnum" id="v-btn">5.18:1</span></div>
+      <div class="chk-sub" id="d-btn">밝음·어두움 모두 뚜렷하게 읽힙니다.</div>
+    </div>
+    <div class="chk-card">
+      <div class="chk-top"><span class="chk-lbl">터치 버튼 높이</span><span class="chk-val tnum" id="v-touch">48px</span></div>
+      <div class="chk-sub">최소 기준 44px 이상을 늘 지킵니다.</div>
+    </div>
+    <div class="chk-card">
+      <div class="chk-top"><span class="chk-lbl">엄지 도달률</span><span class="chk-val tnum">3 / 3 · 100%</span></div>
+      <div class="chk-sub">수량·픽업·예약 버튼이 하단에 모입니다.</div>
+    </div>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function defaultState() {
+  return { fs: 100, dark: false, thumb: "off", qty: 1, pickup: "11:00" };
+}
+
+var S = defaultState();
+
+function thumbOverlaySvg(hand) {
+  if (hand !== "right" && hand !== "left") { return ""; }
+  var cx = hand === "right" ? 360 : 0;
+  var lx = hand === "right" ? 210 : 16;
+  return '<svg class="thumb-svg" viewBox="0 0 360 540" preserveAspectRatio="none" aria-hidden="true">'
+    + '<rect x="0" y="0" width="360" height="540" fill="rgba(225,29,72,0.12)"/>'
+    + '<circle cx="' + cx + '" cy="500" r="390" fill="rgba(250,204,21,0.16)"/>'
+    + '<circle cx="' + cx + '" cy="510" r="260" fill="rgba(34,197,94,0.22)" stroke="#22C55E" stroke-width="2" stroke-dasharray="6 4"/>'
+    + '<rect x="' + lx + '" y="262" width="134" height="24" rx="12" fill="#15803D"/>'
+    + '<text x="' + (lx + 67) + '" y="278" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">' + (hand === "right" ? "오른손 편한 범위" : "왼손 편한 범위") + '</text>'
+    + '</svg>';
+}
+
+function render() {
+  var screen = document.getElementById("phone-screen");
+  screen.classList.toggle("is-dark", S.dark);
+
+  var cls = "app-new oh-wrap" + (S.dark ? " is-dark" : "") + (S.fs === 125 ? " fs-125" : S.fs === 150 ? " fs-150" : "");
+  var h = '<div class="' + cls + '">';
+  h += '<div class="oh-top">';
+  h += '<div class="oh-hero"><div class="app-thumb" style="width:48px;height:48px;">' + D79.breadSvg(D79.DATA.breads[1]) + '</div>';
+  h += '<div class="oh-hero-meta"><span class="oh-badge">10:30 출고 · 남은 4개</span><span class="oh-ingr">대표 메뉴 · 유기농 통밀·호두·무화과</span></div></div>';
+  h += '<div class="oh-title">통밀 깜빠뉴</div>';
+  h += '<div class="oh-desc">48시간 저온숙성 통밀 사워도우. 껍질은 구수하고 속은 촉촉합니다.</div>';
+  h += '<div class="oh-price tnum">' + D79.fmt(7200 * S.qty) + '</div>';
+  h += '</div>';
+
+  h += '<div class="oh-bottom">';
+  h += '<div class="oh-row"><span style="font-weight:700;">수량 선택</span><div style="display:flex;align-items:center;gap:10px;">';
+  h += '<button type="button" class="oh-qbtn" id="oh-minus">−</button>';
+  h += '<strong class="tnum" style="min-width:20px;text-align:center;">' + S.qty + '</strong>';
+  h += '<button type="button" class="oh-qbtn" id="oh-plus">+</button>';
+  h += '</div></div>';
+
+  h += '<div class="oh-pickups">';
+  for (var i = 0; i < D79.DATA.pickups.length; i++) {
+    var pk = D79.DATA.pickups[i];
+    h += '<button type="button" class="oh-pchip' + (S.pickup === pk ? " is-on" : "") + '" data-pk="' + pk + '">' + pk + '</button>';
+  }
+  h += '</div>';
+
+  h += '<button type="button" class="oh-cta">' + S.qty + '개 · ' + S.pickup + ' 예약하기</button>';
+  h += '</div>';
+  h += thumbOverlaySvg(S.thumb);
+  h += '</div>';
+
+  screen.innerHTML = D79.statusbarHtml() + h + '<div class="phone-homebar" data-decor="1"><i></i></div>';
+
+  document.getElementById("a11y-100").classList.toggle("is-on", S.fs === 100);
+  document.getElementById("a11y-125").classList.toggle("is-on", S.fs === 125);
+  document.getElementById("a11y-150").classList.toggle("is-on", S.fs === 150);
+  document.getElementById("theme-light").classList.toggle("is-on", !S.dark);
+  document.getElementById("theme-dark").classList.toggle("is-on", S.dark);
+  document.getElementById("thumb-off").classList.toggle("is-on", S.thumb === "off");
+  document.getElementById("thumb-right").classList.toggle("is-on", S.thumb === "right");
+  document.getElementById("thumb-left").classList.toggle("is-on", S.thumb === "left");
+
+  document.getElementById("v-body").textContent = S.dark ? "17.2:1" : "17.7:1";
+  document.getElementById("v-btn").textContent = S.dark ? "8.5:1" : "5.18:1";
+  document.getElementById("v-touch").textContent = S.fs === 150 ? "54px" : S.fs === 125 ? "50px" : "48px";
+}
+
+document.getElementById("a11y-100").addEventListener("click", function () { S.fs = 100; render(); });
+document.getElementById("a11y-125").addEventListener("click", function () { S.fs = 125; render(); });
+document.getElementById("a11y-150").addEventListener("click", function () { S.fs = 150; render(); });
+document.getElementById("theme-light").addEventListener("click", function () { S.dark = false; render(); });
+document.getElementById("theme-dark").addEventListener("click", function () { S.dark = true; render(); });
+document.getElementById("thumb-off").addEventListener("click", function () { S.thumb = "off"; render(); });
+document.getElementById("thumb-right").addEventListener("click", function () { S.thumb = "right"; render(); });
+document.getElementById("thumb-left").addEventListener("click", function () { S.thumb = "left"; render(); });
+document.getElementById("reset-a11y").addEventListener("click", function () { D79.zero(); });
+
+document.getElementById("phone-screen").addEventListener("click", function (e) {
+  if (e.target.closest("#oh-minus") && S.qty > 1) { S.qty--; render(); return; }
+  if (e.target.closest("#oh-plus") && S.qty < 4) { S.qty++; render(); return; }
+  var p = e.target.closest("[data-pk]");
+  if (p) { S.pickup = p.getAttribute("data-pk"); render(); }
+});
+
+D79.probe = function () {
+  return "fs=" + S.fs + ";dark=" + S.dark + ";thumb=" + S.thumb + ";contrast=" + (S.dark ? "17.2" : "17.7") + ";ov=" + D79.phoneOverflowCount();
+};
+
+D79.zero = function () {
+  S = defaultState();
+  render();
+};
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

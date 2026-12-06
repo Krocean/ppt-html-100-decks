@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>점수 정리</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.s3-row1 {
+  height: 208px;
+  flex: 0 0 208px;
+  display: flex;
+  gap: 16px;
+}
+
+.sc-card {
+  width: 392px;
+  height: 208px;
+  flex: 0 0 392px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sc-card-user {
+  border: 2px solid var(--d-a-bd);
+}
+
+.sc-card-me {
+  border: 2px solid var(--d-b-bd);
+}
+
+.sc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sc-label {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.sc-label-a { color: var(--d-a); }
+.sc-label-b { color: var(--d-b-ink); }
+.sc-label-w { color: var(--d-dk-win); }
+
+.sc-val-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.sc-big {
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--d-ink);
+}
+
+.sc-big-dk {
+  color: #FFFFFF;
+}
+
+.sc-msg {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--d-ink2);
+}
+
+.sc-msg-dk {
+  color: var(--d-dk-ink2);
+}
+
+/* Row 2: 5-Round Scorecard Table Bento (384px) */
+.s3-table-card {
+  height: 384px;
+  flex: 0 0 384px;
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.s3-bar {
+  height: 40px;
+  flex: 0 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.s3-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.s3-bar-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--d-ink);
+  white-space: nowrap;
+}
+
+.s3-flts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.s3-flt {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--d-surface2);
+  color: var(--d-ink2);
+  border: 1px solid var(--d-line);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.s3-flt.is-on {
+  background: var(--d-dark);
+  color: #FFFFFF;
+  border-color: var(--d-dark);
+}
+
+.s3-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.s3-lock-btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--d-surface);
+  color: var(--d-ink);
+  border: 1px solid var(--d-line2);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.s3-lock-btn:hover {
+  background: var(--d-surface2);
+}
+
+.s3-lock-btn.is-saved {
+  background: var(--d-win-soft);
+  color: var(--d-win-ink);
+  border-color: var(--d-win-bd);
+}
+
+.s3-go-btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--d-a);
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.s3-go-btn:hover {
+  background: #1E40AF;
+}
+
+.s3-tbl {
+  width: 100%;
+  margin-top: 10px;
+  table-layout: fixed;
+}
+
+.s3-tbl th {
+  height: 40px;
+  padding: 0 10px;
+  text-align: left;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-ink2);
+  border-bottom: 2px solid var(--d-line);
+  white-space: nowrap;
+}
+
+.s3-tbl td {
+  height: 48px;
+  padding: 0 10px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--d-ink);
+  border-bottom: 1px solid var(--d-line);
+  white-space: nowrap;
+}
+
+.s3-tbl th.col-r,
+.s3-tbl td.col-r {
+  text-align: right;
+}
+
+.s3-tbl tr.is-dim td {
+  background: var(--d-surface3);
+  color: var(--d-muted);
+}
+
+.s3-tbl tr.is-dim .cell-win,
+.s3-tbl tr.is-dim .cell-miss,
+.s3-tbl tr.is-dim .cell-lift {
+  color: var(--d-muted);
+  font-weight: 500;
+}
+
+.s3-tbl tr.is-big td:first-child {
+  box-shadow: inset 4px 0 0 var(--d-miss);
+}
+
+.s3-tbl tr.is-big {
+  cursor: pointer;
+}
+
+.cell-win { color: var(--d-win-ink); font-weight: 700; }
+.cell-miss { color: var(--d-miss-ink); font-weight: 700; }
+.cell-muted { color: var(--d-muted); font-weight: 500; }
+.cell-lift { color: var(--d-win-ink); font-weight: 900; }
+
+.is-hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="hd">
+    <div class="hd-left">
+      <span class="hd-badge">03 · 점수 정리</span>
+      <h1 class="hd-title">감은 흔들려도 데이터는 다섯 판 모두 답을 줬습니다</h1>
+    </div>
+    <span class="hd-meta">한도윤 · 03/06</span>
+  </div>
+
+  <div class="s3-row1">
+    <div id="sc-card-user" class="bento sc-card sc-card-user" data-check-fit>
+      <div class="sc-top">
+        <span class="sc-label sc-label-a">면접관님의 감</span>
+        <span id="s3-pass-tag" class="pill pill-neutral num is-hidden">대신 열음 0</span>
+      </div>
+      <div class="sc-val-row">
+        <div id="s3-user-score" class="sc-big num">— / 5</div>
+      </div>
+      <p id="s3-user-msg" class="sc-msg">2장에서 다섯 판을 고르시면 면접관님 점수가 여기에 채워집니다.</p>
+    </div>
+
+    <div id="sc-card-me" class="bento sc-card sc-card-me" data-check-fit>
+      <div class="sc-top">
+        <span class="sc-label sc-label-b">내 실험 전 예측 (고정)</span>
+        <span class="pill pill-b num">40%</span>
+      </div>
+      <div class="sc-val-row">
+        <div class="sc-big num">2 / 5</div>
+      </div>
+      <p class="sc-msg">3년 일한 회사에서도 제 감은 40%였습니다. 1·3·4판은 자신 있게 틀렸습니다.</p>
+    </div>
+
+    <div id="sc-card-data" class="bento-dark sc-card" data-check-fit>
+      <div class="sc-top">
+        <span class="sc-label sc-label-w">실제 실험 데이터</span>
+        <span class="pill pill-dk-win num">51,000명 검증</span>
+      </div>
+      <div class="sc-val-row">
+        <div class="sc-big sc-big-dk num">5 / 5</div>
+      </div>
+      <p class="sc-msg sc-msg-dk">다섯 판 모두 2~4주 실측으로 가렸습니다. 가장 큰 격차는 3판(+92.9%)입니다.</p>
+    </div>
+  </div>
+
+  <div class="bento s3-table-card" data-check-fit>
+    <div class="s3-bar">
+      <div class="s3-bar-left">
+        <span class="s3-bar-title">다섯 판 전적표</span>
+        <div class="s3-flts" id="s3-flts">
+          <button type="button" class="s3-flt is-on" data-flt="all">전체 5</button>
+          <button type="button" class="s3-flt" data-flt="miss">내 예측 틀림 3</button>
+          <button type="button" class="s3-flt" data-flt="hit">내 예측 맞힘 2</button>
+        </div>
+      </div>
+      <div class="s3-bar-right">
+        <button type="button" id="s3-lock-btn" class="s3-lock-btn">평가용으로 저장</button>
+        <button type="button" id="s3-go-4" class="s3-go-btn" data-goto="4">가장 크게 틀린 3판 →</button>
+      </div>
+    </div>
+
+    <table class="s3-tbl num">
+      <colgroup>
+        <col style="width: 76px;">
+        <col style="width: 354px;">
+        <col style="width: 176px;">
+        <col style="width: 144px;">
+        <col style="width: 260px;">
+        <col style="width: 150px;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>판</th>
+          <th>실험 주제</th>
+          <th>면접관</th>
+          <th>내 예측</th>
+          <th>데이터 승자</th>
+          <th class="col-r">상대 차이</th>
+        </tr>
+      </thead>
+      <tbody id="s3-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var TABLE_LABELS = {
+  1: { topic: "장바구니: 무료 배송 vs 오늘 출발", win: "B 오늘 출발 (8.00%)" },
+  2: { topic: "푸시: 남은 일수 vs 4,000원 쿠폰", win: "A 남은 일수 (4.40%)" },
+  3: { topic: "해지 방어: 50% 할인 vs 쉬어가기", win: "B 쉬어가기 (27.0%)" },
+  4: { topic: "상세 후기: 안 먹은 후기 vs 별점 4.9", win: "A 솔직 후기 (12.20%)" },
+  5: { topic: "온보딩 설문: 5단계 vs 한 화면", win: "B 한 화면 (61.0%)" }
+};
+
+var S = {
+  picks: { v: 1, t: 0, r: {} },
+  src: "none",
+  filter: "all",
+  saved: false
+};
+
+function getReaction(sc) {
+  if (sc.opened === 0) {
+    return "2장에서 다섯 판을 고르시면 면접관님 점수가 여기에 채워집니다.";
+  }
+  if (sc.guessed === 0) {
+    return "직접 걸지 않고 결과만 여셨습니다. 아래 표에서 다섯 판을 한눈에 보세요.";
+  }
+  if (sc.opened < 5) {
+    return "지금까지 열어 본 " + sc.opened + "판 중 " + sc.userHits + "판 적중. 남은 판은 2장에서 이어서 열 수 있습니다.";
+  }
+  if (sc.guessed < 5) {
+    return "직접 거신 " + sc.guessed + "판 중 " + sc.userHits + "판 맞히셨습니다. 감과 데이터의 차이를 표로 정리했습니다.";
+  }
+  if (sc.userHits === 5) {
+    return "다섯 판 모두 맞히셨습니다. 그래도 팀이 같은 결정을 하려면 숫자가 필요합니다.";
+  }
+  if (sc.userHits === 4) {
+    return "네 판 맞히셨습니다. 다만 틀린 한 판이 매출을 가장 크게 흔들 수 있습니다.";
+  }
+  if (sc.userHits === 3) {
+    return "절반 넘게 맞히셨지만 두 판은 감과 반대였습니다. 실험이 필요한 이유입니다.";
+  }
+  if (sc.userHits === 2) {
+    return "3년 차 제 감(2/5)과 똑같습니다. 경력이 쌓여도 고객 반응은 열어 봐야 압니다.";
+  }
+  if (sc.userHits === 1) {
+    return "한 판 맞히셨습니다. 저도 매번 놀랐기에 감 대신 실험을 택했습니다.";
+  }
+  return "다섯 판 모두 반대였습니다. 감에 맡겼다면 다섯 번 다 손해를 볼 뻔했습니다.";
+}
+
+function getUserScoreShort(sc) {
+  if (sc.guessed === 0) { return "—/5"; }
+  return sc.userHits + "/" + sc.guessed;
+}
+
+function render() {
+  var sc = D31.calcScore(S.picks.r);
+  var scoreText = sc.guessed === 0 ? "— / 5" : (sc.userHits + " / " + sc.guessed);
+  document.getElementById("s3-user-score").textContent = scoreText;
+  document.getElementById("s3-user-msg").textContent = getReaction(sc);
+
+  var passTag = document.getElementById("s3-pass-tag");
+  if (sc.passed > 0) {
+    passTag.textContent = "대신 열음 " + sc.passed;
+    passTag.classList.remove("is-hidden");
+  } else {
+    passTag.classList.add("is-hidden");
+  }
+
+  var flts = document.querySelectorAll(".s3-flt");
+  for (var f = 0; f < flts.length; f++) {
+    flts[f].classList.toggle("is-on", flts[f].getAttribute("data-flt") === S.filter);
+  }
+
+  var lockBtn = document.getElementById("s3-lock-btn");
+  lockBtn.classList.toggle("is-saved", !!S.saved);
+  lockBtn.textContent = S.saved ? "파일에 저장됨 ✓" : "평가용으로 저장";
+
+  var tbody = document.getElementById("s3-tbody");
+  tbody.innerHTML = "";
+  for (var i = 0; i < D31.DATA.rounds.length; i++) {
+    var rd = D31.DATA.rounds[i];
+    var lb = TABLE_LABELS[rd.id];
+    var myRight = rd.myPred === rd.winner;
+    var dim = (S.filter === "miss" && myRight) || (S.filter === "hit" && !myRight);
+
+    var tr = document.createElement("tr");
+    if (dim) { tr.classList.add("is-dim"); }
+    if (rd.biggestMiss) {
+      tr.classList.add("is-big");
+      tr.setAttribute("data-goto", "4");
+    }
+
+    var uv = S.picks.r[String(rd.id)] || "";
+    var userHtml = '<span class="cell-muted">미선택</span>';
+    if (uv === "pass") {
+      userHtml = '<span class="cell-muted">대신 열음</span>';
+    } else if (uv === "A" || uv === "B") {
+      if (uv === rd.winner) {
+        userHtml = '<span class="cell-win">' + uv + ' (적중)</span>';
+      } else {
+        userHtml = '<span class="cell-miss">' + uv + ' (반대)</span>';
+      }
+    }
+
+    var meHtml = myRight
+      ? '<span class="cell-win">' + rd.myPred + ' (맞힘)</span>'
+      : '<span class="cell-miss">' + rd.myPred + ' (틀림)</span>';
+
+    tr.innerHTML =
+      "<td>" + rd.id + "판</td>" +
+      "<td>" + lb.topic + "</td>" +
+      "<td>" + userHtml + "</td>" +
+      "<td>" + meHtml + "</td>" +
+      "<td>" + lb.win + "</td>" +
+      '<td class="col-r cell-lift">' + rd.lift + "</td>";
+
+    tbody.appendChild(tr);
+  }
+}
+
+function refresh(mockObj) {
+  if (mockObj && typeof mockObj === "object") {
+    var clean = D31.sanitizePicks(mockObj);
+    S.picks = clean;
+    S.src = Object.keys(clean.r).length > 0 ? "local" : "none";
+    S.saved = false;
+    render();
+    return;
+  }
+  var keptRaw = PH.kept("picks", null);
+  var res = D31.pickNewest(keptRaw, D31.shGet("picks", null));
+  var keptClean = D31.sanitizePicks(keptRaw);
+  S.picks = res.picks;
+  S.src = Object.keys(res.picks.r).length > 0 ? res.src : "none";
+  S.saved = (keptClean.t > 0 && keptClean.t === S.picks.t && Object.keys(S.picks.r).length > 0);
+  render();
+}
+
+document.getElementById("s3-flts").addEventListener("click", function (e) {
+  var b = e.target.closest(".s3-flt[data-flt]");
+  if (b) {
+    S.filter = b.getAttribute("data-flt");
+    render();
+  }
+});
+
+document.getElementById("s3-lock-btn").addEventListener("click", function () {
+  if (!S.picks.t) { S.picks.t = Date.now(); }
+  PH.keep("picks", S.picks);
+  S.saved = true;
+  render();
+});
+
+PH.onShow(function () { refresh(); });
+
+D31.refresh = refresh;
+
+D31.probe = function () {
+  var sc = D31.calcScore(S.picks.r);
+  return "src=" + S.src + ";u=" + getUserScoreShort(sc) + ";me=2/5;flt=" + S.filter;
+};
+
+D31.zero = function () {
+  S.picks = { v: 1, t: 0, r: {} };
+  S.src = "none";
+  S.filter = "all";
+  S.saved = false;
+  PH.keep("picks", null);
+  D31.shDel("picks");
+  render();
+};
+
+D31.go = function (opts) {
+  opts = opts || {};
+  if (opts.picks) {
+    var obj = { v: 1, t: Date.now(), r: opts.picks };
+    D31.shSet("picks", obj);
+    refresh(obj);
+  }
+  if (opts.filter) { S.filter = opts.filter; }
+  if (opts.saved) {
+    S.saved = true;
+    PH.keep("picks", S.picks);
+  }
+  render();
+};
+
+refresh();
+</script>
+</body>
+</html>

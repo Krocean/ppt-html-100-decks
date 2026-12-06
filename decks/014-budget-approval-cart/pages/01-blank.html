@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>품의 요지</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #gist { left: 40px; top: 116px; width: 520px; height: 560px; }
+  #claims { left: 584px; top: 116px; width: 656px; height: 560px; }
+  .box h2 { height: 36px; line-height: 35px; padding: 0 16px; font-size: 20px; font-weight: 700; background: var(--c-shade); border-bottom: 1.5px solid var(--c-ink); }
+
+  #gt { width: 100%; table-layout: fixed; }
+  #gt th, #gt td { border-bottom: 1px solid var(--c-ink); height: 46px; vertical-align: middle; }
+  #gt th { width: 84px; background: var(--c-shade); font-weight: 500; text-align: center; border-right: 1px solid var(--c-ink); }
+  #gt td { padding: 0 14px; }
+  #gt tr.tall th, #gt tr.tall td { height: 68px; line-height: 1.4; }
+  #ask { padding: 14px 16px 0; line-height: 28px; word-break: keep-all; }
+  #gistfoot { position: absolute; left: 16px; right: 16px; bottom: 14px; }
+  #fic { color: var(--c-ink2); margin-bottom: 10px; white-space: nowrap; }
+
+  #views { padding: 12px 16px 0; display: flex; gap: 8px; }
+  #big { height: 62px; line-height: 62px; padding: 0 16px; font-size: 20px; white-space: nowrap; }
+  #big .bn { font-family: "Noto Serif KR", "Batang", serif; font-weight: 700; font-size: 40px; }
+  #tiles { padding: 0 16px; }
+  .krow { width: 624px; height: 40px; border: 1px solid var(--c-ink); background: var(--c-paper); margin-top: -1px; display: flex; align-items: center; padding: 0 10px; position: relative; text-align: left; }
+  .krow:first-child { margin-top: 0; }
+  .krow .km { width: 86px; font-weight: 700; flex: none; white-space: nowrap; }
+  .krow .ki { width: 150px; flex: none; white-space: nowrap; }
+  .krow .kw { width: 250px; flex: none; white-space: nowrap; }
+  .krow .tag { position: absolute; right: 8px; top: 6px; height: 26px; line-height: 23px; padding: 0 8px; border: 1.5px solid var(--c-ink); font-weight: 700; white-space: nowrap; }
+  .krow[aria-pressed="true"] { outline: 3px solid var(--c-ink); outline-offset: -3px; z-index: 1; }
+
+  html[data-view="plan"] .krow[data-s="stop"] { background: var(--c-shade); }
+  html[data-view="plan"] .krow[data-s="stop"] .tag { background: var(--c-ink); color: #FFFFFF; border-color: var(--c-ink); }
+  html[data-view="plan"] .krow[data-s="out"] { color: var(--c-red); }
+  html[data-view="plan"] .krow[data-s="out"] .tag { background: var(--c-paper); color: var(--c-red); border-color: var(--c-red); }
+
+  #kd { position: absolute; left: 16px; right: 16px; top: 440px; height: 104px; border-top: 1.5px solid var(--c-ink); padding-top: 8px; line-height: 28px; }
+  #kd .hint { color: var(--c-ink2); }
+  #kd .kd1 { font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="doc-head">
+  <span>(주)솥마루식품 품질관리팀 · 2027년도 이물 관리 예산 품의</span>
+  <span class="num">품질관리팀-2026-118</span>
+</header>
+<h1>깎으셔도 됩니다. 무엇이 빠지는지만 보고 깎아 주세요</h1>
+
+<section id="gist" class="box">
+  <h2>품의 요지</h2>
+  <table id="gt">
+    <tr><th>건명</th><td>2027년도 이물 관리 예산 집행</td></tr>
+    <tr><th>금액</th><td id="gAmt" class="num"></td></tr>
+    <tr><th>내용</th><td>아홉 항목(설비 6, 계약 1, 비품 1, 교육 1)</td></tr>
+    <tr class="tall"><th>목적</th><td id="gGoal" class="num"></td></tr>
+    <tr><th>결재</th><td class="num">2026. 12. 8. 예산 조정 회의에서 받음</td></tr>
+  </table>
+  <p id="ask">한도는 회의에서 정하시면 됩니다. 한도 안에서 뺄 항목을 고르시면, 빼는 항목마다 잃는 것이 품의서에 함께 적힙니다.</p>
+  <div id="gistfoot">
+    <p id="fic">이 덱의 회사와 사람, 숫자는 모두 지어낸 예시입니다.</p>
+    <button type="button" id="to2" class="btn go" data-next>아홉 항목 보기</button>
+  </div>
+</section>
+
+<section id="claims" class="box">
+  <h2>2026년 소비자 이물 클레임 7건</h2>
+  <div id="views">
+    <button type="button" id="vNow" class="btn" aria-pressed="true">2026년 그대로</button>
+    <button type="button" id="vPlan" class="btn" aria-pressed="false">원안대로 집행하면</button>
+  </div>
+  <div id="big" class="num"></div>
+  <div id="tiles"></div>
+  <div id="kd"></div>
+</section>
+
+<footer class="doc-foot">
+  <span>품질관리팀 서식 제7호(예산 품의)</span>
+  <span>- 1 -</span>
+  <span>210㎜×297㎜</span>
+</footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var c0 = D14.calc(D14.FULL, D14.CAPMAX);
+document.getElementById("gAmt").textContent = D14.gum(D14.TOTAL);
+document.getElementById("gGoal").textContent = "2026년 소비자 이물 클레임 " + D14.CLAIMS.length + "건의 원인 가운데 " + c0.stop + "건을 막음(" + D14.CLAIMS.length + "건 → " + c0.left.length + "건)";
+
+var tilesEl = document.getElementById("tiles");
+D14.CLAIMS.forEach(function (cl) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "krow";
+  b.id = "k" + cl.no;
+  b.setAttribute("data-s", cl.by ? "stop" : "out");
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML =
+    '<span class="km num">' + D14.CIRC.charAt(cl.no - 1) + ' ' + cl.mon + '월</span>' +
+    '<span class="ki">' + cl.item + '</span>' +
+    '<span class="kw">' + cl.what + '</span>' +
+    '<span class="tag" hidden>' + (cl.by ? ("막음 · " + cl.by + "번") : "남음") + '</span>';
+  tilesEl.appendChild(b);
+});
+
+var S = { view: "now", pick: 0 };
+
+function render() {
+  document.documentElement.setAttribute("data-view", S.view);
+  document.getElementById("vNow").setAttribute("aria-pressed", S.view === "now" ? "true" : "false");
+  document.getElementById("vPlan").setAttribute("aria-pressed", S.view === "plan" ? "true" : "false");
+
+  var big = document.getElementById("big");
+  if (S.view === "now") {
+    big.innerHTML = '2026년 한 해 <strong class="bn num">' + D14.CLAIMS.length + '</strong>건';
+  } else {
+    big.innerHTML = '원안대로 집행하면 <strong class="bn num">' + D14.CLAIMS.length + '</strong>건 → <strong class="bn num">' + c0.left.length + '</strong>건 (막는 원인 <strong class="num">' + c0.stop + '</strong>건)';
+  }
+
+  D14.CLAIMS.forEach(function (cl) {
+    var b = document.getElementById("k" + cl.no);
+    b.setAttribute("aria-pressed", S.pick === cl.no ? "true" : "false");
+    b.querySelector(".tag").hidden = S.view !== "plan";
+  });
+
+  var kd = document.getElementById("kd");
+  if (S.pick === 0) {
+    kd.innerHTML = '<div class="hint">클레임을 누르면 원인과, 그것을 막는 항목이 나옵니다.</div>';
+  } else {
+    var cl = D14.CLAIMS[S.pick - 1];
+    var l1 = D14.CIRC.charAt(cl.no - 1) + " " + cl.mon + "월 " + cl.item + " · " + cl.what;
+    var l2 = "원인: " + cl.why;
+    var l3 = cl.by ? ('<div>막는 항목: ' + cl.by + '번 ' + D14.short(cl.by) + '</div>') : ('<div class="red">남는 까닭: ' + cl.off + '</div>');
+    kd.innerHTML = '<div class="kd1">' + l1 + '</div><div>' + l2 + '</div>' + l3;
+  }
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target && e.target.closest ? e.target.closest("button") : null;
+  if (!b || b.disabled) { return; }
+  var id = b.id || "";
+  if (id === "vNow") { S.view = "now"; render(); b.blur(); return; }
+  if (id === "vPlan") { S.view = "plan"; render(); b.blur(); return; }
+  var m = /^k([1-7])$/.exec(id);
+  if (m) {
+    var n = Number(m[1]);
+    S.pick = S.pick === n ? 0 : n;
+    render();
+    b.blur();
+  }
+});
+
+D14.probe = function () {
+  return "view=" + S.view + ";pick=" + S.pick + ";stop=" + c0.stop + ";out=" + c0.left.length;
+};
+
+D14.go = function (spec) {
+  var o = D14.spec(spec);
+  if (o.view === "now" || o.view === "plan") { S.view = o.view; }
+  if (o.pick !== undefined) {
+    var p = Number(o.pick);
+    if (p >= 0 && p <= 7) { S.pick = p; }
+  }
+  render();
+  return D14.probe();
+};
+
+D14.fit = function () {
+  var sels = "h1, .doc-head span, #gt th, #gAmt, #fic, #to2, #views .btn, #big, .krow .km, .krow .ki, .krow .kw, .krow .tag";
+  var ov = [].filter.call(document.querySelectorAll(sels), function (e) {
+    return e.getClientRects().length > 0 && e.scrollWidth > e.clientWidth + 1;
+  }).length;
+  var kd = document.getElementById("kd");
+  var kdRem = kd.clientHeight - kd.scrollHeight;
+  var askGap = Math.round(document.getElementById("gistfoot").getBoundingClientRect().top - document.getElementById("ask").getBoundingClientRect().bottom);
+  return ov + "/" + kdRem + "/" + askGap;
+};
+
+render();
+PH.onShow(render);
+if (document.documentElement.getAttribute("data-start")) {
+  D14.go(document.documentElement.getAttribute("data-start"));
+}
+</script>
+</body>
+</html>

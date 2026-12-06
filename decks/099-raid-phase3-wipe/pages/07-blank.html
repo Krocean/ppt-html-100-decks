@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>새 배치 돌려 보기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .hdr { height: 66px; margin-bottom: 8px; }
+  .ctrl-bar { display: flex; align-items: center; justify-content: space-between; height: 44px; margin-bottom: 8px; gap: 10px; }
+  .ctrl-grp { display: flex; align-items: center; gap: 8px; }
+  .mid-row { display: flex; gap: 16px; height: 326px; margin-bottom: 8px; }
+  .mid-left { width: 390px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; }
+  .boss-bar { display: flex; align-items: center; gap: 10px; height: 28px; }
+  .boss-bar .b-lbl { font-weight: 700; color: var(--r-danger); white-space: nowrap; }
+  .boss-bar .b-pct { font-weight: 900; color: var(--r-gold); min-width: 62px; text-align: right; white-space: nowrap; }
+  .arena-wrap { width: 390px; height: 294px; }
+  .arena-stamp {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    padding: 8px 20px; font-size: 22px; font-weight: 900; line-height: 1.25; white-space: nowrap;
+    border: 3px solid var(--r-danger); background: rgba(61, 21, 34, 0.94); color: #ffffff;
+    box-shadow: 4px 4px 0 #05070d; pointer-events: none; display: none;
+  }
+  .arena-stamp.is-wipe { display: block; border-color: var(--r-danger); background: rgba(61, 21, 34, 0.94); }
+  .arena-stamp.is-clear { display: block; border-color: var(--r-safe); background: rgba(16, 51, 36, 0.94); color: #bbf7d0; }
+
+  .mid-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .play-bar { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 10px; }
+  .play-bar .p-grp { display: flex; align-items: center; gap: 6px; }
+  .cur-time { font-size: 20px; font-weight: 900; color: var(--r-gold); min-width: 58px; text-align: center; }
+
+  .hp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; height: 274px; }
+  .hp-card {
+    background: var(--r-panel); border: 2px solid var(--r-border); padding: 6px 10px;
+    display: flex; flex-direction: column; justify-content: space-between; height: 62px;
+  }
+  .hp-card.is-dead { background: #261019; border-color: var(--r-danger); }
+  .hp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .hp-name { font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .hp-idx {
+    display: inline-block; width: 24px; height: 24px; line-height: 22px; text-align: center;
+    font-weight: 900; color: #0d111d; border: 1px solid #080b14;
+  }
+  .hp-val { font-weight: 700; color: var(--r-ink-sub); white-space: nowrap; }
+  .hp-card.is-dead .hp-val { color: var(--r-danger); font-weight: 900; }
+  .hp-card .bar-track { height: 14px; }
+
+  .tl-box { height: 210px; padding: 8px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tl-head { display: flex; align-items: center; height: 26px; }
+  .tl-lbl-col { width: 196px; flex-shrink: 0; font-weight: 700; color: var(--r-cyan); white-space: nowrap; }
+  .tl-ruler {
+    position: relative; width: 828px; height: 26px; flex-shrink: 0;
+    border-bottom: 2px solid var(--r-border-hi); cursor: pointer; touch-action: none;
+  }
+  .tl-tick { position: absolute; top: 0; font-size: 18px; color: var(--r-ink-sub); transform: translateX(-50%); white-space: nowrap; }
+  .tl-tick.is-left { transform: none; }
+  .tl-tick.is-right { transform: translateX(-100%); }
+  .tl-adj-col { flex: 1; text-align: center; font-weight: 700; color: var(--r-gold); white-space: nowrap; }
+
+  .tl-body { display: flex; gap: 10px; align-items: stretch; }
+  .tl-tracks { position: relative; width: 1024px; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; }
+  .tl-row { display: flex; align-items: center; height: 38px; }
+  .tl-name { width: 196px; flex-shrink: 0; font-weight: 700; white-space: nowrap; padding-right: 8px; }
+  .tl-lane {
+    position: relative; width: 828px; height: 36px; flex-shrink: 0;
+    background: #0b0f1b; border: 2px solid var(--r-border); overflow: hidden;
+  }
+  .bell-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--r-gold); pointer-events: none; z-index: 1; }
+  .bell-line.is-b2 { width: 3px; background: var(--r-danger); }
+  .play-head { position: absolute; top: 0; bottom: 0; width: 3px; background: #ffffff; pointer-events: none; z-index: 4; }
+
+  .cd-bar { position: absolute; top: 5px; bottom: 5px; pointer-events: none; z-index: 1; }
+  .sk-blk {
+    position: absolute; top: 2px; bottom: 2px; z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; color: #0d111d;
+    border: 2px solid #080b14; cursor: grab; touch-action: none; user-select: none;
+    white-space: nowrap;
+  }
+  .sk-blk.is-sel { border: 3px solid #ffffff; outline: 2px solid var(--r-gold); outline-offset: -1px; z-index: 5; }
+  .sk-s1 { background: var(--r-cyan); }
+  .sk-s2 { background: var(--r-safe); }
+  .sk-s3 { background: var(--r-violet); }
+
+  .tl-side {
+    flex: 1; background: var(--r-panel2); border: 2px solid var(--r-border);
+    padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  }
+  .tl-side .sel-name { font-weight: 900; color: var(--r-gold); white-space: nowrap; }
+  .tl-side .adj-btns { display: flex; gap: 6px; width: 100%; justify-content: center; }
+  .tl-side button { padding: 5px 10px; }
+
+  .tl-foot { display: flex; justify-content: space-between; align-items: center; height: 24px; }
+  .tl-cov { color: var(--r-ink-sub); white-space: nowrap; }
+  .tl-conf { font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="hdr" data-box>
+    <div class="hdr-left">
+      <div class="stage-tag">STAGE 07 · 새 배치 돌려 보기</div>
+      <h1 data-clip>보호막과 자리를 고쳐 다시 돌리면 4분 12초 전멸이 사라진다</h1>
+    </div>
+    <div class="stage-idx" data-decor="micro">07 / 09</div>
+  </header>
+
+  <div class="ctrl-bar" data-box>
+    <div class="ctrl-grp">
+      <button type="button" id="pre-last" data-clip>지난주 배치</button>
+      <button type="button" id="pre-fix4" data-clip>수정 배치(4공격)</button>
+      <button type="button" id="pre-fixs" data-clip>수정 배치(지원)</button>
+    </div>
+    <div id="verdict-pill" class="badge badge-danger num" data-clip>예측: 4:12 전멸 (생존 2/8)</div>
+    <div class="ctrl-grp">
+      <button type="button" id="btn-confirm" class="btn-gold" data-clip>이번 주 작전 확정</button>
+      <button type="button" id="btn-reset7" data-clip>초기화</button>
+    </div>
+  </div>
+
+  <div class="mid-row" data-box>
+    <div class="mid-left">
+      <div class="boss-bar">
+        <span class="b-lbl">종지기</span>
+        <div class="bar-track" style="flex:1;height:20px;"><div id="boss-fill" class="bar-fill c-danger"></div></div>
+        <span id="boss-pct" class="b-pct num">30.0%</span>
+      </div>
+      <div class="arena-wrap">
+        <canvas id="arena7" class="arena-canvas" width="192" height="144" style="width:384px;height:288px;"></canvas>
+        <div id="arena-stamp" class="arena-stamp num">4:12 전멸</div>
+      </div>
+    </div>
+
+    <div class="mid-right">
+      <div class="play-bar px-box">
+        <div class="p-grp">
+          <button type="button" id="btn-play" class="btn-safe" data-clip>재생</button>
+          <button type="button" id="btn-rst" data-clip>처음</button>
+          <button type="button" id="btn-spd" class="num" data-clip>2×</button>
+          <button type="button" id="btn-j42" class="num" data-clip>4:12</button>
+          <span id="cur-t" class="cur-time num">3:30</span>
+        </div>
+        <div class="p-grp">
+          <button type="button" id="tog-pos" data-clip>산개: 지난주</button>
+          <button type="button" id="tog-comp" data-clip>유진: 공격</button>
+        </div>
+      </div>
+      <div id="hp-grid" class="hp-grid"></div>
+    </div>
+  </div>
+
+  <div class="tl-box px-box" data-box>
+    <div class="tl-head">
+      <div class="tl-lbl-col">방어기 블록 (끌어 이동)</div>
+      <div id="tl-ruler" class="tl-ruler num">
+        <span class="tl-tick is-left" style="left:0%">3:30</span>
+        <span class="tl-tick" style="left:13.33%">3:42</span>
+        <span class="tl-tick" style="left:31.11%">3:58</span>
+        <span class="tl-tick" style="left:46.67%;color:var(--r-danger);font-weight:900;">4:12</span>
+        <span class="tl-tick" style="left:64.44%">4:28</span>
+        <span class="tl-tick" style="left:80%">4:42</span>
+        <span class="tl-tick is-right" style="left:100%">5:00</span>
+      </div>
+      <div class="tl-adj-col">선택 미세 조정</div>
+    </div>
+
+    <div class="tl-body">
+      <div class="tl-tracks">
+        <div class="tl-row">
+          <div class="tl-name" style="color:var(--r-cyan);">도윤 철벽(-40%)</div>
+          <div class="tl-lane" data-lane="s1">
+            <div class="bell-line" style="left:13.33%"></div>
+            <div class="bell-line is-b2" style="left:46.67%"></div>
+            <div class="bell-line" style="left:80%"></div>
+            <div id="cd-s1" class="cd-bar cd-hatch"></div>
+            <div id="blk-s1" class="sk-blk sk-s1 num" data-sk="s1">3:40</div>
+            <div class="play-head" data-ph></div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-name" style="color:var(--r-safe);">서연 수호(-35%)</div>
+          <div class="tl-lane" data-lane="s2">
+            <div class="bell-line" style="left:13.33%"></div>
+            <div class="bell-line is-b2" style="left:46.67%"></div>
+            <div class="bell-line" style="left:80%"></div>
+            <div id="cd-s2" class="cd-bar cd-hatch"></div>
+            <div id="blk-s2" class="sk-blk sk-s2 num" data-sk="s2">3:41</div>
+            <div class="play-head" data-ph></div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-name" style="color:var(--r-violet);">지아 방벽(-30%)</div>
+          <div class="tl-lane" data-lane="s3">
+            <div class="bell-line" style="left:13.33%"></div>
+            <div class="bell-line is-b2" style="left:46.67%"></div>
+            <div class="bell-line" style="left:80%"></div>
+            <div id="cd-s3" class="cd-bar cd-hatch"></div>
+            <div id="blk-s3" class="sk-blk sk-s3 num" data-sk="s3">4:38</div>
+            <div class="play-head" data-ph></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-side">
+        <div id="sel-name" class="sel-name" data-clip>서연 수호</div>
+        <div id="sel-time" class="num" style="font-weight:900;font-size:20px;">3:41</div>
+        <div class="adj-btns">
+          <button type="button" id="adj-m2" class="num">-2초</button>
+          <button type="button" id="adj-p2" class="num">+2초</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-foot">
+      <div id="tl-cov" class="tl-cov num" data-clip>1종: 도윤+서연 · 2종: 없음(위험) · 3종: 지아</div>
+      <div id="tl-conf" class="tl-conf" style="color:var(--r-ink-sub);" data-clip>미확정</div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var R = window.R99;
+var kept7 = PH.kept("plan7", null);
+var S = {
+  s1: kept7 ? kept7.s1 : 10,
+  s2: kept7 ? kept7.s2 : 11,
+  s3: kept7 ? kept7.s3 : 68,
+  pos: kept7 && kept7.pos ? R.clone(kept7.pos) : R.clone(R.LAST_POS),
+  comp: kept7 && kept7.comp === "3dps1sup" ? "3dps1sup" : "4dps",
+  confirmed: kept7 ? !!kept7.confirmed : false,
+  override: kept7 ? !!kept7.override : false,
+  sel: "s2",
+  t: 0,
+  playing: false,
+  speed: 2
+};
+
+var SIM = null;
+var canvas = document.getElementById("arena7");
+var hpCards = [];
+
+(function buildHpCards() {
+  var grid = document.getElementById("hp-grid");
+  for (var i = 0; i < 8; i++) {
+    var m = R.MEMBERS[i];
+    var card = document.createElement("div");
+    card.className = "hp-card";
+    card.innerHTML =
+      '<div class="hp-top">' +
+        '<span class="hp-name"><span class="hp-idx num" style="background:' + m.color + '">' + (i + 1) + '</span><span>' + m.name + '</span><span class="m-role" style="color:var(--r-ink-sub);font-weight:400;">' + m.role + '</span></span>' +
+        '<span class="hp-val num" data-clip>12,000</span>' +
+      '</div>' +
+      '<div class="bar-track"><div class="bar-fill c-safe"></div></div>';
+    grid.appendChild(card);
+    hpCards.push({
+      card: card,
+      idx: card.querySelector(".hp-idx"),
+      role: card.querySelector(".m-role"),
+      val: card.querySelector(".hp-val"),
+      fill: card.querySelector(".bar-fill")
+    });
+  }
+})();
+
+function savePlan(markOverride) {
+  if (markOverride) { S.override = true; }
+  var payload = {
+    s1: S.s1, s2: S.s2, s3: S.s3,
+    pos: R.clone(S.pos), comp: S.comp,
+    confirmed: S.confirmed, override: S.override
+  };
+  PH.keep("plan7", payload);
+  R.mergePlan({
+    s1: S.s1, s2: S.s2, s3: S.s3,
+    pos: R.clone(S.pos), comp: S.comp,
+    confirmed: S.confirmed
+  });
+}
+
+function pullFromShared() {
+  if (S.override) { return; }
+  var p = R.getPlan();
+  if (p.touched) {
+    S.s1 = p.s1; S.s2 = p.s2; S.s3 = p.s3;
+    S.pos = R.clone(p.pos); S.comp = p.comp;
+    S.confirmed = p.confirmed;
+  }
+}
+
+function recompute() {
+  SIM = R.sim(S);
+  if (S.t > SIM.endT) { S.t = SIM.endT; }
+}
+
+function renderFrameOnly() {
+  var tInt = R.clamp(Math.floor(S.t), 0, 90);
+  var fr = SIM.frames[tInt];
+  document.getElementById("cur-t").textContent = R.fmtT(tInt);
+  document.getElementById("boss-pct").textContent = fr.bossPct.toFixed(1) + "%";
+  document.getElementById("boss-fill").style.transform = "scaleX(" + (fr.bossHp / 360000).toFixed(4) + ")";
+
+  for (var i = 0; i < 8; i++) {
+    var m = R.MEMBERS[i];
+    var hc = hpCards[i];
+    var curHp = fr.hp[i];
+    var alive = fr.alive[i];
+    var isSup = (S.comp === "3dps1sup" && m.id === "p8");
+    hc.role.textContent = isSup ? "지원" : m.role;
+    hc.idx.style.background = isSup ? "#c084fc" : m.color;
+    hc.card.className = "hp-card" + (alive ? "" : " is-dead");
+    hc.val.textContent = alive ? (R.fmtNum(curHp) + " / " + R.fmtNum(m.maxHp)) : "사망 (0)";
+    var ratio = curHp / m.maxHp;
+    hc.fill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    hc.fill.className = "bar-fill " + (!alive ? "c-danger" : (ratio < 0.35 ? "c-danger" : (ratio < 0.65 ? "c-amber" : "c-safe")));
+  }
+
+  var pctLeft = (S.t / 90 * 100).toFixed(2) + "%";
+  var heads = document.querySelectorAll("[data-ph]");
+  for (var h = 0; h < heads.length; h++) { heads[h].style.left = pctLeft; }
+
+  var stamp = document.getElementById("arena-stamp");
+  if (fr.status === "wipe") {
+    stamp.className = "arena-stamp is-wipe num";
+    stamp.textContent = R.fmtT(SIM.endT) + " 공대 전멸";
+  } else if (fr.status === "clear") {
+    stamp.className = "arena-stamp is-clear num";
+    stamp.textContent = R.fmtT(SIM.endT) + " 종지기 처치";
+  } else if (fr.status === "enrage") {
+    stamp.className = "arena-stamp is-wipe num";
+    stamp.textContent = "5:00 광폭화 전멸";
+  } else {
+    stamp.className = "arena-stamp";
+  }
+
+  R.drawArena(canvas, SIM, S.t, {});
+}
+
+function render() {
+  recompute();
+  var vp = document.getElementById("verdict-pill");
+  if (SIM.status === "clear") {
+    vp.className = "badge badge-safe num";
+    vp.textContent = SIM.aliveAtEnd === 8
+      ? ("예측: " + R.fmtT(SIM.endT) + " 처치 (전원 생존 · 최저 " + R.fmtNum(SIM.minHpAll) + ")")
+      : ("예측: " + R.fmtT(SIM.endT) + " 처치 (생존 " + SIM.aliveAtEnd + "/8)");
+  } else if (SIM.status === "enrage") {
+    vp.className = "badge badge-danger num";
+    vp.textContent = "예측: 5:00 광폭화 전멸";
+  } else {
+    vp.className = "badge badge-danger num";
+    vp.textContent = "예측: " + R.fmtT(SIM.endT) + " 전멸 (생존 " + SIM.aliveAtEnd + "/8)";
+  }
+
+  var hits = R.hitCount(S.pos);
+  var tp = document.getElementById("tog-pos");
+  tp.textContent = hits === 0 ? "산개: 안전(0피격)" : ("산개: 피격 " + hits + "명");
+  tp.className = hits === 0 ? "btn-safe" : "btn-danger";
+
+  var tc = document.getElementById("tog-comp");
+  tc.textContent = S.comp === "3dps1sup" ? "유진: 지원(-15%)" : "유진: 공격(880)";
+  tc.className = S.comp === "3dps1sup" ? "btn-on" : "";
+
+  var playBtn = document.getElementById("btn-play");
+  playBtn.textContent = S.playing ? "멈춤" : (S.t >= SIM.endT ? "다시 재생" : "재생");
+  document.getElementById("btn-spd").textContent = S.speed + "×";
+
+  /* Preset highlights */
+  var isLast = (S.s1 === 10 && S.s2 === 11 && S.s3 === 68 && hits === 4 && S.comp === "4dps");
+  var isFix4 = (S.s1 === 10 && S.s2 === 38 && S.s3 === 68 && hits === 0 && S.comp === "4dps");
+  var isFixs = (S.s1 === 10 && S.s2 === 38 && S.s3 === 68 && hits === 0 && S.comp === "3dps1sup");
+  document.getElementById("pre-last").className = isLast ? "btn-on" : "";
+  document.getElementById("pre-fix4").className = isFix4 ? "btn-on" : "";
+  document.getElementById("pre-fixs").className = isFixs ? "btn-on" : "";
+
+  /* Skill blocks & cooldown hatch bars */
+  var defs = [
+    { key: "s1", cd: 45, label: "도윤 철벽" },
+    { key: "s2", cd: 40, label: "서연 수호" },
+    { key: "s3", cd: 30, label: "지아 방벽" }
+  ];
+  for (var d = 0; d < defs.length; d++) {
+    var df = defs[d];
+    var st = S[df.key];
+    var blk = document.getElementById("blk-" + df.key);
+    blk.style.left = (st / 90 * 100).toFixed(2) + "%";
+    blk.style.width = (8 / 90 * 100).toFixed(2) + "%";
+    blk.textContent = R.fmtT(st);
+    blk.className = "sk-blk sk-" + df.key + " num" + (S.sel === df.key ? " is-sel" : "");
+    var cdEl = document.getElementById("cd-" + df.key);
+    var cdStart = st + 8;
+    var cdDur = Math.max(0, Math.min(90 - cdStart, df.cd - 8));
+    cdEl.style.left = (cdStart / 90 * 100).toFixed(2) + "%";
+    cdEl.style.width = (cdDur / 90 * 100).toFixed(2) + "%";
+    if (S.sel === df.key) {
+      document.getElementById("sel-name").textContent = df.label;
+      document.getElementById("sel-time").textContent = R.fmtT(st);
+    }
+  }
+
+  /* Bell coverage footer */
+  var b1 = R.bellEval(S, 12), b2 = R.bellEval(S, 42), b3 = R.bellEval(S, 72);
+  function bStr(b) { return b.active.length ? b.active.join("+") : "없음(위험)"; }
+  document.getElementById("tl-cov").textContent =
+    "1종(3:42): " + bStr(b1) + "  ·  2종(4:12): " + bStr(b2) + "  ·  3종(4:42): " + bStr(b3);
+
+  var cf = document.getElementById("tl-conf");
+  var cbtn = document.getElementById("btn-confirm");
+  if (S.confirmed) {
+    cf.textContent = "이번 주 작전 확정됨 (8·9장 반영)";
+    cf.style.color = "var(--r-safe)";
+    cbtn.textContent = "확정됨 · 다시 저장";
+  } else {
+    cf.textContent = "미확정 (확정 시 8·9장에 반영)";
+    cf.style.color = "var(--r-ink-sub)";
+    cbtn.textContent = "이번 주 작전 확정";
+  }
+
+  renderFrameOnly();
+}
+
+/* Presets & Buttons */
+document.getElementById("pre-last").addEventListener("click", function () {
+  S.s1 = 10; S.s2 = 11; S.s3 = 68; S.pos = R.clone(R.LAST_POS); S.comp = "4dps";
+  S.playing = false; S.t = 0; S.confirmed = false; savePlan(true); render();
+});
+document.getElementById("pre-fix4").addEventListener("click", function () {
+  S.s1 = 10; S.s2 = 38; S.s3 = 68; S.pos = R.clone(R.SAFE_POS); S.comp = "4dps";
+  S.playing = false; S.t = 0; savePlan(true); render();
+});
+document.getElementById("pre-fixs").addEventListener("click", function () {
+  S.s1 = 10; S.s2 = 38; S.s3 = 68; S.pos = R.clone(R.SAFE_POS); S.comp = "3dps1sup";
+  S.playing = false; S.t = 0; savePlan(true); render();
+});
+document.getElementById("btn-confirm").addEventListener("click", function () {
+  S.confirmed = true; savePlan(true); render();
+});
+document.getElementById("btn-reset7").addEventListener("click", function () {
+  S.s1 = 10; S.s2 = 11; S.s3 = 68; S.pos = R.clone(R.LAST_POS); S.comp = "4dps";
+  S.confirmed = false; S.override = false; S.playing = false; S.t = 0;
+  PH.keep("plan7", null); R.shDel("plan"); render();
+});
+
+document.getElementById("tog-pos").addEventListener("click", function () {
+  S.pos = R.hitCount(S.pos) > 0 ? R.clone(R.SAFE_POS) : R.clone(R.LAST_POS);
+  S.playing = false; savePlan(true); render();
+});
+document.getElementById("tog-comp").addEventListener("click", function () {
+  S.comp = S.comp === "4dps" ? "3dps1sup" : "4dps";
+  S.playing = false; savePlan(true); render();
+});
+
+function togglePlay() {
+  if (S.playing) { S.playing = false; }
+  else {
+    if (S.t >= SIM.endT) { S.t = 0; }
+    S.playing = true;
+  }
+  render();
+}
+document.getElementById("btn-play").addEventListener("click", togglePlay);
+document.getElementById("btn-rst").addEventListener("click", function () { S.playing = false; S.t = 0; render(); });
+document.getElementById("btn-spd").addEventListener("click", function () { S.speed = S.speed === 2 ? 1 : 2; render(); });
+document.getElementById("btn-j42").addEventListener("click", function () { S.playing = false; S.t = Math.min(42, SIM.endT); render(); });
+
+function nudgeSel(delta) {
+  S[S.sel] = R.clamp(S[S.sel] + delta, 0, 82);
+  S.playing = false;
+  savePlan(true);
+  render();
+}
+document.getElementById("adj-m2").addEventListener("click", function () { nudgeSel(-2); });
+document.getElementById("adj-p2").addEventListener("click", function () { nudgeSel(2); });
+
+/* Dragging skill blocks (4px capture threshold per deck-rules.md sec 5) */
+var drag = null;
+function bindBlockDrag(el) {
+  el.addEventListener("pointerdown", function (e) {
+    var lane = el.parentElement;
+    drag = {
+      el: el, key: el.getAttribute("data-sk"),
+      startX: e.clientX, startVal: S[el.getAttribute("data-sk")],
+      laneW: lane.getBoundingClientRect().width || 828,
+      moved: false, pid: e.pointerId
+    };
+  });
+  el.addEventListener("pointermove", function (e) {
+    if (!drag || drag.el !== el) { return; }
+    var dx = e.clientX - drag.startX;
+    if (!drag.moved && Math.abs(dx) > 4) {
+      drag.moved = true;
+      S.sel = drag.key;
+      S.playing = false;
+      try { el.setPointerCapture(drag.pid); } catch (_) { }
+    }
+    if (drag.moved) {
+      var dSec = Math.round((dx / drag.laneW) * 90 / 2) * 2;
+      S[drag.key] = R.clamp(drag.startVal + dSec, 0, 82);
+      render();
+    }
+  });
+  function endDrag() {
+    if (!drag || drag.el !== el) { return; }
+    var wasMoved = drag.moved;
+    S.sel = drag.key;
+    drag = null;
+    if (wasMoved) { savePlan(true); }
+    render();
+  }
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", endDrag);
+}
+bindBlockDrag(document.getElementById("blk-s1"));
+bindBlockDrag(document.getElementById("blk-s2"));
+bindBlockDrag(document.getElementById("blk-s3"));
+
+/* Timeline ruler scrub */
+var ruler = document.getElementById("tl-ruler");
+var rDrag = false;
+function scrubAt(clientX) {
+  var rect = ruler.getBoundingClientRect();
+  var frac = R.clamp((clientX - rect.left) / (rect.width || 828), 0, 1);
+  S.playing = false;
+  S.t = Math.min(Math.round(frac * 90), SIM.endT);
+  render();
+}
+ruler.addEventListener("pointerdown", function (e) {
+  rDrag = true;
+  try { ruler.setPointerCapture(e.pointerId); } catch (_) { }
+  scrubAt(e.clientX);
+});
+ruler.addEventListener("pointermove", function (e) { if (rDrag) { scrubAt(e.clientX); } });
+ruler.addEventListener("pointerup", function () { rDrag = false; });
+ruler.addEventListener("pointercancel", function () { rDrag = false; });
+
+/* Keyboard shortcuts (p=play/pause, r=rewind; never touch Arrow/Esc) */
+document.addEventListener("keydown", function (e) {
+  var t = e.target;
+  if (t && t.closest && t.closest("input, textarea, [contenteditable]")) { return; }
+  if (e.key === "p" || e.key === "P") { togglePlay(); e.preventDefault(); }
+  else if (e.key === "r" || e.key === "R") { S.playing = false; S.t = 0; render(); e.preventDefault(); }
+}, true);
+
+PH.loop(function (t, dt) {
+  if (!S.playing) { return; }
+  S.t += (dt / 1000) * S.speed;
+  if (S.t >= SIM.endT) {
+    S.t = SIM.endT;
+    S.playing = false;
+    render();
+  } else {
+    renderFrameOnly();
+  }
+});
+
+PH.onShow(function () {
+  pullFromShared();
+  render();
+});
+PH.onHide(function () {
+  if (S.playing) { S.playing = false; render(); }
+});
+
+/* Initial synchronous render */
+pullFromShared();
+render();
+</script>
+</body>
+</html>

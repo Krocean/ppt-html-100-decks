@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>출퇴근 관리: 기록이 말하게 하기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .table-wrap {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .msg-preview {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line2);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .msg-preview.is-alert {
+    border-color: var(--c-accent);
+    background: var(--c-picked);
+  }
+
+  .msg-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-accent-tx);
+  }
+
+  .msg-body {
+    font-size: 19px;
+    color: var(--c-ink);
+    line-height: 1.4;
+  }
+
+  .msg-sub {
+    font-size: 18px;
+    color: var(--c-ink2);
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 04 · 출퇴근</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 04</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">다음 고민 (7장) →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“지각을 따지면 사이가 틀어진다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">사람이 지적하지 않고 매장 위치 출퇴근 기록이 말합니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">구두 지적 → 기록 확인</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stage-head">
+        <div class="stage-actions" id="tol-chips">
+          <button type="button" class="btn-chip" data-tol="0">정시 기준 (0분)</button>
+          <button type="button" class="btn-chip is-on" data-tol="5">5분 여유</button>
+          <button type="button" class="btn-chip" data-tol="10">10분 여유</button>
+        </div>
+        <div class="stage-actions">
+          <span id="s6-sum" class="pill pill-accent tnum">정상 3건 · 확인 필요 2건</span>
+          <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table tnum">
+          <thead>
+            <tr>
+              <th>직원</th>
+              <th>근무</th>
+              <th>예정</th>
+              <th>기록</th>
+              <th>차이</th>
+              <th>판정</th>
+            </tr>
+          </thead>
+          <tbody id="s6-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="s6-preview" class="msg-preview">
+        <span class="msg-lbl" id="s6-msg-lbl">자동 확인 알림 미리보기</span>
+        <div class="msg-body" id="s6-msg-body">위 표에서 ‘확인 필요’ 줄을 누르면 직원에게 가는 안내 문구를 볼 수 있습니다.</div>
+        <div class="msg-sub" id="s6-msg-sub">점장이 직접 말을 꺼내지 않아도 기록 확인 절차로 깔끔하게 정리됩니다.</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var LOGS = [
+  { id: "l1", name: "김도윤", day: "월", sIdx: 0, plan: "07:00", actual: "06:58", diff: -2 },
+  { id: "l2", name: "박서연", day: "화", sIdx: 0, plan: "07:00", actual: "07:03", diff: 3 },
+  { id: "l3", name: "이준호", day: "수", sIdx: 1, plan: "15:00", actual: "15:08", diff: 8 },
+  { id: "l4", name: "정민우", day: "목", sIdx: 1, plan: "15:00", actual: "15:14", diff: 14 },
+  { id: "l5", name: "송채린", day: "금", sIdx: 0, plan: "07:00", actual: "07:00", diff: 0 }
+];
+
+var S = { tol: 5, selId: "", lateCount: 2, okCount: 3 };
+var ansFrame = D21.mountAnswerChrome("t04", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && typeof k.tol === "number") {
+      S.tol = k.tol;
+      S.selId = k.selId || "";
+    }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { tol: S.tol, selId: S.selId }); } catch (e) {}
+}
+
+function render() {
+  var ctx = ansFrame.sync();
+  var shifts = ctx.ind.shifts;
+  var late = 0;
+  var ok = 0;
+
+  var chips = document.querySelectorAll("#tol-chips button[data-tol]");
+  for (var c = 0; c < chips.length; c++) {
+    var on = Number(chips[c].getAttribute("data-tol")) === S.tol;
+    chips[c].className = on ? "btn-chip is-on" : "btn-chip";
+  }
+
+  var rowsHtml = "";
+  var selLog = null;
+  for (var i = 0; i < LOGS.length; i++) {
+    var r = LOGS[i];
+    var isLate = r.diff > S.tol;
+    if (isLate) { late++; } else { ok++; }
+    if (r.id === S.selId) { selLog = { log: r, isLate: isLate }; }
+    var diffTxt = r.diff > 0 ? ("+" + r.diff + "분") : (r.diff + "분");
+    var badge = isLate ? '<span class="pill pill-rose">확인 필요</span>' : '<span class="pill pill-teal">정상</span>';
+    rowsHtml += '<tr class="is-click' + (r.id === S.selId ? " is-sel" : "") + '" data-log="' + r.id + '">'
+      + '<td><strong>' + r.name + '</strong></td>'
+      + '<td>' + r.day + ' ' + shifts[r.sIdx] + '</td>'
+      + '<td>' + r.plan + '</td>'
+      + '<td>' + r.actual + '</td>'
+      + '<td>' + diffTxt + '</td>'
+      + '<td>' + badge + '</td>'
+      + '</tr>';
+  }
+  S.lateCount = late;
+  S.okCount = ok;
+
+  document.getElementById("s6-tbody").innerHTML = rowsHtml;
+  document.getElementById("s6-sum").textContent = "정상 " + ok + "건 · 확인 필요 " + late + "건";
+
+  var pv = document.getElementById("s6-preview");
+  var lbl = document.getElementById("s6-msg-lbl");
+  var body = document.getElementById("s6-msg-body");
+  var sub = document.getElementById("s6-msg-sub");
+  if (selLog && selLog.isLate) {
+    pv.className = "msg-preview is-alert";
+    lbl.textContent = "자동 발송 확인 요청 · " + selLog.log.name;
+    body.textContent = "“" + selLog.log.name + "님, " + selLog.log.day + "요일 출근 기록(" + selLog.log.actual + ", 예정 대비 +" + selLog.log.diff + "분)을 확인해 주세요.”";
+    sub.textContent = "직원이 사유를 남기거나 기록을 확인하면 점장 화면에 자동으로 정리됩니다.";
+  } else if (selLog) {
+    pv.className = "msg-preview";
+    lbl.textContent = "정상 출근 기록 · " + selLog.log.name;
+    var tolTxt = S.tol === 0 ? "정시 기준(0분)" : (S.tol + "분 여유");
+    body.textContent = selLog.log.day + "요일 " + selLog.log.actual + " 출근으로 현재 기준(" + tolTxt + ") 안에 들어옵니다.";
+    sub.textContent = "별도 확인 알림을 보내지 않고 정상 근무로 집계됩니다.";
+  } else {
+    pv.className = "msg-preview";
+    lbl.textContent = "자동 확인 알림 미리보기";
+    body.textContent = "위 표에서 ‘확인 필요’ 줄을 누르면 직원에게 가는 안내 문구를 볼 수 있습니다.";
+    sub.textContent = "점장이 직접 말을 꺼내지 않아도 기록 확인 절차로 깔끔하게 정리됩니다.";
+  }
+}
+
+document.getElementById("tol-chips").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-tol]");
+  if (!b) { return; }
+  S.tol = Number(b.getAttribute("data-tol"));
+  saveDemo();
+  render();
+});
+
+document.getElementById("s6-tbody").addEventListener("click", function (e) {
+  var tr = e.target.closest("tr[data-log]");
+  if (!tr) { return; }
+  S.selId = tr.getAttribute("data-log");
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.tol = 5; S.selId = "";
+  try { PH.keep("demo", null); } catch (e) {}
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.probe = function () {
+  return "tol=" + S.tol + ";ok=" + S.okCount + ";late=" + S.lateCount + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.tol = 5; S.selId = "";
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

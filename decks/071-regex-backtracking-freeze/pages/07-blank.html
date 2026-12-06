@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>글자 하나가 갈림길을 두 갈래로 쪼개 2의 거듭제곱이 됩니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-bar {
+    flex: 0 0 60px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .dep-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .formula {
+    font-family: var(--ed-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ed-amber);
+    white-space: nowrap;
+  }
+  .tree-panel {
+    flex: 1 1 auto;
+    position: relative;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--ed-ink2);
+  }
+  .leg-items {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .leg-dot {
+    display: inline-block;
+    width: 14px;
+    height: 4px;
+    border-radius: 2px;
+    vertical-align: 4px;
+    margin-right: 6px;
+  }
+  .tree-canvas {
+    position: relative;
+    width: 1144px;
+    height: 316px;
+    margin: 0 auto;
+  }
+  .tree-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1144px;
+    height: 316px;
+    pointer-events: none;
+  }
+  .tree-nodes {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1144px;
+    height: 316px;
+  }
+  .t-node {
+    position: absolute;
+    height: 42px;
+    border-radius: 5px;
+    border: 1.5px solid var(--ed-border-hi);
+    background: var(--ed-bg);
+    color: var(--ed-ink);
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    padding: 0 8px;
+    transition: border-color 140ms ease-out, background-color 140ms ease-out;
+  }
+  .t-node.is-leaf {
+    cursor: pointer;
+    border-color: var(--ed-amber);
+    background: var(--ed-amber-bg);
+    color: var(--ed-amber);
+  }
+  .t-node.is-leaf:hover {
+    background: #3D2E14;
+  }
+  .t-node.is-path {
+    border-color: var(--ed-green);
+    background: var(--ed-green-bg);
+    color: var(--ed-green);
+  }
+  .t-node.is-dim {
+    border-color: #252E3B;
+    background: #11161E;
+    color: var(--ed-ink-muted);
+  }
+  .sum-bar {
+    flex: 0 0 74px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .scale-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    color: var(--ed-ink);
+  }
+  .scale-row b { color: var(--ed-red); }
+  .path-note {
+    font-size: 18px;
+    color: var(--ed-green);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">07-branching-tree.svg</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 07 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title">글자 하나가 갈림길을 두 갈래로 쪼개 <em>2의 거듭제곱</em>이 됩니다</h1>
+    <button type="button" class="btn btn-sm" id="btn-reset">처음으로</button>
+  </div>
+
+  <div class="ed-stage">
+    <div class="panel top-bar">
+      <div class="dep-group" id="dep-group">
+        <button type="button" class="btn btn-sm dep-btn" data-d="1">a 1개 (1갈래)</button>
+        <button type="button" class="btn btn-sm dep-btn" data-d="2">a 2개 (2갈래)</button>
+        <button type="button" class="btn btn-sm dep-btn" data-d="3">a 3개 (4갈래)</button>
+        <button type="button" class="btn btn-sm dep-btn" data-d="4">a 4개 (8갈래)</button>
+      </div>
+      <div class="formula" id="formula-txt">끝까지 검사하는 묶음 수 = 2^(3-1) = 4개</div>
+    </div>
+
+    <div class="panel tree-panel">
+      <div class="legend-row">
+        <div class="leg-items">
+          <span><i class="leg-dot" style="background:#56C2FF;"></i>왼쪽 가지: 안쪽 a+ 이어가기</span>
+          <span><i class="leg-dot" style="background:#F5A623;"></i>오른쪽 가지: 새 묶음 시작 (|)</span>
+        </div>
+        <span class="c-ink2">맨 아래 묶음을 눌러 경로를 강조해 보세요</span>
+      </div>
+
+      <div class="tree-canvas">
+        <svg class="tree-svg" id="tree-svg" viewBox="0 0 1144 316"></svg>
+        <div class="tree-nodes" id="tree-nodes"></div>
+      </div>
+    </div>
+
+    <div class="panel sum-bar">
+      <div class="scale-row" id="scale-row">
+        <span>n=4 → <b>8</b>갈래</span>
+        <span>n=10 → <b>512</b>갈래</span>
+        <span>n=20 → <b>524,288</b>갈래</span>
+        <span>n=27 → <b>67,108,864</b>갈래</span>
+      </div>
+      <div class="path-note" id="path-note"></div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>Pattern: ^(a+)+$</span>
+      <span>Partitions: 2^(n-1)</span>
+    </div>
+    <div class="ed-status-right">
+      <span>서도현 · 마루예약</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function clampD(v) {
+  var n = parseInt(v, 10);
+  if (isNaN(n) || n < 1 || n > 4) { return 3; }
+  return n;
+}
+
+var S = {
+  depth: clampD(PH.kept("depth", 3)),
+  focusLeaf: -1
+};
+
+var SVG_NS = "http://www.w3.org/2000/svg";
+var W = 1144;
+var LEVEL_Y = [10, 94, 178, 262];
+
+function buildTreeLevels(depth) {
+  var levels = [[{ label: "a", id: "0-0", parent: -1, branch: "" }]];
+  for (var lv = 1; lv < depth; lv++) {
+    var prev = levels[lv - 1];
+    var cur = [];
+    for (var i = 0; i < prev.length; i++) {
+      cur.push({ label: prev[i].label + "a", id: lv + "-" + (i * 2), parent: i, branch: "L" });
+      cur.push({ label: prev[i].label + "|a", id: lv + "-" + (i * 2 + 1), parent: i, branch: "R" });
+    }
+    levels.push(cur);
+  }
+  return levels;
+}
+
+function ancestorsOf(depth, leafIdx) {
+  var set = {};
+  if (leafIdx < 0) { return set; }
+  var idx = leafIdx;
+  for (var lv = depth - 1; lv >= 0; lv--) {
+    set[lv + "-" + idx] = true;
+    idx = Math.floor(idx / 2);
+  }
+  return set;
+}
+
+function render() {
+  var d = S.depth;
+  var leavesCount = Math.pow(2, d - 1);
+  if (S.focusLeaf >= leavesCount) { S.focusLeaf = -1; }
+
+  document.getElementById("formula-txt").textContent =
+    "끝까지 검사하는 묶음 수 = 2^(" + d + "-1) = " + leavesCount + "개";
+
+  var btns = document.querySelectorAll(".dep-btn");
+  for (var b = 0; b < btns.length; b++) {
+    var bd = parseInt(btns[b].getAttribute("data-d"), 10);
+    btns[b].className = bd === d ? "btn btn-sm dep-btn btn-on" : "btn btn-sm dep-btn";
+  }
+
+  var levels = buildTreeLevels(d);
+  var activeSet = ancestorsOf(d, S.focusLeaf);
+  var hasFocus = S.focusLeaf >= 0;
+
+  var svg = document.getElementById("tree-svg");
+  var nodesBox = document.getElementById("tree-nodes");
+  svg.innerHTML = "";
+  nodesBox.innerHTML = "";
+
+  /* Compute exact non-overlapping coordinates */
+  var coords = [];
+  for (var lv = 0; lv < d; lv++) {
+    var count = levels[lv].length;
+    var nodeW = lv === 3 ? 130 : (lv === 2 ? 156 : 168);
+    var rowCoords = [];
+    var stepX = W / count;
+    for (var i = 0; i < count; i++) {
+      var cx = Math.round(stepX * (i + 0.5));
+      var y = LEVEL_Y[lv];
+      rowCoords.push({ cx: cx, left: Math.round(cx - nodeW / 2), y: y, w: nodeW });
+    }
+    coords.push(rowCoords);
+  }
+
+  /* Draw edges */
+  for (var lv2 = 1; lv2 < d; lv2++) {
+    for (var j = 0; j < levels[lv2].length; j++) {
+      var nd = levels[lv2][j];
+      var pC = coords[lv2 - 1][nd.parent];
+      var cC = coords[lv2][j];
+      var onPath = activeSet[nd.id];
+      var stroke = nd.branch === "L" ? "#56C2FF" : "#F5A623";
+      var sw = 2;
+      if (hasFocus) {
+        stroke = onPath ? "#4ADE80" : "#283241";
+        sw = onPath ? 3 : 1.5;
+      }
+      var line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("x1", String(pC.cx));
+      line.setAttribute("y1", String(pC.y + 42));
+      line.setAttribute("x2", String(cC.cx));
+      line.setAttribute("y2", String(cC.y));
+      line.setAttribute("stroke", stroke);
+      line.setAttribute("stroke-width", String(sw));
+      svg.appendChild(line);
+    }
+  }
+
+  /* Draw nodes */
+  for (var lv3 = 0; lv3 < d; lv3++) {
+    var isLeafRow = (lv3 === d - 1);
+    for (var k = 0; k < levels[lv3].length; k++) {
+      var node = levels[lv3][k];
+      var pos = coords[lv3][k];
+      var el = document.createElement(isLeafRow ? "button" : "div");
+      if (isLeafRow) {
+        el.type = "button";
+        el.setAttribute("data-leaf", String(k));
+      }
+      var cls = "t-node" + (isLeafRow ? " is-leaf leaf-node" : "");
+      if (hasFocus) {
+        cls += activeSet[node.id] ? " is-path" : " is-dim";
+      }
+      el.className = cls;
+      el.style.left = pos.left + "px";
+      el.style.top = pos.y + "px";
+      el.style.width = pos.w + "px";
+      el.textContent = node.label;
+      nodesBox.appendChild(el);
+    }
+  }
+
+  var pNote = document.getElementById("path-note");
+  if (hasFocus) {
+    var leafLabel = levels[d - 1][S.focusLeaf].label;
+    pNote.textContent = '선택한 쪼개기 "' + leafLabel + '" → 끝(!)에서 실패 후 되감기';
+  } else {
+    pNote.textContent = "";
+  }
+}
+
+document.getElementById("dep-group").addEventListener("click", function (e) {
+  var b = e.target.closest("button.dep-btn");
+  if (!b) { return; }
+  S.depth = clampD(b.getAttribute("data-d"));
+  S.focusLeaf = -1;
+  PH.keep("depth", S.depth);
+  render();
+});
+
+document.getElementById("tree-nodes").addEventListener("click", function (e) {
+  var b = e.target.closest("button.leaf-node");
+  if (!b) { return; }
+  e.stopPropagation();
+  var idx = parseInt(b.getAttribute("data-leaf"), 10);
+  S.focusLeaf = (S.focusLeaf === idx) ? -1 : idx;
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.depth = 3;
+  S.focusLeaf = -1;
+  PH.keep("depth", null);
+  render();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>자료와 변수</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s6-top { border-top: 3px solid var(--s-ink); border-bottom: 2px solid var(--s-ink); padding: 10px 14px 10px 18px; margin-bottom: 14px; }
+  .s6-kpis { display: flex; gap: 16px; margin-top: 4px; }
+  .s6-kpi { flex: 1; border-right: 1px solid var(--s-rule); padding-right: 14px; }
+  .s6-kpi:last-child { border-right: none; }
+  .s6-kv { font-size: 26px; font-weight: 700; color: var(--s-ink); line-height: 1.2; }
+  .s6-kl { font-size: 18px; color: var(--s-ink2); }
+
+  .s6-tbox { border-top: 3px solid var(--s-ink); padding: 10px 14px 10px 18px; height: 432px; display: flex; flex-direction: column; justify-content: space-between; }
+  .s6-tbl th, .s6-tbl td { padding: 7px 8px; font-size: 18px; }
+  .s6-row-btn { width: 100%; border: none; background: transparent; padding: 0; text-align: left; font-size: 18px; font-weight: inherit; color: inherit; cursor: pointer; }
+  .s6-note { background: var(--s-tint); padding: 8px 12px; font-size: 18px; color: var(--s-ink); border-left: 3px solid var(--s-ink); }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div id="topbar"></div>
+  <h1 class="slide-h1">12주 6개 온라인 강좌 수강생 186명의 재생 로그와 시험 점수를 결합했다</h1>
+
+  <div class="stage">
+    <div class="spot-box s6-top" data-spot-box="s06-1">
+      <div class="spot-head" style="margin-bottom:4px;">
+        <div class="spot-title">표본 개요 (2026학년도 1학기 정규 비대면 강좌)</div>
+        <div class="spot-actions">
+          <span class="spot-badges"></span>
+          <button type="button" class="spot-btn" data-spot="s06-1">+ 지적 찍기</button>
+        </div>
+      </div>
+      <div class="s6-kpis">
+        <div class="s6-kpi"><div class="s6-kv num">186명</div><div class="s6-kl num">원표본 214명 중 86.9%</div></div>
+        <div class="s6-kpi"><div class="s6-kv num">6개 강좌</div><div class="s6-kl">개념·풀이 3 / 개론·서술 3</div></div>
+        <div class="s6-kpi"><div class="s6-kv num">12주</div><div class="s6-kl">정규 학기 LMS 클릭 로그</div></div>
+        <div class="s6-kpi"><div class="s6-kv num">78.6점</div><div class="s6-kl num">기말 성취도 전체 평균</div></div>
+      </div>
+    </div>
+
+    <div class="spot-box s6-tbox" data-spot-box="s06-2">
+      <div>
+        <div class="spot-head">
+          <div class="spot-title">표 1. 주요 변수 정의 및 기술통계 (N=186, 행을 눌러 산식 확인)</div>
+          <div class="spot-actions">
+            <span class="spot-badges"></span>
+            <button type="button" class="spot-btn" data-spot="s06-2">+ 지적 찍기</button>
+          </div>
+        </div>
+        <table class="s-table s6-tbl">
+          <thead>
+            <tr>
+              <th>변수명</th>
+              <th>역할</th>
+              <th class="r">평균</th>
+              <th class="r">SD</th>
+              <th class="r">최소–최대</th>
+              <th>조작적 정의</th>
+            </tr>
+          </thead>
+          <tbody id="s6-tbody"></tbody>
+        </table>
+      </div>
+      <div class="s6-note num" id="s6-note"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var VARS = [
+  { name: "평균 재생 배속", role: "독립 (X)", mean: "1.54배", sd: "0.33", range: "1.00–2.18", def: "12주 시청 시간 가중 평균 배속", formula: "산식: Σ(구간 배속 × 해당 구간 시청 초) ÷ 총 시청 초 (1.0x~2.0x 4구간 병행)" },
+  { name: "기말 성취도", role: "종속 (Y)", mean: "78.6점", sd: "9.4", range: "51.0–97.5", def: "100점 만점 정규 기말시험 점수", formula: "산식: 강좌별 정규 기말시험 원점수(개념 77.2점 · 개론 80.0점 · 전체 78.6점)" },
+  { name: "강의당 다시 보기", role: "매개 (M)", mean: "2.86회", sd: "1.42", range: "0.2–7.4", def: "10초 이상 되감기·구간 재시청", formula: "산식: 학기 중 10초 이상 역방향 탐색 이벤트 총합 ÷ 수강 차시 수" },
+  { name: "과목 유형", role: "조절 (W)", mean: "50.0%", sd: "—", range: "0 / 1", def: "개념·풀이형(93) vs 개론·서술형(93)", formula: "구분: 통계·알고리즘·회로(각 31명=93명) vs 교육심리·사회학·미디어사(각 31명=93명)" },
+  { name: "사전 성취도", role: "통제 (C1)", mean: "79.2점", sd: "8.1", range: "56.0–96.0", def: "직전 학기 평점 100점 환산치", formula: "통제: 직전 학기 누적 평점(4.5 만점)을 백분율 환산해 기존 학업 역량 통제" },
+  { name: "영상 시청 완료율", role: "통제 (C2)", mean: "88.4%", sd: "9.6", range: "54.0–100.0", def: "전체 재생 길이 대비 시청 비율", formula: "산식: 중복 제외 누적 재생 구간 ÷ 전체 강의 러닝타임 × 100" },
+  { name: "주간 총 학습시간", role: "통제 (C3)", mean: "4.15시간", sd: "1.38", range: "1.4–8.6", def: "영상 시청·과제·퀴즈 주간 합산", formula: "산식: LMS 체류 로그와 주간 자가보고 과제·복습 시간 합계(시간/주)" }
+];
+
+var S = { row: Number(PH.kept("s6row", 0)) };
+if (isNaN(S.row) || S.row < 0 || S.row >= VARS.length) { S.row = 0; }
+
+function render() {
+  var html = "";
+  for (var i = 0; i < VARS.length; i++) {
+    var v = VARS[i];
+    html += '<tr class="is-click' + (i === S.row ? ' is-hi' : '') + '">' +
+      '<td><button type="button" class="s6-row-btn" data-vrow="' + i + '">' + v.name + '</button></td>' +
+      '<td>' + v.role + '</td>' +
+      '<td class="r">' + v.mean + '</td>' +
+      '<td class="r">' + v.sd + '</td>' +
+      '<td class="r">' + v.range + '</td>' +
+      '<td>' + v.def + '</td>' +
+    '</tr>';
+  }
+  document.getElementById("s6-tbody").innerHTML = html;
+  document.getElementById("s6-note").textContent = VARS[S.row].name + " — " + VARS[S.row].formula;
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || !t.closest) { return; }
+  var b = t.closest("[data-vrow]");
+  if (b) { S.row = Number(b.getAttribute("data-vrow")); PH.keep("s6row", S.row); render(); }
+});
+
+D43._pageZero = function () { S.row = 0; PH.keep("s6row", null); };
+D43.init({
+  slide: 6,
+  section: "자료와 변수",
+  render: render,
+  probe: function () {
+    return "slide=6;n=186;rows=" + VARS.length + ";marks=" + D43.getMarks().items.length + ";err=" + D43.errCount();
+  }
+});
+</script>
+</body>
+</html>

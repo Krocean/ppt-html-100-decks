@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>무엇이 원인이고 무엇이 결과인가</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-wrap {
+    width: 1256px;
+    height: 604px;
+    padding: 18px 24px;
+    display: flex;
+    gap: 24px;
+  }
+
+  .s2-left {
+    flex: 0 0 768px;
+    width: 768px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .s2-stage {
+    position: relative;
+    width: 768px;
+    height: 438px;
+    border-radius: 6px;
+    border: 1.5px solid var(--wb-line);
+    background: rgba(255, 255, 255, 0.72);
+    overflow: hidden;
+  }
+
+  .s2-waves {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    pointer-events: none;
+  }
+
+  .s2-wave {
+    flex: 1 1 0;
+    padding: 12px 14px;
+    border-right: 1.5px dashed #CBD5E1;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--wb-ink2);
+  }
+
+  .s2-wave:last-child { border-right: none; }
+
+  .s2-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 768px;
+    height: 438px;
+  }
+
+  .s2-hit {
+    cursor: pointer;
+    fill: none;
+    stroke: transparent;
+    stroke-width: 28;
+  }
+
+  .s2-node {
+    position: absolute;
+    width: 204px;
+    height: 108px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 2.5px solid var(--wb-ink);
+    background: var(--wb-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 3px 6px rgba(15, 23, 42, 0.09);
+  }
+
+  .s2-node.is-med { border-color: var(--wb-blue); background: var(--wb-blue-bg); }
+  .s2-node.is-out { border-color: var(--wb-teal); background: var(--wb-teal-bg); }
+
+  .s2-node-t {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--wb-ink);
+  }
+
+  .s2-node-s {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--wb-ink2);
+  }
+
+  .s2-epill {
+    position: absolute;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 21px;
+    border: 2px solid #64748B;
+    background: var(--wb-surface);
+    color: var(--wb-ink);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.10);
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .s2-epill:hover {
+    border-color: var(--wb-blue);
+    background: var(--wb-blue-bg);
+  }
+
+  .s2-epill.is-on {
+    background: var(--wb-blue);
+    border-color: var(--wb-blue);
+    color: #FFFFFF;
+  }
+
+  .s2-bottom {
+    height: 116px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--wb-line);
+    background: var(--wb-surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .s2-tabs {
+    display: flex;
+    gap: 10px;
+  }
+
+  .s2-tabs .wb-btn {
+    flex: 1 1 0;
+    height: 46px;
+    padding: 0 10px;
+  }
+
+  .s2-formula {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    color: var(--wb-ink2);
+  }
+
+  /* 오른쪽 가설 카드 */
+  .s2-detail {
+    flex: 0 0 416px;
+    width: 416px;
+    height: 568px;
+    padding: 20px 22px;
+    border-radius: 6px;
+    border: 2px solid var(--wb-blue);
+    background: var(--wb-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+  }
+
+  .s2-tape {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1.5deg);
+    width: 104px;
+    height: 20px;
+    background: #FEF08A;
+    border: 1px solid #CA8A04;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .s2-d-badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: 4px;
+    background: var(--wb-blue-bg);
+    color: var(--wb-blue);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .s2-d-stmt {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--wb-ink);
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--wb-line);
+  }
+
+  .s2-sec {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .s2-sec-k {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--wb-ink);
+  }
+
+  .s2-sec-v {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--wb-ink2);
+  }
+
+  .s2-check-box {
+    margin-top: auto;
+    padding: 12px 14px;
+    border-radius: 6px;
+    background: var(--wb-teal-bg);
+    border-left: 4px solid var(--wb-teal);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--wb-teal);
+  }
+</style>
+</head>
+<body>
+<div class="wb-shell">
+  <div class="wb-board">
+    <header class="wb-head">
+      <div class="wb-head-left">
+        <p class="wb-meta">한별대학교 보건사회학과 연구 계획서 심사 · 윤도현 · 2 / 5</p>
+        <h1 class="wb-title wb-title-lg">야간 알바는 수면을 줄여 학점을 낮춘다는 가설입니다</h1>
+      </div>
+      <div class="wb-qpill">Q2. 원인과 결과는</div>
+    </header>
+
+    <main class="wb-main">
+      <div class="s2-wrap">
+        <section class="s2-left">
+          <div class="s2-stage">
+            <div class="s2-waves">
+              <div class="s2-wave">T1 기저 · 9월</div>
+              <div class="s2-wave">T2 추적 · 12월</div>
+              <div class="s2-wave">T3 확정 · 이듬해 3월</div>
+            </div>
+
+            <svg class="s2-svg" viewBox="0 0 768 438">
+              <defs>
+                <marker id="s2-mk-on" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M0,1 L9,5 L0,9 z" fill="#1D4ED8"></path>
+                </marker>
+                <marker id="s2-mk-off" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M0,1 L9,5 L0,9 z" fill="#64748B"></path>
+                </marker>
+              </defs>
+              <path id="s2-path-a" pathLength="1" d="M 164 218 Q 222 146 276 138" fill="none" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round" marker-end="url(#s2-mk-on)"></path>
+              <path class="s2-hit" data-edge="a" d="M 164 218 Q 222 146 276 138"></path>
+
+              <path id="s2-path-b" pathLength="1" d="M 492 138 Q 546 146 604 218" fill="none" stroke="#64748B" stroke-width="2.8" stroke-linecap="round" marker-end="url(#s2-mk-off)"></path>
+              <path class="s2-hit" data-edge="b" d="M 492 138 Q 546 146 604 218"></path>
+
+              <path id="s2-path-c" pathLength="1" d="M 236 286 Q 384 356 532 286" fill="none" stroke="#64748B" stroke-width="2.8" stroke-linecap="round" marker-end="url(#s2-mk-off)"></path>
+              <path class="s2-hit" data-edge="c" d="M 236 286 Q 384 356 532 286"></path>
+            </svg>
+
+            <div class="s2-node" style="left:26px; top:224px;">
+              <div class="s2-node-t">야간 알바 (X)</div>
+              <div class="s2-node-s">22~06시 주당 시간</div>
+            </div>
+            <div class="s2-node is-med" style="left:282px; top:80px;">
+              <div class="s2-node-t">수면 시간 (M)</div>
+              <div class="s2-node-s">주중 평균·수면 질</div>
+            </div>
+            <div class="s2-node is-out" style="left:538px; top:224px;">
+              <div class="s2-node-t">학기 학점 (Y)</div>
+              <div class="s2-node-s">확정 평점 (4.5 만점)</div>
+            </div>
+
+            <button type="button" class="s2-epill is-on" id="edge-a" data-edge="a" style="left:82px; top:140px;">H1 수면 단축 (−)</button>
+            <button type="button" class="s2-epill" id="edge-b" data-edge="b" style="left:520px; top:140px;">H2 학점 하락 (+)</button>
+            <button type="button" class="s2-epill" id="edge-c" data-edge="c" style="left:294px; top:340px;">H3 직접 경로 (−)</button>
+          </div>
+
+          <div class="s2-bottom">
+            <div class="s2-tabs">
+              <button type="button" class="wb-btn is-on" id="tab-a" data-edge="a">H1 알바→수면</button>
+              <button type="button" class="wb-btn" id="tab-b" data-edge="b">H2 수면→학점</button>
+              <button type="button" class="wb-btn" id="tab-c" data-edge="c">H3 알바→학점</button>
+              <button type="button" class="wb-btn" id="tab-all" data-edge="all">전체 경로 요약</button>
+            </div>
+            <div class="s2-formula" id="s2-formula">추정 목표: 총효과 = 간접효과(H1×H2) + 직접효과(H3) · 시간 선후(T1→T2→T3)로 역인과 차단</div>
+          </div>
+        </section>
+
+        <aside class="s2-detail" id="s2-detail">
+          <span class="s2-tape" aria-hidden="true"></span>
+          <div class="s2-d-badge" id="s2-badge"></div>
+          <h2 class="s2-d-stmt" id="s2-stmt"></h2>
+          <div class="s2-sec">
+            <div class="s2-sec-k">작동 경로 (메커니즘)</div>
+            <p class="s2-sec-v" id="s2-mech"></p>
+          </div>
+          <div class="s2-sec">
+            <div class="s2-sec-k">선행 연구 쟁점 (가상 문헌 요약)</div>
+            <p class="s2-sec-v" id="s2-lit"></p>
+          </div>
+          <div class="s2-check-box" id="s2-check"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="wb-tray">
+    <p class="wb-meta">화살표나 하단 가설 단추를 누르면 경로별 작동 기제와 선행 쟁점이 바뀝니다.</p>
+    <div class="wb-markers" aria-hidden="true">
+      <span class="wb-marker mk-ink"><i></i></span>
+      <span class="wb-marker mk-red"><i></i></span>
+      <span class="wb-marker mk-teal"><i></i></span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+(function () {
+  var saved = PH.kept("s2edge", "a");
+  if (!D44.DATA.HYP[saved]) { saved = "a"; }
+  var S = { edge: saved };
+
+  function render() {
+    var h = D44.DATA.HYP[S.edge] || D44.DATA.HYP.a;
+    var keys = ["a", "b", "c"];
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var on = (S.edge === "all" || S.edge === k);
+      var p = document.getElementById("s2-path-" + k);
+      if (p) {
+        p.setAttribute("stroke", on ? "#1D4ED8" : "#64748B");
+        p.setAttribute("stroke-width", on ? "4" : "2.6");
+        p.setAttribute("marker-end", on ? "url(#s2-mk-on)" : "url(#s2-mk-off)");
+        p.setAttribute("class", on ? "wb-draw" : "");
+      }
+      var pill = document.getElementById("edge-" + k);
+      if (pill) { pill.classList.toggle("is-on", on); }
+      var tab = document.getElementById("tab-" + k);
+      if (tab) { tab.classList.toggle("is-on", S.edge === k); }
+    }
+    var tabAll = document.getElementById("tab-all");
+    if (tabAll) { tabAll.classList.toggle("is-on", S.edge === "all"); }
+
+    document.getElementById("s2-badge").textContent = h.badge;
+    document.getElementById("s2-stmt").textContent = h.stmt;
+    document.getElementById("s2-mech").textContent = h.mech;
+    document.getElementById("s2-lit").textContent = h.lit;
+    document.getElementById("s2-check").textContent = "검증 장치: " + h.check;
+  }
+
+  function pick(eKey) {
+    if (!D44.DATA.HYP[eKey]) { return; }
+    S.edge = eKey;
+    PH.keep("s2edge", S.edge);
+    render();
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-edge]") : null;
+    if (!t) { return; }
+    pick(t.getAttribute("data-edge"));
+  });
+
+  PH.onShow(function () { render(); });
+
+  D44.probe = function () {
+    var h = D44.DATA.HYP[S.edge] || D44.DATA.HYP.a;
+    return "edge=" + S.edge + ";h=" + h.code + " err=" + window.__ihErr.length;
+  };
+
+  D44.zero = function () {
+    S.edge = "a";
+    PH.keep("s2edge", null);
+    render();
+  };
+
+  window.S = S;
+  render();
+})();
+</script>
+</body>
+</html>

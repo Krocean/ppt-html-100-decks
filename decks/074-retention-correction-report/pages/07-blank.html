@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>회의 확인 기록과 분석의 한계</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p7-grid {
+    height: 526px;
+    display: flex;
+    gap: 28px;
+  }
+  .p7-left {
+    width: 632px;
+    display: flex;
+    flex-direction: column;
+  }
+  .p7-right {
+    width: 548px;
+    display: flex;
+    flex-direction: column;
+  }
+  #p7-decision {
+    height: 92px;
+    background: var(--np-surface);
+    border: 2px solid var(--np-rule-dark);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .p7-dec-lbl {
+    font-size: 18px;
+    color: var(--np-ink2);
+  }
+  .p7-dec-val {
+    font-family: var(--np-serif);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--np-ink);
+    margin-top: 2px;
+  }
+  #p7-log-box {
+    margin-top: 12px;
+    height: 344px;
+    border-top: 2px solid var(--np-rule-dark);
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  .p7-log-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  #p7-log-list {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .p7-log-row {
+    height: 41px;
+    border-bottom: 1px solid var(--np-rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 18px;
+  }
+  .p7-log-title {
+    font-weight: 700;
+    color: var(--np-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+  }
+  .p7-log-sum {
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .p7-log-more {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--np-ink2);
+  }
+  .p7-empty {
+    background: var(--np-surface);
+    border: 1px solid var(--np-rule);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 18px;
+    color: var(--np-ink2);
+  }
+  .p7-lock-bar {
+    margin-top: auto;
+    height: 58px;
+    border-top: 1px solid var(--np-rule-dark);
+    padding-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #p7-lock-msg {
+    font-size: 18px;
+    color: var(--np-ink2);
+  }
+  .p7-def-box {
+    background: var(--np-surface);
+    border: 1px solid var(--np-rule);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  .p7-limits {
+    margin-top: 12px;
+    flex: 1 1 auto;
+    border-top: 2px solid var(--np-rule-dark);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .p7-lim-list {
+    list-style: none;
+    margin: 4px 0 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .p7-lim-list li {
+    font-size: 18px;
+    line-height: 1.44;
+    color: var(--np-ink);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--np-rule);
+  }
+  .p7-lim-list li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+</style>
+</head>
+<body>
+<main class="np-page" id="slide-root">
+  <header class="np-head">
+    <span class="np-orn"><span class="np-head-brand">다정식탁 월간 분석 정정판</span> · 2026년 11월 9일 월간 경영 회의</span>
+    <span class="np-orn np-num">정정보고 제2026-11호 · 7 / 7면</span>
+  </header>
+
+  <div class="np-title-wrap">
+    <h1 class="np-h1">오늘 회의에서 확인한 기록과, 이 분석이 말하지 못하는 것</h1>
+    <span class="np-tag" id="p7-lock-tag">회의록 연동 중</span>
+  </div>
+
+  <section class="np-body">
+    <div class="p7-grid">
+      <div class="p7-left">
+        <div id="p7-decision"></div>
+
+        <div id="p7-log-box">
+          <div class="p7-log-head">
+            <h2 class="np-h2" style="margin:0;">3장에서 확인한 조건 조합 (<span id="p7-log-n" class="np-num">0</span>건)</h2>
+            <button type="button" class="np-btn" id="p7-go-3-top" data-goto="3" style="height:36px;">3장 표 다시 열기</button>
+          </div>
+          <div id="p7-log-list"></div>
+        </div>
+
+        <div class="p7-lock-bar">
+          <span id="p7-lock-msg">미확정 · 3·6장 변경 반영 중</span>
+          <button type="button" class="np-btn is-primary" id="p7-lock">회의 기록 파일에 확정</button>
+        </div>
+      </div>
+
+      <div class="p7-right">
+        <div class="p7-def-box">
+          <h2 class="np-h2" style="margin:0;">지표 정의 및 표본 범위</h2>
+          <div><strong>재구매율:</strong> 당월 정기결제 도래 구독자 중 해지·건너뛰기 없이 결제 완료한 비율(소수 첫째 자리 반올림).</div>
+          <div><strong>표본:</strong> 2026년 9월 5,000명 · 10월 4,000명(단품·B2B 주문 제외).</div>
+        </div>
+
+        <div class="p7-limits">
+          <h2 class="np-h2" style="margin:0 0 8px 0;">이 분석이 말하지 못하는 것 (한계 넷)</h2>
+          <ul class="p7-lim-list">
+            <li><strong>① 인과 미확정:</strong> 집단별 하락(-1.9~-3.2%p)이 메뉴 불만인지 배송 지연인지는 설문·CS 대조가 필요합니다.</li>
+            <li><strong>② 계절성 미통제:</strong> 9·10월 두 달 비교로 연간 계절 변동은 분리하지 못했습니다.</li>
+            <li><strong>③ 장기 유지율 미포함:</strong> 6장 예상치는 1개월차 기준이며 4개월 이상 유지율은 추적 전입니다.</li>
+            <li><strong>④ 증액 탄력성 가정:</strong> 추천·제휴 예산 2배 확대 시 CPA 상승폭은 11월 2주차 실측으로 보정합니다.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="np-foot">
+    <span>이 덱의 회사·인물·숫자는 지어낸 예시입니다.</span>
+    <span>확정 뒤 PowerPoint를 저장하면 기록이 파일에 남습니다</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  log: [],
+  decision: { plan: "", stress: false },
+  locked: false,
+  src: "none"
+};
+
+function loadFromSources(override) {
+  if (override && typeof override === "object") {
+    S.log = Array.isArray(override.log) ? override.log.slice(0, 10) : [];
+    var dec = override.decision || {};
+    S.decision = {
+      plan: (dec.plan === "A" || dec.plan === "B" || dec.plan === "hold") ? dec.plan : "",
+      stress: !!dec.stress
+    };
+    S.src = "inject";
+    render();
+    return;
+  }
+
+  var snap = PH.kept("snapshot", null);
+  if (snap && snap.locked) {
+    S.locked = true;
+    S.log = Array.isArray(snap.log) ? snap.log.slice(0, 10) : [];
+    S.decision = snap.decision || { plan: "", stress: false };
+    S.src = "kept";
+    render();
+    return;
+  }
+
+  var sLog = D74.shGet("log", null);
+  var sDec = D74.shGet("decision", null);
+  var snapT = (snap && snap.t) ? snap.t : 0;
+
+  if (sLog && Array.isArray(sLog.items) && (!snap || (sLog.t || 0) >= snapT)) {
+    S.log = sLog.items.slice(0, 10);
+    S.src = "local";
+  } else if (snap && Array.isArray(snap.log)) {
+    S.log = snap.log.slice(0, 10);
+    S.src = "kept";
+  } else {
+    S.log = [];
+  }
+
+  if (sDec && typeof sDec === "object" && (!snap || (sDec.t || 0) >= snapT)) {
+    S.decision = {
+      plan: (sDec.plan === "A" || sDec.plan === "B" || sDec.plan === "hold") ? sDec.plan : "",
+      stress: !!sDec.stress
+    };
+    if (S.src === "none") { S.src = "local"; }
+  } else if (snap && snap.decision) {
+    S.decision = snap.decision;
+    if (S.src === "none") { S.src = "kept"; }
+  } else {
+    S.decision = { plan: "", stress: false };
+  }
+
+  render();
+}
+
+function render() {
+  var decEl = document.getElementById("p7-decision");
+  if (!S.decision.plan) {
+    decEl.innerHTML =
+      '<div><div class="p7-dec-lbl">11월 채널 예산 결정</div>' +
+      '<div class="p7-dec-val" style="color:var(--np-ink2);">아직 6장에서 예산 안을 정하지 않았습니다.</div></div>' +
+      '<button type="button" class="np-btn" id="p7-go-6" data-goto="6">6장으로 →</button>';
+  } else if (S.decision.plan === "hold") {
+    decEl.innerHTML =
+      '<div><div class="p7-dec-lbl">11월 채널 예산 결정 · ' + (S.decision.stress ? "보수적 가정 검토" : "기본 가정 검토") + '</div>' +
+      '<div class="p7-dec-val">보류 · 1주 추가 검증 후 확정</div></div>' +
+      '<button type="button" class="np-btn" id="p7-go-6" data-goto="6">6장 수정</button>';
+  } else {
+    var calc = D74.calcPlan(S.decision.plan, S.decision.stress);
+    decEl.innerHTML =
+      '<div><div class="p7-dec-lbl">11월 채널 예산 채택안 · ' + (S.decision.stress ? "보수적 가정 (CPA +20%)" : "기본 가정") + '</div>' +
+      '<div class="p7-dec-val np-num">' + calc.name + ' (예상 ' + D74.fmtNum(calc.totalNew) + '명 · CPA ' + D74.fmt1(calc.avgCpa) + '만 원)</div></div>' +
+      '<button type="button" class="np-btn" id="p7-go-6" data-goto="6">6장 보기</button>';
+  }
+
+  document.getElementById("p7-log-n").textContent = String(S.log.length);
+  document.getElementById("p7-go-3-top").style.display = (S.log.length > 0) ? "inline-flex" : "none";
+  var listEl = document.getElementById("p7-log-list");
+  if (S.log.length === 0) {
+    listEl.innerHTML =
+      '<div class="p7-empty">' +
+      '<div>아직 3장에서 쪼개 본 조건이 없습니다. 3장에서 기준을 누르면 이곳에 자동 기록됩니다.</div>' +
+      '<button type="button" class="np-btn is-primary" id="p7-go-3" data-goto="3">3장 표 열기 →</button>' +
+      '</div>';
+  } else {
+    var showN = Math.min(S.log.length, 6);
+    var html = "";
+    for (var i = 0; i < showN; i++) {
+      var item = S.log[i];
+      var sCls = (item.dir === "down") ? "is-down" : (item.dir === "up" ? "is-up" : "");
+      html += '<div class="p7-log-row">' +
+        '<span class="p7-log-title">' + (i + 1) + '. ' + item.title + '</span>' +
+        '<span class="p7-log-sum np-num ' + sCls + '"><strong>' + item.summary + '</strong></span>' +
+        '</div>';
+    }
+    if (S.log.length > 6) {
+      html += '<div class="p7-log-more">외 ' + (S.log.length - 6) + '건 추가 확인됨</div>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  var lockBtn = document.getElementById("p7-lock");
+  var lockMsg = document.getElementById("p7-lock-msg");
+  var lockTag = document.getElementById("p7-lock-tag");
+  if (S.locked) {
+    lockBtn.textContent = "확정 해제";
+    lockBtn.className = "np-btn is-red is-on";
+    lockMsg.textContent = "확정됨 · PowerPoint 저장 시 파일에 보관됩니다";
+    lockTag.textContent = "회의록 확정됨";
+    lockTag.className = "np-tag is-red";
+  } else {
+    lockBtn.textContent = "회의 기록 파일에 확정";
+    lockBtn.className = "np-btn is-primary";
+    lockMsg.textContent = "미확정 · 3·6장 변경 사항이 실시간 반영됩니다";
+    lockTag.textContent = "회의록 연동 중";
+    lockTag.className = "np-tag";
+  }
+}
+
+document.getElementById("p7-lock").addEventListener("click", function () {
+  S.locked = !S.locked;
+  if (S.locked) {
+    PH.keep("snapshot", { t: Date.now(), locked: true, log: S.log, decision: S.decision });
+  } else {
+    PH.keep("snapshot", null);
+    if (D74.shGet("log", null) || D74.shGet("decision", null)) {
+      loadFromSources();
+      return;
+    }
+  }
+  render();
+});
+
+PH.onShow(function () {
+  if (!S.locked) {
+    loadFromSources();
+  } else {
+    render();
+  }
+});
+
+D74.refresh = function (override) {
+  loadFromSources(override);
+};
+
+D74.probe = function () {
+  return "log=" + S.log.length + ";plan=" + (S.decision.plan || "") + ";locked=" + (S.locked ? 1 : 0);
+};
+
+D74.zero = function () {
+  S.log = [];
+  S.decision = { plan: "", stress: false };
+  S.locked = false;
+  S.src = "none";
+  PH.keep("snapshot", null);
+  render();
+};
+
+loadFromSources();
+</script>
+</body>
+</html>

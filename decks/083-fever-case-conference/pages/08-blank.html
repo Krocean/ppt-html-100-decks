@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>가져갈 것 셋과 이 증례의 한계</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .emr-main { padding: 12px 28px; }
+  .s8-grid { width: 1224px; height: 552px; display: flex; gap: 20px; }
+
+  /* Left: NHS Do/Don't clinical takeaways (724px) */
+  .s8-left { width: 724px; flex: 0 0 724px; height: 552px; display: flex; flex-direction: column; gap: 14px; }
+  .take-card {
+    height: 174px; flex: 0 0 174px; padding: 16px 18px; text-align: left;
+    background: var(--c-sheet); border: 1px solid var(--c-line-strong); border-left: 6px solid var(--c-green);
+    border-radius: 6px; display: flex; align-items: flex-start; gap: 14px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .take-card.is-dont { border-left-color: var(--c-red); }
+  .take-card.is-done { background: var(--c-green-bg); border-color: var(--c-green); }
+  .take-card.is-dont.is-done { background: var(--c-red-bg); border-color: var(--c-red); }
+
+  .tk-ico { width: 36px; height: 36px; flex: 0 0 36px; margin-top: 2px; }
+  .tk-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; }
+  .tk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tk-pref { padding: 2px 9px; border-radius: 4px; font-size: 15px; font-weight: 700; background: var(--c-green-bg); color: var(--c-green); border: 1px solid var(--c-green-bd); }
+  .take-card.is-dont .tk-pref { background: var(--c-red-bg); color: var(--c-red); border-color: var(--c-red-bd); }
+  .tk-chk { font-size: 15px; font-weight: 700; color: var(--c-muted); }
+  .take-card.is-done .tk-chk { color: var(--c-green); }
+  .take-card.is-dont.is-done .tk-chk { color: var(--c-red); }
+  .tk-h { font-size: 20px; font-weight: 700; color: var(--c-ink); line-height: 1.32; }
+  .tk-d { font-size: 18px; color: var(--c-ink2); line-height: 1.38; }
+
+  /* Right: Limitations + Conference Snapshot (480px) */
+  .s8-right { width: 480px; flex: 0 0 480px; height: 552px; display: flex; flex-direction: column; gap: 12px; }
+
+  .lim-card {
+    height: 292px; flex: 0 0 292px;
+    background: var(--c-tint); border: 1px solid var(--c-line); border-left: 5px solid var(--c-navy);
+    border-radius: 6px; padding: 18px 18px; display: flex; flex-direction: column; justify-content: flex-start; gap: 16px;
+  }
+  .lim-h { font-size: 20px; font-weight: 700; color: var(--c-navy); line-height: 1.25; }
+  .lim-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .lim-list li { font-size: 18px; color: var(--c-ink); line-height: 1.38; }
+
+  .conf-card {
+    height: 248px; flex: 0 0 248px;
+    background: var(--c-sheet); border: 2px solid var(--c-blue); border-radius: 6px;
+    padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .conf-card.is-saved { border-color: var(--c-green); background: var(--c-green-bg); }
+  .cf-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cf-t { font-size: 20px; font-weight: 700; color: var(--c-navy); }
+  .cf-st { padding: 3px 10px; border-radius: 4px; font-size: 15px; font-weight: 700; background: var(--c-blue-bg); color: var(--c-blue); border: 1px solid var(--c-blue-bd); }
+  .conf-card.is-saved .cf-st { background: var(--c-green); color: #FFFFFF; border-color: var(--c-green); }
+
+  .cf-rows { display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border: 1px solid var(--c-line); border-radius: 5px; padding: 10px 12px; }
+  .cf-row { font-size: 18px; color: var(--c-ink); line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .cf-row strong { color: var(--c-navy); }
+
+  .cf-acts { display: flex; gap: 8px; }
+  .cf-acts .btn-pri { flex: 1 1 auto; height: 44px; }
+  .cf-acts .btn-sec { height: 44px; padding: 0 14px; }
+</style>
+</head>
+<body>
+<div class="emr-shell">
+  <header class="emr-top" id="emr-top"></header>
+  <div class="emr-head">
+    <div class="emr-head-l">
+      <span class="emr-code micro">CHART 08 · 핵심 정리 · 한계</span>
+      <h1 class="emr-title">비싼 검사를 내기 전에 옷을 한 번 더 걷고, 이 증례의 한계도 함께 챙깁니다</h1>
+    </div>
+  </div>
+  <main class="emr-main">
+    <div class="s8-grid">
+      <section class="s8-left" id="take-list" aria-label="오늘 집담회 핵심 권고와 금기">
+        <button type="button" class="take-card" data-take="1">
+          <svg class="tk-ico" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="16" fill="#0E6B3A"/>
+            <path d="M10.5,18.5 L15.8,23.8 L26,12.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="tk-body">
+            <div class="tk-top">
+              <span class="tk-pref micro">권고 1 · Do</span>
+              <span class="tk-chk micro">누르면 확인</span>
+            </div>
+            <div class="tk-h">가을철 발열·발진에서는 직업과 무관하게 2~3주 내 야외 노출을 묻습니다</div>
+            <div class="tk-d">사무직·도심 거주자라도 주말 밭일·등산·공원 풀밭 노출이 적지 않습니다.</div>
+          </div>
+        </button>
+
+        <button type="button" class="take-card" data-take="2">
+          <svg class="tk-ico" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="16" fill="#0E6B3A"/>
+            <path d="M10.5,18.5 L15.8,23.8 L26,12.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="tk-body">
+            <div class="tk-top">
+              <span class="tk-pref micro">권고 2 · Do</span>
+              <span class="tk-chk micro">누르면 확인</span>
+            </div>
+            <div class="tk-h">베타락탐 무반응 발열에서는 고비용 검사 전 피부 주름 5곳을 다시 봅니다</div>
+            <div class="tk-d">액와부·서혜부·유방 하부·배꼽·오금의 무통성 가피는 0원·즉시 단서입니다.</div>
+          </div>
+        </button>
+
+        <button type="button" class="take-card is-dont" data-take="3">
+          <svg class="tk-ico" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="16" fill="#B91C1C"/>
+            <path d="M12,12 L24,24 M24,12 L12,24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+          <div class="tk-body">
+            <div class="tk-top">
+              <span class="tk-pref micro">금기 3 · Don't</span>
+              <span class="tk-chk micro">누르면 확인</span>
+            </div>
+            <div class="tk-h">혈청 항체 결과를 기다리느라 경험적 치료 시작을 미루지 않습니다</div>
+            <div class="tk-d">전형적 가피와 임상 양상이 맞으면 즉시 독시사이클린 투여를 고려합니다.</div>
+          </div>
+        </button>
+      </section>
+
+      <aside class="s8-right">
+        <div class="lim-card">
+          <div class="lim-h">이 증례에서 일반화할 수 없는 것 (한계)</div>
+          <ul class="lim-list">
+            <li><strong>1. 단일 가상 증례:</strong> 실제 임상에서는 가피가 발견되지 않는 쯔쯔가무시병 환자도 존재합니다.</li>
+            <li><strong>2. 후향적 편향:</strong> 입원 초기에는 중증 세균 패혈증 배제가 실제 진료에서 우선순위일 수 있습니다.</li>
+            <li><strong>3. 예시 수치:</strong> 검사비·소요 일수·점수 모형은 교육용 예시이며 실제 수가·통계가 아닙니다.</li>
+          </ul>
+        </div>
+
+        <div class="conf-card" id="conf-card">
+          <div class="cf-top">
+            <span class="cf-t">오늘 집담회 기록</span>
+            <span class="cf-st micro" id="cf-st">실시간 연동</span>
+          </div>
+          <div class="cf-rows">
+            <div class="cf-row" id="conf-order"></div>
+            <div class="cf-row" id="conf-poll"></div>
+          </div>
+          <div class="cf-acts">
+            <button type="button" class="btn-pri" id="btn-save-conf">오늘 집담회 기록 확정</button>
+            <button type="button" class="btn-sec" data-goto="3">주문판으로</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer class="emr-foot micro">
+    <span>※ 이 증례의 환자·병원·검사 기록과 검사비는 교육용으로 지어낸 예시입니다. 실제 진료는 최신 감염병 진료지침을 따릅니다.</span>
+    <span>청솔수련병원 EMR · 8 / 8</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D83.renderChrome(8);
+
+function sanitizeTakes(arr) {
+  var out = [];
+  if (Array.isArray(arr)) {
+    for (var i = 0; i < arr.length; i++) {
+      var v = String(arr[i]);
+      if ((v === "1" || v === "2" || v === "3") && out.indexOf(v) < 0) { out.push(v); }
+    }
+  }
+  return out;
+}
+
+var S = {
+  takes: sanitizeTakes(PH.kept("takes", [])),
+  snapshot: PH.kept("snapshot", null),
+  liveOrder: null,
+  livePoll: null
+};
+
+function loadLive(payload) {
+  if (payload && typeof payload === "object") {
+    S.liveOrder = payload.order || null;
+    S.livePoll = payload.poll || null;
+  } else {
+    S.liveOrder = D83.shGet("order", null);
+    S.livePoll = D83.shGet("poll", null);
+  }
+}
+
+function effectiveData() {
+  if (S.snapshot) { return S.snapshot; }
+  return { order: S.liveOrder, poll: S.livePoll };
+}
+
+function render() {
+  var cards = document.querySelectorAll(".take-card");
+  for (var i = 0; i < cards.length; i++) {
+    var id = cards[i].getAttribute("data-take");
+    var done = S.takes.indexOf(id) >= 0;
+    cards[i].classList.toggle("is-done", done);
+    cards[i].querySelector(".tk-chk").textContent = done ? "확인 완료 ✓" : "누르면 확인";
+  }
+
+  var eff = effectiveData();
+  var ord = eff.order;
+  var poll = eff.poll;
+
+  var ordEl = document.getElementById("conf-order");
+  if (ord && Array.isArray(ord.ordered) && ord.ordered.length > 0) {
+    var tot = D83.calcTotals(ord.ordered);
+    ordEl.innerHTML = '<strong>검사 순서:</strong> ' + ord.ordered.length + '건 · ' + D83.fmtWon(tot.cost) + ' · ' + D83.fmtDays(tot.days) + (ord.ordered.indexOf("T12") >= 0 ? ' (가피 확진)' : '');
+  } else {
+    ordEl.innerHTML = '<strong>검사 순서:</strong> 아직 주문판 기록이 없습니다';
+  }
+
+  var pollEl = document.getElementById("conf-poll");
+  if (poll && poll.total > 0) {
+    var dx = poll.topId ? D83.getDx(poll.topId) : null;
+    pollEl.innerHTML = '<strong>진단 투표:</strong> 총 ' + poll.total + '명 · 1위 ' + (dx ? dx.short + ' (' + poll.topCnt + '명)' : '-');
+  } else {
+    pollEl.innerHTML = '<strong>진단 투표:</strong> 아직 투표 기록이 없습니다';
+  }
+
+  var confCard = document.getElementById("conf-card");
+  var isSaved = Boolean(S.snapshot);
+  confCard.classList.toggle("is-saved", isSaved);
+  document.getElementById("cf-st").textContent = isSaved ? "확정 · 파일 보관" : "실시간 연동";
+  document.getElementById("btn-save-conf").textContent = isSaved ? "확정 풀기" : "오늘 집담회 기록 확정";
+}
+
+loadLive();
+render();
+
+document.getElementById("take-list").addEventListener("click", function (e) {
+  var c = e.target.closest("button.take-card[data-take]");
+  if (!c) { return; }
+  var id = c.getAttribute("data-take");
+  var idx = S.takes.indexOf(id);
+  if (idx >= 0) { S.takes.splice(idx, 1); } else { S.takes.push(id); }
+  PH.keep("takes", S.takes.slice());
+  render();
+});
+
+document.getElementById("btn-save-conf").addEventListener("click", function () {
+  if (S.snapshot) {
+    S.snapshot = null;
+    PH.keep("snapshot", null);
+    loadLive();
+  } else {
+    S.snapshot = {
+      order: S.liveOrder ? { ordered: (S.liveOrder.ordered || []).slice(), cost: S.liveOrder.cost || 0, days: S.liveOrder.days || 0, collapsed: Boolean(S.liveOrder.collapsed) } : null,
+      poll: S.livePoll ? { total: S.livePoll.total || 0, topId: S.livePoll.topId || "", topCnt: S.livePoll.topCnt || 0 } : null
+    };
+    PH.keep("snapshot", S.snapshot);
+  }
+  render();
+});
+
+PH.onShow(function () {
+  if (!S.snapshot) { loadLive(); }
+  render();
+});
+
+D83.refresh = function (payload) {
+  loadLive(payload);
+  render();
+};
+
+D83.probe = function () {
+  var eff = effectiveData();
+  var ordN = (eff.order && Array.isArray(eff.order.ordered)) ? eff.order.ordered.length : 0;
+  var pollTot = (eff.poll && eff.poll.total) ? eff.poll.total : 0;
+  return "takes=" + S.takes.length + ";saved=" + (S.snapshot ? 1 : 0) + ";ordN=" + ordN + ";pollTot=" + pollTot;
+};
+
+D83.zero = function () {
+  S.takes = [];
+  S.snapshot = null;
+  S.liveOrder = null;
+  S.livePoll = null;
+  PH.keep("takes", null);
+  PH.keep("snapshot", null);
+  render();
+};
+</script>
+</body>
+</html>

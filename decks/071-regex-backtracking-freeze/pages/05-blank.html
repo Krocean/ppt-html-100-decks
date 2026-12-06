@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>a 를 하나 더할 때마다 되돌아가기가 두 배로 뜁니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .ctrl-bar {
+    flex: 0 0 80px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .str-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .live-str {
+    font-family: var(--ed-mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ed-ink);
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border-hi);
+    border-radius: 5px;
+    padding: 6px 14px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .live-str .bang { color: var(--ed-red); }
+  .str-meta {
+    font-size: 18px;
+    color: var(--ed-ink2);
+    white-space: nowrap;
+  }
+  .btn-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .main-grid {
+    flex: 1 1 auto;
+    display: flex;
+    gap: 20px;
+    min-height: 0;
+  }
+  .left-counter {
+    flex: 0 0 492px;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .re-line {
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    color: var(--ed-ink2);
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border);
+    border-radius: 5px;
+    padding: 8px 12px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .re-line .hl { color: var(--ed-amber); font-weight: 700; }
+  .metric-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .metric-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .metric-label {
+    font-size: 18px;
+    color: var(--ed-ink2);
+    font-weight: 600;
+  }
+  .big-steps {
+    font-family: var(--ed-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--ed-amber);
+    letter-spacing: -0.02em;
+  }
+  .big-steps.is-hot { color: var(--ed-red); }
+  .big-steps.is-blind { color: var(--ed-cyan); }
+  .sub-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--ed-border);
+  }
+  .bt-val {
+    font-family: var(--ed-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--ed-ink);
+  }
+  .status-box {
+    padding: 12px 14px;
+    border-radius: 5px;
+    border: 1px solid var(--ed-border);
+    background: var(--ed-bg);
+    font-size: 18px;
+    color: var(--ed-ink2);
+    line-height: 1.4;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .status-box.is-limit {
+    background: var(--ed-red-bg);
+    border-color: var(--ed-red);
+    color: var(--ed-red);
+    font-weight: 600;
+  }
+  .right-chart {
+    flex: 1 1 auto;
+    padding: 18px 22px 14px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+  .chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .chart-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ed-ink);
+  }
+  .chart-wrap {
+    flex: 1 1 auto;
+    position: relative;
+    min-height: 0;
+  }
+  .chart-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .bar-rect {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    transition: transform 220ms cubic-bezier(.2, .7, .2, 1), fill 180ms ease-out;
+  }
+  .bar-lbl {
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  .axis-lbl {
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    fill: var(--ed-ink2);
+    text-anchor: middle;
+  }
+  .limit-lbl {
+    font-family: var(--ed-sans);
+    font-size: 18px;
+    font-weight: 700;
+    fill: var(--ed-red);
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">05-doubling-live.log</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 05 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title"><em>a</em> 를 하나 더할 때마다 되돌아가기가 두 배로 뜁니다</h1>
+    <button type="button" class="btn btn-sm" id="btn-reset">처음으로</button>
+  </div>
+
+  <div class="ed-stage">
+    <div class="panel ctrl-bar">
+      <div class="str-wrap">
+        <div class="live-str" id="live-str">"aaaa<span class="bang">!</span>"</div>
+        <span class="str-meta mono" id="str-meta">a 4개 · 총 5자</span>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn" id="btn-sub">- a</button>
+        <button type="button" class="btn btn-primary" id="btn-add">+ a</button>
+        <button type="button" class="btn" id="btn-blind">다음 수 가리기</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel left-counter">
+        <div class="re-line">/^<span class="hl">([a-z0-9]+\.?)+</span>@[a-z]+\.[a-z]+$/</div>
+
+        <div class="metric-block">
+          <div class="metric-top">
+            <span class="metric-label">실제 엔진 검사 단계</span>
+            <span class="badge badge-amber mono" id="cnt-ratio">기준값</span>
+          </div>
+          <div class="big-steps" id="cnt-steps">62</div>
+        </div>
+
+        <div class="sub-row">
+          <span class="metric-label">되돌아가기 횟수</span>
+          <span class="bt-val" id="cnt-bt">45회</span>
+        </div>
+
+        <div class="status-box" id="cnt-status">
+          <span id="cnt-status-txt">불일치 판정 완료 — + a 를 눌러 다음 숫자를 보세요.</span>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-peek" style="display:none;">정답 열기</button>
+        </div>
+      </div>
+
+      <div class="panel right-chart">
+        <div class="chart-head">
+          <span class="chart-title">a 개수(4~14)별 검사 단계 증가</span>
+          <span class="mono c-ink2" id="chart-note">상한 50,000단계</span>
+        </div>
+        <div class="chart-wrap">
+          <svg class="chart-svg" id="bar-svg" viewBox="0 0 628 380" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>UTF-8</span>
+      <span>RegExp Backtracking VM</span>
+      <span>maxSteps: 50,000</span>
+    </div>
+    <div class="ed-status-right">
+      <span>서도현 · 마루예약</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var MIN_N = 4;
+var MAX_N = 14;
+var BAD_COMPILED = R71.compile(R71.DATA.BAD_RE);
+var CACHE = {};
+
+function evalN(n) {
+  if (!CACHE[n]) {
+    var s = "";
+    for (var i = 0; i < n; i++) { s += "a"; }
+    s += "!";
+    CACHE[n] = R71.runBacktrack(BAD_COMPILED, s, { maxSteps: 50000 });
+  }
+  return CACHE[n];
+}
+
+function clampN(v) {
+  var num = parseInt(v, 10);
+  if (isNaN(num) || num < MIN_N) { return MIN_N; }
+  if (num > MAX_N) { return MAX_N; }
+  return num;
+}
+
+var S = {
+  n: clampN(PH.kept("n", 4)),
+  blind: !!PH.kept("blind", false),
+  hidden: false
+};
+
+/* Prebuild fixed SVG bar slots once (4K smooth: transform scaleY only) */
+var SVG_NS = "http://www.w3.org/2000/svg";
+var svg = document.getElementById("bar-svg");
+var BASE_Y = 336;
+var TOP_Y = 46;
+var MAX_H = BASE_Y - TOP_Y; /* 290px */
+var MAX_VAL = 50000;
+var BARS = [];
+
+(function buildChart() {
+  function el(tag, attrs, parent) {
+    var node = document.createElementNS(SVG_NS, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+        node.setAttribute(k, attrs[k]);
+      }
+    }
+    if (parent) { parent.appendChild(node); }
+    return node;
+  }
+
+  /* Baseline */
+  el("line", { x1: 18, y1: BASE_Y, x2: 610, y2: BASE_Y, stroke: "#303A4A", "stroke-width": 1.5 }, svg);
+  /* 50,000 safety limit line */
+  el("line", { x1: 18, y1: TOP_Y, x2: 610, y2: TOP_Y, stroke: "#FF6B6B", "stroke-width": 1.5, "stroke-dasharray": "6 5" }, svg);
+  var limTxt = el("text", { x: 24, y: TOP_Y - 10, class: "limit-lbl" }, svg);
+  limTxt.textContent = "50,000 안전 상한선 (서버 정지 구간)";
+
+  var slotW = 53;
+  var startX = 24;
+  for (var n = MIN_N; n <= MAX_N; n++) {
+    var idx = n - MIN_N;
+    var x = startX + idx * slotW;
+    var rect = el("rect", {
+      x: x + 5,
+      y: TOP_Y,
+      width: 42,
+      height: MAX_H,
+      rx: 3,
+      fill: "#252E3B",
+      class: "bar-rect"
+    }, svg);
+    var lbl = el("text", { x: x + 26, y: BASE_Y - 12, class: "bar-lbl" }, svg);
+    var ax = el("text", { x: x + 26, y: 366, class: "axis-lbl" }, svg);
+    ax.textContent = String(n);
+    BARS.push({ n: n, x: x + 26, rect: rect, lbl: lbl, ax: ax });
+  }
+})();
+
+function render() {
+  var n = S.n;
+  var cur = evalN(n);
+  var prev = n > MIN_N ? evalN(n - 1) : null;
+
+  var as = "";
+  for (var i = 0; i < n; i++) { as += "a"; }
+  document.getElementById("live-str").innerHTML = '"' + as + '<span class="bang">!</span>"';
+  document.getElementById("str-meta").textContent = "a " + n + "개 · 총 " + (n + 1) + "자";
+
+  document.getElementById("btn-sub").disabled = (n <= MIN_N);
+  document.getElementById("btn-add").disabled = (n >= MAX_N);
+  var blindBtn = document.getElementById("btn-blind");
+  blindBtn.className = S.blind ? "btn btn-on" : "btn";
+  blindBtn.textContent = S.blind ? "다음 수 가리기 켜짐" : "다음 수 가리기";
+
+  var stepsEl = document.getElementById("cnt-steps");
+  var btEl = document.getElementById("cnt-bt");
+  var ratioEl = document.getElementById("cnt-ratio");
+  var stBox = document.getElementById("cnt-status");
+  var stTxt = document.getElementById("cnt-status-txt");
+  var peekBtn = document.getElementById("btn-peek");
+
+  if (S.hidden) {
+    stepsEl.textContent = "???";
+    stepsEl.className = "big-steps is-blind";
+    btEl.textContent = "???회";
+    ratioEl.textContent = "청중 예상";
+    ratioEl.className = "badge badge-cyan mono";
+    stBox.className = "status-box";
+    stTxt.textContent = "다음 숫자를 먼저 불러 본 뒤 열어 보세요.";
+    peekBtn.style.display = "inline-flex";
+  } else {
+    peekBtn.style.display = "none";
+    if (cur.aborted) {
+      stepsEl.textContent = "50,000+";
+      stepsEl.className = "big-steps is-hot";
+      btEl.textContent = R71.fmt(cur.backtracks) + "+회";
+      ratioEl.textContent = "상한 초과";
+      ratioEl.className = "badge badge-red mono";
+      stBox.className = "status-box is-limit";
+      stTxt.textContent = "안전 상한 차단 (이론 65,534단계 · a 27개(28자)면 5억 3천만 단계)";
+    } else {
+      stepsEl.textContent = R71.fmt(cur.checks);
+      stepsEl.className = n >= 8 ? "big-steps is-hot" : "big-steps";
+      btEl.textContent = R71.fmt(cur.backtracks) + "회";
+      if (!prev) {
+        ratioEl.textContent = "기준값";
+        ratioEl.className = "badge badge-amber mono";
+      } else {
+        var ratio = (cur.checks / prev.checks).toFixed(1);
+        ratioEl.textContent = "× " + ratio;
+        ratioEl.className = n >= 8 ? "badge badge-red mono" : "badge badge-amber mono";
+      }
+      stBox.className = "status-box";
+      stTxt.textContent = n >= 10
+        ? "불일치 판정 완료 — 한 글자만 더 넣으면 바로 두 배입니다."
+        : "불일치 판정 완료 — + a 를 눌러 다음 숫자를 보세요.";
+    }
+  }
+
+  /* Update bar chart (avoid label overlap by showing only key ticks + active bar) */
+  for (var b = 0; b < BARS.length; b++) {
+    var item = BARS[b];
+    var active = item.n <= n && !(S.hidden && item.n === n);
+    if (!active) {
+      item.rect.style.transform = "scaleY(0.015)";
+      item.rect.setAttribute("fill", "#212A36");
+      item.lbl.style.display = "none";
+      item.lbl.textContent = "";
+    } else {
+      var res = evalN(item.n);
+      var val = res.aborted ? MAX_VAL : res.checks;
+      var frac = Math.max(0.025, Math.min(1, val / MAX_VAL));
+      item.rect.style.transform = "scaleY(" + frac.toFixed(4) + ")";
+      item.rect.setAttribute("fill", res.aborted ? "#FF6B6B" : (item.n === n ? "#F5A623" : (item.n >= 10 ? "#D95353" : "#4E6A85")));
+
+      var showLbl = (item.n === n) || (item.n === 10 && n >= 12) || (item.n === 12 && n >= 14);
+      if (showLbl) {
+        var barTop = BASE_Y - frac * MAX_H;
+        var ly = res.aborted ? (TOP_Y - 10) : Math.max(TOP_Y + 22, barTop - 10);
+        item.lbl.setAttribute("y", String(Math.round(ly)));
+        var lblColor = item.n === n ? (res.aborted ? "#FF6B6B" : "#F5A623") : "#B6C2D2";
+        item.lbl.setAttribute("fill", lblColor);
+        item.lbl.style.fill = lblColor;
+        item.lbl.textContent = res.aborted ? "50K+" : (val >= 10000 ? Math.round(val / 1000) + "K" : R71.fmt(val));
+        item.lbl.style.display = "";
+      } else {
+        item.lbl.style.display = "none";
+        item.lbl.textContent = "";
+      }
+    }
+  }
+}
+
+document.getElementById("btn-add").addEventListener("click", function () {
+  if (S.n < MAX_N) {
+    S.n++;
+    S.hidden = S.blind;
+    PH.keep("n", S.n);
+    render();
+  }
+});
+
+document.getElementById("btn-sub").addEventListener("click", function () {
+  if (S.n > MIN_N) {
+    S.n--;
+    S.hidden = false;
+    PH.keep("n", S.n);
+    render();
+  }
+});
+
+document.getElementById("btn-blind").addEventListener("click", function () {
+  S.blind = !S.blind;
+  if (!S.blind) { S.hidden = false; }
+  PH.keep("blind", S.blind);
+  render();
+});
+
+document.getElementById("btn-peek").addEventListener("click", function () {
+  S.hidden = false;
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.n = 4;
+  S.blind = false;
+  S.hidden = false;
+  PH.keep("n", null);
+  PH.keep("blind", null);
+  render();
+});
+
+PH.onShow(function () {
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

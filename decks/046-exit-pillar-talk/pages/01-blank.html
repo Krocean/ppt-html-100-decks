@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>표지와 한 줄 결과</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../sim/bp.css">
+<style>
+  .cover-head {
+    position: absolute;
+    left: 40px;
+    top: 30px;
+    width: 1200px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 5;
+  }
+
+  #ttl {
+    position: absolute;
+    left: 40px;
+    top: 86px;
+    width: 664px;
+    margin: 0;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: var(--bp-ink);
+    z-index: 4;
+  }
+
+  .sub {
+    position: absolute;
+    left: 40px;
+    top: 222px;
+    width: 660px;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #c2d7f0;
+    z-index: 4;
+  }
+
+  #result {
+    position: absolute;
+    left: 40px;
+    top: 304px;
+    width: 660px;
+    height: 206px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-left: 4px solid var(--bp-accent);
+    transition: border-color .2s ease;
+    z-index: 4;
+  }
+
+  #result.is-base {
+    border-left-color: var(--bp-line-strong);
+  }
+
+  .res-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #pct {
+    margin: 2px 0 0 0;
+    font-size: 62px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--bp-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #result.is-base #pct {
+    color: var(--bp-ink);
+  }
+
+  #resultSub {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--bp-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .presenter {
+    position: absolute;
+    left: 40px;
+    top: 530px;
+    width: 660px;
+    padding-top: 14px;
+    border-top: 1px solid var(--bp-line);
+    z-index: 4;
+  }
+
+  .presenter-name {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--bp-ink);
+  }
+
+  .presenter-meta {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #c2d7f0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Right column: blueprint plan (x 740~1240, y 96~548) */
+  .plan-box {
+    position: absolute;
+    left: 740px;
+    top: 96px;
+    width: 500px;
+    height: 452px;
+    overflow: hidden;
+    z-index: 4;
+  }
+
+  #plan {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #pillar {
+    opacity: 1;
+    transition: opacity .2s ease;
+  }
+
+  #plan.no-pillar #pillar {
+    opacity: 0;
+  }
+
+  .flows-on {
+    opacity: 1;
+    transition: opacity .2s ease;
+  }
+
+  #plan.no-pillar .flows-on {
+    opacity: 0;
+  }
+
+  .flows-off {
+    opacity: 0;
+    transition: opacity .2s ease;
+  }
+
+  #plan.no-pillar .flows-off {
+    opacity: 1;
+  }
+
+  .plan-ctrl {
+    position: absolute;
+    left: 740px;
+    top: 562px;
+    width: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 4;
+  }
+
+  #toggle {
+    min-width: 210px;
+    height: 48px;
+  }
+
+  #resMeta {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-muted);
+    white-space: nowrap;
+  }
+
+  .plan-note {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--bp-muted);
+    text-align: right;
+  }
+
+  #fiction {
+    position: absolute;
+    left: 40px;
+    top: 636px;
+    width: 942px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid var(--bp-line);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.42;
+    color: var(--bp-muted);
+    z-index: 4;
+  }
+</style>
+</head>
+<body>
+<div class="bp-frame">
+  <header class="cover-head">
+    <div class="bp-sec">2026 공간안전공학회 추계학술대회 · C-3 피난과 군중 · C3-4</div>
+    <div class="bp-sec">구두 발표 · 12분 + 질의 3분</div>
+  </header>
+
+  <h1 id="ttl">출구 앞에 기둥을 세웠더니<br>더 빨리 빠져나갔다</h1>
+  <p class="sub">출구 앞 원기둥의 위치와 지름이 대피 시간에 미치는 영향: 입자 기반 보행자 모형과 1/20 축소 원반 실험</p>
+
+  <section id="result" class="bp-panel" aria-live="polite">
+    <div class="res-top">
+      <span id="resTag" class="bp-tag is-good">대표 조건 · 기둥 C1 있음</span>
+      <span id="resMeta">이 모형 · 씨앗 20개 평균</span>
+    </div>
+    <div id="pct"></div>
+    <p id="resultSub"></p>
+  </section>
+
+  <div class="presenter">
+    <p class="presenter-name">문가람 · 가온누리대학교 건축·안전공학과 공간안전연구실</p>
+    <p class="presenter-meta">2026. 11. 20. (금) 14:40 · 제2발표장</p>
+  </div>
+
+  <div class="bp-panel plan-box">
+    <!-- 20 x 12 m room at 24 px/m = 480 x 288 px (x: 10..490, y: 54..342) -->
+    <svg id="plan" viewBox="0 0 500 452" width="500" height="452" role="img" aria-label="20 x 12 m 실험 방 평면도">
+      <defs>
+        <pattern id="c1-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#ffd24a" stroke-width="1" stroke-opacity="0.55"/>
+        </pattern>
+        <marker id="flow-good" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="#7fe3c4"/>
+        </marker>
+        <marker id="flow-stuck" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 1 1 L 7 4 L 1 7 z" fill="#ff8f7a"/>
+        </marker>
+      </defs>
+
+      <!-- Top plan header -->
+      <text x="14" y="26" font-size="14" font-weight="500" fill="#9fb9dc" data-deco="1">평면도 (20 × 12 m · 축척 24 px/m)</text>
+      <text x="486" y="26" text-anchor="end" font-size="14" font-weight="500" fill="#9fb9dc" data-deco="1">치수 단위 mm</text>
+
+      <!-- Top room width dimension: 20,000 -->
+      <line x1="10" y1="42" x2="490" y2="42" stroke="rgba(234,242,255,0.4)" stroke-width="1" pathLength="1" class="bp-line-draw d4"/>
+      <line x1="10" y1="36" x2="10" y2="49" stroke="rgba(234,242,255,0.45)" stroke-width="1"/>
+      <line x1="490" y1="36" x2="490" y2="49" stroke="rgba(234,242,255,0.45)" stroke-width="1"/>
+      <rect x="216" y="32" width="68" height="18" fill="#0b2f57"/>
+      <text x="250" y="46" text-anchor="middle" font-size="13" font-weight="500" fill="#9fb9dc" data-deco="1">20,000</text>
+
+      <!-- Centerline (일점쇄선) -->
+      <line x1="250" y1="54" x2="250" y2="396" stroke="rgba(234,242,255,0.22)" stroke-width="1" stroke-dasharray="10 4 2 4"/>
+
+      <!-- Interior subtle room grid -->
+      <line x1="130" y1="54" x2="130" y2="342" stroke="rgba(234,242,255,0.08)" stroke-width="1"/>
+      <line x1="370" y1="54" x2="370" y2="342" stroke="rgba(234,242,255,0.08)" stroke-width="1"/>
+      <line x1="10" y1="150" x2="490" y2="150" stroke="rgba(234,242,255,0.08)" stroke-width="1"/>
+      <line x1="10" y1="246" x2="490" y2="246" stroke="rgba(234,242,255,0.08)" stroke-width="1"/>
+
+      <!-- Height dimension inside right wall: 12,000 -->
+      <line x1="472" y1="54" x2="472" y2="342" stroke="rgba(234,242,255,0.35)" stroke-width="1" pathLength="1" class="bp-line-draw d4"/>
+      <line x1="468" y1="58" x2="476" y2="50" stroke="#9fb9dc" stroke-width="1.2"/>
+      <line x1="468" y1="346" x2="476" y2="338" stroke="#9fb9dc" stroke-width="1.2"/>
+      <rect x="442" y="186" width="44" height="22" fill="#0b2f57"/>
+      <text x="464" y="201" text-anchor="middle" font-size="12" font-weight="500" fill="#9fb9dc" data-deco="1">12,000</text>
+
+      <!-- Conceptual flow lines: WITH PILLAR (split two streams around C1) -->
+      <g class="flows-on">
+        <path d="M 86 116 C 122 198 164 274 226 312 C 238 320 245 332 246 364" fill="none" stroke="#7fe3c4" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#flow-good)" pathLength="1" class="bp-line-draw d5"/>
+        <path d="M 164 96 C 176 184 190 258 224 304 C 236 318 244 330 245 358" fill="none" stroke="#7fe3c4" stroke-width="1.8" stroke-opacity="0.88" pathLength="1" class="bp-line-draw d5"/>
+        <path d="M 232 92 C 234 166 236 232 238 286" fill="none" stroke="#ffd24a" stroke-width="1.6" stroke-dasharray="4 3" stroke-opacity="0.8" pathLength="1" class="bp-line-draw d5"/>
+        <path d="M 268 92 C 266 166 264 232 262 286" fill="none" stroke="#ffd24a" stroke-width="1.6" stroke-dasharray="4 3" stroke-opacity="0.8" pathLength="1" class="bp-line-draw d5"/>
+        <path d="M 336 96 C 324 184 310 258 276 304 C 264 318 256 330 255 358" fill="none" stroke="#7fe3c4" stroke-width="1.8" stroke-opacity="0.88" pathLength="1" class="bp-line-draw d5"/>
+        <path d="M 414 116 C 378 198 336 274 274 312 C 262 320 255 332 254 364" fill="none" stroke="#7fe3c4" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#flow-good)" pathLength="1" class="bp-line-draw d5"/>
+        <text x="22" y="326" font-size="18" font-weight="500" fill="#7fe3c4">두 갈래 흐름 (개념도)</text>
+      </g>
+
+      <!-- Conceptual flow lines: WITHOUT PILLAR (single congested convergence) -->
+      <g class="flows-off">
+        <path d="M 86 116 Q 158 262 242 332" fill="none" stroke="#ff8f7a" stroke-width="1.8" stroke-opacity="0.8" marker-end="url(#flow-stuck)"/>
+        <path d="M 164 96 Q 198 228 246 328" fill="none" stroke="#ff8f7a" stroke-width="1.8" stroke-opacity="0.85" marker-end="url(#flow-stuck)"/>
+        <path d="M 250 90 L 250 322" fill="none" stroke="#ff8f7a" stroke-width="2" stroke-opacity="0.9" marker-end="url(#flow-stuck)"/>
+        <path d="M 336 96 Q 302 228 254 328" fill="none" stroke="#ff8f7a" stroke-width="1.8" stroke-opacity="0.85" marker-end="url(#flow-stuck)"/>
+        <path d="M 414 116 Q 342 262 258 332" fill="none" stroke="#ff8f7a" stroke-width="1.8" stroke-opacity="0.8" marker-end="url(#flow-stuck)"/>
+        <path d="M 226 338 A 24 24 0 0 1 274 338" fill="none" stroke="#ff8f7a" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <text x="22" y="82" font-size="18" font-weight="500" fill="#ff8f7a">한 점 집중 · 문 앞 막힘 (개념도)</text>
+      </g>
+
+      <!-- Room walls (3 px ink, door gap 238..262 = 24 px = 1.0 m) -->
+      <path d="M 238 342 L 10 342 L 10 54 L 490 54 L 490 342 L 262 342" fill="none" stroke="#eaf2ff" stroke-width="3" pathLength="1" class="bp-line-draw d1"/>
+      <!-- Doorpost markers -->
+      <line x1="238" y1="335" x2="238" y2="352" stroke="#eaf2ff" stroke-width="2" pathLength="1" class="bp-line-draw d2"/>
+      <line x1="262" y1="335" x2="262" y2="352" stroke="#eaf2ff" stroke-width="2" pathLength="1" class="bp-line-draw d2"/>
+
+      <!-- Door width dimension: 1,000 -->
+      <line x1="238" y1="354" x2="238" y2="394" stroke="rgba(234,242,255,0.45)" stroke-width="1"/>
+      <line x1="262" y1="354" x2="262" y2="394" stroke="rgba(234,242,255,0.45)" stroke-width="1"/>
+      <line x1="226" y1="384" x2="274" y2="384" stroke="#9fb9dc" stroke-width="1" pathLength="1" class="bp-line-draw d4"/>
+      <line x1="234" y1="388" x2="242" y2="380" stroke="#eaf2ff" stroke-width="1.4"/>
+      <line x1="258" y1="388" x2="266" y2="380" stroke="#eaf2ff" stroke-width="1.4"/>
+      <text id="dimDoor" x="250" y="408" text-anchor="middle" font-size="18" font-weight="500" fill="#eaf2ff">문 폭 1,000</text>
+
+      <!-- Pillar C1 group + blueprint dimensions (positioned dynamically from EVAC_DATA) -->
+      <g id="pillar">
+        <circle id="c1Bg" cx="250" cy="312" r="12" fill="#0b2f57" stroke="#ffd24a" stroke-width="2" pathLength="1" class="bp-line-draw d3"/>
+        <circle id="c1Hatch" cx="250" cy="312" r="12" fill="url(#c1-hatch)"/>
+        <line id="c1CrossH" x1="234" y1="312" x2="266" y2="312" stroke="#ffd24a" stroke-width="1" stroke-dasharray="5 2 1.5 2"/>
+        <line id="c1CrossV" x1="250" y1="296" x2="250" y2="328" stroke="#ffd24a" stroke-width="1" stroke-dasharray="5 2 1.5 2"/>
+
+        <!-- Leader to diameter label: C1 · Ø1,000 -->
+        <polyline id="c1Leader" points="260,303 292,272 462,272" fill="none" stroke="#ffd24a" stroke-width="1.2" pathLength="1" class="bp-line-draw d4"/>
+        <rect id="dimDiaBg" x="290" y="244" width="174" height="25" fill="#0b2f57"/>
+        <text id="dimDia" x="294" y="263" font-size="18" font-weight="700" fill="#ffd24a">기둥 C1 · Ø1,000</text>
+
+        <!-- Distance dimension from door wall to pillar center: 1,250 -->
+        <line id="dimDExt" x1="266" y1="312" x2="346" y2="312" stroke="rgba(255,210,74,0.5)" stroke-width="1" stroke-dasharray="3 2"/>
+        <line id="dimDLine" x1="336" y1="306" x2="336" y2="348" stroke="#ffd24a" stroke-width="1.2" pathLength="1" class="bp-line-draw d4"/>
+        <line id="dimDTick1" x1="332" y1="316" x2="340" y2="308" stroke="#ffd24a" stroke-width="1.5"/>
+        <line id="dimDTick2" x1="332" y1="346" x2="340" y2="338" stroke="#ffd24a" stroke-width="1.5"/>
+        <rect id="dimDBg" x="342" y="315" width="60" height="24" fill="#0b2f57"/>
+        <text id="dimDText" x="346" y="333" font-size="18" font-weight="700" fill="#ffd24a">1,250</text>
+      </g>
+
+      <!-- Bottom inside plan note -->
+      <text x="14" y="438" font-size="14" font-weight="400" fill="#9fb9dc" data-deco="1">평면도 · 흐름선은 개념도</text>
+      <text x="486" y="438" text-anchor="end" font-size="14" font-weight="400" fill="#9fb9dc" data-deco="1">300명 · 출구 ↓</text>
+    </svg>
+  </div>
+
+  <div class="plan-ctrl">
+    <button type="button" id="toggle" class="bp-btn is-primary">기둥 C1 빼고 보기</button>
+    <span class="plan-note">기둥 유무에 따른 대표 결과 비교</span>
+  </div>
+
+  <div id="fiction">이 발표의 연구자·소속·학회와 축소 실험의 수치는 지어낸 예시입니다. 시뮬레이션은 이 파일 안에서 실제로 계산됩니다. 인용한 앞선 연구는 실제 문헌입니다. 실제 출구 앞에 물건을 두자는 제안이 아닙니다.</div>
+
+  <div class="bp-tblock">
+    <span>도면 046-01</span>
+    <span>단위 m</span>
+    <span>1 / 9</span>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../sim/engine.js"></script>
+<script src="../sim/data.js"></script>
+<script src="../sim/audit.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { pillar: true };
+
+function fmtMSS(sec) {
+  var total = Math.round(sec);
+  var m = Math.floor(total / 60);
+  var s = total % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function fmtMM(meters) {
+  return String(Math.round(meters * 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function syncPlanGeometry() {
+  var p = EVAC_DATA.featured.pillar;
+  var door = EVAC_DATA.params.door;
+  var scale = 24;
+  var wallY = 342;
+  var cx = 250 + p.e * scale;
+  var cy = wallY - p.d * scale;
+  var r = (p.D / 2) * scale;
+
+  document.getElementById('c1Bg').setAttribute('cx', cx);
+  document.getElementById('c1Bg').setAttribute('cy', cy);
+  document.getElementById('c1Bg').setAttribute('r', r);
+  document.getElementById('c1Hatch').setAttribute('cx', cx);
+  document.getElementById('c1Hatch').setAttribute('cy', cy);
+  document.getElementById('c1Hatch').setAttribute('r', r);
+
+  document.getElementById('c1CrossH').setAttribute('x1', cx - r - 4);
+  document.getElementById('c1CrossH').setAttribute('x2', cx + r + 4);
+  document.getElementById('c1CrossH').setAttribute('y1', cy);
+  document.getElementById('c1CrossH').setAttribute('y2', cy);
+  document.getElementById('c1CrossV').setAttribute('x1', cx);
+  document.getElementById('c1CrossV').setAttribute('x2', cx);
+  document.getElementById('c1CrossV').setAttribute('y1', cy - r - 4);
+  document.getElementById('c1CrossV').setAttribute('y2', cy + r + 4);
+
+  document.getElementById('c1Leader').setAttribute('points', (cx + r * 0.8) + ',' + (cy - r * 0.8) + ' ' + (cx + 42) + ',' + (cy - 40) + ' ' + (cx + 212) + ',' + (cy - 40));
+  document.getElementById('dimDiaBg').setAttribute('x', cx + 40);
+  document.getElementById('dimDiaBg').setAttribute('y', cy - 68);
+  document.getElementById('dimDia').setAttribute('x', cx + 44);
+  document.getElementById('dimDia').setAttribute('y', cy - 49);
+  document.getElementById('dimDia').textContent = '기둥 C1 · Ø' + fmtMM(p.D);
+
+  document.getElementById('dimDExt').setAttribute('x1', cx + r + 4);
+  document.getElementById('dimDExt').setAttribute('y1', cy);
+  document.getElementById('dimDExt').setAttribute('y2', cy);
+  document.getElementById('dimDLine').setAttribute('y1', cy - 6);
+  document.getElementById('dimDTick1').setAttribute('y1', cy + 4);
+  document.getElementById('dimDTick1').setAttribute('y2', cy - 4);
+  document.getElementById('dimDBg').setAttribute('y', Math.round((cy + wallY) / 2) - 12);
+  document.getElementById('dimDText').setAttribute('y', Math.round((cy + wallY) / 2) + 6);
+  document.getElementById('dimDText').textContent = fmtMM(p.d);
+
+  document.getElementById('dimDoor').textContent = '문 폭 ' + fmtMM(door);
+}
+
+function render() {
+  var base = EVAC_DATA.base;
+  var feat = EVAC_DATA.featured;
+  var params = EVAC_DATA.params;
+  var p = feat.pillar;
+  var pct = Math.round((1 - feat.mean / base.mean) * 100);
+  var on = !!S.pillar;
+
+  var resultEl = document.getElementById('result');
+  var tagEl = document.getElementById('resTag');
+  var metaEl = document.getElementById('resMeta');
+  var pctEl = document.getElementById('pct');
+  var subEl = document.getElementById('resultSub');
+  var planEl = document.getElementById('plan');
+  var btnEl = document.getElementById('toggle');
+
+  resultEl.classList.toggle('is-base', !on);
+  planEl.classList.toggle('no-pillar', !on);
+
+  if (on) {
+    tagEl.textContent = '대표 조건 · 기둥 C1 있음';
+    tagEl.className = 'bp-tag is-good';
+    metaEl.textContent = '이 모형 · 씨앗 ' + feat.n + '개 평균';
+    pctEl.textContent = pct + '% 빠르게';
+    subEl.textContent =
+      '탈출 완료 시간 ' + fmtMSS(base.mean) + ' → ' + fmtMSS(feat.mean) +
+      ' · ' + params.N + '명, 문 ' + params.door.toFixed(1) + ' m, 기둥 Ø' + p.D.toFixed(1) +
+      ' m 를 문에서 ' + p.d + ' m 에 · 이 모형에서, 씨앗 ' + feat.n + '개 평균';
+    btnEl.textContent = '기둥 C1 빼고 보기';
+    btnEl.setAttribute('aria-pressed', 'false');
+  } else {
+    tagEl.textContent = '기준 조건 · 기둥 없음';
+    tagEl.className = 'bp-tag';
+    metaEl.textContent = '이 모형 · 씨앗 ' + base.n + '개 평균';
+    pctEl.textContent = fmtMSS(base.mean);
+    subEl.textContent =
+      '기둥 없음 · 탈출 완료 시간 ' + base.mean.toFixed(1) + ' ± ' + base.sd.toFixed(1) +
+      ' s (n = ' + base.n + ') · 이 모형에서';
+    btnEl.textContent = '기둥 C1 넣고 보기';
+    btnEl.setAttribute('aria-pressed', 'true');
+  }
+}
+
+document.getElementById('toggle').addEventListener('click', function () {
+  S.pillar = !S.pillar;
+  render();
+});
+
+syncPlanGeometry();
+render();
+PH.onShow(function () {
+  render();
+});
+</script>
+</body>
+</html>

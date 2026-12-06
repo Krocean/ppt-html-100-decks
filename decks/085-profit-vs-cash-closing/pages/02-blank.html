@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>순이익 1억 8천만 원을 누르면 통장 3천만 원까지의 계단이 풀립니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .ctrl-row {
+    height: 36px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ctrl-left { display: flex; align-items: center; gap: 12px; }
+  .ctrl-btn { height: 34px; padding: 0 14px; font-size: 18px; }
+  .stage-txt { font-size: 18px; color: var(--d-ink2); font-weight: 500; }
+  .eq-txt { font-size: 18px; font-weight: 700; color: var(--d-navy); }
+
+  .wf-stage {
+    position: relative;
+    width: 1200px;
+    height: 222px;
+    margin-bottom: 10px;
+    background: var(--d-bg);
+    border: 1px solid var(--d-line);
+    border-top: 2px solid var(--d-navy);
+  }
+  .wf-grid-line {
+    position: absolute;
+    left: 68px;
+    width: 1120px;
+    height: 1px;
+    border-top: 1px dashed #E2E8F0;
+    pointer-events: none;
+  }
+  .wf-grid-line.is-zero { border-top: 1.5px solid var(--d-navy); }
+  .wf-tick {
+    position: absolute;
+    left: 6px;
+    width: 56px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    pointer-events: none;
+  }
+
+  .wf-cols {
+    position: absolute;
+    left: 68px;
+    top: 0;
+    width: 1120px;
+    height: 220px;
+  }
+  .wf-col {
+    position: absolute;
+    top: 0;
+    width: 140px;
+    height: 220px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: center;
+    transition: background-color .15s ease;
+  }
+  .wf-col:hover { background: var(--d-band); }
+  .wf-col.is-sel { background: var(--d-blue-soft); box-shadow: inset 0 0 0 2px var(--d-navy); }
+  .wf-col.is-mid {
+    transition: opacity .24s ease, background-color .15s ease;
+  }
+  .wf-stage.is-folded .wf-col.is-mid {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .wf-bar {
+    position: absolute;
+    left: 30px;
+    width: 80px;
+    transition: transform .32s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), background-color .15s ease 0ms;
+  }
+  .wf-bar.kind-total { background: var(--d-navy); transform-origin: 50% 100%; }
+  .wf-bar.kind-pos { background: var(--d-blue); transform-origin: 50% 100%; }
+  .wf-bar.kind-neg { background: var(--d-red); transform-origin: 50% 0%; }
+  .wf-stage.is-folded .wf-col.is-mid .wf-bar { transform: scaleY(0); }
+  .wf-stage.has-sel .wf-col:not(.is-sel) .wf-bar { background: var(--d-line-strong); }
+
+  .wf-val {
+    position: absolute;
+    left: 0;
+    width: 140px;
+    height: 24px;
+    line-height: 24px;
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    white-space: nowrap;
+  }
+  .wf-val.kind-total { color: var(--d-navy); }
+  .wf-val.kind-pos { color: var(--d-blue); }
+  .wf-val.kind-neg { color: var(--d-red-ink); }
+  .wf-stage.has-sel .wf-col:not(.is-sel) .wf-val { color: var(--d-ink2); }
+
+  .wf-lbl {
+    position: absolute;
+    left: 0;
+    top: 174px;
+    width: 140px;
+    height: 36px;
+    line-height: 36px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    white-space: nowrap;
+  }
+  .wf-col.is-sel .wf-lbl { color: var(--d-navy); }
+
+  .wf-flag-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-left: 4px;
+    vertical-align: 2px;
+    background: var(--d-red);
+  }
+
+  .wf-conn {
+    position: absolute;
+    height: 1px;
+    border-top: 1px dashed var(--d-line-strong);
+    pointer-events: none;
+  }
+  .wf-stage.is-folded .wf-conn { display: none; }
+
+  .hero-gap {
+    position: absolute;
+    left: 214px;
+    top: 44px;
+    width: 828px;
+    height: 112px;
+    border: 1.5px dashed var(--d-red);
+    background: var(--d-red-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .wf-stage:not(.is-folded) .hero-gap { display: none; }
+  .hero-gap-num { font-size: 20px; font-weight: 700; color: var(--d-red-ink); }
+  .hero-gap-btn { height: 42px; padding: 0 22px; font-size: 18px; }
+
+  /* 하단 드릴다운 구역 (높이 286px 고정) */
+  .drill {
+    width: 1200px;
+    height: 286px;
+  }
+  .drill-guide {
+    height: 286px;
+    background: var(--d-band);
+    border: 1px solid var(--d-line);
+    border-top: 3px solid var(--d-navy);
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+  .drill-guide p { font-size: 19px; line-height: 1.55; color: var(--d-ink); }
+  .quick-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .drill-split {
+    display: flex;
+    gap: 16px;
+    height: 286px;
+  }
+  .drill-left-ar { width: 600px; height: 286px; }
+  .drill-right-ar { width: 584px; height: 286px; display: flex; flex-direction: column; justify-content: space-between; padding: 10px 14px; }
+  .drill-left-std { width: 724px; height: 286px; }
+  .drill-right-std { width: 460px; height: 286px; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; }
+
+  .compact thead th { padding: 5px 8px; font-size: 18px; }
+  .compact tbody td { padding: 4px 8px; font-size: 18px; line-height: 1.25; }
+  .compact tfoot td { padding: 5px 8px; font-size: 18px; line-height: 1.25; }
+
+  .sub-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .sub-head strong { font-size: 18px; color: var(--d-navy); }
+  .sub-note { font-size: 18px; line-height: 1.38; color: var(--d-ink); }
+  .act-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .act-bar .flag-btn { flex: 1 1 auto; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead">
+    <div class="mast-left">
+      <span class="is-meta">제8기 결산 설명서 · (주)한성정밀가공 · (단위: 천 원)</span>
+    </div>
+    <div class="mast-right">
+      <button type="button" class="hdr-btn" id="hdr-flags" data-goto="6">깃발 0건 → 6장</button>
+      <span class="is-meta">2 / 6</span>
+    </div>
+  </header>
+
+  <div class="titlebar">
+    <h1>순이익 1억 8천만 원을 누르면 통장 3천만 원까지의 계단이 풀립니다</h1>
+  </div>
+
+  <main class="body">
+    <div class="ctrl-row">
+      <div class="ctrl-left">
+        <button type="button" class="btn btn-primary ctrl-btn" id="btn-unfold">계단 펼치기</button>
+        <span class="stage-txt" id="stage-label">출발: 순이익과 통장의 1억 5,000만 원 격차</span>
+      </div>
+      <div class="eq-txt num">180,000 + 20,000 − 170,000 = 30,000</div>
+    </div>
+
+    <section class="wf-stage is-folded" id="wf-stage" aria-label="이익에서 통장까지의 계단">
+      <div class="wf-tick is-meta" style="top:19px;">200,000</div>
+      <div class="wf-grid-line" style="top:28px;"></div>
+      <div class="wf-tick is-meta" style="top:53px;">150,000</div>
+      <div class="wf-grid-line" style="top:62px;"></div>
+      <div class="wf-tick is-meta" style="top:87px;">100,000</div>
+      <div class="wf-grid-line" style="top:96px;"></div>
+      <div class="wf-tick is-meta" style="top:121px;">50,000</div>
+      <div class="wf-grid-line" style="top:130px;"></div>
+      <div class="wf-tick is-meta" style="top:155px;">0</div>
+      <div class="wf-grid-line is-zero" style="top:164px;"></div>
+
+      <div class="wf-cols" id="wf-cols"></div>
+
+      <div class="hero-gap" id="hero-gap">
+        <div class="hero-gap-num">이익과 통장의 차이 (150,000)천 원 — 사라진 돈이 어디에 있습니까?</div>
+        <button type="button" class="btn btn-primary hero-gap-btn" id="btn-hero-unfold">순이익 180,000 눌러서 여섯 계단으로 풀기</button>
+      </div>
+    </section>
+
+    <section class="drill" id="drill"></section>
+  </main>
+
+  <footer class="footbar">
+    <span class="is-meta">막대를 누르면 거래처·전표가 펼쳐지며, 깃발을 꽂은 항목은 6장으로 모입니다.</span>
+    <span class="is-meta">간접법 현금흐름 기준 · 제8기 결산</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { stage: 0, step: "", client: "" };
+
+function yOf(val) {
+  return Math.round(164 - (val / 200000) * 136);
+}
+
+function getStep(id) {
+  var i, arr = D85.DATA.steps;
+  for (i = 0; i < arr.length; i++) { if (arr[i].id === id) { return arr[i]; } }
+  return null;
+}
+
+function clientVouchers(cid) {
+  return D85.DATA.vouchers.filter(function (v) { return v.clientId === cid; });
+}
+
+function buildWaterfall() {
+  var wrap = document.getElementById("wf-cols");
+  var steps = D85.DATA.steps;
+  var html = "", i, st, yTop, yBot, h, valY, isMid, delay, connY;
+  for (i = 0; i < steps.length; i++) {
+    st = steps[i];
+    isMid = (i >= 1 && i <= 6);
+    yTop = yOf(Math.max(st.start, st.end));
+    yBot = yOf(Math.min(st.start, st.end));
+    h = Math.max(yBot - yTop, 7);
+    valY = Math.max(2, yTop - 25);
+    delay = isMid ? ((i - 1) * 50) + "ms" : "0ms";
+    html += '<button type="button" class="wf-col' + (isMid ? " is-mid" : "") + '" id="bar-' + st.id + '" data-step="' + st.id + '" style="left:' + (i * 140) + 'px;">';
+    html += '<span class="wf-val kind-' + st.kind + '" style="top:' + valY + 'px;">' + (st.kind === "total" ? D85.fmt(st.delta) : D85.fmtSigned(st.delta)) + '</span>';
+    html += '<span class="wf-bar kind-' + st.kind + '" style="top:' + yTop + 'px;height:' + h + 'px;--d:' + delay + ';"></span>';
+    html += '<span class="wf-lbl">' + D85.esc(st.shortName) + '<i class="wf-flag-dot" data-fdot="' + st.actionId + '" style="display:none;"></i></span>';
+    html += '</button>';
+    if (i < steps.length - 1) {
+      connY = yOf(st.end);
+      html += '<span class="wf-conn" style="left:' + (i * 140 + 110) + 'px;top:' + connY + 'px;width:60px;"></span>';
+    }
+  }
+  wrap.innerHTML = html;
+}
+
+function renderDrill() {
+  var el = document.getElementById("drill");
+  var st, html = "", i, c, vs, v, act, flagged, rows, r, tot, goLbl;
+
+  if (S.stage === 0) {
+    html = '<div class="drill-guide">';
+    html += '<p>대표님, 장부상 순이익 <strong>1억 8,000만 원</strong>과 통장 순증가 <strong>3,000만 원</strong> 사이의 <strong>1억 5,000만 원</strong> 차이를 한눈에 풀어 보겠습니다.<br>위 <strong>순이익 막대(180,000)</strong>를 누르시면 돈이 빠져나가거나 묶인 여섯 계단이 차례로 열립니다.</p>';
+    html += '<div class="quick-row"><button type="button" class="btn btn-primary" id="btn-guide-unfold">계단 펼치기 (180,000 → 30,000)</button><span class="stage-txt">펼친 뒤 궁금하신 계단을 누르시면 전표까지 내려갑니다.</span></div>';
+    html += '</div>';
+    el.innerHTML = html;
+    return;
+  }
+
+  if (S.stage === 1 || !S.step) {
+    html = '<div class="drill-guide">';
+    html += '<p>순이익 <strong>180,000</strong>에 감가상각 <strong>+20,000</strong>을 더하고, 다섯 곳에서 <strong>(170,000)</strong>이 빠져 통장이 <strong>30,000</strong> 늘었습니다.<br>어느 계단이 먼저 궁금하십니까? 위 막대나 아래 항목을 누르시면 전표 명세가 바로 열립니다.</p>';
+    html += '<div class="quick-row">';
+    ["ar", "inv", "capex", "loan", "advance", "depr"].forEach(function (id) {
+      var x = getStep(id);
+      html += '<button type="button" class="chip' + (x.kind === "neg" ? " is-red" : "") + '" data-pick-step="' + id + '">' + D85.esc(x.shortName) + ' ' + D85.fmtSigned(x.delta) + '</button>';
+    });
+    html += '</div></div>';
+    el.innerHTML = html;
+    return;
+  }
+
+  st = getStep(S.step);
+  act = st.actionId ? D85.findAction(st.actionId) : null;
+  flagged = act ? D85.hasFlag(act.id) : false;
+  goLbl = st.gotoSlide === 3 ? "3장 외상 상세로 →" : (st.gotoSlide === 4 ? "4장 재고·기계로 →" : (st.gotoSlide === 5 ? "5장 세금 영향으로 →" : "6장 내년 과제로 →"));
+
+  if (S.step === "ar") {
+    c = D85.findClient(S.client) || D85.DATA.clients[0];
+    vs = clientVouchers(c.id);
+    html += '<div class="drill-split">';
+    html += '<div class="drill-left-ar"><table class="ledger compact"><colgroup><col style="width:204px"><col style="width:132px"><col style="width:132px"><col style="width:132px"></colgroup>';
+    html += '<thead><tr><th>거래처 (누르면 전표)</th><th class="num">전년 말</th><th class="num">올해 말</th><th class="num">당기 증감</th></tr></thead><tbody>';
+    for (i = 0; i < D85.DATA.clients.length; i++) {
+      var cl = D85.DATA.clients[i];
+      html += '<tr class="is-click' + (cl.id === c.id ? " is-sel" : "") + '" data-client="' + cl.id + '">';
+      html += '<td>' + D85.esc(cl.name) + '</td>';
+      html += '<td class="num">' + D85.fmt(cl.prev) + '</td>';
+      html += '<td class="num">' + D85.fmt(cl.end) + '</td>';
+      html += '<td class="num ' + (cl.delta > 0 ? "neg" : "pos") + '">' + D85.fmtSigned(cl.delta) + '</td>';
+      html += '</tr>';
+    }
+    html += '</tbody><tfoot><tr><td>외상 매출금 합계</td><td class="num">110,000</td><td class="num">160,000</td><td class="num neg">+50,000</td></tr></tfoot></table></div>';
+
+    html += '<div class="panel drill-right-ar">';
+    html += '<div><div class="sub-head"><strong>' + D85.esc(c.name) + ' 미수 전표 (' + vs.length + '건)</strong><strong class="num neg">합계 ' + D85.fmt(c.end) + '</strong></div>';
+    html += '<table class="ledger compact"><colgroup><col style="width:124px"><col style="width:262px"><col style="width:74px"><col style="width:94px"></colgroup>';
+    html += '<thead><tr><th>발행일</th><th>품목</th><th class="num">경과</th><th class="num">금액</th></tr></thead><tbody>';
+    for (i = 0; i < vs.length; i++) {
+      v = vs[i];
+      html += '<tr><td class="num" style="text-align:left;">' + v.date + '</td><td>' + D85.esc(v.item) + '</td><td class="num ' + (v.days > 90 ? "neg" : "") + '">' + v.days + '일</td><td class="num">' + D85.fmt(v.amt) + '</td></tr>';
+    }
+    html += '</tbody></table></div>';
+    html += '<div class="sub-note">' + D85.esc(c.ask) + '</div>';
+    html += '<div class="act-bar">';
+    html += '<button type="button" class="flag-btn' + (flagged ? " is-flagged" : "") + '" id="btn-flag" data-action="' + act.id + '"><span>' + (flagged ? "깃발 꽂힘 ✓ · 90일 초과 미수 회수" : "깃발 꽂기 · 90일 초과 미수 회수") + '</span></button>';
+    html += '<button type="button" class="btn btn-primary" id="btn-step-goto" data-goto="3">' + goLbl + '</button>';
+    html += '</div></div></div>';
+    el.innerHTML = html;
+    return;
+  }
+
+  /* 그 외 5개 계단 공통 2단 명세 */
+  html += '<div class="drill-split"><div class="drill-left-std">';
+  if (S.step === "inv") {
+    html += '<table class="ledger compact"><colgroup><col style="width:218px"><col style="width:86px"><col style="width:104px"><col style="width:104px"><col style="width:112px"><col style="width:100px"></colgroup>';
+    html += '<thead><tr><th>품목명</th><th>구분</th><th class="num">전년 말</th><th class="num">올해 말</th><th class="num">증감</th><th class="num">보관일</th></tr></thead><tbody>';
+    for (i = 0; i < D85.DATA.inventory.length; i++) {
+      r = D85.DATA.inventory[i];
+      html += '<tr><td>' + D85.esc(r.name) + '</td><td>' + D85.esc(r.kind) + '</td><td class="num">' + D85.fmt(r.prev) + '</td><td class="num">' + D85.fmt(r.end) + '</td><td class="num ' + (r.delta > 0 ? "neg" : "pos") + '">' + D85.fmtSigned(r.delta) + '</td><td class="num ' + (r.days > 90 ? "neg" : "") + '">' + r.days + '일</td></tr>';
+    }
+    html += '</tbody><tfoot><tr><td colspan="2">재고자산 합계 (현금 유출)</td><td class="num">95,000</td><td class="num">135,000</td><td class="num neg">+40,000</td><td class="num">6품목</td></tr></tfoot></table>';
+  } else if (S.step === "capex") {
+    html += '<table class="ledger compact"><colgroup><col style="width:124px"><col style="width:280px"><col style="width:156px"><col style="width:160px"></colgroup>';
+    html += '<thead><tr><th>취득일</th><th>설비명</th><th>매입처</th><th class="num">취득가 (현금)</th></tr></thead><tbody>';
+    for (i = 0; i < D85.DATA.equipment.length; i++) {
+      r = D85.DATA.equipment[i];
+      html += '<tr><td class="num" style="text-align:left;">' + r.date + '</td><td>' + D85.esc(r.name) + '</td><td>' + D85.esc(r.vendor) + '</td><td class="num neg">(' + D85.fmt(r.cost) + ')</td></tr>';
+    }
+    html += '</tbody><tfoot><tr><td colspan="3">올해 설비 구입 현금 유출 합계</td><td class="num neg">(30,000)</td></tr></tfoot></table>';
+  } else {
+    rows = S.step === "depr" ? D85.DATA.deprRows : (S.step === "loan" ? D85.DATA.loanRows : D85.DATA.advRows);
+    tot = st.delta;
+    html += '<table class="ledger compact"><colgroup><col style="width:130px"><col style="width:450px"><col style="width:140px"></colgroup>';
+    html += '<thead><tr><th>일자</th><th>내역</th><th class="num">금액</th></tr></thead><tbody>';
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i];
+      html += '<tr><td class="num" style="text-align:left;">' + r.date + '</td><td>' + D85.esc(r.desc) + '</td><td class="num ' + (r.amt < 0 ? "neg" : "pos") + '">' + D85.fmtSigned(r.amt) + '</td></tr>';
+    }
+    html += '</tbody><tfoot><tr><td colspan="2">' + D85.esc(st.name) + ' 합계</td><td class="num ' + (tot < 0 ? "neg" : "pos") + '">' + D85.fmtSigned(tot) + '</td></tr></tfoot></table>';
+  }
+  html += '</div>';
+
+  html += '<div class="panel drill-right-std">';
+  html += '<div><div class="sub-head"><strong>' + D85.esc(st.name) + '</strong><strong class="num ' + (st.delta < 0 ? "neg" : "pos") + '">' + D85.fmtSigned(st.delta) + '</strong></div>';
+  html += '<div class="ask-box">' + D85.esc(st.explain) + '</div></div>';
+  html += '<div class="act-bar">';
+  if (act) {
+    html += '<button type="button" class="flag-btn' + (flagged ? " is-flagged" : "") + '" id="btn-flag" data-action="' + act.id + '"><span>' + (flagged ? "깃발 꽂힘 ✓" : "깃발 꽂기") + '</span></button>';
+  } else {
+    html += '<span class="stage-txt">비현금 정상 환원 항목입니다</span>';
+  }
+  if (st.gotoSlide > 0) {
+    html += '<button type="button" class="btn btn-primary" id="btn-step-goto" data-goto="' + st.gotoSlide + '">' + goLbl + '</button>';
+  }
+  html += '</div></div></div>';
+  el.innerHTML = html;
+}
+
+function render() {
+  var wf = document.getElementById("wf-stage");
+  var btnU = document.getElementById("btn-unfold");
+  var lbl = document.getElementById("stage-label");
+  var cols = wf.querySelectorAll(".wf-col"), i, col, id, dots, d, aid;
+
+  wf.classList.toggle("is-folded", S.stage === 0);
+  wf.classList.toggle("has-sel", S.stage === 2 && !!S.step);
+
+  for (i = 0; i < cols.length; i++) {
+    col = cols[i];
+    id = col.getAttribute("data-step");
+    col.classList.toggle("is-sel", S.stage === 2 && S.step === id);
+  }
+
+  dots = wf.querySelectorAll("[data-fdot]");
+  for (i = 0; i < dots.length; i++) {
+    d = dots[i];
+    aid = d.getAttribute("data-fdot");
+    d.style.display = (aid && D85.hasFlag(aid)) ? "inline-block" : "none";
+  }
+
+  if (S.stage === 0) {
+    btnU.textContent = "계단 펼치기";
+    lbl.textContent = "출발: 순이익과 통장의 1억 5,000만 원 격차";
+  } else if (S.stage === 1) {
+    btnU.textContent = "출발로 접기";
+    lbl.textContent = "계단 펼침: 궁금하신 계단을 눌러 전표를 보세요";
+  } else {
+    btnU.textContent = "출발로 접기";
+    lbl.textContent = "전표 확인 중: " + getStep(S.step).name;
+  }
+
+  renderDrill();
+  D85.updateHeaderBadge();
+}
+
+function openStep(id) {
+  if (id === "net" || id === "cash") {
+    S.stage = 1;
+    S.step = "";
+    S.client = "";
+    render();
+    return;
+  }
+  S.stage = 2;
+  S.step = id;
+  S.client = (id === "ar") ? "c1" : "";
+  render();
+}
+
+document.getElementById("btn-unfold").addEventListener("click", function () {
+  if (S.stage === 0) { S.stage = 1; S.step = ""; S.client = ""; }
+  else { S.stage = 0; S.step = ""; S.client = ""; }
+  render();
+});
+
+document.getElementById("btn-hero-unfold").addEventListener("click", function () {
+  S.stage = 1; S.step = ""; S.client = "";
+  render();
+});
+
+document.getElementById("wf-cols").addEventListener("click", function (e) {
+  var btn = e.target.closest(".wf-col");
+  if (!btn) { return; }
+  var id = btn.getAttribute("data-step");
+  if (S.stage === 0) { S.stage = 1; S.step = ""; S.client = ""; render(); return; }
+  openStep(id);
+});
+
+document.getElementById("drill").addEventListener("click", function (e) {
+  var t = e.target;
+  var bUn = t.closest("#btn-guide-unfold");
+  if (bUn) { S.stage = 1; S.step = ""; S.client = ""; render(); return; }
+  var pick = t.closest("[data-pick-step]");
+  if (pick) { openStep(pick.getAttribute("data-pick-step")); return; }
+  var cli = t.closest("tr[data-client]");
+  if (cli) { S.client = cli.getAttribute("data-client"); render(); return; }
+  var fb = t.closest("#btn-flag");
+  if (fb) { D85.toggleFlag(fb.getAttribute("data-action")); render(); return; }
+});
+
+D85.probe = function () {
+  var rows = 0, sum = 0, st;
+  if (S.stage === 2 && S.step) {
+    st = getStep(S.step);
+    sum = st ? st.delta : 0;
+    if (S.step === "ar") { rows = clientVouchers(S.client || "c1").length; }
+    else if (S.step === "inv") { rows = D85.DATA.inventory.length; }
+    else if (S.step === "capex") { rows = D85.DATA.equipment.length; }
+    else if (S.step === "depr") { rows = D85.DATA.deprRows.length; }
+    else if (S.step === "loan") { rows = D85.DATA.loanRows.length; }
+    else if (S.step === "advance") { rows = D85.DATA.advRows.length; }
+  }
+  return "stage=" + S.stage + ";step=" + S.step + ";client=" + S.client + ";rows=" + rows + ";sum=" + sum + ";flags=" + D85.getFlags().length;
+};
+
+D85.zero = function () {
+  D85.clearFlags();
+  S.stage = 0; S.step = ""; S.client = "";
+  render();
+};
+
+buildWaterfall();
+D85.syncFlags();
+render();
+PH.onShow(function () { D85.syncFlags(); render(); });
+</script>
+</body>
+</html>

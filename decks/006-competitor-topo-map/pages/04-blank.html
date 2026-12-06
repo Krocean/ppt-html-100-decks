@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>세 고객의 눈 — 카페 유형별 두 축과 지도</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-layout { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+  .seg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; height: 80px; }
+  .seg-tab {
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    text-align: left;
+    border: 2px solid var(--m-line);
+    background: var(--m-surface);
+  }
+  .seg-tab:hover { background: #F0F3EC; }
+  .seg-tab.is-on[data-seg="solo"] { border-color: var(--m-win); background: var(--m-zone-win); }
+  .seg-tab.is-on[data-seg="staff5"] { border-color: var(--m-mid); background: var(--m-zone-warn); }
+  .seg-tab.is-on[data-seg="multi3"] { border-color: var(--m-lose); background: var(--m-zone-lose); }
+  .st-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .st-name { font-size: 20px; font-weight: 700; color: var(--m-ink); }
+  .st-axes { font-size: 18px; color: var(--m-ink2); }
+
+  .s4-body { height: 478px; display: flex; gap: 18px; }
+  #s4-map { width: 690px; height: 478px; flex-shrink: 0; }
+
+  .seg-card {
+    width: 500px;
+    height: 478px;
+    flex-shrink: 0;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    view-transition-name: seg-card;
+  }
+  .seg-quote {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--m-ink);
+    line-height: 1.42;
+    padding-left: 12px;
+    border-left: 4px solid var(--m-comp);
+  }
+  .seg-score {
+    padding: 12px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--m-line);
+    background: var(--m-bg2);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .seg-score.is-win { background: var(--m-zone-win); border-color: #B5D2B0; }
+  .seg-score.is-mid { background: var(--m-zone-warn); border-color: #D9C496; }
+  .seg-score.is-lose { background: var(--m-zone-lose); border-color: #DFB7AC; }
+  .ss-main { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .seg-score.is-win .ss-main { color: var(--m-win); }
+  .seg-score.is-mid .ss-main { color: var(--m-mid); }
+  .seg-score.is-lose .ss-main { color: var(--m-lose); }
+  .ss-sub { font-size: 18px; color: var(--m-ink); font-variant-numeric: tabular-nums; }
+
+  .seg-points { display: flex; flex-direction: column; gap: 10px; }
+  .seg-points li { font-size: 18px; color: var(--m-ink); line-height: 1.45; }
+
+  .rec-btn {
+    margin-top: auto;
+    height: 48px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink);
+    background: var(--m-bg2);
+    border: 1.5px solid var(--m-line-strong);
+  }
+  .rec-btn:hover { background: #DCE1D4; }
+  .rec-btn.is-rec {
+    background: var(--m-win);
+    border-color: var(--m-win);
+    color: #FFFFFF;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="sheet-head">
+    <div class="head-left">
+      <p class="map-meta">SHEET 04/06 · 고객 시점 — 세 카페 사장이 각자 보는 두 축에서 카운터의 자리를 봅니다</p>
+      <h1 class="sheet-title">고객 유형을 고르면 보는 두 축과 지도가 통째로 바뀝니다</h1>
+    </div>
+    <div class="sheet-badge"><span id="compass"></span><span class="pg-num">04 / 06</span></div>
+  </header>
+
+  <main class="sheet-main">
+    <div class="s4-layout">
+      <div class="seg-tabs" id="seg-tabs"></div>
+
+      <div class="s4-body">
+        <div class="topo-wrap" id="s4-map"></div>
+
+        <article class="card seg-card" id="seg-card">
+          <p class="seg-quote" id="seg-quote"></p>
+          <div class="seg-score" id="seg-score">
+            <p class="ss-main" id="ss-main"></p>
+            <p class="ss-sub" id="ss-sub"></p>
+          </div>
+          <ul class="seg-points" id="seg-points"></ul>
+          <button type="button" class="rec-btn" id="btn-rec"></button>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="sheet-foot">
+    <span class="map-meta">기준: 2026년 11월 내부 실측 · 이탈 카페 42곳 인터뷰 (지어낸 예시)</span>
+    <span class="map-meta">모든 축은 오른쪽·위가 유리 · 녹색 고리는 해당 고객 기준 1위</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+document.getElementById("compass").innerHTML = D06.compassSvg();
+var mapWrap = document.getElementById("s4-map");
+var plotEl = D06.mountMap(mapWrap, { plotId: "s4-plot", w: 616, h: 388 });
+
+var tabsEl = document.getElementById("seg-tabs");
+D06.DATA.segments.forEach(function (seg) {
+  var info = D06.pairInfo(seg.x, seg.y);
+  var cx = D06.DATA.critById[seg.x], cy = D06.DATA.critById[seg.y];
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "seg-tab";
+  b.setAttribute("data-seg", seg.id);
+  b.innerHTML =
+    '<div class="st-top"><span class="st-name">' + seg.name + '</span><span class="badge ' + seg.badgeCls + '">' + info.counterRank + '위 · ' + seg.verdict + '</span></div>' +
+    '<span class="st-axes">' + cx.short + ' × ' + cy.short + '</span>';
+  tabsEl.appendChild(b);
+});
+
+function validSeg(id) { return D06.DATA.segById[id] ? id : "solo"; }
+var S = {
+  seg: validSeg(PH.kept("seg", "solo")),
+  rec: D06.DATA.segById[PH.kept("rec", "")] ? PH.kept("rec", "") : ""
+};
+if (S.rec) { D06.shSet("recSeg", S.rec); } else { D06.shDel("recSeg"); }
+
+function render() {
+  var seg = D06.DATA.segById[S.seg] || D06.DATA.segById.solo;
+  var info = D06.pairInfo(seg.x, seg.y);
+
+  var tabs = tabsEl.querySelectorAll(".seg-tab");
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle("is-on", tabs[i].getAttribute("data-seg") === seg.id);
+  }
+
+  D06.updateAxesLabels(mapWrap, seg.x, seg.y);
+  D06.placePeaks(plotEl, seg.x, seg.y, { w: 616, h: 388, leader: info.leaderId });
+
+  document.getElementById("seg-quote").textContent = seg.quote;
+
+  var scoreBox = document.getElementById("seg-score");
+  var cls = seg.id === "solo" ? "is-win" : (seg.id === "staff5" ? "is-mid" : "is-lose");
+  scoreBox.className = "seg-score " + cls;
+
+  var quadText = info.quad === "top-right" ? "오른쪽 위" : (info.quad === "bottom-left" ? "왼쪽 아래" : "오른쪽 아래");
+  document.getElementById("ss-main").textContent =
+    "카운터 " + info.counterRank + "위 (" + info.counterAvg.toFixed(1) + "점 · " + quadText + ")";
+
+  if (info.leaderId === "counter") {
+    var diff = (info.counterAvg - info.runnerUpAvg).toFixed(1);
+    document.getElementById("ss-sub").textContent =
+      "2위 " + info.runnerUpName + "(" + info.runnerUpAvg.toFixed(1) + "점)에 +" + diff + "점 우세 · 28개 중 " + info.comboRank + "위";
+  } else {
+    var gap = (info.leaderAvg - info.counterAvg).toFixed(1);
+    document.getElementById("ss-sub").textContent =
+      "1위 " + info.leaderName + "(" + info.leaderAvg.toFixed(1) + "점)에 -" + gap + "점 열세 · 28개 중 " + info.comboRank + "위";
+  }
+
+  document.getElementById("seg-points").innerHTML = seg.points.map(function (p, idx) {
+    var n = idx === 0 ? "① " : (idx === 1 ? "② " : "③ ");
+    return "<li>" + n + p + "</li>";
+  }).join("");
+
+  var recBtn = document.getElementById("btn-rec");
+  var isRec = S.rec === seg.id;
+  recBtn.className = "rec-btn" + (isRec ? " is-rec" : "");
+  recBtn.textContent = isRec ? "6장 표결 참고로 표시됨 (누르면 해제)" : "이 고객을 6장 표결 참고로 표시";
+}
+
+tabsEl.addEventListener("click", function (e) {
+  var b = e.target.closest(".seg-tab[data-seg]");
+  if (!b) { return; }
+  S.seg = b.getAttribute("data-seg");
+  PH.keep("seg", S.seg);
+  if (!PH.still() && typeof document.startViewTransition === "function") {
+    document.startViewTransition(render);
+  } else {
+    render();
+  }
+});
+
+document.getElementById("btn-rec").addEventListener("click", function () {
+  S.rec = (S.rec === S.seg) ? "" : S.seg;
+  PH.keep("rec", S.rec || null);
+  if (S.rec) { D06.shSet("recSeg", S.rec); } else { D06.shDel("recSeg"); }
+  render();
+});
+
+D06.probe = function () {
+  var seg = D06.DATA.segById[S.seg] || D06.DATA.segById.solo;
+  var info = D06.pairInfo(seg.x, seg.y);
+  return "seg=" + seg.id + ";coRank=" + info.counterRank + ";rec=" + S.rec;
+};
+D06.zero = function () {
+  S.seg = "solo"; S.rec = "";
+  PH.keep("seg", null); PH.keep("rec", null);
+  D06.shDel("recSeg");
+  render();
+};
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

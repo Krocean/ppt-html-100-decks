@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>내 조건이면 얼마가 남습니까</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .head { left: 24px; width: 1232px; }
+  .head h1 { font-size: 26px; }
+  .foot { left: 24px; width: 1232px; }
+  .s3-left {
+    position: absolute; left: 24px; top: 112px; width: 352px; height: 556px;
+    padding: 14px; display: flex; flex-direction: column; gap: 11px;
+  }
+  .s3-grp-t { font-size: 18px; font-weight: 700; color: var(--k-ink2); margin-bottom: 5px; }
+  .s3-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .s3-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .area-btn, .size-btn { height: 44px; padding: 0; }
+  .dep-ctrl { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .dep-step { width: 72px; height: 44px; padding: 0; }
+  #dep-input {
+    width: 118px; height: 44px; text-align: right; padding: 0 10px;
+    border-radius: 6px; border: 1px solid var(--k-line-strong);
+    background: var(--k-bg); color: var(--k-ink); font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .dep-unit { font-size: 18px; font-weight: 700; color: var(--k-ink2); width: 22px; text-align: center; }
+  .dep-chip { height: 38px; padding: 0; }
+  .s3-map-box {
+    background: var(--k-bg); border: 1px solid var(--k-line); border-radius: 6px;
+    padding: 10px 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s3-map-hd { display: flex; align-items: center; justify-content: space-between; font-size: 18px; color: var(--k-ink2); }
+  #s3-count { color: var(--k-amber-txt); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .led-mini {
+    display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px;
+    margin-top: 6px;
+  }
+  .led-m {
+    height: 15px; border-radius: 3px; background: #262F40;
+    border: 1px solid #2F3A4F;
+  }
+  .led-m.is-low { background: var(--k-low); border-color: var(--k-low); }
+  .led-m.is-mid { background: var(--k-mid); border-color: var(--k-mid); }
+  .led-m.is-top { background: var(--k-top); border-color: var(--k-top); }
+  .led-m.is-pick { border: 2px solid #FFFFFF; }
+  .s3-actions { display: flex; gap: 8px; }
+  #btn-save { flex: 1; height: 48px; padding: 0 8px; font-weight: 700; }
+  #btn-reset { width: 82px; height: 48px; padding: 0; }
+
+  .s3-right { position: absolute; left: 396px; top: 112px; width: 860px; height: 556px; }
+  #s3-slips { display: flex; gap: 16px; width: 860px; height: 556px; }
+  .slip {
+    width: 276px; height: 556px; background: var(--k-panel);
+    border: 1px solid var(--k-line); border-radius: 8px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .slip-led { height: 6px; width: 100%; flex-shrink: 0; }
+  .slip-low .slip-led { background: var(--k-low); }
+  .slip-mid .slip-led { background: var(--k-mid); }
+  .slip-high .slip-led { background: var(--k-top); }
+  .slip-body {
+    padding: 12px 15px 12px 15px; flex: 1;
+    display: flex; flex-direction: column;
+  }
+  .slip-rank { font-size: 18px; font-weight: 700; line-height: 1.25; }
+  .slip-low .slip-rank { color: var(--k-low-txt); }
+  .slip-mid .slip-rank { color: var(--k-mid-txt); }
+  .slip-high .slip-rank { color: var(--k-top-txt); }
+  .slip-name { font-size: 18px; font-weight: 700; color: var(--k-ink); margin-top: 3px; white-space: nowrap; }
+  .slip-spec { font-size: 18px; color: var(--k-ink2); margin-top: 2px; white-space: nowrap; }
+  .slip-rev {
+    margin-top: 8px; padding: 8px 10px; border-radius: 6px;
+    background: var(--k-well); border: 1px solid var(--k-line);
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .slip-rev-lbl { font-size: 18px; color: var(--k-ink2); }
+  .slip-rev-val { font-size: 21px; font-weight: 700; color: var(--k-ink); font-variant-numeric: tabular-nums; }
+  .slip-tbl { margin-top: 6px; }
+  .slip-tbl td { padding: 7px 0; border-bottom: 1px solid var(--k-line); font-size: 18px; line-height: 1.25; }
+  .slip-tbl td.r { text-align: right; font-variant-numeric: tabular-nums; color: var(--k-ink); }
+  .slip-tbl td.l { color: var(--k-ink2); }
+  .slip-tbl tr.is-sub td { border-top: 2px solid var(--k-line-strong); border-bottom: none; font-weight: 700; color: var(--k-ink); padding-top: 9px; }
+  .slip-net {
+    margin-top: auto; border-top: 3px solid var(--k-line-strong);
+    padding-top: 10px;
+  }
+  .slip-net-lbl { font-size: 18px; color: var(--k-ink2); }
+  .slip-net-val {
+    font-size: 32px; font-weight: 700; line-height: 1.2; margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .slip-low .slip-net-val { color: var(--k-low-txt); }
+  .slip-mid .slip-net-val { color: var(--k-mid-txt); }
+  .slip-high .slip-net-val { color: var(--k-top-txt); }
+
+  #s3-sparse {
+    display: none; width: 860px; height: 556px; padding: 48px 44px;
+    background: var(--k-panel); border: 2px solid var(--k-low); border-radius: 8px;
+    flex-direction: column; justify-content: center; gap: 22px;
+  }
+  #s3-sparse h2 { font-size: 28px; font-weight: 700; color: var(--k-low-txt); }
+  #s3-sparse p { font-size: 20px; color: var(--k-ink); line-height: 1.5; }
+  .sparse-btns { display: flex; gap: 14px; margin-top: 8px; }
+  .sparse-btns .k-btn { height: 54px; padding: 0 22px; font-size: 19px; font-weight: 700; }
+</style>
+</head>
+<body>
+  <header id="pos-bar" class="pos-bar"></header>
+  <div class="head">
+    <h1>내 조건이면 얼마가 남습니까</h1>
+    <div id="s3-range" class="pill pill-amber num"></div>
+  </div>
+
+  <aside class="panel s3-left">
+    <div>
+      <div class="s3-grp-t">1. 상권 선택</div>
+      <div class="s3-row3">
+        <button type="button" class="k-btn area-btn" data-v="학원가">학원가</button>
+        <button type="button" class="k-btn area-btn" data-v="대학가">대학가</button>
+        <button type="button" class="k-btn area-btn" data-v="주거지">주거지</button>
+      </div>
+    </div>
+    <div>
+      <div class="s3-grp-t">2. 희망 평수 (±5평 비교)</div>
+      <div class="s3-row4">
+        <button type="button" class="k-btn size-btn" data-v="30">30평</button>
+        <button type="button" class="k-btn size-btn" data-v="40">40평</button>
+        <button type="button" class="k-btn size-btn" data-v="50">50평</button>
+        <button type="button" class="k-btn size-btn" data-v="60">60평</button>
+      </div>
+    </div>
+    <div>
+      <div class="s3-grp-t">3. 보증금 (±2,000만 비교)</div>
+      <div class="dep-ctrl">
+        <button type="button" id="dep-minus" class="k-btn dep-step">−500</button>
+        <input id="dep-input" type="text" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" aria-label="보증금 만 원">
+        <span class="dep-unit">만</span>
+        <button type="button" id="dep-plus" class="k-btn dep-step">+500</button>
+      </div>
+      <div class="s3-row4">
+        <button type="button" class="k-btn dep-chip" data-v="3000">3천</button>
+        <button type="button" class="k-btn dep-chip" data-v="5000">5천</button>
+        <button type="button" class="k-btn dep-chip" data-v="8000">8천</button>
+        <button type="button" class="k-btn dep-chip" data-v="10000">1억</button>
+      </div>
+    </div>
+    <div class="s3-map-box">
+      <div class="s3-map-hd">
+        <span>전국 87곳 중 일치</span>
+        <b id="s3-count">11곳</b>
+      </div>
+      <div id="led-mini" class="led-mini"></div>
+    </div>
+    <div class="s3-actions">
+      <button type="button" id="btn-save" class="k-btn is-primary">이 조건 상담에 저장</button>
+      <button type="button" id="btn-reset" class="k-btn">초기화</button>
+    </div>
+  </aside>
+
+  <main class="s3-right">
+    <div id="s3-slips">
+      <section id="slip-low" class="slip slip-low"></section>
+      <section id="slip-mid" class="slip slip-mid"></section>
+      <section id="slip-high" class="slip slip-high"></section>
+    </div>
+    <section id="s3-sparse">
+      <h2>비슷한 곳이 적어 범위를 말씀드리기 어렵습니다</h2>
+      <p id="s3-sparse-msg"></p>
+      <div class="sparse-btns">
+        <button type="button" id="btn-widen-dep" class="k-btn is-primary">보증금 5,000만으로 넓혀 보기</button>
+        <button type="button" id="btn-widen-40" class="k-btn">40평대 표본으로 보기</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>※ 세전 기준(세금·대출 별도) · 지어낸 예시 자료입니다. 수익을 보장하지 않으며 계약 전 정보공개서로 확인합니다.</span>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+HK.renderPosBar(3);
+
+var keptCond = PH.kept("cond", null);
+var keptSaved = PH.kept("saved", null);
+var S = {
+  area: (keptCond && HK.DATA.AREAS.indexOf(keptCond.area) >= 0) ? keptCond.area : "학원가",
+  size: (keptCond && HK.DATA.SIZES.indexOf(Number(keptCond.size)) >= 0) ? Number(keptCond.size) : 40,
+  deposit: (keptCond && isFinite(Number(keptCond.deposit))) ? Math.max(1000, Math.min(15000, Number(keptCond.deposit))) : 5000,
+  saved: Array.isArray(keptSaved) ? keptSaved.slice(0, 4) : []
+};
+HK.shSet("cond", { area: S.area, size: S.size, deposit: S.deposit });
+HK.shSet("saved", S.saved);
+
+var allStores = HK.all();
+var miniWrap = document.getElementById("led-mini");
+var miniDots = {};
+allStores.forEach(function (st) {
+  var d = document.createElement("div");
+  d.className = "led-m";
+  d.setAttribute("data-code", st.code);
+  miniWrap.appendChild(d);
+  miniDots[st.code] = d;
+});
+
+var depInput = document.getElementById("dep-input");
+depInput.value = String(S.deposit);
+
+function slipHtml(kind, rankText, st, delayCls) {
+  var netId = "slip-" + kind + "-net";
+  return '<div class="slip-led"></div>' +
+    '<div class="slip-body slip-anim ' + delayCls + '">' +
+    '<div class="slip-rank">' + rankText + '</div>' +
+    '<div class="slip-name">' + st.code + ' · ' + st.tag + '</div>' +
+    '<div class="slip-spec">' + st.size + '평 · ' + st.seats + '석 · 보증 ' + HK.fmt(st.deposit) + '만</div>' +
+    '<div class="slip-rev"><span class="slip-rev-lbl">월 총매출</span><span class="slip-rev-val">' + HK.fmt(st.rev) + '만 원</span></div>' +
+    '<table class="slip-tbl"><tbody>' +
+    '<tr><td class="l">임대료·관리비</td><td class="r">' + HK.fmt(st.rent) + '만</td></tr>' +
+    '<tr><td class="l">로열티 (3%)</td><td class="r">' + HK.fmt(st.royaltyFee) + '만</td></tr>' +
+    '<tr><td class="l">관제·키오스크</td><td class="r">' + HK.fmt(st.kioskFee) + '만</td></tr>' +
+    '<tr><td class="l">카드 수수료</td><td class="r">' + HK.fmt(st.cardFee) + '만</td></tr>' +
+    '<tr><td class="l">전기·냉난방</td><td class="r">' + HK.fmt(st.utility) + '만</td></tr>' +
+    '<tr><td class="l">청소·소모품</td><td class="r">' + HK.fmt(st.supplies) + '만</td></tr>' +
+    '<tr class="is-sub"><td class="l">지출 합계</td><td class="r">' + HK.fmt(st.exp) + '만</td></tr>' +
+    '</tbody></table>' +
+    '<div class="slip-net">' +
+    '<div class="slip-net-lbl">사장 실수령액 (세전)</div>' +
+    '<div id="' + netId + '" class="slip-net-val">' + HK.fmt(st.net) + '만 원</div>' +
+    '</div></div>';
+}
+
+function render(syncInput) {
+  if (syncInput) { depInput.value = String(S.deposit); }
+  var list = HK.match(S.area, S.size, S.deposit);
+  var picked = HK.pick3(list);
+
+  document.querySelectorAll(".area-btn").forEach(function (b) {
+    b.classList.toggle("is-on", b.getAttribute("data-v") === S.area);
+  });
+  document.querySelectorAll(".size-btn").forEach(function (b) {
+    b.classList.toggle("is-on", Number(b.getAttribute("data-v")) === S.size);
+  });
+  document.querySelectorAll(".dep-chip").forEach(function (b) {
+    b.classList.toggle("is-on", Number(b.getAttribute("data-v")) === S.deposit);
+  });
+  document.getElementById("dep-minus").disabled = S.deposit <= 1000;
+  document.getElementById("dep-plus").disabled = S.deposit >= 15000;
+  document.getElementById("s3-count").textContent = list.length + "곳";
+
+  var matchedMap = {};
+  list.forEach(function (st) { matchedMap[st.code] = st; });
+  var pickSet = {};
+  if (picked) {
+    pickSet[picked.low.code] = true;
+    pickSet[picked.mid.code] = true;
+    pickSet[picked.high.code] = true;
+  }
+  allStores.forEach(function (st) {
+    var dot = miniDots[st.code];
+    var m = matchedMap[st.code];
+    dot.className = "led-m" + (m ? (" is-" + m.tier + (pickSet[st.code] ? " is-pick" : "")) : "");
+  });
+
+  var rangeEl = document.getElementById("s3-range");
+  var slipsEl = document.getElementById("s3-slips");
+  var sparseEl = document.getElementById("s3-sparse");
+
+  if (picked) {
+    slipsEl.style.display = "flex";
+    sparseEl.style.display = "none";
+    rangeEl.className = "pill pill-amber num";
+    rangeEl.textContent = "비슷한 " + list.length + "곳 기준 · 월 실수령 " + HK.fmt(picked.low.net) + "만 ~ " + HK.fmt(picked.high.net) + "만 원";
+    var medRank = list.length - Math.floor((list.length - 1) / 2);
+    document.getElementById("slip-low").innerHTML = slipHtml("low", "하위 · " + list.length + "곳 중 " + list.length + "위", picked.low, "slip-d1");
+    document.getElementById("slip-mid").innerHTML = slipHtml("mid", "중간 · " + list.length + "곳 중 " + medRank + "위", picked.mid, "slip-d2");
+    document.getElementById("slip-high").innerHTML = slipHtml("high", "상위 · " + list.length + "곳 중 1위", picked.high, "slip-d3");
+  } else {
+    slipsEl.style.display = "none";
+    sparseEl.style.display = "flex";
+    rangeEl.className = "pill pill-low num";
+    rangeEl.textContent = "일치 " + list.length + "곳 · 표본 부족으로 범위 산출 보류";
+    document.getElementById("s3-sparse-msg").textContent =
+      "현재 조건(" + S.area + " · " + S.size + "평 · 보증금 " + HK.fmt(S.deposit) + "만 원)과 비슷한 가맹점은 " +
+      list.length + "곳뿐입니다. 표본이 3곳 미만일 때는 숫자를 함부로 보여 드리지 않습니다.";
+    var widenBtn = document.getElementById("btn-widen-dep");
+    if (HK.match(S.area, S.size, 5000).length >= 3) {
+      widenBtn.textContent = "보증금 5,000만으로 넓혀 보기";
+    } else if (HK.match(S.area, S.size, 9000).length >= 3) {
+      widenBtn.textContent = "보증금 9,000만으로 넓혀 보기";
+    } else {
+      widenBtn.textContent = "50평 · 보증금 6,500만으로 보기";
+    }
+  }
+
+  var saveBtn = document.getElementById("btn-save");
+  saveBtn.textContent = S.saved.length > 0 ? ("상담 기록 저장 (" + S.saved.length + "건)") : "이 조건 상담에 저장";
+}
+
+function updateCond(syncInput) {
+  var c = { area: S.area, size: S.size, deposit: S.deposit };
+  PH.keep("cond", c);
+  HK.shSet("cond", c);
+  render(syncInput);
+}
+
+document.querySelectorAll(".area-btn").forEach(function (b) {
+  b.addEventListener("click", function () { S.area = b.getAttribute("data-v"); updateCond(false); });
+});
+document.querySelectorAll(".size-btn").forEach(function (b) {
+  b.addEventListener("click", function () { S.size = Number(b.getAttribute("data-v")); updateCond(false); });
+});
+document.querySelectorAll(".dep-chip").forEach(function (b) {
+  b.addEventListener("click", function () { S.deposit = Number(b.getAttribute("data-v")); updateCond(true); });
+});
+document.getElementById("dep-minus").addEventListener("click", function () {
+  S.deposit = Math.max(1000, S.deposit - 500); updateCond(true);
+});
+document.getElementById("dep-plus").addEventListener("click", function () {
+  S.deposit = Math.min(15000, S.deposit + 500); updateCond(true);
+});
+function applyDepText() {
+  var raw = String(depInput.value).replace(/[^0-9]/g, "");
+  if (!raw) { depInput.value = String(S.deposit); return; }
+  var v = Number(raw);
+  if (!isFinite(v)) { depInput.value = String(S.deposit); return; }
+  S.deposit = Math.max(1000, Math.min(15000, v));
+  updateCond(true);
+}
+depInput.addEventListener("change", applyDepText);
+depInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { applyDepText(); depInput.blur(); } });
+
+document.getElementById("btn-save").addEventListener("click", function () {
+  var list = HK.match(S.area, S.size, S.deposit);
+  var picked = HK.pick3(list);
+  var id = S.area + "-" + S.size + "-" + S.deposit;
+  var rec = {
+    id: id, area: S.area, size: S.size, deposit: S.deposit, count: list.length,
+    minNet: picked ? picked.low.net : null,
+    medNet: picked ? picked.mid.net : null,
+    maxNet: picked ? picked.high.net : null
+  };
+  S.saved = S.saved.filter(function (x) { return x.id !== id; });
+  S.saved.push(rec);
+  if (S.saved.length > 4) { S.saved = S.saved.slice(S.saved.length - 4); }
+  PH.keep("saved", S.saved);
+  HK.shSet("saved", S.saved);
+  render(false);
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.area = "학원가"; S.size = 40; S.deposit = 5000;
+  updateCond(true);
+});
+document.getElementById("btn-widen-dep").addEventListener("click", function () {
+  if (HK.match(S.area, S.size, 5000).length >= 3) {
+    S.deposit = 5000;
+  } else if (HK.match(S.area, S.size, 9000).length >= 3) {
+    S.deposit = 9000;
+  } else {
+    S.size = 50; S.deposit = 6500;
+  }
+  updateCond(true);
+});
+document.getElementById("btn-widen-40").addEventListener("click", function () {
+  S.size = 40; S.deposit = 5000; updateCond(true);
+});
+
+PH.onShow(function () { render(false); });
+render(true);
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>한눈에: 과제 열한 개와 팀 넷, 열두 달</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-bar {
+    position: absolute; left: 36px; top: 98px; width: 1208px; height: 44px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .s4-chips { display: flex; gap: 8px; }
+  .s4-chips button { height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; }
+
+  .s4-board {
+    position: absolute; left: 36px; top: 152px; width: 1208px; height: 436px;
+    background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 8px;
+    overflow: hidden;
+  }
+  .m4-head {
+    display: flex; height: 28px; background: #131C2E; border-bottom: 1px solid var(--d-line);
+  }
+  .m4-hlbl {
+    width: 246px; padding: 0 12px; border-right: 1px solid var(--d-line);
+    display: flex; align-items: center; color: var(--d-ink2);
+  }
+  .m4-months { display: flex; width: 960px; }
+  .m4-mc {
+    width: 80px; border-right: 1px solid #22304A; color: var(--d-ink3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .m4-mc:nth-child(3n) { border-right-color: var(--d-line2); }
+  .m4-mc:last-child { border-right: none; }
+
+  .m4-body { display: flex; height: 407px; }
+  .m4-labels { width: 246px; border-right: 1px solid var(--d-line); }
+  .m4-rlbl {
+    width: 246px; height: 37px; padding: 0 8px 0 0;
+    border: none; border-bottom: 1px solid #22304A; border-radius: 0;
+    background: transparent; color: var(--d-ink);
+    display: flex; align-items: center; gap: 8px; text-align: left;
+  }
+  .m4-rlbl:last-child { border-bottom: none; }
+  .m4-rlbl:hover { background: #1E2B42; }
+  .m4-rlbl.is-sel { background: #223352; font-weight: 700; color: #FFFFFF; }
+  .m4-rlbl.is-dim { color: var(--d-off-ink); }
+  .m4-stripe { width: 5px; height: 36px; flex-shrink: 0; }
+
+  .m4-track {
+    position: relative; width: 960px; height: 407px;
+    background: repeating-linear-gradient(
+      to right, transparent 0, transparent 79px, #22304A 79px, #22304A 80px
+    );
+  }
+  .m4-qline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--d-line2); pointer-events: none; }
+  .m4-svg { position: absolute; left: 0; top: 0; width: 960px; height: 407px; pointer-events: none; z-index: 2; }
+  .mbar {
+    position: absolute; height: 26px; border-radius: 5px; border: 1.5px solid transparent;
+    display: flex; align-items: center; justify-content: center; padding: 0 6px;
+    cursor: pointer; z-index: 3;
+  }
+  .mbar.is-sel { box-shadow: 0 0 0 2px #FFFFFF; z-index: 5; }
+
+  .s4-foot {
+    position: absolute; left: 36px; top: 600px; width: 1208px; height: 86px;
+    background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 8px;
+    padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .s4-fleft { display: flex; flex-direction: column; gap: 4px; }
+  .s4-ftitle { font-size: 20px; font-weight: 700; color: var(--d-ink); display: flex; align-items: center; gap: 10px; }
+  .s4-fsub { font-size: 18px; color: var(--d-ink2); }
+  .s4-fright { display: flex; gap: 12px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+  <header class="d-head">
+    <div class="d-head-top">
+      <span class="t-meta">04 / 13 · 2027 연간 사업 계획 · 포근</span>
+      <span class="t-meta">기준안 전체 전경 · 9장에서 막대를 직접 끌어 조정합니다</span>
+    </div>
+    <h1>열한 개 과제를 네 팀 열두 달에 얹으면 기준안은 겹침 없이 맞물립니다</h1>
+  </header>
+
+  <nav class="s4-bar">
+    <div class="s4-chips" id="s4-chips">
+      <button type="button" class="fchip is-on" data-team="all">전체 (11)</button>
+      <button type="button" class="fchip" data-team="prod"><span class="tdot tdot-prod"></span>상품팀 (3)</button>
+      <button type="button" class="fchip" data-team="dev"><span class="tdot tdot-dev"></span>개발팀 (3)</button>
+      <button type="button" class="fchip" data-team="mkt"><span class="tdot tdot-mkt"></span>마케팅팀 (2)</button>
+      <button type="button" class="fchip" data-team="ops"><span class="tdot tdot-ops"></span>운영물류팀 (3)</button>
+    </div>
+    <span class="badge badge-ok">기준안 충돌 0건</span>
+  </nav>
+
+  <section class="s4-board">
+    <div class="m4-head">
+      <div class="m4-hlbl t-axis">과제 11개 (연 26.2억)</div>
+      <div class="m4-months" id="m4-months"></div>
+    </div>
+    <div class="m4-body">
+      <div class="m4-labels" id="m4-labels"></div>
+      <div class="m4-track" id="m4-track">
+        <div class="m4-qline" style="left:240px"></div>
+        <div class="m4-qline" style="left:480px"></div>
+        <div class="m4-qline" style="left:720px"></div>
+        <svg class="m4-svg" id="m4-svg" viewBox="0 0 960 407" width="960" height="407"></svg>
+        <div id="m4-bars"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="s4-foot" id="s4-foot"></footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var TASKS = D19.DATA.TASKS;
+var TASK_MAP = D19.DATA.TASK_MAP;
+var TEAMS = D19.DATA.TEAMS;
+var COL = 80, ROW = 37;
+
+var S = { team: "all", sel: "T06" };
+
+(function initMonths() {
+  var mm = document.getElementById("m4-months");
+  var out = [];
+  for (var m = 1; m <= 12; m++) { out.push('<div class="m4-mc t-axis">' + m + '월</div>'); }
+  mm.innerHTML = out.join("");
+}());
+
+function render() {
+  var chips = document.querySelectorAll("#s4-chips .fchip");
+  for (var k = 0; k < chips.length; k++) {
+    chips[k].classList.toggle("is-on", chips[k].getAttribute("data-team") === S.team);
+  }
+
+  var lbls = [], bars = [], idx = {};
+  for (var i = 0; i < TASKS.length; i++) {
+    var t = TASKS[i];
+    idx[t.id] = i;
+    var match = (S.team === "all" || t.team === S.team);
+    var en = t.baseStart + t.dur - 1;
+    lbls.push(
+      '<button type="button" class="m4-rlbl' + (t.id === S.sel ? ' is-sel' : '') + (match ? '' : ' is-dim') + '" data-id="' + t.id + '">' +
+      '<span class="m4-stripe" style="background:' + (match ? TEAMS[t.team].hi : '#334563') + '"></span>' +
+      '<span>' + t.short + '</span></button>'
+    );
+    var x = (t.baseStart - 1) * COL + 3;
+    var w = t.dur * COL - 6;
+    var cls = "mbar " + (match ? ("tbar-" + t.team + " is-match") : "tbar-dim") + (t.id === S.sel ? " is-sel" : "");
+    bars.push(
+      '<button type="button" class="' + cls + '" data-id="' + t.id + '" style="left:' + x + 'px;top:' + (i * ROW + 5) + 'px;width:' + w + 'px" data-tip="' + t.name + ' (' + t.baseStart + '~' + en + '월 · ' + t.need + '명)">' +
+      '<span class="t-axis">' + t.baseStart + '~' + en + '월 · ' + t.need + '명</span></button>'
+    );
+  }
+  document.getElementById("m4-labels").innerHTML = lbls.join("");
+  document.getElementById("m4-bars").innerHTML = bars.join("");
+
+  /* Arrows */
+  var paths = ['<defs><marker id="a4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#64748B"/></marker></defs>'];
+  for (var j = 0; j < TASKS.length; j++) {
+    var c = TASKS[j];
+    if (!c.dep) { continue; }
+    var p = TASK_MAP[c.dep];
+    var px = (p.baseStart - 1) * COL + (c.link === "follow" ? 40 : p.dur * COL - 6);
+    var py = idx[p.id] * ROW + 18;
+    var cx = (c.baseStart - 1) * COL + 3;
+    var cy = j * ROW + 18;
+    var d = c.link === "follow"
+      ? ("M" + px + "," + py + " L" + px + "," + cy + " L" + cx + "," + cy)
+      : ("M" + px + "," + py + " L" + (cx - 10) + "," + py + " L" + (cx - 10) + "," + cy + " L" + cx + "," + cy);
+    paths.push('<path d="' + d + '" fill="none" stroke="#64748B" stroke-width="1.6"' + (c.link === "after" ? ' stroke-dasharray="4 3"' : '') + ' marker-end="url(#a4)"/>');
+  }
+  document.getElementById("m4-svg").innerHTML = paths.join("");
+
+  var cur = TASK_MAP[S.sel];
+  var curEn = cur.baseStart + cur.dur - 1;
+  var depTxt = cur.dep ? ("선행: " + TASK_MAP[cur.dep].short + (cur.link === "follow" ? " (연쇄 이동)" : " (완료 후 착수)")) : "독립 착수 과제";
+  document.getElementById("s4-foot").innerHTML =
+    '<div class="s4-fleft">' +
+      '<div class="s4-ftitle"><span class="tdot tdot-' + cur.team + '"></span>' + cur.name + '</div>' +
+      '<div class="s4-fsub">' + cur.goal + ' · ' + depTxt + '</div>' +
+    '</div>' +
+    '<div class="s4-fright">' +
+      '<span class="badge badge-neutral num">' + cur.baseStart + '~' + curEn + '월</span>' +
+      '<span class="badge badge-neutral num">' + TEAMS[cur.team].name + ' ' + cur.need + '명</span>' +
+      '<span class="badge badge-neutral num">' + D19.fmtBillion(cur.budget10) + '</span>' +
+    '</div>';
+}
+
+document.getElementById("s4-chips").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest(".fchip") : null;
+  if (!b) { return; }
+  S.team = b.getAttribute("data-team");
+  if (S.team !== "all" && TASK_MAP[S.sel].team !== S.team) {
+    S.sel = TASKS.filter(function (t) { return t.team === S.team; })[0].id;
+  }
+  render();
+});
+document.getElementById("m4-labels").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest(".m4-rlbl") : null;
+  if (b) { S.sel = b.getAttribute("data-id"); render(); }
+});
+document.getElementById("m4-bars").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest(".mbar") : null;
+  if (b) { S.sel = b.getAttribute("data-id"); render(); }
+});
+
+render();
+</script>
+</body>
+</html>

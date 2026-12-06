@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>04 다음 주 — 할 일 세 줄 확정</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Slide 4 layout */
+  .ed-list {
+    position: absolute;
+    left: 40px;
+    top: 140px;
+    width: 608px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ed-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 56px;
+  }
+
+  .row-btn {
+    appearance: none;
+    width: 52px;
+    height: 56px;
+    flex: 0 0 52px;
+    border-radius: 6px;
+    background: var(--bg-raise);
+    border: 2px solid var(--line2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 80ms ease;
+  }
+
+  .row-btn:active:not([aria-disabled="true"]) {
+    transform: scale(0.96);
+  }
+
+  .row-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--bg-pane);
+  }
+
+  .row-btn[aria-pressed="true"] .num-dot {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .row-btn[aria-disabled="true"] {
+    background: var(--bg-pane);
+    border-color: var(--line);
+    cursor: default;
+  }
+
+  .row-btn[aria-disabled="true"] .num-dot {
+    border-color: var(--line);
+    color: var(--ink-dim);
+  }
+
+  .todo-in {
+    width: 548px;
+    height: 56px;
+    flex: 0 0 548px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: var(--bg-pane);
+    border: 2px solid var(--line2);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 52px;
+    overflow: hidden;
+    outline: none;
+  }
+
+  .todo-in.is-row {
+    border-color: var(--accent);
+    background: var(--bg-raise);
+  }
+
+  .todo-in.is-empty:not(.is-row) {
+    border-color: var(--part);
+  }
+
+  .todo-in[readonly] {
+    color: var(--ink);
+    border-color: var(--line);
+    background: var(--bg-pane);
+    cursor: default;
+  }
+
+  /* Action row (y 336..380) */
+  .act-bar {
+    position: absolute;
+    left: 40px;
+    top: 336px;
+    width: 608px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #lock {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    flex: 0 0 auto;
+  }
+
+  #lock[aria-pressed="true"] {
+    border-color: var(--ok);
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  #stamp {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-height: 44px;
+    overflow: hidden;
+    font-size: 18px;
+    line-height: 1.18;
+    color: var(--ink-dim);
+  }
+
+  #stamp.is-ok {
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  #stamp.is-warn {
+    color: var(--part);
+  }
+
+  #reset4 {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    flex: 0 0 auto;
+  }
+
+  /* Code preview pane (x 664..1240, y 140..380) */
+  .code-pane {
+    position: absolute;
+    left: 664px;
+    top: 140px;
+    width: 576px;
+    height: 240px;
+    overflow: hidden;
+  }
+
+  .code-hd {
+    height: 30px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .code-body {
+    padding: 10px 8px;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    line-height: 26px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cl {
+    position: relative;
+    height: 26px;
+    line-height: 26px;
+    padding: 0 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    border-radius: 3px;
+  }
+
+  .cl-cmt {
+    color: var(--cmt);
+  }
+
+  .cl-cmt.is-locked {
+    color: var(--ok);
+  }
+
+  .cl-code {
+    color: var(--ink);
+  }
+
+  .cl-add {
+    background: var(--add-bg);
+    color: var(--add-ink);
+    margin: 1px 0;
+  }
+
+  .cl-add.is-empty {
+    background: var(--bg-raise);
+    color: var(--cmt);
+  }
+
+  /* Candidates (y 392..576) */
+  .cand-sec {
+    position: absolute;
+    left: 40px;
+    top: 392px;
+    width: 1200px;
+    height: 184px;
+  }
+
+  .sec-lbl {
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--ink-dim);
+    margin-bottom: 6px;
+  }
+
+  .cand-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 594px);
+    gap: 6px 12px;
+  }
+
+  .cand-btn {
+    min-height: 34px;
+    height: 34px;
+    padding: 0 12px;
+    gap: 0;
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 18px;
+    overflow: hidden;
+  }
+
+  .cand-btn.is-carry {
+    border-color: var(--part);
+  }
+
+  .cand-btn.is-carry[aria-disabled="true"] {
+    border-color: var(--line);
+  }
+
+  .carry-tag {
+    color: var(--part);
+    font-weight: 600;
+    margin-right: 6px;
+  }
+
+  .cand-btn[aria-disabled="true"] .carry-tag {
+    color: var(--ink-dim);
+    font-weight: 400;
+  }
+
+  /* Next week preview (y 588..670) */
+  .pv-sec {
+    position: absolute;
+    left: 40px;
+    top: 588px;
+    width: 1200px;
+    height: 82px;
+  }
+
+  .pv-lbl {
+    font-size: 18px;
+    line-height: 22px;
+    color: var(--ink-dim);
+    margin-bottom: 4px;
+  }
+
+  .pv-row {
+    display: grid;
+    grid-template-columns: repeat(3, 392px);
+    gap: 12px;
+  }
+
+  .pv-card {
+    width: 392px;
+    height: 56px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .pv-box {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    border: 2px solid var(--line2);
+    border-radius: 4px;
+  }
+
+  .pv-card .tx {
+    font-size: 18px;
+    line-height: 1.25;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .pv-card .tx.is-empty {
+    color: var(--ink-dim);
+  }
+
+  /* Footnote (y 676..700) */
+  .foot4 {
+    position: absolute;
+    left: 40px;
+    top: 676px;
+    width: 1200px;
+    height: 24px;
+    line-height: 24px;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="tabs" aria-label="슬라이드 이동">
+      <button type="button" class="tab" data-goto="1">01 이번 주</button>
+      <button type="button" class="tab" data-goto="2">02 주차</button>
+      <button type="button" class="tab" data-goto="3">03 원인</button>
+      <button type="button" class="tab is-here" aria-current="page">04 다음 주</button>
+    </nav>
+    <div class="top-meta">말소리 연구실 · 민가온 · 9주 2026-11-03</div>
+  </header>
+
+  <h1 class="title">다음 주까지 할 일 세 줄을 여기서 정하고, 파일에 남깁니다</h1>
+  <p class="sub">초안 세 줄을 적어 왔습니다. 고치거나 아래 후보를 눌러 바꿉니다.</p>
+
+  <section class="ed-list" aria-label="다음 주 할 일 입력">
+    <div class="ed-row">
+      <button type="button" id="r0" class="row-btn" aria-pressed="true" aria-label="1번 할 일 줄 선택"><span class="num-dot" aria-hidden="true">1</span></button>
+      <input id="t0" class="todo-in is-row" type="text" maxlength="26" autocomplete="off" spellcheck="false" aria-label="1번 다음 주 할 일 (26자까지)">
+    </div>
+    <div class="ed-row">
+      <button type="button" id="r1" class="row-btn" aria-pressed="false" aria-label="2번 할 일 줄 선택"><span class="num-dot" aria-hidden="true">2</span></button>
+      <input id="t1" class="todo-in" type="text" maxlength="26" autocomplete="off" spellcheck="false" aria-label="2번 다음 주 할 일 (26자까지)">
+    </div>
+    <div class="ed-row">
+      <button type="button" id="r2" class="row-btn" aria-pressed="false" aria-label="3번 할 일 줄 선택"><span class="num-dot" aria-hidden="true">3</span></button>
+      <input id="t2" class="todo-in" type="text" maxlength="26" autocomplete="off" spellcheck="false" aria-label="3번 다음 주 할 일 (26자까지)">
+    </div>
+  </section>
+
+  <div class="act-bar">
+    <button type="button" id="lock" class="btn is-accent" aria-pressed="false">이대로 확정</button>
+    <span id="stamp">아직 확정 전</span>
+    <button type="button" id="reset4" class="btn">처음으로</button>
+  </div>
+
+  <section class="pane code-pane" aria-label="deck.js 반영 미리 보기">
+    <div class="code-hd">deck.js</div>
+    <div class="code-body">
+      <div id="b-top" class="cl cl-cmt">// 9주(2026-11-03) 회의에서 정하는 중</div>
+      <div class="cl cl-code">week(9).orders = [</div>
+      <div id="b0" class="cl cl-add"><span class="flash-ov"></span><span class="b-tx"></span></div>
+      <div id="b1" class="cl cl-add"><span class="flash-ov"></span><span class="b-tx"></span></div>
+      <div id="b2" class="cl cl-add"><span class="flash-ov"></span><span class="b-tx"></span></div>
+      <div class="cl cl-code">];</div>
+      <div class="cl cl-cmt">// 다음 주: week(10) 을 덧붙여 다시 빌드</div>
+    </div>
+  </section>
+
+  <section class="cand-sec" aria-label="할 일 후보 목록">
+    <div class="sec-lbl">후보 — 누르면 고른 줄에 들어갑니다</div>
+    <div class="cand-grid">
+      <button type="button" id="c0" class="btn cand-btn"></button>
+      <button type="button" id="c1" class="btn cand-btn"></button>
+      <button type="button" id="c2" class="btn cand-btn"></button>
+      <button type="button" id="c3" class="btn cand-btn"></button>
+      <button type="button" id="c4" class="btn cand-btn"></button>
+      <button type="button" id="k0" class="btn cand-btn is-carry" hidden></button>
+      <button type="button" id="k1" class="btn cand-btn is-carry" hidden></button>
+      <button type="button" id="k2" class="btn cand-btn is-carry" hidden></button>
+    </div>
+  </section>
+
+  <section class="pv-sec" aria-label="다음 주 1장 미리 보기">
+    <div class="pv-lbl">다음 주(10주, 11-10) 1장에는 이렇게 나옵니다</div>
+    <div class="pv-row">
+      <div id="pv0" class="pane pv-card"><span class="pv-box" aria-hidden="true"></span><span class="tx"></span></div>
+      <div id="pv1" class="pane pv-card"><span class="pv-box" aria-hidden="true"></span><span class="tx"></span></div>
+      <div id="pv2" class="pane pv-card"><span class="pv-box" aria-hidden="true"></span><span class="tx"></span></div>
+    </div>
+  </section>
+
+  <p class="foot foot4">PowerPoint 를 저장하면 이 세 줄이 파일에 남습니다. 이 덱의 연구실과 사람, 실험 기록은 지어낸 예시입니다.</p>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function cleanLine(v) {
+  return String(v).replace(/\s+/g, " ").trim().slice(0, 26);
+}
+
+function defaultSt() {
+  return LAB.PREV.map(function (p) { return p.state; });
+}
+
+function allFilled(list) {
+  return Boolean(list[0] && list[1] && list[2]);
+}
+
+function loadTodo() {
+  var saved = PH.kept("todo", null);
+  if (Array.isArray(saved) && saved.length === 3 &&
+      typeof saved[0] === "string" && typeof saved[1] === "string" && typeof saved[2] === "string") {
+    return [cleanLine(saved[0]), cleanLine(saved[1]), cleanLine(saved[2])];
+  }
+  return LAB.DRAFT.slice();
+}
+
+var initTodo = loadTodo();
+var initLocked = (PH.kept("locked", 0) === 1 && allFilled(initTodo)) ? 1 : 0;
+
+var S = {
+  todo: initTodo,
+  row: 0,
+  locked: initLocked,
+  st: defaultSt(),
+  armed: ""
+};
+
+shSet("todo", { w: LAB.NOW, list: S.todo, locked: S.locked });
+
+var rEls = [document.getElementById("r0"), document.getElementById("r1"), document.getElementById("r2")];
+var tEls = [document.getElementById("t0"), document.getElementById("t1"), document.getElementById("t2")];
+var bEls = [document.getElementById("b0"), document.getElementById("b1"), document.getElementById("b2")];
+var pvTxEls = [
+  document.querySelector("#pv0 .tx"),
+  document.querySelector("#pv1 .tx"),
+  document.querySelector("#pv2 .tx")
+];
+var cEls = [
+  document.getElementById("c0"),
+  document.getElementById("c1"),
+  document.getElementById("c2"),
+  document.getElementById("c3"),
+  document.getElementById("c4")
+];
+var kEls = [document.getElementById("k0"), document.getElementById("k1"), document.getElementById("k2")];
+var bTopEl = document.getElementById("b-top");
+var lockEl = document.getElementById("lock");
+var stampEl = document.getElementById("stamp");
+var reset4El = document.getElementById("reset4");
+var prevOrders = LAB.week(LAB.NOW - 1).orders;
+var nowDate = LAB.week(LAB.NOW).date;
+
+/* Populate static candidates & initial input values once on load */
+for (var ci = 0; ci < 5; ci++) {
+  cEls[ci].textContent = LAB.CAND[ci];
+  cEls[ci].setAttribute("aria-label", "후보 넣기: " + LAB.CAND[ci]);
+}
+for (var ki = 0; ki < 3; ki++) {
+  kEls[ki].innerHTML = '<span class="carry-tag">이월 · </span><span></span>';
+  kEls[ki].querySelector("span:last-child").textContent = prevOrders[ki];
+  kEls[ki].setAttribute("aria-label", "이월 후보 넣기: " + prevOrders[ki]);
+}
+for (var ii = 0; ii < 3; ii++) {
+  tEls[ii].value = S.todo[ii];
+}
+
+function flashCodeLine(i) {
+  var el = bEls[i];
+  el.classList.remove("is-flash");
+  void el.offsetWidth;
+  el.classList.add("is-flash");
+}
+
+function disarm() {
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+var stPinned = false;
+
+function refresh(obj) {
+  var hasArg = (arguments.length > 0 && obj !== undefined);
+  if (hasArg) { stPinned = true; }
+  var src = hasArg ? obj : shGet("st", null);
+  var parsed = LAB.parseSt(src);
+  S.st = parsed || defaultSt();
+  render();
+}
+
+function setTodo(i, v) {
+  if (S.locked === 1) { return; }
+  if (i !== 0 && i !== 1 && i !== 2) { return; }
+  var clean = cleanLine(v);
+  var changed = (clean !== S.todo[i]);
+  S.todo[i] = clean;
+  S.armed = "";
+  PH.keep("todo", S.todo);
+  shSet("todo", { w: LAB.NOW, list: S.todo, locked: S.locked });
+  render();
+  if (changed) { flashCodeLine(i); }
+}
+
+function render() {
+  var locked = (S.locked === 1);
+  var filledAll = allFilled(S.todo);
+
+  for (var i = 0; i < 3; i++) {
+    var val = S.todo[i];
+    var isRow = (!locked && S.row === i);
+
+    rEls[i].setAttribute("aria-pressed", String(isRow));
+    if (locked) {
+      rEls[i].setAttribute("aria-disabled", "true");
+    } else {
+      rEls[i].removeAttribute("aria-disabled");
+    }
+
+    tEls[i].readOnly = locked;
+    tEls[i].classList.toggle("is-row", isRow);
+    tEls[i].classList.toggle("is-empty", !val);
+
+    var bTx = bEls[i].querySelector(".b-tx");
+    if (val) {
+      bTx.textContent = '+ "' + val + '",';
+      bEls[i].classList.remove("is-empty");
+    } else {
+      bTx.textContent = "+ // 비어 있음";
+      bEls[i].classList.add("is-empty");
+    }
+
+    if (val) {
+      pvTxEls[i].textContent = val;
+      pvTxEls[i].classList.remove("is-empty");
+    } else {
+      pvTxEls[i].textContent = "(비어 있음)";
+      pvTxEls[i].classList.add("is-empty");
+    }
+  }
+
+  bTopEl.textContent = locked
+    ? "// 9주(" + nowDate + ") 회의에서 확정"
+    : "// 9주(" + nowDate + ") 회의에서 정하는 중";
+  bTopEl.classList.toggle("is-locked", locked);
+
+  if (locked) {
+    lockEl.textContent = "확정 풀기";
+    lockEl.setAttribute("aria-pressed", "true");
+    lockEl.removeAttribute("aria-disabled");
+    lockEl.classList.remove("is-accent");
+    stampEl.textContent = nowDate + " 회의에서 확정";
+    stampEl.className = "is-ok";
+  } else if (filledAll) {
+    lockEl.textContent = "이대로 확정";
+    lockEl.setAttribute("aria-pressed", "false");
+    lockEl.removeAttribute("aria-disabled");
+    lockEl.classList.add("is-accent");
+    stampEl.textContent = "아직 확정 전";
+    stampEl.className = "";
+  } else {
+    lockEl.textContent = "이대로 확정";
+    lockEl.setAttribute("aria-pressed", "false");
+    lockEl.setAttribute("aria-disabled", "true");
+    lockEl.classList.remove("is-accent");
+    stampEl.textContent = "빈 줄이 있어 확정할 수 없습니다";
+    stampEl.className = "is-warn";
+  }
+
+  for (var c = 0; c < 5; c++) {
+    if (locked) { cEls[c].setAttribute("aria-disabled", "true"); }
+    else { cEls[c].removeAttribute("aria-disabled"); }
+  }
+  for (var k = 0; k < 3; k++) {
+    kEls[k].hidden = (S.st[k] === "done");
+    if (locked) { kEls[k].setAttribute("aria-disabled", "true"); }
+    else { kEls[k].removeAttribute("aria-disabled"); }
+  }
+
+  if (S.armed === "reset") {
+    reset4El.classList.add("is-armed");
+    reset4El.textContent = "한 번 더 누르면 처음으로 돌립니다";
+  } else {
+    reset4El.classList.remove("is-armed");
+    reset4El.textContent = "처음으로";
+  }
+}
+
+function reset() {
+  stPinned = false;
+  S.todo = LAB.DRAFT.slice();
+  S.row = 0;
+  S.locked = 0;
+  S.armed = "";
+  PH.keep("todo", null);
+  PH.keep("locked", null);
+  shSet("todo", { w: LAB.NOW, list: S.todo, locked: S.locked });
+  for (var i = 0; i < 3; i++) {
+    tEls[i].value = S.todo[i];
+  }
+  render();
+}
+
+function probe() {
+  var filled = 0;
+  for (var i = 0; i < 3; i++) {
+    if (S.todo[i]) { filled++; }
+  }
+  var carry = 0;
+  for (var k = 0; k < 3; k++) {
+    if (!kEls[k].hidden) { carry++; }
+  }
+  return "row=" + S.row +
+    ";locked=" + S.locked +
+    ";filled=" + filled +
+    ";carry=" + carry +
+    ";todo=" + S.todo.join(" / ");
+}
+
+for (var idx = 0; idx < 3; idx++) {
+  (function (i) {
+    rEls[i].addEventListener("click", function () {
+      if (S.locked === 1) { return; }
+      S.armed = "";
+      S.row = i;
+      render();
+    });
+    tEls[i].addEventListener("focus", function () {
+      if (S.locked === 1) { return; }
+      S.armed = "";
+      S.row = i;
+      render();
+    });
+    tEls[i].addEventListener("input", function (e) {
+      if (e.isComposing) { return; }
+      setTodo(i, tEls[i].value);
+    });
+    tEls[i].addEventListener("compositionend", function () {
+      setTodo(i, tEls[i].value);
+    });
+    tEls[i].addEventListener("change", function () {
+      if (S.locked === 1) { return; }
+      setTodo(i, tEls[i].value);
+      tEls[i].value = S.todo[i];
+    });
+  })(idx);
+}
+
+for (var cj = 0; cj < 5; cj++) {
+  (function (j) {
+    cEls[j].addEventListener("click", function () {
+      if (S.locked === 1) { return; }
+      var val = LAB.CAND[j];
+      tEls[S.row].value = val;
+      setTodo(S.row, val);
+    });
+  })(cj);
+}
+
+for (var kj = 0; kj < 3; kj++) {
+  (function (j) {
+    kEls[j].addEventListener("click", function () {
+      if (S.locked === 1) { return; }
+      var val = prevOrders[j];
+      tEls[S.row].value = val;
+      setTodo(S.row, val);
+    });
+  })(kj);
+}
+
+lockEl.addEventListener("click", function () {
+  S.armed = "";
+  if (S.locked === 0 && !allFilled(S.todo)) {
+    render();
+    return;
+  }
+  S.locked = S.locked ? 0 : 1;
+  PH.keep("locked", S.locked);
+  shSet("todo", { w: LAB.NOW, list: S.todo, locked: S.locked });
+  render();
+});
+
+reset4El.addEventListener("click", function () {
+  if (S.armed === "reset") {
+    reset();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (!S.armed) { return; }
+  if (e.target && e.target.closest && e.target.closest("#reset4")) { return; }
+  disarm();
+});
+
+PH.onShow(function () {
+  if (!stPinned) { refresh(); }
+});
+
+PH.onHide(function () {
+  stPinned = false;
+  disarm();
+});
+
+refresh();
+</script>
+</body>
+</html>

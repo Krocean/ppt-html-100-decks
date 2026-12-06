@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>어떤 게임인가</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #count {
+    position: absolute;
+    left: 560px;
+    top: 418px;
+    height: 30px;
+    line-height: 30px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--c-cream);
+    white-space: nowrap;
+  }
+
+  .lg-btn {
+    position: absolute;
+    top: 544px;
+    width: 130px;
+    height: 52px;
+    padding: 0 12px;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .lg-btn svg {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: block;
+  }
+
+  #lg0 { left: 560px; }
+  #lg1 { left: 706px; }
+  #lg2 { left: 852px; }
+  #lg3 { left: 998px; }
+
+  #again {
+    position: absolute;
+    left: 560px;
+    top: 612px;
+    width: 152px;
+    height: 52px;
+  }
+</style>
+</head>
+<body>
+<main id="s2">
+  <h1 class="hd" data-box>카드 석 장을 내면 고양이가 걸은 만큼 골목이 이어집니다</h1>
+  <p class="sub" data-box>밥자리에서 안마당까지 발자국을 잇는 협력 게임 · 2~4명 · 30분 · 8세부터</p>
+
+  <div id="board" class="board" data-box></div>
+
+  <button type="button" id="h0" class="card card-hand hand-0" data-box></button>
+  <button type="button" id="h1" class="card card-hand hand-1" data-box></button>
+  <button type="button" id="h2" class="card card-hand hand-2" data-box></button>
+  <div id="pile" class="pile" data-box></div>
+
+  <div id="count" data-box>이어진 곳 1/9 · 낸 카드 0/3</div>
+  <div id="say" class="paper say-strip" data-box>손에 든 카드 한 장을 누르세요. 낸 카드는 물릴 수 없습니다.</div>
+
+  <button type="button" id="lg0" class="btn-chip lg-btn" data-lg="wall" aria-pressed="false" data-box></button>
+  <button type="button" id="lg1" class="btn-chip lg-btn" data-lg="gap" aria-pressed="false" data-box></button>
+  <button type="button" id="lg2" class="btn-chip lg-btn" data-lg="door" aria-pressed="false" data-box></button>
+  <button type="button" id="lg3" class="btn-chip lg-btn" data-lg="tiptoe" aria-pressed="false" data-box></button>
+
+  <button type="button" id="again" class="btn" data-box>다시 두기</button>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script src="cats.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var HAND2 = ["c06", "c03", "c08"];
+var S = { g: CAT.Game(HAND2, -1), lg: "" };
+
+CAT._gameRef = function () { return S.g; };
+CAT.state = function () {
+  return S.g.state() + ";lg=" + (S.lg || "-");
+};
+
+var boardEl = document.getElementById("board");
+var handEls = [
+  document.getElementById("h0"),
+  document.getElementById("h1"),
+  document.getElementById("h2")
+];
+var countEl = document.getElementById("count");
+var sayEl = document.getElementById("say");
+var lgEls = [
+  document.getElementById("lg0"),
+  document.getElementById("lg1"),
+  document.getElementById("lg2"),
+  document.getElementById("lg3")
+];
+
+document.getElementById("pile").innerHTML = CAT.pileHtml();
+for (var i = 0; i < HAND2.length; i++) {
+  handEls[i].innerHTML = CAT.card("hand", CAT.CAT_MAP[HAND2[i]]);
+}
+for (var j = 0; j < CAT.TALENTS.length; j++) {
+  lgEls[j].innerHTML = CAT.art.talentIcon(CAT.TALENTS[j].key) + "<span>" + CAT.TALENTS[j].short + "</span>";
+}
+
+function sayText() {
+  if (S.lg) {
+    return CAT.talentByKey(S.lg).legend;
+  }
+  var g = S.g;
+  if (g.res === "ring") {
+    return "석 장을 다 냈습니다. 이어진 곳 " + g.linked() + "/9. 안마당으로 가는 길 넷은 아직 막혀 있습니다.";
+  }
+  if (g.sel) {
+    var c = CAT.CAT_MAP[g.sel];
+    return "「" + c.name + "」 걸음 " + c.steps + ". 노란 테두리 칸 가운데 갈 곳을 누르세요.";
+  }
+  if (g.played.length === 0) {
+    return "손에 든 카드 한 장을 누르세요. 낸 카드는 물릴 수 없습니다.";
+  }
+  return CAT.CELL_MAP[g.pos].name + "까지 갔습니다. 다음 카드를 누르세요.";
+}
+
+function render() {
+  var g = S.g, k, id, played, sel;
+  CAT.syncBoard(boardEl, g, S.lg);
+  for (k = 0; k < HAND2.length; k++) {
+    id = HAND2[k];
+    played = g.played.indexOf(id) >= 0;
+    sel = g.sel === id;
+    handEls[k].classList.toggle("is-sel", sel);
+    handEls[k].classList.toggle("is-played", played);
+    handEls[k].setAttribute("aria-disabled", (played || !!g.res || (!!g.sel && !sel)) ? "true" : "false");
+  }
+  countEl.textContent = "이어진 곳 " + g.linked() + "/9 · 낸 카드 " + g.played.length + "/3";
+  sayEl.textContent = sayText();
+  for (k = 0; k < lgEls.length; k++) {
+    var on = S.lg === lgEls[k].getAttribute("data-lg");
+    lgEls[k].classList.toggle("is-on", on);
+    lgEls[k].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+
+CAT.board(boardEl, function (cellId) {
+  S.lg = "";
+  var path = S.g.go(cellId);
+  render();
+  if (path) { CAT.walkToken(path.nodes); }
+});
+
+handEls.forEach(function (el, idx) {
+  el.addEventListener("click", function () {
+    S.lg = "";
+    S.g.pick(HAND2[idx]);
+    render();
+  });
+});
+
+lgEls.forEach(function (el) {
+  el.addEventListener("click", function () {
+    var key = el.getAttribute("data-lg");
+    S.lg = (S.lg === key) ? "" : key;
+    render();
+  });
+});
+
+document.getElementById("again").addEventListener("click", function () {
+  S.g = CAT.Game(HAND2, -1);
+  S.lg = "";
+  render();
+});
+
+render();
+PH.onShow(render);
+CAT.bootStart();
+</script>
+</body>
+</html>

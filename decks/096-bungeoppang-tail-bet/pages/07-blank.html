@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>근거 4: 마지막 한 입이 명작을 가른다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s7-wrap { display: flex; gap: 24px; height: 496px; }
+  .s7-left {
+    width: 780px; height: 496px; background: var(--b96-panel);
+    border: 2px solid var(--b96-line); border-radius: 6px; padding: 16px 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s7-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .s7-filters { display: flex; gap: 8px; }
+  .s7-svg-box {
+    background: var(--b96-bg); border: 1px solid var(--b96-line); border-radius: 6px;
+    height: 332px; display: flex; align-items: center; justify-content: center;
+  }
+  .s7-steps { display: flex; gap: 10px; }
+  .ep-btn {
+    flex: 1; height: 50px; background: var(--b96-card); border: 2px solid var(--b96-line);
+    border-radius: 4px; font-size: 18px; font-weight: 700; color: var(--b96-ink2);
+  }
+  .ep-btn.is-on {
+    background: var(--b96-tail); border-color: var(--b96-tail); color: #0B1020; font-weight: 900;
+  }
+
+  .s7-right {
+    width: 396px; height: 496px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .s7-score {
+    background: var(--b96-panel); border: 2px solid var(--b96-line); border-radius: 6px; padding: 16px 18px;
+  }
+  .s7-score.is-tail { border-left: 6px solid var(--b96-tail); }
+  .s7-score.is-head { border-left: 6px solid var(--b96-head-ink); }
+  .s7-score.is-gap { border-left: 6px solid var(--b96-cyan); }
+  .s7-srow { display: flex; justify-content: space-between; align-items: baseline; }
+  .s7-slbl { font-size: 18px; font-weight: 700; color: var(--b96-ink2); }
+  .s7-sbig { font-size: 44px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .s7-avg { font-size: 18px; font-weight: 700; color: var(--b96-muted); }
+  .s7-note {
+    flex: 1; background: #0F162B; border: 2px solid var(--b96-line-hi); border-radius: 6px;
+    padding: 16px 18px; font-size: 19px; font-weight: 500; color: var(--b96-ink); line-height: 1.48;
+    display: flex; align-items: center;
+  }
+</style>
+</head>
+<body>
+  <div id="b96-bug"></div>
+  <div class="b96-headbar">
+    <div class="b96-headbar-accent"></div>
+    <h1 class="b96-h1">영화도 끝이 좋아야 명작이잖아. 팥으로 끝내라</h1>
+  </div>
+
+  <main class="b96-stage">
+    <div class="s7-wrap">
+      <section class="s7-left">
+        <div class="s7-top">
+          <div class="s7-filters">
+            <button type="button" id="focus-both" class="b96-btn is-cyan" data-focus="both">둘 다 보기</button>
+            <button type="button" id="focus-tail" class="b96-btn" data-focus="tail">꼬리파만</button>
+            <button type="button" id="focus-head" class="b96-btn" data-focus="head">머리파만</button>
+          </div>
+          <span class="b96-pill is-muted">지어낸 만족도 곡선</span>
+        </div>
+
+        <div class="s7-svg-box">
+          <svg width="740" height="320" viewBox="0 0 740 320" aria-label="5입 만족도 곡선 비교">
+            <!-- Plot: x = 84, 224, 364, 504, 644 (step 140), y for score S in 40..100: y = 30 + (100-S)*3.8 -->
+            <line x1="72" y1="30" x2="680" y2="30" stroke="#243154" stroke-width="1"/>
+            <text x="60" y="37" text-anchor="end" fill="#B8C4DC" font-size="18" font-weight="700">100</text>
+            <line x1="72" y1="106" x2="680" y2="106" stroke="#243154" stroke-width="1"/>
+            <text x="60" y="113" text-anchor="end" fill="#B8C4DC" font-size="18" font-weight="700">80</text>
+            <line x1="72" y1="182" x2="680" y2="182" stroke="#243154" stroke-width="1"/>
+            <text x="60" y="189" text-anchor="end" fill="#B8C4DC" font-size="18" font-weight="700">60</text>
+            <line x1="72" y1="258" x2="680" y2="258" stroke="#243154" stroke-width="1"/>
+            <text x="60" y="265" text-anchor="end" fill="#B8C4DC" font-size="18" font-weight="700">40</text>
+
+            <line id="step-beam" x1="644" y1="22" x2="644" y2="266" stroke="#22D3EE" stroke-width="3" stroke-dasharray="6 4"/>
+
+            <!-- Tail line: [78,84,92,95,96] -> y = [114,91,60,49,45] -->
+            <g id="grp-tail">
+              <polyline fill="none" stroke="#FFB81C" stroke-width="5" stroke-linejoin="round"
+                        points="84,114 224,91 364,60 504,49 644,45"/>
+              <circle cx="84" cy="114" r="7" fill="#FFB81C"/>
+              <circle cx="224" cy="91" r="7" fill="#FFB81C"/>
+              <circle cx="364" cy="60" r="7" fill="#FFB81C"/>
+              <circle cx="504" cy="49" r="7" fill="#FFB81C"/>
+              <circle cx="644" cy="45" r="9" fill="#FFB81C" stroke="#FFFFFF" stroke-width="2.5"/>
+              <text x="662" y="52" fill="#FFB81C" font-size="20" font-weight="900">96</text>
+            </g>
+
+            <!-- Head line: [90,94,88,70,52] -> y = [68,53,76,144,212] -->
+            <g id="grp-head">
+              <polyline fill="none" stroke="#FF5C6C" stroke-width="5" stroke-linejoin="round"
+                        points="84,68 224,53 364,76 504,144 644,212"/>
+              <circle cx="84" cy="68" r="7" fill="#FF5C6C"/>
+              <circle cx="224" cy="53" r="7" fill="#FF5C6C"/>
+              <circle cx="364" cy="76" r="7" fill="#FF5C6C"/>
+              <circle cx="504" cy="144" r="7" fill="#FF5C6C"/>
+              <circle cx="644" cy="212" r="9" fill="#FF5C6C" stroke="#FFFFFF" stroke-width="2.5"/>
+              <text x="662" y="219" fill="#FF5C6C" font-size="20" font-weight="900">52</text>
+            </g>
+
+            <text x="84" y="298" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">1입</text>
+            <text x="224" y="298" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">2입</text>
+            <text x="364" y="298" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">3입</text>
+            <text x="504" y="298" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">4입</text>
+            <text x="644" y="298" text-anchor="middle" fill="#FFB81C" font-size="18" font-weight="900">5입 엔딩</text>
+          </svg>
+        </div>
+
+        <div class="s7-steps" id="ep-row">
+          <button type="button" class="ep-btn" data-step="1">1입</button>
+          <button type="button" class="ep-btn" data-step="2">2입</button>
+          <button type="button" class="ep-btn" data-step="3">3입</button>
+          <button type="button" class="ep-btn" data-step="4">4입</button>
+          <button type="button" class="ep-btn" data-step="5">5입 (엔딩)</button>
+        </div>
+      </section>
+
+      <aside class="s7-right">
+        <div class="s7-score is-tail">
+          <div class="s7-srow">
+            <span class="s7-slbl" id="lbl-tail">꼬리파 5입 점수</span>
+            <span class="s7-avg">평균 89.0</span>
+          </div>
+          <div id="mood-tail" class="s7-sbig" style="color:#FFB81C;">96점</div>
+        </div>
+
+        <div class="s7-score is-head">
+          <div class="s7-srow">
+            <span class="s7-slbl" id="lbl-head">머리파 5입 점수</span>
+            <span class="s7-avg">평균 78.8</span>
+          </div>
+          <div id="mood-head" class="s7-sbig" style="color:#FF5C6C;">52점</div>
+        </div>
+
+        <div class="s7-score is-gap">
+          <div class="s7-srow">
+            <span class="s7-slbl">이 입의 만족도 차</span>
+            <span id="gap-badge" class="b96-pill is-win">꼬리 우세</span>
+          </div>
+          <div id="mood-gap" class="s7-sbig" style="color:#22D3EE;">+44점</div>
+        </div>
+
+        <div id="mood-note" class="s7-note"></div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="b96-chyron"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+B96.mountChrome({
+  slide: 7, round: "R07", label: "근거 4/4 · 마지막 한 입",
+  chyronTag: "엔딩 평점",
+  chyronText: "사람 기억엔 마지막 한 입이 제일 오래 남아. 96점 엔딩 vs 52점 엔딩, 어느 쪽 고를래?"
+});
+
+var MOOD = B96.DATA.MOOD;
+var S = { step: 5, focus: "both" };
+
+function render() {
+  var idx = S.step - 1;
+  var tv = MOOD.tail[idx];
+  var hv = MOOD.head[idx];
+  var gap = tv - hv;
+  var x = 84 + idx * 140;
+
+  var beam = document.getElementById("step-beam");
+  beam.setAttribute("x1", String(x));
+  beam.setAttribute("x2", String(x));
+
+  document.getElementById("grp-tail").style.display = S.focus === "head" ? "none" : "";
+  document.getElementById("grp-head").style.display = S.focus === "tail" ? "none" : "";
+
+  document.getElementById("lbl-tail").textContent = "꼬리파 " + S.step + "입 점수";
+  document.getElementById("lbl-head").textContent = "머리파 " + S.step + "입 점수";
+  document.getElementById("mood-tail").textContent = tv + "점";
+  document.getElementById("mood-head").textContent = hv + "점";
+  document.getElementById("mood-gap").textContent = (gap >= 0 ? "+" : "") + gap + "점";
+
+  var gb = document.getElementById("gap-badge");
+  if (gap >= 0) { gb.className = "b96-pill is-win"; gb.textContent = "꼬리 우세"; }
+  else { gb.className = "b96-pill is-head"; gb.textContent = "초반 머리 우세"; }
+
+  document.getElementById("mood-note").textContent = MOOD.notes[idx];
+
+  var epBtns = document.querySelectorAll(".ep-btn");
+  for (var i = 0; i < epBtns.length; i++) {
+    epBtns[i].classList.toggle("is-on", Number(epBtns[i].getAttribute("data-step")) === S.step);
+  }
+  var fBtns = document.querySelectorAll("button[data-focus]");
+  for (var j = 0; j < fBtns.length; j++) {
+    var f = fBtns[j].getAttribute("data-focus");
+    fBtns[j].className = "b96-btn" + (f === S.focus ? (f === "tail" ? " is-gold" : (f === "head" ? " is-head" : " is-cyan")) : "");
+  }
+  B96.setChyron(MOOD.notes[idx]);
+}
+
+document.getElementById("ep-row").addEventListener("click", function (e) {
+  var b = e.target.closest(".ep-btn");
+  if (!b) { return; }
+  S.step = Number(b.getAttribute("data-step"));
+  render();
+});
+
+document.querySelector(".s7-filters").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-focus]");
+  if (!b) { return; }
+  S.focus = b.getAttribute("data-focus");
+  render();
+});
+
+B96.probe = function () {
+  var idx = S.step - 1;
+  var tv = MOOD.tail[idx], hv = MOOD.head[idx];
+  return "step=" + S.step + ";tail=" + tv + ";head=" + hv + ";gap=" + (tv - hv);
+};
+
+B96.zero = function () {
+  S.step = 5;
+  S.focus = "both";
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

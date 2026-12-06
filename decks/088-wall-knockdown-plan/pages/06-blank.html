@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>공사 달력</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #s6-top {
+    height: 50px;
+    margin-bottom: 12px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .s6-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .s6-mid {
+    height: 468px;
+    display: flex;
+    gap: 16px;
+  }
+  #s6-gantt {
+    width: 590px;
+    height: 468px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sec-cap {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .gantt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .g-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .g-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+  }
+  .g-track {
+    position: relative;
+    height: 22px;
+    background: var(--bp-bg);
+    border: 1px solid var(--bp-grid);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .g-limit {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--bp-amber);
+    z-index: 2;
+  }
+  .g-bar {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    background: var(--bp-cyan);
+    border-radius: 1px;
+  }
+  .g-bar.is-over { background: var(--bp-red); }
+  #s6-cal {
+    width: 610px;
+    height: 468px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cal-dow {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+    color: var(--bp-ink2);
+    font-weight: 700;
+    font-size: 18px;
+    height: 28px;
+  }
+  .cal-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 4px;
+  }
+  .cal-cell {
+    background: var(--bp-bg);
+    border: 1px solid var(--bp-grid);
+    border-radius: 2px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cal-cell.is-work {
+    background: #143D59;
+    border-color: var(--bp-cyan);
+  }
+  .cal-cell.is-over {
+    background: var(--bp-red-bg);
+    border-color: var(--bp-red);
+  }
+  .cal-cell.is-move {
+    border: 2px solid var(--bp-amber);
+    background: #2B2A1A;
+  }
+  .cal-d {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .cal-tag {
+    font-size: 18px;
+    line-height: 1.1;
+  }
+  #s6-bot {
+    height: 56px;
+    margin-top: 12px;
+    display: flex;
+    gap: 16px;
+  }
+  #s6-moves {
+    width: 820px;
+    height: 56px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mv-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mv-group .bp-btn {
+    height: 40px;
+    padding: 0 10px;
+  }
+  #s6-tb {
+    width: 380px;
+    height: 56px;
+  }
+</style>
+</head>
+<body>
+<div class="bp-sheet">
+  <div class="bp-frame"></div>
+  <div class="bp-zones-x bp-zones-top cad-decor"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+  <div class="bp-zones-x bp-zones-bot cad-decor"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+  <div class="bp-zones-y bp-zones-left cad-decor"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+  <div class="bp-zones-y bp-zones-right cad-decor"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+
+  <header class="bp-head">
+    <div class="bp-head-left">
+      <span class="dwg-code">A-106</span>
+      <h1 class="bp-title no-clip">고른 공사가 11월 28일 이사 날짜에 맞는지 달력으로 봅니다</h1>
+    </div>
+    <nav class="sheet-nav" aria-label="도면 이동"></nav>
+  </header>
+
+  <main class="bp-body">
+    <section id="s6-top" class="bp-panel">
+      <div class="s6-meta tnum">
+        <span>착공 <strong>2026.11.02(월)</strong></span>
+        <span>총 공기 <strong id="cal-days" class="txt-cyan">12작업일</strong></span>
+        <span>준공 예정 <strong id="cal-end">11/17(화)</strong></span>
+      </div>
+      <span id="cal-verdict" class="bp-badge is-cyan tnum">11/28 이사 적합 · 8일 여유</span>
+    </section>
+
+    <div class="s6-mid">
+      <section id="s6-gantt" class="bp-panel">
+        <div class="sec-cap">
+          <span>공정별 작업일 (월~금 작업)</span>
+          <span id="gantt-limit-lbl" class="txt-amber tnum">목표 한도 20일</span>
+        </div>
+        <div class="gantt-list" id="gantt-list"></div>
+        <div class="txt-ink2 tnum" id="gantt-foot">주말(토·일) 소음 공정 휴무 · 노란 세로선이 이사 마감선</div>
+      </section>
+
+      <section id="s6-cal" class="bp-panel">
+        <div class="sec-cap">
+          <span>2026년 11월 ~ 12월 초 달력</span>
+          <span class="txt-ink2">평일 작업일 기준</span>
+        </div>
+        <div class="cal-dow">
+          <span class="txt-muted">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="txt-amber">토</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </section>
+    </div>
+
+    <div id="s6-bot">
+      <section id="s6-moves" class="bp-panel">
+        <div class="mv-group">
+          <span class="txt-ink2">이사 목표일:</span>
+          <button type="button" class="bp-btn move-btn" id="mv-1128" data-move="1128">11/28(토) 목표</button>
+          <button type="button" class="bp-btn move-btn" id="mv-1205" data-move="1205">12/05(토) +1주</button>
+          <button type="button" class="bp-btn move-btn" id="mv-1212" data-move="1212">12/12(토) +2주</button>
+        </div>
+        <span id="mv-note" class="tnum txt-cyan">20작업일 한도</span>
+      </section>
+
+      <section id="s6-tb" class="bp-titleblock">
+        <div class="tb-row"><span>도면 A-106 · 공정 달력</span><span class="tnum txt-ink2">06/07</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D88.mountNav(6);
+D88.blocks = ["#s6-top", "#s6-gantt", "#s6-cal", "#s6-moves", "#s6-tb"];
+
+var S = D88.sync();
+
+/* 5 weeks from 2026-11-01 (Sun) to 2026-12-05 (Sat): 35 cells */
+var CELLS = [];
+(function buildCells() {
+  var workSeq = 0;
+  for (var i = 0; i < 35; i++) {
+    var dow = i % 7;
+    var isDec = i >= 30;
+    var dayNum = isDec ? (i - 29) : (i + 1);
+    var key = (isDec ? "12" : "11") + (dayNum < 10 ? "0" : "") + dayNum;
+    var label = (dayNum === 1 || i === 0) ? ((isDec ? "12/" : "11/") + dayNum) : String(dayNum);
+    var isWorkday = dow >= 1 && dow <= 5;
+    var seq = isWorkday ? ++workSeq : 0;
+    CELLS.push({ key: key, label: label, dow: dow, seq: seq });
+  }
+})();
+
+function render() {
+  var c = D88.calc(S);
+  document.getElementById("cal-days").textContent = c.totalDays + "작업일";
+  document.getElementById("cal-end").textContent = c.endDate;
+
+  var v = document.getElementById("cal-verdict");
+  if (c.fitsMove) {
+    v.textContent = c.moveLabel + " 이사 적합 · " + c.daysDiff + "일 여유";
+    v.className = "bp-badge is-cyan tnum";
+  } else {
+    v.textContent = c.moveLabel + " 이사 불가 · " + Math.abs(c.daysDiff) + "일 초과";
+    v.className = "bp-badge is-red tnum";
+  }
+
+  document.getElementById("gantt-limit-lbl").textContent = "목표 한도 " + c.moveLimit + "일";
+  document.getElementById("mv-note").textContent = S.move === "1212" ? "12/12(토) 목표 · 30작업일 한도" : (c.moveLimit + "작업일 한도");
+
+  var scaleMax = S.move === "1212" ? 32 : 26;
+  var limitPct = Math.min(98, (c.moveLimit / scaleMax) * 100);
+  var trades = [
+    { name: "1. 철거 · 벽체 변경", dur: 2 + c.wallDays },
+    { name: "2. 설비 · 방수 · 욕실", dur: 4 },
+    { name: "3. 바닥 · 주방 시공", dur: 3 + c.matDays },
+    { name: "4. 도배 · 필름 · 조명", dur: 2 },
+    { name: "5. 준공 점검 · 마감", dur: 1 }
+  ];
+  var cursor = 0;
+  var gHtml = [];
+  trades.forEach(function (tr) {
+    var leftPct = (cursor / scaleMax) * 100;
+    var widthPct = (tr.dur / scaleMax) * 100;
+    var over = (cursor + tr.dur) > c.moveLimit;
+    cursor += tr.dur;
+    gHtml.push(
+      '<div class="g-item">' +
+        '<div class="g-head"><span>' + tr.name + '</span><span class="tnum ' + (over ? 'txt-red' : 'txt-cyan') + '">' + tr.dur + '일</span></div>' +
+        '<div class="g-track">' +
+          '<div class="g-limit" style="left:' + limitPct.toFixed(1) + '%"></div>' +
+          '<div class="g-bar' + (over ? ' is-over' : '') + '" style="left:' + leftPct.toFixed(1) + '%;width:' + widthPct.toFixed(1) + '%"></div>' +
+        '</div>' +
+      '</div>'
+    );
+  });
+  document.getElementById("gantt-list").innerHTML = gHtml.join("");
+
+  var cHtml = [];
+  CELLS.forEach(function (cell) {
+    var cls = "cal-cell";
+    var tag = "";
+    var tagCls = "cal-tag txt-muted";
+    if (cell.key === S.move) {
+      cls += " is-move";
+      tag = "이사";
+      tagCls = "cal-tag txt-amber";
+    } else if (cell.seq > 0 && cell.seq <= c.totalDays) {
+      if (cell.seq > c.moveLimit) {
+        cls += " is-over";
+        tag = "초과";
+        tagCls = "cal-tag txt-red";
+      } else {
+        cls += " is-work";
+        tag = cell.seq === c.totalDays ? "준공" : "작업";
+        tagCls = "cal-tag txt-cyan";
+      }
+    } else if (cell.dow === 0 || cell.dow === 6) {
+      tag = "휴무";
+    }
+    cHtml.push(
+      '<div class="' + cls + '">' +
+        '<span class="cal-d tnum' + (cell.dow === 0 || cell.dow === 6 ? ' txt-muted' : '') + '">' + cell.label + '</span>' +
+        '<span class="' + tagCls + '">' + tag + '</span>' +
+      '</div>'
+    );
+  });
+  document.getElementById("cal-grid").innerHTML = cHtml.join("");
+
+  var btns = document.querySelectorAll(".move-btn");
+  for (var i = 0; i < btns.length; i++) {
+    var mv = btns[i].getAttribute("data-move");
+    btns[i].className = "bp-btn move-btn" + (mv === S.move ? " is-on" : "");
+  }
+}
+
+document.getElementById("s6-moves").addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".move-btn");
+  if (!b) return;
+  S.move = b.getAttribute("data-move");
+  S = D88.save(S);
+  render();
+});
+
+PH.onShow(function () {
+  S = D88.sync();
+  render();
+});
+
+D88.zero = function () {
+  D88._clearMem();
+  S = D88.clone(D88.DEFAULT);
+  render();
+};
+
+D88.inject = function (patch) {
+  S = D88.clone(Object.assign({}, S, patch));
+  D88.write(S);
+  render();
+};
+
+D88.probe = function () {
+  var c = D88.calc(S);
+  var err = window.__ihErr ? window.__ihErr.length : 0;
+  return "days=" + c.totalDays + ";end=" + c.endDate + ";move=" + S.move + ";fits=" + (c.fitsMove ? 1 : 0) + ";diff=" + c.daysDiff + ";err=" + err;
+};
+
+render();
+</script>
+</body>
+</html>

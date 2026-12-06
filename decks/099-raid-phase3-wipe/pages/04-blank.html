@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>원인 1: 보호막 겹침</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-bar { display: flex; align-items: center; justify-content: space-between; height: 50px; margin-bottom: 12px; gap: 12px; }
+  .top-grp { display: flex; gap: 10px; }
+
+  .gantt-box { height: 318px; margin-bottom: 12px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .g-head { display: flex; align-items: center; height: 28px; }
+  .g-left { width: 226px; flex-shrink: 0; font-weight: 700; color: var(--r-cyan); }
+  .g-ruler { position: relative; flex: 1; height: 28px; border-bottom: 2px solid var(--r-border-hi); }
+  .g-tick { position: absolute; top: 0; font-size: 18px; color: var(--r-ink-sub); transform: translateX(-50%); white-space: nowrap; }
+  .g-tick.is-l { transform: none; }
+  .g-tick.is-r { transform: translateX(-100%); }
+
+  .g-rows { display: flex; flex-direction: column; gap: 10px; }
+  .g-row { display: flex; align-items: center; height: 74px; }
+  .g-meta { width: 226px; flex-shrink: 0; padding-right: 12px; }
+  .g-meta .m-title { font-weight: 900; font-size: 19px; white-space: nowrap; }
+  .g-meta .m-sub { color: var(--r-ink-sub); font-size: 18px; white-space: nowrap; }
+  .g-lane {
+    position: relative; flex: 1; height: 64px;
+    background: #0b0f1b; border: 2px solid var(--r-border); overflow: hidden;
+  }
+  .b-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--r-gold); pointer-events: none; z-index: 1; }
+  .b-line.is-b2 { width: 3px; background: var(--r-danger); }
+  .cd-bar { position: absolute; top: 12px; bottom: 12px; pointer-events: none; z-index: 1; }
+  .cd-txt {
+    position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+    font-size: 18px; font-weight: 700; color: var(--r-ink-sub); white-space: nowrap;
+  }
+  .sk-blk {
+    position: absolute; top: 6px; bottom: 6px; z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; color: #0d111d;
+    border: 2px solid #080b14; cursor: grab; touch-action: none; user-select: none; white-space: nowrap;
+  }
+  .sk-blk.is-sel { border: 3px solid #ffffff; outline: 2px solid var(--r-gold); outline-offset: -1px; z-index: 5; }
+  .sk-s1 { background: var(--r-cyan); }
+  .sk-s2 { background: var(--r-safe); }
+  .sk-s3 { background: var(--r-violet); }
+
+  .bot-row { display: flex; gap: 16px; height: 204px; }
+  .ctl-card { width: 430px; flex-shrink: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .ctl-head { display: flex; justify-content: space-between; align-items: center; }
+  .ctl-btns { display: flex; gap: 8px; flex-wrap: nowrap; }
+  .ctl-btns button { flex: 1; padding: 8px 6px; }
+  .ctl-note { color: var(--r-ink-sub); }
+
+  .bell-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .bell-card { padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; }
+  .bell-card .bc-top { display: flex; justify-content: space-between; align-items: center; }
+  .bell-card .bc-dmg { font-size: 28px; font-weight: 900; }
+  .bell-card .bc-sh { color: var(--r-ink-sub); white-space: nowrap; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="hdr" data-box>
+    <div class="hdr-left">
+      <div class="stage-tag">STAGE 04 · 원인 1 · 방어기 시간 줄</div>
+      <h1 data-clip>원인 1: 보호막 둘이 3분 42초에 겹쳐 4분 12초에는 둘 다 못 쓴다</h1>
+    </div>
+    <div class="stage-idx" data-decor="micro">04 / 09</div>
+  </header>
+
+  <div class="top-bar" data-box>
+    <div class="top-grp">
+      <button type="button" id="btn-last" data-clip>지난주 겹침 (3:40 · 3:41)</button>
+      <button type="button" id="btn-fix" class="btn-safe" data-clip>권장 분산 (3:40 · 4:08)</button>
+    </div>
+    <div id="badge-cov" class="badge badge-danger num" data-clip>4:12 방어기 0개 · 피해 13,000 (전멸)</div>
+  </div>
+
+  <div class="gantt-box px-box" data-box>
+    <div class="g-head">
+      <div class="g-left">방어 기술 (블록 끌기)</div>
+      <div class="g-ruler num">
+        <span class="g-tick is-l" style="left:0%">3:30</span>
+        <span class="g-tick" style="left:13.33%;color:var(--r-gold);font-weight:700;">3:42 (1종)</span>
+        <span class="g-tick" style="left:31.11%">3:58</span>
+        <span class="g-tick" style="left:46.67%;color:var(--r-danger);font-weight:900;">4:12 (2종)</span>
+        <span class="g-tick" style="left:64.44%">4:28</span>
+        <span class="g-tick" style="left:80%;color:var(--r-gold);font-weight:700;">4:42 (3종)</span>
+        <span class="g-tick is-r" style="left:100%">5:00</span>
+      </div>
+    </div>
+
+    <div class="g-rows">
+      <div class="g-row">
+        <div class="g-meta">
+          <div class="m-title" style="color:var(--r-cyan);">도윤 · 철벽 장막</div>
+          <div class="m-sub num">피해 -40% · 쿨 45초</div>
+        </div>
+        <div class="g-lane">
+          <div class="b-line" style="left:13.33%"></div>
+          <div class="b-line is-b2" style="left:46.67%"></div>
+          <div class="b-line" style="left:80%"></div>
+          <div id="cd-s1" class="cd-bar cd-hatch"><span class="cd-txt num" id="cdt-s1">재사용 대기</span></div>
+          <div id="blk-s1" class="sk-blk sk-s1 num" data-sk="s1">3:40</div>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-meta">
+          <div class="m-title" style="color:var(--r-safe);">서연 · 수호 결계</div>
+          <div class="m-sub num">피해 -35% · 쿨 40초</div>
+        </div>
+        <div class="g-lane">
+          <div class="b-line" style="left:13.33%"></div>
+          <div class="b-line is-b2" style="left:46.67%"></div>
+          <div class="b-line" style="left:80%"></div>
+          <div id="cd-s2" class="cd-bar cd-hatch"><span class="cd-txt num" id="cdt-s2">재사용 대기</span></div>
+          <div id="blk-s2" class="sk-blk sk-s2 num" data-sk="s2">3:41</div>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-meta">
+          <div class="m-title" style="color:var(--r-violet);">지아 · 빛의 방벽</div>
+          <div class="m-sub num">피해 -30% · 쿨 30초</div>
+        </div>
+        <div class="g-lane">
+          <div class="b-line" style="left:13.33%"></div>
+          <div class="b-line is-b2" style="left:46.67%"></div>
+          <div class="b-line" style="left:80%"></div>
+          <div id="cd-s3" class="cd-bar cd-hatch"><span class="cd-txt num" id="cdt-s3">재사용 대기</span></div>
+          <div id="blk-s3" class="sk-blk sk-s3 num" data-sk="s3">4:38</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bot-row" data-box>
+    <div class="ctl-card px-box">
+      <div class="ctl-head">
+        <span id="sel-lbl" style="font-weight:900;color:var(--r-gold);">선택: 서연 수호 결계</span>
+        <span id="sel-val" class="num" style="font-weight:900;font-size:20px;">3:41</span>
+      </div>
+      <div id="sel-cd" class="ctl-note num">지속 3:41~3:49 · 다음 재사용 4:21</div>
+      <div class="ctl-btns">
+        <button type="button" id="m4" class="num">-4초</button>
+        <button type="button" id="m2" class="num">-2초</button>
+        <button type="button" id="p2" class="num">+2초</button>
+        <button type="button" id="p4" class="num">+4초</button>
+        <button type="button" id="btn-rst4">초기화</button>
+      </div>
+    </div>
+
+    <div class="bell-grid">
+      <div id="bc-1" class="bell-card px-box">
+        <div class="bc-top"><strong>제1 종소리</strong><span class="num" style="color:var(--r-gold);">3:42</span></div>
+        <div id="bd-1" class="bc-dmg num">3,510</div>
+        <div id="bs-1" class="bc-sh" data-clip>도윤+서연</div>
+        <div id="bv-1" class="badge badge-gold" data-clip>겹침 낭비</div>
+      </div>
+      <div id="bc-2" class="bell-card px-box is-danger">
+        <div class="bc-top"><strong>제2 종소리</strong><span class="num" style="color:var(--r-danger);">4:12</span></div>
+        <div id="bd-2" class="bc-dmg num" style="color:var(--r-danger);">13,000</div>
+        <div id="bs-2" class="bc-sh" data-clip>방어기 없음</div>
+        <div id="bv-2" class="badge badge-danger" data-clip>공백 위험</div>
+      </div>
+      <div id="bc-3" class="bell-card px-box">
+        <div class="bc-top"><strong>제3 종소리</strong><span class="num" style="color:var(--r-gold);">4:42</span></div>
+        <div id="bd-3" class="bc-dmg num">7,000</div>
+        <div id="bs-3" class="bc-sh" data-clip>지아 방벽</div>
+        <div id="bv-3" class="badge badge-safe" data-clip>정상 방어</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var R = window.R99;
+var kept4 = PH.kept("sh4", null);
+var S = {
+  s1: kept4 ? kept4.s1 : 10,
+  s2: kept4 ? kept4.s2 : 11,
+  s3: kept4 ? kept4.s3 : 68,
+  sel: "s2"
+};
+
+function saveSh() {
+  PH.keep("sh4", { s1: S.s1, s2: S.s2, s3: S.s3 });
+  R.mergePlan({ s1: S.s1, s2: S.s2, s3: S.s3 });
+}
+
+var META = {
+  s1: { label: "도윤 철벽 장막", cd: 45 },
+  s2: { label: "서연 수호 결계", cd: 40 },
+  s3: { label: "지아 빛의 방벽", cd: 30 }
+};
+
+function render() {
+  var keys = ["s1", "s2", "s3"];
+  for (var i = 0; i < 3; i++) {
+    var k = keys[i];
+    var st = S[k];
+    var cd = META[k].cd;
+    var blk = document.getElementById("blk-" + k);
+    blk.style.left = (st / 90 * 100).toFixed(2) + "%";
+    blk.style.width = (8 / 90 * 100).toFixed(2) + "%";
+    blk.textContent = R.fmtT(st);
+    blk.className = "sk-blk sk-" + k + " num" + (S.sel === k ? " is-sel" : "");
+
+    var cdEl = document.getElementById("cd-" + k);
+    var cdStart = st + 8;
+    var cdDur = Math.max(0, Math.min(90 - cdStart, cd - 8));
+    cdEl.style.left = (cdStart / 90 * 100).toFixed(2) + "%";
+    cdEl.style.width = (cdDur / 90 * 100).toFixed(2) + "%";
+    var cdt = document.getElementById("cdt-" + k);
+    cdt.textContent = cdDur >= 14 ? (st + cd > 90 ? "5:00 이후" : ("쿨 " + R.fmtT(st + cd) + "까지")) : "";
+  }
+
+  var sm = META[S.sel];
+  var curSt = S[S.sel];
+  document.getElementById("sel-lbl").textContent = "선택: " + sm.label;
+  document.getElementById("sel-val").textContent = R.fmtT(curSt);
+  var readyT = curSt + sm.cd;
+  document.getElementById("sel-cd").textContent =
+    "지속 " + R.fmtT(curSt) + "~" + R.fmtT(curSt + 8) + " · 재사용 " + (readyT <= 90 ? R.fmtT(readyT) : "종료 후");
+
+  var bells = [
+    { idx: 1, t: 12 },
+    { idx: 2, t: 42 },
+    { idx: 3, t: 72 }
+  ];
+  var coveredAll = true;
+  for (var b = 0; b < 3; b++) {
+    var bi = bells[b];
+    var res = R.bellEval(S, bi.t);
+    document.getElementById("bd-" + bi.idx).textContent = R.fmtNum(res.dmg);
+    var shShort = [];
+    for (var s = 0; s < res.active.length; s++) { shShort.push(res.active[s].split(" ")[0]); }
+    document.getElementById("bs-" + bi.idx).textContent = res.active.length ? (res.active.length === 1 ? res.active[0] : shShort.join(" + ") + " 겹침") : "방어기 없음";
+    var card = document.getElementById("bc-" + bi.idx);
+    var bv = document.getElementById("bv-" + bi.idx);
+    var dmgEl = document.getElementById("bd-" + bi.idx);
+    if (res.active.length === 0) {
+      coveredAll = false;
+      card.className = "bell-card px-box is-danger";
+      bv.className = "badge badge-danger";
+      bv.textContent = "공백 위험";
+      dmgEl.style.color = "var(--r-danger)";
+    } else if (res.active.length >= 2) {
+      card.className = "bell-card px-box is-gold";
+      bv.className = "badge badge-gold";
+      bv.textContent = "겹침 낭비";
+      dmgEl.style.color = "var(--r-gold)";
+    } else {
+      card.className = "bell-card px-box is-safe";
+      bv.className = "badge badge-safe";
+      bv.textContent = "정상 방어";
+      dmgEl.style.color = "var(--r-safe)";
+    }
+  }
+
+  var b2 = R.bellEval(S, 42);
+  var cov = document.getElementById("badge-cov");
+  if (b2.active.length === 0) {
+    cov.className = "badge badge-danger num";
+    cov.textContent = "4:12 방어기 0개 · 피해 " + R.fmtNum(b2.dmg) + " (전멸)";
+  } else if (coveredAll) {
+    cov.className = "badge badge-safe num";
+    cov.textContent = "종소리 셋 모두 방어 · 4:12 피해 " + R.fmtNum(b2.dmg);
+  } else {
+    cov.className = "badge badge-gold num";
+    cov.textContent = "4:12 방어됨(" + R.fmtNum(b2.dmg) + ") · 다른 종 공백 주의";
+  }
+
+  document.getElementById("btn-last").className = (S.s1 === 10 && S.s2 === 11 && S.s3 === 68) ? "btn-on" : "";
+  document.getElementById("btn-fix").className = (S.s1 === 10 && S.s2 === 38 && S.s3 === 68) ? "btn-on" : "btn-safe";
+}
+
+document.getElementById("btn-last").addEventListener("click", function () {
+  S.s1 = 10; S.s2 = 11; S.s3 = 68; saveSh(); render();
+});
+document.getElementById("btn-fix").addEventListener("click", function () {
+  S.s1 = 10; S.s2 = 38; S.s3 = 68; S.sel = "s2"; saveSh(); render();
+});
+document.getElementById("btn-rst4").addEventListener("click", function () {
+  S.s1 = 10; S.s2 = 11; S.s3 = 68; S.sel = "s2";
+  PH.keep("sh4", null);
+  R.mergePlan({ s1: S.s1, s2: S.s2, s3: S.s3 });
+  render();
+});
+
+function nudge(d) { S[S.sel] = R.clamp(S[S.sel] + d, 0, 82); saveSh(); render(); }
+document.getElementById("m4").addEventListener("click", function () { nudge(-4); });
+document.getElementById("m2").addEventListener("click", function () { nudge(-2); });
+document.getElementById("p2").addEventListener("click", function () { nudge(2); });
+document.getElementById("p4").addEventListener("click", function () { nudge(4); });
+
+/* Pointer drag with 4px capture threshold (deck-rules.md sec 5) */
+var drag = null;
+function bindDrag(el) {
+  el.addEventListener("pointerdown", function (e) {
+    drag = {
+      el: el, key: el.getAttribute("data-sk"),
+      startX: e.clientX, startVal: S[el.getAttribute("data-sk")],
+      laneW: el.parentElement.getBoundingClientRect().width || 940,
+      moved: false, pid: e.pointerId
+    };
+  });
+  el.addEventListener("pointermove", function (e) {
+    if (!drag || drag.el !== el) { return; }
+    var dx = e.clientX - drag.startX;
+    if (!drag.moved && Math.abs(dx) > 4) {
+      drag.moved = true;
+      S.sel = drag.key;
+      try { el.setPointerCapture(drag.pid); } catch (_) { }
+    }
+    if (drag.moved) {
+      var dSec = Math.round((dx / drag.laneW) * 90 / 2) * 2;
+      S[drag.key] = R.clamp(drag.startVal + dSec, 0, 82);
+      render();
+    }
+  });
+  function done() {
+    if (!drag || drag.el !== el) { return; }
+    var wasMoved = drag.moved;
+    S.sel = drag.key;
+    drag = null;
+    if (wasMoved) { saveSh(); }
+    render();
+  }
+  el.addEventListener("pointerup", done);
+  el.addEventListener("pointercancel", done);
+}
+bindDrag(document.getElementById("blk-s1"));
+bindDrag(document.getElementById("blk-s2"));
+bindDrag(document.getElementById("blk-s3"));
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>한 줄 약속: 어떤 가게, 어떤 빵이 들어와도 같은 화면</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .hero-left {
+    position: absolute;
+    left: 56px; top: 102px; width: 668px; height: 544px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .hero-pill {
+    align-self: flex-start;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: var(--dk-accent-soft);
+    border: 1px solid var(--dk-accent);
+    color: var(--dk-accent);
+    font-size: 18px; font-weight: 700;
+  }
+  .hero-h1 {
+    margin-top: 22px;
+    font-size: 52px; font-weight: 800; line-height: 1.16;
+    letter-spacing: -0.03em; color: var(--dk-ink);
+  }
+  .hero-sub {
+    margin-top: 18px;
+    font-size: 22px; font-weight: 400; line-height: 1.48;
+    color: var(--dk-ink2); max-width: 620px; word-break: keep-all;
+  }
+  .kpi-strip {
+    margin-top: 38px;
+    padding: 22px 0;
+    border-top: 1px solid var(--dk-line);
+    border-bottom: 1px solid var(--dk-line);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .kpi-num {
+    font-size: 40px; font-weight: 800; line-height: 1.1; color: var(--dk-accent);
+  }
+  .kpi-lbl {
+    margin-top: 6px; font-size: 18px; color: var(--dk-ink2);
+  }
+  .hero-cta {
+    margin-top: 34px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .hero-cta .btn { height: 52px; padding: 0 24px; }
+
+  .hero-phone {
+    position: absolute;
+    left: 804px; top: 68px; width: 356px; height: 534px;
+  }
+  .hero-toggle {
+    position: absolute;
+    left: 804px; top: 616px; width: 356px; height: 46px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .hero-toggle .chip { height: 46px; font-size: 18px; }
+</style>
+</head>
+<body>
+<main class="slide">
+  <div class="spotlight" style="left:690px;top:16px;width:580px;height:660px;"></div>
+  <header class="topbar">
+    <span class="fig-meta">FIG 01 · 오븐종 리디자인 시안</span>
+    <span class="fig-meta">01 / 10</span>
+  </header>
+
+  <section class="hero-left stage-in">
+    <span class="hero-pill">오븐종 · 동네 빵집 서른 곳 공동 예약 앱</span>
+    <h1 class="hero-h1">이 화면을 깨뜨려 보세요</h1>
+    <p class="hero-sub">빵집 주문 앱 시안 — 어떤 가게, 어떤 빵이 들어와도 같은 화면을 지킵니다.</p>
+
+    <div class="kpi-strip">
+      <div>
+        <div class="kpi-num tnum">30곳</div>
+        <div class="kpi-lbl">함께 쓰는 동네 빵집</div>
+      </div>
+      <div>
+        <div class="kpi-num tnum">22자</div>
+        <div class="kpi-lbl">가장 긴 가게 이름</div>
+      </div>
+      <div>
+        <div class="kpi-num tnum">150%</div>
+        <div class="kpi-lbl">최대 시스템 글씨</div>
+      </div>
+    </div>
+
+    <div class="hero-cta">
+      <button type="button" class="btn btn-primary" id="go-next" data-next>지금의 문제부터 보기 →</button>
+      <button type="button" class="btn" id="go-break" data-goto="5">5장 바로 깨뜨려 보기</button>
+    </div>
+  </section>
+
+  <div class="phone hero-phone stage-in">
+    <div class="phone-screen" id="phone-screen"></div>
+  </div>
+  <div class="hero-toggle stage-in">
+    <button type="button" class="chip is-on" id="preview-short">견본 4자</button>
+    <button type="button" class="chip" id="preview-worst">실제 22자</button>
+  </div>
+
+  <p class="disclaimer">2027. 03. 18. 모서리 스튜디오 강서윤 · 이 덱의 빵집·인물·수치는 지어낸 예시입니다.</p>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { mode: "short" };
+
+function render() {
+  if (S.mode !== "short" && S.mode !== "worst") { S.mode = "short"; }
+  var isWorst = S.mode === "worst";
+  D79.renderNewHome(document.getElementById("phone-screen"), {
+    storeKey: isWorst ? "worst" : "short",
+    photo: !isWorst,
+    scale: isWorst ? 125 : 100,
+    count: 6,
+    longBread: isWorst,
+    showCats: false
+  });
+  document.getElementById("preview-short").classList.toggle("is-on", !isWorst);
+  document.getElementById("preview-worst").classList.toggle("is-on", isWorst);
+}
+
+document.getElementById("preview-short").addEventListener("click", function () { S.mode = "short"; render(); });
+document.getElementById("preview-worst").addEventListener("click", function () { S.mode = "worst"; render(); });
+
+D79.probe = function () {
+  var name = D79.DATA.stores[S.mode === "worst" ? "worst" : "short"].name;
+  return "mode=" + S.mode + ";storeLen=" + name.length + ";phoneOverflow=" + D79.phoneOverflowCount();
+};
+
+D79.zero = function () {
+  S = { mode: "short" };
+  render();
+};
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다음 주</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* 3장: 다음 주 */
+  .lbl-left {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  #todo-tbl {
+    position: absolute;
+    left: 1px;
+    top: 34px;
+    width: 618px;
+  }
+
+  #todo-tbl thead th.col-c {
+    text-align: center;
+    padding: 0 6px;
+  }
+
+  #todo-tbl tbody tr {
+    height: 86px;
+    background: #FFFFFF;
+  }
+
+  #todo-tbl tbody td {
+    height: 86px;
+    font-size: 20px;
+    line-height: 1.38;
+    color: #222222;
+    padding: 0 12px;
+  }
+
+  #todo-tbl tbody td.col-no {
+    text-align: center;
+    padding: 0 6px;
+    font-weight: 700;
+    color: #595959;
+  }
+
+  #todo-tbl tbody td.col-team {
+    text-align: center;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  #todo-tbl tbody td.col-due {
+    text-align: center;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+
+  .close-msg {
+    position: absolute;
+    left: 0;
+    top: 350px;
+    width: 620px;
+  }
+
+  .close-main {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #222222;
+  }
+
+  .close-sub {
+    margin-top: 8px;
+    font-size: 18px;
+    line-height: 1.45;
+    color: #595959;
+  }
+
+  .foot-left {
+    position: absolute;
+    left: 0;
+    top: 530px;
+  }
+
+  /* 오른쪽: 오늘 생긴 숙제 (도장 자리 x >= 1070, y <= 34 비움) */
+  .lbl-right {
+    position: absolute;
+    left: 648px;
+    top: 0;
+  }
+
+  #hwn3 {
+    margin-left: 8px;
+    color: #222222;
+    font-weight: 700;
+  }
+
+  #hwlist {
+    position: absolute;
+    left: 648px;
+    top: 34px;
+    width: 552px;
+    height: 448px;
+    overflow: hidden;
+  }
+
+  .hw-row {
+    width: 552px;
+    height: 64px;
+    box-sizing: border-box;
+    border-bottom: 1px solid #D9D9D9;
+    padding: 1px 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hw-row:first-child {
+    border-top: 1px solid #BFBFBF;
+  }
+
+  .hw-r1 {
+    height: 26px;
+    line-height: 26px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #222222;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .hw-r2 {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hw-meta {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .stamp-sm {
+    min-width: 54px;
+    height: 26px;
+    padding: 0 7px;
+    font-size: 18px;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+
+  .hw-val {
+    font-size: 18px;
+    color: #595959;
+    white-space: nowrap;
+  }
+
+  .own-btn {
+    width: 120px;
+    height: 36px;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+
+  #hwempty {
+    position: absolute;
+    left: 648px;
+    top: 34px;
+    width: 551px;
+    padding: 20px 16px;
+    border: 1px solid #D9D9D9;
+    background: #FFFFFF;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #595959;
+  }
+
+  #hwempty.is-hide {
+    display: none;
+  }
+
+  #reown {
+    position: absolute;
+    left: 648px;
+    top: 490px;
+    width: 140px;
+    height: 40px;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="kicker lbl-left">50주차까지 할 일 3건</div>
+
+  <table id="todo-tbl" class="rpt-tbl">
+    <colgroup>
+      <col style="width:50px">
+      <col style="width:348px">
+      <col style="width:110px">
+      <col style="width:110px">
+    </colgroup>
+    <thead>
+      <tr>
+        <th class="col-c">번호</th>
+        <th>할 일</th>
+        <th class="col-c">담당</th>
+        <th class="col-c">기한</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-no tnum">1</td>
+        <td>결제 모듈을 바꾸기 전에 승인 시험을 거치도록 절차에 넣습니다</td>
+        <td class="col-team">결제팀</td>
+        <td class="col-due tnum">12.11 (금)</td>
+      </tr>
+      <tr>
+        <td class="col-no tnum">2</td>
+        <td>수·목에 실패한 결제 <b id="k-fail3" class="tnum"></b>건의 고객에게 재결제 안내를 보냅니다</td>
+        <td class="col-team">그로스팀</td>
+        <td class="col-due tnum">12.8 (화)</td>
+      </tr>
+      <tr>
+        <td class="col-no tnum">3</td>
+        <td>승인율이 90% 아래로 내려가면 30분 안에 알림이 오게 합니다</td>
+        <td class="col-team">데이터팀</td>
+        <td class="col-due tnum">12.10 (목)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="close-msg">
+    <p class="close-main">50주차 보고는 오늘 찍힌 숙제의 답으로 시작합니다.</p>
+    <p class="close-sub">숙제는 이 파일에 남습니다. 저장해 두었다가 다음 주에 그대로 엽니다.</p>
+  </div>
+
+  <div class="foot foot-left">이 덱의 회사와 숫자는 지어낸 예시입니다.</div>
+
+  <div class="kicker lbl-right">오늘 생긴 숙제 <span id="hwn3" class="tnum">0건</span></div>
+  <div id="hwlist"></div>
+  <div id="hwempty">아직 찍힌 숙제가 없습니다. 2장의 표에서 숫자를 눌러 남깁니다.</div>
+  <button type="button" id="reown" class="btn">담당 처음으로</button>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var CARRY_TITLE = {
+  A: "오피스 1kg 해지 12건 증가 (47주차)",
+  B: "친구 추천 구독 시작률 하락 (46 ~ 47주차)"
+};
+
+function cleanHw(raw) {
+  if (!Array.isArray(raw)) { return []; }
+  var out = [], seen = {}, i, k;
+  for (i = 0; i < raw.length; i++) {
+    k = raw[i];
+    if (typeof k === "string" && k !== "" && WK.node(k) && !seen[k]) {
+      seen[k] = true;
+      out.push(k);
+      if (out.length >= 5) { break; }
+    }
+  }
+  return out;
+}
+
+function cleanCarry(raw) {
+  if (!Array.isArray(raw)) { return []; }
+  var hasA = false, hasB = false, i;
+  for (i = 0; i < raw.length; i++) {
+    if (raw[i] === "A") { hasA = true; }
+    if (raw[i] === "B") { hasB = true; }
+  }
+  var out = [];
+  if (hasA) { out.push("A"); }
+  if (hasB) { out.push("B"); }
+  return out;
+}
+
+function cleanOwn(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) { return {}; }
+  var out = {}, k, v;
+  for (k in raw) {
+    if (Object.prototype.hasOwnProperty.call(raw, k)) {
+      v = raw[k];
+      if (typeof v === "number" && Math.floor(v) === v && v >= 0 && v < DATA.teams.length) {
+        out[k] = v;
+      }
+    }
+  }
+  return out;
+}
+
+var S = {
+  hw: [],
+  carry: [],
+  own: cleanOwn(PH.kept("own", {}))
+};
+
+function fillFail3() {
+  var d, i, ch, te49Bad = 0, oe49Bad = 0;
+  for (d = 0; d < 7; d++) {
+    var dtA = 0, doA = 0, dtB = 0, doB = 0;
+    for (i = 0; i < DATA.ch.length; i++) {
+      ch = DATA.ch[i][0];
+      dtA += DATA.cube.w48[ch].te[d];
+      doA += DATA.cube.w48[ch].oe[d];
+      dtB += DATA.cube.w49[ch].te[d];
+      doB += DATA.cube.w49[ch].oe[d];
+    }
+    if ((doA / dtA) - (doB / dtB) > 0.20) {
+      te49Bad += dtB;
+      oe49Bad += doB;
+    }
+  }
+  document.getElementById("k-fail3").textContent = WK.comma(te49Bad - oe49Bad);
+}
+
+function defaultOwner(itemKey) {
+  if (itemKey === "carry:A") { return 3; }
+  if (itemKey === "carry:B") { return 0; }
+  var segs = itemKey.split("/");
+  if (segs[0] === "visit") { return 1; }
+  if (segs[0] === "new") {
+    if (segs[2] === "card" || segs[2] === "easy") { return 2; }
+    return 0;
+  }
+  if (segs[0] === "churn") { return 3; }
+  if (segs[0] === "active") { return 0; }
+  if (segs[0] === "rev") { return 4; }
+  return 0;
+}
+
+function ownerOf(itemKey) {
+  if (Object.prototype.hasOwnProperty.call(S.own, itemKey)) {
+    return S.own[itemKey];
+  }
+  return defaultOwner(itemKey);
+}
+
+function currentItems() {
+  var items = [], i;
+  for (i = 0; i < S.hw.length; i++) {
+    items.push({ type: "hw", key: S.hw[i], idKey: S.hw[i] });
+  }
+  for (i = 0; i < S.carry.length; i++) {
+    items.push({ type: "carry", key: S.carry[i], idKey: "carry:" + S.carry[i] });
+  }
+  return items;
+}
+
+function render() {
+  var items = currentItems();
+  var listEl = document.getElementById("hwlist");
+  var emptyEl = document.getElementById("hwempty");
+  var cntEl = document.getElementById("hwn3");
+
+  cntEl.textContent = items.length + "건";
+  listEl.textContent = "";
+
+  if (!items.length) {
+    emptyEl.className = "";
+    return;
+  }
+  emptyEl.className = "is-hide";
+
+  var i, it, row, r1, r2, meta, st, val, btn, n, p, oIdx;
+  for (i = 0; i < items.length; i++) {
+    it = items[i];
+    row = document.createElement("div");
+    row.className = "hw-row";
+
+    r1 = document.createElement("div");
+    r1.className = "hw-r1";
+    r2 = document.createElement("div");
+    r2.className = "hw-r2";
+    meta = document.createElement("div");
+    meta.className = "hw-meta";
+
+    st = document.createElement("span");
+    val = document.createElement("span");
+    val.className = "hw-val tnum";
+
+    if (it.type === "hw") {
+      n = WK.node(it.key);
+      p = WK.parts(it.key);
+      r1.textContent = WK.path(it.key);
+      st.className = "stamp stamp-sm";
+      st.textContent = "숙제";
+      val.textContent = "49주차 " + p.bStr + n.unit + " " + p.pStr;
+    } else {
+      r1.textContent = CARRY_TITLE[it.key];
+      st.className = "stamp stamp-sm stamp-again";
+      st.textContent = "다시";
+      val.textContent = "48주차 숙제, 다시";
+    }
+
+    meta.appendChild(st);
+    meta.appendChild(val);
+
+    oIdx = ownerOf(it.idKey);
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "o-" + i;
+    btn.className = "btn own-btn";
+    btn.setAttribute("data-key", it.idKey);
+    btn.textContent = DATA.teams[oIdx];
+
+    r2.appendChild(meta);
+    r2.appendChild(btn);
+
+    row.appendChild(r1);
+    row.appendChild(r2);
+    listEl.appendChild(row);
+  }
+}
+
+WK.refresh = function (x) {
+  var rawHw = (x && typeof x === "object") ? x.hw : shGet("hw", []);
+  var rawCarry = (x && typeof x === "object") ? x.carry : shGet("carry", []);
+  S.hw = cleanHw(rawHw);
+  S.carry = cleanCarry(rawCarry);
+  render();
+};
+
+WK.probe = function () {
+  var items = currentItems();
+  if (!items.length) { return "list=-;own=-"; }
+  var keys = [], owns = [], i;
+  for (i = 0; i < items.length; i++) {
+    keys.push(items[i].idKey);
+    owns.push(DATA.teams[ownerOf(items[i].idKey)]);
+  }
+  return "list=" + keys.join(",") + ";own=" + owns.join(",");
+};
+
+document.getElementById("hwlist").addEventListener("click", function (e) {
+  var btn = e.target.closest("button.own-btn");
+  if (!btn) { return; }
+  var key = btn.getAttribute("data-key");
+  var nextIdx = (ownerOf(key) + 1) % DATA.teams.length;
+  S.own[key] = nextIdx;
+  PH.keep("own", S.own);
+  render();
+});
+
+document.getElementById("reown").addEventListener("click", function () {
+  S.own = {};
+  PH.keep("own", null);
+  render();
+});
+
+PH.onShow(function () {
+  WK.refresh();
+});
+
+fillFail3();
+WK.refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>정할 것 — 다음 분기 겨냥 고객 유형 표결</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s6-layout { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+
+  .s6-top {
+    height: 50px;
+    padding: 0 18px;
+    background: var(--m-surface);
+    border: 1px solid var(--m-line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s6-top-left { font-size: 18px; color: var(--m-ink); font-variant-numeric: tabular-nums; }
+  .s6-top-left b { font-weight: 700; color: var(--m-comp); }
+  .s6-ref { font-size: 18px; font-weight: 700; color: var(--m-win); }
+
+  .vote-grid {
+    height: 356px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .vote-card {
+    padding: 18px 20px;
+    background: var(--m-surface);
+    border: 2px solid var(--m-line);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .vote-card.is-lead { border-color: var(--m-comp); }
+  .vote-card.is-winner { border-color: var(--m-win); background: var(--m-zone-win); }
+
+  .vc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .vc-title { font-size: 22px; font-weight: 700; color: var(--m-ink); }
+  .vc-stamp {
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: var(--m-win);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .vc-stamp[hidden] { display: none; }
+
+  .vc-axes { font-size: 18px; color: var(--m-ink2); line-height: 1.4; }
+  .vc-rule { font-size: 18px; color: var(--m-ink); line-height: 1.4; }
+
+  .vc-score-row {
+    margin-top: 6px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .v-num-wrap { display: flex; align-items: baseline; gap: 4px; }
+  .v-num { font-size: 36px; font-weight: 700; color: var(--m-ink); font-variant-numeric: tabular-nums; line-height: 1; }
+  .vote-card.is-winner .v-num { color: var(--m-win); }
+  .v-unit { font-size: 18px; font-weight: 700; color: var(--m-ink2); }
+  .v-pct { font-size: 20px; font-weight: 700; color: var(--m-ink2); font-variant-numeric: tabular-nums; }
+
+  .v-track {
+    height: 10px;
+    background: var(--m-bg2);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .v-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    background: var(--m-comp);
+    transition: transform 320ms cubic-bezier(.2, .8, .2, 1);
+  }
+  .vote-card.is-winner .v-fill { background: var(--m-win); }
+
+  .vc-btns {
+    margin-top: auto;
+    display: flex;
+    gap: 10px;
+  }
+  .btn-plus {
+    flex: 1;
+    height: 48px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: var(--m-comp);
+    border-color: var(--m-comp);
+  }
+  .btn-plus:hover:not(:disabled) { background: #1B3848; }
+  .btn-minus {
+    width: 82px;
+    height: 48px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink);
+    background: var(--m-bg2);
+    border-color: var(--m-line-strong);
+  }
+  .btn-minus:hover:not(:disabled) { background: #DCE1D4; }
+  .btn-plus:disabled, .btn-minus:disabled {
+    background: var(--m-bg2);
+    color: var(--m-disabled);
+    border-color: var(--m-line);
+  }
+
+  .decision-bar {
+    height: 138px;
+    padding: 16px 20px;
+    background: var(--m-surface);
+    border: 1.5px solid var(--m-line-strong);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .decision-bar.is-locked { background: var(--m-zone-win); border-color: var(--m-win); }
+  .decision-bar.is-tie { background: var(--m-zone-warn); border-color: #CFAF6E; }
+
+  .db-left { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .db-main { font-size: 20px; font-weight: 700; color: var(--m-ink); line-height: 1.35; }
+  .decision-bar.is-locked .db-main { color: var(--m-win); }
+  .decision-bar.is-tie .db-main { color: var(--m-mid); }
+  .db-sub { font-size: 18px; color: var(--m-ink2); line-height: 1.35; }
+
+  .db-right { width: 400px; flex-shrink: 0; display: flex; gap: 12px; }
+  .btn-lock {
+    width: 216px;
+    height: 52px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: var(--m-win);
+    border-color: var(--m-win);
+  }
+  .btn-lock.is-unlock { background: var(--m-comp); border-color: var(--m-comp); }
+  .btn-lock:disabled {
+    background: var(--m-bg2);
+    color: var(--m-disabled);
+    border-color: var(--m-line);
+  }
+  .btn-wipe {
+    width: 172px;
+    height: 52px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink);
+    background: var(--m-bg2);
+    border: 1.5px solid var(--m-line-strong);
+  }
+  .btn-wipe.is-armed {
+    background: var(--m-zone-lose);
+    border-color: var(--m-lose);
+    color: var(--m-lose);
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="sheet-head">
+    <div class="head-left">
+      <p class="map-meta">SHEET 06/06 · 최종 의결 — 표결 결과는 파일 안에 남아 다음 회의에서도 열립니다</p>
+      <h1 class="sheet-title">다음 분기에 겨냥할 카페 유형 하나를 표결로 정합니다</h1>
+    </div>
+    <div class="sheet-badge"><span id="compass"></span><span class="pg-num">06 / 06</span></div>
+  </header>
+
+  <main class="sheet-main">
+    <div class="s6-layout">
+      <div class="s6-top">
+        <p class="s6-top-left">참석자 8명 · 1인 1표 · 현재 <b id="vote-total">0</b> / 8표</p>
+        <p class="s6-ref" id="s6-ref"></p>
+      </div>
+
+      <div class="vote-grid" id="vote-grid"></div>
+
+      <div class="decision-bar" id="decision-bar">
+        <div class="db-left">
+          <p class="db-main" id="decision-main"></p>
+          <p class="db-sub" id="decision-sub"></p>
+        </div>
+        <div class="db-right">
+          <button type="button" class="btn-lock" id="btn-lock">표결 확정</button>
+          <button type="button" class="btn-wipe" id="btn-wipe">처음으로</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="sheet-foot">
+    <span class="map-meta">이 덱의 회사와 제품, 가격, 실측 수치는 지어낸 예시입니다.</span>
+    <span class="map-meta">PowerPoint를 저장하면 확정된 표결 결과가 파일 안에 유지됩니다</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+document.getElementById("compass").innerHTML = D06.compassSvg();
+
+var gridEl = document.getElementById("vote-grid");
+D06.DATA.segments.forEach(function (seg) {
+  var info = D06.pairInfo(seg.x, seg.y);
+  var cx = D06.DATA.critById[seg.x], cy = D06.DATA.critById[seg.y];
+  var rx = D06.rankInCrit("counter", seg.x), ry = D06.rankInCrit("counter", seg.y);
+  var card = document.createElement("article");
+  card.className = "vote-card";
+  card.setAttribute("data-seg", seg.id);
+  card.innerHTML =
+    '<div class="vc-head"><h2 class="vc-title">' + seg.label + '</h2><span class="vc-stamp" id="stamp-' + seg.id + '" hidden>확정됨</span></div>' +
+    '<div><span class="badge ' + seg.badgeCls + '">카운터 ' + info.counterRank + '위(' + info.counterAvg.toFixed(1) + '점) · ' + seg.verdict + '</span></div>' +
+    '<p class="vc-axes">' + cx.short + '(' + rx + '위) × ' + cy.short + '(' + ry + '위)</p>' +
+    '<p class="vc-rule">' + seg.shortRule + '</p>' +
+    '<div class="vc-score-row">' +
+      '<div class="v-num-wrap"><span class="v-num" id="cnt-' + seg.id + '">0</span><span class="v-unit">표</span></div>' +
+      '<span class="v-pct" id="pct-' + seg.id + '">0.0%</span>' +
+    '</div>' +
+    '<div class="v-track"><div class="v-fill" id="bar-' + seg.id + '"></div></div>' +
+    '<div class="vc-btns">' +
+      '<button type="button" class="btn-plus" id="plus-' + seg.id + '" data-act="plus" data-seg="' + seg.id + '">+1표</button>' +
+      '<button type="button" class="btn-minus" id="minus-' + seg.id + '" data-act="minus" data-seg="' + seg.id + '">−1</button>' +
+    '</div>';
+  gridEl.appendChild(card);
+});
+
+function sanitizeVotes(v) {
+  var out = { solo: 0, staff5: 0, multi3: 0 };
+  if (!v || typeof v !== "object") { return out; }
+  ["solo", "staff5", "multi3"].forEach(function (k) {
+    var n = Number(v[k]);
+    if (isFinite(n) && n >= 0) { out[k] = Math.min(20, Math.floor(n)); }
+  });
+  return out;
+}
+
+var S = {
+  votes: sanitizeVotes(PH.kept("votes", null)),
+  locked: !!PH.kept("locked", false),
+  armed: ""
+};
+var wipeTimer = null;
+
+function disarm() {
+  if (wipeTimer) { PH.stop(wipeTimer); wipeTimer = null; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function tally() {
+  var total = S.votes.solo + S.votes.staff5 + S.votes.multi3;
+  var maxV = Math.max(S.votes.solo, S.votes.staff5, S.votes.multi3);
+  var leaders = [];
+  if (total > 0) {
+    D06.DATA.segments.forEach(function (seg) {
+      if (S.votes[seg.id] === maxV) { leaders.push(seg); }
+    });
+  }
+  return { total: total, maxV: maxV, leaders: leaders, tie: leaders.length > 1 };
+}
+
+function updateRefLine() {
+  var recId = D06.shGet("recSeg", "");
+  var refEl = document.getElementById("s6-ref");
+  if (recId && D06.DATA.segById[recId]) {
+    refEl.textContent = "4장 참고 표시: " + D06.DATA.segById[recId].name;
+  } else {
+    var ax = D06.shGet("axes", { x: "support", y: "multi" });
+    var cx = D06.DATA.critById[ax.x] || D06.DATA.critById.support;
+    var cy = D06.DATA.critById[ax.y] || D06.DATA.critById.multi;
+    refEl.textContent = "2장 탐색 축: " + cx.short + " × " + cy.short;
+  }
+}
+
+function render() {
+  updateRefLine();
+  var t = tally();
+  if (S.locked && (t.total === 0 || t.tie)) { S.locked = false; }
+
+  document.getElementById("vote-total").textContent = String(t.total);
+
+  D06.DATA.segments.forEach(function (seg) {
+    var v = S.votes[seg.id];
+    var pct = t.total > 0 ? (v / t.total) * 100 : 0;
+    var isLead = t.total > 0 && v === t.maxV && !t.tie;
+    var isWin = S.locked && isLead;
+    var card = gridEl.querySelector('.vote-card[data-seg="' + seg.id + '"]');
+    card.className = "vote-card" + (isWin ? " is-winner" : (isLead ? " is-lead" : ""));
+    document.getElementById("cnt-" + seg.id).textContent = String(v);
+    document.getElementById("pct-" + seg.id).textContent = pct.toFixed(1) + "%";
+    document.getElementById("bar-" + seg.id).style.transform = "scaleX(" + (t.total > 0 && v > 0 ? Math.max(0.02, v / t.total) : 0).toFixed(3) + ")";
+    document.getElementById("stamp-" + seg.id).hidden = !isWin;
+    document.getElementById("plus-" + seg.id).disabled = S.locked || v >= 20;
+    document.getElementById("minus-" + seg.id).disabled = S.locked || v <= 0;
+  });
+
+  var bar = document.getElementById("decision-bar");
+  var main = document.getElementById("decision-main");
+  var sub = document.getElementById("decision-sub");
+  var lockBtn = document.getElementById("btn-lock");
+  var wipeBtn = document.getElementById("btn-wipe");
+
+  if (S.locked && t.leaders.length === 1) {
+    var w = t.leaders[0];
+    var wp = ((S.votes[w.id] / t.total) * 100).toFixed(1);
+    bar.className = "decision-bar is-locked";
+    main.textContent = "2027년 1분기 집중 고객 확정: " + w.name + " (" + S.votes[w.id] + "표 / " + t.total + "표 · " + wp + "%)";
+    sub.textContent = w.nextAction;
+    lockBtn.textContent = "확정 풀기";
+    lockBtn.className = "btn-lock is-unlock";
+    lockBtn.disabled = false;
+  } else if (t.total === 0) {
+    bar.className = "decision-bar";
+    main.textContent = "아직 표가 없습니다. 각 안의 +1표 단추를 눌러 현장 표결을 기록하세요.";
+    sub.textContent = "확정한 뒤 PowerPoint를 저장하면 다음 회의에서도 같은 결과로 열립니다.";
+    lockBtn.textContent = "표결 확정";
+    lockBtn.className = "btn-lock";
+    lockBtn.disabled = true;
+  } else if (t.tie) {
+    bar.className = "decision-bar is-tie";
+    var names = t.leaders.map(function (s) { return s.name; }).join(" · ");
+    main.textContent = "현재 동률: " + names + " (각 " + t.maxV + "표) — 추가 논의가 필요합니다.";
+    sub.textContent = "단독 최다 득표가 나오면 확정 단추가 활성화됩니다.";
+    lockBtn.textContent = "표결 확정";
+    lockBtn.className = "btn-lock";
+    lockBtn.disabled = true;
+  } else {
+    var l = t.leaders[0];
+    var lp = ((S.votes[l.id] / t.total) * 100).toFixed(1);
+    bar.className = "decision-bar";
+    main.textContent = "현재 선두: " + l.name + " (" + S.votes[l.id] + "표 / " + t.total + "표 · " + lp + "%) — 확정하면 파일에 잠깁니다.";
+    sub.textContent = l.nextAction;
+    lockBtn.textContent = "표결 확정";
+    lockBtn.className = "btn-lock";
+    lockBtn.disabled = false;
+  }
+
+  wipeBtn.className = "btn-wipe" + (S.armed === "wipe" ? " is-armed" : "");
+  wipeBtn.textContent = S.armed === "wipe" ? "한 번 더 초기화" : "처음으로";
+}
+
+gridEl.addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-act]");
+  if (!b || b.disabled) { return; }
+  disarm();
+  var act = b.getAttribute("data-act");
+  var seg = b.getAttribute("data-seg");
+  if (act === "plus" && S.votes[seg] < 20) { S.votes[seg] += 1; }
+  else if (act === "minus" && S.votes[seg] > 0) { S.votes[seg] -= 1; }
+  PH.keep("votes", S.votes);
+  render();
+});
+
+document.getElementById("btn-lock").addEventListener("click", function () {
+  var t = tally();
+  if (t.total === 0 || t.tie) { return; }
+  disarm();
+  S.locked = !S.locked;
+  PH.keep("locked", S.locked);
+  PH.keep("votes", S.votes);
+  render();
+});
+
+document.getElementById("btn-wipe").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "wipe") {
+    if (wipeTimer) { PH.stop(wipeTimer); wipeTimer = null; }
+    S.votes = { solo: 0, staff5: 0, multi3: 0 };
+    S.locked = false;
+    S.armed = "";
+    PH.keep("votes", null);
+    PH.keep("locked", null);
+    render();
+  } else {
+    S.armed = "wipe";
+    render();
+    if (!PH.still()) {
+      wipeTimer = PH.wait(4000, disarm);
+    }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target || !e.target.closest || !e.target.closest("#btn-wipe"))) { disarm(); }
+});
+
+D06.probe = function () {
+  var t = tally();
+  return "solo=" + S.votes.solo + ";staff5=" + S.votes.staff5 + ";multi3=" + S.votes.multi3 + ";total=" + t.total + ";locked=" + (S.locked ? 1 : 0);
+};
+D06.zero = function () {
+  if (wipeTimer) { PH.stop(wipeTimer); wipeTimer = null; }
+  S.votes = { solo: 0, staff5: 0, multi3: 0 };
+  S.locked = false;
+  S.armed = "";
+  PH.keep("votes", null);
+  PH.keep("locked", null);
+  render();
+};
+
+PH.onShow(render);
+PH.onHide(disarm);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>판결: 표결</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #vtable { position: absolute; left: 40px; top: 128px; width: 720px; z-index: 2; }
+  .vh { height: 36px; display: flex; align-items: center; border-bottom: 2px solid var(--m-ink); font-size: 18px; color: var(--m-ink2); }
+  .vrow { height: 64px; display: flex; align-items: center; border-bottom: 1px solid var(--m-hair); font-variant-numeric: tabular-nums; }
+
+  .vc-role { width: 170px; font-size: 20px; font-weight: 600; color: var(--m-ink); }
+  .vh .vc-role { font-size: 18px; font-weight: 400; color: var(--m-ink2); }
+  .vc-pred { width: 90px; text-align: right; padding-right: 16px; font-size: 20px; color: var(--m-ink); }
+  .vh .vc-pred { font-size: 18px; color: var(--m-ink2); }
+  .vc-pred.is-empty { font-size: 18px; color: var(--m-off); }
+  .vc-raise { width: 200px; display: flex; gap: 6px; }
+  .vc-grace { width: 260px; display: flex; gap: 6px; }
+
+  .rv { width: 92px; height: 44px; font-size: 18px; padding: 0 !important; }
+  .gv { width: 80px; height: 44px; font-size: 18px; padding: 0 !important; }
+
+  #tally { position: absolute; left: 40px; top: 498px; width: 720px; height: 26px; font-size: 20px; line-height: 26px; color: var(--m-ink); font-variant-numeric: tabular-nums; z-index: 2; white-space: pre; }
+  #srcnote { position: absolute; left: 40px; top: 530px; width: 720px; height: 24px; font-size: 18px; line-height: 24px; color: var(--m-ink2); z-index: 2; }
+
+  #order { position: absolute; left: 800px; top: 128px; width: 440px; height: 532px; border-top: 3px solid var(--m-ink); padding-top: 12px; display: flex; flex-direction: column; background: var(--m-bg); z-index: 2; }
+  .ord-lab { font-size: 18px; font-weight: 600; line-height: 24px; color: var(--m-ink2); }
+  #st { margin-top: 8px; font-size: 20px; font-weight: 400; line-height: 28px; color: var(--m-ink); font-variant-numeric: tabular-nums; }
+  #st.is-sealed { font-weight: 600; }
+
+  .ord-lines { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+  #o1, #o2, #o3 { font-size: 22px; font-weight: 600; line-height: 1.45; color: var(--m-ink); font-variant-numeric: tabular-nums; word-break: keep-all; }
+  #o1:empty, #o2:empty, #o3:empty { display: none; }
+
+  #names { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--m-hair); font-size: 18px; line-height: 1.5; color: var(--m-ink2); word-break: keep-all; }
+  #names:empty { display: none; border-top: none; padding-top: 0; margin-top: 0; }
+
+  #page #seal { margin-top: auto; width: 100%; height: 52px; font-size: 20px; }
+</style>
+</head>
+<body>
+<main id="page">
+  <div class="m-grid" aria-hidden="true"></div>
+  <header class="m-top">
+    <span class="m-kicker">의견서 · 모아봄 요금 조정안 · 판결 · 표결</span>
+    <span class="m-pagenum">6 / 7</span>
+  </header>
+  <h1 id="h1">판결: 다섯 사람의 표로 정합니다</h1>
+
+  <section id="vtable" aria-label="표결 표">
+    <div class="vh">
+      <div class="vc-role">직함</div>
+      <div class="vc-pred">예측</div>
+      <div class="vc-raise">요금 인상</div>
+      <div class="vc-grace">기존 회원 적용</div>
+    </div>
+    <div id="vrows"></div>
+  </section>
+
+  <div id="tally"></div>
+  <div id="srcnote"></div>
+
+  <aside id="order" aria-label="주문">
+    <div class="ord-lab">주문</div>
+    <div id="st"></div>
+    <div class="ord-lines">
+      <div id="o1"></div>
+      <div id="o2"></div>
+      <div id="o3"></div>
+    </div>
+    <div id="names"></div>
+    <button type="button" id="seal" class="m-primary" disabled>이 결정을 파일에 남기기</button>
+  </aside>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = (function () {
+  function validArr(a, ok) {
+    if (!Array.isArray(a) || a.length !== 5) { return [null, null, null, null, null]; }
+    return a.map(function (x) { return ok.indexOf(x) >= 0 ? x : null; });
+  }
+  var r = validArr(PH.kept("raise", null), ["y", "n"]);
+  var g = validArr(PH.kept("grace", null), ["a", "b", "c"]);
+  var sn = MB.validPred(PH.kept("snap", null));
+  var se = PH.kept("sealed", 0) === 1 ? 1 : 0;
+  return {
+    raise: r,
+    grace: g,
+    sealed: se,
+    snap: sn,
+    ledger: MB.validPred(shGet("pred", null)),
+    armed: ""
+  };
+}());
+
+(function () {
+  "use strict";
+  var vrows = document.getElementById("vrows");
+  var tallyEl = document.getElementById("tally");
+  var srcnoteEl = document.getElementById("srcnote");
+  var stEl = document.getElementById("st");
+  var o1El = document.getElementById("o1");
+  var o2El = document.getElementById("o2");
+  var o3El = document.getElementById("o3");
+  var namesEl = document.getElementById("names");
+  var sealBtn = document.getElementById("seal");
+  var armTimer = 0;
+
+  /* Build 5 vote rows */
+  MB.DATA.roles.forEach(function (role, i) {
+    var row = document.createElement("div");
+    row.className = "vrow";
+    row.setAttribute("data-i", String(i));
+
+    var c1 = document.createElement("div");
+    c1.className = "vc-role";
+    c1.textContent = role;
+    row.appendChild(c1);
+
+    var c2 = document.createElement("div");
+    c2.className = "vc-pred";
+    c2.id = "pr" + i;
+    row.appendChild(c2);
+
+    var c3 = document.createElement("div");
+    c3.className = "vc-raise";
+    [["y", "찬성"], ["n", "반대"]].forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "rv";
+      b.setAttribute("data-i", String(i));
+      b.setAttribute("data-v", pair[0]);
+      b.textContent = pair[1];
+      c3.appendChild(b);
+    });
+    row.appendChild(c3);
+
+    var c4 = document.createElement("div");
+    c4.className = "vc-grace";
+    [["a", "바로"], ["b", "6개월"], ["c", "동결"]].forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "gv";
+      b.setAttribute("data-i", String(i));
+      b.setAttribute("data-v", pair[0]);
+      b.textContent = pair[1];
+      c4.appendChild(b);
+    });
+    row.appendChild(c4);
+
+    vrows.appendChild(row);
+  });
+
+  function hasAny(arr) {
+    if (!arr) { return false; }
+    for (var i = 0; i < 5; i++) { if (arr[i] !== null) { return true; } }
+    return false;
+  }
+
+  function predSource() {
+    if (S.sealed === 1) {
+      return hasAny(S.snap) ? { src: "snap", arr: S.snap } : { src: "none", arr: null };
+    }
+    if (hasAny(S.ledger)) { return { src: "ledger", arr: S.ledger }; }
+    if (hasAny(S.snap)) { return { src: "snap", arr: S.snap }; }
+    return { src: "none", arr: null };
+  }
+
+  function compute() {
+    var ry = 0, rn = 0, ga = 0, gb = 0, gc = 0, i;
+    for (i = 0; i < 5; i++) {
+      if (S.raise[i] === "y") { ry++; }
+      else if (S.raise[i] === "n") { rn++; }
+      if (S.grace[i] === "a") { ga++; }
+      else if (S.grace[i] === "b") { gb++; }
+      else if (S.grace[i] === "c") { gc++; }
+    }
+    var rc = ry + rn;
+    var gTot = ga + gb + gc;
+    var out = "open";
+    if (rc < 5) {
+      out = "open";
+    } else if (ry <= 2) {
+      out = "fail";
+    } else if (gTot < 5) {
+      out = "pass:wait";
+    } else {
+      var mx = Math.max(ga, gb, gc);
+      var cnt = (ga === mx ? 1 : 0) + (gb === mx ? 1 : 0) + (gc === mx ? 1 : 0);
+      if (cnt > 1) { out = "pass:tie"; }
+      else if (ga === mx) { out = "pass:a"; }
+      else if (gb === mx) { out = "pass:b"; }
+      else { out = "pass:c"; }
+    }
+    var canSeal = (out === "fail" || out === "pass:a" || out === "pass:b" || out === "pass:c");
+    return { ry: ry, rn: rn, rc: rc, ga: ga, gb: gb, gc: gc, gTot: gTot, out: out, canSeal: canSeal };
+  }
+
+  function clearArmTimer() {
+    if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  }
+
+  function disarm() {
+    clearArmTimer();
+    if (S.armed) { S.armed = ""; render(); }
+  }
+
+  function arm(which) {
+    clearArmTimer();
+    S.armed = which;
+    render();
+    if (!PH.still()) {
+      armTimer = PH.wait(4000, disarm);
+    }
+  }
+
+  window.render = function render() {
+    var c = compute();
+    var ps = predSource();
+
+    /* Update rows */
+    var i, prEl, btns, j, b, v;
+    for (i = 0; i < 5; i++) {
+      prEl = document.getElementById("pr" + i);
+      if (ps.arr && ps.arr[i] !== null) {
+        prEl.textContent = ps.arr[i] + "%";
+        prEl.classList.remove("is-empty");
+      } else {
+        prEl.textContent = "없음";
+        prEl.classList.add("is-empty");
+      }
+      var row = vrows.children[i];
+      btns = row.querySelectorAll("button.rv");
+      for (j = 0; j < btns.length; j++) {
+        b = btns[j];
+        v = b.getAttribute("data-v");
+        b.classList.toggle("is-on", S.raise[i] === v);
+        b.disabled = S.sealed === 1;
+      }
+      btns = row.querySelectorAll("button.gv");
+      for (j = 0; j < btns.length; j++) {
+        b = btns[j];
+        v = b.getAttribute("data-v");
+        b.classList.toggle("is-on", S.grace[i] === v);
+        b.disabled = S.sealed === 1;
+      }
+    }
+
+    tallyEl.textContent = "인상: 찬성 " + c.ry + " · 반대 " + c.rn + "    적용: 바로 " + c.ga + " · 6개월 " + c.gb + " · 동결 " + c.gc;
+
+    if (ps.src === "ledger") { srcnoteEl.textContent = "예측: 3장의 장부를 따름"; }
+    else if (ps.src === "snap") { srcnoteEl.textContent = "예측: 표결 때의 장부(파일에 남은 사본)"; }
+    else { srcnoteEl.textContent = "예측: 아직 없음(3장에서 적습니다)"; }
+
+    var gSuf = " (바로 " + c.ga + ", 6개월 " + c.gb + ", 동결 " + c.gc + ")";
+    var passO1 = "1. 월 요금을 2027. 2. 1.부터 12,900원으로 한다. (찬성 " + c.ry + ", 반대 " + c.rn + ")";
+    var o1 = "", o2 = "", o3 = "", stTxt = "";
+
+    if (c.out === "open") {
+      stTxt = "표결 중입니다 (인상 " + c.rc + "/5, 적용 " + c.gTot + "/5)";
+    } else if (c.out === "fail") {
+      stTxt = "표결이 끝났습니다";
+      o1 = "1. 월 요금 인상안을 부결한다. (찬성 " + c.ry + ", 반대 " + c.rn + ")";
+      o2 = "2. 기존 회원 적용 시점은 판단하지 아니한다.";
+    } else if (c.out === "pass:wait") {
+      stTxt = "적용 시점을 표결 중입니다 (" + c.gTot + "/5)";
+      o1 = passO1;
+    } else if (c.out === "pass:tie") {
+      stTxt = "적용 시점이 동수입니다. 다시 표결합니다";
+      o1 = passO1;
+      o2 = "2. 기존 회원 적용 시점은 동수로 정하지 못하였다." + gSuf;
+    } else if (c.out === "pass:a") {
+      stTxt = "표결이 끝났습니다";
+      o1 = passO1;
+      o2 = "2. 기존 회원에게도 2027. 2. 1.부터 적용한다." + gSuf;
+      o3 = "3. 2027. 5. 1.에 실제 이탈률을 예측 장부와 견준다.";
+    } else if (c.out === "pass:b") {
+      stTxt = "표결이 끝났습니다";
+      o1 = passO1;
+      o2 = "2. 기존 회원에게는 6개월을 유예하여 2027. 8. 1.부터 적용한다." + gSuf;
+      o3 = "3. 2027. 5. 1.에 실제 이탈률을 예측 장부와 견준다.";
+    } else if (c.out === "pass:c") {
+      stTxt = "표결이 끝났습니다";
+      o1 = passO1;
+      o2 = "2. 기존 회원에게는 적용하지 아니한다." + gSuf;
+      o3 = "3. 2027. 5. 1.에 실제 이탈률을 예측 장부와 견준다.";
+    }
+
+    if (S.sealed === 1) {
+      stEl.textContent = "2026. 12. 15. 경영 회의에서 확정";
+      stEl.classList.add("is-sealed");
+    } else {
+      stEl.textContent = stTxt;
+      stEl.classList.remove("is-sealed");
+    }
+
+    o1El.textContent = o1;
+    o2El.textContent = o2;
+    o3El.textContent = o3;
+
+    if (c.rc === 5) {
+      var ys = [], ns = [];
+      for (i = 0; i < 5; i++) {
+        if (S.raise[i] === "y") { ys.push(MB.DATA.roles[i]); }
+        else if (S.raise[i] === "n") { ns.push(MB.DATA.roles[i]); }
+      }
+      namesEl.innerHTML =
+        "<div>찬성: " + (ys.length ? ys.join(", ") : "없음") + "</div>" +
+        "<div>반대: " + (ns.length ? ns.join(", ") : "없음") + "</div>";
+    } else {
+      namesEl.innerHTML = "";
+    }
+
+    if (S.sealed === 1) {
+      sealBtn.disabled = false;
+      if (S.armed === "unseal") {
+        sealBtn.className = "is-armed";
+        sealBtn.textContent = "한 번 더 누르면 확정을 풉니다";
+      } else {
+        sealBtn.className = "";
+        sealBtn.textContent = "확정 풀기";
+      }
+    } else {
+      sealBtn.disabled = !c.canSeal;
+      if (!c.canSeal) {
+        sealBtn.className = "";
+        sealBtn.textContent = "이 결정을 파일에 남기기";
+      } else if (S.armed === "seal") {
+        sealBtn.className = "is-armed";
+        sealBtn.textContent = "한 번 더 누르면 확정합니다";
+      } else {
+        sealBtn.className = "m-primary";
+        sealBtn.textContent = "이 결정을 파일에 남기기";
+      }
+    }
+  };
+
+  function doCast(i, v) {
+    if (S.sealed === 1) { return; }
+    clearArmTimer();
+    S.armed = "";
+    if (v === "y" || v === "n") {
+      S.raise[i] = (S.raise[i] === v) ? null : v;
+      PH.keep("raise", S.raise);
+    } else if (v === "a" || v === "b" || v === "c") {
+      S.grace[i] = (S.grace[i] === v) ? null : v;
+      PH.keep("grace", S.grace);
+    } else {
+      return;
+    }
+    if (hasAny(S.ledger)) {
+      S.snap = S.ledger.slice();
+      PH.keep("snap", S.snap);
+    }
+    render();
+  }
+
+  vrows.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button.rv, button.gv") : null;
+    if (!b || b.disabled) { return; }
+    doCast(parseInt(b.getAttribute("data-i"), 10), b.getAttribute("data-v"));
+  });
+
+  sealBtn.addEventListener("click", function () {
+    if (sealBtn.disabled) { return; }
+    var c = compute();
+    if (S.sealed === 0) {
+      if (!c.canSeal) { return; }
+      if (S.armed === "seal") {
+        clearArmTimer();
+        S.armed = "";
+        if (hasAny(S.ledger)) {
+          S.snap = S.ledger.slice();
+          PH.keep("snap", S.snap);
+        }
+        S.sealed = 1;
+        PH.keep("sealed", 1);
+        render();
+      } else {
+        arm("seal");
+      }
+    } else {
+      if (S.armed === "unseal") {
+        clearArmTimer();
+        S.armed = "";
+        S.sealed = 0;
+        PH.keep("sealed", 0);
+        render();
+      } else {
+        arm("unseal");
+      }
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide") { return; }
+    if (S.armed && (!t.closest || !t.closest("#seal"))) { disarm(); }
+  });
+
+  MB.cast = function (i, v) {
+    var sel = (v === "y" || v === "n")
+      ? '.rv[data-i="' + i + '"][data-v="' + v + '"]'
+      : '.gv[data-i="' + i + '"][data-v="' + v + '"]';
+    return MB.tap(sel);
+  };
+
+  MB.vote = function (rStr, gStr) {
+    var i, ch;
+    if (rStr) {
+      for (i = 0; i < 5 && i < rStr.length; i++) {
+        ch = rStr.charAt(i);
+        if (ch === "y" || ch === "n") { MB.cast(i, ch); }
+      }
+    }
+    if (gStr) {
+      for (i = 0; i < 5 && i < gStr.length; i++) {
+        ch = gStr.charAt(i);
+        if (ch === "a" || ch === "b" || ch === "c") { MB.cast(i, ch); }
+      }
+    }
+  };
+
+  MB.feed = function (arr) {
+    S.ledger = MB.validPred(arr);
+    render();
+  };
+
+  MB.zero = function () {
+    clearArmTimer();
+    S.raise = [null, null, null, null, null];
+    S.grace = [null, null, null, null, null];
+    S.sealed = 0;
+    S.snap = null;
+    S.armed = "";
+    PH.keep("raise", null);
+    PH.keep("grace", null);
+    PH.keep("sealed", null);
+    PH.keep("snap", null);
+    S.ledger = MB.validPred(shGet("pred", null));
+    render();
+  };
+
+  MB.state = function () {
+    var c = compute();
+    var ps = predSource();
+    var rs = S.raise.map(function (x) { return x || "-"; }).join("");
+    var gs = S.grace.map(function (x) { return x || "-"; }).join("");
+    return "raise=" + rs + ";grace=" + gs + ";sealed=" + S.sealed + ";out=" + c.out + ";src=" + ps.src;
+  };
+
+  render();
+
+  PH.onShow(function () {
+    MB.feed(shGet("pred", null));
+  });
+
+  PH.onHide(function () {
+    disarm();
+  });
+}());
+</script>
+</body>
+</html>

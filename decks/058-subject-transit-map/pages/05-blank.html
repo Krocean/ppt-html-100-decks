@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>셋째 길: 가장 많은 노선이 지나는 역</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .hub-note {
+    font-size: 18px;
+    color: var(--d-ink3);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<header class="tr-head">
+  <div class="tr-head-left">
+    <span class="tr-num">05</span>
+    <h1 class="tr-title">여덟 노선을 모두 켜면 가장 많은 길이 지나는 역이 보입니다</h1>
+  </div>
+  <span class="tr-tag">셋째 길 · 전혀 모르겠다</span>
+</header>
+
+<main class="tr-body">
+  <div class="ctrl-strip">
+    <div class="pill-row">
+      <label class="pill-opt"><input type="radio" name="hubmode" value="all" checked><span>여덟 노선 전체 보기</span></label>
+      <label class="pill-opt"><input type="radio" name="hubmode" value="hub4"><span>대형 환승역만 (4노선 이상 · 5역)</span></label>
+      <label class="pill-opt"><input type="radio" name="hubmode" value="start21"><span>2학년 1학기 출발 3역</span></label>
+    </div>
+    <span class="hub-note">흰 원 안의 숫자 = 지나가는 계열 노선 수</span>
+  </div>
+
+  <div class="map-box">
+    <svg id="map" viewBox="0 0 1200 454" role="img" aria-label="여덟 계열 전체 과목 노선도와 대형 환승역"></svg>
+  </div>
+
+  <footer class="tr-foot">
+    <div class="foot-main">
+      <div class="foot-verdict">2학년 1학기는 이 역들로 채우시면 됩니다</div>
+      <div class="foot-sub" id="s5-sub">
+        <span class="st-chip hi tnum">대수 (5/8)</span>
+        <span class="st-chip hi tnum">문학 (3/8)</span>
+        <span class="st-chip hi tnum">영어Ⅰ (3/8)</span>
+        <span class="st-chip tnum">3과목 12학점 · 8계열 모두 열림</span>
+      </div>
+    </div>
+    <div class="foot-acts">
+      <button type="button" class="tr-btn primary" id="send-s5">출발 3역 6장에 담기 →</button>
+      <button type="button" class="tr-btn" data-goto="1">갈림길</button>
+    </div>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var HUB = D58.hubs();
+var S = { mode: "all" };
+var mapEl = document.getElementById("map");
+var radios = document.querySelectorAll("input[name='hubmode']");
+
+for (var i = 0; i < radios.length; i++) {
+  radios[i].addEventListener("change", function () {
+    S.mode = this.value;
+    render();
+  });
+}
+
+function render() {
+  for (var i = 0; i < radios.length; i++) {
+    radios[i].checked = (radios[i].value === S.mode);
+  }
+  D58.renderMap(mapEl, {
+    mode: "all",
+    activeLines: D58.DATA.lines.map(function (l) { return l.id; }),
+    hubMode: S.mode
+  });
+}
+
+document.getElementById("send-s5").addEventListener("click", function () {
+  D58.shSet("basket", HUB.top21.slice());
+  D58.shSet("basketFrom", "5장 · 2학년 1학기 최다 통과 3역");
+  if (window.pptHtml && pptHtml.gotoSlide) { pptHtml.gotoSlide(6); }
+});
+
+D58.probe = function () {
+  var cr21 = HUB.top21.reduce(function (acc, id) { return acc + D58.DATA.stMap[id].cr; }, 0);
+  return "mode=" + S.mode + ";hub4=" + HUB.hub4.length + ";top21=" + HUB.top21.join(",") + ";cr21=" + cr21;
+};
+
+D58.zero = function () {
+  S.mode = "all";
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

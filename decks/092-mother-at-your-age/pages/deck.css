@@ -1,0 +1,538 @@
+/* Deck 092: 지금 당신 나이에, 엄마는 무엇을 하고 있었을까
+   Shared tokens, era palettes, print frames, components, and motion.
+   Never redefine --ph-*. Page-specific px layouts live in each page's <style>. */
+
+:root {
+  --a-bg: #2B2622;
+  --a-edge: #1F1B18;
+  --a-cover: #3B2F2A;
+  --a-chalk: #EFE7D6;
+  --a-dim: #B9AE9A;
+  --a-ink: #2A241D;
+  --a-ink2: #574D40;
+  --a-mount: #C9B98F;
+  --a-pin: #B5462F;
+  --a-tag: #F6F1E4;
+  --a-slot: #3A332D;
+  --a-slot-bd: #4A423A;
+  --a-line: #6B6258;
+  --a-stamp: #E8742A;
+
+  --a-serif: "Noto Serif KR", "Malgun Gothic", sans-serif;
+  --a-sans: "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+  /* Default era fallback (era 0) */
+  --paper: #E3D4B0;
+  --sky: #D8CBB0;
+  --l: #C2B291;
+  --m: #8C7B5E;
+  --k: #3B3226;
+  --a: #A5947A;
+  --b: #6E5F49;
+
+  --frame-pad: 6px;
+  --frame-bg: #E9DEC2;
+  --frame-r: 0px;
+  --frame-bd: 1px solid #C9BA96;
+}
+
+/* Era tokens: apply on html[data-era="k"] AND per-cell [data-era="k"] */
+[data-era="0"] {
+  --paper: #E3D4B0;
+  --sky: #D8CBB0; --l: #C2B291; --m: #8C7B5E; --k: #3B3226; --a: #A5947A; --b: #6E5F49;
+  --frame-pad: 6px; --frame-bg: #E9DEC2; --frame-r: 0px; --frame-bd: 1px solid #C9BA96;
+}
+[data-era="1"] {
+  --paper: #E6D9B8;
+  --sky: #D4D2CB; --l: #B9B7AE; --m: #7F7D76; --k: #2F2E2B; --a: #9C9A92; --b: #5F5D57;
+  --frame-pad: 12px; --frame-bg: #F2EFE6; --frame-r: 0px; --frame-bd: 1px solid #DCD8CC;
+}
+[data-era="2"] {
+  --paper: #EADFC2;
+  --sky: #E3D2B0; --l: #D9B98A; --m: #B0845A; --k: #4A3525; --a: #B8553A; --b: #6F7F5A;
+  --frame-pad: 8px; --frame-bg: #EFE6D2; --frame-r: 6px; --frame-bd: 1px solid #D9CBAF;
+}
+[data-era="3"] {
+  --paper: #EEE5CC;
+  --sky: #CFDDE0; --l: #E2C9A0; --m: #A9825C; --k: #3A3028; --a: #C4472F; --b: #4F7A5E;
+  --frame-pad: 10px; --frame-bg: #F6F3EC; --frame-r: 0px; --frame-bd: 1px solid #E2DDD2;
+}
+[data-era="4"] {
+  --paper: #F1EAD6;
+  --sky: #BFD8E6; --l: #EAD7B2; --m: #B58A5E; --k: #2E2A28; --a: #D13F2E; --b: #3F8463;
+  --frame-pad: 8px; --frame-bg: #F8F6F0; --frame-r: 0px; --frame-bd: 1px solid #E5E1D7;
+}
+[data-era="5"] {
+  --paper: #F4EEDF;
+  --sky: #B8D4EA; --l: #F0E2C4; --m: #BE9468; --k: #2B2A2A; --a: #D8452F; --b: #3E8C6A;
+  --frame-pad: 2px; --frame-bg: #FAF8F2; --frame-r: 0px; --frame-bd: 0 none;
+}
+[data-era="6"] {
+  --paper: #F7F3E8;
+  --sky: #AFCFEA; --l: #F3E8D0; --m: #C59B70; --k: #262626; --a: #E04A33; --b: #3A9471;
+  --frame-pad: 4px; --frame-bg: #FAF8F2; --frame-r: 10px; --frame-bd: 0 none;
+}
+[data-era="7"] {
+  --paper: #F7F3E8;
+  --frame-pad: 0px; --frame-bg: transparent; --frame-r: 2px; --frame-bd: 0 none;
+}
+
+/* Base canvas */
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  background: radial-gradient(ellipse at 50% 44%, var(--a-bg) 0%, var(--a-edge) 100%);
+  color: var(--a-chalk);
+  font-family: var(--a-sans);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  word-break: keep-all;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body.p2 {
+  --a-bg: #332D28;
+}
+
+button {
+  font-family: var(--a-sans);
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--a-mount);
+  outline-offset: 2px;
+}
+
+input {
+  font-family: var(--a-sans);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Scrub guard: zero motion while dragging timeline */
+html.is-scrub * {
+  animation: none !important;
+  transition-duration: 0s !important;
+}
+
+/* Accessibility helper */
+.sr-only {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Typography helpers */
+.serif {
+  font-family: var(--a-serif);
+  font-weight: 600;
+}
+.serif-r {
+  font-family: var(--a-serif);
+  font-weight: 400;
+}
+.dim {
+  color: var(--a-dim);
+}
+.ink2 {
+  color: var(--a-ink2);
+}
+
+/* Footnote (16px, chalk per Section 5) */
+.note-foot {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--a-chalk);
+  letter-spacing: -0.01em;
+}
+
+/* Paper slip (딱지) */
+.paper {
+  background: var(--paper);
+  color: var(--a-ink);
+  border-radius: 3px;
+  border: 1px solid rgba(42, 36, 29, 0.16);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 4px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--a-slot);
+  border: 1px solid var(--a-mount);
+  color: var(--a-chalk);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.btn:hover:not(:disabled) {
+  background: #484038;
+}
+.btn.is-on {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--a-ink);
+  font-weight: 700;
+}
+.btn:disabled {
+  background: transparent;
+  border: 1px dashed var(--a-line);
+  color: var(--a-dim);
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--paper);
+  border: 1px solid var(--paper);
+  color: var(--a-ink);
+  font-weight: 700;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #FAF5E8;
+  border-color: #FAF5E8;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--a-line);
+  color: var(--a-chalk);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--a-mount);
+  background: rgba(239, 231, 214, 0.08);
+}
+
+.btn-wipe {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--a-chalk);
+  background: transparent;
+  border: 1px solid var(--a-line);
+  white-space: nowrap;
+}
+.btn-wipe:hover {
+  border-color: var(--a-mount);
+}
+.btn-wipe.is-armed {
+  border: 2px solid var(--a-pin);
+  background: rgba(181, 70, 47, 0.16);
+  color: var(--a-chalk);
+}
+
+/* Photo print frame (#photo on slide 2, #pphoto on slide 3)
+   IMPORTANT: No transition on frame color/size, no animation-fill-mode on #photo/#pphoto */
+.photo {
+  position: relative;
+  background: var(--frame-bg);
+  padding: var(--frame-pad);
+  border-radius: var(--frame-r);
+  border: var(--frame-bd);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.36);
+}
+.photo .pic {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--frame-r) * 0.6);
+  background: var(--sky);
+}
+.photo .pic svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Empty photo mount (age 0 or 71+) */
+.photo.is-empty {
+  background: var(--a-slot);
+  padding: 0;
+  border: 2px dashed var(--a-line);
+  border-radius: 3px;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.photo.is-empty .pic {
+  display: none;
+}
+.photo .empty-msg {
+  font-family: var(--a-serif);
+  font-weight: 600;
+  color: var(--a-chalk);
+  padding: 0 24px;
+  line-height: 1.35;
+}
+.photo.is-later .empty-msg {
+  color: var(--a-dim);
+}
+
+/* Four corner photo mounts (.mt, 34px triangles) */
+.mt {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  background: var(--a-mount);
+  pointer-events: none;
+  z-index: 2;
+}
+.mt.tl { left: -3px; top: -3px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.mt.tr { right: -3px; top: -3px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.mt.bl { left: -3px; bottom: -3px; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.mt.br { right: -3px; bottom: -3px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+
+/* Compact corner mounts for slide 3 (#pphoto) */
+.photo-sm .mt {
+  width: 24px;
+  height: 24px;
+}
+
+/* Date stamp on eras 3 & 4 (16px decorative orange) */
+.stamp {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  font-family: var(--a-sans);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--a-stamp);
+  line-height: 1;
+  pointer-events: none;
+  z-index: 3;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+/* Handwritten year SVG */
+.yr-svg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--yr-h, 60px);
+  color: inherit;
+  vertical-align: middle;
+}
+.yr-svg svg {
+  height: 100%;
+  width: auto;
+  display: block;
+  overflow: visible;
+}
+.yr-svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.yr-svg.is-play path {
+  animation: yrDraw var(--dur, 150ms) ease-out backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Name tags (#tags, #ptags) */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 11px;
+  background: var(--a-tag);
+  color: var(--a-ink);
+  border-radius: 3px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.tag::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--a-pin);
+  flex: 0 0 auto;
+}
+button.tag:hover {
+  background: #FFFFFF;
+}
+
+/* Family chips (#fam) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 16px;
+  border: 1px solid var(--a-mount);
+  background: rgba(239, 231, 214, 0.08);
+  color: var(--a-chalk);
+  font-size: 18px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.chip b {
+  font-weight: 700;
+}
+.chip.pre {
+  border: 1px dashed var(--a-dim);
+  background: transparent;
+  color: var(--a-dim);
+}
+
+/* Added remarks (#says, #psays) */
+.say {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 8px 0 14px;
+  background: var(--a-tag);
+  color: var(--a-ink);
+  border-radius: 3px;
+  font-size: 18px;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+.say-who {
+  font-weight: 700;
+  color: var(--a-ink);
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.say-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--a-ink);
+}
+.say .x {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+  color: var(--a-ink2);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  text-align: center;
+}
+.say .x:hover {
+  background: rgba(42, 36, 29, 0.12);
+  color: var(--a-ink);
+}
+
+.more {
+  font-size: 18px;
+  color: var(--a-dim);
+  white-space: nowrap;
+}
+
+/* From-only keyframes (base state is always fully visible for ph-lite) */
+@keyframes yrDraw {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes photoIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(calc(var(--rot, 0deg) - 4deg));
+  }
+}
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+@keyframes tagIn {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) rotate(-6deg);
+  }
+}
+@keyframes sayIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@keyframes dotIn {
+  from { transform: scale(0); }
+}
+
+/* Animation utility classes
+   NOTE: .anim-photo intentionally has NO delay and NO animation-fill-mode
+   so data-zoom inline transform works after animation completes. */
+.anim-photo {
+  animation: photoIn 360ms cubic-bezier(.2, .7, .2, 1);
+}
+.anim-rise-1 {
+  animation: riseIn 300ms cubic-bezier(.2, .7, .2, 1) 180ms backwards;
+}
+.anim-rise-2 {
+  animation: riseIn 300ms cubic-bezier(.2, .7, .2, 1) 260ms backwards;
+}
+.anim-fade {
+  animation: fadeIn 280ms ease-out 340ms backwards;
+}
+.anim-tag {
+  animation: tagIn 280ms cubic-bezier(.2, .9, .3, 1.2);
+}
+.anim-say {
+  animation: sayIn 260ms cubic-bezier(.2, .7, .2, 1);
+}
+.anim-dot {
+  animation: dotIn 200ms cubic-bezier(.2, .9, .3, 1.2);
+}
+.anim-wish {
+  animation: dotIn 240ms cubic-bezier(.2, .9, .3, 1.2);
+}

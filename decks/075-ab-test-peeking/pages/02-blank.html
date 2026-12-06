@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>똑같은 버튼 둘: 첫 판</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .cond-bar {
+    height: 44px;
+    background: var(--b-yellow);
+    border-bottom: 3px solid var(--b-ink);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  #seed-badge {
+    font-weight: 900;
+    color: var(--b-ink);
+  }
+  .stage {
+    padding: 18px 32px 0;
+    display: flex;
+    gap: 24px;
+    height: 530px;
+  }
+  .left-col {
+    width: 396px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .arm-card {
+    height: 204px;
+    border: 3px solid var(--b-ink);
+    box-shadow: 4px 4px 0 var(--b-ink);
+    background: var(--b-bg);
+    padding: 16px 20px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .arm-card.is-win {
+    background: var(--b-red-tint);
+    border-color: var(--b-red);
+  }
+  .arm-head {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--b-ink);
+  }
+  .mock-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 210px;
+    height: 46px;
+    background: var(--b-ink);
+    color: var(--b-bg);
+    border: 3px solid var(--b-ink);
+    font-size: 19px;
+    font-weight: 900;
+  }
+  .arm-nums {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .arm-rate {
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .arm-cnt {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-ink2);
+    font-variant-numeric: tabular-nums;
+  }
+  .stamp-slot {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 2px;
+  }
+  .btn-row .b-btn {
+    height: 54px;
+  }
+  #btn-reroll { flex: 1; }
+
+  .right-panel {
+    width: 796px;
+    height: 496px;
+    border: 3px solid var(--b-ink);
+    box-shadow: 4px 4px 0 var(--b-ink);
+    background: var(--b-bg);
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-top {
+    height: 62px;
+    border-bottom: 3px solid var(--b-ink);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .panel-stats {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  #aa-canvas {
+    display: block;
+    width: 790px;
+    height: 344px;
+  }
+  .panel-foot {
+    height: 84px;
+    border-top: 3px solid var(--b-ink);
+    background: var(--b-bg2);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+  <header class="b-topbar">
+    <span class="b-exp">EXP-2026-114 · 소담마켓 그로스 팀 공유회</span>
+    <span class="b-pg">02 / 08</span>
+  </header>
+  <div class="b-head">
+    <h1>똑같은 버튼 둘을 붙여 봤더니, 첫 판에서 한쪽이 이겼어요</h1>
+  </div>
+
+  <div class="cond-bar">
+    <span>가짜 실험(A/A): 두 버튼 모두 "바로 구매하기" · 진짜 전환율 17.0% 동일 · 하루 300명/안 × 14일</span>
+    <span id="seed-badge">정해 둔 첫 판</span>
+  </div>
+
+  <div class="stage">
+    <div class="left-col">
+      <div id="card-a" class="arm-card">
+        <div class="arm-head">A안 · 기존 문구</div>
+        <div class="mock-btn">바로 구매하기</div>
+        <div class="arm-nums">
+          <span id="rate-a" class="arm-rate">16.4%</span>
+          <span id="cnt-a" class="arm-cnt">689 / 4,200명</span>
+        </div>
+        <div id="stamp-a" class="stamp-slot"></div>
+      </div>
+
+      <div id="card-b" class="arm-card is-win">
+        <div class="arm-head">B안 · 똑같은 버튼</div>
+        <div class="mock-btn">바로 구매하기</div>
+        <div class="arm-nums">
+          <span id="rate-b" class="arm-rate">18.1%</span>
+          <span id="cnt-b" class="arm-cnt">761 / 4,200명</span>
+        </div>
+        <div id="stamp-b" class="stamp-slot"><span class="b-stamp">승자</span></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="btn-reroll" class="b-btn b-btn-black">한 번 더 돌리기</button>
+        <button type="button" id="btn-first" class="b-btn">처음 판</button>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="panel-top">
+        <div class="panel-stats">
+          <span>14일 누적 차이 <b id="diff-val">+1.7%p</b></span>
+          <span>z = <b id="z-val">+2.08</b></span>
+          <span>p = <b id="p-val">0.038</b></span>
+        </div>
+        <span id="verdict-badge" class="b-badge b-badge-red">가짜 승자!</span>
+      </div>
+      <canvas id="aa-canvas"></canvas>
+      <div id="single-msg" class="panel-foot">버튼이 완전히 똑같은데도 우연히 유의선(p &lt; 0.05)을 넘었어요. 이 숫자만 보면 B안이 이겼다고 착각하기 쉬워요.</div>
+    </div>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  seed: Number(PH.kept("seed", 0)) || 0,
+  runNo: Number(PH.kept("runNo", 0)) || 0
+};
+
+var canvas = document.getElementById("aa-canvas");
+var trial = null;
+var animT = 1;
+var dirty = true;
+
+function drawSingle(prog) {
+  var ctx = canvas.getContext("2d");
+  var w = canvas.clientWidth || 790;
+  var h = canvas.clientHeight || 344;
+  var k = PH.dpr(2);
+  var pw = Math.round(w * k), ph = Math.round(h * k);
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw; canvas.height = ph;
+  }
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  var padL = 68, padR = 28, padT = 26, padB = 42;
+  var pwPlot = w - padL - padR;
+  var phPlot = h - padT - padB;
+  var maxAbs = 0.065;
+  var yMid = padT + phPlot / 2;
+  var yScale = phPlot / (2 * maxAbs);
+
+  /* Grid lines */
+  var ticks = [-6, -4, -2, 0, 2, 4, 6], ti, tv, ty;
+  ctx.font = "700 14px 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+  ctx.textBaseline = "middle";
+  for (ti = 0; ti < ticks.length; ti++) {
+    tv = ticks[ti];
+    ty = yMid - (tv / 100) * yScale;
+    ctx.strokeStyle = tv === 0 ? "#000000" : "#D4D4D8";
+    ctx.lineWidth = tv === 0 ? 2 : 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, ty);
+    ctx.lineTo(w - padR, ty);
+    ctx.stroke();
+
+    ctx.fillStyle = "#3F3F46";
+    ctx.textAlign = "right";
+    ctx.fillText((tv > 0 ? "+" : "") + tv + "%p", padL - 10, ty);
+  }
+
+  /* X ticks */
+  var d, xp;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  for (d = 0; d < 14; d++) {
+    xp = padL + pwPlot * (d / 13);
+    if (d === 0 || d === 2 || d === 6 || d === 13) {
+      ctx.fillStyle = "#3F3F46";
+      ctx.fillText((d + 1) + "일", xp, h - padB + 10);
+    }
+  }
+  ctx.textAlign = "left";
+
+  /* Significance funnel +-1.96*SE */
+  ctx.save();
+  ctx.strokeStyle = "#D90429";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 5]);
+  ctx.beginPath();
+  for (d = 0; d < 14; d++) {
+    xp = padL + pwPlot * (d / 13);
+    ty = Math.max(padT, yMid - 1.96 * trial.days[d].se0 * yScale);
+    if (d === 0) { ctx.moveTo(xp, ty); } else { ctx.lineTo(xp, ty); }
+  }
+  ctx.stroke();
+  ctx.beginPath();
+  for (d = 0; d < 14; d++) {
+    xp = padL + pwPlot * (d / 13);
+    ty = Math.min(h - padB, yMid + 1.96 * trial.days[d].se0 * yScale);
+    if (d === 0) { ctx.moveTo(xp, ty); } else { ctx.lineTo(xp, ty); }
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  /* Funnel legend in upper-right clear space (+5%p band, clear of curve & day-14 ring) */
+  var legY = yMid - 0.05 * yScale;
+  var legRight = w - padR - 4;
+  ctx.save();
+  ctx.strokeStyle = "#D90429";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(legRight - 148, legY);
+  ctx.lineTo(legRight - 122, legY);
+  ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = "#D90429";
+  ctx.font = "900 14px 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.fillText("유의선 (p < 0.05)", legRight, legY);
+  ctx.textAlign = "left";
+
+  /* Curve */
+  var maxDay = 1 + prog * 13;
+  var win = trial.fixedWinner;
+  ctx.strokeStyle = "#000000";
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  for (d = 0; d < 14; d++) {
+    if (d + 1 > maxDay) {
+      if (d > 0 && maxDay > d) {
+        var frac = maxDay - d;
+        var di = trial.days[d - 1].diff + (trial.days[d].diff - trial.days[d - 1].diff) * frac;
+        xp = padL + pwPlot * ((maxDay - 1) / 13);
+        ty = Math.max(padT, Math.min(h - padB, yMid - di * yScale));
+        ctx.lineTo(xp, ty);
+      }
+      break;
+    }
+    xp = padL + pwPlot * (d / 13);
+    ty = Math.max(padT, Math.min(h - padB, yMid - trial.days[d].diff * yScale));
+    if (d === 0) { ctx.moveTo(xp, ty); } else { ctx.lineTo(xp, ty); }
+  }
+  ctx.stroke();
+
+  /* Points */
+  for (d = 0; d < 14; d++) {
+    if (d + 1 > maxDay) { break; }
+    var st = trial.days[d];
+    xp = padL + pwPlot * (d / 13);
+    ty = Math.max(padT, Math.min(h - padB, yMid - st.diff * yScale));
+    ctx.fillStyle = st.sig ? "#D90429" : "#000000";
+    ctx.beginPath();
+    ctx.arc(xp, ty, d === 13 ? 6 : 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (win && prog >= 0.98) {
+    var lx = padL + pwPlot;
+    var ly = Math.max(padT + 14, Math.min(h - padB - 14, yMid - trial.last.diff * yScale));
+    ctx.strokeStyle = "#D90429";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(lx, ly, 10, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+function render(animate) {
+  trial = D75.getSingle(S.seed, 300);
+  var st = trial.last;
+  var win = trial.fixedWinner;
+
+  document.getElementById("seed-badge").textContent = S.seed === 0 ? "정해 둔 첫 판" : ("난수 판 #" + (S.runNo || 1));
+  document.getElementById("rate-a").textContent = D75.fmtPct(st.pA);
+  document.getElementById("cnt-a").textContent = D75.fmtInt(st.xA) + " / " + D75.fmtInt(st.nA) + "명";
+  document.getElementById("rate-b").textContent = D75.fmtPct(st.pB);
+  document.getElementById("cnt-b").textContent = D75.fmtInt(st.xB) + " / " + D75.fmtInt(st.nB) + "명";
+
+  document.getElementById("card-a").className = "arm-card" + (win === "A" ? " is-win" : "");
+  document.getElementById("card-b").className = "arm-card" + (win === "B" ? " is-win" : "");
+
+  var popCls = (animate && !PH.still()) ? "b-stamp b-stamp-pop" : "b-stamp";
+  document.getElementById("stamp-a").innerHTML = win === "A" ? ('<span class="' + popCls + '">승자</span>') : "";
+  document.getElementById("stamp-b").innerHTML = win === "B" ? ('<span class="' + popCls + '">승자</span>') : "";
+
+  document.getElementById("diff-val").textContent = D75.fmtDiff(st.diff);
+  document.getElementById("z-val").textContent = D75.fmtZ(st.z);
+  document.getElementById("p-val").textContent = D75.fmtP(st.pVal);
+
+  var vb = document.getElementById("verdict-badge");
+  vb.textContent = win ? "가짜 승자!" : "차이 없음";
+  vb.className = "b-badge " + (win ? "b-badge-red" : "b-badge-gray");
+
+  var msg = document.getElementById("single-msg");
+  if (win) {
+    msg.textContent = "버튼이 완전히 똑같은데도 우연히 유의선(p < 0.05)을 넘었어요. 이 숫자만 보면 " + win + "안이 이겼다고 착각하기 쉬워요.";
+  } else {
+    msg.textContent = "이번 판은 유의선 안에서 끝났어요(p = " + D75.fmtP(st.pVal) + "). 똑같은 버튼이니 이게 정상이고, 가끔 운 나쁘게 승자가 나와요.";
+  }
+
+  animT = (animate && !PH.still()) ? 0 : 1;
+  dirty = true;
+  drawSingle(animT);
+}
+
+document.getElementById("btn-reroll").addEventListener("click", function () {
+  S.runNo += 1;
+  S.seed = S.seed === 0 ? 20261205 : S.seed + 1;
+  PH.keep("seed", S.seed);
+  PH.keep("runNo", S.runNo);
+  render(true);
+});
+document.getElementById("btn-first").addEventListener("click", function () {
+  S.seed = 0; S.runNo = 0;
+  PH.keep("seed", 0);
+  PH.keep("runNo", 0);
+  render(true);
+});
+
+PH.loop(function (t, dt) {
+  if (animT < 1) {
+    animT = Math.min(1, animT + dt / 750);
+    var eased = 1 - Math.pow(1 - animT, 3);
+    drawSingle(eased);
+    dirty = false;
+  } else if (dirty) {
+    drawSingle(1);
+    dirty = false;
+  }
+});
+
+PH.onShow(function () { render(!PH.still()); });
+PH.onResize(function () { dirty = true; drawSingle(1); });
+
+D75.zero = function () {
+  S.seed = 0; S.runNo = 0;
+  PH.keep("seed", null); PH.keep("runNo", null);
+  render(false);
+};
+D75.probe = function () {
+  var st = trial.last;
+  return "seed=" + S.seed + ";run=" + S.runNo + ";winner=" + (trial.fixedWinner || "-") +
+    ";diff=" + D75.fmtDiff(st.diff) + ";z=" + D75.fmtZ(st.z) + ";p=" + D75.fmtP(st.pVal);
+};
+
+render(false);
+</script>
+</body>
+</html>

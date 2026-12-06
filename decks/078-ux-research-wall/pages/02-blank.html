@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>여정과 깃발 꽂기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .tray-bar {
+    height: 86px;
+    padding: 8px 16px;
+    margin-bottom: 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tray-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 24px;
+  }
+  .tray-guide {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .tray-count {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--flag);
+    font-variant-numeric: tabular-nums;
+  }
+  .member-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+  }
+  .member-chip {
+    height: 38px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1.5px solid var(--flag);
+    color: var(--flag-ink);
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .member-chip.is-active {
+    background: var(--flag);
+    border-color: var(--flag);
+    color: #FFFFFF;
+  }
+  .member-chip.is-placed {
+    background: var(--flag-soft);
+    border-color: var(--flag-bd);
+    color: var(--flag-ink);
+  }
+  .member-chip.is-locked-chip {
+    background: var(--muted-bg);
+    border-color: var(--muted-bd);
+    color: var(--muted-ink);
+  }
+  .chip-tag {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--flag);
+  }
+  .member-chip.is-active .chip-tag {
+    color: #FFFFFF;
+  }
+  .member-chip.is-locked-chip .chip-tag {
+    color: var(--muted-ink);
+  }
+
+  .board-5col {
+    height: 432px;
+    margin-bottom: 12px;
+  }
+  .stage-col {
+    height: 432px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .stage-col.is-locked {
+    border-color: var(--muted-bd);
+  }
+  .stage-head {
+    height: 86px;
+    padding: 10px 12px 8px;
+    border-bottom: 1.5px solid var(--line);
+    background: #FAFAF7;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .stage-head-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stage-step {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--flag);
+  }
+  .stage-arrow {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink2);
+  }
+  .stage-name {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .stage-sub {
+    font-size: 18px;
+    color: var(--ink2);
+    line-height: 1.15;
+  }
+
+  .plant-zone {
+    flex: 1;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    background: var(--surface);
+  }
+  .plant-zone.is-locked {
+    cursor: default;
+    background: #F8F7F2;
+  }
+  .flag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    align-content: start;
+  }
+  .flag-pin {
+    height: 44px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: var(--flag-soft);
+    border: 1.5px solid var(--flag);
+    color: var(--flag-ink);
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .flag-pin:disabled {
+    background: var(--flag-soft);
+    border-color: var(--flag-bd);
+    color: var(--flag-ink);
+    cursor: default;
+  }
+  .zone-add-btn {
+    width: 100%;
+    height: 40px;
+    margin-top: 8px;
+    border: 1.5px dashed var(--flag);
+    background: #F8FAFF;
+    color: var(--flag-ink);
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 6px;
+  }
+  .zone-add-btn:hover:not(:disabled) {
+    background: var(--flag-soft);
+  }
+
+  .stage-foot {
+    height: 48px;
+    padding: 0 12px;
+    border-top: 1.5px solid var(--line);
+    background: #FAFAF7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stage-cnt {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--flag);
+    font-variant-numeric: tabular-nums;
+  }
+  .stage-cnt.is-zero {
+    color: var(--muted-ink);
+  }
+  .stage-foot-note {
+    font-size: 18px;
+    color: var(--ink2);
+  }
+
+  .action-bar {
+    height: 66px;
+    padding: 0 16px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .flag-summary {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .action-btns {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .action-btns button {
+    height: 44px;
+    padding: 0 16px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <header class="board-head">
+    <div class="head-top">
+      <span class="head-kicker">손끝하루 첫 예약 UX 리서치 · 2. 팀 예상 깃발 꽂기</span>
+      <span class="slide-num">02 / 06</span>
+    </div>
+    <h1 class="board-title">사용자가 어디서 떠날지, 먼저 <span class="em-flag">깃발</span>을 꽂아 주세요</h1>
+  </header>
+
+  <main class="board-main">
+    <section class="tray-bar">
+      <div class="tray-top">
+        <span class="tray-guide" id="tray-guide"></span>
+        <span class="tray-count" id="tray-count">0 / 8명</span>
+      </div>
+      <div class="member-row" id="member-row"></div>
+    </section>
+
+    <section class="board-5col journey-grid" id="board-5col"></section>
+
+    <section class="action-bar">
+      <div class="flag-summary" id="flag-summary"></div>
+      <div class="action-btns">
+        <button type="button" class="btn-ghost" id="btn-reset">처음으로</button>
+        <button type="button" class="btn-cta" id="btn-lock">깃발 잠그기</button>
+        <button type="button" class="btn-next-link" id="btn-to3" data-next style="display:none;">3장 가림막 걷기 →</button>
+      </div>
+    </section>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function firstUnplaced(items) {
+  for (var i = 0; i < D78.DATA.members.length; i++) {
+    var id = D78.DATA.members[i].id;
+    if (!items[id]) { return id; }
+  }
+  return "";
+}
+
+var initFlags = D78.loadBestFlags();
+var S = {
+  items: Object.assign({}, initFlags.items),
+  locked: !!initFlags.locked,
+  active: firstUnplaced(initFlags.items),
+  armed: "",
+  lastPlanted: ""
+};
+
+var disarmTimer = null;
+
+function saveFlags() {
+  var payload = {
+    v: 1,
+    t: Date.now(),
+    locked: S.locked,
+    items: Object.assign({}, S.items)
+  };
+  PH.keep("flags", payload);
+  D78.store.write("flags", payload);
+}
+
+function disarm() {
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+function render() {
+  var st = D78.flagStats({ items: S.items, locked: S.locked });
+  var guide = document.getElementById("tray-guide");
+  var cntEl = document.getElementById("tray-count");
+  cntEl.textContent = st.total + " / " + D78.DATA.members.length + "명";
+
+  if (S.locked) {
+    guide.textContent = "깃발이 잠겼습니다. 3장에서 열두 명의 쪽지를 겹쳐 봅니다.";
+  } else if (S.active) {
+    var actM = D78.DATA.members.filter(function (m) { return m.id === S.active; })[0];
+    guide.textContent = "팀원을 고르고 아래 여정 단계를 누르세요 (현재 순서: " + (actM ? actM.short : "") + ")";
+  } else {
+    guide.textContent = "여덟 명 모두 깃발을 꽂았습니다. 깃발을 잠그고 3장으로 넘어갑니다.";
+  }
+
+  var mRow = document.getElementById("member-row");
+  var mHtml = "";
+  D78.DATA.members.forEach(function (m) {
+    var stId = S.items[m.id];
+    var stage = stId ? D78.stageById(stId) : null;
+    var cls = "member-chip";
+    if (S.locked) {
+      cls += " is-locked-chip";
+    } else if (S.active === m.id) {
+      cls += " is-active";
+    } else if (stage) {
+      cls += " is-placed";
+    }
+    mHtml += '<button type="button" class="' + cls + '" data-member="' + m.id + '"' + (S.locked ? ' disabled' : '') + '>' +
+      '<span>' + m.short + '</span>' +
+      (stage ? '<span class="chip-tag">' + stage.short + '</span>' : '') +
+      '</button>';
+  });
+  mRow.innerHTML = mHtml;
+
+  var board = document.getElementById("board-5col");
+  var bHtml = "";
+  D78.DATA.stages.forEach(function (stage, idx) {
+    var members = st.byStage[stage.id];
+    var pinsHtml = "";
+    members.forEach(function (m) {
+      var animCls = (S.lastPlanted === m.id) ? " anim-flag-in" : "";
+      pinsHtml += '<button type="button" class="flag-pin' + animCls + '" data-member="' + m.id + '"' + (S.locked ? ' disabled' : '') + '>' +
+        D78.flagSvg() + '<span>' + m.short + '</span></button>';
+    });
+    var canPlant = !S.locked && !!S.active;
+    var btnHtml = "";
+    if (!S.locked) {
+      btnHtml = '<button type="button" class="zone-add-btn"' + (canPlant ? '' : ' disabled') + '>' +
+        (canPlant ? '+ 여기에 꽂기' : '모두 꽂힘') + '</button>';
+    }
+    bHtml +=
+      '<div class="stage-col' + (S.locked ? ' is-locked' : '') + '" data-stage="' + stage.id + '">' +
+        '<div class="stage-head">' +
+          '<div class="stage-head-top">' +
+            '<span class="stage-step">' + stage.num + '</span>' +
+            (idx < 4 ? '<span class="stage-arrow" aria-hidden="true">→</span>' : '') +
+          '</div>' +
+          '<div class="stage-name">' + stage.name + '</div>' +
+          '<div class="stage-sub">' + stage.sub + '</div>' +
+        '</div>' +
+        '<div class="plant-zone' + (S.locked ? ' is-locked' : '') + '" data-stage="' + stage.id + '">' +
+          '<div class="flag-grid">' + pinsHtml + '</div>' +
+          btnHtml +
+        '</div>' +
+        '<div class="stage-foot">' +
+          '<span class="stage-cnt' + (members.length === 0 ? ' is-zero' : '') + '">' + members.length + '표</span>' +
+          '<span class="stage-foot-note">' + (S.locked ? '잠김' : (members.length > 0 ? '눌러 회수' : '비어 있음')) + '</span>' +
+        '</div>' +
+      '</div>';
+  });
+  board.innerHTML = bHtml;
+  S.lastPlanted = "";
+
+  var sumEl = document.getElementById("flag-summary");
+  if (st.total === 0) {
+    sumEl.textContent = "아직 꽂힌 깃발이 없습니다 (0 / 8명). 1명 이상 꽂으면 잠글 수 있습니다.";
+  } else {
+    var topNames = st.topStages.map(function (s) { return s.name; }).join(" · ");
+    var tieWord = st.topStages.length > 1 ? "각 " : "";
+    sumEl.textContent = st.total + " / 8명 꽂음 · 가장 많이 짚은 곳: " + topNames + " (" + tieWord + st.max + "표)";
+  }
+
+  var lockBtn = document.getElementById("btn-lock");
+  var to3Btn = document.getElementById("btn-to3");
+  if (S.locked) {
+    lockBtn.textContent = "깃발 잠김";
+    lockBtn.disabled = true;
+    to3Btn.style.display = "";
+  } else {
+    lockBtn.textContent = "깃발 잠그기";
+    lockBtn.disabled = (st.total === 0);
+    to3Btn.style.display = "none";
+  }
+
+  var resetBtn = document.getElementById("btn-reset");
+  if (S.armed === "reset") {
+    resetBtn.textContent = "한 번 더 누르면 깃발을 지웁니다";
+    resetBtn.className = "btn-armed";
+  } else {
+    resetBtn.textContent = "처음으로";
+    resetBtn.className = "btn-ghost";
+  }
+}
+
+document.getElementById("member-row").addEventListener("click", function (e) {
+  var chip = e.target.closest("button.member-chip");
+  if (!chip || S.locked) { return; }
+  S.armed = "";
+  S.active = chip.getAttribute("data-member");
+  render();
+});
+
+document.getElementById("board-5col").addEventListener("click", function (e) {
+  if (S.locked) { return; }
+  S.armed = "";
+  var pin = e.target.closest("button.flag-pin");
+  if (pin) {
+    var mid = pin.getAttribute("data-member");
+    delete S.items[mid];
+    S.active = mid;
+    saveFlags();
+    render();
+    return;
+  }
+  var zone = e.target.closest(".plant-zone");
+  if (!zone) { return; }
+  if (!S.active) { return; }
+  var stageId = zone.getAttribute("data-stage");
+  S.items[S.active] = stageId;
+  S.lastPlanted = S.active;
+  S.active = firstUnplaced(S.items);
+  saveFlags();
+  render();
+});
+
+document.getElementById("btn-lock").addEventListener("click", function () {
+  var st = D78.flagStats({ items: S.items, locked: S.locked });
+  if (S.locked || st.total === 0) { return; }
+  S.armed = "";
+  S.locked = true;
+  saveFlags();
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  if (S.armed === "reset") {
+    S.armed = "";
+    S.items = {};
+    S.locked = false;
+    S.active = D78.DATA.members[0].id;
+    saveFlags();
+    render();
+    return;
+  }
+  S.armed = "reset";
+  render();
+  if (!PH.still()) {
+    disarmTimer = PH.wait(4000, disarm);
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (!S.armed) { return; }
+  if (e.target && e.target.closest && e.target.closest("#btn-reset")) { return; }
+  disarm();
+});
+
+PH.onHide(function () {
+  S.armed = "";
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = null; }
+});
+
+PH.onShow(function () {
+  var latest = D78.loadBestFlags();
+  if (latest.t > 0) {
+    S.items = Object.assign({}, latest.items);
+    S.locked = !!latest.locked;
+    S.active = firstUnplaced(S.items);
+  }
+  render();
+});
+
+D78.zero = function () {
+  S.items = {};
+  S.locked = false;
+  S.active = D78.DATA.members[0].id;
+  S.armed = "";
+  PH.keep("flags", null);
+  D78.store.del("flags");
+  render();
+};
+
+D78.go = function (preset) {
+  if (preset === "all8_s4") {
+    S.items = {};
+    D78.DATA.members.forEach(function (m) { S.items[m.id] = "s4"; });
+    S.locked = false;
+    S.active = "";
+    S.armed = "";
+    saveFlags();
+    render();
+  } else if (preset === "typical_locked") {
+    S.items = {
+      ceo: "s4", pm1: "s4", pm2: "s4", des1: "s3",
+      des2: "s2", dev1: "s4", dev2: "s4", mkt: "s3"
+    };
+    S.locked = true;
+    S.active = "";
+    S.armed = "";
+    saveFlags();
+    render();
+  }
+};
+
+D78.probe = function () {
+  var st = D78.flagStats({ items: S.items, locked: S.locked });
+  var c = st.counts;
+  return "total=" + st.total +
+    ";locked=" + (S.locked ? 1 : 0) +
+    ";active=" + S.active +
+    ";counts=" + [c.s1, c.s2, c.s3, c.s4, c.s5].join(",") +
+    ";lockDis=" + document.getElementById("btn-lock").disabled +
+    " err=" + D78.errCount();
+};
+
+render();
+</script>
+</body>
+</html>

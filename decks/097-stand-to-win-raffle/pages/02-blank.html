@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>출석: 온 사람의 이름만 불을 켠다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .hud-actions .nbtn { height: 50px; font-size: 18px; padding: 0 12px; }
+  #btn-all-on { width: 112px; }
+  #btn-demo-abs { width: 148px; }
+  #btn-all-off { width: 132px; }
+  .hud-counter { padding: 6px 16px; }
+  .hud-num { font-size: 40px; }
+</style>
+</head>
+<body>
+  <header class="topbar" id="topbar" data-box="1"></header>
+
+  <section class="board-hud" data-box="1">
+    <div class="hud-title-wrap">
+      <h1 class="hud-title">오늘 자리에 계신 분의 이름만 불을 켭니다</h1>
+      <p class="hud-sub">이름을 누르면 켜지고 꺼집니다 · 꺼진 분은 10·11장 추첨에서 자동 제외</p>
+    </div>
+    <div class="hud-counter">
+      <span class="hud-num tnum" id="att-count">48</span>
+      <span class="hud-unit tnum">/ 48명</span>
+    </div>
+    <div class="hud-actions">
+      <button type="button" class="nbtn nbtn-cyan" id="btn-all-on">전원 켜기</button>
+      <button type="button" class="nbtn" id="btn-demo-abs">시범 결석 4명</button>
+      <button type="button" class="nbtn" id="btn-all-off">전원 끄기</button>
+    </div>
+  </section>
+
+  <main class="neon-board" id="board" data-box="1"></main>
+
+  <footer class="footer-bar" data-box="1">
+    <div class="footer-msg is-soft" id="att-summary">전원 출석 중 · 48명 모두 10장·11장 추첨 판에 올라갑니다</div>
+    <button type="button" class="nbtn nbtn-cyan" data-next>다음: 올해의 숫자 →</button>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = D97.readMerged(null);
+S.armed = "";
+var armTimer = 0;
+
+D97.buildTopbar(2, "출석 확인");
+D97.buildBoard("board", true);
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function setAbsent(list, doCommit) {
+  var map = {}, out = [];
+  list.forEach(function (id) {
+    if (D97.DATA.staffById[id] && !map[id]) { map[id] = true; out.push(id); }
+  });
+  S.absent = out;
+  S.tAtt = D97.nextTs(S);
+  if (doCommit) { D97.commit(S); }
+  render();
+}
+
+function render() {
+  var abs = {}, i, r, cnt, tile, btn, tmBtn, names;
+  S.absent.forEach(function (id) { abs[id] = true; });
+  var present = 48 - S.absent.length;
+
+  D97.updateTopbarAtt(S);
+  var numEl = document.getElementById("att-count");
+  numEl.textContent = String(present);
+  numEl.className = "hud-num tnum" + (present === 0 ? " is-mag" : (present < 48 ? " is-amber" : ""));
+
+  var tiles = document.querySelectorAll("#board .tile");
+  for (i = 0; i < tiles.length; i++) {
+    tile = tiles[i];
+    var id = tile.getAttribute("data-id");
+    var isAbs = !!abs[id];
+    tile.className = "tile" + (isAbs ? " is-off" : "");
+    tile.setAttribute("aria-pressed", isAbs ? "false" : "true");
+    tile.querySelector(".tile-badge").textContent = isAbs ? "결석" : "";
+  }
+
+  for (r = 1; r <= 6; r++) {
+    cnt = 0;
+    for (i = (r - 1) * 8; i < r * 8; i++) {
+      if (!abs[D97.DATA.staff[i].id]) { cnt++; }
+    }
+    var cEl = document.getElementById("tm-cnt-" + r);
+    if (cEl) { cEl.textContent = cnt + "/8"; }
+    tmBtn = document.querySelector('.team-btn[data-team="' + r + '"]');
+    if (tmBtn) { tmBtn.className = "team-btn" + (cnt === 0 ? " is-dim" : ""); }
+  }
+
+  btn = document.getElementById("btn-all-off");
+  btn.textContent = S.armed === "alloff" ? "한 번 더 클릭" : "전원 끄기";
+  btn.className = "nbtn" + (S.armed === "alloff" ? " is-armed" : "");
+
+  var sumEl = document.getElementById("att-summary");
+  if (S.absent.length === 0) {
+    sumEl.textContent = "전원 출석 중 · 48명 모두 10장·11장 추첨 판에 올라갑니다";
+  } else if (present === 0) {
+    sumEl.textContent = "출석자가 0명입니다. 이름을 눌러 참석자 불을 켜 주세요.";
+  } else {
+    names = S.absent.slice(0, 8).map(function (id) { return D97.staffName(id); }).join(", ");
+    if (S.absent.length > 8) { names += " 외 " + (S.absent.length - 8) + "명"; }
+    sumEl.textContent = "결석 " + S.absent.length + "명 (추첨 제외): " + names;
+  }
+}
+
+document.getElementById("board").addEventListener("click", function (e) {
+  var tile = e.target.closest(".tile[data-id]");
+  if (tile) {
+    disarm();
+    var id = tile.getAttribute("data-id");
+    var idx = S.absent.indexOf(id);
+    var next = S.absent.slice();
+    if (idx >= 0) { next.splice(idx, 1); } else { next.push(id); }
+    setAbsent(next, true);
+    return;
+  }
+  var tm = e.target.closest(".team-btn[data-team]");
+  if (tm) {
+    disarm();
+    var tId = Number(tm.getAttribute("data-team"));
+    var ids = D97.DATA.staff.slice((tId - 1) * 8, tId * 8).map(function (x) { return x.id; });
+    var allOn = ids.every(function (x) { return S.absent.indexOf(x) < 0; });
+    var nextList = S.absent.filter(function (x) { return ids.indexOf(x) < 0; });
+    if (allOn) { nextList = nextList.concat(ids); }
+    setAbsent(nextList, true);
+  }
+});
+
+document.getElementById("btn-all-on").addEventListener("click", function () {
+  disarm();
+  setAbsent([], true);
+});
+
+document.getElementById("btn-demo-abs").addEventListener("click", function () {
+  disarm();
+  setAbsent(D97.DATA.demoAbsent.slice(), true);
+});
+
+document.getElementById("btn-all-off").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "alloff") {
+    disarm();
+    setAbsent(D97.DATA.staff.map(function (x) { return x.id; }), true);
+    return;
+  }
+  S.armed = "alloff";
+  render();
+  if (!PH.still()) { armTimer = PH.wait(4000, disarm); }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && !(e.target && e.target.closest && e.target.closest("#btn-all-off"))) { disarm(); }
+});
+
+PH.onShow(function () {
+  D97.copyInto(S, D97.readMerged(S));
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+D97.probe = function () {
+  return "present=" + (48 - S.absent.length) + ";absent=" + S.absent.length;
+};
+
+D97.zero = function () {
+  disarm();
+  if (window.PH && PH.keep) { PH.keep("snap", null); }
+  D97.shDel("snap");
+  D97.copyInto(S, D97.freshSnap());
+  render();
+};
+
+D97.inject = function (patch) {
+  D97.copyInto(S, D97.mergeSnap(S, patch));
+  D97.shSet("snap", D97.sanitizeSnap(S));
+  render();
+};
+
+D97.go = function (n) {
+  if (n === 0) { setAbsent([], false); }
+  else if (n === 1) { setAbsent(D97.DATA.demoAbsent.slice(), false); }
+  else { setAbsent(D97.DATA.staff.map(function (x) { return x.id; }), false); }
+};
+
+render();
+</script>
+</body>
+</html>

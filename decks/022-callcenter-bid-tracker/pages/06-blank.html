@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>성능&#183;보안 요구(19~30번): 수치와 검증</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .perf-grid {
+    flex: 1;
+    display: flex;
+    gap: 20px;
+    min-height: 0;
+  }
+  .spec-table-wrap {
+    width: 724px;
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .perf-tbl {
+    width: 100%;
+    height: 100%;
+  }
+  .perf-tbl th {
+    background: var(--w-chrome);
+    color: var(--w-chrome-ink);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
+    padding: 12px 12px;
+  }
+  .perf-tbl td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--w-line);
+    font-size: 18px;
+    vertical-align: middle;
+  }
+  .perf-tbl tbody tr {
+    cursor: pointer;
+    background: var(--w-surface);
+  }
+  .perf-tbl tbody tr.is-on {
+    background: var(--w-accent-soft);
+  }
+  .perf-tbl tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .row-pick-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    font-family: var(--w-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-accent);
+  }
+
+  .verify-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .load-card {
+    background: var(--w-chrome);
+    color: var(--w-chrome-ink);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .load-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .load-btn {
+    flex: 1;
+    padding: 7px 6px;
+    background: var(--w-chrome-card);
+    color: var(--w-chrome-sub);
+    border: 1px solid var(--w-chrome-line);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .load-btn.is-on {
+    background: var(--w-accent);
+    color: #FFFFFF;
+    border-color: #60A5FA;
+  }
+  .meter-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .meter-bar {
+    height: 14px;
+    background: #334155;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    transform-origin: left center;
+    transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .method-card {
+    flex: 1;
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-left: 5px solid var(--w-accent);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .m-item {
+    border-top: 1px solid var(--w-line);
+    padding-top: 8px;
+  }
+  .m-k {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-accent);
+    margin-bottom: 3px;
+  }
+  .m-v {
+    font-size: 18px;
+    color: var(--w-ink2);
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<header class="top-bar">
+  <div class="top-left">
+    <span class="doc-tag top-meta">RFP-2026-CS-047</span>
+    <span class="top-crumb top-meta">청솔군청 통합 민원 콜센터</span>
+    <span class="top-sec">6. 성능·보안 요구 (19~30번)</span>
+  </div>
+  <div class="top-right">
+    <button type="button" class="top-jump" data-goto="3">요구 추적표(3장)</button>
+    <span class="top-page top-meta">06 / 13</span>
+  </div>
+</header>
+
+<main class="sheet">
+  <div class="sheet-head">
+    <h1 class="sheet-title">동시 60통화 응답 0.8초 이내, 부하 시험과 암호화 검증 절차를 함께 냅니다</h1>
+    <span class="st-badge st-met">19~30번 12/12 충족</span>
+  </div>
+
+  <section class="perf-grid">
+    <div class="spec-table-wrap">
+      <table class="perf-tbl">
+        <thead>
+          <tr>
+            <th style="width:148px">요구번호</th>
+            <th style="width:186px">항목</th>
+            <th style="width:180px">발주 목표</th>
+            <th>제안 설계 기준</th>
+          </tr>
+        </thead>
+        <tbody id="perf-tbody"></tbody>
+      </table>
+    </div>
+
+    <aside class="verify-pane">
+      <div class="load-card">
+        <div style="font-size:18px;font-weight:700;color:var(--w-chrome-code)">동시 통화 부하 계측 모의 (목표 2.0초 이내)</div>
+        <div class="load-btns" id="load-btns">
+          <button type="button" class="load-btn" data-load="0">평시 15통</button>
+          <button type="button" class="load-btn" data-load="1">집중 40통</button>
+          <button type="button" class="load-btn is-on" data-load="2">폭주 60통</button>
+        </div>
+        <div class="meter-row">
+          <div class="meter-top"><span>상담 팝업 응답 (P95)</span><span class="mono" id="val-resp" style="color:#7DD3FC">0.78초</span></div>
+          <div class="meter-bar"><div class="meter-fill" id="bar-resp" style="background:#38BDF8;transform:scaleX(0.39)"></div></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-top"><span>서버 CPU 점유율</span><span class="mono" id="val-cpu" style="color:#FCD34D">72%</span></div>
+          <div class="meter-bar"><div class="meter-fill" id="bar-cpu" style="background:#F59E0B;transform:scaleX(0.72)"></div></div>
+        </div>
+        <div id="load-note" style="font-size:18px;color:var(--w-chrome-sub)"></div>
+      </div>
+
+      <article class="method-card">
+        <div style="font-size:20px;font-weight:700;color:var(--w-ink)" id="m-head">REQ-021~022 · 팝업·이력 응답 속도</div>
+        <div class="m-item">
+          <div class="m-k">검증 방법 (어떻게 재는가)</div>
+          <div class="m-v" id="m-method"></div>
+        </div>
+        <div class="m-item">
+          <div class="m-k">합격 판정 기준</div>
+          <div class="m-v" id="m-pass"></div>
+        </div>
+        <div class="m-item">
+          <div class="m-k">제출 산출물</div>
+          <div class="m-v" style="font-weight:700;color:var(--w-ink)" id="m-doc"></div>
+        </div>
+      </article>
+    </aside>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { row: 1, load: 2 };
+
+function render() {
+  var tb = document.getElementById("perf-tbody"), html = "", i, p;
+  for (i = 0; i < D22.PERF.length; i++) {
+    p = D22.PERF[i];
+    html += '<tr class="' + (i === S.row ? "is-on" : "") + '" data-row="' + i + '">' +
+      '<td><button type="button" class="row-pick-btn" data-row="' + i + '">' + p.reqs + '</button></td>' +
+      '<td style="font-weight:700">' + p.item + '</td>' +
+      '<td>' + p.target + '</td>' +
+      '<td style="font-weight:700;color:var(--w-met)">' + p.spec + '</td></tr>';
+  }
+  tb.innerHTML = html;
+
+  var cur = D22.PERF[S.row] || D22.PERF[0];
+  document.getElementById("m-head").textContent = cur.reqs + " · " + cur.item;
+  document.getElementById("m-method").textContent = cur.method;
+  document.getElementById("m-pass").textContent = cur.pass;
+  document.getElementById("m-doc").textContent = cur.doc;
+
+  var ld = D22.LOADS[S.load] || D22.LOADS[2];
+  var lBtns = document.querySelectorAll("#load-btns .load-btn");
+  for (i = 0; i < lBtns.length; i++) {
+    lBtns[i].classList.toggle("is-on", Number(lBtns[i].getAttribute("data-load")) === S.load);
+  }
+  document.getElementById("val-resp").textContent = ld.resp + "초";
+  document.getElementById("bar-resp").style.transform = "scaleX(" + Math.min(1, Number(ld.resp) / 2.0).toFixed(2) + ")";
+  document.getElementById("val-cpu").textContent = ld.cpu + "%";
+  document.getElementById("bar-cpu").style.transform = "scaleX(" + (ld.cpu / 100).toFixed(2) + ")";
+  document.getElementById("load-note").textContent = ld.note;
+}
+
+document.getElementById("perf-tbody").addEventListener("click", function (e) {
+  var tr = e.target.closest("[data-row]");
+  if (!tr) { return; }
+  S.row = Number(tr.getAttribute("data-row"));
+  render();
+});
+
+document.getElementById("load-btns").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-load]");
+  if (!b) { return; }
+  S.load = Number(b.getAttribute("data-load"));
+  render();
+});
+
+window.go = function (opt) {
+  opt = opt || {};
+  if (opt.row !== undefined) { S.row = Number(opt.row); }
+  if (opt.load !== undefined) { S.load = Number(opt.load); }
+  render();
+};
+
+window.probe = function () {
+  var ld = D22.LOADS[S.load] || D22.LOADS[2];
+  return "row=" + S.row + ";load=" + ld.load + ";resp=" + ld.resp + ";cpu=" + ld.cpu;
+};
+
+render();
+</script>
+</body>
+</html>

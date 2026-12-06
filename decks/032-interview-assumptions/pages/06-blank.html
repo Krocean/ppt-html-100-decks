@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>4주 실험 계획과 중단 기준</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .wk-bar {
+    display: flex;
+    gap: 16px;
+    height: 82px;
+  }
+  .wk-tab {
+    flex: 1 1 0%;
+    height: 78px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: 1.5px solid #CBD5E1;
+    background: var(--nb-sheet);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .wk-tab:hover { border-color: var(--nb-blue); }
+  .wk-tab.is-on {
+    border-color: var(--nb-blue);
+    background: var(--nb-blue-soft);
+    box-shadow: inset 0 -4px 0 var(--nb-blue);
+  }
+  .wk-t1 {
+    font-family: var(--nb-serif);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--nb-ink);
+  }
+  .wk-tab.is-on .wk-t1 { color: var(--nb-blue); }
+  .wk-t2 { font-size: 18px; color: var(--nb-pencil); }
+
+  .exp-grid {
+    margin-top: 16px;
+    display: flex;
+    gap: 24px;
+    height: 456px;
+  }
+  .wk-card {
+    width: 576px;
+    height: 456px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .wk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.5px solid var(--nb-rule);
+    padding-bottom: 8px;
+  }
+  .wk-head h2 {
+    font-family: var(--nb-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--nb-ink);
+  }
+  .wk-list {
+    margin: 12px 0 0 0;
+    padding-left: 20px;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--nb-ink);
+  }
+  .wk-list li { margin-bottom: 6px; }
+  .wk-meta-row {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 5px;
+    background: var(--nb-paper);
+    border: 1px solid #CBD5E1;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .wk-budget {
+    padding: 10px 14px;
+    border-radius: 5px;
+    background: var(--nb-hi);
+    border: 1.5px solid #D97706;
+    font-size: 18px;
+    color: var(--nb-ink);
+  }
+
+  .guard-card {
+    width: 576px;
+    height: 456px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .guard-card h2 {
+    font-family: var(--nb-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--nb-ink);
+    margin-bottom: 10px;
+  }
+  .guard-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .guard-btn {
+    width: 100%;
+    height: 82px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1.5px solid #CBD5E1;
+    background: var(--nb-paper);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .guard-btn:hover { border-color: var(--nb-red); }
+  .guard-btn.is-on {
+    border-color: var(--nb-red);
+    background: var(--nb-red-soft);
+  }
+  .g-title {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nb-ink);
+  }
+  .guard-btn.is-on .g-title { color: var(--nb-red); }
+  .g-sub {
+    display: block;
+    font-size: 18px;
+    color: var(--nb-pencil);
+    margin-top: 2px;
+  }
+  .g-state {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--nb-green-soft);
+    color: var(--nb-green);
+    border: 1px solid #86EFAC;
+  }
+  .guard-btn.is-on .g-state {
+    background: var(--nb-red);
+    color: #FFFFFF;
+    border-color: var(--nb-red);
+  }
+
+  .exp-status {
+    height: 108px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    background: var(--nb-green-soft);
+    border: 1.5px solid #86EFAC;
+    color: var(--nb-green);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .exp-status.is-stop {
+    background: var(--nb-red-soft);
+    border-color: var(--nb-red);
+    color: var(--nb-red);
+  }
+  .exp-st-head {
+    font-family: var(--nb-serif);
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .exp-st-body {
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--nb-ink);
+  }
+</style>
+</head>
+<body>
+<div class="nb-shell">
+  <div class="nb-margin-rule"></div>
+  <div class="nb-hole h1"></div>
+  <div class="nb-hole h2"></div>
+  <div class="nb-hole h3"></div>
+
+  <header class="nb-head">
+    <div class="nb-head-top">
+      <span class="nb-meta">식탁이웃 · 사흘 과제 풀이 공책 · 지원자 박서윤</span>
+      <div class="nb-head-right">
+        <span id="syncPill" class="nb-sync-pill nb-meta">초기 추정 판</span>
+        <span class="nb-meta">6 / 9 · 4주 실험 계획</span>
+      </div>
+    </div>
+    <h1 class="nb-title">4주간 200명만 실험해 재주문 +6%p 미만이면 멈춥니다</h1>
+  </header>
+
+  <main class="nb-stage">
+    <div class="wk-bar" id="wkBar">
+      <button type="button" class="wk-tab" data-wk="1">
+        <span class="wk-t1">1주 차 · 준비</span>
+        <span class="wk-t2">화면·교체 3종 확정</span>
+      </button>
+      <button type="button" class="wk-tab" data-wk="2">
+        <span class="wk-t1">2주 차 · 1차 배송</span>
+        <span class="wk-t2">실험 100 · 대조 100</span>
+      </button>
+      <button type="button" class="wk-tab" data-wk="3">
+        <span class="wk-t1">3주 차 · 2회 차 확인</span>
+        <span class="wk-t2">재주문·실원가 측정</span>
+      </button>
+      <button type="button" class="wk-tab" data-wk="4">
+        <span class="wk-t1">4주 차 · 판정</span>
+        <span class="wk-t2">확대 / 수정 / 중단</span>
+      </button>
+    </div>
+
+    <div class="exp-grid">
+      <section class="nb-card wk-card">
+        <div>
+          <div class="wk-head">
+            <h2 id="wkTitle"></h2>
+            <span id="wkOwner" class="nb-tag nb-tag-blue"></span>
+          </div>
+          <ul id="wkTodos" class="wk-list"></ul>
+          <div id="wkMetrics" class="wk-meta-row"></div>
+        </div>
+        <div class="wk-budget tnum">
+          표본 <b>200명</b>(실험 100 · 대조 100) · 최대 실험비 <b>60만 원</b> 안에서 검증합니다.
+        </div>
+      </section>
+
+      <section class="nb-card guard-card">
+        <div>
+          <h2>언제 멈추나: 중단 기준선 셋 (눌러서 확인)</h2>
+          <div class="guard-list" id="guardList">
+            <button type="button" class="guard-btn" data-g="g1">
+              <span>
+                <span class="g-title">2주 차 재주문 상승이 +6%p 미만</span>
+                <span class="g-sub">즉시 중단 → 3장 장부에서 안 B 전환 검토</span>
+              </span>
+              <span class="g-state" id="gs_g1">통과</span>
+            </button>
+            <button type="button" class="guard-btn" data-g="g2">
+              <span>
+                <span class="g-title">반찬 1종 교체 실원가 0.89만 원 초과</span>
+                <span class="g-sub">교체 품목 2종 축소 또는 안 C 전환 검토</span>
+              </span>
+              <span class="g-state" id="gs_g2">통과</span>
+            </button>
+            <button type="button" class="guard-btn" data-g="g3">
+              <span>
+                <span class="g-title">교체 관련 고객 문의가 평소 2배 초과</span>
+                <span class="g-sub">안내 문구 단순화 후 1주 연장, 미개선 시 중단</span>
+              </span>
+              <span class="g-state" id="gs_g3">통과</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="expStatus" class="exp-status">
+          <div id="expStHead" class="exp-st-head">정상 진행: 기준선 모두 통과</div>
+          <div id="expStBody" class="exp-st-body">4주 뒤 실험 결과를 바탕으로 전체 신규 고객으로 확대합니다.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="nb-foot">
+    <div class="nb-foot-left">
+      <button type="button" id="resetGuards" class="nb-btn-ghost">중단 기준 초기화</button>
+      <button type="button" id="toLedger6" class="nb-btn-ghost" data-goto="3">← 3장 가정 장부로</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var WEEKS = {
+  1: {
+    title: "1주 차 · 평가 화면과 교체 반찬 3종 준비",
+    owner: "기획 · 개발 · 조리",
+    todos: [
+      "단추 3개 10초 평가 화면과 2회 차 자동 교체 태그를 개발합니다.",
+      "조리실과 상의해 소분 부담이 적은 인기 반찬 3종을 확정합니다.",
+      "신규 가입 순번에 따라 대조군 100명 · 실험군 100명 무작위 배정 규칙을 켭니다."
+    ],
+    metrics: "<b>핵심 확인</b>: 실험군 배정 오류 0건 · 반찬 1종 소분 단가 0.6만 원 이하 사전 확인"
+  },
+  2: {
+    title: "2주 차 · 첫 배송 발송과 D+3 평가 수집",
+    owner: "운영 · 조리",
+    todos: [
+      "대조군과 실험군 200명에게 동일한 첫 주 표준 반찬 5종을 발송합니다.",
+      "실험군 100명에게만 배송 3일 뒤 10초 평가 알림과 무료 교체권을 띄웁니다.",
+      "교체 신청이 들어온 반찬의 발주량과 포장 오차를 매일 저녁 기록합니다."
+    ],
+    metrics: "<b>핵심 확인</b>: D+3 평가 응답률(목표 45% 이상) · 교체 신청 비율 및 고객 문의 건수"
+  },
+  3: {
+    title: "3주 차 · 2회 차 결제와 교체 반찬 수령 확인",
+    owner: "데이터 · 운영",
+    todos: [
+      "실험군과 대조군의 2주 차 자동결제 통과율(재주문율) 격차를 집계합니다.",
+      "교체 반찬 1건당 실제로 든 식재료·포장·오배송 비용을 정산합니다.",
+      "교체권을 쓴 고객과 안 쓴 고객의 해지 사유 차이를 분류합니다."
+    ],
+    metrics: "<b>핵심 확인</b>: 실험군·대조군 2주 차 재주문율 차(+6%p 기준) · 실원가(0.89만 원 기준)"
+  },
+  4: {
+    title: "4주 차 · 확대 · 수정 · 중단 최종 판정",
+    owner: "대표 · 기획 · 데이터",
+    todos: [
+      "3주 차 집계 숫자를 3장 가정 장부에 그대로 넣어 90일 손익을 다시 셈합니다.",
+      "재주문 +6%p 이상이고 실원가가 0.89만 원 아래면 전체 신규 고객으로 확대합니다.",
+      "기준에 못 미치면 미련 없이 중단하고 3장 장부 결과에 따라 안 B로 옮깁니다."
+    ],
+    metrics: "<b>최종 산출물</b>: 실측 숫자 반영 가정 장부 2판 및 90일 추적 대시보드"
+  }
+};
+
+var S = {
+  led: NB.readLedger(false),
+  wk: 1,
+  guards: { g1: false, g2: false, g3: false }
+};
+
+function countAlerts() {
+  return (S.guards.g1 ? 1 : 0) + (S.guards.g2 ? 1 : 0) + (S.guards.g3 ? 1 : 0);
+}
+
+function render() {
+  NB.updateHeaderSync(S.led);
+
+  var tabs = document.querySelectorAll(".wk-tab"), i;
+  for (i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle("is-on", Number(tabs[i].getAttribute("data-wk")) === S.wk);
+  }
+  var w = WEEKS[S.wk];
+  document.getElementById("wkTitle").textContent = w.title;
+  document.getElementById("wkOwner").textContent = w.owner;
+  document.getElementById("wkTodos").innerHTML = w.todos.map(function (t) { return "<li>" + t + "</li>"; }).join("");
+  document.getElementById("wkMetrics").innerHTML = w.metrics;
+
+  var gKeys = ["g1", "g2", "g3"], k, btn, stEl;
+  for (i = 0; i < gKeys.length; i++) {
+    k = gKeys[i];
+    btn = document.querySelector('.guard-btn[data-g="' + k + '"]');
+    stEl = document.getElementById("gs_" + k);
+    btn.classList.toggle("is-on", S.guards[k]);
+    stEl.textContent = S.guards[k] ? "발동" : "통과";
+  }
+
+  var cnt = countAlerts();
+  var box = document.getElementById("expStatus");
+  var head = document.getElementById("expStHead");
+  var body = document.getElementById("expStBody");
+  box.classList.toggle("is-stop", cnt > 0);
+  if (cnt === 0) {
+    head.textContent = "정상 진행: 중단 기준선 모두 통과";
+    body.textContent = "4주 뒤 실험 결과를 바탕으로 전체 신규 고객으로 확대합니다.";
+  } else {
+    head.textContent = "중단·수정 발동 (" + cnt + "건 경고)";
+    if (S.guards.g1) {
+      body.textContent = "즉시 중단: 2주 차 재주문 상승이 +6%p 미만입니다. 3장 장부에서 안 B 전환을 검토합니다.";
+    } else if (S.guards.g2) {
+      body.textContent = "조건 수정: 교체 실원가가 0.89만 원을 넘었습니다. 품목을 2종으로 줄이거나 안 C로 바꿉니다.";
+    } else {
+      body.textContent = "1주 보완: 교체 안내 문구를 줄여 고객 문의를 낮춘 뒤 다시 측정합니다.";
+    }
+  }
+}
+
+document.getElementById("wkBar").addEventListener("click", function (e) {
+  var b = e.target && e.target.closest ? e.target.closest(".wk-tab") : null;
+  if (!b) { return; }
+  S.wk = Number(b.getAttribute("data-wk"));
+  render();
+});
+
+document.getElementById("guardList").addEventListener("click", function (e) {
+  var b = e.target && e.target.closest ? e.target.closest(".guard-btn") : null;
+  if (!b) { return; }
+  var g = b.getAttribute("data-g");
+  S.guards[g] = !S.guards[g];
+  render();
+});
+
+document.getElementById("resetGuards").addEventListener("click", function () {
+  S.guards = { g1: false, g2: false, g3: false };
+  render();
+});
+document.getElementById("toLedger6").addEventListener("click", function () { NB.goto(3); });
+
+NB.probe = function () {
+  var cnt = countAlerts();
+  return "wk=" + S.wk + ";alerts=" + cnt + ";mode=" + (cnt > 0 ? "stop" : "go");
+};
+
+NB.zero = function () {
+  NB.shDel("ledger");
+  S.led = NB.makeDefaultLedger();
+  S.wk = 1;
+  S.guards = { g1: false, g2: false, g3: false };
+  render();
+};
+
+render();
+
+PH.onShow(function () {
+  S.led = NB.readLedger(false);
+  render();
+});
+</script>
+</body>
+</html>

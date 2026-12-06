@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>첫해 비용과 용돈 분담</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.s4-wrap {
+  display: flex;
+  gap: 20px;
+  width: 1208px;
+  height: 576px;
+}
+
+.s4-left {
+  width: 720px;
+  height: 576px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.init-bar {
+  height: 54px;
+  background: var(--d-bg2);
+  border: 1.5px solid var(--d-ink);
+  border-radius: 2px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+}
+
+.init-bar strong {
+  font-family: var(--d-serif);
+  color: var(--d-ink);
+}
+
+.b-table {
+  width: 100%;
+  background: var(--d-paper);
+  border: 1.5px solid var(--d-ink);
+}
+
+.b-table th {
+  height: 38px;
+  background: var(--d-bg2);
+  border-bottom: 1.5px solid var(--d-ink);
+  padding: 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--d-ink2);
+}
+
+.b-table th.r, .b-table td.r { text-align: right; }
+.b-table th.c, .b-table td.c { text-align: center; }
+
+.b-table td {
+  height: 52px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--d-rule);
+  font-size: 18px;
+  vertical-align: middle;
+}
+
+.b-table tr:last-child td { border-bottom: none; }
+
+.b-table .step-val {
+  min-width: 102px;
+}
+
+.b-table.is-daughter th {
+  background: var(--d-stamp-soft);
+  color: var(--d-stamp-ink);
+}
+
+.tot-bar {
+  height: 60px;
+  background: var(--d-paper);
+  border: 2px solid var(--d-ink);
+  border-radius: 2px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+}
+
+.tot-grand {
+  font-family: var(--d-serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--d-ink);
+}
+
+/* 오른쪽 결과 판 */
+.s4-right {
+  width: 468px;
+  height: 576px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kpi-card {
+  width: 468px;
+  height: 138px;
+  background: var(--d-paper);
+  border: 2px solid var(--d-ink);
+  border-radius: 2px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kpi-card.is-navy { border-color: var(--d-navy); }
+.kpi-card.is-stamp { border-color: var(--d-stamp); }
+
+.kpi-label {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-ink2);
+}
+
+.kpi-num {
+  font-family: var(--d-serif);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.kpi-card.is-navy .kpi-num { color: var(--d-navy); }
+.kpi-card.is-stamp .kpi-num { color: var(--d-stamp); }
+
+.kpi-sub {
+  font-size: 18px;
+  color: var(--d-ink);
+}
+
+.ratio-box {
+  width: 468px;
+  height: 122px;
+  background: var(--d-paper);
+  border: 1.5px solid var(--d-ink);
+  border-radius: 2px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ratio-bar {
+  width: 100%;
+  height: 34px;
+  display: flex;
+  border: 1.5px solid var(--d-ink);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ratio-d {
+  background: var(--d-stamp);
+  height: 100%;
+}
+
+.ratio-p {
+  background: var(--d-navy);
+  height: 100%;
+}
+
+.ratio-legend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.leg-d { color: var(--d-stamp-ink); }
+.leg-p { color: var(--d-navy); }
+
+#zero-msg {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-ok-ink);
+  display: none;
+}
+
+.sync-box {
+  width: 468px;
+  height: 140px;
+  background: var(--d-navy-soft);
+  border: 1.5px solid var(--d-navy);
+  border-radius: 2px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sync-box p {
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--d-navy);
+  font-weight: 500;
+}
+
+.sync-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+</style>
+</head>
+<body>
+<div class="doc-sheet">
+  <header class="doc-head">
+    <div class="doc-head-left">
+      <div class="doc-meta num">가정-2026-제095호 · 4 / 8면 · 첫해 소요 예산 및 분담안</div>
+      <h1 class="doc-title">첫해 비용 168만 원 중 43%를 기안자 용돈과 저축으로 충당합니다</h1>
+    </div>
+    <div class="doc-actions">
+      <button type="button" id="btn-pre-def" class="btn btn-soft">기안자 제안</button>
+      <button type="button" id="btn-pre-max" class="btn btn-soft">최대 비용 시험</button>
+      <button type="button" id="btn-reset" class="btn">처음으로</button>
+    </div>
+  </header>
+
+  <main class="doc-main">
+    <div class="s4-wrap">
+      <section class="s4-left">
+        <div class="init-bar">
+          <span>초기 1회(어림): 책임비 10만 + 용품 16만 + 초기검진 10만</span>
+          <strong class="num">360,000원</strong>
+        </div>
+
+        <table class="b-table">
+          <thead>
+            <tr>
+              <th style="width:248px">매월 반복 비용 (조절 가능)</th>
+              <th class="c" style="width:242px">월 금액</th>
+              <th class="r" style="width:230px">연간 (×12개월)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-repeat"></tbody>
+        </table>
+
+        <table class="b-table is-daughter">
+          <thead>
+            <tr>
+              <th style="width:248px">기안자(딸) 부담 항목</th>
+              <th class="c" style="width:242px">부담액 조절</th>
+              <th class="r" style="width:230px">첫해 충당액</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-daughter"></tbody>
+        </table>
+
+        <div class="tot-bar">
+          <span id="tot-repeat" class="num">월 반복 110,000원 (연 1,320,000원)</span>
+          <span id="tot-grand" class="tot-grand num">총 1,680,000원</span>
+        </div>
+      </section>
+
+      <aside class="s4-right">
+        <div class="kpi-card is-navy">
+          <span class="kpi-label">부모님 월 부담액 (연간 ÷ 12)</span>
+          <span id="out-parent-mo" class="kpi-num num">80,000원</span>
+          <span id="out-parent-sub" class="kpi-sub num">첫해 합계 960,000원 (전체의 57%)</span>
+        </div>
+
+        <div class="kpi-card is-stamp">
+          <span class="kpi-label">기안자(딸) 첫해 총부담액</span>
+          <span id="out-daughter-tot" class="kpi-num num">720,000원</span>
+          <span id="out-daughter-sub" class="kpi-sub num">전체의 43% (저축 36만 + 월 3만 × 12)</span>
+        </div>
+
+        <div class="ratio-box">
+          <div class="ratio-legend">
+            <span id="leg-d" class="leg-d num">기안자 43%</span>
+            <span id="leg-p" class="leg-p num">부모님 57%</span>
+          </div>
+          <div class="ratio-bar">
+            <div id="bar-d" class="ratio-d" style="width:43%"></div>
+            <div id="bar-p" class="ratio-p" style="width:57%"></div>
+          </div>
+          <div id="zero-msg">기안자 부담으로 첫해 비용 전액 충당 가능</div>
+        </div>
+
+        <div class="sync-box">
+          <p>여기서 고친 '용돈 분담'과 '의료 비상금'은 7장 각서(제2조·제5조)에 자동 반영됩니다.</p>
+          <div class="sync-foot">
+            <button type="button" class="btn btn-navy" data-goto="7">7장 각서 확인 →</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="doc-foot">
+    <span class="doc-foot-note">※ 본 비용은 소·중형 성견 기준 지어낸 어림 견적이며, 위 단추로 직접 조정할 수 있습니다.</span>
+    <span class="doc-decor">210㎜×297㎜(백상지 80g/㎡)</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  budget: D95.clone(D95.DEFAULT_BUDGET),
+  armed: ""
+};
+
+var tbodyRepeat = document.getElementById("tbody-repeat");
+var tbodyDaughter = document.getElementById("tbody-daughter");
+var totRepeat = document.getElementById("tot-repeat");
+var totGrand = document.getElementById("tot-grand");
+var outParentMo = document.getElementById("out-parent-mo");
+var outParentSub = document.getElementById("out-parent-sub");
+var outDaughterTot = document.getElementById("out-daughter-tot");
+var outDaughterSub = document.getElementById("out-daughter-sub");
+var legD = document.getElementById("leg-d");
+var legP = document.getElementById("leg-p");
+var barD = document.getElementById("bar-d");
+var barP = document.getElementById("bar-p");
+var zeroMsg = document.getElementById("zero-msg");
+var btnReset = document.getElementById("btn-reset");
+
+function loadState() {
+  var kept = PH.kept("budget", null);
+  var sh = D95.shGet("budget", null);
+  var raw = kept || sh || D95.DEFAULT_BUDGET;
+  S.budget = Object.assign({}, D95.DEFAULT_BUDGET, raw);
+}
+
+function saveState() {
+  PH.keep("budget", S.budget);
+  D95.shSet("budget", S.budget);
+}
+
+function rowHtml(m) {
+  var val = S.budget[m.key];
+  var dnDis = val <= m.min ? " disabled" : "";
+  var upDis = val >= m.max ? " disabled" : "";
+  var rightText = m.key === "savings" ? (D95.fmt(val) + "원") : (D95.fmt(val * 12) + "원");
+  return (
+    '<tr id="b-' + m.key + '">' +
+      '<td>' + m.label + '</td>' +
+      '<td class="c">' +
+        '<div class="stepper">' +
+          '<button type="button" class="step-dn" data-key="' + m.key + '" data-dir="-1"' + dnDis + '>−</button>' +
+          '<span class="step-val num">' + D95.fmt(val) + '원</span>' +
+          '<button type="button" class="step-up" data-key="' + m.key + '" data-dir="1"' + upDis + '>+</button>' +
+        '</div>' +
+      '</td>' +
+      '<td class="r num"><strong>' + rightText + '</strong></td>' +
+    '</tr>'
+  );
+}
+
+function render() {
+  var rHtml = "", dHtml = "";
+  for (var i = 0; i < D95.DATA.budgetMeta.length; i++) {
+    var m = D95.DATA.budgetMeta[i];
+    if (m.kind === "repeat") { rHtml += rowHtml(m); }
+    else { dHtml += rowHtml(m); }
+  }
+  tbodyRepeat.innerHTML = rHtml;
+  tbodyDaughter.innerHTML = dHtml;
+
+  var c = D95.calcBudget(S.budget);
+  totRepeat.textContent = "월 반복 " + D95.fmt(c.monthlyTotal) + "원 (연 " + D95.fmt(c.yearRepeat) + "원)";
+  totGrand.textContent = "첫해 총 " + D95.fmt(c.grandTotal) + "원";
+
+  outParentMo.textContent = D95.fmt(c.parentMonthly) + "원";
+  outParentSub.textContent = "첫해 합계 " + D95.fmt(c.parentTotal) + "원 (전체의 " + c.parentPct + "%)";
+
+  outDaughterTot.textContent = D95.fmt(c.daughterTotal) + "원";
+  outDaughterSub.textContent = "전체의 " + c.daughterPct + "% (저축 " + Math.round(S.budget.savings / 10000) + "만 + 월 " + D95.fmt(S.budget.allowance) + "원)";
+
+  legD.textContent = "기안자 " + c.daughterPct + "%";
+  legP.textContent = "부모님 " + c.parentPct + "%";
+  barD.style.width = c.daughterPct + "%";
+  barP.style.width = c.parentPct + "%";
+  zeroMsg.style.display = c.parentTotal === 0 ? "block" : "none";
+
+  btnReset.classList.toggle("btn-armed", S.armed === "reset");
+  btnReset.textContent = S.armed === "reset" ? "한 번 더 누르면 초기화" : "처음으로";
+}
+
+function adjust(key, dir) {
+  var meta = null;
+  for (var i = 0; i < D95.DATA.budgetMeta.length; i++) {
+    if (D95.DATA.budgetMeta[i].key === key) { meta = D95.DATA.budgetMeta[i]; break; }
+  }
+  if (!meta) { return; }
+  var next = S.budget[key] + dir * meta.step;
+  next = Math.max(meta.min, Math.min(meta.max, next));
+  S.budget[key] = next;
+  saveState();
+  render();
+}
+
+document.querySelector(".s4-left").addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-key]");
+  if (!btn) { return; }
+  adjust(btn.getAttribute("data-key"), Number(btn.getAttribute("data-dir")));
+});
+
+document.getElementById("btn-pre-def").addEventListener("click", function () {
+  S.budget = D95.clone(D95.DEFAULT_BUDGET);
+  saveState();
+  render();
+});
+
+document.getElementById("btn-pre-max").addEventListener("click", function () {
+  S.budget = { food: 90000, hygiene: 60000, prev: 30000, med: 100000, allowance: 30000, savings: 360000 };
+  saveState();
+  render();
+});
+
+function disarm() {
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+btnReset.addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "reset") {
+    S.budget = D95.clone(D95.DEFAULT_BUDGET);
+    S.armed = "";
+    PH.keep("budget", null);
+    D95.shSet("budget", S.budget);
+    render();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target.closest || !e.target.closest("#btn-reset"))) {
+    disarm();
+  }
+});
+
+D95.setBudget = function (obj) {
+  S.budget = Object.assign({}, D95.DEFAULT_BUDGET, obj || {});
+  saveState();
+  render();
+};
+
+D95.probe = function () {
+  var c = D95.calcBudget(S.budget);
+  return "total=" + c.grandTotal + ";d=" + c.daughterTotal + ";p=" + c.parentTotal + ";pm=" + c.parentMonthly + ";dp=" + c.daughterPct;
+};
+
+D95.zero = function () {
+  S.budget = D95.clone(D95.DEFAULT_BUDGET);
+  S.armed = "";
+  PH.keep("budget", null);
+  D95.clearAllShared();
+  render();
+};
+
+loadState();
+render();
+
+PH.onShow(function () {
+  loadState();
+  render();
+});
+
+PH.onHide(function () {
+  if (S.armed) { S.armed = ""; render(); }
+});
+</script>
+</body>
+</html>

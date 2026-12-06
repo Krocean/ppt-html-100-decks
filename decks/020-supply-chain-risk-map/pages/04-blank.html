@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>짚어서 꺼 보기: 끊기는 길과 품절까지 남은 날</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-grid { display: flex; gap: 16px; height: 552px; }
+  .s4-map { width: 840px; height: 552px; flex: 0 0 840px; }
+  .s4-side { width: 352px; height: 552px; flex: 0 0 352px; display: flex; flex-direction: column; gap: 10px; }
+
+  .verdict { height: 246px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; }
+  .verdict.is-alert-box { background: var(--m-alert-soft); border-color: var(--m-alert); }
+  .v-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .v-name { font-size: 20px; font-weight: 700; color: var(--m-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-kpi { display: flex; align-items: baseline; gap: 12px; margin: 4px 0; }
+  .v-days { font-size: 44px; font-weight: 700; line-height: 1.05; color: var(--m-alert); }
+  .v-days.is-ok { font-size: 26px; color: var(--m-route); }
+  .v-stop { font-size: 22px; font-weight: 700; color: var(--m-ink); }
+  .v-meta { font-size: 18px; color: var(--m-ink2); line-height: 1.35; }
+  .v-prods { font-size: 18px; color: var(--m-ink); line-height: 1.35; padding-top: 6px; border-top: 1px solid var(--m-line-soft); overflow: hidden; max-height: 54px; }
+
+  .qbox { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; height: 138px; }
+  .qgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .qpick { height: 38px; padding: 0 8px; font-size: 18px; justify-content: center; letter-spacing: -0.04em; }
+  .qclear { width: 100%; height: 34px; font-size: 18px; }
+
+  .logbox { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .log-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background: var(--m-surface2); border-bottom: 1px solid var(--m-line-soft); }
+  .log-clear { height: 30px; padding: 0 10px; font-size: 18px; }
+  .log-body { padding: 4px 10px; flex: 1 1 auto; overflow: hidden; }
+  .log-empty { padding: 18px 4px; color: var(--m-muted); font-size: 18px; }
+  .log-tbl td { padding: 4px 6px; font-size: 18px; cursor: pointer; }
+  .log-tbl tr:hover td { background: var(--m-surface2); }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="map-eyebrow">한끼연구소 · 2026 4분기 리스크 위원회 · 도엽 HK-2026-Q4</span>
+      <span class="map-eyebrow tnum">04 / 07</span>
+    </div>
+    <h1>임원이 짚은 거점 하나를 끄면 끊기는 길과 버티는 날이 바로 나옵니다</h1>
+  </header>
+
+  <main class="stage">
+    <div class="s4-grid">
+      <div class="map-frame s4-map">
+        <svg id="map4" class="map-svg" aria-label="공급망 차단 시뮬레이션 약도"></svg>
+      </div>
+
+      <aside class="s4-side">
+        <section id="s4-verdict" class="panel verdict">
+          <div class="v-head">
+            <span id="v-name" class="v-name">전 거점 정상 가동</span>
+            <span id="v-rank" class="badge badge-route">23곳 정상</span>
+          </div>
+          <div class="v-kpi">
+            <span id="v-days" class="v-days is-ok tnum">18종 출고 중</span>
+            <span id="v-stop" class="v-stop"></span>
+          </div>
+          <div id="v-meta" class="v-meta">약도에서 거점을 눌러 차단 시험</div>
+          <div id="v-links" class="v-meta">원료·거점 재고 + 하류 완제품 재고 합산</div>
+          <div id="s4-prods" class="v-prods">차단 시 단절 구간과 품절 품목 표시</div>
+        </section>
+
+        <section class="panel qbox">
+          <div class="qgrid">
+            <button type="button" class="btn qpick" data-id="N01">북항수입육 1위</button>
+            <button type="button" class="btn qpick" data-id="N02">충북돈육 3위</button>
+            <button type="button" class="btn qpick" data-id="N18">중부허브 15위</button>
+            <button type="button" class="btn qpick" data-id="N12">청명필름 23위</button>
+          </div>
+          <button type="button" id="btn-clear-off" class="btn qclear" disabled>차단 해제 · 정상 복귀</button>
+        </section>
+
+        <section id="s4-log" class="panel logbox">
+          <div class="log-head">
+            <span id="log-title" class="panel-title">꺼 본 거점 비교</span>
+            <button type="button" id="btn-reset-log" class="btn log-clear">비우기</button>
+          </div>
+          <div id="log-body" class="log-body"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="ftr">
+    <span class="map-footnote">규칙: 거점 차단 시 하류 납품 길 연쇄 단절 · 버티는 날 = 거점 재고 + 하류 재고</span>
+    <span class="map-footnote">거점 클릭: 차단 / 재클릭: 해제</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  off: "",
+  tested: [],
+  armed: false
+};
+
+(function () {
+  var saved = PH.kept("tested", []);
+  if (Array.isArray(saved)) {
+    S.tested = saved.filter(function (id) { return !!D20.byId(id); }).slice(0, 6);
+  }
+  D20.shSet("tested", S.tested);
+}());
+
+var mapSvg = document.getElementById("map4");
+var mapObj = D20.renderMap(mapSvg, { width: 840, height: 552, labels: true });
+var lastOff = "";
+
+function saveTested() {
+  PH.keep("tested", S.tested.length ? S.tested : null);
+  D20.shSet("tested", S.tested);
+}
+
+function toggleNode(id) {
+  if (!D20.byId(id)) { return; }
+  S.armed = false;
+  if (S.off === id) {
+    S.off = "";
+  } else {
+    S.off = id;
+    S.tested = [id].concat(S.tested.filter(function (x) { return x !== id; })).slice(0, 6);
+    saveTested();
+  }
+  render();
+}
+
+function clearOff() {
+  S.armed = false;
+  S.off = "";
+  render();
+}
+
+function disarm() {
+  if (!S.armed) { return; }
+  S.armed = false;
+  render();
+}
+
+function resetLog() {
+  if (!S.tested.length && !S.off) { return; }
+  if (!S.armed) {
+    S.armed = true;
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+    return;
+  }
+  S.armed = false;
+  S.off = "";
+  S.tested = [];
+  saveTested();
+  render();
+}
+
+function render() {
+  var sim = S.off ? D20.simulate(S.off, []) : null;
+  var replay = (S.off !== lastOff) && !!S.off && !PH.still();
+  lastOff = S.off;
+
+  /* 간선 갱신 */
+  D20.EDGES.forEach(function (e) {
+    var el = mapObj.edgeEls[e.id];
+    el.setAttribute("class", "edge");
+  });
+  if (replay) { void mapSvg.getBoundingClientRect(); }
+
+  if (sim) {
+    D20.EDGES.forEach(function (e) {
+      var el = mapObj.edgeEls[e.id];
+      var w = sim.edgeWave[e.id];
+      if (w) {
+        var wc = w >= 4 ? " w4" : (w === 3 ? " w3" : (w === 2 ? " w2" : ""));
+        el.setAttribute("class", "edge is-broken" + wc);
+      } else {
+        el.setAttribute("class", "edge is-dim");
+      }
+    });
+  }
+
+  /* 거점 갱신 */
+  D20.NODES.forEach(function (n) {
+    var g = mapObj.nodeEls[n.id];
+    if (!sim) {
+      g.setAttribute("class", "mnode");
+    } else if (n.id === S.off) {
+      g.setAttribute("class", "mnode is-off");
+    } else if (sim.affectedNodes.indexOf(n.id) >= 0) {
+      g.setAttribute("class", "mnode is-hit");
+    } else {
+      g.setAttribute("class", "mnode is-dim");
+    }
+  });
+
+  /* 판정 카드 */
+  var box = document.getElementById("s4-verdict");
+  var vName = document.getElementById("v-name");
+  var vRank = document.getElementById("v-rank");
+  var vDays = document.getElementById("v-days");
+  var vStop = document.getElementById("v-stop");
+  var vMeta = document.getElementById("v-meta");
+  var vLinks = document.getElementById("v-links");
+  var vProds = document.getElementById("s4-prods");
+
+  if (!sim) {
+    box.className = "panel verdict";
+    vName.textContent = "전 거점 정상 가동";
+    vRank.className = "badge badge-route";
+    vRank.textContent = "23곳 정상";
+    vDays.className = "v-days is-ok tnum";
+    vDays.textContent = "18종 출고 중";
+    vStop.textContent = "";
+    vMeta.textContent = "약도에서 거점을 눌러 차단 시험";
+    vLinks.textContent = "원료·거점 재고 + 하류 완제품 재고 합산";
+    vProds.textContent = "차단 시 단절 구간과 품절 품목 표시";
+  } else {
+    box.className = "panel verdict is-alert-box";
+    vName.textContent = sim.node.name;
+    vRank.className = "badge " + (sim.days <= 6 ? "badge-alert" : "badge-warn");
+    vRank.textContent = "격자 " + sim.node.gridRank + "위";
+    vDays.className = "v-days tnum";
+    vDays.textContent = sim.days + "일 뒤";
+    vStop.textContent = "제품 " + sim.stoppedCount + "종 품절";
+    vMeta.textContent = "재고 " + sim.node.rawDays + "일 + 하류 " + sim.node.finDays + "일 · 일손실 " + sim.loss + "백만 원";
+    vLinks.textContent = "단절 길 " + sim.brokenEdges.length + "개 · 영향 거점 " + sim.affectedNodes.length + "곳";
+    vProds.textContent = D20.formatProducts(sim.stoppedProducts, 3);
+  }
+
+  /* 빠른 시연 단추 */
+  var qbs = document.querySelectorAll(".qpick");
+  for (var i = 0; i < qbs.length; i++) {
+    D20.setCls(qbs[i], "is-alert", qbs[i].getAttribute("data-id") === S.off);
+  }
+  document.getElementById("btn-clear-off").disabled = !S.off;
+
+  /* 비교 기록 표 (최근 3곳 표시) */
+  var logTitle = document.getElementById("log-title");
+  var resetBtn = document.getElementById("btn-reset-log");
+  var logBody = document.getElementById("log-body");
+  logTitle.textContent = S.tested.length ? ("꺼 본 거점 비교 (" + S.tested.length + "곳)") : "꺼 본 거점 비교";
+  resetBtn.textContent = S.armed ? "한 번 더" : "비우기";
+  D20.setCls(resetBtn, "is-alert", S.armed);
+  resetBtn.disabled = !S.tested.length && !S.off;
+
+  if (!S.tested.length) {
+    logBody.innerHTML = "<div class=\"log-empty\">거점을 끄면 비교 기록이 쌓입니다</div>";
+  } else {
+    var rows = S.tested.slice(0, 3).map(function (id) {
+      var n = D20.byId(id);
+      var cls = id === S.off ? "is-row-alert" : "";
+      return "<tr class=\"" + cls + "\" data-log-id=\"" + id + "\">" +
+        "<td>" + n.short + "</td>" +
+        "<td class=\"num\">" + n.days + "일</td>" +
+        "<td class=\"num\">" + n.products.length + "종</td>" +
+        "</tr>";
+    }).join("");
+    logBody.innerHTML = "<table class=\"tbl log-tbl\"><tbody>" + rows + "</tbody></table>";
+  }
+}
+
+mapSvg.addEventListener("click", function (e) {
+  var g = D20.up(e.target, "mnode");
+  if (g) { toggleNode(g.getAttribute("data-id")); }
+});
+document.querySelector(".qgrid").addEventListener("click", function (e) {
+  var b = D20.up(e.target, "qpick");
+  if (b) { toggleNode(b.getAttribute("data-id")); }
+});
+document.getElementById("btn-clear-off").addEventListener("click", clearOff);
+document.getElementById("btn-reset-log").addEventListener("click", resetLog);
+document.getElementById("log-body").addEventListener("click", function (e) {
+  var tr = D20.up(e.target, null, "data-log-id");
+  if (tr) { toggleNode(tr.getAttribute("data-log-id")); }
+});
+document.addEventListener("click", function (e) {
+  if (S.armed && !D20.up(e.target, "log-clear")) { S.armed = false; render(); }
+});
+
+PH.onShow(function () { render(); });
+PH.onHide(function () { S.armed = false; });
+
+D20.probe = function () {
+  var sim = S.off ? D20.simulate(S.off, []) : null;
+  return "off=" + S.off +
+    ";days=" + (sim ? sim.days : 0) +
+    ";stopped=" + (sim ? sim.stoppedCount : 0) +
+    ";broken=" + (sim ? sim.brokenEdges.length : 0) +
+    ";log=" + S.tested.length;
+};
+D20.checkAllNodes = function () {
+  var ok = true, i;
+  for (i = 0; i < D20.NODES.length; i++) {
+    D20.tap(".mnode[data-id='" + D20.NODES[i].id + "']");
+    if (document.documentElement.scrollHeight > 720 || document.documentElement.scrollWidth > 1280) {
+      ok = false;
+      break;
+    }
+  }
+  return String(ok);
+};
+D20.go = function (st) {
+  if (st && typeof st.off === "string") { S.off = st.off; }
+  if (st && Array.isArray(st.tested)) { S.tested = st.tested.slice(0, 6); saveTested(); }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

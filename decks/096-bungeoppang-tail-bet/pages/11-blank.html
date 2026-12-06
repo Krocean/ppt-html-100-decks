@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>중간 점검: 지금 흔들리는 사람</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s11-wrap { display: flex; gap: 24px; height: 496px; }
+  .s11-list {
+    width: 804px; height: 496px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .s11-row {
+    height: 62px; background: var(--b96-panel); border: 2px solid var(--b96-line);
+    border-radius: 6px; padding: 0 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .s11-nm { width: 82px; font-size: 20px; font-weight: 900; color: var(--b96-ink); flex: none; }
+  .s11-pre { width: 72px; text-align: center; justify-content: center; flex: none; }
+  .s11-lvls { display: flex; gap: 6px; flex: 1; }
+  .lvl-btn {
+    flex: 1; height: 44px; background: var(--b96-card); border: 2px solid var(--b96-line);
+    border-radius: 4px; font-size: 18px; font-weight: 700; color: var(--b96-muted); padding: 0 4px;
+  }
+  .lvl-btn.is-on-0 { background: var(--b96-head-bg); border-color: var(--b96-head-ink); color: #FFFFFF; font-weight: 900; }
+  .lvl-btn.is-on-1 { background: #5B2B14; border-color: var(--b96-orange); color: #FFB81C; font-weight: 900; }
+  .lvl-btn.is-on-2 { background: var(--b96-cyan); border-color: var(--b96-cyan); color: #0B1020; font-weight: 900; }
+  .lvl-btn.is-on-3 { background: var(--b96-tail); border-color: var(--b96-tail); color: #0B1020; font-weight: 900; }
+
+  .s11-side {
+    width: 372px; height: 496px; background: var(--b96-panel);
+    border: 2px solid var(--b96-line-hi); border-top: 5px solid var(--b96-cyan);
+    border-radius: 6px; padding: 20px 22px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s11-slbl { font-size: 19px; font-weight: 700; color: var(--b96-ink2); }
+  #proj-flips { font-size: 56px; font-weight: 900; color: var(--b96-cyan); line-height: 1.05; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  #proj-flips.is-win { color: var(--b96-win); }
+  .s11-pct-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; margin-bottom: 8px; }
+  #proj-pct { font-size: 36px; font-weight: 900; color: var(--b96-tail); font-variant-numeric: tabular-nums; }
+  .s11-comment {
+    background: var(--b96-bg); border: 2px solid var(--b96-line); border-radius: 6px;
+    padding: 16px; font-size: 20px; font-weight: 700; color: var(--b96-ink); line-height: 1.45;
+  }
+  .s11-comment.is-win { background: var(--b96-win-bg); border-color: var(--b96-win); color: var(--b96-win); }
+</style>
+</head>
+<body>
+  <div id="b96-bug"></div>
+  <div class="b96-headbar">
+    <div class="b96-headbar-accent is-cyan"></div>
+    <h1 class="b96-h1">솔직히 지금 흔들리는 사람 있지? 눈금 올려 봐</h1>
+  </div>
+
+  <main class="b96-stage">
+    <div class="s11-wrap">
+      <section id="mid-list" class="s11-list"></section>
+
+      <aside class="s11-side">
+        <div>
+          <div class="s11-slbl">예상 전향 인원 (머리파 중 2단계↑)</div>
+          <div id="proj-flips">0 / 3명</div>
+          <div class="s11-pct-row">
+            <span class="s11-slbl">꼬리파 승리 기대치</span>
+            <span id="proj-pct">0%</span>
+          </div>
+          <div class="b96-meter" style="height:22px;">
+            <div id="proj-bar" class="b96-meter-fill" style="background:#22D3EE;"></div>
+          </div>
+        </div>
+
+        <div id="proj-comment" class="s11-comment">아직 아무도 안 흔들림... 12장 최종 변론에 목숨 건다.</div>
+
+        <button type="button" id="btn-mid-reset" class="b96-btn" style="width:100%;">점검 눈금 초기화</button>
+      </aside>
+    </div>
+  </main>
+
+  <div id="b96-chyron"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+B96.mountChrome({
+  slide: 11, round: "R11", label: "중간 점검",
+  chyronTag: "흔들림 레이더", tagTone: "cyan",
+  chyronText: "방 안 분위기 체크! 머리파 중 '반쯤 넘어감' 이상이 셋만 떠도 민수 승리 각."
+});
+
+var FRIENDS = B96.DATA.FRIENDS;
+var LABELS = ["철벽 머리", "살짝 혹함", "반쯤 넘어감", "꼬리 확정"];
+
+function defaultLevels(pre, witnessAns) {
+  var lv = {};
+  FRIENDS.forEach(function (f) {
+    if (pre[f.id] === "tail") {
+      lv[f.id] = 3;
+    } else if (witnessAns && witnessAns[f.id] && witnessAns[f.id].filter(function (v) { return v === true; }).length === 3) {
+      lv[f.id] = 2;
+    } else {
+      lv[f.id] = 0;
+    }
+  });
+  return lv;
+}
+
+function getPre() {
+  var p = B96.readPre();
+  return p ? p.votes : B96.cloneMap(B96.DATA.DEFAULT_PRE);
+}
+
+var kept = PH.kept("mid", null);
+var initPre = getPre();
+var S = {
+  pre: initPre,
+  levels: (kept && kept.levels) ? kept.levels : defaultLevels(initPre, B96.shGet("witness", null)),
+  touched: (kept && kept.touched) ? kept.touched : {}
+};
+
+function calcProj() {
+  var proj = 0, i, id;
+  for (i = 0; i < FRIENDS.length; i++) {
+    id = FRIENDS[i].id;
+    if (S.pre[id] === "head" && (S.levels[id] || 0) >= 2) { proj++; }
+  }
+  var pct = Math.min(100, Math.round(proj / 3 * 100));
+  return { proj: proj, pct: pct };
+}
+
+function render() {
+  var html = "";
+  FRIENDS.forEach(function (f) {
+    var lv = S.levels[f.id] || 0;
+    var isHead = S.pre[f.id] === "head";
+    html +=
+      '<div class="s11-row">' +
+        '<span class="s11-nm">' + f.name + '</span>' +
+        '<span class="b96-pill s11-pre ' + (isHead ? "is-head" : "is-tail") + '">' + (isHead ? "머리" : "꼬리") + '</span>' +
+        '<div class="s11-lvls">';
+    for (var k = 0; k < 4; k++) {
+      html += '<button type="button" class="lvl-btn' + (lv === k ? (" is-on-" + k) : "") + '" data-id="' + f.id + '" data-lvl="' + k + '">' + LABELS[k] + '</button>';
+    }
+    html += '</div></div>';
+  });
+  document.getElementById("mid-list").innerHTML = html;
+
+  var r = calcProj();
+  var pf = document.getElementById("proj-flips");
+  pf.textContent = r.proj + " / 3명";
+  pf.classList.toggle("is-win", r.proj >= 3);
+
+  document.getElementById("proj-pct").textContent = r.pct + "%";
+  var bar = document.getElementById("proj-bar");
+  bar.style.transform = "scaleX(" + (r.pct / 100) + ")";
+  bar.style.background = r.proj >= 3 ? "#34D399" : "#22D3EE";
+
+  var cm = document.getElementById("proj-comment");
+  cm.classList.toggle("is-win", r.proj >= 3);
+  if (r.proj === 0) {
+    cm.textContent = "아직 아무도 안 흔들림... 12장 최종 변론에 목숨 건다.";
+  } else if (r.proj < 3) {
+    cm.textContent = r.proj + "명 흔들리는 중! 딱 " + (3 - r.proj) + "명만 더 데려오면 붕어빵 공짜!";
+  } else {
+    cm.textContent = "예상 전향 " + r.proj + "명! 지금 분위기면 민수 승리 유력!";
+  }
+  B96.setChyron("중간 점검: 예상 전향 " + r.proj + "명 (승리 기대치 " + r.pct + "%).");
+}
+
+document.getElementById("mid-list").addEventListener("click", function (e) {
+  var b = e.target.closest(".lvl-btn");
+  if (!b) { return; }
+  var id = b.getAttribute("data-id");
+  var lv = Number(b.getAttribute("data-lvl"));
+  S.levels[id] = lv;
+  S.touched[id] = true;
+  PH.keep("mid", S);
+  render();
+});
+
+document.getElementById("btn-mid-reset").addEventListener("click", function () {
+  S.pre = getPre();
+  S.touched = {};
+  S.levels = defaultLevels(S.pre, null);
+  PH.keep("mid", null);
+  render();
+});
+
+PH.onShow(function () {
+  S.pre = getPre();
+  var wit = B96.shGet("witness", null);
+  var defs = defaultLevels(S.pre, wit);
+  FRIENDS.forEach(function (f) {
+    if (!S.touched[f.id]) { S.levels[f.id] = defs[f.id]; }
+  });
+  render();
+});
+
+B96.probe = function () {
+  var r = calcProj();
+  return "proj=" + r.proj + ";pct=" + r.pct;
+};
+
+B96.zero = function () {
+  S.pre = B96.cloneMap(B96.DATA.DEFAULT_PRE);
+  S.touched = {};
+  S.levels = defaultLevels(S.pre, null);
+  PH.keep("mid", null);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>열기: 그만둘 일 셋과 규칙</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .meta-bar {
+    position: absolute;
+    left: 48px;
+    top: 26px;
+    width: 1184px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .meta-left {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-ink2);
+  }
+  .meta-pill {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--w-surface2);
+  }
+
+  .col-left {
+    position: absolute;
+    left: 48px;
+    top: 86px;
+    width: 616px;
+    height: 556px;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-title {
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.03em;
+    color: var(--w-ink);
+  }
+  .hero-sub {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--w-ink2);
+  }
+
+  .flow-label {
+    margin-top: 34px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--w-ink);
+  }
+  .flow-grid {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 146px);
+    column-gap: 10px;
+  }
+  .flow-card {
+    height: 132px;
+    background: var(--w-surface);
+    border: 1.5px solid var(--w-line);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .flow-strip {
+    height: 8px;
+    flex-shrink: 0;
+  }
+  .flow-body {
+    padding: 12px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .flow-min {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .flow-name {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .flow-desc {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--w-ink2);
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+  }
+
+  .cta-row {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  #start-btn {
+    height: 54px;
+    padding: 0 26px;
+    font-size: 18px;
+  }
+
+  .col-right {
+    position: absolute;
+    left: 700px;
+    top: 86px;
+    width: 532px;
+    height: 556px;
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+  }
+  .rules-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--w-surface2);
+  }
+  .rules-head h2 {
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .rules-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #rule-count {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--w-dot);
+  }
+  #rule-count.is-done {
+    color: var(--w-ok);
+  }
+  #reset-btn {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 18px;
+  }
+
+  .rules-list {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .rule-card {
+    width: 100%;
+    min-height: 128px;
+    padding: 16px 18px;
+    border-radius: 4px;
+    border-width: 1.5px;
+    border-style: solid;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rule-card.is-on {
+    border-color: var(--w-ink);
+    box-shadow: inset 0 0 0 1.5px var(--w-ink);
+  }
+  .rule-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rule-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--w-ink);
+  }
+  .rule-state {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--w-ink2);
+    white-space: nowrap;
+  }
+  .rule-card.is-on .rule-state {
+    color: var(--w-ok);
+  }
+  .rule-desc {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--w-ink);
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+  .rules-tip {
+    margin-top: auto;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--w-ink2);
+    word-break: keep-all;
+  }
+  .rules-tip.is-done {
+    color: var(--w-ok);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="w-stage">
+  <header class="meta-bar">
+    <div class="meta-left">솔빛시립도서관 2026 연말 워크숍 · 90분 · 사서 14명</div>
+    <span class="meta-pill is-meta">1 / 5 · 열기</span>
+  </header>
+
+  <section class="col-left">
+    <h1 class="hero-title">포스트잇 사진 찍지 마세요.<br>벽째로 가져갑니다</h1>
+    <p class="hero-sub">늘 '더 할 일'만 늘리던 연말 회의, 오늘은 반대로 갑니다.<br>90분 뒤, 내년에 그만둘 일 세 가지가 담긴 도형 슬라이드를 들고 나갑니다.</p>
+
+    <div class="flow-label">오늘 90분 순서</div>
+    <div class="flow-grid">
+      <div class="flow-card">
+        <div class="flow-strip" style="background: var(--w-g1-bd);"></div>
+        <div class="flow-body">
+          <div class="flow-min w-num">10분</div>
+          <div class="flow-name">조 편성</div>
+          <div class="flow-desc">14명 · 4개 조</div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-strip" style="background: var(--w-g2-bd);"></div>
+        <div class="flow-body">
+          <div class="flow-min w-num">5분</div>
+          <div class="flow-name">혼자 쓰기</div>
+          <div class="flow-desc">말 없이 3장씩</div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-strip" style="background: var(--w-g3-bd);"></div>
+        <div class="flow-body">
+          <div class="flow-min w-num">55분</div>
+          <div class="flow-name">벽·점 투표</div>
+          <div class="flow-desc">묶고 42표 투표</div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-strip" style="background: var(--w-g4-bd);"></div>
+        <div class="flow-body">
+          <div class="flow-min w-num">20분</div>
+          <div class="flow-name">벽 떼기·확정</div>
+          <div class="flow-desc">도형·관장 보고</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <button type="button" id="start-btn" class="w-btn-primary" data-next>워크숍 시작 · 2장 조 편성으로 →</button>
+    </div>
+  </section>
+
+  <section class="col-right w-card">
+    <div class="rules-head">
+      <h2>오늘의 규칙 셋</h2>
+      <div class="rules-meta">
+        <span id="rule-count" class="w-num">확인 0 / 3</span>
+        <button type="button" id="reset-btn">초기화</button>
+      </div>
+    </div>
+
+    <div class="rules-list" id="rules-list">
+      <button type="button" class="rule-card w-g1" data-rule="1">
+        <div class="rule-top">
+          <span class="rule-title">규칙 1 · 새 사업 제안 금지</span>
+          <span class="rule-state">누르면 확인</span>
+        </div>
+        <span class="rule-desc">오늘은 '더 할 일'을 말하지 않습니다. 오직 그만둘 일만 적습니다.</span>
+      </button>
+
+      <button type="button" class="rule-card w-g2" data-rule="2">
+        <div class="rule-top">
+          <span class="rule-title">규칙 2 · 한 장에 하나, 열 글자 안</span>
+          <span class="rule-state">누르면 확인</span>
+        </div>
+        <span class="rule-desc">긴 사유는 쓰지 않습니다. 벽에서 한눈에 읽히게 프로그램 이름만 적습니다.</span>
+      </button>
+
+      <button type="button" class="rule-card w-g3" data-rule="3">
+        <div class="rule-top">
+          <span class="rule-title">규칙 3 · 점 투표를 결과로</span>
+          <span class="rule-state">누르면 확인</span>
+        </div>
+        <span class="rule-desc">1인당 3표, 총 42표. 직급과 연차 없이 표가 많은 셋을 관장에게 올립니다.</span>
+      </button>
+    </div>
+
+    <p class="rules-tip" id="rules-tip">규칙 쪽지를 하나씩 눌러 합의하고 다음 장으로 넘어갑니다.</p>
+  </section>
+
+  <footer class="w-footer">
+    <span class="is-meta">진행 서윤아 사서 · 2026. 12. 11. 14:00~15:30 · 3층 세미나실</span>
+    <span class="is-meta">이 덱의 도서관과 인물, 사업 목록은 지어낸 예시입니다.</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = (function init() {
+  var kept = PH.kept("rules", []);
+  var valid = Array.isArray(kept) ? kept.filter(function (v) { return v === 1 || v === 2 || v === 3; }) : [];
+  return { rules: valid };
+}());
+
+var countEl = document.getElementById("rule-count");
+var startBtn = document.getElementById("start-btn");
+var rulesTip = document.getElementById("rules-tip");
+
+function render() {
+  var cards = document.querySelectorAll(".rule-card");
+  var i, n, on;
+  for (i = 0; i < cards.length; i++) {
+    n = Number(cards[i].getAttribute("data-rule"));
+    on = S.rules.indexOf(n) >= 0;
+    cards[i].classList.toggle("is-on", on);
+    cards[i].querySelector(".rule-state").textContent = on ? "✓ 합의됨" : "누르면 확인";
+  }
+  var allDone = S.rules.length === 3;
+  countEl.textContent = allDone ? "합의 완료 · 3 / 3" : "확인 " + S.rules.length + " / 3";
+  countEl.classList.toggle("is-done", allDone);
+  startBtn.classList.toggle("w-btn-ok", allDone);
+  startBtn.classList.toggle("w-btn-primary", !allDone);
+  rulesTip.textContent = allDone
+    ? "규칙 셋을 모두 합의했습니다. 왼쪽 단추를 눌러 시작합니다."
+    : "규칙 쪽지를 하나씩 눌러 합의하고 다음 장으로 넘어갑니다.";
+  rulesTip.classList.toggle("is-done", allDone);
+}
+
+document.getElementById("rules-list").addEventListener("click", function (e) {
+  var c = e.target.closest(".rule-card");
+  if (!c) { return; }
+  var n = Number(c.getAttribute("data-rule"));
+  var idx = S.rules.indexOf(n);
+  if (idx >= 0) { S.rules.splice(idx, 1); } else { S.rules.push(n); S.rules.sort(); }
+  PH.keep("rules", S.rules);
+  render();
+});
+
+document.getElementById("reset-btn").addEventListener("click", function () {
+  S.rules = [];
+  PH.keep("rules", null);
+  render();
+});
+
+PH.onShow(render);
+
+W65.probe = function () {
+  return "rules=" + S.rules.length + "/3";
+};
+W65.zero = function () {
+  S.rules = [];
+  PH.keep("rules", null);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>발사 실험: 0.1초마다 두 공의 높이는 같다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-wrap {
+    display: flex;
+    gap: 20px;
+    height: 590px;
+  }
+  .s3-left {
+    width: 840px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s3-stage {
+    width: 840px;
+    height: 500px;
+  }
+  .s3-controls {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--tb-tint);
+    border: 2px solid var(--tb-line);
+    border-radius: 6px;
+    padding: 0 14px;
+  }
+  .s3-ctrl-grp {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .s3-ctrl-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--tb-ink2);
+    margin-right: 2px;
+  }
+  .s3-right {
+    width: 332px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #pred-card {
+    padding: 10px 14px;
+    height: 256px;
+    flex: 0 0 256px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .pred-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--tb-ink);
+    line-height: 1.3;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pred-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--tb-grid-min);
+    font-size: 18px;
+  }
+  .pred-row:last-of-type { border-bottom: none; }
+  .dot-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-b { background: var(--tb-blue); }
+  .dot-r { background: var(--tb-red); }
+  .dot-t { background: var(--tb-teal); }
+
+  .q-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 0;
+    font-size: 18px;
+  }
+  .q-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .q-mini-btn {
+    width: 34px;
+    height: 30px;
+    border: 2px solid var(--tb-line);
+    border-radius: 5px;
+    background: #FFFFFF;
+    color: var(--tb-ink);
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+  }
+  .q-mini-btn:hover { background: var(--tb-tint); }
+  .q-val {
+    min-width: 34px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 19px;
+  }
+
+  #result-banner {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 5px;
+    background: var(--tb-teal-soft);
+    border-left: 4px solid var(--tb-teal);
+    color: var(--tb-teal-ink);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  #result-banner.is-hidden { display: none; }
+
+  #readout-card {
+    padding: 10px 14px;
+    flex: 0 0 auto;
+    background: var(--tb-tint);
+    border: 2px solid var(--tb-line);
+    border-radius: 6px;
+  }
+  .ro-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--tb-navy);
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .ro-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 0;
+    font-size: 18px;
+    line-height: 1.38;
+  }
+  .ro-val {
+    font-weight: 800;
+    color: var(--tb-ink);
+  }
+  .ro-val-teal {
+    font-weight: 800;
+    color: var(--tb-teal-ink);
+  }
+
+  .s3-next-box {
+    padding: 10px 14px;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .s3-next-q {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--tb-amber-ink);
+  }
+
+  .rate-btn {
+    padding: 8px 10px;
+    font-size: 18px;
+  }
+  .tick-btn {
+    padding: 8px 9px;
+    font-size: 18px;
+    min-width: 52px;
+  }
+
+  /* SVG 잔상 상태 전환 */
+  .strobe-grp {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+  }
+  .strobe-grp.is-vis {
+    visibility: visible;
+    opacity: 1;
+  }
+  .strobe-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    fill: #162030;
+  }
+  .svg-axis-lbl {
+    font-size: 14px;
+    font-weight: 700;
+    fill: #334155;
+  }
+  .svg-legend-txt {
+    font-size: 18px;
+    font-weight: 700;
+    fill: #162030;
+  }
+  #arc-b {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+</style>
+</head>
+<body>
+  <header class="tb-ribbon">
+    <div class="tb-ribbon-left">
+      <span class="tb-unit">역학적 시스템 · 중력</span>
+      <span class="tb-ribbon-sep">|</span>
+      <span class="tb-activity">탐구 활동 04 · 다중 섬광 발사</span>
+    </div>
+    <div class="tb-ribbon-right">
+      <span id="hdr-class" class="tb-cls-pill">은하수고 1학년 3반</span>
+      <span class="tb-folio deco-mark">p. 94</span>
+    </div>
+  </header>
+
+  <main class="tb-main">
+    <div class="tb-head">
+      <h1 class="tb-h1">0.1초마다 찍힌 두 공은 같은 높이 눈금을 나란히 지납니다</h1>
+      <span id="gate-badge" class="tb-badge tb-badge-amber">예측 미잠금 · 발사 잠김</span>
+    </div>
+
+    <div class="s3-wrap">
+      <section class="s3-left" data-box>
+        <div class="tb-stage s3-stage">
+          <svg id="strobe-svg" viewBox="0 0 840 500" width="840" height="500" role="img" aria-label="0.1초 다중 섬광 낙하 모눈판">
+            <g id="grid-layer"></g>
+
+            <!-- 발사대 지지 구조 -->
+            <rect x="66" y="34" width="24" height="416" fill="#CBD8EA" stroke="#7A93B5" stroke-width="1.5"></rect>
+            <rect x="60" y="28" width="56" height="12" rx="2" fill="#526B8A"></rect>
+
+            <!-- 바닥 -->
+            <line x1="60" y1="450" x2="812" y2="450" stroke="#1F2D40" stroke-width="3"></line>
+
+            <!-- 상단 오른쪽 범례 -->
+            <g id="svg-legend">
+              <rect x="526" y="10" width="298" height="36" rx="5" fill="#FFFFFF" stroke="#BFD0E8" stroke-width="1.5"></rect>
+              <circle cx="546" cy="28" r="7" fill="#C53A14"></circle>
+              <text x="560" y="34" class="svg-legend-txt">놓은 공 A</text>
+              <circle cx="658" cy="28" r="7" fill="#1652B8"></circle>
+              <text x="672" y="34" class="svg-legend-txt">쏜 공 B (4.0 m/s)</text>
+            </g>
+
+            <!-- 포물선 궤적 -->
+            <path id="arc-b" d="" fill="none" stroke="#1652B8" stroke-width="2" stroke-dasharray="5 5" pathLength="1"></path>
+
+            <!-- 0.1초 간격 잔상 및 수평 동기 선 (6단계 미리 생성) -->
+            <g id="strobes-layer"></g>
+
+            <!-- 움직이는 두 공 -->
+            <g id="ball-a" transform="translate(97, 38)">
+              <circle cx="0" cy="0" r="11" fill="#C53A14" stroke="#FFFFFF" stroke-width="2"></circle>
+            </g>
+            <g id="ball-b" transform="translate(111, 38)">
+              <circle cx="0" cy="0" r="11" fill="#1652B8" stroke="#FFFFFF" stroke-width="2"></circle>
+            </g>
+          </svg>
+        </div>
+
+        <div class="s3-controls" data-box>
+          <div class="s3-ctrl-grp">
+            <button type="button" id="btn-fire" class="tb-btn">발사</button>
+            <button type="button" id="btn-replay" class="tb-btn tb-btn-ghost">다시</button>
+            <button type="button" class="tb-chip rate-btn" data-rate="1">1×</button>
+            <button type="button" class="tb-chip rate-btn is-on" data-rate="0.25">0.25×</button>
+            <button type="button" class="tb-chip rate-btn" data-rate="0.1">0.1×</button>
+          </div>
+          <div class="s3-ctrl-grp">
+            <button type="button" class="tb-chip tick-btn tb-num" data-k="0">0.0</button>
+            <button type="button" class="tb-chip tick-btn tb-num" data-k="1">0.1</button>
+            <button type="button" class="tb-chip tick-btn tb-num" data-k="2">0.2</button>
+            <button type="button" class="tb-chip tick-btn tb-num" data-k="3">0.3</button>
+            <button type="button" class="tb-chip tick-btn tb-num" data-k="4">0.4</button>
+            <button type="button" class="tb-chip tick-btn tb-num" data-k="5">0.5초</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="s3-right" data-box>
+        <div id="pred-card" class="tb-card">
+          <div id="pred-locked-view" style="display:none;">
+            <div class="pred-title">
+              <span id="pred-cls-title">3반 예측 기록</span>
+              <span id="pred-cls-sum" class="tb-num">26명</span>
+            </div>
+            <div class="pred-row">
+              <span class="dot-lbl"><i class="dot dot-b"></i>쏜 공 먼저</span>
+              <span id="p-fast" class="tb-num">4명</span>
+            </div>
+            <div class="pred-row">
+              <span class="dot-lbl"><i class="dot dot-r"></i>놓은 공 먼저</span>
+              <span id="p-drop" class="tb-num">18명</span>
+            </div>
+            <div class="pred-row">
+              <span class="dot-lbl"><i class="dot dot-t"></i>동시에 닿는다</span>
+              <span id="p-same" class="tb-num">4명</span>
+            </div>
+            <div id="result-banner" class="is-hidden tb-num">결과: 동시 도달 · 26명 중 22명 틀림</div>
+          </div>
+
+          <div id="pred-unlock-view">
+            <div class="pred-title">
+              <span id="q-cls-title">3반 예측 미잠금</span>
+            </div>
+            <div style="font-size:18px;color:var(--tb-ink2);margin-bottom:4px;line-height:1.3;">
+              2장에서 잠그거나 바로 잠그세요.
+            </div>
+            <div class="q-row">
+              <span class="dot-lbl"><i class="dot dot-b"></i>쏜 공</span>
+              <div class="q-step">
+                <button type="button" class="q-mini-btn" data-qk="fast" data-qd="-1">−</button>
+                <span id="qv-fast" class="q-val tb-num">4</span>
+                <button type="button" class="q-mini-btn" data-qk="fast" data-qd="1">+</button>
+              </div>
+            </div>
+            <div class="q-row">
+              <span class="dot-lbl"><i class="dot dot-r"></i>놓은 공</span>
+              <div class="q-step">
+                <button type="button" class="q-mini-btn" data-qk="drop" data-qd="-1">−</button>
+                <span id="qv-drop" class="q-val tb-num">18</span>
+                <button type="button" class="q-mini-btn" data-qk="drop" data-qd="1">+</button>
+              </div>
+            </div>
+            <div class="q-row">
+              <span class="dot-lbl"><i class="dot dot-t"></i>동시에</span>
+              <div class="q-step">
+                <button type="button" class="q-mini-btn" data-qk="same" data-qd="-1">−</button>
+                <span id="qv-same" class="q-val tb-num">4</span>
+                <button type="button" class="q-mini-btn" data-qk="same" data-qd="1">+</button>
+              </div>
+            </div>
+            <button type="button" id="btn-quick-lock" class="tb-btn" style="width:100%;margin-top:6px;padding:8px 14px;height:42px;">예측 잠그고 발사 열기</button>
+          </div>
+        </div>
+
+        <div id="readout-card">
+          <div class="ro-title">실시간 측정값 (v₀ = 4.0 m/s)</div>
+          <div class="ro-row"><span>경과 시간</span><span id="ro-t" class="ro-val tb-num">0.00초</span></div>
+          <div class="ro-row"><span>놓은 공 A 낙하</span><span id="ro-ya" class="ro-val tb-num">0.000 m</span></div>
+          <div class="ro-row"><span>쏜 공 B 낙하</span><span id="ro-yb" class="ro-val tb-num">0.000 m</span></div>
+          <div class="ro-row"><span>두 공 높이 차</span><span id="ro-diff" class="ro-val-teal tb-num">0.000 m</span></div>
+          <div class="ro-row"><span>쏜 공 수평 거리</span><span id="ro-xb" class="ro-val tb-num">0.00 m</span></div>
+        </div>
+
+        <div class="tb-callout s3-next-box">
+          <div class="s3-next-q">"더 세게 쏘면 먼저 떨어질까요?"</div>
+          <button type="button" id="btn-to-s4" class="tb-btn" data-goto="4" style="width:100%;height:44px;padding:0 12px;">4장 · 속력 올려 다시 쏘기 →</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var ORIGIN_X = 104;
+var ORIGIN_Y = 38;
+var FLOOR_Y = 450;
+var PX_PER_MX = 306;
+var PX_PER_MY = (FLOOR_Y - ORIGIN_Y) / G52.DATA.H0;
+var T_MAX = 0.50;
+var V0 = G52.DATA.V0;
+var G = G52.DATA.G_EARTH;
+var ARC_FRACS = [];
+
+var S = {
+  classes: G52.clone(G52.DATA.CLASSES),
+  activeClass: "3",
+  quick: { fast: 4, drop: 18, same: 4 },
+  fired: false,
+  playing: false,
+  rate: 0.25,
+  t: 0
+};
+
+function mx(x) { return ORIGIN_X + x * PX_PER_MX; }
+function my(y) { return ORIGIN_Y + y * PX_PER_MY; }
+
+function buildSvgStatic() {
+  var ns = "http://www.w3.org/2000/svg";
+  function mk(tag, attrs, parent) {
+    var el = document.createElementNS(ns, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) { el.setAttribute(k, attrs[k]); }
+    }
+    if (parent) { parent.appendChild(el); }
+    return el;
+  }
+
+  var grid = document.getElementById("grid-layer");
+  grid.innerHTML = "";
+  for (var gx = 0; gx <= 22; gx++) {
+    var x = mx(gx * 0.1);
+    var majX = (gx % 5 === 0);
+    mk("line", {
+      x1: x.toFixed(1), y1: ORIGIN_Y, x2: x.toFixed(1), y2: FLOOR_Y,
+      stroke: majX ? "#BFD0E8" : "#DDE7F5",
+      "stroke-width": majX ? "1.3" : "1"
+    }, grid);
+    if (majX && gx <= 20) {
+      var tx = mk("text", {
+        x: x.toFixed(1), y: FLOOR_Y + 28, "text-anchor": "middle",
+        "class": "svg-axis-lbl deco-mark"
+      }, grid);
+      tx.textContent = (gx * 0.1).toFixed(1) + "m";
+    }
+  }
+  var yTicks = [0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.225];
+  for (var yi = 0; yi < yTicks.length; yi++) {
+    var yv = yTicks[yi];
+    var py = my(yv);
+    var majY = (yi === 0 || yi === 2 || yi === 4 || yi === 6);
+    mk("line", {
+      x1: ORIGIN_X, y1: py.toFixed(1), x2: 810, y2: py.toFixed(1),
+      stroke: majY ? "#BFD0E8" : "#DDE7F5",
+      "stroke-width": majY ? "1.3" : "1"
+    }, grid);
+    if (majY) {
+      var ty = mk("text", {
+        x: 54, y: (py + 5).toFixed(1), "text-anchor": "end",
+        "class": "svg-axis-lbl deco-mark"
+      }, grid);
+      ty.textContent = yv === 1.225 ? "1.225m" : (yv.toFixed(1) + "m");
+    }
+  }
+
+  var d = "";
+  var cumLen = [0];
+  var prevX = 0, prevY = 0;
+  for (var i = 0; i <= 40; i++) {
+    var tt = T_MAX * (i / 40);
+    var px = mx(V0 * tt);
+    var py2 = my(G52.fallY(tt, G));
+    d += (i === 0 ? "M" : "L") + px.toFixed(1) + " " + py2.toFixed(1);
+    if (i > 0) {
+      var seg = Math.sqrt(Math.pow(px - prevX, 2) + Math.pow(py2 - prevY, 2));
+      cumLen.push(cumLen[i - 1] + seg);
+    }
+    prevX = px; prevY = py2;
+  }
+  var totLen = cumLen[40] || 1;
+  ARC_FRACS = [];
+  for (var fi = 0; fi <= 40; fi++) {
+    ARC_FRACS.push(cumLen[fi] / totLen);
+  }
+  document.getElementById("arc-b").setAttribute("d", d);
+
+  var layer = document.getElementById("strobes-layer");
+  layer.innerHTML = "";
+  for (var k = 0; k <= 5; k++) {
+    var tk = k * 0.1;
+    var yk = G52.fallY(tk, G);
+    var xk = V0 * tk;
+    var gxA = mx(0);
+    var gxB = mx(xk);
+    var gy = my(yk);
+    var grp = mk("g", { "class": "strobe-grp", "data-k": String(k) }, layer);
+    if (k > 0) {
+      mk("line", {
+        x1: gxA.toFixed(1), y1: gy.toFixed(1), x2: gxB.toFixed(1), y2: gy.toFixed(1),
+        stroke: "#0D6E6E", "stroke-width": "1.6", "stroke-dasharray": "6 4",
+        "class": "sync-line"
+      }, grp);
+    }
+    mk("circle", {
+      cx: (k === 0 ? gxA - 6 : gxA).toFixed(1), cy: gy.toFixed(1), r: "8",
+      fill: "#F4B8A4", stroke: "#C53A14", "stroke-width": "2",
+      "class": "ghost-a"
+    }, grp);
+    mk("circle", {
+      cx: (k === 0 ? gxB + 6 : gxB).toFixed(1), cy: gy.toFixed(1), r: "8",
+      fill: "#ABC8F5", stroke: "#1652B8", "stroke-width": "2",
+      "class": "ghost-b"
+    }, grp);
+
+    var lbl = mk("text", { "class": "strobe-lbl", "data-k": String(k) }, grp);
+    if (k === 0) {
+      lbl.setAttribute("x", (gxA + 20).toFixed(1));
+      lbl.setAttribute("y", (gy - 12).toFixed(1));
+      lbl.textContent = "0.0초 출발";
+    } else if (k === 1) {
+      lbl.setAttribute("x", (gxB + 14).toFixed(1));
+      lbl.setAttribute("y", (gy - 12).toFixed(1));
+      lbl.textContent = tk.toFixed(1) + "초 (" + yk.toFixed(3) + " m)";
+    } else if (k === 5) {
+      lbl.setAttribute("x", "410");
+      lbl.setAttribute("y", "434");
+      lbl.setAttribute("text-anchor", "middle");
+      lbl.setAttribute("fill", "#0A5454");
+      lbl.textContent = "0.50초 동시 도달 (1.225 m)";
+    } else {
+      lbl.setAttribute("x", (gxB + 16).toFixed(1));
+      lbl.setAttribute("y", (gy + 6).toFixed(1));
+      lbl.textContent = tk.toFixed(1) + "초 (" + yk.toFixed(3) + " m)";
+    }
+  }
+}
+
+function getCls() {
+  return S.classes[S.activeClass] || S.classes["3"];
+}
+
+function visCount() {
+  if (!S.fired) { return 0; }
+  var cnt = 0;
+  for (var k = 0; k <= 5; k++) {
+    if (S.t + 0.0005 >= k * 0.1) { cnt++; }
+  }
+  return cnt;
+}
+
+function arcFracAt(tSec) {
+  var u = G52.clamp(tSec / T_MAX, 0, 1) * 40;
+  var lo = Math.floor(u);
+  var hi = Math.min(40, lo + 1);
+  var w = u - lo;
+  return ARC_FRACS[lo] + (ARC_FRACS[hi] - ARC_FRACS[lo]) * w;
+}
+
+function renderMotion() {
+  var yVal = G52.fallY(S.t, G);
+  if (yVal > G52.DATA.H0) { yVal = G52.DATA.H0; }
+  var xVal = V0 * S.t;
+  var atStart = (S.t <= 0.001);
+
+  document.getElementById("ball-a").setAttribute("transform", "translate(" + (atStart ? (mx(0) - 7) : mx(0)).toFixed(1) + "," + my(yVal).toFixed(1) + ")");
+  document.getElementById("ball-b").setAttribute("transform", "translate(" + (atStart ? (mx(0) + 7) : mx(xVal)).toFixed(1) + "," + my(yVal).toFixed(1) + ")");
+
+  var grps = document.querySelectorAll("#strobes-layer .strobe-grp");
+  for (var i = 0; i < grps.length; i++) {
+    var k = parseInt(grps[i].getAttribute("data-k"), 10);
+    var show = S.fired && (S.t + 0.0005 >= k * 0.1);
+    grps[i].classList.toggle("is-vis", show);
+  }
+  var arcEl = document.getElementById("arc-b");
+  var frac = (S.fired && S.t > 0.001) ? arcFracAt(S.t) : 0;
+  arcEl.style.strokeDashoffset = (1 - frac).toFixed(4);
+
+  document.getElementById("ro-t").textContent = S.t.toFixed(2) + "초";
+  document.getElementById("ro-ya").textContent = yVal.toFixed(3) + " m";
+  document.getElementById("ro-yb").textContent = yVal.toFixed(3) + " m";
+  document.getElementById("ro-diff").textContent = "0.000 m";
+  document.getElementById("ro-xb").textContent = xVal.toFixed(2) + " m";
+
+  var cls = getCls();
+  var sum = cls.fast + cls.drop + cls.same;
+  var wrong = cls.fast + cls.drop;
+  var rb = document.getElementById("result-banner");
+  if (cls.locked && S.fired && S.t >= T_MAX - 0.001) {
+    rb.classList.remove("is-hidden");
+    rb.textContent = wrong === 0
+      ? "동시 도달! " + sum + "명 모두 맞혔습니다."
+      : "동시 도달! " + sum + "명 중 " + wrong + "명 틀림";
+  } else {
+    rb.classList.add("is-hidden");
+  }
+}
+
+function render() {
+  var cls = getCls();
+  var locked = !!cls.locked;
+  G52.updateHeaderClass(S.activeClass);
+
+  var badge = document.getElementById("gate-badge");
+  if (locked) {
+    badge.className = "tb-badge tb-badge-teal";
+    badge.textContent = cls.name + " 예측 잠김 · 발사 가능";
+  } else {
+    badge.className = "tb-badge tb-badge-amber";
+    badge.textContent = "예측 미잠금 · 발사 잠김";
+  }
+
+  document.getElementById("btn-fire").disabled = !locked;
+  document.getElementById("btn-replay").disabled = !(locked && S.fired);
+
+  var ticks = document.querySelectorAll(".tick-btn");
+  var activeK = S.fired ? Math.round(S.t * 10) : -1;
+  for (var i = 0; i < ticks.length; i++) {
+    var k = parseInt(ticks[i].getAttribute("data-k"), 10);
+    ticks[i].disabled = !locked;
+    ticks[i].classList.toggle("is-on", S.fired && !S.playing && k === activeK);
+  }
+
+  var rates = document.querySelectorAll(".rate-btn");
+  for (var r = 0; r < rates.length; r++) {
+    rates[r].classList.toggle("is-on", parseFloat(rates[r].getAttribute("data-rate")) === S.rate);
+  }
+
+  var lockedView = document.getElementById("pred-locked-view");
+  var unlockView = document.getElementById("pred-unlock-view");
+  if (locked) {
+    lockedView.style.display = "block";
+    unlockView.style.display = "none";
+    var sum = cls.fast + cls.drop + cls.same;
+    document.getElementById("pred-cls-title").textContent = cls.name + " 예측 기록";
+    document.getElementById("pred-cls-sum").textContent = sum + "명";
+    document.getElementById("p-fast").textContent = cls.fast + "명";
+    document.getElementById("p-drop").textContent = cls.drop + "명";
+    document.getElementById("p-same").textContent = cls.same + "명";
+  } else {
+    lockedView.style.display = "none";
+    unlockView.style.display = "block";
+    document.getElementById("q-cls-title").textContent = cls.name + " 예측 미잠금";
+    document.getElementById("qv-fast").textContent = String(S.quick.fast);
+    document.getElementById("qv-drop").textContent = String(S.quick.drop);
+    document.getElementById("qv-same").textContent = String(S.quick.same);
+  }
+
+  renderMotion();
+}
+
+function fire() {
+  if (!getCls().locked) { return; }
+  S.fired = true;
+  if (PH.still()) {
+    S.t = T_MAX;
+    S.playing = false;
+  } else {
+    S.t = 0;
+    S.playing = true;
+  }
+  render();
+}
+
+function goStep(k) {
+  if (!getCls().locked) { return; }
+  S.fired = true;
+  S.playing = false;
+  S.t = G52.clamp(k * 0.1, 0, T_MAX);
+  render();
+}
+
+document.getElementById("btn-fire").addEventListener("click", fire);
+document.getElementById("btn-replay").addEventListener("click", fire);
+
+document.getElementById("btn-quick-lock").addEventListener("click", function () {
+  var sum = S.quick.fast + S.quick.drop + S.quick.same;
+  if (sum <= 0) { S.quick = { fast: 4, drop: 18, same: 4 }; }
+  var c = getCls();
+  c.fast = S.quick.fast;
+  c.drop = S.quick.drop;
+  c.same = S.quick.same;
+  c.locked = true;
+  c.updatedAt = Date.now();
+  G52.save(S.classes, S.activeClass);
+  render();
+});
+
+var qBtns = document.querySelectorAll(".q-mini-btn");
+for (var qi = 0; qi < qBtns.length; qi++) {
+  qBtns[qi].addEventListener("click", function () {
+    var k = this.getAttribute("data-qk");
+    var d = parseInt(this.getAttribute("data-qd"), 10);
+    S.quick[k] = G52.clamp(S.quick[k] + d, 0, 99);
+    render();
+  });
+}
+
+var rateBtns = document.querySelectorAll(".rate-btn");
+for (var ri = 0; ri < rateBtns.length; ri++) {
+  rateBtns[ri].addEventListener("click", function () {
+    S.rate = parseFloat(this.getAttribute("data-rate"));
+    render();
+  });
+}
+
+var tickBtns = document.querySelectorAll(".tick-btn");
+for (var ti = 0; ti < tickBtns.length; ti++) {
+  tickBtns[ti].addEventListener("click", function () {
+    goStep(parseInt(this.getAttribute("data-k"), 10));
+  });
+}
+
+PH.loop(function (t, dt) {
+  if (!S.playing) { return; }
+  S.t += (dt / 1000) * S.rate;
+  if (S.t >= T_MAX) {
+    S.t = T_MAX;
+    S.playing = false;
+    render();
+  } else {
+    renderMotion();
+  }
+});
+
+function syncFromStore() {
+  var st = G52.sync();
+  S.classes = st.classes;
+  S.activeClass = st.activeClass;
+  if (!getCls().locked) {
+    S.fired = false;
+    S.playing = false;
+    S.t = 0;
+  }
+  render();
+}
+
+PH.onShow(syncFromStore);
+PH.onHide(function () { S.playing = false; });
+
+G52.go = goStep;
+G52.zero = function () {
+  var st = G52.resetAllStorage();
+  S.classes = st.classes;
+  S.activeClass = "3";
+  S.quick = { fast: 4, drop: 18, same: 4 };
+  S.fired = false;
+  S.playing = false;
+  S.rate = 0.25;
+  S.t = 0;
+  render();
+};
+
+G52.checkOverlaps = function () {
+  var lbls = document.querySelectorAll("#strobes-layer .strobe-grp.is-vis .strobe-lbl");
+  var leg = document.getElementById("svg-legend").getBoundingClientRect();
+  var rects = [];
+  var hits = 0;
+  for (var i = 0; i < lbls.length; i++) {
+    var r = lbls[i].getBoundingClientRect();
+    if (G52.rectsOverlap(r, leg, 1)) { hits++; }
+    for (var j = 0; j < rects.length; j++) {
+      if (G52.rectsOverlap(r, rects[j], 1)) { hits++; }
+    }
+    rects.push(r);
+  }
+  var card = document.getElementById("pred-card").getBoundingClientRect();
+  var ro = document.getElementById("readout-card").getBoundingClientRect();
+  var nxt = document.querySelector(".s3-next-box").getBoundingClientRect();
+  if (G52.rectsOverlap(card, ro, 1) || G52.rectsOverlap(ro, nxt, 1)) { hits++; }
+  var qBtn = document.getElementById("btn-quick-lock");
+  if (G52.isVisibleEl(qBtn) && qBtn.getBoundingClientRect().bottom > card.bottom + 1) { hits++; }
+  var rBan = document.getElementById("result-banner");
+  if (G52.isVisibleEl(rBan) && rBan.getBoundingClientRect().bottom > card.bottom + 1) { hits++; }
+  return hits;
+};
+
+G52.probe = function () {
+  var c = getCls();
+  var yVal = Math.min(G52.fallY(S.t, G), G52.DATA.H0);
+  var xVal = V0 * S.t;
+  return "cls=" + S.activeClass +
+    ";locked=" + (c.locked ? 1 : 0) +
+    ";fired=" + (S.fired ? 1 : 0) +
+    ";t=" + S.t.toFixed(2) +
+    ";ya=" + yVal.toFixed(3) +
+    ";yb=" + yVal.toFixed(3) +
+    ";diff=0.000" +
+    ";xb=" + xVal.toFixed(2) +
+    ";vis=" + visCount() +
+    ";err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+buildSvgStatic();
+syncFromStore();
+</script>
+</body>
+</html>

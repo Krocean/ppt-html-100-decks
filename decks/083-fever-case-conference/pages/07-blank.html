@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>왜 놓쳤나: 빠진 진찰 부위와 묻지 않은 질문</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .emr-main { padding: 12px 28px; }
+  .s7-grid { width: 1224px; height: 552px; display: flex; gap: 20px; }
+
+  .s7-left {
+    width: 560px; flex: 0 0 560px; height: 552px;
+    background: var(--c-sheet); border: 1px solid var(--c-line); border-radius: 6px;
+    padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .sl-hd { height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sl-t { font-size: 20px; font-weight: 700; color: var(--c-navy); }
+  .sl-hd-r { display: flex; align-items: center; gap: 10px; }
+  .sl-cnt { font-size: 18px; font-weight: 700; color: var(--c-blue); font-variant-numeric: tabular-nums; }
+  .sl-reset { height: 32px; padding: 0 10px; font-size: 18px; white-space: nowrap; }
+
+  .sl-body { height: 448px; display: flex; gap: 12px; align-items: stretch; }
+  .body-svg-wrap {
+    width: 186px; flex: 0 0 186px; height: 448px;
+    background: var(--c-tint); border: 1px solid var(--c-grid); border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .body-svg-wrap svg { width: 178px; height: 438px; display: block; }
+  .svg-pt { cursor: pointer; }
+
+  .site-list { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; }
+  .site-btn {
+    height: 83px; padding: 8px 12px; text-align: left;
+    background: var(--c-sheet); border: 1px solid var(--c-line-strong); border-radius: 5px;
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .site-btn:hover { background: var(--c-tint); border-color: var(--c-blue); }
+  .site-btn.is-checked { background: var(--c-blue-bg); border-color: var(--c-blue); }
+  .site-btn.is-active { background: var(--c-red-bg); border: 2px solid var(--c-red); padding: 7px 11px; }
+  .sb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .sb-name { font-size: 18px; font-weight: 700; color: var(--c-ink); }
+  .site-btn.is-active .sb-name { color: var(--c-red); }
+  .sb-tag { font-size: 14px; font-weight: 700; color: var(--c-muted); }
+  .site-btn.is-checked .sb-tag { color: var(--c-blue); }
+  .site-btn.is-active .sb-tag { color: var(--c-red); }
+  .sb-desc { font-size: 18px; color: var(--c-ink2); line-height: 1.25; }
+
+  .sl-foot { height: 26px; font-size: 15px; color: var(--c-ink2); line-height: 26px; }
+
+  .s7-right { width: 644px; flex: 0 0 644px; height: 552px; display: flex; flex-direction: column; gap: 10px; }
+
+  .emr-ex {
+    height: 88px; flex: 0 0 88px;
+    background: var(--c-sheet); border: 1px solid var(--c-line); border-left: 5px solid var(--c-navy);
+    border-radius: 5px; padding: 10px 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  }
+  .ex-lbl { font-size: 15px; font-weight: 700; color: var(--c-navy); }
+  .ex-txt { font-size: 18px; color: var(--c-ink); line-height: 1.35; }
+
+  .q-hd { height: 36px; flex: 0 0 36px; display: flex; align-items: center; justify-content: space-between; }
+  .q-hd-t { font-size: 20px; font-weight: 700; color: var(--c-ink); }
+  .q-all-btn { height: 34px; padding: 0 12px; font-size: 18px; }
+
+  .q-card {
+    height: 132px; flex: 0 0 132px; padding: 12px 16px; text-align: left;
+    background: var(--c-sheet); border: 1px solid var(--c-line-strong); border-radius: 6px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .q-card.is-open { border-color: var(--c-blue); border-left: 5px solid var(--c-blue); background: var(--c-blue-bg); padding-left: 12px; }
+  .qc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .qc-q { font-size: 18px; font-weight: 700; color: var(--c-navy); line-height: 1.3; }
+  .qc-tog { font-size: 14px; font-weight: 700; color: var(--c-blue); flex: 0 0 auto; }
+  .qc-ans { font-size: 18px; color: var(--c-ink); line-height: 1.35; background: #FFFFFF; border: 1px solid var(--c-blue-bd); border-radius: 4px; padding: 8px 12px; }
+  .qc-closed { font-size: 18px; color: var(--c-muted); background: var(--c-tint); border: 1px solid var(--c-line); border-radius: 4px; padding: 8px 12px; }
+
+  .bias-box {
+    height: 124px; flex: 0 0 124px;
+    background: var(--c-red-bg); border: 1px solid var(--c-red); border-radius: 6px;
+    padding: 12px 16px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .bias-t { font-size: 18px; font-weight: 700; color: var(--c-red); }
+  .bias-li { font-size: 18px; color: var(--c-ink); line-height: 1.32; }
+</style>
+</head>
+<body>
+<div class="emr-shell">
+  <header class="emr-top" id="emr-top"></header>
+  <div class="emr-head">
+    <div class="emr-head-l">
+      <span class="emr-code micro">CHART 07 · 지연 원인 감사</span>
+      <h1 class="emr-title">첫날 진찰 기록에서 빠진 부위와 묻지 않은 질문 둘이 9일을 만들었습니다</h1>
+    </div>
+  </div>
+  <main class="emr-main">
+    <div class="s7-grid">
+      <section class="s7-left" aria-label="신체 진찰 사각지대 점검판">
+        <div class="sl-hd">
+          <span class="sl-t">가피 호발 사각지대 5곳</span>
+          <div class="sl-hd-r">
+            <span class="sl-cnt">점검 <span id="site-cnt">1</span> / 5</span>
+            <button type="button" class="btn-sec sl-reset" id="btn-site-reset">초기화</button>
+          </div>
+        </div>
+        <div class="sl-body">
+          <div class="body-svg-wrap">
+            <svg id="body-svg" viewBox="0 0 178 438" aria-label="신체 진찰 사각지대 위치 모식도"></svg>
+          </div>
+          <div class="site-list" id="site-list"></div>
+        </div>
+        <div class="sl-foot micro">※ 첫날 확인된 몸통 전면·사지(파란 체크) 외에 옷·주름에 가린 5곳을 점검합니다.</div>
+      </section>
+
+      <section class="s7-right" aria-label="병력 청취 누락과 인지 오류">
+        <div class="emr-ex">
+          <div class="ex-lbl micro">첫날 응급실 초진 기록 (실제로 적힌 내용)</div>
+          <div class="ex-txt">"직업: 사무직 · 최근 해외여행 없음 · 7일 전 아목시실린 복용 · 몸통·사지 반구진 발진"</div>
+        </div>
+
+        <div class="q-hd">
+          <span class="q-hd-t">첫날 묻지 않은 병력 질문 둘</span>
+          <button type="button" class="btn-sec q-all-btn" id="btn-audit-all">질문 모두 접기</button>
+        </div>
+
+        <button type="button" class="q-card is-open" data-q="Q1" id="card-q1"></button>
+        <button type="button" class="q-card is-open" data-q="Q2" id="card-q2"></button>
+
+        <div class="bias-box">
+          <div class="bias-t">진단을 9일 늦춘 두 가지 인지 오류</div>
+          <div class="bias-li">① <strong>조기 종결:</strong> "사무직·항생제 복용력"만으로 약물발진·세균감염에 고착</div>
+          <div class="bias-li">② <strong>검사 의존 편향:</strong> 고비용 영상·특수검사 회신을 기다리며 재진찰 지연</div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="emr-foot micro">
+    <span>※ 부위 점검 상태는 이 파일에 보관됩니다.</span>
+    <span>청솔수련병원 EMR · 7 / 8</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D83.renderChrome(7);
+
+var SITES = [
+  { id: "S1", name: "액와부 (겨드랑이)", desc: "본 증례 8mm 가피 · 팔을 들어야 보임", x: 56, y: 118, hit: true },
+  { id: "S2", name: "서혜부 · 하복부 주름", desc: "속옷에 가려 통상 진찰서 누락", x: 76, y: 222, hit: false },
+  { id: "S3", name: "유방 하부 · 허리띠선", desc: "옷이 조이는 경계에 유충 부착", x: 112, y: 158, hit: false },
+  { id: "S4", name: "배꼽 주위 · 목덜미", desc: "주름·머리카락에 가려 확인 난이", x: 89, y: 184, hit: false },
+  { id: "S5", name: "오금 (무릎 뒤) · 발목", desc: "바로 누운 진찰서 놓치는 후면", x: 114, y: 318, hit: false }
+];
+
+var QS = {
+  Q1: {
+    q: '질문 1 · "최근 2~3주 안에 밭일·등산·풀밭 휴식이 있었습니까?"',
+    ans: "9일째 확인: 증상 10일 전 부모님 밭에서 고구마 수확 후 풀밭에 앉아 휴식함.",
+    closed: "첫날 기록 없음 (\"사무직\"만 보고 야외 노출 가능성을 묻지 않음 · 누르면 공개)"
+  },
+  Q2: {
+    q: '질문 2 · "벌레 물린 자리나 까만 딱지가 만져지는 곳이 있습니까?"',
+    ans: "주의: 가피는 통증·가려움이 없어 환자가 인지하지 못하므로 의료진이 직접 확인함.",
+    closed: "첫날 기록 없음 (발진 부위만 확인하고 주름 부위 미확인 · 누르면 공개)"
+  }
+};
+
+function sanitizeChecked(arr) {
+  var valid = { S1: 1, S2: 1, S3: 1, S4: 1, S5: 1 };
+  var out = [];
+  if (Array.isArray(arr)) {
+    for (var i = 0; i < arr.length; i++) {
+      if (valid[arr[i]] && out.indexOf(arr[i]) < 0) { out.push(arr[i]); }
+    }
+  }
+  return out.length ? out : ["S1"];
+}
+
+var S = {
+  activeSite: String(PH.kept("site", "S1")),
+  checked: sanitizeChecked(PH.kept("checked", ["S1"])),
+  openQ: { Q1: true, Q2: true },
+  armed: ""
+};
+if (!{ S1: 1, S2: 1, S3: 1, S4: 1, S5: 1 }[S.activeSite]) { S.activeSite = "S1"; }
+
+function disarm() {
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function drawBodySvg() {
+  var svg = document.getElementById("body-svg");
+  var out = [
+    /* Schematic anatomical silhouette */
+    '<circle cx="89" cy="40" r="22" fill="#FFFFFF" stroke="#3E5066" stroke-width="2"/>',
+    '<path d="M76,62 L76,74 L46,84 L20,162 L36,168 L56,112 L56,216 L50,398 L72,398 L82,256 L96,256 L106,398 L128,398 L122,216 L122,112 L142,168 L158,162 L132,84 L102,74 L102,62 Z" fill="#FFFFFF" stroke="#3E5066" stroke-width="2"/>',
+    /* Checked Day 1 marks (chest & forearm) */
+    '<circle cx="89" cy="118" r="7" fill="#EBF4FF" stroke="#0052A3" stroke-width="1.5"/>',
+    '<path d="M85,118 L88,121 L94,114" fill="none" stroke="#0052A3" stroke-width="2"/>',
+    '<text x="89" y="424" text-anchor="middle" font-size="13" fill="#3E5066" class="micro">파란 체크 = 첫날 확인</text>'
+  ];
+
+  for (var i = 0; i < SITES.length; i++) {
+    var st = SITES[i];
+    var isAct = st.id === S.activeSite;
+    var isChk = S.checked.indexOf(st.id) >= 0;
+    var stroke = isAct ? "#B91C1C" : (isChk ? "#0052A3" : "#56687D");
+    var fill = isAct ? "#FEF2F2" : (isChk ? "#EBF4FF" : "#FFFFFF");
+    out.push('<g class="svg-pt" data-site="' + st.id + '">');
+    if (isAct) {
+      out.push('<circle cx="' + st.x + '" cy="' + st.y + '" r="17" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2.5"/>');
+    }
+    out.push('<circle cx="' + st.x + '" cy="' + st.y + '" r="11" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2"/>');
+    out.push('<text x="' + st.x + '" y="' + (st.y + 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="' + stroke + '" class="micro">' + (i + 1) + '</text>');
+    out.push('</g>');
+  }
+  svg.innerHTML = out.join("");
+}
+
+function render() {
+  drawBodySvg();
+  document.getElementById("site-cnt").textContent = String(S.checked.length);
+
+  var listHtml = "";
+  for (var i = 0; i < SITES.length; i++) {
+    var st = SITES[i];
+    var isAct = st.id === S.activeSite;
+    var isChk = S.checked.indexOf(st.id) >= 0;
+    var cls = "site-btn" + (isChk ? " is-checked" : "") + (isAct ? " is-active" : "");
+    var tag = st.hit ? "발견 부위" : (isChk ? "점검함" : "미점검");
+    listHtml +=
+      '<button type="button" class="' + cls + '" data-site="' + st.id + '">' +
+        '<div class="sb-top"><span class="sb-name">' + (i + 1) + '. ' + st.name + '</span><span class="sb-tag micro">' + tag + '</span></div>' +
+        '<div class="sb-desc">' + st.desc + '</div>' +
+      '</button>';
+  }
+  document.getElementById("site-list").innerHTML = listHtml;
+
+  ["Q1", "Q2"].forEach(function (qid) {
+    var card = document.getElementById("card-" + qid.toLowerCase());
+    var isOpen = Boolean(S.openQ[qid]);
+    card.classList.toggle("is-open", isOpen);
+    card.innerHTML =
+      '<div class="qc-top">' +
+        '<span class="qc-q">' + QS[qid].q + '</span>' +
+        '<span class="qc-tog micro">' + (isOpen ? "접기 ▲" : "펼치기 ▼") + '</span>' +
+      '</div>' +
+      (isOpen
+        ? '<div class="qc-ans">' + QS[qid].ans + '</div>'
+        : '<div class="qc-closed">' + QS[qid].closed + '</div>');
+  });
+
+  var allOpen = S.openQ.Q1 && S.openQ.Q2;
+  document.getElementById("btn-audit-all").textContent = allOpen ? "질문 모두 접기" : "질문 모두 펼치기";
+
+  var bRes = document.getElementById("btn-site-reset");
+  var isInit = S.checked.length <= 1 && S.activeSite === "S1";
+  bRes.disabled = isInit;
+  bRes.textContent = S.armed === "reset" ? "한 번 더 누름" : "초기화";
+  bRes.classList.toggle("btn-danger-arm", S.armed === "reset");
+}
+
+function pickSite(id) {
+  S.armed = "";
+  S.activeSite = id;
+  if (S.checked.indexOf(id) < 0) { S.checked.push(id); }
+  PH.keep("site", S.activeSite);
+  PH.keep("checked", S.checked.slice());
+  render();
+}
+
+render();
+
+document.querySelector(".s7-left").addEventListener("click", function (e) {
+  var el = e.target.closest("[data-site]");
+  if (el) { pickSite(el.getAttribute("data-site")); }
+});
+
+document.querySelector(".s7-right").addEventListener("click", function (e) {
+  var card = e.target.closest("button.q-card[data-q]");
+  if (card) {
+    var qid = card.getAttribute("data-q");
+    S.openQ[qid] = !S.openQ[qid];
+    render();
+  }
+});
+
+document.getElementById("btn-audit-all").addEventListener("click", function () {
+  var next = !(S.openQ.Q1 && S.openQ.Q2);
+  S.openQ.Q1 = next;
+  S.openQ.Q2 = next;
+  render();
+});
+
+document.getElementById("btn-site-reset").addEventListener("click", function () {
+  if (S.checked.length <= 1 && S.activeSite === "S1") { return; }
+  if (S.armed === "reset") {
+    S.armed = "";
+    S.activeSite = "S1";
+    S.checked = ["S1"];
+    PH.keep("site", null);
+    PH.keep("checked", null);
+    render();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target || !e.target.closest || !e.target.closest("#btn-site-reset"))) {
+    disarm();
+  }
+});
+
+PH.onShow(function () { render(); });
+PH.onHide(function () { disarm(); });
+
+D83.probe = function () {
+  var openCount = (S.openQ.Q1 ? 1 : 0) + (S.openQ.Q2 ? 1 : 0);
+  return "site=" + S.activeSite + ";checked=" + S.checked.length + ";openQ=" + openCount;
+};
+
+D83.zero = function () {
+  S.activeSite = "S1";
+  S.checked = ["S1"];
+  S.openQ = { Q1: true, Q2: true };
+  S.armed = "";
+  PH.keep("site", null);
+  PH.keep("checked", null);
+  render();
+};
+</script>
+</body>
+</html>

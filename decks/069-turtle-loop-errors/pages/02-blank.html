@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>예측은 손가락으로, 틀린 제안을 환영합니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .rule-main {
+    height: 664px; padding: 18px 40px 20px 40px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .rule-cards {
+    height: 242px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .r-card {
+    background: var(--t-panel); border: 3px solid var(--t-border);
+    border-top-width: 8px; padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .r-card.is-c1 { border-top-color: var(--t-gold); }
+  .r-card.is-c2 { border-top-color: var(--t-mint); }
+  .r-card.is-c3 { border-top-color: var(--t-err); }
+  .r-step { font-size: 18px; font-weight: 900; font-family: var(--t-mono); color: var(--t-gold); }
+  .r-card.is-c2 .r-step { color: var(--t-mint); }
+  .r-card.is-c3 .r-step { color: var(--t-err); }
+  .r-title { margin: 0; font-size: 24px; font-weight: 900; color: var(--t-ink); }
+  .r-desc { margin: 0; font-size: 18px; color: var(--t-muted); line-height: 1.5; word-break: keep-all; }
+
+  .warmup-box {
+    height: 366px; background: var(--t-panel); border: 3px solid var(--t-border);
+    padding: 18px 22px; display: flex; gap: 24px;
+  }
+  .warmup-left {
+    width: 572px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .warmup-q { margin: 0; font-size: 22px; font-weight: 900; color: var(--t-gold); }
+  .warmup-code {
+    background: var(--t-code-bg); border: 3px solid var(--t-border);
+    padding: 14px 18px; font-family: var(--t-mono); font-size: 22px; line-height: 1.45;
+    color: var(--t-ink);
+  }
+  .warmup-code .ln { color: var(--t-dim); margin-right: 14px; }
+  .pick-row { display: flex; gap: 10px; }
+  .rule-pick { flex: 1; height: 48px; font-size: 20px; }
+  .rule-pick.is-on { background: var(--t-gold); border-color: #FEF08A; color: var(--t-code-bg); font-weight: 900; }
+  .reveal-row { display: flex; align-items: center; gap: 10px; }
+  .rule-note { font-size: 18px; color: var(--t-muted); margin-left: 4px; }
+  .rule-note.is-warn { color: var(--t-gold); font-weight: 700; }
+
+  .warmup-right {
+    flex: 1; background: var(--t-code-bg); border: 3px solid var(--t-border);
+    padding: 20px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; text-align: center;
+  }
+  .warmup-right.is-open { border-color: var(--t-mint); }
+  .res-big { font-size: 24px; font-weight: 900; color: var(--t-mint); margin: 0; }
+  .res-sub { font-size: 18px; color: var(--t-gold); font-weight: 700; margin: 0; }
+  .res-wait { font-size: 20px; color: var(--t-muted); margin: 0; line-height: 1.5; }
+  .q-mark {
+    width: 84px; height: 84px; border: 4px solid var(--t-border); background: var(--t-panel);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; font-weight: 900; color: var(--t-gold); font-family: var(--t-mono);
+  }
+</style>
+</head>
+<body>
+<header class="hud">
+  <div class="hud-left">
+    <span class="stage-tag is-rule">RULE</span>
+    <h1 class="hud-title">예측은 손가락으로, 틀린 제안을 환영합니다</h1>
+  </div>
+  <button type="button" id="hud-dex" class="hud-dex" title="오류 도감 보기">
+    <span id="hud-dex-count">도감 0/10</span>
+    <span id="hud-leds" class="hud-leds" aria-hidden="true">
+      <span class="hud-led" data-eid="E01"></span><span class="hud-led" data-eid="E02"></span><span class="hud-led" data-eid="E03"></span><span class="hud-led" data-eid="E04"></span><span class="hud-led" data-eid="E05"></span><span class="hud-led" data-eid="E06"></span><span class="hud-led" data-eid="E07"></span><span class="hud-led" data-eid="E08"></span><span class="hud-led" data-eid="E09"></span><span class="hud-led" data-eid="E10"></span>
+    </span>
+  </button>
+</header>
+
+<main class="rule-main">
+  <section class="rule-cards">
+    <article class="r-card is-c1">
+      <span class="r-step">STEP 01 · PREDICT</span>
+      <h2 class="r-title">손가락으로 먼저 예측</h2>
+      <p class="r-desc">코드를 보자마자 몇 번 돌지 손가락으로 먼저 듭니다. 맞히는 것보다 미리 생각해 보는 게 먼저예요.</p>
+    </article>
+    <article class="r-card is-c2">
+      <span class="r-step">STEP 02 · RUN LIVE</span>
+      <h2 class="r-title">부른 대로 바로 실행</h2>
+      <p class="r-desc">여러분이 부른 숫자와 고침을 그대로 쳐서 돌립니다. 옆 칸 거북이가 그 자리에서 답을 그립니다.</p>
+    </article>
+    <article class="r-card is-c3">
+      <span class="r-step">STEP 03 · COLLECT</span>
+      <h2 class="r-title">오류는 우리 반 수확</h2>
+      <p class="r-desc">빨간 글자가 뜨면 실수가 아니라 도감 +1입니다. 다 같이 줄 번호부터 소리 내어 읽고 고칩니다.</p>
+    </article>
+  </section>
+
+  <section class="warmup-box">
+    <div class="warmup-left">
+      <h2 class="warmup-q">워밍업: 거북이는 앞으로 몇 번 갈까요?</h2>
+      <div class="warmup-code">
+        <div><span class="ln">1</span>go(100)</div>
+        <div><span class="ln">2</span>turn(90)</div>
+        <div><span class="ln">3</span>go(100)</div>
+      </div>
+      <div class="pick-row">
+        <button type="button" class="px-btn rule-pick" data-v="1">1번</button>
+        <button type="button" class="px-btn rule-pick" data-v="2">2번</button>
+        <button type="button" class="px-btn rule-pick" data-v="3">3번</button>
+        <button type="button" class="px-btn rule-pick" data-v="4">4번</button>
+      </div>
+      <div class="reveal-row">
+        <button type="button" id="rule-reveal" class="px-btn is-primary">정답 확인하기</button>
+        <button type="button" id="rule-reset" class="px-btn">다시 고르기</button>
+        <span id="rule-note" class="rule-note">손가락 번호를 골라 볼까요?</span>
+      </div>
+    </div>
+
+    <div id="rule-result" class="warmup-right"></div>
+  </section>
+</main>
+
+<dialog id="dex-modal" class="dex-dialog">
+  <div class="dlg-head">
+    <span id="dlg-title" class="dlg-title">우리 반 오류 도감 (0 / 10)</span>
+    <button type="button" id="dlg-close" class="px-btn">닫기</button>
+  </div>
+  <div id="dlg-grid" class="dlg-grid"></div>
+</dialog>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+(function () {
+  var S = window.S = {
+    pick: Number(PH.kept("pick", 0)) || 0,
+    revealed: !!PH.kept("revealed", false),
+    warn: false
+  };
+  var resEl = document.getElementById("rule-result");
+  var noteEl = document.getElementById("rule-note");
+  var picks = document.querySelectorAll(".rule-pick");
+
+  function render() {
+    T69.renderHudDex();
+    for (var i = 0; i < picks.length; i++) {
+      picks[i].classList.toggle("is-on", Number(picks[i].getAttribute("data-v")) === S.pick);
+    }
+    if (S.warn) {
+      noteEl.textContent = "먼저 손가락 번호(1~4)를 하나 골라 볼까요?";
+      noteEl.classList.add("is-warn");
+    } else if (S.pick > 0) {
+      noteEl.textContent = "우리 반 선택: " + S.pick + "번";
+      noteEl.classList.remove("is-warn");
+    } else {
+      noteEl.textContent = "손가락 번호를 골라 볼까요?";
+      noteEl.classList.remove("is-warn");
+    }
+
+    resEl.classList.toggle("is-open", S.revealed);
+    if (!S.revealed) {
+      resEl.innerHTML =
+        '<div class="q-mark">?</div>' +
+        '<p class="res-wait">손가락 번호를 고른 뒤<br>정답 확인하기를 눌러 보세요.</p>';
+    } else {
+      var matchMsg = (S.pick === 2)
+        ? "우리 반 예측 2번, 딱 맞았습니다!"
+        : "예측 " + S.pick + "번도 괜찮습니다. 돌려 보니 2번이네요!";
+      resEl.innerHTML =
+        '<svg width="200" height="140" viewBox="0 0 200 140" aria-hidden="true">' +
+          '<rect x="0" y="0" width="200" height="140" fill="#111625" stroke="#22304D" stroke-width="2"/>' +
+          '<rect x="35" y="25" width="10" height="10" fill="none" stroke="#FACC15" stroke-width="2"/>' +
+          '<polyline points="40,30 140,30 140,110" fill="none" stroke="#4ADE80" stroke-width="5" stroke-linecap="square"/>' +
+          '<rect x="132" y="102" width="16" height="16" fill="#4ADE80"/>' +
+          '<rect x="136" y="118" width="8" height="6" fill="#FACC15"/>' +
+        '</svg>' +
+        '<p class="res-big">정답은 2번입니다! go(100)이 두 줄이에요.</p>' +
+        '<p class="res-sub">' + matchMsg + '</p>';
+    }
+  }
+
+  for (var j = 0; j < picks.length; j++) {
+    picks[j].addEventListener("click", function () {
+      S.pick = Number(this.getAttribute("data-v"));
+      S.warn = false;
+      PH.keep("pick", S.pick);
+      render();
+    });
+  }
+
+  document.getElementById("rule-reveal").addEventListener("click", function () {
+    if (S.pick === 0) {
+      S.warn = true;
+      render();
+      return;
+    }
+    S.warn = false;
+    S.revealed = true;
+    PH.keep("revealed", true);
+    render();
+  });
+
+  document.getElementById("rule-reset").addEventListener("click", function () {
+    S.pick = 0; S.revealed = false; S.warn = false;
+    PH.keep("pick", null); PH.keep("revealed", null);
+    render();
+  });
+
+  T69.bindDexModal();
+
+  T69.probe = function () {
+    return "page=2;pick=" + S.pick + ";revealed=" + S.revealed + ";dex=" + T69.dex.count();
+  };
+  T69.zero = function () {
+    T69.dex.wipe();
+    PH.keep("pick", null); PH.keep("revealed", null); PH.keep("dex", null);
+    S.pick = 0; S.revealed = false; S.warn = false;
+    render();
+  };
+
+  render();
+  PH.onShow(render);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+/* Deck 002: 문앞세탁 시리즈 A IR — 감열지 영수증 on 흑연 책상 (D12) */
+:root {
+  --d-desk: #1D2024;
+  --d-panel: #252930;
+  --d-panel-2: #2D323B;
+  --d-desk-ink: #F2F4F7;
+  --d-desk-muted: #B4BCC8;
+  --d-desk-line: #3B424D;
+  --d-desk-red: #F87171;
+  --d-desk-blue: #93C5FD;
+
+  --d-paper: #F4F5F7;
+  --d-paper-alt: #E8EBEF;
+  --d-ink: #181C21;
+  --d-ink-2: #434A54;
+  --d-ink-dim: #5C6470;
+  --d-red: #AE1919;
+  --d-red-tint: #FCE8E8;
+  --d-blue: #1B449C;
+  --d-blue-tint: #E6EEF9;
+  --d-rule: #B8C0CC;
+  --d-rule-strong: #181C21;
+
+  --d-font: "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+html, body {
+  width: 1280px;
+  height: 720px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--d-desk);
+  color: var(--d-desk-ink);
+  font-family: var(--d-font);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+table {
+  font: inherit;
+  color: inherit;
+  border-collapse: collapse;
+}
+
+button, input {
+  font-family: var(--d-font);
+  font-size: 18px;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+.d-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 공통 슬라이드 프레임 */
+.d-slide {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: var(--d-desk);
+}
+
+/* 공통 상단 헤더 (2~10장) */
+.d-head {
+  position: absolute;
+  left: 48px;
+  top: 20px;
+  width: 1184px;
+  height: 82px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.d-head-main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.d-kicker {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--d-desk-muted);
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.d-title {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--d-desk-ink);
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 감열지 영수증 종이 틀 (톱니 절취선 포함) */
+.rc-paper {
+  position: relative;
+  background: var(--d-paper);
+  color: var(--d-ink);
+  padding: 20px 26px 20px;
+}
+
+.rc-paper::before,
+.rc-paper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  pointer-events: none;
+  background-color: var(--d-paper);
+}
+
+.rc-paper::before {
+  top: 0;
+  background-image:
+    linear-gradient(135deg, var(--d-desk) 25%, transparent 25%),
+    linear-gradient(225deg, var(--d-desk) 25%, transparent 25%);
+  background-size: 16px 16px;
+  background-position: 0 0;
+  background-repeat: repeat-x;
+}
+
+.rc-paper::after {
+  bottom: 0;
+  background-image:
+    linear-gradient(315deg, var(--d-desk) 25%, transparent 25%),
+    linear-gradient(45deg, var(--d-desk) 25%, transparent 25%);
+  background-size: 16px 16px;
+  background-position: 0 100%;
+  background-repeat: repeat-x;
+}
+
+/* 18px 미만 예외 클래스 둘뿐 (설계서 5.3) */
+.rc-meta {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--d-ink-2);
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.rc-barcode-num {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--d-ink-2);
+  letter-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* 구분선 */
+.rc-dash {
+  border: 0;
+  border-top: 1px dashed var(--d-rule);
+  margin: 10px 0;
+}
+
+.rc-double {
+  border: 0;
+  border-top: 4px double var(--d-rule-strong);
+  margin: 10px 0;
+}
+
+/* 어두운 책상 위 조종 패널 */
+.d-panel {
+  background: var(--d-panel);
+  border: 1px solid var(--d-desk-line);
+  border-radius: 4px;
+  color: var(--d-desk-ink);
+  padding: 20px 22px;
+}
+
+/* 공통 버튼 (감열지 위 / 책상 위) */
+.d-btn-paper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--d-rule-strong);
+  border-radius: 3px;
+  background: var(--d-paper);
+  color: var(--d-ink);
+  font-size: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.d-btn-paper:hover {
+  background: var(--d-paper-alt);
+}
+
+.d-btn-paper.is-on {
+  background: var(--d-blue);
+  border-color: var(--d-blue);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.d-btn-paper.is-red {
+  background: var(--d-red);
+  border-color: var(--d-red);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.d-btn-desk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--d-desk-line);
+  border-radius: 3px;
+  background: var(--d-panel);
+  color: var(--d-desk-ink);
+  font-size: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.d-btn-desk:hover {
+  background: var(--d-panel-2);
+  border-color: var(--d-desk-muted);
+}
+
+.d-btn-desk.is-on {
+  background: var(--d-blue);
+  border-color: var(--d-blue);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.d-btn-desk.is-red {
+  background: var(--d-red);
+  border-color: var(--d-red);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.d-btn-desk:disabled,
+.d-btn-paper:disabled {
+  background: #343A42;
+  border-color: #4A525E;
+  color: #B4BCC8;
+  cursor: default;
+}
+
+/* 붉은 사각 검수 도장 */
+.rc-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border: 2px solid var(--d-red);
+  border-radius: 2px;
+  color: var(--d-red);
+  background: var(--d-red-tint);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.rc-stamp-blue {
+  border-color: var(--d-blue);
+  color: var(--d-blue);
+  background: var(--d-blue-tint);
+}
+
+/* 취소선 SVG (rough-notation 기법, 1회 그리기 후 정지) */
+.rc-old-wrap {
+  position: relative;
+  display: inline-block;
+  color: var(--d-ink-dim);
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding: 0 3px;
+}
+
+.rc-strike-svg {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: calc(100% + 4px);
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.rc-strike-line {
+  stroke: var(--d-red);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.rc-strike-anim .rc-strike-line {
+  animation: d02-strike 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes d02-strike {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.rc-reprint {
+  animation: d02-reprint 0.24s ease-out backwards;
+}
+
+@keyframes d02-reprint {
+  from { opacity: 0.35; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rc-stamp-pop {
+  animation: d02-stamp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes d02-stamp {
+  from { transform: scale(1.16); }
+  to { transform: scale(1); }
+}
+
+/* 공통 표 스타일 (govuk-frontend-table 규칙) */
+.rc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 18px;
+}
+
+.rc-table th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--d-ink);
+  background: var(--d-paper-alt);
+  border-bottom: 2px solid var(--d-rule-strong);
+  padding: 10px 12px;
+}
+
+.rc-table td {
+  border-bottom: 1px dashed var(--d-rule);
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+.rc-table th.is-num,
+.rc-table td.is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rc-table tfoot td {
+  border-top: 3px double var(--d-rule-strong);
+  border-bottom: 2px solid var(--d-rule-strong);
+  font-weight: 700;
+  background: var(--d-paper-alt);
+}
+
+/* 바코드 SVG */
+.rc-barcode {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+/* 포커스 가시성 */
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--d-blue);
+  outline-offset: 2px;
+}

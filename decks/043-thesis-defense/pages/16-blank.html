@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>수정 요구 대조표</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s16-bar { display: flex; align-items: center; justify-content: space-between; height: 54px; margin-bottom: 14px; }
+  .s16-left { display: flex; align-items: center; gap: 8px; }
+  .s16-right { display: flex; align-items: center; gap: 8px; }
+  .flt-btn { height: 40px; padding: 0 12px; font-size: 18px; font-weight: 500; border: 2px solid var(--s-rule); background: var(--s-bg); color: var(--s-ink2); white-space: nowrap; }
+  .flt-btn.is-on { border-color: var(--s-ink); background: var(--s-ink); color: #FFFFFF; font-weight: 700; }
+  .flt-btn[data-flt="chair"].is-on { border-color: var(--s-chair); background: var(--s-chair); }
+  .flt-btn[data-flt="advisor"].is-on { border-color: var(--s-adv); background: var(--s-adv); }
+  .flt-btn[data-flt="external"].is-on { border-color: var(--s-ext); background: var(--s-ext); }
+  .sort-btn { height: 40px; padding: 0 12px; font-size: 18px; font-weight: 500; border: 2px solid var(--s-ink); background: var(--s-tint); color: var(--s-ink); white-space: nowrap; }
+
+  .s16-body { height: 422px; position: relative; }
+  .s16-table { table-layout: fixed; }
+  .s16-table th { height: 44px; padding: 8px 10px; }
+  .s16-table td { height: 52px; padding: 6px 10px; }
+  .s16-col-no { width: 64px; text-align: center; }
+  .s16-col-sl { width: 96px; text-align: center; }
+  .s16-col-rv { width: 150px; }
+  .s16-col-lb { width: 502px; }
+  .s16-col-ac { width: 372px; }
+  .s16-label-cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s16-act-cell { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .s16-plan-hint { color: var(--s-muted); font-size: 18px; white-space: nowrap; }
+  .jump-btn { height: 34px; padding: 0 10px; font-size: 18px; font-weight: 700; border: 1px solid var(--s-ink); background: var(--s-bg); color: var(--s-ink); white-space: nowrap; }
+  .del-btn { height: 34px; padding: 0 10px; font-size: 18px; font-weight: 500; border: 1px solid var(--s-rule); background: var(--s-bg); color: var(--s-ink2); white-space: nowrap; }
+
+  .s16-empty { height: 416px; border-top: 2px solid var(--s-ink); border-bottom: 3px solid var(--s-ink); background: var(--s-tint); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; }
+  .s16-empty p { margin: 0; font-size: 20px; color: var(--s-ink); max-width: 820px; }
+  .btn-demo { height: 44px; padding: 0 20px; font-size: 18px; font-weight: 700; border: 2px solid var(--s-ink); background: var(--s-bg); color: var(--s-ink); }
+
+  .s16-foot { height: 80px; padding-top: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+  .s16-foot-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; }
+  .s16-pager { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .pg-btn { height: 36px; padding: 0 12px; font-size: 18px; font-weight: 500; border: 1px solid var(--s-ink); background: var(--s-bg); color: var(--s-ink); white-space: nowrap; }
+  .pg-info { font-size: 18px; font-weight: 700; color: var(--s-ink); min-width: 84px; text-align: center; }
+  .s16-meta-row { display: flex; align-items: center; justify-content: space-between; }
+  .s16-kept { font-size: 18px; font-weight: 500; color: var(--s-ink2); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div id="topbar"></div>
+  <h1 class="slide-h1">찍힌 자리를 위원별·장별로 모아 수정 요구 대조표 슬라이드로 남긴다</h1>
+
+  <div class="stage">
+    <div class="s16-bar">
+      <div class="s16-left">
+        <button type="button" class="flt-btn is-on num" data-flt="all" id="flt-all">전체 0</button>
+        <button type="button" class="flt-btn num" data-flt="chair" id="flt-chair">위원장 0</button>
+        <button type="button" class="flt-btn num" data-flt="advisor" id="flt-advisor">지도교수 0</button>
+        <button type="button" class="flt-btn num" data-flt="external" id="flt-external">외부 0</button>
+        <button type="button" class="sort-btn" id="btn-sort">정렬: 장 번호순</button>
+      </div>
+      <div class="s16-right">
+        <button type="button" class="btn-wipe" id="wipe">예행 기록 지우기</button>
+        <button type="button" class="btn-primary" id="btn-export" disabled>대조표 슬라이드 만들기</button>
+      </div>
+    </div>
+
+    <div class="s16-body" id="s16-body"></div>
+
+    <div class="s16-foot">
+      <div class="s16-foot-top">
+        <div class="status-bar" id="export-status">2~15장에서 위원 이름표로 찍은 자리가 여기에 자동으로 모입니다.</div>
+        <div class="s16-pager" id="s16-pager">
+          <button type="button" class="pg-btn" id="pg-prev">이전</button>
+          <span class="pg-info num" id="pg-info">1 / 1쪽</span>
+          <button type="button" class="pg-btn" id="pg-next">다음</button>
+        </div>
+      </div>
+      <div class="s16-meta-row">
+        <span class="is-meta">이 발표의 대학·인물·수강 기록 186명과 분석 수치는 석사 심사 시연을 위해 지어낸 예시입니다.</span>
+        <span class="s16-kept num" id="s16-kept-note">파일 보관 대기</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = {
+  flt: "all",
+  sort: "slide",
+  page: 1,
+  shape: PH.kept("shape", "idle"),
+  shapeMsg: "",
+  armed: ""
+};
+if (["idle", "sent", "done", "none", "fail"].indexOf(S.shape) < 0) { S.shape = "idle"; }
+
+var PAGE_SIZE = 7;
+
+function getSortedFiltered() {
+  var all = D43.getMarks().items.slice();
+  var revRank = { chair: 0, advisor: 1, external: 2 };
+  all.sort(function (a, b) {
+    if (S.sort === "rev") {
+      if (revRank[a.rev] !== revRank[b.rev]) { return revRank[a.rev] - revRank[b.rev]; }
+      if (a.slide !== b.slide) { return a.slide - b.slide; }
+      return a.seq - b.seq;
+    }
+    if (a.slide !== b.slide) { return a.slide - b.slide; }
+    if (revRank[a.rev] !== revRank[b.rev]) { return revRank[a.rev] - revRank[b.rev]; }
+    return a.seq - b.seq;
+  });
+  var filtered = (S.flt === "all") ? all : all.filter(function (it) { return it.rev === S.flt; });
+  return { all: all, filtered: filtered };
+}
+
+function disarmWipe() {
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function render() {
+  var data = getSortedFiltered();
+  var all = data.all;
+  var filtered = data.filtered;
+  var cChair = 0, cAdv = 0, cExt = 0;
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].rev === "chair") { cChair++; }
+    else if (all[i].rev === "advisor") { cAdv++; }
+    else if (all[i].rev === "external") { cExt++; }
+  }
+
+  document.getElementById("flt-all").textContent = "전체 " + all.length;
+  document.getElementById("flt-chair").textContent = "위원장 " + cChair;
+  document.getElementById("flt-advisor").textContent = "지도교수 " + cAdv;
+  document.getElementById("flt-external").textContent = "외부 " + cExt;
+
+  var flts = document.querySelectorAll(".flt-btn[data-flt]");
+  for (var f = 0; f < flts.length; f++) {
+    flts[f].classList.toggle("is-on", flts[f].getAttribute("data-flt") === S.flt);
+  }
+  document.getElementById("btn-sort").textContent = (S.sort === "slide") ? "정렬: 장 번호순" : "정렬: 위원별순";
+
+  var totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (S.page > totalPages) { S.page = totalPages; }
+  if (S.page < 1) { S.page = 1; }
+
+  var start = (S.page - 1) * PAGE_SIZE;
+  var slice = filtered.slice(start, start + PAGE_SIZE);
+
+  var body = document.getElementById("s16-body");
+  if (all.length === 0) {
+    body.innerHTML =
+      '<div class="s16-empty">' +
+        '<p>아직 찍힌 지적 자리가 없습니다. 2~15장의 표나 문장에서 위원 이름표를 찍으면 여기에 모입니다.</p>' +
+        '<button type="button" class="btn-demo" id="btn-demo">예시 4건 채워 보기</button>' +
+      '</div>';
+  } else if (filtered.length === 0) {
+    body.innerHTML =
+      '<div class="s16-empty">' +
+        '<p>선택한 위원의 찍힌 지적이 없습니다. 상단에서 전체 탭을 누르면 모든 항목을 볼 수 있습니다.</p>' +
+      '</div>';
+  } else {
+    var rowsHtml = "";
+    for (var r = 0; r < slice.length; r++) {
+      var it = slice[r];
+      var rv = D43.DATA.REVIEWERS[it.rev] || D43.DATA.REVIEWERS.chair;
+      rowsHtml +=
+        '<tr>' +
+          '<td class="s16-col-no num">' + (start + r + 1) + '</td>' +
+          '<td class="s16-col-sl"><button type="button" class="jump-btn num" data-goto="' + it.slide + '">' + it.slide + '장 ↗</button></td>' +
+          '<td class="s16-col-rv"><span class="rev-pill rev-' + rv.id + '">' + rv.role + '</span></td>' +
+          '<td class="s16-col-lb s16-label-cell">' + it.label + '</td>' +
+          '<td class="s16-col-ac"><div class="s16-act-cell"><span class="s16-plan-hint">심사 후 PowerPoint 기입</span><button type="button" class="del-btn" data-del="' + it.id + '">지우기</button></div></td>' +
+        '</tr>';
+    }
+    body.innerHTML =
+      '<table class="s-table s16-table">' +
+        '<thead><tr>' +
+          '<th class="s16-col-no">순번</th>' +
+          '<th class="s16-col-sl">장</th>' +
+          '<th class="s16-col-rv">심사위원</th>' +
+          '<th class="s16-col-lb">찍힌 자리 (표·문장)</th>' +
+          '<th class="s16-col-ac">수정 방향 · 관리</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>';
+  }
+
+  var pager = document.getElementById("s16-pager");
+  document.getElementById("pg-info").textContent = S.page + " / " + totalPages + "쪽";
+  document.getElementById("pg-prev").disabled = (S.page <= 1);
+  document.getElementById("pg-next").disabled = (S.page >= totalPages);
+  pager.style.display = (filtered.length > PAGE_SIZE) ? "flex" : "none";
+
+  var expBtn = document.getElementById("btn-export");
+  expBtn.disabled = (all.length === 0 || S.shape === "done");
+  expBtn.textContent = (S.shape === "done") ? "생성 완료 (17번 슬라이드)" : "대조표 슬라이드 만들기";
+
+  var wipeBtn = document.getElementById("wipe");
+  wipeBtn.disabled = (all.length === 0);
+  wipeBtn.classList.toggle("is-armed", S.armed === "wipe");
+  wipeBtn.textContent = (S.armed === "wipe") ? ("한 번 더 누르면 " + all.length + "건 지움") : "예행 기록 지우기";
+
+  var st = document.getElementById("export-status");
+  st.classList.remove("is-done", "is-fail");
+  if (S.shape === "done") {
+    st.classList.add("is-done");
+    st.textContent = "17번 슬라이드에 수정 요구 대조표(" + all.length + "건)가 편집 가능 도형으로 생성되었습니다.";
+  } else if (S.shape === "sent") {
+    st.textContent = "17번 슬라이드에 수정 요구 대조표를 생성하는 중입니다…";
+  } else if (S.shape === "none") {
+    st.textContent = "미리보기·웹·Mac에서는 이 화면의 대조표(" + all.length + "건)를 파일 상태로 보관했습니다. Windows 쇼에서는 17번 표 슬라이드가 생성됩니다.";
+  } else if (S.shape === "fail") {
+    st.classList.add("is-fail");
+    st.textContent = "슬라이드 도형 생성 응답 오류(" + (S.shapeMsg || "미응답") + "). 이 화면의 대조표는 파일에 보관되었습니다.";
+  } else if (all.length === 0) {
+    st.textContent = "찍힌 지적이 1건 이상 모이면 17번 새 슬라이드로 대조표를 생성할 수 있습니다.";
+  } else {
+    st.textContent = "총 " + all.length + "건 모임(위원장 " + cChair + " · 지도교수 " + cAdv + " · 외부 " + cExt + "). '대조표 슬라이드 만들기'를 눌러 17번 표 슬라이드를 생성합니다.";
+  }
+
+  document.getElementById("s16-kept-note").textContent = (all.length > 0) ? ("파일 보관 " + all.length + "건") : "파일 보관 대기";
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || !t.closest) { return; }
+  if (!t.closest("#wipe") && S.armed) { S.armed = ""; render(); }
+
+  var fltBtn = t.closest(".flt-btn[data-flt]");
+  if (fltBtn) { S.flt = fltBtn.getAttribute("data-flt"); S.page = 1; render(); return; }
+
+  var delBtn = t.closest(".del-btn[data-del]");
+  if (delBtn) { D43.removeMark(delBtn.getAttribute("data-del")); return; }
+
+  if (t.closest("#btn-demo")) { D43.seedDemo(); return; }
+});
+
+document.getElementById("btn-sort").addEventListener("click", function () {
+  S.sort = (S.sort === "slide") ? "rev" : "slide";
+  S.page = 1;
+  render();
+});
+document.getElementById("pg-prev").addEventListener("click", function () { if (S.page > 1) { S.page--; render(); } });
+document.getElementById("pg-next").addEventListener("click", function () { S.page++; render(); });
+
+document.getElementById("wipe").addEventListener("click", function () {
+  if (D43.getMarks().items.length === 0) { return; }
+  if (S.armed === "wipe") {
+    S.armed = "";
+    S.shape = "idle";
+    S.flt = "all";
+    S.page = 1;
+    D43.wipeAll();
+    return;
+  }
+  S.armed = "wipe";
+  render();
+  if (!PH.still()) { PH.wait(4000, disarmWipe); }
+});
+
+document.getElementById("btn-export").addEventListener("click", function () {
+  var data = getSortedFiltered();
+  var all = data.all;
+  if (all.length === 0 || S.shape === "done") { return; }
+  PH.keep("marks", D43.getMarks());
+  var spec = D43.buildShapesSpec(all);
+  var sent = (window.pptHtml && typeof pptHtml.addShapes === "function") ? !!pptHtml.addShapes(spec, "new") : false;
+  S.shape = sent ? "sent" : "none";
+  PH.keep("shape", S.shape);
+  render();
+});
+
+window.addEventListener("pptshapes", function (e) {
+  var ok = !!(e.detail && e.detail.ok);
+  S.shape = ok ? "done" : "fail";
+  S.shapeMsg = (e.detail && e.detail.text) ? String(e.detail.text) : "";
+  PH.keep("shape", S.shape);
+  render();
+});
+
+PH.onHide(function () { if (S.armed) { S.armed = ""; } });
+
+D43._pageZero = function () {
+  S.flt = "all"; S.sort = "slide"; S.page = 1; S.shape = "idle"; S.shapeMsg = ""; S.armed = "";
+};
+D43.init({
+  slide: 16,
+  section: "수정 요구 정리",
+  render: render,
+  probe: function () {
+    var data = getSortedFiltered();
+    var totalPages = Math.max(1, Math.ceil(data.filtered.length / PAGE_SIZE));
+    var pg = Math.min(Math.max(1, S.page), totalPages);
+    var shown = data.filtered.slice((pg - 1) * PAGE_SIZE, pg * PAGE_SIZE).length;
+    return "slide=16;total=" + data.all.length + ";shown=" + shown + ";shape=" + S.shape + ";err=" + D43.errCount();
+  }
+});
+</script>
+</body>
+</html>

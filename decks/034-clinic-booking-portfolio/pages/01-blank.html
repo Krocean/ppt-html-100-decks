@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>표지: 이 화면에서 아무 데나 짚어 보세요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p1-left {
+    position: absolute; left: 64px; top: 64px; width: 648px; height: 592px;
+    display: flex; flex-direction: column;
+  }
+  .p1-sub { font-size: 18px; font-weight: 500; color: var(--d-ink2); margin-top: 10px; }
+  .p1-h1 {
+    font-family: var(--d-serif); font-weight: 600; font-size: 40px; line-height: 1.34;
+    letter-spacing: -0.025em; color: var(--d-ink); margin-top: 18px;
+  }
+  .p1-h1 em {
+    font-style: normal; display: inline-block;
+    border-bottom: 3px solid var(--d-accent); padding-bottom: 2px;
+  }
+  .p1-scene {
+    margin-top: 26px; padding-left: 16px; border-left: 3px solid var(--d-accent);
+    font-size: 20px; line-height: 1.5; color: var(--d-ink); max-width: 608px;
+  }
+  .p1-tomb {
+    margin-top: 32px; border-top: 2px solid var(--d-ink); border-bottom: 1px solid var(--d-line);
+    padding: 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px;
+  }
+  .tomb-k { font-size: 18px; font-weight: 700; color: var(--d-ink2); line-height: 1.25; }
+  .tomb-v { font-size: 18px; color: var(--d-ink); line-height: 1.3; margin-top: 2px; }
+  .p1-actions { margin-top: auto; display: flex; gap: 12px; padding-bottom: 12px; }
+  .p1-actions .d-btn { height: 48px; padding: 0 22px; }
+
+  .p1-right {
+    position: absolute; left: 756px; top: 34px; width: 460px; height: 652px;
+    background: var(--d-bg2); border: 1px solid var(--d-line); border-radius: 2px;
+    padding: 16px 40px 12px; display: flex; flex-direction: column; align-items: center;
+  }
+  .p1-cap-bar {
+    width: 380px; height: 62px; margin-top: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .p1-cap-txt { font-size: 18px; line-height: 1.32; color: var(--d-ink2); flex: 1; }
+  .p1-cap-txt.is-picked { color: var(--d-ink); font-weight: 500; }
+  .p1-jump { height: 40px; padding: 0 14px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <section class="p1-left">
+    <div class="plate-code ex-mini">EXHIBITION CATALOGUE · NO. 034 · PRODUCT DESIGN</div>
+    <div class="p1-sub">동네 의원 예약 앱 「오늘의원」 · 6주, 14개 시안의 판단 기록</div>
+    <h1 class="p1-h1">이 화면에서 아무 데나 짚어 보세요.<br><em>이유를 댑니다</em></h1>
+    <p class="p1-scene">첫 테스트 날, 일흔한 살 참가자는 화면을 20초 동안 보다가 물었습니다. “누르는 데가 어디예요?”</p>
+
+    <div class="p1-tomb">
+      <div>
+        <div class="tomb-k">발표자</div>
+        <div class="tomb-v">서지민 · 프로덕트 디자이너 5년 차</div>
+      </div>
+      <div>
+        <div class="tomb-k">전시 화면</div>
+        <div class="tomb-v">솔빛내과의원 모바일 예약 (v14)</div>
+      </div>
+      <div>
+        <div class="tomb-k">제작 기간</div>
+        <div class="tomb-v num">2026. 04. 06 — 05. 15 (6주, 14회)</div>
+      </div>
+      <div>
+        <div class="tomb-k">검증 규모</div>
+        <div class="tomb-v num">현장 3차(60세+ 20명) · 600건</div>
+      </div>
+    </div>
+
+    <div class="p1-actions">
+      <button type="button" id="btn-start-3" class="d-btn is-primary" data-goto="3">3장 완성 화면 짚어 보기 →</button>
+      <button type="button" id="btn-start-2" class="d-btn" data-goto="2">2장 문제부터 보기</button>
+    </div>
+  </section>
+
+  <section class="p1-right" aria-label="최종 예약 화면 작품">
+    <div id="phone-host"></div>
+    <div class="p1-cap-bar">
+      <div id="cover-tip" class="p1-cap-txt"></div>
+      <button type="button" id="cover-jump" class="d-btn is-accent p1-jump" hidden>이력 열기 →</button>
+    </div>
+  </section>
+
+  <div class="fiction-note ex-mini">이 덱의 인물, 의원, 테스트 기록은 지어낸 예시입니다.</div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var S = { pick: "" };
+
+function render() {
+  D34.renderPhone(document.getElementById("phone-host"), D34.FINAL_STEPS, {
+    activeZone: S.pick,
+    showPin: true
+  });
+
+  var tip = document.getElementById("cover-tip");
+  var jmp = document.getElementById("cover-jump");
+  var z = D34.ZONE_MAP[S.pick];
+
+  if (!S.pick) {
+    tip.textContent = "화면의 어느 곳이든 눌러 미리 보거나, 3장에서 되감아 보세요.";
+    tip.className = "p1-cap-txt";
+    jmp.hidden = true;
+  } else if (S.pick === "z0") {
+    tip.textContent = "CAT-00 여백과 틀 · 1안부터 14안까지 바꾸지 않은 자리입니다.";
+    tip.className = "p1-cap-txt is-picked";
+    jmp.hidden = true;
+  } else if (z) {
+    tip.textContent = z.code + " " + z.name + " · " + z.stages.length + "단계 개정";
+    tip.className = "p1-cap-txt is-picked";
+    jmp.hidden = false;
+  }
+}
+
+document.getElementById("phone-host").addEventListener("click", function (e) {
+  var zb = e.target.closest("button.zone-box");
+  if (zb) { S.pick = zb.getAttribute("data-zone"); render(); return; }
+  if (e.target.closest("[data-outside='z0']")) { S.pick = "z0"; render(); }
+});
+
+document.getElementById("cover-jump").addEventListener("click", function () {
+  if (D34.ZONE_MAP[S.pick]) {
+    D34.shSet("focusZone", S.pick);
+    if (window.pptHtml && window.pptHtml.gotoSlide) { window.pptHtml.gotoSlide(3); }
+  }
+});
+
+PH.onShow(function () { render(); });
+
+var P = {
+  probe: function () { return "pick=" + S.pick; },
+  zero: function () { S.pick = ""; render(); },
+  go: function (z) { S.pick = z || ""; render(); }
+};
+
+render();
+</script>
+</body>
+</html>

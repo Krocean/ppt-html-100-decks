@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>봉우리 하나씩 — 경쟁사별 가격표와 이탈 이유</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-layout { display: flex; gap: 20px; height: 100%; }
+  .s3-left { width: 460px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
+  .s3-right { width: 728px; flex-shrink: 0; height: 100%; }
+
+  .mini-box {
+    height: 270px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mini-axes { font-size: 18px; font-weight: 700; color: var(--m-ink); white-space: nowrap; }
+  #s3-map { flex: 1; border: none; background: transparent; }
+
+  .co-list {
+    height: 290px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .co-btn {
+    height: 65px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2px;
+    text-align: left;
+    border: 1.5px solid var(--m-line);
+    background: var(--m-surface);
+  }
+  .co-btn:hover { background: #F0F3EC; border-color: var(--m-line-strong); }
+  .co-btn.is-on { border: 2px solid var(--m-comp); background: #E7F0F5; }
+  .co-btn.is-us.is-on { border-color: var(--m-us); background: var(--m-zone-lose); }
+  .co-btn-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .co-btn-name { font-size: 18px; font-weight: 700; color: var(--m-ink); }
+  .co-btn.is-us .co-btn-name { color: var(--m-us); }
+  .co-btn-price { font-size: 18px; font-weight: 500; color: var(--m-ink2); font-variant-numeric: tabular-nums; }
+  .co-btn-sub { font-size: 18px; color: var(--m-ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+  .co-ref-tile {
+    height: 65px;
+    padding: 8px 12px;
+    background: var(--m-bg2);
+    border: 1px dashed var(--m-line-strong);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .co-ref-k { font-size: 18px; font-weight: 700; color: var(--m-ink2); }
+  .co-ref-v { font-size: 18px; color: var(--m-ink); font-variant-numeric: tabular-nums; }
+
+  .dossier {
+    height: 572px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    view-transition-name: dossier-card;
+  }
+  .d-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .d-title-wrap { display: flex; align-items: center; gap: 12px; }
+  .d-name { font-size: 26px; font-weight: 700; color: var(--m-ink); line-height: 1.2; }
+  .d-name.is-us { color: var(--m-us); }
+  .d-price-wrap { text-align: right; }
+  .d-price { font-size: 22px; font-weight: 700; color: var(--m-ink); font-variant-numeric: tabular-nums; }
+  .d-term { font-size: 18px; color: var(--m-ink2); margin-left: 6px; }
+
+  .d-equip {
+    font-size: 18px;
+    color: var(--m-ink2);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--m-line);
+  }
+
+  .d-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 18px;
+    height: 210px;
+  }
+  .m-row {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }
+  .m-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .m-name { font-size: 18px; font-weight: 500; color: var(--m-ink); }
+  .m-val { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .m-val.is-top { color: var(--m-win); }
+  .m-val.is-mid { color: var(--m-ink); }
+  .m-val.is-bot { color: var(--m-lose); }
+  .m-track {
+    height: 7px;
+    background: var(--m-bg2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .m-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    background: var(--m-comp);
+    transition: transform 320ms cubic-bezier(.2, .8, .2, 1);
+  }
+  .m-fill.is-top { background: var(--m-win); }
+  .m-fill.is-bot { background: var(--m-lose); }
+
+  .d-split {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    min-height: 0;
+  }
+  .d-box {
+    padding: 12px 14px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .d-box-good { background: var(--m-zone-win); border: 1px solid #B5D2B0; }
+  .d-box-churn { background: var(--m-zone-lose); border: 1px solid #DFB7AC; }
+  .d-box-h { font-size: 18px; font-weight: 700; }
+  .d-box-good .d-box-h { color: var(--m-win); }
+  .d-box-churn .d-box-h { color: var(--m-lose); }
+  .d-list { display: flex; flex-direction: column; gap: 6px; }
+  .d-list li { font-size: 18px; color: var(--m-ink); line-height: 1.38; }
+  .d-churn-top {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid #DFB7AC;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-lose);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="sheet-head">
+    <div class="head-left">
+      <p class="map-meta">SHEET 03/06 · 상세 분석 — 지도 점이나 목록을 누르면 회사 카드가 바뀝니다</p>
+      <h1 class="sheet-title">봉우리마다 가격표와 고객이 떠난 이유를 뜯어봅니다</h1>
+    </div>
+    <div class="sheet-badge"><span id="compass"></span><span class="pg-num">03 / 06</span></div>
+  </header>
+
+  <main class="sheet-main">
+    <div class="s3-layout">
+      <section class="s3-left">
+        <div class="card mini-box">
+          <p class="mini-axes" id="s3-axes"></p>
+          <div class="topo-wrap" id="s3-map"></div>
+        </div>
+        <div class="co-list" id="co-list"></div>
+      </section>
+
+      <section class="s3-right">
+        <article class="card dossier" id="dossier">
+          <div class="d-head">
+            <div class="d-title-wrap">
+              <h2 class="d-name" id="d-name"></h2>
+              <span class="badge badge-comp" id="d-tag"></span>
+            </div>
+            <div class="d-price-wrap">
+              <span class="d-price" id="d-price"></span>
+              <span class="d-term" id="d-term"></span>
+            </div>
+          </div>
+          <p class="d-equip" id="d-equip"></p>
+          <div class="d-metrics" id="d-metrics"></div>
+          <div class="d-split">
+            <div class="d-box d-box-good">
+              <h3 class="d-box-h">핵심 강점</h3>
+              <ul class="d-list" id="d-good"></ul>
+            </div>
+            <div class="d-box d-box-churn">
+              <h3 class="d-box-h">고객이 떠난 이유</h3>
+              <ul class="d-list" id="d-churn"></ul>
+              <p class="d-churn-top" id="d-churn-top"></p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="sheet-foot">
+    <span class="map-meta">기준: 2026년 11월 내부 실측 · 이탈 카페 42곳 인터뷰 (지어낸 예시)</span>
+    <span class="map-meta">모든 축은 오른쪽·위가 유리 · 단위 실측값 그대로 배치</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+document.getElementById("compass").innerHTML = D06.compassSvg();
+var miniWrap = document.getElementById("s3-map");
+var miniPlot = D06.mountMap(miniWrap, { plotId: "s3-plot", w: 418, h: 202, mini: true });
+
+var coListEl = document.getElementById("co-list");
+D06.DATA.companies.forEach(function (co) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "co-btn" + (co.us ? " is-us" : "");
+  b.setAttribute("data-co", co.id);
+  b.innerHTML =
+    '<div class="co-btn-top"><span class="co-btn-name">' + co.name + (co.us ? ' (우리)' : '') + '</span><span class="co-btn-price">' + co.price.replace("월 ", "") + '</span></div>' +
+    '<span class="co-btn-sub">' + co.term + '</span>';
+  coListEl.appendChild(b);
+});
+var refTile = document.createElement("div");
+refTile.className = "co-ref-tile";
+refTile.innerHTML = '<span class="co-ref-k">우리 기준</span><span class="co-ref-v">월 1.8만원 · 무약정</span>';
+coListEl.appendChild(refTile);
+
+var metricsEl = document.getElementById("d-metrics");
+D06.DATA.criteria.forEach(function (c) {
+  var row = document.createElement("div");
+  row.className = "m-row";
+  row.setAttribute("data-crit", c.id);
+  row.innerHTML =
+    '<div class="m-top"><span class="m-name">' + c.short + '</span><span class="m-val"></span></div>' +
+    '<div class="m-track"><div class="m-fill"></div></div>';
+  metricsEl.appendChild(row);
+});
+
+function validCo(id) { return D06.DATA.coById[id] ? id : "counter"; }
+function validCrit(id, fb) { return D06.DATA.critById[id] ? id : fb; }
+
+var S = {
+  co: validCo(PH.kept("co", "counter")),
+  x: "support",
+  y: "multi",
+  touched: false
+};
+
+function syncFromShared() {
+  var ax = D06.shGet("axes", null);
+  if (ax && D06.DATA.critById[ax.x] && D06.DATA.critById[ax.y] && ax.x !== ax.y) {
+    S.x = ax.x; S.y = ax.y;
+  }
+  var sc = D06.shGet("selCo", "");
+  if (!S.touched && sc && D06.DATA.coById[sc]) {
+    S.co = sc;
+  }
+}
+
+function render() {
+  var co = D06.DATA.coById[S.co] || D06.DATA.coById.counter;
+  var cx = D06.DATA.critById[S.x], cy = D06.DATA.critById[S.y];
+
+  document.getElementById("s3-axes").textContent = "2장 축: " + cx.short + " × " + cy.short;
+  D06.placePeaks(miniPlot, S.x, S.y, { w: 418, h: 202, padX: 20, padY: 18, mini: true, sel: co.id });
+
+  var btns = coListEl.querySelectorAll(".co-btn");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("is-on", btns[i].getAttribute("data-co") === co.id);
+  }
+
+  var nameEl = document.getElementById("d-name");
+  nameEl.textContent = co.name + (co.us ? " (우리)" : "");
+  nameEl.className = "d-name" + (co.us ? " is-us" : "");
+  document.getElementById("d-tag").textContent = co.tag;
+  document.getElementById("d-price").textContent = co.price;
+  document.getElementById("d-term").textContent = "· " + co.term;
+  document.getElementById("d-equip").textContent = "장비·초기비: " + co.equip;
+
+  D06.DATA.criteria.forEach(function (c) {
+    var r = metricsEl.querySelector('.m-row[data-crit="' + c.id + '"]');
+    var rk = D06.rankInCrit(co.id, c.id);
+    var n = D06.norm(co.id, c.id);
+    var valEl = r.querySelector(".m-val");
+    var fillEl = r.querySelector(".m-fill");
+    var cls = rk <= 2 ? "is-top" : (rk >= 6 ? "is-bot" : "is-mid");
+    valEl.className = "m-val " + cls;
+    valEl.textContent = D06.fmtVal(c.id, co.vals[c.id]) + " (" + rk + "위)";
+    fillEl.className = "m-fill " + cls;
+    fillEl.style.transform = "scaleX(" + Math.max(0.06, n / 100).toFixed(3) + ")";
+  });
+
+  document.getElementById("d-good").innerHTML = co.good.map(function (t, idx) {
+    return "<li>" + (idx === 0 ? "① " : "② ") + t + "</li>";
+  }).join("");
+  document.getElementById("d-churn").innerHTML = co.churn.map(function (t, idx) {
+    return "<li>" + (idx === 0 ? "① " : "② ") + t + "</li>";
+  }).join("");
+  document.getElementById("d-churn-top").textContent = "주요 이탈: " + co.churnTop;
+}
+
+function selectCo(id) {
+  if (!D06.DATA.coById[id]) { return; }
+  S.co = id;
+  S.touched = true;
+  PH.keep("co", id);
+  if (!PH.still() && typeof document.startViewTransition === "function") {
+    document.startViewTransition(render);
+  } else {
+    render();
+  }
+}
+
+coListEl.addEventListener("click", function (e) {
+  var b = e.target.closest(".co-btn[data-co]");
+  if (b) { selectCo(b.getAttribute("data-co")); }
+});
+miniPlot.addEventListener("click", function (e) {
+  var p = e.target.closest(".peak[data-co]");
+  if (p) { selectCo(p.getAttribute("data-co")); }
+});
+
+D06.probe = function () {
+  var co = D06.DATA.coById[S.co] || D06.DATA.coById.counter;
+  return "co=" + co.id + ";x=" + S.x + ";y=" + S.y + ";name=" + co.name;
+};
+D06.zero = function () {
+  S.co = "counter"; S.x = "support"; S.y = "multi"; S.touched = false;
+  PH.keep("co", null);
+  render();
+};
+
+PH.onShow(function () { syncFromShared(); render(); });
+syncFromShared();
+render();
+</script>
+</body>
+</html>

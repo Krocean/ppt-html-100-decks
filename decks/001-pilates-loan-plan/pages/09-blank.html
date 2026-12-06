@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>협의 조건과 오늘 제출 서류</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .m9-grid { display: flex; gap: 20px; width: 1208px; height: 552px; }
+  .m9-left { width: 588px; height: 552px; display: flex; flex-direction: column; gap: 12px; }
+  .m9-right { width: 600px; height: 552px; display: flex; flex-direction: column; justify-content: space-between; }
+
+  .sel-panel { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sel-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sel-lbl { font-size: 18px; font-weight: 700; color: var(--s-ink); width: 108px; }
+  .sel-btns { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sel-btns .btn { padding: 6px 6px; white-space: nowrap; }
+
+  .term-panel { overflow: hidden; }
+  .term-panel .panel-head { padding: 7px 14px; height: 38px; align-items: center; }
+  .term-tbl { table-layout: fixed; }
+  .term-tbl tbody td { padding: 9px 12px; height: 46px; white-space: nowrap; }
+  .term-tbl tbody td:first-child { width: 196px; }
+
+  .opt-panel { padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .opt-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .opt-chips { display: flex; gap: 6px; flex-wrap: nowrap; }
+  .opt-chip { padding: 5px 10px; white-space: nowrap; }
+
+  .doc-panel { height: 492px; display: flex; flex-direction: column; }
+  .doc-panel .panel-head { padding: 7px 14px; height: 38px; align-items: center; }
+  .doc-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .doc-row {
+    width: 100%; height: 66px; padding: 8px 12px; text-align: left;
+    background: var(--s-surface); border: 1px solid var(--s-line); border-radius: 4px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .doc-row:hover { border-color: var(--s-accent); background: #F3F6FA; }
+  .doc-row.is-done { border: 2px solid var(--s-accent); background: var(--s-accent-soft); }
+  .doc-txt { display: flex; flex-direction: column; gap: 2px; }
+  .doc-t { font-size: 18px; font-weight: 700; color: var(--s-ink); line-height: 1.25; }
+  .doc-row.is-done .doc-t { color: var(--s-accent); }
+  .doc-s { font-size: 18px; color: var(--s-muted); line-height: 1.2; }
+  .doc-st {
+    min-width: 84px; text-align: center; padding: 4px 8px; border-radius: 4px;
+    font-size: 18px; font-weight: 700; background: var(--s-head); color: var(--s-disabled);
+    border: 1px solid var(--s-line); white-space: nowrap;
+  }
+  .doc-row.is-done .doc-st { background: var(--s-accent); color: #FFFFFF; border-color: var(--s-accent); }
+
+  .doc-foot {
+    height: 48px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .doc-sum { font-size: 18px; font-weight: 700; color: var(--s-ink); }
+  .doc-sum.is-all { color: var(--s-accent); }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="doc-meta">필라테스 스튜디오 '숨결' 2호점 여신 심사 자료 · 신청액 8,000만 원</span>
+      <span class="doc-meta">SK-2026-01 · 2026. 12. 04. · 9 / 9</span>
+    </div>
+    <h1>8,000만 원·4개월 거치를 요청드리며 증빙 6건을 지참했습니다</h1>
+  </header>
+
+  <main class="main">
+    <div class="m9-grid">
+      <section class="m9-left">
+        <div class="panel sel-panel">
+          <div class="sel-row">
+            <span class="sel-lbl">대출 금액</span>
+            <div class="sel-btns">
+              <button type="button" class="btn loan-btn" data-loan="6000">6,000만 원</button>
+              <button type="button" class="btn loan-btn" data-loan="7000">7,000만 원</button>
+              <button type="button" class="btn loan-btn" data-loan="8000">8,000만(신청)</button>
+            </div>
+          </div>
+          <div class="sel-row">
+            <span class="sel-lbl">거치 기간</span>
+            <div class="sel-btns">
+              <button type="button" class="btn grace-btn" data-grace="0">0개월</button>
+              <button type="button" class="btn grace-btn" data-grace="4">4개월(신청)</button>
+              <button type="button" class="btn grace-btn" data-grace="6">6개월</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel term-panel">
+          <div class="panel-head">
+            <span class="panel-title">선택 조건 상환 시뮬레이션 (36개월 · 연 4.8%)</span>
+            <span class="tbl-unit">(단위 : 만 원)</span>
+          </div>
+          <table class="fin-tbl term-tbl">
+            <tbody id="term-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel opt-panel">
+          <div class="opt-row">
+            <span class="panel-title">협의 확인 사항 (파일 보관)</span>
+            <button type="button" class="btn" id="btn-reset-dec">조건 초기화</button>
+          </div>
+          <div class="opt-chips">
+            <button type="button" class="btn opt-chip" data-opt="보증서 85%">보증서 85%</button>
+            <button type="button" class="btn opt-chip" data-opt="시설비 직접송금">시설비 직접송금</button>
+            <button type="button" class="btn opt-chip" data-opt="중도상환 확인">중도상환 확인</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="m9-right">
+        <div class="panel doc-panel">
+          <div class="panel-head">
+            <span class="panel-title">오늘 제출 증빙 6건 (눌러 접수 확인)</span>
+            <span class="tbl-unit">(파일에 남김)</span>
+          </div>
+          <div class="doc-list" id="doc-list"></div>
+        </div>
+
+        <div class="panel doc-foot">
+          <span class="doc-sum" id="doc-sum">접수 확인 <b id="doc-cnt">0</b> / 6건</span>
+          <div class="btn-group">
+            <button type="button" class="btn is-primary" id="btn-all-doc">전체 확인</button>
+            <button type="button" class="btn" id="btn-reset-doc">서류 초기화</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <p class="fiction-note">이 덱의 상호(숨결)·인물·입지·숫자는 여신 심사 시연용으로 지어낸 예시입니다.</p>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var DOCS = D01.DATA.docs;
+function validLoan(v) { return (v === 6000 || v === 7000 || v === 8000) ? v : 8000; }
+function validGrace(v) { return (v === 0 || v === 4 || v === 6) ? v : 4; }
+function validArr(a, fb) { return Array.isArray(a) ? a.slice() : fb.slice(); }
+
+var S = {
+  loan: validLoan(PH.kept("loan", 8000)),
+  grace: validGrace(PH.kept("grace", 4)),
+  opts: validArr(PH.kept("opts", ["시설비 직접송금"]), ["시설비 직접송금"]),
+  docs: validArr(PH.kept("docs", []), [])
+};
+
+function render() {
+  var lBtns = document.querySelectorAll(".loan-btn");
+  for (var i = 0; i < lBtns.length; i++) {
+    lBtns[i].className = "btn loan-btn" + (Number(lBtns[i].getAttribute("data-loan")) === S.loan ? " is-on" : "");
+  }
+  var gBtns = document.querySelectorAll(".grace-btn");
+  for (var j = 0; j < gBtns.length; j++) {
+    gBtns[j].className = "btn grace-btn" + (Number(gBtns[j].getAttribute("data-grace")) === S.grace ? " is-on" : "");
+  }
+  var oBtns = document.querySelectorAll(".opt-chip");
+  for (var o = 0; o < oBtns.length; o++) {
+    var ov = oBtns[o].getAttribute("data-opt");
+    oBtns[o].className = "btn opt-chip" + (S.opts.indexOf(ov) >= 0 ? " is-on" : "");
+  }
+
+  var t = D01.repayTerm(S.loan, S.grace);
+  var openClass = t.openCash < 1200 ? "neg" : "accent";
+  var stClass = t.isOk ? "accent" : "neg";
+  document.getElementById("term-tbody").innerHTML =
+    '<tr><td>월 상환 원금 (' + t.repayMo + '개월)</td><td class="r">' + D01.fmt(t.prin) + '만 원</td></tr>' +
+    '<tr><td>첫 상환월 원리금 (' + (S.grace + 1) + '월)</td><td class="r">' + D01.fmt(t.firstPay) + '만 원</td></tr>' +
+    '<tr><td>36개월 총 납부 이자</td><td class="r">' + D01.fmt(t.totalInt) + '만 원</td></tr>' +
+    '<tr><td>개업일 통장 잔고</td><td class="r ' + openClass + '">' + D01.fmt(t.openCash) + '만 원</td></tr>' +
+    '<tr><td>초기 적자 방어</td><td class="r ' + stClass + '">' + t.status + '</td></tr>';
+
+  var dHtml = "";
+  for (var d = 0; d < DOCS.length; d++) {
+    var doc = DOCS[d];
+    var done = S.docs.indexOf(doc.id) >= 0;
+    dHtml += '<button type="button" class="doc-row' + (done ? ' is-done' : '') + '" data-doc="' + doc.id + '">' +
+      '<div class="doc-txt">' +
+        '<span class="doc-t">' + (d + 1) + '. ' + doc.title + '</span>' +
+        '<span class="doc-s">' + doc.sub + '</span>' +
+      '</div>' +
+      '<span class="doc-st">' + (done ? '접수 확인' : '미확인') + '</span>' +
+    '</button>';
+  }
+  document.getElementById("doc-list").innerHTML = dHtml;
+
+  var cnt = S.docs.length;
+  var sumEl = document.getElementById("doc-sum");
+  sumEl.className = "doc-sum" + (cnt === 6 ? " is-all" : "");
+  if (cnt === 6) {
+    sumEl.innerHTML = '증빙 <b id="doc-cnt">6</b> / 6건 확인 완료 · 접수 준비됨';
+  } else {
+    sumEl.innerHTML = '접수 확인 <b id="doc-cnt">' + cnt + '</b> / 6건';
+  }
+}
+
+document.querySelector(".sel-panel").addEventListener("click", function (e) {
+  var lb = e.target.closest(".loan-btn");
+  if (lb) {
+    S.loan = Number(lb.getAttribute("data-loan"));
+    PH.keep("loan", S.loan);
+    render();
+    return;
+  }
+  var gb = e.target.closest(".grace-btn");
+  if (gb) {
+    S.grace = Number(gb.getAttribute("data-grace"));
+    PH.keep("grace", S.grace);
+    render();
+  }
+});
+
+document.querySelector(".opt-chips").addEventListener("click", function (e) {
+  var b = e.target.closest(".opt-chip");
+  if (!b) { return; }
+  var ov = b.getAttribute("data-opt");
+  var idx = S.opts.indexOf(ov);
+  if (idx >= 0) { S.opts.splice(idx, 1); } else { S.opts.push(ov); }
+  PH.keep("opts", S.opts);
+  render();
+});
+
+document.getElementById("btn-reset-dec").addEventListener("click", function () {
+  S.loan = 8000;
+  S.grace = 4;
+  S.opts = ["시설비 직접송금"];
+  PH.keep("loan", null);
+  PH.keep("grace", null);
+  PH.keep("opts", null);
+  render();
+});
+
+document.getElementById("doc-list").addEventListener("click", function (e) {
+  var b = e.target.closest(".doc-row");
+  if (!b) { return; }
+  var id = b.getAttribute("data-doc");
+  var idx = S.docs.indexOf(id);
+  if (idx >= 0) { S.docs.splice(idx, 1); } else { S.docs.push(id); }
+  PH.keep("docs", S.docs);
+  render();
+});
+
+document.getElementById("btn-all-doc").addEventListener("click", function () {
+  S.docs = DOCS.map(function (x) { return x.id; });
+  PH.keep("docs", S.docs);
+  render();
+});
+
+document.getElementById("btn-reset-doc").addEventListener("click", function () {
+  S.docs = [];
+  PH.keep("docs", null);
+  render();
+});
+
+PH.onShow(function () {
+  S.loan = validLoan(PH.kept("loan", S.loan));
+  S.grace = validGrace(PH.kept("grace", S.grace));
+  S.opts = validArr(PH.kept("opts", S.opts), ["시설비 직접송금"]);
+  S.docs = validArr(PH.kept("docs", S.docs), []);
+  render();
+});
+
+render();
+
+D01.zero = function () {
+  PH.keep("loan", null);
+  PH.keep("grace", null);
+  PH.keep("opts", null);
+  PH.keep("docs", null);
+  S.loan = 8000;
+  S.grace = 4;
+  S.opts = ["시설비 직접송금"];
+  S.docs = [];
+  render();
+};
+
+D01.probe = function () {
+  var t = D01.repayTerm(S.loan, S.grace);
+  return "loan=" + S.loan + ";grace=" + S.grace + ";interest=" + t.totalInt + ";openCash=" + t.openCash + ";docs=" + S.docs.length;
+};
+</script>
+</body>
+</html>

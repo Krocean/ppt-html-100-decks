@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free" data-mode="idle" data-sel="" data-table="">
+<head>
+<meta charset="utf-8">
+<title>1. 로비 — 자리 찾기</title>
+<link rel="stylesheet" href="../shared/theme-wedding.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../shared/wedding.css">
+<style>
+  /* ---------- 3-column layout (L 340 | gap 24 | M 440 | gap 24 | R 372 = 1200) ---------- */
+  .s1-grid {
+    display: grid;
+    grid-template-columns: 340px 440px 372px;
+    gap: 24px;
+    height: 100%;
+  }
+
+  /* ---------- L column: search ---------- */
+  .s1-left {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .s1-input {
+    width: 100%;
+    height: 52px;
+    padding: 0 14px;
+    border: 1px solid var(--ph-line);
+    border-radius: var(--ph-radius-btn);
+    background: var(--ph-surface);
+    color: var(--ph-ink);
+    font-family: var(--ph-body);
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 50px;
+    outline: none;
+    transition: border-color 160ms ease;
+  }
+
+  .s1-input::placeholder {
+    font-size: 15px;
+    color: var(--ph-ink2);
+  }
+
+  .s1-input:focus {
+    border-color: var(--ph-accent);
+  }
+
+  .s1-cho-wrap {
+    margin-top: 10px;
+    flex: 0 0 auto;
+  }
+
+  .s1-cho-label {
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--ph-ink2);
+    margin-bottom: 6px;
+  }
+
+  .s1-cho-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+
+  .cho {
+    height: 42px;
+    padding: 0;
+    border: 1px solid var(--ph-line);
+    border-radius: var(--ph-radius-btn);
+    background: var(--ph-surface);
+    color: var(--ph-ink);
+    font-family: var(--ph-body);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .cho:hover:not(:disabled) {
+    background: var(--ph-bg2);
+  }
+
+  .cho.is-on {
+    background: var(--ph-accent);
+    border-color: var(--ph-accent);
+    color: var(--ph-accent-ink);
+  }
+
+  .cho:disabled {
+    opacity: 0.3;
+    cursor: default;
+    background: var(--ph-bg);
+  }
+
+  .s1-list-area {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 6px;
+    align-content: start;
+  }
+
+  .who {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    height: 44px;
+    padding: 2px 10px;
+    border: 1px solid var(--ph-line);
+    border-radius: var(--ph-radius-btn);
+    background: var(--ph-surface);
+    color: var(--ph-ink);
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .who:hover {
+    background: var(--ph-bg2);
+    border-color: var(--ph-accent);
+  }
+
+  .who-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .who-name {
+    font-family: var(--ph-display);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1.15;
+    color: var(--ph-ink);
+    white-space: nowrap;
+  }
+
+  .who-rel {
+    font-family: var(--ph-body);
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--ph-ink2);
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  .who-dot {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ph-ink);
+  }
+
+  .s1-list-msg {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ph-ink2);
+    padding: 14px 4px;
+  }
+
+  #more-note {
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--ph-ink2);
+    margin-top: 6px;
+  }
+
+  #empty[hidden],
+  #idle-hint[hidden],
+  #more-note[hidden] {
+    display: none;
+  }
+
+  .s1-foot {
+    flex: 0 0 auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--ph-line);
+  }
+
+  .s1-foot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 30px;
+  }
+
+  .s1-arrived {
+    font-size: 16px;
+    color: var(--ph-ink);
+    white-space: nowrap;
+  }
+
+  .s1-arrived b {
+    font-weight: 500;
+  }
+
+  .s1-all-done {
+    font-size: 15px;
+    color: var(--ph-accent);
+    margin-left: 6px;
+  }
+
+  #wipe {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+
+  #wipe.is-confirm {
+    background: var(--w-bride-soft);
+    border-color: var(--w-bride);
+    color: var(--w-bride);
+    font-weight: 500;
+  }
+
+  #wipe:disabled {
+    visibility: hidden;
+  }
+
+  .s1-foot-row.is-armed .s1-arrived {
+    display: none;
+  }
+
+  .s1-foot-row.is-armed #wipe {
+    width: 100%;
+  }
+
+  .s1-foot .w-disclaimer {
+    margin-top: 4px;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  /* ---------- M column: floor plan map (440 x 584) ---------- */
+  #map {
+    position: relative;
+    width: 440px;
+    height: 584px;
+    overflow: hidden;
+  }
+
+  #map svg {
+    display: block;
+    width: 440px;
+    height: 584px;
+  }
+
+  .map-head-box {
+    fill: var(--ph-bg2);
+    stroke: var(--ph-line);
+    stroke-width: 1;
+  }
+
+  .map-head-txt {
+    font-family: var(--ph-body);
+    font-size: 15px;
+    font-weight: 400;
+    fill: var(--ph-ink2);
+  }
+
+  .map-side-txt {
+    font-family: var(--ph-body);
+    font-size: 15px;
+    font-weight: 400;
+    fill: var(--ph-ink2);
+  }
+
+  .map-entrance-txt {
+    font-family: var(--ph-body);
+    font-size: 15px;
+    font-weight: 400;
+    fill: var(--ph-ink2);
+  }
+
+  .map-entrance-line {
+    stroke: var(--ph-line);
+    stroke-width: 1;
+  }
+
+  .tbl-group {
+    cursor: pointer;
+    opacity: 1;
+    transition: opacity 300ms ease;
+  }
+
+  #map.has-on .tbl-group:not(.is-on) {
+    opacity: 0.35;
+  }
+
+  .tbl-plate {
+    fill: var(--ph-bg);
+    stroke: var(--ph-line);
+    stroke-width: 1.25;
+    transition: fill 200ms ease, stroke 200ms ease;
+  }
+
+  .tbl-group:hover .tbl-plate {
+    fill: var(--ph-bg2);
+    stroke: var(--ph-ink2);
+  }
+
+  .tbl-group.is-on .tbl-plate {
+    fill: var(--ph-surface);
+    stroke: var(--w-gold);
+  }
+
+  .tbl-num {
+    font-family: var(--ph-display);
+    font-size: 22px;
+    font-weight: 600;
+    fill: var(--ph-ink);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  .tbl-label {
+    font-family: var(--ph-body);
+    font-size: 15px;
+    font-weight: 400;
+    fill: var(--ph-ink2);
+    pointer-events: none;
+  }
+
+  .tbl-group.is-on .tbl-label {
+    fill: var(--ph-ink);
+    font-weight: 500;
+  }
+
+  .tbl-ring {
+    fill: none;
+    stroke: var(--w-gold);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tbl-group.is-on .tbl-ring {
+    opacity: 1;
+  }
+
+  .tbl-group.is-on.is-anim .tbl-ring {
+    animation: w-ring-draw 600ms var(--w-ease) both;
+  }
+
+  @keyframes w-ring-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .seat-dot {
+    fill: var(--ph-surface);
+    stroke: var(--ph-ink2);
+    stroke-width: 1.35;
+    pointer-events: none;
+    transform: scale(1);
+    transition: fill 200ms ease, stroke 200ms ease;
+  }
+
+  .seat-dot.is-arrived {
+    fill: var(--ph-ink);
+    stroke: var(--ph-ink);
+  }
+
+  .seat-dot.is-sel {
+    fill: var(--w-gold);
+    stroke: var(--w-gold);
+    transform: scale(1.7);
+  }
+
+  .tbl-group.is-anim .seat-dot.is-sel {
+    animation: w-seat-pop 300ms var(--w-ease) 300ms both;
+  }
+
+  @keyframes w-seat-pop {
+    from { transform: scale(1); }
+    to { transform: scale(1.7); }
+  }
+
+  /* ---------- R column: card (372 x 584) ---------- */
+  #card {
+    position: relative;
+    width: 372px;
+    height: 584px;
+    padding: 20px 24px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .r-pane {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  html[data-mode="idle"] .r-idle,
+  html[data-mode="list"] .r-idle {
+    display: flex;
+  }
+
+  html[data-mode="table"] .r-table {
+    display: flex;
+  }
+
+  html[data-mode="guest"] .r-guest {
+    display: flex;
+  }
+
+  /* Idle invite view */
+  .r-idle {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 12px;
+  }
+
+  .r-invite-eyebrow {
+    font-size: 15px;
+    color: var(--ph-accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+
+  .r-couple {
+    font-family: var(--ph-display);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    color: var(--ph-ink);
+  }
+
+  .r-when {
+    margin-top: 14px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ph-ink2);
+  }
+
+  .r-where {
+    margin-top: 4px;
+    font-family: var(--ph-display);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--ph-ink);
+  }
+
+  .r-invite-rule {
+    width: 64px;
+    height: 1px;
+    background: var(--ph-line);
+    border: 0;
+    margin: 26px auto;
+  }
+
+  .r-invite-msg {
+    font-family: var(--ph-display);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.75;
+    color: var(--ph-ink);
+  }
+
+  /* Table roster view */
+  .r-tbl-title {
+    font-family: var(--ph-display);
+    font-weight: 600;
+    font-size: 24px;
+    line-height: 1.25;
+    color: var(--ph-ink);
+  }
+
+  .r-tbl-sub {
+    margin-top: 4px;
+    font-size: 16px;
+    color: var(--ph-ink2);
+  }
+
+  .r-tbl-hint {
+    margin-top: 8px;
+    margin-bottom: 12px;
+    font-size: 15px;
+    color: var(--ph-ink2);
+  }
+
+  #table-roster {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #table-roster .who {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 42px;
+    padding: 0 12px;
+  }
+
+  #table-roster .who-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #table-roster .who-rel {
+    flex: 0 0 auto;
+    margin-left: 8px;
+  }
+
+  .r-tbl-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--ph-line);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* Guest card view */
+  .g-head {
+    flex: 0 0 auto;
+  }
+
+  .r-guest.is-anim .g-head {
+    animation: w-rise-12 320ms var(--w-ease) both;
+  }
+
+  @keyframes w-rise-12 {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  #g-name {
+    font-family: var(--ph-display);
+    font-weight: 600;
+    font-size: 30px;
+    line-height: 1.2;
+    color: var(--ph-ink);
+  }
+
+  #g-seat {
+    margin-top: 4px;
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--ph-ink2);
+  }
+
+  .g-mates {
+    margin-top: 8px;
+    flex: 0 0 auto;
+  }
+
+  .mate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 4px;
+  }
+
+  .mate.is-me {
+    background: var(--ph-bg2);
+  }
+
+  .r-guest.is-anim .mate {
+    animation: w-rise-6 320ms var(--w-ease) both;
+  }
+
+  @keyframes w-rise-6 {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .mate-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .mate-dot {
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.25px solid var(--ph-line);
+    background: transparent;
+  }
+
+  .mate.is-arrived .mate-dot {
+    border-color: var(--ph-ink);
+    background: var(--ph-ink);
+  }
+
+  .mate.is-me .mate-dot {
+    border-color: var(--w-gold);
+    background: var(--w-gold);
+  }
+
+  .mate-name {
+    font-family: var(--ph-display);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--ph-ink);
+    white-space: nowrap;
+  }
+
+  .mate.is-me .mate-name {
+    font-weight: 600;
+  }
+
+  .mate-rel {
+    font-family: var(--ph-body);
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--ph-ink2);
+    white-space: nowrap;
+    margin-left: 8px;
+  }
+
+  .g-rule {
+    margin: 10px 0 12px;
+    flex: 0 0 auto;
+  }
+
+  .g-msg-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  #line {
+    font-family: var(--ph-display);
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.5;
+    color: var(--ph-ink);
+    word-break: keep-all;
+  }
+
+  .w-word {
+    display: inline-block;
+  }
+
+  .r-guest.is-anim .w-word {
+    animation: w-word-rise 420ms var(--w-ease) both;
+  }
+
+  @keyframes w-word-rise {
+    from { opacity: 0; transform: translateY(0.6em); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  #sign {
+    margin-top: 8px;
+    font-family: var(--ph-display);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--ph-ink2);
+    text-align: right;
+  }
+
+  .r-guest.is-anim #sign {
+    animation: w-fade-in 400ms ease both;
+  }
+
+  @keyframes w-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .g-foot {
+    flex: 0 0 auto;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ph-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .g-foot-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  #g-arrived {
+    font-size: 15px;
+    color: var(--ph-ink2);
+    white-space: nowrap;
+  }
+
+  #undo {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 15px;
+  }
+
+  #next {
+    height: 38px;
+    padding: 0 18px;
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="w-sheet">
+  <header class="w-head">
+    <div class="w-head-left">
+      <div class="w-eyebrow">윤재현 · 한서영 결혼식 · 2027. 10. 16.</div>
+      <h1 class="w-title">이름을 누르면 당신에게만 쓴 한 줄이 나옵니다</h1>
+    </div>
+    <div class="w-branch" aria-hidden="true">
+      <svg viewBox="0 0 124 42" width="124" height="42" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 31 C 34 27, 70 19, 116 13" />
+        <path d="M25 27 C 21 19, 27 11, 37 11 C 37 19, 32 25, 25 27 Z" />
+        <path d="M43 24 C 46 33, 56 36, 63 30 C 57 25, 49 23, 43 24 Z" />
+        <path d="M58 20 C 56 12, 63 6, 73 7 C 72 14, 65 19, 58 20 Z" />
+        <path d="M77 17 C 81 25, 90 28, 97 22 C 91 17, 83 16, 77 17 Z" />
+        <path d="M89 15 C 89 8, 96 4, 105 6 C 102 12, 96 15, 89 15 Z" />
+        <path d="M107 14 C 111 9, 117 9, 121 12 C 117 16, 111 16, 107 14 Z" />
+      </svg>
+    </div>
+  </header>
+
+  <main class="w-body">
+    <div class="s1-grid">
+      <!-- L: Search -->
+      <section class="s1-left" aria-label="이름 찾기">
+        <input id="q" class="s1-input" type="text"
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="ko"
+          placeholder="이름을 쳐 보세요 (김ㅈ 처럼 쳐도 됩니다)" aria-label="하객 이름 찾기">
+
+        <div class="s1-cho-wrap">
+          <div class="s1-cho-label">성의 첫 자음</div>
+          <div class="s1-cho-grid" id="cho-grid"></div>
+        </div>
+
+        <div class="s1-list-area">
+          <div id="list" role="region" aria-label="찾은 이름"></div>
+          <div id="more-note" hidden></div>
+          <div id="idle-hint" class="s1-list-msg">자음을 누르거나 이름을 치면 여기에 나옵니다.</div>
+          <div id="empty" class="s1-list-msg" hidden>찾는 이름이 없습니다. 성의 첫 자음을 눌러 보세요.</div>
+        </div>
+
+        <footer class="s1-foot">
+          <div class="s1-foot-row">
+            <div class="s1-arrived w-num">도착 <b id="arrived-n">0</b> / 64<span id="all-done" class="s1-all-done" hidden>모두 오셨습니다</span></div>
+            <button type="button" id="wipe" class="w-btn w-btn--ghost">기록 지우기</button>
+          </div>
+          <div class="w-disclaimer">이 덱의 신랑·신부와 하객, 식당은 지어낸 예시입니다.</div>
+        </footer>
+      </section>
+
+      <!-- M: Floor plan -->
+      <section id="map" class="w-card" aria-label="좌석표">
+        <svg id="map-svg" viewBox="0 0 440 584" width="440" height="584" role="img" aria-label="모과나무 식탁 2층 좌석표"></svg>
+      </section>
+
+      <!-- R: Card -->
+      <section id="card" class="w-card" aria-label="안내 카드">
+        <!-- Idle / List state -->
+        <div class="r-pane r-idle">
+          <div class="r-couple">윤재현 · 한서영</div>
+          <div class="r-when">2027년 10월 16일 토요일 낮 12시 30분</div>
+          <div class="r-where">모과나무 식탁 2층</div>
+          <hr class="r-invite-rule">
+          <p class="r-invite-msg">와 주셔서 고맙습니다. 이름을 찾으시면 앉으실 자리와, 저희가 드리는 한 줄이 나옵니다.</p>
+        </div>
+
+        <!-- Table roster state -->
+        <div class="r-pane r-table">
+          <div class="r-tbl-title" id="r-tbl-title"></div>
+          <div class="r-tbl-sub" id="r-tbl-sub"></div>
+          <div class="r-tbl-hint">성함을 누르시면 앉으실 자리와 한 줄 인사가 나옵니다.</div>
+          <div id="table-roster"></div>
+          <div class="r-tbl-foot">
+            <button type="button" class="w-btn w-btn--ghost" id="tbl-back">처음 화면으로</button>
+          </div>
+        </div>
+
+        <!-- Guest selected state -->
+        <div class="r-pane r-guest" id="r-guest">
+          <div class="g-head">
+            <div id="g-name"></div>
+            <div id="g-seat"></div>
+          </div>
+          <div class="g-mates" id="g-mates"></div>
+          <hr class="w-rule g-rule">
+          <div class="g-msg-wrap">
+            <p id="line"></p>
+            <div id="sign"></div>
+          </div>
+          <div class="g-foot">
+            <div class="g-foot-left">
+              <span id="g-arrived" class="w-num"></span>
+              <button type="button" id="undo" class="w-btn w-btn--ghost">도착 취소</button>
+            </div>
+            <button type="button" id="next" class="w-btn w-btn--primary">다음 분</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../shared/guests.js"></script>
+<script src="../shared/w91.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  mode: 'idle',
+  q: '',
+  sel: '',
+  table: '',
+  matches: [],
+  arrived: { v: 1, t: 0, a: {} }
+};
+
+(function () {
+  'use strict';
+
+  var DATA = W91.DATA;
+  var CHOS = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  var MAX_LIST = 14;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  var rootEl = document.documentElement;
+  var qInput = document.getElementById('q');
+  var choGrid = document.getElementById('cho-grid');
+  var listEl = document.getElementById('list');
+  var moreNoteEl = document.getElementById('more-note');
+  var idleHintEl = document.getElementById('idle-hint');
+  var emptyEl = document.getElementById('empty');
+  var arrivedNEl = document.getElementById('arrived-n');
+  var allDoneEl = document.getElementById('all-done');
+  var footRowEl = document.querySelector('.s1-foot-row');
+  var wipeBtn = document.getElementById('wipe');
+  var mapEl = document.getElementById('map');
+  var mapSvg = document.getElementById('map-svg');
+
+  var rTblTitle = document.getElementById('r-tbl-title');
+  var rTblSub = document.getElementById('r-tbl-sub');
+  var tableRosterEl = document.getElementById('table-roster');
+  var tblBackBtn = document.getElementById('tbl-back');
+
+  var rGuestEl = document.getElementById('r-guest');
+  var gNameEl = document.getElementById('g-name');
+  var gSeatEl = document.getElementById('g-seat');
+  var gMatesEl = document.getElementById('g-mates');
+  var lineEl = document.getElementById('line');
+  var signEl = document.getElementById('sign');
+  var gArrivedEl = document.getElementById('g-arrived');
+  var undoBtn = document.getElementById('undo');
+  var nextBtn = document.getElementById('next');
+
+  var choBtns = {};
+  var tblGroups = {};
+  var seatDots = {};
+  var mateNodes = [];
+  var idleTimer = null;
+  var wipeTimer = null;
+  var wipeArmed = false;
+
+  function isStill() {
+    if (typeof PH !== 'undefined' && typeof PH.still === 'function' && PH.still()) return true;
+    return rootEl.classList.contains('ph-lite');
+  }
+
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      var ks = Object.keys(attrs);
+      for (var i = 0; i < ks.length; i++) {
+        el.setAttribute(ks[i], String(attrs[ks[i]]));
+      }
+    }
+    return el;
+  }
+
+  function tableById(num) {
+    var n = Number(num);
+    for (var i = 0; i < DATA.tables.length; i++) {
+      if (DATA.tables[i].id === n) return DATA.tables[i];
+    }
+    return null;
+  }
+
+  /* ---------- Build static UI once ---------- */
+  function buildChoButtons() {
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < CHOS.length; i++) {
+      var ch = CHOS[i];
+      var count = W91.match(ch).length;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cho';
+      btn.setAttribute('data-cho', ch);
+      btn.textContent = ch;
+      if (count === 0) btn.disabled = true;
+      choBtns[ch] = btn;
+      frag.appendChild(btn);
+    }
+    choGrid.appendChild(frag);
+  }
+
+  function buildMap() {
+    // Head table
+    mapSvg.appendChild(svgEl('rect', { class: 'map-head-box', x: 70, y: 16, width: 300, height: 34, rx: 4 }));
+    var headTxt = svgEl('text', { class: 'map-head-txt', x: 220, y: 39, 'text-anchor': 'middle' });
+    headTxt.textContent = '신랑 · 신부 · 양가 부모님';
+    mapSvg.appendChild(headTxt);
+
+    // Subtle side hints
+    var leftHint = svgEl('text', { class: 'map-side-txt', x: 108, y: 72, 'text-anchor': 'middle' });
+    leftHint.textContent = '신랑 쪽';
+    mapSvg.appendChild(leftHint);
+
+    var rightHint = svgEl('text', { class: 'map-side-txt', x: 320, y: 72, 'text-anchor': 'middle' });
+    rightHint.textContent = '신부 쪽';
+    mapSvg.appendChild(rightHint);
+
+    var rowYs = [0, 138, 256, 374, 492];
+    var colXs = [72, 276];
+
+    for (var i = 0; i < DATA.tables.length; i++) {
+      var t = DATA.tables[i];
+      var cx = colXs[t.col];
+      var cy = rowYs[t.row];
+
+      var g = svgEl('g', {
+        class: 'tbl-group',
+        'data-table': t.id,
+        role: 'button',
+        'aria-label': t.id + '번 테이블 ' + t.label
+      });
+
+      // Invisible hit box (> 88x88, covers circle + seats + label without overlapping neighbors)
+      g.appendChild(svgEl('rect', {
+        x: cx - 56,
+        y: cy - 55,
+        width: t.col === 0 ? 194 : 206,
+        height: 110,
+        fill: 'transparent'
+      }));
+
+      // Gold ring (drawn once on select)
+      g.appendChild(svgEl('circle', {
+        class: 'tbl-ring',
+        cx: cx,
+        cy: cy,
+        r: 37,
+        pathLength: '1',
+        transform: 'rotate(-90 ' + cx + ' ' + cy + ')'
+      }));
+
+      // Table plate
+      g.appendChild(svgEl('circle', {
+        class: 'tbl-plate',
+        cx: cx,
+        cy: cy,
+        r: 33
+      }));
+
+      // Table number
+      var numTxt = svgEl('text', {
+        class: 'tbl-num',
+        x: cx,
+        y: cy + 8,
+        'text-anchor': 'middle'
+      });
+      numTxt.textContent = String(t.id);
+      g.appendChild(numTxt);
+
+      // 8 seats clockwise from top
+      var tGuests = W91.tableGuests(t.id);
+      for (var s = 0; s < tGuests.length; s++) {
+        var guest = tGuests[s];
+        var angle = (-90 + (guest.seat - 1) * 45) * Math.PI / 180;
+        var sx = Math.round((cx + 46 * Math.cos(angle)) * 10) / 10;
+        var sy = Math.round((cy + 46 * Math.sin(angle)) * 10) / 10;
+        var sg = svgEl('g', { transform: 'translate(' + sx + ',' + sy + ')' });
+        var dot = svgEl('circle', {
+          class: 'seat-dot',
+          'data-seat': guest.id,
+          cx: 0,
+          cy: 0,
+          r: 6
+        });
+        seatDots[guest.id] = dot;
+        sg.appendChild(dot);
+        g.appendChild(sg);
+      }
+
+      // Label to the right of circle
+      var lx = cx + 62;
+      if (t.label.length > 6 && t.label.indexOf(' ') > 0) {
+        var parts = t.label.split(' ');
+        var lbl = svgEl('text', { class: 'tbl-label', x: lx, y: cy - 3 });
+        var sp1 = svgEl('tspan', { x: lx, dy: '0' });
+        sp1.textContent = parts[0];
+        var sp2 = svgEl('tspan', { x: lx, dy: '20' });
+        sp2.textContent = parts.slice(1).join(' ');
+        lbl.appendChild(sp1);
+        lbl.appendChild(sp2);
+        g.appendChild(lbl);
+      } else {
+        var lbl1 = svgEl('text', { class: 'tbl-label', x: lx, y: cy + 5 });
+        lbl1.textContent = t.label;
+        g.appendChild(lbl1);
+      }
+
+      tblGroups[t.id] = g;
+      mapSvg.appendChild(g);
+    }
+
+    // Entrance at bottom center
+    mapSvg.appendChild(svgEl('line', { class: 'map-entrance-line', x1: 120, y1: 562, x2: 192, y2: 562 }));
+    mapSvg.appendChild(svgEl('line', { class: 'map-entrance-line', x1: 248, y1: 562, x2: 320, y2: 562 }));
+    var entTxt = svgEl('text', { class: 'map-entrance-txt', x: 220, y: 567, 'text-anchor': 'middle' });
+    entTxt.textContent = '입구';
+    mapSvg.appendChild(entTxt);
+  }
+
+  function buildMatePool() {
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 8; i++) {
+      var row = document.createElement('div');
+      row.className = 'mate';
+      var left = document.createElement('div');
+      left.className = 'mate-left';
+      var dot = document.createElement('span');
+      dot.className = 'mate-dot';
+      var name = document.createElement('span');
+      name.className = 'mate-name';
+      left.appendChild(dot);
+      left.appendChild(name);
+      var rel = document.createElement('span');
+      rel.className = 'mate-rel';
+      row.appendChild(left);
+      row.appendChild(rel);
+      mateNodes.push({ row: row, name: name, rel: rel });
+      frag.appendChild(row);
+    }
+    gMatesEl.appendChild(frag);
+  }
+
+  /* ---------- Arrival persistence ---------- */
+  function loadInitialArrived() {
+    var kept = W91.validRec(PH.kept('arrived', null));
+    var stored = W91.store.read();
+    var chosen;
+    if (kept && stored) {
+      if (kept.t >= stored.t) {
+        chosen = kept;
+        if (kept.t > stored.t) W91.store.write(kept);
+      } else {
+        chosen = stored;
+      }
+    } else if (kept) {
+      chosen = kept;
+      W91.store.write(kept);
+    } else if (stored) {
+      chosen = stored;
+    } else {
+      chosen = { v: 1, t: 0, a: {} };
+    }
+    S.arrived = chosen;
+  }
+
+  function persistArrived() {
+    S.arrived.v = 1;
+    S.arrived.t = Date.now();
+    PH.keep('arrived', S.arrived);
+    W91.store.write(S.arrived);
+  }
+
+  function arrivedCount() {
+    return Object.keys(S.arrived.a).length;
+  }
+
+  /* ---------- Timers ---------- */
+  function clearIdleTimer() {
+    if (idleTimer !== null) {
+      PH.stop(idleTimer);
+      idleTimer = null;
+    }
+  }
+
+  function bumpIdleTimer() {
+    clearIdleTimer();
+    if (S.mode === 'guest' || S.mode === 'table') {
+      if (!PH.preloading()) {
+        idleTimer = PH.wait(60000, function () {
+          idleTimer = null;
+          goIdle();
+        });
+      }
+    }
+  }
+
+  function resetWipeConfirm() {
+    wipeArmed = false;
+    if (wipeTimer !== null) {
+      PH.stop(wipeTimer);
+      wipeTimer = null;
+    }
+    footRowEl.classList.remove('is-armed');
+    wipeBtn.classList.remove('is-confirm');
+    wipeBtn.textContent = '기록 지우기';
+  }
+
+  /* ---------- Rendering ---------- */
+  function syncRootAttrs() {
+    rootEl.setAttribute('data-mode', S.mode);
+    rootEl.setAttribute('data-sel', S.sel);
+    rootEl.setAttribute('data-table', S.table ? String(S.table) : '');
+  }
+
+  function renderChoState() {
+    var activeCho = (S.q.length === 1 && choBtns[S.q]) ? S.q : '';
+    for (var i = 0; i < CHOS.length; i++) {
+      var ch = CHOS[i];
+      choBtns[ch].classList.toggle('is-on', ch === activeCho);
+    }
+  }
+
+  function renderArrivedSummary() {
+    var n = arrivedCount();
+    arrivedNEl.textContent = String(n);
+    allDoneEl.hidden = (n < DATA.guests.length);
+    if (!wipeArmed) {
+      wipeBtn.disabled = (n === 0);
+    }
+  }
+
+  function renderMapState(animateTable) {
+    var activeTable = S.table ? Number(S.table) : 0;
+    mapEl.classList.toggle('has-on', activeTable > 0);
+
+    var i, id, g, dot;
+    for (i = 1; i <= 8; i++) {
+      var grp = tblGroups[i];
+      if (!grp) continue;
+      var isOn = (i === activeTable);
+      grp.classList.toggle('is-on', isOn);
+      grp.classList.remove('is-anim');
+    }
+
+    for (i = 0; i < DATA.guests.length; i++) {
+      g = DATA.guests[i];
+      id = g.id;
+      dot = seatDots[id];
+      if (!dot) continue;
+      dot.classList.toggle('is-arrived', S.arrived.a.hasOwnProperty(id));
+      dot.classList.toggle('is-sel', S.sel === id);
+    }
+
+    if (animateTable && activeTable > 0 && !isStill()) {
+      var targetGrp = tblGroups[activeTable];
+      if (targetGrp) {
+        void targetGrp.getBoundingClientRect();
+        targetGrp.classList.add('is-anim');
+      }
+    }
+  }
+
+  function renderList() {
+    listEl.innerHTML = '';
+    moreNoteEl.hidden = true;
+    moreNoteEl.textContent = '';
+
+    if (S.mode !== 'list') {
+      idleHintEl.hidden = (S.mode !== 'idle');
+      emptyEl.hidden = true;
+      return;
+    }
+
+    idleHintEl.hidden = true;
+
+    if (S.matches.length === 0) {
+      emptyEl.hidden = false;
+      return;
+    }
+
+    emptyEl.hidden = true;
+    var limit = Math.min(S.matches.length, MAX_LIST);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < limit; i++) {
+      var g = W91.byId(S.matches[i]);
+      if (!g) continue;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'who';
+      btn.setAttribute('data-id', g.id);
+
+      var top = document.createElement('div');
+      top.className = 'who-top';
+      if (S.arrived.a.hasOwnProperty(g.id)) {
+        var d = document.createElement('span');
+        d.className = 'who-dot';
+        top.appendChild(d);
+      }
+      var nm = document.createElement('span');
+      nm.className = 'who-name';
+      nm.textContent = g.name;
+      top.appendChild(nm);
+
+      var rl = document.createElement('span');
+      rl.className = 'who-rel';
+      rl.textContent = g.rel;
+
+      btn.appendChild(top);
+      btn.appendChild(rl);
+      frag.appendChild(btn);
+    }
+    listEl.appendChild(frag);
+
+    if (S.matches.length > MAX_LIST) {
+      moreNoteEl.textContent = '외 ' + (S.matches.length - MAX_LIST) + '명. 한 글자 더 쳐 주세요.';
+      moreNoteEl.hidden = false;
+    }
+  }
+
+  function renderTableRoster() {
+    if (S.mode !== 'table' || !S.table) return;
+    var t = tableById(S.table);
+    if (!t) return;
+    rTblTitle.textContent = t.id + '번 테이블 · ' + t.label;
+    rTblSub.textContent = t.where;
+    tableRosterEl.innerHTML = '';
+
+    var list = W91.tableGuests(t.id);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'who';
+      btn.setAttribute('data-id', g.id);
+
+      var left = document.createElement('div');
+      left.className = 'who-left';
+      if (S.arrived.a.hasOwnProperty(g.id)) {
+        var d = document.createElement('span');
+        d.className = 'who-dot';
+        left.appendChild(d);
+      }
+      var nm = document.createElement('span');
+      nm.className = 'who-name';
+      nm.textContent = g.name;
+      left.appendChild(nm);
+
+      var rl = document.createElement('span');
+      rl.className = 'who-rel';
+      rl.textContent = g.rel;
+
+      btn.appendChild(left);
+      btn.appendChild(rl);
+      frag.appendChild(btn);
+    }
+    tableRosterEl.appendChild(frag);
+  }
+
+  function renderGuestFooter(g) {
+    var sec = S.arrived.a[g.id];
+    if (typeof sec === 'number') {
+      gArrivedEl.textContent = '도착 ' + W91.hhmm(sec);
+      undoBtn.textContent = '도착 취소';
+    } else {
+      gArrivedEl.textContent = '도착 표시 전';
+      undoBtn.textContent = '도착으로 표시';
+    }
+  }
+
+  function renderGuestCard(animate) {
+    if (S.mode !== 'guest' || !S.sel) return;
+    var g = W91.byId(S.sel);
+    if (!g) return;
+    var t = tableById(g.table);
+
+    gNameEl.textContent = g.name + ' 님';
+    gSeatEl.textContent = t ? (t.id + '번 테이블 · ' + t.where) : (g.table + '번 테이블');
+
+    var mates = W91.tableGuests(g.table);
+    for (var i = 0; i < mateNodes.length; i++) {
+      var m = mates[i];
+      var node = mateNodes[i];
+      if (!m) {
+        node.row.style.display = 'none';
+        continue;
+      }
+      node.row.style.display = '';
+      node.name.textContent = m.name;
+      node.rel.textContent = m.rel;
+      node.row.classList.toggle('is-me', m.id === g.id);
+      node.row.classList.toggle('is-arrived', S.arrived.a.hasOwnProperty(m.id));
+      node.row.style.animationDelay = (250 + i * 40) + 'ms';
+    }
+
+    // Personal line: word-by-word spans joined by spaces (exact textContent at 0ms)
+    lineEl.innerHTML = '';
+    var text = g.line || '';
+    var words = text ? text.trim().split(/\s+/) : [];
+    var step = words.length > 1 ? Math.min(70, Math.floor(820 / (words.length - 1))) : 70;
+    var frag = document.createDocumentFragment();
+    for (var w = 0; w < words.length; w++) {
+      if (w > 0) frag.appendChild(document.createTextNode(' '));
+      var sp = document.createElement('span');
+      sp.className = 'w-word';
+      sp.textContent = words[w];
+      sp.style.animationDelay = (700 + w * step) + 'ms';
+      frag.appendChild(sp);
+    }
+    lineEl.appendChild(frag);
+
+    var signDelay = 700 + Math.max(0, words.length - 1) * step + 220;
+    signEl.textContent = '— ' + W91.sign(g);
+    signEl.style.animationDelay = signDelay + 'ms';
+
+    renderGuestFooter(g);
+
+    rGuestEl.classList.remove('is-anim');
+    if (animate && !isStill()) {
+      void rGuestEl.offsetWidth;
+      rGuestEl.classList.add('is-anim');
+    }
+  }
+
+  function render(opts) {
+    opts = opts || {};
+    syncRootAttrs();
+    renderChoState();
+    renderArrivedSummary();
+    renderList();
+    renderMapState(!!opts.animateTable);
+    renderTableRoster();
+    if (S.mode === 'guest') {
+      if (opts.guestFooterOnly) {
+        var g = W91.byId(S.sel);
+        if (g) {
+          var mates = W91.tableGuests(g.table);
+          for (var i = 0; i < mates.length && i < mateNodes.length; i++) {
+            mateNodes[i].row.classList.toggle('is-arrived', S.arrived.a.hasOwnProperty(mates[i].id));
+          }
+          renderGuestFooter(g);
+        }
+      } else {
+        renderGuestCard(!!opts.animateGuest);
+      }
+    }
+  }
+
+  /* ---------- Actions ---------- */
+  function applyQuery(raw) {
+    resetWipeConfirm();
+    var clean = String(raw == null ? '' : raw).replace(/\s+/g, '');
+    if (clean === S.q && S.mode === (clean ? 'list' : 'idle')) { return; }
+    S.q = clean;
+    S.sel = '';
+    S.table = '';
+    if (!clean) {
+      S.mode = 'idle';
+      S.matches = [];
+    } else {
+      S.mode = 'list';
+      S.matches = W91.match(clean);
+    }
+    clearIdleTimer();
+    render();
+  }
+
+  function selectGuest(id) {
+    var g = W91.byId(id);
+    if (!g) return;
+    resetWipeConfirm();
+    qInput.value = '';
+    qInput.blur();
+
+    S.mode = 'guest';
+    S.q = '';
+    S.matches = [];
+    S.sel = g.id;
+    S.table = String(g.table);
+
+    if (!S.arrived.a.hasOwnProperty(g.id)) {
+      S.arrived.a[g.id] = Math.floor(Date.now() / 1000);
+      persistArrived();
+    }
+
+    render({ animateTable: true, animateGuest: true });
+    bumpIdleTimer();
+  }
+
+  function selectTable(num) {
+    var t = tableById(num);
+    if (!t) return;
+    resetWipeConfirm();
+    qInput.value = '';
+    qInput.blur();
+
+    S.mode = 'table';
+    S.q = '';
+    S.matches = [];
+    S.sel = '';
+    S.table = String(t.id);
+
+    render({ animateTable: true });
+    bumpIdleTimer();
+  }
+
+  function goIdle() {
+    resetWipeConfirm();
+    clearIdleTimer();
+    qInput.value = '';
+    qInput.blur();
+
+    S.mode = 'idle';
+    S.q = '';
+    S.matches = [];
+    S.sel = '';
+    S.table = '';
+    render();
+  }
+
+  function toggleUndo() {
+    if (S.mode !== 'guest' || !S.sel) return;
+    resetWipeConfirm();
+    if (S.arrived.a.hasOwnProperty(S.sel)) {
+      delete S.arrived.a[S.sel];
+    } else {
+      S.arrived.a[S.sel] = Math.floor(Date.now() / 1000);
+    }
+    persistArrived();
+    render({ guestFooterOnly: true });
+    bumpIdleTimer();
+  }
+
+  function handleWipeClick() {
+    var n = arrivedCount();
+    if (!wipeArmed) {
+      if (n === 0) return;
+      wipeArmed = true;
+      footRowEl.classList.add('is-armed');
+      wipeBtn.classList.add('is-confirm');
+      wipeBtn.textContent = '한 번 더 누르면 도착 기록 ' + n + '명을 지웁니다';
+      if (!PH.still()) {
+        wipeTimer = PH.wait(4000, function () {
+          wipeTimer = null;
+          resetWipeConfirm();
+          renderArrivedSummary();
+        });
+      }
+      return;
+    }
+    resetWipeConfirm();
+    S.arrived = { v: 1, t: Date.now(), a: {} };
+    persistArrived();
+    render({ guestFooterOnly: S.mode === 'guest' });
+  }
+
+  /* ---------- Events ---------- */
+  qInput.addEventListener('input', function () {
+    applyQuery(qInput.value);
+  });
+
+  qInput.addEventListener('compositionend', function () {
+    applyQuery(qInput.value);
+  });
+
+  qInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (S.mode === 'list' && S.matches.length === 1) {
+        e.preventDefault();
+        selectGuest(S.matches[0]);
+      }
+    }
+  });
+
+  choGrid.addEventListener('click', function (e) {
+    var btn = e.target.closest('button.cho[data-cho]');
+    if (!btn || btn.disabled) return;
+    var ch = btn.getAttribute('data-cho');
+    qInput.blur();
+    qInput.value = ch;
+    applyQuery(ch);
+  });
+
+  listEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('button.who[data-id]');
+    if (!btn) return;
+    selectGuest(btn.getAttribute('data-id'));
+  });
+
+  tableRosterEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('button.who[data-id]');
+    if (!btn) return;
+    selectGuest(btn.getAttribute('data-id'));
+  });
+
+  mapSvg.addEventListener('click', function (e) {
+    var grp = e.target.closest('[data-table]');
+    if (!grp) return;
+    selectTable(grp.getAttribute('data-table'));
+  });
+
+  undoBtn.addEventListener('click', toggleUndo);
+  nextBtn.addEventListener('click', goIdle);
+  tblBackBtn.addEventListener('click', goIdle);
+  wipeBtn.addEventListener('click', handleWipeClick);
+
+  document.addEventListener('click', function (e) {
+    if (wipeArmed && (!e.target || !e.target.closest || !e.target.closest('#wipe'))) {
+      resetWipeConfirm();
+      renderArrivedSummary();
+    }
+  });
+
+  PH.onShow(function () {
+    render();
+  });
+
+  PH.onHide(function () {
+    clearIdleTimer();
+    resetWipeConfirm();
+  });
+
+  /* ---------- Verification hooks (Section 3.0, 3.1, 9.2) ---------- */
+  W91.probe = function () {
+    return 'mode=' + S.mode +
+      ';q=' + S.q +
+      ';list=' + listEl.querySelectorAll('.who').length +
+      ';sel=' + S.sel +
+      ';table=' + S.table +
+      ';arrived=' + arrivedCount();
+  };
+
+  W91.zero = function () {
+    resetWipeConfirm();
+    clearIdleTimer();
+    S.arrived = { v: 1, t: Date.now(), a: {} };
+    PH.keep('arrived', null);
+    W91.store.write(S.arrived);
+    qInput.value = '';
+    qInput.blur();
+    S.mode = 'idle';
+    S.q = '';
+    S.matches = [];
+    S.sel = '';
+    S.table = '';
+    render();
+  };
+
+  W91.check = function () {
+    var gs = DATA.guests;
+    var ts = DATA.tables;
+    var seatCounts = [0, 0, 0, 0, 0, 0, 0, 0];
+    var howOk = 0;
+    var lineCount = 0;
+    var uniqLineSet = {};
+    var uniqNameSet = {};
+    var badLen = [];
+
+    for (var i = 0; i < gs.length; i++) {
+      var g = gs[i];
+      if (g.table >= 1 && g.table <= 8) seatCounts[g.table - 1]++;
+      if (typeof g.how === 'string' && g.how.length >= 8 && g.how.length <= 20) howOk++;
+      if (typeof g.line === 'string' && g.line.length > 0) {
+        lineCount++;
+        uniqLineSet[g.line] = true;
+      }
+      uniqNameSet[g.name] = true;
+      var okPrefix = typeof g.line === 'string' && g.line.indexOf(g.call + ',') === 0;
+      var okLen = typeof g.line === 'string' && g.line.length >= 34 && g.line.length <= 60;
+      if (!okPrefix || !okLen) badLen.push(g.id);
+    }
+
+    return 'guests=' + gs.length +
+      ';tables=' + ts.length +
+      ';seats=' + seatCounts.join(',') +
+      ';how=' + howOk +
+      ';lines=' + lineCount +
+      ';uniqLines=' + Object.keys(uniqLineSet).length +
+      ';uniqNames=' + Object.keys(uniqNameSet).length +
+      ';lineLen=' + (badLen.length === 0 ? 'ok' : badLen.join(','));
+  };
+
+  /* ---------- Init ---------- */
+  buildChoButtons();
+  buildMap();
+  buildMatePool();
+  loadInitialArrived();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>현장 반론: 나올 말은 이미 다 써 왔다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s9-wrap { display: flex; gap: 24px; height: 496px; }
+  .s9-grid {
+    width: 540px; height: 496px; display: flex; flex-wrap: wrap; gap: 16px; align-content: flex-start;
+  }
+  .reb-btn {
+    width: 262px; height: 154px; background: var(--b96-panel); border: 2px solid var(--b96-line);
+    border-radius: 6px; padding: 14px 16px; text-align: left;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: border-color 140ms ease-out, background-color 140ms ease-out;
+  }
+  .reb-btn.is-opened { border-color: var(--b96-line-hi); background: var(--b96-card); }
+  .reb-btn.is-cur { border-color: var(--b96-cyan); background: #143247; }
+  .reb-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .reb-who { font-size: 18px; font-weight: 700; color: var(--b96-ink2); }
+  .reb-mark { font-size: 18px; font-weight: 900; color: var(--b96-muted); }
+  .reb-btn.is-opened .reb-mark { color: var(--b96-win); }
+  .reb-q { font-size: 19px; font-weight: 900; color: var(--b96-ink); line-height: 1.32; }
+
+  .s9-screen {
+    width: 636px; height: 496px; background: var(--b96-panel);
+    border: 2px solid var(--b96-line-hi); border-top: 5px solid var(--b96-cyan);
+    border-radius: 6px; padding: 24px 26px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s9-top { display: flex; align-items: center; justify-content: space-between; }
+  .s9-quote {
+    background: var(--b96-head-soft); border-left: 5px solid var(--b96-head-ink);
+    border-radius: 4px; padding: 14px 18px; font-size: 21px; font-weight: 700; color: var(--b96-head-ink);
+  }
+  #reb-head {
+    font-size: 30px; font-weight: 900; color: var(--b96-tail); line-height: 1.25; margin: 4px 0;
+  }
+  #reb-body {
+    font-size: 21px; font-weight: 500; color: var(--b96-ink); line-height: 1.55;
+  }
+  .s9-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding-top: 14px; border-top: 2px solid var(--b96-line);
+  }
+  #reb-all-msg { font-size: 19px; font-weight: 700; color: var(--b96-ink2); }
+  #reb-all-msg.is-all { color: var(--b96-win); font-weight: 900; }
+</style>
+</head>
+<body>
+  <div id="b96-bug"></div>
+  <div class="b96-headbar">
+    <div class="b96-headbar-accent is-cyan"></div>
+    <h1 class="b96-h1">반박 있으면 지금 말해. 이미 답 다 써 왔어</h1>
+  </div>
+
+  <main class="b96-stage">
+    <div class="s9-wrap">
+      <section id="reb-grid" class="s9-grid"></section>
+
+      <aside class="s9-screen">
+        <div class="s9-top">
+          <span id="reb-who-pill" class="b96-pill is-head">현장 반론 · 박서연 예상</span>
+          <span id="reb-count" class="b96-pill is-cyan b96-num">격파 1 / 6</span>
+        </div>
+
+        <div id="reb-quote" class="s9-quote"></div>
+        <div id="reb-head"></div>
+        <div id="reb-body"></div>
+
+        <div class="s9-foot">
+          <span id="reb-all-msg">왼쪽 반론을 누르면 준비한 답변이 바로 뜬다.</span>
+          <button type="button" id="btn-reb-reset" class="b96-btn">격파 초기화</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="b96-chyron"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+B96.mountChrome({
+  slide: 9, round: "R09", label: "현장 반론 격파",
+  chyronTag: "기자회견", tagTone: "cyan",
+  chyronText: "방 안에서 나올 만한 반론 6개 미리 다 뽑아 왔다. 뭐든 눌러 봐!"
+});
+
+var REBS = B96.DATA.REBUTTALS;
+var kept = PH.kept("reb", null);
+var S = {
+  cur: (kept && kept.cur) ? kept.cur : "r1",
+  opened: (kept && Array.isArray(kept.opened) && kept.opened.length) ? kept.opened.slice() : ["r1"]
+};
+
+var grid = document.getElementById("reb-grid");
+REBS.forEach(function (r) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "reb-btn";
+  b.setAttribute("data-id", r.id);
+  b.innerHTML =
+    '<div class="reb-meta"><span class="reb-who">' + r.who + '</span><span class="reb-mark"></span></div>' +
+    '<div class="reb-q">"' + r.q + '"</div>';
+  grid.appendChild(b);
+});
+
+function findReb(id) {
+  for (var i = 0; i < REBS.length; i++) { if (REBS[i].id === id) { return REBS[i]; } }
+  return REBS[0];
+}
+
+function render() {
+  var item = findReb(S.cur);
+  var btns = grid.querySelectorAll(".reb-btn");
+  for (var i = 0; i < btns.length; i++) {
+    var id = btns[i].getAttribute("data-id");
+    var opened = S.opened.indexOf(id) >= 0;
+    btns[i].classList.toggle("is-cur", id === S.cur);
+    btns[i].classList.toggle("is-opened", opened);
+    btns[i].querySelector(".reb-mark").textContent = opened ? "격파 ✓" : "대기";
+  }
+
+  document.getElementById("reb-who-pill").textContent = "현장 반론 · " + item.who;
+  document.getElementById("reb-count").textContent = "격파 " + S.opened.length + " / 6";
+  document.getElementById("reb-quote").textContent = "\"" + item.q + "\"";
+  document.getElementById("reb-head").textContent = item.head;
+  document.getElementById("reb-body").textContent = item.body;
+
+  var allMsg = document.getElementById("reb-all-msg");
+  var allDone = S.opened.length >= 6;
+  allMsg.classList.toggle("is-all", allDone);
+  allMsg.textContent = allDone
+    ? "예상 반론 6종 올킬! 이제 반박할 거 없지?"
+    : "왼쪽 반론을 누르면 준비한 답변이 바로 뜬다.";
+
+  B96.setChyron(
+    allDone ? "6개 반론 전부 격파 끝! 이제 10장 증인 신문으로 넘어가자." : "방어 완료 " + S.opened.length + "/6 · " + item.head
+  );
+}
+
+grid.addEventListener("click", function (e) {
+  var b = e.target.closest(".reb-btn");
+  if (!b) { return; }
+  var id = b.getAttribute("data-id");
+  S.cur = id;
+  if (S.opened.indexOf(id) < 0) { S.opened.push(id); }
+  PH.keep("reb", { cur: S.cur, opened: S.opened.slice() });
+  render();
+});
+
+document.getElementById("btn-reb-reset").addEventListener("click", function () {
+  S.cur = "r1";
+  S.opened = ["r1"];
+  PH.keep("reb", null);
+  render();
+});
+
+B96.probe = function () {
+  return "cur=" + S.cur + ";opened=" + S.opened.length + "/6";
+};
+
+B96.zero = function () {
+  S.cur = "r1";
+  S.opened = ["r1"];
+  PH.keep("reb", null);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

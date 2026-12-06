@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>새 홈: 눌리는 화면으로 처음 보기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .col-left {
+    position: absolute;
+    left: 52px; top: 120px; width: 364px; height: 572px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .col-right {
+    position: absolute;
+    left: 864px; top: 120px; width: 364px; height: 572px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .pin-card {
+    width: 100%;
+    height: 204px;
+    padding: 20px 22px;
+    border-radius: 16px;
+    border: 1px solid var(--dk-line);
+    background: var(--dk-surface);
+    color: var(--dk-ink);
+    text-align: left;
+    cursor: pointer;
+    display: flex; flex-direction: column; justify-content: center; gap: 10px;
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  .pin-card:hover { border-color: var(--dk-line-hi); background: var(--dk-surface2); }
+  .pin-card.is-on {
+    border-color: var(--dk-accent);
+    background: #1B1712;
+  }
+  .pin-num { font-size: 18px; font-weight: 800; color: var(--dk-accent); }
+  .pin-title { font-size: 22px; font-weight: 700; color: var(--dk-ink); line-height: 1.25; }
+  .pin-desc { font-size: 18px; color: var(--dk-ink2); line-height: 1.44; word-break: keep-all; }
+
+  .try-box {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--dk-line);
+    background: #10141B;
+    font-size: 18px;
+    color: var(--dk-ink2);
+    line-height: 1.42;
+    word-break: keep-all;
+  }
+  .try-box strong { color: var(--dk-accent); }
+  .reset-wrap {
+    margin-top: auto;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .cart-stat {
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #10141B;
+    border: 1px solid var(--dk-line);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 18px; color: var(--dk-ink2);
+  }
+  .cart-stat strong { color: var(--dk-accent); font-size: 20px; }
+
+  .home-phone {
+    position: absolute;
+    left: 454px; top: 104px; width: 372px; height: 592px;
+  }
+</style>
+</head>
+<body>
+<main class="slide">
+  <div class="spotlight" style="left:350px;top:40px;width:580px;height:640px;"></div>
+  <header class="topbar">
+    <span class="fig-meta">FIG 03 · 오븐종 리디자인 시안</span>
+    <span class="fig-meta">03 / 10</span>
+  </header>
+  <h1 class="slide-title stage-in">새 홈은 첫 화면에서 가게·시간·빵이 한눈에 잡힙니다</h1>
+
+  <section class="col-left stage-in">
+    <button type="button" class="pin-card is-on" id="pin-header">
+      <span class="pin-num">01 가게 헤더</span>
+      <span class="pin-title">이름이 길어도 배지와 안 섞입니다</span>
+      <span class="pin-desc">가게 이름은 최대 두 줄까지 열리고, 출고 배지는 아래 줄에 고정됩니다.</span>
+    </button>
+    <button type="button" class="pin-card" id="pin-tabs">
+      <span class="pin-num">02 분류·정렬 규칙</span>
+      <span class="pin-title">품절 빵은 자동으로 맨 아래로</span>
+      <span class="pin-desc">예약할 수 있는 빵이 늘 위에 뜨고, 마감된 빵은 목록 끝으로 내려갑니다.</span>
+    </button>
+    <div class="try-box">
+      <strong>가운데 화면을 직접 눌러 보세요.</strong><br>분류 칩과 + 담기 버튼이 실제로 동작합니다.
+    </div>
+  </section>
+
+  <div class="phone home-phone stage-in">
+    <div class="phone-screen" id="phone-screen"></div>
+  </div>
+
+  <section class="col-right stage-in">
+    <button type="button" class="pin-card" id="pin-card">
+      <span class="pin-num">03 고정 자리 카드</span>
+      <span class="pin-title">사진·가격·남은 수량이 제자리에</span>
+      <span class="pin-desc">모든 빵 카드가 같은 격자로 정렬돼 출고 시각과 가격을 바로 견줍니다.</span>
+    </button>
+    <button type="button" class="pin-card" id="pin-bar">
+      <span class="pin-num">04 하단 예약 바</span>
+      <span class="pin-title">담는 즉시 총액이 바닥에 뜹니다</span>
+      <span class="pin-desc">수량과 합계를 보며 화면 이동 없이 바로 주문 단계로 이어집니다.</span>
+    </button>
+    <div class="reset-wrap">
+      <div class="cart-stat">
+        <span>현재 장바구니</span>
+        <strong class="tnum" id="stage-cart">0개 · 0원</strong>
+      </div>
+      <button type="button" class="btn btn-ghost" id="reset-cart" style="width:100%;height:46px;">담은 빵 비우기</button>
+    </div>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function defaultState() {
+  return { cat: "전체", cart: {}, pin: "header" };
+}
+
+var S = defaultState();
+
+function cartTotals() {
+  var n = 0, won = 0;
+  for (var i = 0; i < D79.DATA.breads.length; i++) {
+    var b = D79.DATA.breads[i];
+    var q = S.cart[b.id] || 0;
+    n += q;
+    won += q * b.price;
+  }
+  return { n: n, won: won };
+}
+
+function render() {
+  var screen = document.getElementById("phone-screen");
+  D79.renderNewHome(screen, {
+    storeKey: "short",
+    photo: true,
+    scale: 100,
+    count: 6,
+    cat: S.cat,
+    cart: S.cart,
+    showCats: true,
+    showCart: true,
+    pin: S.pin
+  });
+
+  var pins = ["header", "tabs", "card", "bar"];
+  for (var i = 0; i < pins.length; i++) {
+    document.getElementById("pin-" + pins[i]).classList.toggle("is-on", S.pin === pins[i]);
+  }
+  var t = cartTotals();
+  document.getElementById("stage-cart").textContent = t.n + "개 · " + D79.fmt(t.won);
+}
+
+document.getElementById("pin-header").addEventListener("click", function () { S.pin = "header"; render(); });
+document.getElementById("pin-tabs").addEventListener("click", function () { S.pin = "tabs"; render(); });
+document.getElementById("pin-card").addEventListener("click", function () { S.pin = "card"; render(); });
+document.getElementById("pin-bar").addEventListener("click", function () { S.pin = "bar"; render(); });
+document.getElementById("reset-cart").addEventListener("click", function () { S.cart = {}; render(); });
+
+document.getElementById("phone-screen").addEventListener("click", function (e) {
+  var catBtn = e.target.closest("[data-cat]");
+  if (catBtn) {
+    S.cat = catBtn.getAttribute("data-cat");
+    render();
+    return;
+  }
+  var addBtn = e.target.closest("[data-add]");
+  if (addBtn && !addBtn.disabled) {
+    var id = addBtn.getAttribute("data-add");
+    var bread = null;
+    for (var i = 0; i < D79.DATA.breads.length; i++) {
+      if (D79.DATA.breads[i].id === id) { bread = D79.DATA.breads[i]; break; }
+    }
+    if (bread && (S.cart[id] || 0) < bread.stock) {
+      S.cart[id] = (S.cart[id] || 0) + 1;
+      render();
+    }
+  }
+});
+
+D79.lastBreadId = function () {
+  var cards = document.querySelectorAll("#phone-screen .app-card[data-bread]");
+  return cards.length ? cards[cards.length - 1].getAttribute("data-bread") : "";
+};
+
+D79.probe = function () {
+  var t = cartTotals();
+  var shown = document.querySelectorAll("#phone-screen .app-card[data-bread]").length;
+  return "cat=" + S.cat + ";shown=" + shown + ";cartN=" + t.n + ";total=" + t.won + ";pin=" + S.pin;
+};
+
+D79.zero = function () {
+  S = defaultState();
+  render();
+};
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>붙임 2: 실증 양식장 90일 연속 계측 기록</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .doc-body { padding: 12px 20px; }
+  .p11-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    height: 42px; flex: 0 0 42px; margin-bottom: 10px;
+  }
+  .p11-tabs { display: flex; gap: 8px; }
+  .p11-tabs .d-btn { height: 40px; padding: 0 14px; }
+  .p11-stat {
+    display: flex; align-items: center; gap: 14px;
+    padding: 5px 14px; background: var(--d-tint); border: 1px solid var(--d-rule);
+    font-size: 18px; font-weight: 700;
+  }
+  .p11-chart-box {
+    height: 230px; flex: 0 0 230px; border: 2px solid var(--d-rule-bold); background: #FFFFFF;
+    padding: 6px 14px 4px; margin-bottom: 10px; display: flex; flex-direction: column;
+  }
+  .p11-leg {
+    display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 700; margin-bottom: 2px;
+  }
+  .p11-tbl-wrap { flex: 1 1 auto; }
+  .p11-tbl-wrap .doc-table th, .p11-tbl-wrap .doc-table td { padding: 7px 8px; }
+</style>
+</head>
+<body>
+<div class="binder">
+  <div class="sheet">
+    <header class="doc-head">
+      <div class="doc-head-left">
+        <span class="doc-tag">붙임 2</span>
+        <h1 class="doc-title">실증 양식장 90일 연속 계측 기록 (2025.11.01 ~ 2026.01.29)</h1>
+      </div>
+      <div class="doc-head-right">
+        <button type="button" class="btn-head is-seal" id="btn-return-9">← 9장 채점표 (실현 가능성 답함)</button>
+      </div>
+    </header>
+
+    <div class="doc-body">
+      <div class="p11-top">
+        <div class="p11-tabs">
+          <button type="button" class="d-btn p-btn" data-p="all">전체 90일</button>
+          <button type="button" class="d-btn p-btn" data-p="p1">1~30일 (11월)</button>
+          <button type="button" class="d-btn p-btn" data-p="p2">31~60일 (풍랑)</button>
+          <button type="button" class="d-btn p-btn" data-p="p3">61~90일 (1월)</button>
+        </div>
+        <div class="p11-stat num">
+          <span>선택 구간 누락: <strong id="log-sel-miss" style="color:var(--d-seal);">35회</strong></span>
+          <span>전체 수신율: <strong id="log-total-rate" style="color:var(--d-navy);">99.2%</strong></span>
+        </div>
+      </div>
+
+      <div class="p11-chart-box">
+        <div class="p11-leg">
+          <span>5일 단위 수온(℃) 및 통신 수신율(%) 실측 추이 — 경남 청해군 솔섬 가두리(대청수산)</span>
+          <span>
+            <span style="color:var(--d-navy);margin-right:16px;">■ 수신율(%)</span>
+            <span style="color:var(--d-seal);">● 수온(℃)</span>
+          </span>
+        </div>
+        <svg id="log-svg" viewBox="0 0 1160 184" width="1160" height="184" aria-label="90일 해상 실증 추이 그래프"></svg>
+      </div>
+
+      <div class="p11-tbl-wrap">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th style="width:164px;">구간</th>
+              <th style="width:194px;">실증 기간</th>
+              <th class="th-num" style="width:100px;">예정 송신</th>
+              <th class="th-num" style="width:100px;">정상 수신</th>
+              <th class="th-num" style="width:74px;">누락</th>
+              <th class="th-num" style="width:88px;">수신율</th>
+              <th>주요 현장 기록</th>
+            </tr>
+          </thead>
+          <tbody id="log-rows"></tbody>
+          <tfoot>
+            <tr>
+              <td>합계 (90일)</td>
+              <td class="num">2025.11.01~2026.01.29</td>
+              <td class="td-num">4,320회</td>
+              <td class="td-num">4,285회</td>
+              <td class="td-num">35회</td>
+              <td class="td-num">99.2%</td>
+              <td>무정지 가동 · 수온 오차 ±0.08℃ · 잔량 84%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <footer class="doc-foot">
+      <span class="doc-fiction-note">붙임 2 원본 (사업계획서 제7쪽 연결 · 30분 주기 일 48회 × 90일 = 4,320회 가상 기록)</span>
+      <span class="doc-page-num">- 붙임 2 (11 / 13) -</span>
+      <span class="doc-form-code">210mm×297mm(백상지 80g/㎡)</span>
+    </footer>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { period: "all" };
+
+function drawChart() {
+  var list = D03.DATA.trialSeries;
+  var svg = document.getElementById("log-svg");
+  var left = 64, right = 1106, step = (right - left) / (list.length - 1);
+  /* rate 96..100 -> y 148..24 (31px per 1%), temp 10..19 -> y 148..24 */
+  function yR(v) { return Math.round(148 - (v - 96) * 31); }
+  function yT(v) { return Math.round(148 - ((v - 10) / 9) * 124); }
+
+  var h = "";
+  /* 3개 구간 배경 띠 */
+  var bands = [
+    { id: "p1", x1: left - 18, x2: left + step * 5.5 },
+    { id: "p2", x1: left + step * 5.5, x2: left + step * 11.5 },
+    { id: "p3", x1: left + step * 11.5, x2: right + 18 }
+  ];
+  var i;
+  for (i = 0; i < bands.length; i++) {
+    var b = bands[i];
+    if (S.period === b.id) {
+      h += '<rect x="' + Math.round(b.x1) + '" y="14" width="' + Math.round(b.x2 - b.x1) + '" height="134" fill="#FEF08A"/>';
+    }
+  }
+
+  /* 가로 눈금 */
+  h += '<line x1="56" y1="24" x2="1116" y2="24" stroke="#CBD5E1" stroke-width="1"/>';
+  h += '<line x1="56" y1="86" x2="1116" y2="86" stroke="#CBD5E1" stroke-width="1"/>';
+  h += '<line x1="56" y1="148" x2="1116" y2="148" stroke="#111827" stroke-width="2"/>';
+  h += '<text x="48" y="30" text-anchor="end" font-size="18" fill="#1E3A5F">100%</text>';
+  h += '<text x="48" y="92" text-anchor="end" font-size="18" fill="#1E3A5F">98%</text>';
+  h += '<text x="48" y="154" text-anchor="end" font-size="18" fill="#1E3A5F">96%</text>';
+  h += '<text x="1122" y="30" font-size="18" fill="#B91C1C">19℃</text>';
+  h += '<text x="1122" y="154" font-size="18" fill="#B91C1C">10℃</text>';
+
+  var ptsR = [], ptsT = [];
+  for (i = 0; i < list.length; i++) {
+    var x = Math.round(left + step * i);
+    ptsR.push(x + "," + yR(list[i].rate));
+    ptsT.push(x + "," + yT(list[i].temp));
+  }
+  h += '<polyline fill="none" stroke="#1E3A5F" stroke-width="3.5" points="' + ptsR.join(" ") + '"/>';
+  h += '<polyline fill="none" stroke="#B91C1C" stroke-width="3" stroke-dasharray="8,5" points="' + ptsT.join(" ") + '"/>';
+
+  for (i = 0; i < list.length; i++) {
+    var x2 = Math.round(left + step * i);
+    var active = S.period === "all" || S.period === list[i].p;
+    h += '<circle cx="' + x2 + '" cy="' + yR(list[i].rate) + '" r="' + (active ? 5 : 3.5) + '" fill="' + (active ? "#1E3A5F" : "#94A3B8") + '"/>';
+    if (i % 2 === 0 || i === list.length - 1) {
+      h += '<text x="' + x2 + '" y="175" text-anchor="middle" font-size="18" fill="#111827">' + list[i].day + '</text>';
+    }
+  }
+  /* 44일차 풍랑 표식 (index 8) */
+  var xStorm = Math.round(left + step * 8);
+  h += '<line x1="' + xStorm + '" y1="102" x2="' + xStorm + '" y2="114" stroke="#B91C1C" stroke-width="1.5"/>';
+  h += '<rect x="' + (xStorm - 108) + '" y="114" width="216" height="28" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>';
+  h += '<text x="' + xStorm + '" y="134" text-anchor="middle" font-size="18" font-weight="700" fill="#B91C1C">12/14 풍랑 2.8m (97.5%)</text>';
+
+  svg.innerHTML = h;
+}
+
+function render() {
+  var list = D03.DATA.periods, html = "", i, p, miss = 35;
+  for (i = 0; i < list.length; i++) {
+    p = list[i];
+    var isHl = S.period === p.id;
+    if (isHl) { miss = p.miss; }
+    html += '<tr class="' + (isHl ? 'is-hl' : '') + '" data-p="' + p.id + '" style="cursor:pointer;">';
+    html += '<td><strong>' + p.label + '</strong></td>';
+    html += '<td class="num">' + p.span + '</td>';
+    html += '<td class="td-num">' + p.plan.toLocaleString("ko-KR") + '회</td>';
+    html += '<td class="td-num">' + p.ok.toLocaleString("ko-KR") + '회</td>';
+    html += '<td class="td-num">' + p.miss + '회</td>';
+    html += '<td class="td-num"><strong>' + p.rate + '</strong></td>';
+    html += '<td>' + p.note + '</td>';
+    html += '</tr>';
+  }
+  document.getElementById("log-rows").innerHTML = html;
+  document.getElementById("log-sel-miss").textContent = miss + "회";
+
+  var btns = document.querySelectorAll(".p-btn");
+  for (i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("is-on", btns[i].getAttribute("data-p") === S.period);
+  }
+  drawChart();
+}
+
+document.addEventListener("click", function (e) {
+  var pb = e.target.closest("[data-p]");
+  if (pb) { S.period = pb.getAttribute("data-p"); render(); return; }
+  if (e.target.closest("#btn-return-9")) { D03.markFromEvidence("feasibility"); }
+});
+
+render();
+</script>
+</body>
+</html>

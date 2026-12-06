@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>원인 2: 장판 겹침</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .layout { display: flex; gap: 16px; height: 596px; }
+  .col-l { width: 582px; flex-shrink: 0; display: flex; flex-direction: column; }
+  .sel-bar { display: flex; align-items: center; justify-content: space-between; height: 36px; margin-bottom: 6px; }
+  .arena-wrap { width: 582px; height: 438px; position: relative; }
+  .tok-layer { position: absolute; left: 0; top: 0; width: 576px; height: 432px; pointer-events: none; }
+  .tok {
+    position: absolute; width: 34px; height: 34px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; color: #0d111d;
+    border: 2px solid #080b14; box-shadow: 2px 2px 0 #05070d;
+    pointer-events: auto; touch-action: none; cursor: grab;
+  }
+  .tok.is-sel { border: 3px solid #ffffff; outline: 2px solid var(--r-gold); outline-offset: 0; z-index: 6; }
+  .tok.is-bad { outline: 3px solid var(--r-danger); outline-offset: -1px; }
+  .tok.is-sel.is-bad { outline: 3px solid var(--r-gold); }
+
+  .ctl-box { height: 108px; margin-top: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .ctl-row { display: flex; gap: 8px; align-items: center; }
+  .ctl-row button { flex: 1; padding: 6px 8px; }
+
+  .col-r { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .sum-card { height: 82px; margin-bottom: 8px; padding: 10px 14px; display: flex; flex-direction: column; justify-content: space-between; }
+  .sum-top { display: flex; align-items: center; justify-content: space-between; }
+  .sum-big { font-size: 24px; font-weight: 900; }
+  .sum-sub { color: var(--r-ink-sub); }
+
+  .pos-list { display: flex; flex-direction: column; gap: 4px; height: 408px; }
+  .pos-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    height: 47px; padding: 0 12px; width: 100%; text-align: left;
+    background: var(--r-panel); border: 2px solid var(--r-border); box-shadow: none;
+  }
+  .pos-row.is-sel { border-color: var(--r-gold); background: var(--r-panel2); }
+  .pos-row.is-bad { border-color: var(--r-danger); background: #261019; }
+  .pos-row.is-sel.is-bad { border-color: var(--r-gold); }
+  .p-left { display: flex; align-items: center; gap: 8px; }
+  .p-idx {
+    width: 26px; height: 26px; line-height: 24px; text-align: center;
+    font-weight: 900; color: #0d111d; border: 1px solid #080b14; flex-shrink: 0;
+  }
+  .p-coord { color: var(--r-ink-sub); min-width: 66px; }
+  .p-hp { font-weight: 700; min-width: 112px; text-align: right; white-space: nowrap; }
+
+  .foot-card { height: 90px; margin-top: 8px; padding: 10px 14px; display: flex; align-items: center; word-break: keep-all; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="hdr" data-box>
+    <div class="hdr-left">
+      <div class="stage-tag">STAGE 05 · 원인 2 · 3:58 십자 장판 산개</div>
+      <h1 data-clip>원인 2: 네 명의 산개 자리가 3분 58초 십자 장판과 겹친다</h1>
+    </div>
+    <div class="stage-idx" data-decor="micro">05 / 09</div>
+  </header>
+
+  <div class="layout" data-box>
+    <div class="col-l">
+      <div class="sel-bar">
+        <span id="sel-info" class="num" style="font-weight:700;color:var(--r-gold);" data-clip>선택: [4] 지아 (7, 8) · 십자 장판 위험</span>
+        <span style="color:var(--r-ink-sub);white-space:nowrap;">끌기 또는 모서리 클릭</span>
+      </div>
+      <div id="arena-wrap" class="arena-wrap">
+        <canvas id="arena5" class="arena-canvas" width="192" height="144" style="width:576px;height:432px;"></canvas>
+        <div id="tok-layer" class="tok-layer"></div>
+      </div>
+      <div class="ctl-box px-box">
+        <div class="ctl-row">
+          <button type="button" class="q-btn" data-q="nw" data-clip>북서 10시</button>
+          <button type="button" class="q-btn" data-q="ne" data-clip>북동 2시</button>
+          <button type="button" class="q-btn" data-q="sw" data-clip>남서 8시</button>
+          <button type="button" class="q-btn" data-q="se" data-clip>남동 4시</button>
+        </div>
+        <div class="ctl-row">
+          <button type="button" id="btn-last-pos" data-clip>지난주 자리 (4명 피격)</button>
+          <button type="button" id="btn-safe-pos" class="btn-safe" data-clip>권장 안전 자리 (0명 피격)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-r">
+      <div id="sum-card" class="sum-card px-box is-danger">
+        <div class="sum-top">
+          <span id="hit-summary" class="sum-big num" style="color:var(--r-danger);">장판 피격: 4명</span>
+          <span id="ov-badge" class="badge badge-safe num" data-clip>타일 겹침 0명</span>
+        </div>
+        <div class="sum-sub num">장판(-7,000) 피격 시 4:12 직전 체력 5,600 → 수호 결계(-35%)로도 사망</div>
+      </div>
+      <div id="pos-list" class="pos-list"></div>
+      <div class="foot-card px-box">
+        <div id="foot-msg" class="num">피격 대상: 지아 · 태호 · 하린 · 유진. 네 명을 모서리 안전 구역으로 옮겨야 한다.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var R = window.R99;
+var kept5 = PH.kept("pos5", null);
+var S = {
+  pos: kept5 && kept5.p1 ? R.clone(kept5) : R.clone(R.LAST_POS),
+  sel: "p4"
+};
+
+var canvas = document.getElementById("arena5");
+var tokLayer = document.getElementById("tok-layer");
+var posList = document.getElementById("pos-list");
+var toks = {}, listRows = {};
+var TILE = 36;
+
+function savePos() {
+  PH.keep("pos5", R.clone(S.pos));
+  R.mergePlan({ pos: R.clone(S.pos) });
+}
+
+(function initUI() {
+  for (var i = 0; i < 8; i++) {
+    (function (idx) {
+      var m = R.MEMBERS[idx];
+      var t = document.createElement("button");
+      t.type = "button";
+      t.className = "tok num";
+      t.style.background = m.color;
+      t.textContent = String(idx + 1);
+      t.setAttribute("data-id", m.id);
+      tokLayer.appendChild(t);
+      toks[m.id] = t;
+
+      /* Pointer drag with 4px capture threshold (deck-rules.md sec 5) */
+      var d = null;
+      t.addEventListener("pointerdown", function (e) {
+        e.stopPropagation();
+        var rc = tokLayer.getBoundingClientRect();
+        d = { sx: e.clientX, sy: e.clientY, rx: rc.left, ry: rc.top, moved: false, pid: e.pointerId };
+      });
+      t.addEventListener("pointermove", function (e) {
+        if (!d) { return; }
+        var dist = Math.hypot(e.clientX - d.sx, e.clientY - d.sy);
+        if (!d.moved && dist > 4) {
+          d.moved = true;
+          S.sel = m.id;
+          try { t.setPointerCapture(d.pid); } catch (_) { }
+        }
+        if (d.moved) {
+          var gx = R.clamp(Math.floor((e.clientX - d.rx) / TILE), 1, 14);
+          var gy = R.clamp(Math.floor((e.clientY - d.ry) / TILE), 1, 10);
+          S.pos[m.id] = [gx, gy];
+          render();
+        }
+      });
+      function finish() {
+        if (!d) { return; }
+        var moved = d.moved;
+        d = null;
+        S.sel = m.id;
+        if (moved) { savePos(); }
+        render();
+      }
+      t.addEventListener("pointerup", finish);
+      t.addEventListener("pointercancel", finish);
+
+      var r = document.createElement("button");
+      r.type = "button";
+      r.className = "pos-row";
+      r.innerHTML =
+        '<span class="p-left">' +
+          '<span class="p-idx num" style="background:' + m.color + '">' + (idx + 1) + '</span>' +
+          '<span style="font-weight:700;min-width:46px;">' + m.name + '</span>' +
+          '<span class="p-coord num">(0, 0)</span>' +
+        '</span>' +
+        '<span class="badge p-st" data-clip>안전</span>' +
+        '<span class="p-hp num" data-clip>12,000</span>';
+      r.addEventListener("click", function () { S.sel = m.id; render(); });
+      posList.appendChild(r);
+      listRows[m.id] = {
+        btn: r,
+        coord: r.querySelector(".p-coord"),
+        st: r.querySelector(".p-st"),
+        hp: r.querySelector(".p-hp")
+      };
+    })(i);
+  }
+})();
+
+/* Click on canvas moves selected member to that tile */
+canvas.addEventListener("click", function (e) {
+  var rc = canvas.getBoundingClientRect();
+  var gx = R.clamp(Math.floor((e.clientX - rc.left) / TILE), 1, 14);
+  var gy = R.clamp(Math.floor((e.clientY - rc.top) / TILE), 1, 10);
+  S.pos[S.sel] = [gx, gy];
+  savePos();
+  render();
+});
+
+var QUAD_SLOTS = {
+  nw: [[2, 2], [4, 2], [2, 1], [4, 1], [1, 3], [5, 3]],
+  ne: [[11, 2], [13, 2], [11, 1], [13, 1], [10, 3], [14, 3]],
+  sw: [[2, 9], [4, 9], [2, 10], [4, 10], [1, 8], [5, 8]],
+  se: [[11, 9], [13, 9], [11, 10], [13, 10], [10, 8], [14, 8]]
+};
+
+var qBtns = document.querySelectorAll(".q-btn");
+for (var q = 0; q < qBtns.length; q++) {
+  qBtns[q].addEventListener("click", function () {
+    var slots = QUAD_SLOTS[this.getAttribute("data-q")];
+    var chosen = slots[0];
+    for (var s = 0; s < slots.length; s++) {
+      var occ = false;
+      for (var k = 0; k < 8; k++) {
+        var id = R.MEMBERS[k].id;
+        if (id === S.sel) { continue; }
+        if (S.pos[id][0] === slots[s][0] && S.pos[id][1] === slots[s][1]) { occ = true; break; }
+      }
+      if (!occ) { chosen = slots[s]; break; }
+    }
+    S.pos[S.sel] = [chosen[0], chosen[1]];
+    savePos();
+    render();
+  });
+}
+
+document.getElementById("btn-last-pos").addEventListener("click", function () {
+  S.pos = R.clone(R.LAST_POS); savePos(); render();
+});
+document.getElementById("btn-safe-pos").addEventListener("click", function () {
+  S.pos = R.clone(R.SAFE_POS); savePos(); render();
+});
+
+function render() {
+  R.drawArena(canvas, null, 28, { alwaysCross: true, showSafeZones: true, hideParty: true });
+  var simRes = R.sim({ s1: 10, s2: 38, s3: 68, pos: S.pos, comp: "4dps" });
+  var om = R.overlapMap(S.pos);
+  var hits = R.hitCount(S.pos);
+  var ovs = R.overlapCount(S.pos);
+  var badNames = [];
+
+  for (var i = 0; i < 8; i++) {
+    var m = R.MEMBERS[i];
+    var pt = S.pos[m.id];
+    var inCross = R.isInCross(pt);
+    var isOv = om[m.id];
+    var isBad = inCross || isOv;
+    if (isBad) { badNames.push(m.name); }
+
+    var tk = toks[m.id];
+    tk.style.left = (pt[0] * TILE + 1) + "px";
+    tk.style.top = (pt[1] * TILE + 1) + "px";
+    tk.className = "tok num" + (S.sel === m.id ? " is-sel" : "") + (isBad ? " is-bad" : "");
+
+    var lr = listRows[m.id];
+    lr.btn.className = "pos-row" + (S.sel === m.id ? " is-sel" : "") + (isBad ? " is-bad" : "");
+    lr.coord.textContent = "(" + pt[0] + ", " + pt[1] + ")";
+    if (inCross && isOv) {
+      lr.st.className = "badge badge-danger p-st";
+      lr.st.textContent = "장판+겹침";
+    } else if (inCross) {
+      lr.st.className = "badge badge-danger p-st";
+      lr.st.textContent = "장판 피격";
+    } else if (isOv) {
+      lr.st.className = "badge badge-gold p-st";
+      lr.st.textContent = "타일 겹침";
+    } else {
+      lr.st.className = "badge badge-safe p-st";
+      lr.st.textContent = "안전";
+    }
+    var preHp = simRes.pre412Hp[i];
+    lr.hp.textContent = "4:12전 " + R.fmtNum(preHp);
+    lr.hp.style.color = preHp < 8450 ? "var(--r-danger)" : "var(--r-safe)";
+
+    if (S.sel === m.id) {
+      document.getElementById("sel-info").textContent =
+        "선택: [" + (i + 1) + "] " + m.name + " (" + pt[0] + ", " + pt[1] + ") · " + R.quadName(pt);
+    }
+  }
+
+  var sc = document.getElementById("sum-card");
+  var hs = document.getElementById("hit-summary");
+  if (hits === 0 && ovs === 0) {
+    sc.className = "sum-card px-box is-safe";
+    hs.style.color = "var(--r-safe)";
+    hs.textContent = "장판 피격: 0명 · 전원 안전";
+  } else {
+    sc.className = "sum-card px-box is-danger";
+    hs.style.color = "var(--r-danger)";
+    hs.textContent = "장판 피격: " + hits + "명";
+  }
+
+  var ob = document.getElementById("ov-badge");
+  ob.className = "badge num " + (ovs > 0 ? "badge-gold" : "badge-safe");
+  ob.textContent = "타일 겹침 " + ovs + "명";
+
+  var fm = document.getElementById("foot-msg");
+  if (badNames.length > 0) {
+    fm.textContent = "위험 인원(" + badNames.length + "명): " + badNames.join(" · ") + ". 네 모서리 안전 구역으로 옮겨야 한다.";
+    fm.style.color = "#ffd6db";
+  } else {
+    fm.textContent = "여덟 명 모두 안전 구역 확보. 4:12 제2 종소리를 만피(12,000)로 맞는다.";
+    fm.style.color = "#bbf7d0";
+  }
+
+  document.getElementById("btn-last-pos").className = hits === 4 && ovs === 0 ? "btn-on" : "";
+  document.getElementById("btn-safe-pos").className = hits === 0 && ovs === 0 ? "btn-on" : "btn-safe";
+}
+
+render();
+</script>
+</body>
+</html>

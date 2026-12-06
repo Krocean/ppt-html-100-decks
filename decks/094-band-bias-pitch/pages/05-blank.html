@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>맞춤 처방: 이 순서로 세 개만</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .rx-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    margin-top: 12px;
+  }
+  .rx-top .btn { height: 44px; padding: 0 14px; }
+
+  .rx-body {
+    display: flex;
+    gap: 24px;
+    height: 516px;
+    margin-top: 14px;
+  }
+  .rx-left {
+    position: relative;
+    width: 384px;
+    height: 516px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .rx-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rx-for {
+    padding: 5px 14px;
+    background: var(--z-blue-soft);
+    border: 2px solid var(--z-blue);
+    border-radius: 6px;
+    color: var(--z-blue-ink);
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .rx-stamp-wrap { min-height: 36px; }
+  .rx-stamp-inner {
+    display: none;
+  }
+  .rx-left.is-filed .rx-stamp-inner {
+    display: inline-block;
+  }
+  .rx-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 8px 4px;
+  }
+  .rx-art {
+    height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rx-mname {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--z-ink);
+    line-height: 1.2;
+  }
+  .rx-mpos {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .rx-match-meta {
+    padding: 4px 12px;
+    border-radius: 4px;
+    background: var(--z-paper);
+    border: 1.5px solid var(--z-rule);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink);
+  }
+  .rx-copy {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--z-ink);
+    line-height: 1.35;
+    padding-top: 4px;
+  }
+  .rx-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #file-btn {
+    width: 100%;
+    height: 52px;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .rx-nav-row {
+    display: flex;
+    gap: 10px;
+  }
+  .rx-nav-row .btn {
+    flex: 1;
+    height: 44px;
+    padding: 0 10px;
+  }
+
+  .rx-right {
+    width: 792px;
+    height: 516px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .pair-note {
+    padding: 14px 18px;
+    background: var(--z-card);
+    border: 2px solid var(--z-ink);
+    border-left: 8px solid var(--z-ink);
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink);
+    line-height: 1.38;
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+  }
+  .rx-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rx-step {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 118px;
+    padding: 14px 18px;
+    background: var(--z-card);
+    border: 2px solid var(--z-ink);
+    border-radius: 8px;
+    box-shadow: 3px 3px 0 var(--z-ink);
+    overflow: hidden;
+  }
+  .rx-step.is-done {
+    background: var(--z-green-soft);
+    border-color: var(--z-green);
+    box-shadow: 3px 3px 0 var(--z-green);
+  }
+  .rx-step-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rx-step-tag {
+    font-size: 18px;
+    font-weight: 900;
+  }
+  .rx-step-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--z-ink);
+    line-height: 1.25;
+  }
+  .rx-step-desc {
+    font-size: 18px;
+    color: var(--z-ink2);
+    line-height: 1.3;
+  }
+  .hw-btn {
+    width: 112px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+  .rx-hw-status {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink2);
+  }
+  .rx-hw-status.is-all { color: var(--z-green-ink); }
+
+  .rx-empty {
+    height: 516px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+  .rx-empty-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--z-ink);
+  }
+  .rx-empty-desc {
+    font-size: 18px;
+    color: var(--z-ink2);
+    line-height: 1.5;
+  }
+  .quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .is-hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <span class="crop tl" aria-hidden="true"></span>
+  <span class="crop tr" aria-hidden="true"></span>
+  <span class="crop bl" aria-hidden="true"></span>
+  <span class="crop br" aria-hidden="true"></span>
+
+  <header class="zine-head">
+    <div class="zine-head-left">
+      <span class="sec-tag">05 · 맞춤 처방</span>
+      <h1 class="zine-h1">다 보지 마. 이 순서로 딱 세 개만 봐</h1>
+    </div>
+    <span class="zine-meta">오후 네 시 FANZINE · 05/07</span>
+  </header>
+
+  <div class="rx-top">
+    <div class="ftab-row" id="ftabs"></div>
+    <button type="button" class="btn btn-soft-accent" id="go-obj-5" data-goto="6">“취향 아님” 거절 방어 →</button>
+  </div>
+
+  <div class="rx-body">
+    <div class="rx-left zine-card check-clip" id="rx-left">
+      <div class="rx-card-top">
+        <span class="rx-for" id="rx-for">FOR 권세아</span>
+        <div class="rx-stamp-wrap">
+          <span class="stamp-badge rx-stamp-inner" id="filed-stamp">FILED · 수록</span>
+        </div>
+      </div>
+
+      <div class="rx-mid">
+        <div class="rx-art" id="rx-art"></div>
+        <div class="rx-mname" id="rx-mname">아직 약점 미선택</div>
+        <div class="rx-mpos" id="rx-mpos">3장에서 약점 두 개를 골라 줘</div>
+        <div class="rx-match-meta" id="rx-match-meta">대기 중</div>
+        <div class="rx-copy" id="rx-copy"></div>
+      </div>
+
+      <div class="rx-actions">
+        <button type="button" class="btn btn-accent" id="file-btn" disabled>권세아 카드 바인더에 꽂기</button>
+        <div class="rx-nav-row">
+          <button type="button" class="btn" id="next-friend">다음 친구 고르기 →</button>
+          <button type="button" class="btn btn-ink" id="to-binder-5" data-goto="7">바인더 보기 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rx-right" id="rx-filled">
+      <div class="pair-note check-clip" id="pair-note"></div>
+      <div class="rx-steps" id="rx-steps"></div>
+      <p class="rx-hw-status" id="rx-hw-status"></p>
+    </div>
+
+    <div class="rx-right rx-empty zine-card is-hidden" id="rx-empty">
+      <div class="rx-empty-title" id="empty-title">권세아의 약점을 아직 안 골랐어</div>
+      <div class="rx-empty-desc">3장에서 약점 두 개를 눌러 매칭하거나, 아래에서 추천 멤버를 바로 골라 처방전을 열어 봐.</div>
+      <div>
+        <button type="button" class="btn btn-blue" id="go-pick-5" data-goto="3">3장으로 가서 약점 고르기 →</button>
+      </div>
+      <div class="quick-row" id="quick-row"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = D94.load();
+
+function buildStatic() {
+  document.getElementById("ftabs").innerHTML = D94.DATA.friends.map(function (f) {
+    return '<button type="button" class="ftab" data-friend="' + f.id + '"><span class="fdot"></span>' + f.name + '</button>';
+  }).join("");
+
+  document.getElementById("quick-row").innerHTML = D94.DATA.members.map(function (m) {
+    return '<button type="button" class="btn quick-m" data-member="' + m.id + '">' + m.name + ' (' + m.shortPos + ')</button>';
+  }).join("");
+}
+
+function render() {
+  var fid = S.activeFriend;
+  var fr = S.friends[fid];
+  var fObj = D94.byId(D94.DATA.friends, fid);
+  var st = D94.stats(S);
+
+  var tabs = document.querySelectorAll("#ftabs .ftab");
+  for (var i = 0; i < tabs.length; i++) {
+    var id = tabs[i].getAttribute("data-friend");
+    tabs[i].classList.toggle("is-on", id === fid);
+    tabs[i].classList.toggle("is-filed", Boolean(S.friends[id].filed));
+  }
+
+  document.getElementById("rx-for").textContent = "FOR " + fObj.name;
+  var leftEl = document.getElementById("rx-left");
+  leftEl.classList.toggle("is-filed", Boolean(fr.filed));
+
+  var nextBtn = document.getElementById("next-friend");
+  var binderBtn = document.getElementById("to-binder-5");
+  nextBtn.textContent = (st.filed === 4) ? "7장 바인더로 →" : "다음 친구 고르기 →";
+  binderBtn.style.display = (st.filed === 4) ? "none" : "";
+
+  var filledEl = document.getElementById("rx-filled");
+  var emptyEl = document.getElementById("rx-empty");
+  var fileBtn = document.getElementById("file-btn");
+
+  if (!fr.member) {
+    filledEl.classList.add("is-hidden");
+    emptyEl.classList.remove("is-hidden");
+    document.getElementById("empty-title").textContent = fObj.name + "의 약점을 아직 안 골랐어";
+    document.getElementById("rx-art").innerHTML = "";
+    document.getElementById("rx-mname").textContent = "아직 약점 미선택";
+    document.getElementById("rx-mpos").textContent = "3장에서 약점 두 개를 골라 줘";
+    document.getElementById("rx-mpos").style.color = "#4E5361";
+    document.getElementById("rx-match-meta").textContent = "대기 중";
+    document.getElementById("rx-copy").textContent = "";
+    fileBtn.disabled = true;
+    fileBtn.className = "btn btn-accent";
+    fileBtn.textContent = fObj.name + " 카드 바인더에 꽂기";
+    return;
+  }
+
+  filledEl.classList.remove("is-hidden");
+  emptyEl.classList.add("is-hidden");
+
+  var m = D94.byId(D94.DATA.members, fr.member);
+  var picks = fr.picks.length === 2 ? fr.picks : D94.canonicalPair(m.id);
+  var res = D94.match(picks);
+  var pNote = D94.DATA.pairNotes[res.key] || "";
+
+  document.getElementById("rx-art").innerHTML = D94.memberSvg(m.id, 108);
+  document.getElementById("rx-mname").textContent = m.name;
+  var posEl = document.getElementById("rx-mpos");
+  posEl.textContent = m.pos;
+  posEl.style.color = m.color;
+  document.getElementById("rx-match-meta").textContent = D94.wLabel(picks[0]) + " + " + D94.wLabel(picks[1]) + " · 적합도 " + res.pct + "%";
+  document.getElementById("rx-copy").textContent = "“" + m.copy + "”";
+
+  fileBtn.disabled = false;
+  if (fr.filed) {
+    fileBtn.className = "btn btn-green";
+    fileBtn.textContent = "바인더 수록 완료 ✓ (빼기)";
+  } else {
+    fileBtn.className = "btn btn-accent";
+    fileBtn.textContent = fObj.name + " 카드 바인더에 꽂기";
+  }
+
+  var pnEl = document.getElementById("pair-note");
+  pnEl.style.borderLeftColor = m.color;
+  pnEl.textContent = pNote;
+
+  var doneCount = 0;
+  document.getElementById("rx-steps").innerHTML = m.rx.map(function (item, idx) {
+    var done = Boolean(fr.hw[idx]);
+    if (done) { doneCount++; }
+    return '<div class="rx-step check-clip' + (done ? ' is-done' : '') + '" data-step="' + idx + '">' +
+      '<div class="rx-step-info">' +
+        '<div class="rx-step-tag" style="color:' + (done ? '#125029' : m.color) + '">' + item.tag + '</div>' +
+        '<div class="rx-step-title">' + item.title + '</div>' +
+        '<div class="rx-step-desc">' + item.desc + '</div>' +
+      '</div>' +
+      '<button type="button" class="btn hw-btn' + (done ? ' btn-green' : '') + '" data-step="' + idx + '">' + (done ? '봤음 ✓' : '안 봄') + '</button>' +
+    '</div>';
+  }).join("");
+
+  var hwEl = document.getElementById("rx-hw-status");
+  hwEl.classList.toggle("is-all", doneCount === 3);
+  hwEl.textContent = (doneCount === 3)
+    ? fObj.name + " 숙제 진행: 3 / 3 완료 · 입덕 숙제 끝!"
+    : fObj.name + " 숙제 진행: " + doneCount + " / 3 완료 · 다음 모임에서 파일 열면 체크가 남아 있어.";
+}
+
+buildStatic();
+render();
+
+document.getElementById("ftabs").addEventListener("click", function (e) {
+  var b = e.target.closest(".ftab");
+  if (!b) { return; }
+  S.activeFriend = b.getAttribute("data-friend");
+  D94.save(S);
+  render();
+});
+
+document.getElementById("file-btn").addEventListener("click", function () {
+  var fr = S.friends[S.activeFriend];
+  if (!fr.member) { return; }
+  fr.filed = !fr.filed;
+  D94.save(S);
+  render();
+});
+
+document.getElementById("rx-steps").addEventListener("click", function (e) {
+  var b = e.target.closest(".hw-btn");
+  if (!b) { return; }
+  var idx = Number(b.getAttribute("data-step"));
+  var fr = S.friends[S.activeFriend];
+  fr.hw[idx] = !fr.hw[idx];
+  D94.save(S);
+  render();
+});
+
+document.getElementById("quick-row").addEventListener("click", function (e) {
+  var b = e.target.closest(".quick-m");
+  if (!b) { return; }
+  var mid = b.getAttribute("data-member");
+  var fr = S.friends[S.activeFriend];
+  fr.picks = D94.canonicalPair(mid);
+  fr.member = mid;
+  D94.save(S);
+  render();
+});
+
+document.getElementById("next-friend").addEventListener("click", function () {
+  var nextId = "";
+  var curIdx = D94.F_IDS.indexOf(S.activeFriend);
+  for (var i = 1; i <= D94.F_IDS.length; i++) {
+    var cand = D94.F_IDS[(curIdx + i) % D94.F_IDS.length];
+    if (!S.friends[cand].filed) { nextId = cand; break; }
+  }
+  if (nextId) {
+    S.activeFriend = nextId;
+    D94.save(S);
+    render();
+    if (typeof pptHtml !== "undefined" && pptHtml.gotoSlide) { pptHtml.gotoSlide(3); }
+  } else {
+    if (typeof pptHtml !== "undefined" && pptHtml.gotoSlide) { pptHtml.gotoSlide(7); }
+  }
+});
+
+PH.onShow(function () {
+  S = D94.load();
+  render();
+});
+
+D94.probe = function () {
+  var fr = S.friends[S.activeFriend];
+  var done = (fr.hw[0] ? 1 : 0) + (fr.hw[1] ? 1 : 0) + (fr.hw[2] ? 1 : 0);
+  var st = D94.stats(S);
+  return "friend=" + S.activeFriend +
+    ";member=" + (fr.member || "") +
+    ";filed=" + Boolean(fr.filed) +
+    ";hw=" + done + "/3" +
+    ";totalFiled=" + st.filed;
+};
+
+D94.sweepRxAudit = function () {
+  var saved = JSON.parse(JSON.stringify(S));
+  var tested = 0, bad = 0;
+  for (var i = 0; i < D94.W_IDS.length; i++) {
+    for (var j = i + 1; j < D94.W_IDS.length; j++) {
+      var pair = [D94.W_IDS[i], D94.W_IDS[j]];
+      var res = D94.match(pair);
+      S.activeFriend = "f1";
+      S.friends.f1.picks = pair;
+      S.friends.f1.member = res.id;
+      S.friends.f1.filed = true;
+      render();
+      tested++;
+      if (D94.audit() !== "overflow=0;small=0;clipped=0") { bad++; }
+    }
+  }
+  S = saved;
+  render();
+  return "tested=" + tested + ";bad=" + bad;
+};
+</script>
+</body>
+</html>

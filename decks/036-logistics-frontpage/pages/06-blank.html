@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>입사 뒤 첫 90일 내일 자 1면</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #blank-lead {
+    margin-top: 12px;
+    height: 164px;
+    flex-shrink: 0;
+    padding: 16px 22px;
+    background: var(--n-sheet);
+    border: 2px dashed var(--n-ink2);
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+
+  #blank-lead.is-pinned {
+    background: var(--n-navy-soft);
+    border: 2px solid var(--n-navy);
+  }
+
+  .bl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #lead-kicker {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-crimson);
+  }
+
+  #blank-lead.is-pinned #lead-kicker { color: var(--n-navy); }
+
+  #lead-title {
+    font-family: var(--n-serif);
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+    color: var(--n-ink);
+    margin: 0;
+  }
+
+  #lead-sub {
+    font-size: 18px;
+    color: var(--n-ink2);
+    margin: 0;
+  }
+
+  #plan90 {
+    margin-top: 14px;
+    height: 432px;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .p90-col {
+    height: 432px;
+    padding: 16px 18px;
+    background: var(--n-sheet);
+    border: 1px solid var(--n-rule);
+    border-top: 3px solid var(--n-ink);
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .p90-col.is-pinned {
+    background: var(--n-navy-soft);
+    border: 2px solid var(--n-navy);
+    border-top-width: 4px;
+    padding: 15px 17px;
+  }
+
+  .p90-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .p90-period {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-navy);
+  }
+
+  .p90-title {
+    font-family: var(--n-serif);
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.28;
+    min-height: 56px;
+    color: var(--n-ink);
+    margin: 0;
+  }
+
+  .p90-items {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--n-rule);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .p90-items li {
+    font-size: 18px;
+    line-height: 1.44;
+    color: var(--n-ink);
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .p90-items li::before {
+    content: "·";
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 700;
+    color: var(--n-crimson);
+  }
+
+  .pin-btn {
+    width: 100%;
+    height: 44px;
+  }
+</style>
+</head>
+<body>
+<main class="np-page">
+  <header class="np-head">
+    <div class="np-head-left">
+      <span class="np-sec-tag">제6면 · 내일 자</span>
+      <h1 class="np-h1">입사 뒤 첫 90일 지면의 머리기사 자리는 귀사의 첫 숫자로 비워 둡니다</h1>
+    </div>
+    <div class="np-head-right">
+      <button type="button" class="np-btn" id="s6-reset">처음으로</button>
+      <span class="np-folio-orn">현장일보 · 2026.12.14</span>
+    </div>
+  </header>
+
+  <section id="blank-lead">
+    <div class="bl-top">
+      <span id="lead-kicker">내일 자 1면 · 머리기사 공란</span>
+      <button type="button" class="np-btn" id="s6-clear" disabled>공란으로 비우기</button>
+    </div>
+    <h2 id="lead-title">[ 머리기사 공란 — 입사 90일 뒤, 귀사의 첫 숫자로 채우겠습니다 ]</h2>
+    <p id="lead-sub">아직 귀사의 현장을 보지 않았기에 숫자를 미리 적지 않았습니다. 아래 세 순서대로 확인하겠습니다.</p>
+  </section>
+
+  <section id="plan90"></section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function sanitizePin(v) {
+  return (v === 1 || v === 2 || v === 3) ? v : 0;
+}
+
+var S = { pinned: sanitizePin(PH.kept("s6", 0)) };
+var leadBox = document.getElementById("blank-lead");
+var kickerEl = document.getElementById("lead-kicker");
+var titleEl = document.getElementById("lead-title");
+var subEl = document.getElementById("lead-sub");
+var clearBtn = document.getElementById("s6-clear");
+var planEl = document.getElementById("plan90");
+
+(function buildCols() {
+  var list = D36.DATA.plan90;
+  var html = "";
+  for (var i = 0; i < list.length; i++) {
+    var p = list[i];
+    var liHtml = "";
+    for (var j = 0; j < p.items.length; j++) {
+      liHtml += '<li>' + p.items[j] + '</li>';
+    }
+    html += '<div class="p90-col" data-col="' + p.id + '">' +
+      '<div class="p90-body" data-zoom>' +
+        '<span class="p90-period num">' + p.period + '</span>' +
+        '<h3 class="p90-title">' + p.title + '</h3>' +
+        '<ul class="p90-items">' + liHtml + '</ul>' +
+      '</div>' +
+      '<button type="button" class="np-btn pin-btn" data-pin="' + p.id + '">1순위 머리기사로 올리기</button>' +
+    '</div>';
+  }
+  planEl.innerHTML = html;
+})();
+
+var cols = planEl.querySelectorAll(".p90-col");
+
+function render() {
+  if (S.pinned === 0) {
+    leadBox.className = "";
+    kickerEl.textContent = "내일 자 1면 · 머리기사 공란";
+    titleEl.textContent = "[ 머리기사 공란 — 입사 90일 뒤, 귀사의 첫 숫자로 채우겠습니다 ]";
+    subEl.textContent = "아직 귀사의 현장을 보지 않았기에 숫자를 미리 적지 않았습니다. 아래 세 순서대로 확인하겠습니다.";
+    clearBtn.disabled = true;
+  } else {
+    var p = D36.DATA.plan90[S.pinned - 1];
+    leadBox.className = "is-pinned";
+    kickerEl.textContent = "내일 자 1면 · 1순위 예정 머리기사 (" + p.period + ")";
+    titleEl.textContent = p.lead;
+    subEl.textContent = p.sub;
+    clearBtn.disabled = false;
+  }
+
+  for (var i = 0; i < cols.length; i++) {
+    var id = i + 1;
+    var on = S.pinned === id;
+    cols[i].className = "p90-col" + (on ? " is-pinned" : "");
+    var btn = cols[i].querySelector(".pin-btn");
+    btn.className = "np-btn pin-btn" + (on ? " is-on" : "");
+    btn.textContent = on ? "1순위 지정됨 ✓ (다시 눌러 비우기)" : "1순위 머리기사로 올리기";
+  }
+}
+
+planEl.addEventListener("click", function (e) {
+  var b = D36.closest(e.target, ".pin-btn");
+  if (!b) return;
+  var id = parseInt(b.getAttribute("data-pin"), 10);
+  S.pinned = (S.pinned === id) ? 0 : id;
+  PH.keep("s6", S.pinned);
+  render();
+});
+
+clearBtn.addEventListener("click", function () {
+  S.pinned = 0;
+  PH.keep("s6", null);
+  render();
+});
+
+document.getElementById("s6-reset").addEventListener("click", function () {
+  S.pinned = 0;
+  PH.keep("s6", null);
+  render();
+});
+
+D36.probe = function () { return "pinned=" + S.pinned; };
+D36.zero = function () { S.pinned = 0; PH.keep("s6", null); render(); };
+D36.go = function (v) { S.pinned = sanitizePin(v); render(); };
+
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

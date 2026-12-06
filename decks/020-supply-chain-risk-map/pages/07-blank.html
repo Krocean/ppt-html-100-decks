@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>위원회 의결: 내년 먼저 막을 세 곳과 예산</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s7-grid { display: flex; gap: 16px; height: 552px; }
+  .s7-left { width: 688px; flex: 0 0 688px; display: flex; flex-direction: column; justify-content: space-between; }
+  .s7-tbl-card { height: 492px; display: flex; flex-direction: column; overflow: hidden; }
+  .s7-src { font-size: 18px; color: var(--m-ink2); font-weight: 500; white-space: nowrap; }
+  .s7-tbl th, .s7-tbl td { padding: 10px 8px; font-size: 18px; }
+  .s7-tbl tbody tr { height: 64px; cursor: pointer; }
+  .s7-tbl tbody tr:not(.is-locked):hover td { background: var(--m-surface2); }
+  .s7-tbl tbody tr.is-row-safe:not(.is-locked):hover td { background: var(--m-safe-soft); }
+  .s7-tbl tbody tr.is-locked { cursor: default; }
+  .pick-btn { height: 38px; min-width: 72px; padding: 0 10px; font-size: 18px; }
+  .pick-btn.is-safe:disabled { background: var(--m-safe); border-color: var(--m-safe); color: #FFFFFF; font-weight: 700; cursor: default; }
+  .s7-actions { display: flex; gap: 8px; height: 46px; }
+  .s7-actions .btn { flex: 1 1 0; height: 46px; padding: 0 10px; }
+
+  .s7-right { width: 504px; flex: 0 0 504px; display: flex; flex-direction: column; overflow: hidden; }
+  .dec-body { padding: 12px 16px; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
+
+  .b-box { padding: 10px 12px; background: var(--m-bg); border: 1px solid var(--m-line-soft); border-radius: 4px; }
+  .b-box.is-over { background: var(--m-alert-soft); border-color: var(--m-alert); }
+  .b-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; }
+  .b-val { font-size: 22px; font-weight: 700; color: var(--m-ink); white-space: nowrap; }
+  .b-box.is-over .b-val { color: var(--m-alert); }
+  .b-bar-bg { height: 10px; background: var(--m-surface2); border-radius: 3px; margin-top: 8px; overflow: hidden; border: 1px solid var(--m-line-soft); }
+  .b-bar-fill { height: 100%; background: var(--m-route); }
+  .b-box.is-over .b-bar-fill { background: var(--m-alert); }
+
+  .slots { display: flex; flex-direction: column; gap: 8px; }
+  .slot { height: 54px; padding: 0 12px; border: 1px solid var(--m-line-soft); border-radius: 4px; background: var(--m-bg); display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
+  .slot.is-filled { background: var(--m-safe-soft); border-color: var(--m-safe); }
+  .slot-l { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--m-ink); }
+  .slot.is-empty .slot-l { color: var(--m-muted); font-weight: 400; }
+  .slot-r { font-weight: 700; color: var(--m-safe-ink); }
+
+  .eff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .eff-box { padding: 8px 12px; border: 1px solid var(--m-line-soft); border-radius: 4px; background: var(--m-bg); }
+  .eff-k { font-size: 18px; color: var(--m-ink2); display: block; }
+  .eff-v { font-size: 22px; font-weight: 700; color: var(--m-ink); display: block; margin-top: 2px; }
+
+  .s7-msg { min-height: 28px; font-size: 18px; font-weight: 700; color: var(--m-warn); display: flex; align-items: center; }
+  .s7-msg.is-err { color: var(--m-alert); }
+  .s7-msg.is-ok { color: var(--m-safe-ink); }
+
+  .conf-row { display: flex; gap: 8px; height: 50px; }
+  .conf-main { flex: 1 1 auto; height: 50px; font-weight: 700; }
+  .conf-done-bar { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0 12px; background: var(--m-safe-soft); border: 2px solid var(--m-safe); border-radius: 4px; }
+  .conf-done-txt { font-size: 18px; font-weight: 700; color: var(--m-safe-ink); }
+  .conf-undo { height: 36px; padding: 0 12px; font-size: 18px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="map-eyebrow">한끼연구소 · 2026 4분기 리스크 위원회 · 도엽 HK-2026-Q4</span>
+      <span class="map-eyebrow tnum">07 / 07</span>
+    </div>
+    <h1>내년 예산 12억 원 안에서 먼저 막을 세 곳을 오늘 확정합니다</h1>
+  </header>
+
+  <main class="stage">
+    <div class="s7-grid">
+      <section class="s7-left">
+        <div class="panel s7-tbl-card">
+          <div class="panel-head">
+            <span class="panel-title">2027년 보강 후보 6곳 (3곳 선정)</span>
+            <span id="s7-src" class="s7-src"></span>
+          </div>
+          <table id="s7-table" class="tbl s7-tbl">
+            <thead>
+              <tr><th>선정</th><th>대상 거점</th><th>대책 구분</th><th class="num">예산</th><th class="num">버티는 날</th><th class="num">품절</th></tr>
+            </thead>
+            <tbody id="s7-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="s7-actions">
+          <button type="button" id="btn-sync6" class="btn">6장 선택 불러오기</button>
+          <button type="button" id="btn-rec7" class="btn is-safe">추천 3곳 적용</button>
+          <button type="button" id="btn-reset7" class="btn">처음으로</button>
+        </div>
+      </section>
+
+      <aside class="panel s7-right">
+        <div class="panel-head">
+          <span class="panel-title">2027년 위원회 의결서</span>
+          <span id="s7-badge" class="badge badge-muted">미확정</span>
+        </div>
+
+        <div class="dec-body">
+          <div id="s7-budget" class="b-box">
+            <div class="b-top">
+              <span>집행 예산 / 12.0억</span>
+              <span id="s7-cost" class="b-val tnum">0.0억 원</span>
+            </div>
+            <div class="b-bar-bg"><div id="s7-bar" class="b-bar-fill" style="width:0%"></div></div>
+          </div>
+
+          <div id="s7-slots" class="slots"></div>
+
+          <div class="eff-grid">
+            <div class="eff-box">
+              <span class="eff-k">10종+ 급소 해소</span>
+              <span id="s7-crit" class="eff-v tnum">3곳 중 0곳</span>
+            </div>
+            <div class="eff-box">
+              <span class="eff-k">전사 최단 버티는 날</span>
+              <span id="s7-min" class="eff-v tnum">4일 → 4일</span>
+            </div>
+          </div>
+
+          <div id="s7-msg" class="s7-msg"></div>
+
+          <div id="conf-row" class="conf-row">
+            <button type="button" id="btn-confirm" class="btn is-on conf-main" disabled>선택 3곳 위원회 결정으로 확정</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="ftr">
+    <span class="map-footnote">이 덱의 회사와 협력사, 수치는 지어낸 예시입니다.</span>
+    <span class="map-footnote">확정 결과는 파일 저장 시 발표 자료 안에 영구 보관</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  picks: [],
+  touched: false,
+  confirmed: false,
+  msg: ""
+};
+
+function sanitizePicks(arr) {
+  if (!Array.isArray(arr)) { return []; }
+  var out = [];
+  arr.forEach(function (id) {
+    if (D20.measureById(id) && out.indexOf(id) < 0 && out.length < 3) { out.push(id); }
+  });
+  return out;
+}
+
+(function () {
+  S.touched = !!PH.kept("touched", false);
+  S.confirmed = !!PH.kept("confirmed", false);
+  S.picks = sanitizePicks(PH.kept("picks", []));
+  if (!S.touched && !S.confirmed) {
+    var from6 = sanitizePicks(D20.shGet("measures", []));
+    if (from6.length) { S.picks = from6; }
+  }
+}());
+
+function keepAll() {
+  PH.keep("picks", S.picks.length ? S.picks : null);
+  PH.keep("touched", S.touched ? true : null);
+  PH.keep("confirmed", S.confirmed ? true : null);
+}
+
+function togglePick(mid) {
+  if (S.confirmed) {
+    S.msg = "확정 상태입니다. 수정하려면 확정 취소를 누르십시오.";
+    render();
+    return;
+  }
+  S.touched = true;
+  var idx = S.picks.indexOf(mid);
+  if (idx >= 0) {
+    S.picks.splice(idx, 1);
+    S.msg = "";
+  } else if (S.picks.length >= 3) {
+    S.msg = "3곳까지 고를 수 있습니다. 한 곳을 뺀 뒤 다시 고르십시오.";
+  } else {
+    S.picks.push(mid);
+    S.msg = "";
+  }
+  keepAll();
+  render();
+}
+
+function render() {
+  var pf = D20.portfolio(S.picks);
+
+  /* 좌측 표 */
+  var tbody = document.getElementById("s7-tbody");
+  tbody.innerHTML = D20.MEASURES.map(function (m) {
+    var n = D20.byId(m.nodeId);
+    var idx = S.picks.indexOf(m.id);
+    var on = idx >= 0;
+    var rowCls = (on ? "is-row-safe" : (S.confirmed ? "is-row-dim" : "")) + (S.confirmed ? " is-locked" : "");
+    var btnCls = "btn pick-btn" + (on ? " is-safe" : "");
+    var btnTxt = on ? ((idx + 1) + "순위") : "선택";
+    return "<tr class=\"" + rowCls + "\" data-m=\"" + m.id + "\">" +
+      "<td><button type=\"button\" class=\"" + btnCls + "\" data-m=\"" + m.id + "\"" + (S.confirmed ? " disabled" : "") + ">" + btnTxt + "</button></td>" +
+      "<td>" + n.short + "</td>" +
+      "<td>" + m.type + "</td>" +
+      "<td class=\"num\">" + m.cost.toFixed(1) + "억</td>" +
+      "<td class=\"num\">" + n.days + "→" + (n.days + m.addDays) + "일</td>" +
+      "<td class=\"num\">" + n.products.length + "→" + m.afterProducts.length + "종</td>" +
+    "</tr>";
+  }).join("");
+
+  document.getElementById("s7-src").textContent = S.confirmed ? "위원회 의결 확정됨" : (S.touched ? "7장에서 직접 선정 중" : (S.picks.length ? "6장 시험 선택 반영됨" : "표에서 3곳 선정"));
+  document.getElementById("btn-sync6").disabled = S.confirmed;
+  document.getElementById("btn-rec7").disabled = S.confirmed;
+
+  /* 우측 상태 배지 */
+  var badge = document.getElementById("s7-badge");
+  if (S.confirmed) {
+    badge.className = "badge badge-safe";
+    badge.textContent = "확정 완료";
+  } else if (pf.over) {
+    badge.className = "badge badge-alert";
+    badge.textContent = "예산 초과";
+  } else {
+    badge.className = "badge badge-muted";
+    badge.textContent = S.picks.length + " / 3곳";
+  }
+
+  /* 예산 게이지 */
+  var bBox = document.getElementById("s7-budget");
+  bBox.className = "b-box" + (pf.over ? " is-over" : "");
+  document.getElementById("s7-cost").textContent = pf.cost.toFixed(1) + "억" + (pf.over ? (" (+" + Math.abs(pf.remain).toFixed(1) + "억 초과)") : (" (잔여 " + pf.remain.toFixed(1) + "억)"));
+  var pct = Math.min(100, Math.round((pf.cost / D20.BUDGET_LIMIT) * 100));
+  document.getElementById("s7-bar").style.width = pct + "%";
+
+  /* 3곳 슬롯 */
+  var slotsEl = document.getElementById("s7-slots");
+  var html = "";
+  for (var i = 0; i < 3; i++) {
+    var mid = S.picks[i];
+    if (mid) {
+      var m = D20.measureById(mid), n = D20.byId(m.nodeId);
+      html += "<div class=\"slot is-filled\">" +
+        "<span class=\"slot-l\">" + (i + 1) + "순위 · " + n.short + " (" + m.type + ")</span>" +
+        "<span class=\"slot-r tnum\">" + m.cost.toFixed(1) + "억 · +" + m.addDays + "일</span>" +
+      "</div>";
+    } else {
+      html += "<div class=\"slot is-empty\">" +
+        "<span class=\"slot-l\">" + (i + 1) + "순위 미선정 — 왼쪽 표에서 고르십시오</span>" +
+        "<span class=\"slot-r\"></span>" +
+      "</div>";
+    }
+  }
+  slotsEl.innerHTML = html;
+
+  /* 효과 요약 */
+  var resolved = 3 - pf.critCount;
+  document.getElementById("s7-crit").textContent = "3곳 중 " + resolved + "곳 해소";
+  document.getElementById("s7-min").textContent = "4일 → " + pf.minDays + "일";
+
+  /* 안내 줄 */
+  var msgEl = document.getElementById("s7-msg");
+  if (S.confirmed) {
+    msgEl.className = "s7-msg is-ok";
+    msgEl.textContent = "2027년 보강 대상 3곳 의결 완료 · 집행액 " + pf.cost.toFixed(1) + "억 원";
+  } else if (S.msg) {
+    msgEl.className = "s7-msg is-err";
+    msgEl.textContent = S.msg;
+  } else if (pf.over) {
+    msgEl.className = "s7-msg is-err";
+    msgEl.textContent = "예산 한도 12.0억 원을 넘겼습니다. 구성을 조정하십시오.";
+  } else if (S.picks.length < 3) {
+    msgEl.className = "s7-msg";
+    msgEl.textContent = (3 - S.picks.length) + "곳을 더 고르면 확정할 수 있습니다.";
+  } else {
+    msgEl.className = "s7-msg is-ok";
+    msgEl.textContent = "3곳 선정 완료 · 예산 한도 내 확정 가능";
+  }
+
+  /* 확정 버튼 영역 */
+  var confRow = document.getElementById("conf-row");
+  if (S.confirmed) {
+    confRow.innerHTML = "<div class=\"conf-done-bar\">" +
+      "<span class=\"conf-done-txt\">확정 완료 · 파일 저장 시 보존됨</span>" +
+      "<button type=\"button\" id=\"btn-unconfirm\" class=\"btn conf-undo\">확정 취소</button>" +
+    "</div>";
+  } else {
+    var canConfirm = (S.picks.length === 3 && !pf.over);
+    confRow.innerHTML = "<button type=\"button\" id=\"btn-confirm\" class=\"btn is-on conf-main\"" + (canConfirm ? "" : " disabled") + ">선택 3곳 위원회 결정으로 확정</button>";
+  }
+}
+
+document.getElementById("s7-tbody").addEventListener("click", function (e) {
+  var b = D20.up(e.target, null, "data-m");
+  if (b) { togglePick(b.getAttribute("data-m")); }
+});
+
+document.getElementById("conf-row").addEventListener("click", function (e) {
+  var b = D20.up(e.target, "btn");
+  if (!b) { return; }
+  if (b.id === "btn-confirm") {
+    var pf = D20.portfolio(S.picks);
+    if (S.picks.length === 3 && !pf.over) {
+      S.touched = true;
+      S.confirmed = true;
+      S.msg = "";
+      keepAll();
+      render();
+    }
+  } else if (b.id === "btn-unconfirm") {
+    S.confirmed = false;
+    S.msg = "";
+    keepAll();
+    render();
+  }
+});
+
+document.getElementById("btn-sync6").addEventListener("click", function () {
+  S.touched = false;
+  S.confirmed = false;
+  S.msg = "";
+  S.picks = sanitizePicks(D20.shGet("measures", []));
+  keepAll();
+  render();
+});
+
+document.getElementById("btn-rec7").addEventListener("click", function () {
+  S.touched = true;
+  S.confirmed = false;
+  S.msg = "";
+  S.picks = ["M01", "M02", "M03"];
+  keepAll();
+  render();
+});
+
+document.getElementById("btn-reset7").addEventListener("click", function () {
+  S.picks = [];
+  S.touched = false;
+  S.confirmed = false;
+  S.msg = "";
+  keepAll();
+  render();
+});
+
+PH.onShow(function () {
+  if (!S.touched && !S.confirmed) {
+    S.picks = sanitizePicks(D20.shGet("measures", []));
+  }
+  render();
+});
+
+D20.probe = function () {
+  var pf = D20.portfolio(S.picks);
+  return "picks=" + S.picks.join(",") +
+    ";cost=" + pf.cost.toFixed(1) +
+    ";over=" + (pf.over ? 1 : 0) +
+    ";conf=" + (S.confirmed ? 1 : 0);
+};
+D20.go = function (st) {
+  if (st && Array.isArray(st.picks)) { S.picks = sanitizePicks(st.picks); }
+  if (st && typeof st.touched === "boolean") { S.touched = st.touched; }
+  if (st && typeof st.confirmed === "boolean") { S.confirmed = st.confirmed; }
+  S.msg = "";
+  keepAll();
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

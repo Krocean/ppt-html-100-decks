@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>글자 하나를 더 넣었더니 서버가 멈췄습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .cover-stage {
+    flex: 1 1 auto;
+    padding: 36px 72px 24px 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cmd-line {
+    font-family: var(--ed-mono);
+    font-size: 20px;
+    color: var(--ed-amber);
+    display: flex;
+    align-items: center;
+  }
+  .hero-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .hero-h1 {
+    margin: 0;
+    font-family: var(--ed-sans);
+    font-size: 62px;
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: var(--ed-ink);
+  }
+  .hero-h1 em {
+    font-style: normal;
+    color: var(--ed-amber);
+  }
+  .hero-sub {
+    margin: 0;
+    font-size: 22px;
+    color: var(--ed-ink2);
+    font-weight: 400;
+  }
+  .teaser-box {
+    padding: 20px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .teaser-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .teaser-in {
+    font-family: var(--ed-mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ed-ink);
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border-hi);
+    border-radius: 5px;
+    padding: 8px 16px;
+    white-space: nowrap;
+  }
+  .teaser-in .bang { color: var(--ed-red); }
+  .teaser-out {
+    font-family: var(--ed-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ed-red);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .meta-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 19px;
+    color: var(--ed-ink2);
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">01-incident-cover.sh</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 01 / 14</span>
+  </div>
+
+  <div class="cover-stage">
+    <div class="cmd-line">$ node signup-api-01.js --watch<span class="ed-cursor"></span></div>
+
+    <div class="hero-wrap">
+      <h1 class="hero-h1"><em>글자 하나</em>를 더 넣었더니<br>서버가 멈췄습니다</h1>
+      <p class="hero-sub">이메일 검증 정규식 한 줄과 되돌아가기 폭발 — 발표장에서 직접 돌려 봅니다</p>
+    </div>
+
+    <div class="panel-hi teaser-box">
+      <div class="teaser-left">
+        <div class="teaser-in" id="cover-in">"aaaa<span class="bang">!</span>"</div>
+        <button type="button" class="btn btn-primary" id="cover-add">+ a 넣기</button>
+        <button type="button" class="btn" id="cover-reset">처음으로</button>
+      </div>
+      <div class="teaser-out" id="cover-out">검사 62단계 · 되돌아가기 45회</div>
+    </div>
+
+    <div class="meta-line">
+      <span>서도현 · 마루예약 백엔드 개발자</span>
+      <span class="mono">데브콘 서울 2026 · 25분 세션</span>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>UTF-8</span>
+      <span>Node Event Loop 1-Core</span>
+    </div>
+    <div class="ed-status-right">
+      <span>이 덱의 서비스·인물·사고 시각과 수치는 지어낸 예시입니다</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var BAD_COMPILED = R71.compile(R71.DATA.BAD_RE);
+
+function clampN(v) {
+  var n = parseInt(v, 10);
+  if (isNaN(n) || n < 4) { return 4; }
+  if (n > 14) { return 14; }
+  return n;
+}
+
+var S = { n: clampN(PH.kept("n", 4)) };
+
+function render() {
+  var as = "";
+  for (var i = 0; i < S.n; i++) { as += "a"; }
+  document.getElementById("cover-in").innerHTML = '"' + as + '<span class="bang">!</span>"';
+  var res = R71.runBacktrack(BAD_COMPILED, as + "!", { maxSteps: 50000 });
+  var out = document.getElementById("cover-out");
+  if (res.aborted) {
+    out.textContent = "50,000+ 단계 — 서버 정지 구간";
+  } else {
+    out.textContent = "검사 " + R71.fmt(res.checks) + "단계 · 되돌아가기 " + R71.fmt(res.backtracks) + "회";
+  }
+  document.getElementById("cover-add").disabled = (S.n >= 14);
+}
+
+document.getElementById("cover-add").addEventListener("click", function () {
+  if (S.n < 14) {
+    S.n++;
+    PH.keep("n", S.n);
+    render();
+  }
+});
+
+document.getElementById("cover-reset").addEventListener("click", function () {
+  S.n = 4;
+  PH.keep("n", null);
+  render();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

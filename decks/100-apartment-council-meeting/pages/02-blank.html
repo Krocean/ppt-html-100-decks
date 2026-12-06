@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>전회 이행 확인</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-top {
+    height: 54px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .s2-flts { display: flex; gap: 8px; }
+  .flt {
+    height: 44px;
+    padding: 0 16px;
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    background: var(--n-sheet);
+    color: var(--n-ink);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .flt.is-on { background: var(--n-blue); color: #FFFFFF; border-color: var(--n-blue); }
+  .s2-cnt { font-size: 20px; font-weight: 700; color: var(--n-ink); display: flex; align-items: center; gap: 10px; }
+
+  .s2-main {
+    display: flex;
+    gap: 20px;
+    height: 496px;
+  }
+  .s2-list {
+    width: 796px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .prev-row {
+    height: 114px;
+    padding: 14px 18px;
+    background: var(--n-sheet);
+    border: 2px solid var(--n-line-b);
+    border-left: 8px solid var(--n-blue);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: left;
+  }
+  .prev-row:hover { background: var(--n-tint); }
+  .prev-row.is-sel { background: var(--n-yes-bg); border-color: var(--n-blue); }
+  .prev-row.st-done { border-left-color: var(--n-teal); }
+  .prev-row.st-ing { border-left-color: var(--n-warn); }
+  .prev-row.st-hold { border-left-color: var(--n-red); }
+  .pr-title { font-size: 20px; font-weight: 700; color: var(--n-ink); margin-bottom: 6px; }
+  .pr-sub { font-size: 18px; color: var(--n-ink2); display: flex; gap: 12px; align-items: center; }
+  .pr-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+
+  .s2-detail {
+    width: 400px;
+    height: 496px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sd-kicker { font-size: 18px; font-weight: 700; color: var(--n-muted); margin-bottom: 8px; }
+  .sd-title { font-size: 22px; font-weight: 700; color: var(--n-ink); line-height: 1.3; margin: 10px 0 8px 0; }
+  .sd-prev { font-size: 18px; font-weight: 600; color: var(--n-blue); margin-bottom: 14px; }
+  .sd-box {
+    padding: 12px 14px;
+    background: var(--n-tint);
+    border-radius: 4px;
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--n-ink);
+    margin-bottom: 12px;
+  }
+  .sd-next {
+    padding: 10px 14px;
+    border-left: 4px solid var(--n-blue);
+    background: var(--n-yes-bg);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-yes-ink);
+  }
+  .btn-chk {
+    height: 54px;
+    width: 100%;
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    background: var(--n-blue);
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .btn-chk.is-on {
+    background: var(--n-teal);
+    border-color: var(--n-teal);
+    color: #FFFFFF;
+  }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div id="hdr-slot"></div>
+  <main class="stage">
+    <section class="s2-top">
+      <div class="s2-flts" id="flt-bar">
+        <button type="button" class="flt is-on" data-f="all">전체 4</button>
+        <button type="button" class="flt" data-f="완료">완료 2</button>
+        <button type="button" class="flt" data-f="진행 중">진행 중 1</button>
+        <button type="button" class="flt" data-f="보류">보류 1</button>
+      </div>
+      <div class="s2-cnt">
+        <span>보고 확인 <strong class="tnum" id="chk-cnt">0</strong> / 4건</span>
+        <span class="badge badge-teal" id="chk-all-badge" style="display:none;">전회 보고 완료</span>
+      </div>
+    </section>
+
+    <section class="s2-main">
+      <div class="s2-list" id="prev-list"></div>
+      <aside class="sheet s2-detail">
+        <div>
+          <div class="sd-kicker">2026년 10월 22일 정기회의 의결 검수</div>
+          <span class="badge badge-teal" id="sd-badge">완료</span>
+          <h2 class="sd-title" id="sd-title"></h2>
+          <div class="sd-prev" id="sd-prev"></div>
+          <div class="sd-box" id="sd-detail"></div>
+          <div class="sd-next" id="sd-next"></div>
+        </div>
+        <button type="button" class="btn-chk" id="btn-prev-chk">이행 보고 확인 완료</button>
+      </aside>
+    </section>
+  </main>
+  <footer class="ftr">
+    <div class="ftr-note">지난 10월 정기회의 의결 사항 4건의 집행 결과를 확인하고 검수 완료를 기록합니다.</div>
+    <button type="button" class="btn-reset-sm" id="btn-reset">처음으로</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D100.renderHeader({
+  tag: "2장 · 이행",
+  title: "지난달 의결한 네 건 가운데 두 건은 끝났고 한 건은 유찰됐습니다",
+  icon: "list",
+  page: 2
+});
+
+var S = {
+  filter: "all",
+  sel: "p1",
+  checked: PH.kept("prev", [])
+};
+if (!Array.isArray(S.checked)) { S.checked = []; }
+
+function badgeCls(st) {
+  if (st === "완료") { return "badge-teal"; }
+  if (st === "진행 중") { return "badge-warn"; }
+  return "badge-no";
+}
+
+function rowCls(st) {
+  if (st === "완료") { return "st-done"; }
+  if (st === "진행 중") { return "st-ing"; }
+  return "st-hold";
+}
+
+function getVisible() {
+  return D100.DATA.prevItems.filter(function (it) {
+    return S.filter === "all" || it.status === S.filter;
+  });
+}
+
+function render() {
+  var vis = getVisible();
+  var found = vis.some(function (it) { return it.id === S.sel; });
+  if (!found && vis.length > 0) { S.sel = vis[0].id; }
+
+  var flts = document.querySelectorAll(".flt");
+  for (var i = 0; i < flts.length; i++) {
+    flts[i].className = "flt" + (flts[i].dataset.f === S.filter ? " is-on" : "");
+  }
+
+  document.getElementById("chk-cnt").textContent = S.checked.length;
+  document.getElementById("chk-all-badge").style.display = S.checked.length === 4 ? "inline-flex" : "none";
+
+  var html = "";
+  for (var j = 0; j < vis.length; j++) {
+    var it = vis[j];
+    var isChk = S.checked.indexOf(it.id) >= 0;
+    html +=
+      '<button type="button" class="prev-row ' + rowCls(it.status) + (it.id === S.sel ? ' is-sel' : '') + '" data-id="' + it.id + '">' +
+        '<div>' +
+          '<div class="pr-title">' + it.title + '</div>' +
+          '<div class="pr-sub"><span>전회 ' + it.prevVote + '</span><span>·</span><span>' + it.next + '</span></div>' +
+        '</div>' +
+        '<div class="pr-right">' +
+          '<span class="badge ' + badgeCls(it.status) + '">' + it.status + '</span>' +
+          '<span class="badge ' + (isChk ? 'badge-yes' : 'badge-idle') + '">' + (isChk ? '확인됨' : '미확인') + '</span>' +
+        '</div>' +
+      '</button>';
+  }
+  document.getElementById("prev-list").innerHTML = html;
+
+  var cur = D100.DATA.prevItems[0];
+  for (var k = 0; k < D100.DATA.prevItems.length; k++) {
+    if (D100.DATA.prevItems[k].id === S.sel) { cur = D100.DATA.prevItems[k]; break; }
+  }
+  var curChk = S.checked.indexOf(cur.id) >= 0;
+  var sb = document.getElementById("sd-badge");
+  sb.className = "badge " + badgeCls(cur.status);
+  sb.textContent = cur.status;
+  document.getElementById("sd-title").textContent = cur.title;
+  document.getElementById("sd-prev").textContent = "10월 의결: " + cur.prevVote;
+  document.getElementById("sd-detail").textContent = cur.detail;
+  document.getElementById("sd-next").textContent = "후속 조치: " + cur.next;
+
+  var btn = document.getElementById("btn-prev-chk");
+  btn.className = "btn-chk" + (curChk ? " is-on" : "");
+  btn.textContent = curChk ? "보고 확인 완료됨 (누르면 취소)" : "이행 보고 확인 완료";
+}
+
+document.getElementById("flt-bar").addEventListener("click", function (e) {
+  var btn = e.target.closest(".flt");
+  if (!btn) { return; }
+  S.filter = btn.dataset.f;
+  render();
+});
+
+document.getElementById("prev-list").addEventListener("click", function (e) {
+  var row = e.target.closest(".prev-row");
+  if (!row) { return; }
+  S.sel = row.dataset.id;
+  render();
+});
+
+document.getElementById("btn-prev-chk").addEventListener("click", function () {
+  var idx = S.checked.indexOf(S.sel);
+  if (idx >= 0) { S.checked.splice(idx, 1); }
+  else { S.checked.push(S.sel); }
+  PH.keep("prev", S.checked);
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.filter = "all";
+  S.sel = "p1";
+  S.checked = [];
+  PH.keep("prev", null);
+  render();
+});
+
+window.probe = function () {
+  return "filter=" + S.filter + ";sel=" + S.sel + ";checked=" + S.checked.length + ";rows=" + getVisible().length;
+};
+
+window.zero = function () {
+  S.filter = "all";
+  S.sel = "p1";
+  S.checked = [];
+  PH.keep("prev", null);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

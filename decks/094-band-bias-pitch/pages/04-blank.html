@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다섯 멤버: 포토카드 뒤집기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .ctrl-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 54px;
+    margin-top: 12px;
+  }
+  .ctrl-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .match-banner {
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--z-paper2);
+    border: 1.5px solid var(--z-rule);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink);
+    white-space: nowrap;
+  }
+  .match-banner.has-match {
+    background: var(--z-accent-soft);
+    border-color: var(--z-accent);
+    color: var(--z-accent-ink);
+  }
+  .ctrl-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .ctrl-right .btn {
+    height: 44px;
+    padding: 0 14px;
+  }
+  .pc-grid {
+    display: flex;
+    gap: 20px;
+    margin-top: 36px;
+    height: 444px;
+  }
+  .pc-slot {
+    position: relative;
+    width: 224px;
+    height: 444px;
+    perspective: 1100px;
+    flex-shrink: 0;
+  }
+  .pc-ribbon {
+    display: none;
+    position: absolute;
+    top: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    padding: 2px 10px;
+    background: var(--z-accent);
+    color: #FFFFFF;
+    border: 2px solid var(--z-ink);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+    box-shadow: 2px 2px 0 var(--z-ink);
+  }
+  .pc-slot.is-match .pc-ribbon { display: block; }
+  .pc-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 520ms cubic-bezier(0.22, 0.8, 0.24, 1);
+    will-change: transform;
+  }
+  .pc-slot.is-flipped .pc-inner {
+    transform: rotateY(180deg);
+  }
+  .pc-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--z-card);
+    border: 2px solid var(--z-ink);
+    border-radius: 10px;
+    box-shadow: 4px 4px 0 var(--z-ink);
+    overflow: hidden;
+  }
+  .pc-slot.is-match .pc-face {
+    border: 3px solid var(--z-accent);
+    box-shadow: 4px 4px 0 var(--z-accent);
+  }
+  .pc-front {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px;
+    width: 100%;
+    height: 100%;
+  }
+  .pc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .pc-num {
+    font-size: 18px;
+    font-weight: 900;
+  }
+  .pc-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 156px;
+    width: 100%;
+  }
+  .pc-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+  }
+  .pc-name {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--z-ink);
+    line-height: 1.2;
+  }
+  .pc-pos {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .pc-tags {
+    font-size: 18px;
+    color: var(--z-ink2);
+    line-height: 1.3;
+  }
+  .pc-hint {
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1.5px dashed var(--z-muted);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink2);
+    text-align: center;
+  }
+  .pc-back {
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+  }
+  .pc-back-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+    padding: 0 12px;
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .pc-back-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 12px 6px;
+    width: 100%;
+    overflow: hidden;
+  }
+  .pc-copy {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--z-ink);
+    line-height: 1.32;
+  }
+  .pc-scene {
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--z-ink);
+    line-height: 1.32;
+  }
+  .pc-lyric {
+    font-family: var(--z-serif);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--z-ink2);
+    line-height: 1.34;
+  }
+  .pc-back-foot {
+    display: flex;
+    gap: 8px;
+    padding: 6px 12px 12px;
+    flex-shrink: 0;
+  }
+  .pc-flip-back {
+    height: 40px;
+    padding: 0 10px;
+    border: 2px solid var(--z-ink);
+    border-radius: 6px;
+    background: var(--z-paper);
+    color: var(--z-ink);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .pc-choose {
+    flex: 1;
+    height: 40px;
+    padding: 0 8px;
+    border: 2px solid var(--z-ink);
+    border-radius: 6px;
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .foot-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    height: 34px;
+  }
+  .flip-status {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink2);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <span class="crop tl" aria-hidden="true"></span>
+  <span class="crop tr" aria-hidden="true"></span>
+  <span class="crop bl" aria-hidden="true"></span>
+  <span class="crop br" aria-hidden="true"></span>
+
+  <header class="zine-head">
+    <div class="zine-head-left">
+      <span class="sec-tag">04 · 다섯 멤버</span>
+      <h1 class="zine-h1">카드를 뒤집어 봐. 이 사람이 네 입구야</h1>
+    </div>
+    <span class="zine-meta">오후 네 시 FANZINE · 04/07</span>
+  </header>
+
+  <div class="ctrl-bar">
+    <div class="ctrl-left">
+      <div class="ftab-row" id="ftabs"></div>
+      <div class="match-banner" id="match-banner">권세아: 약점 미선택</div>
+    </div>
+    <div class="ctrl-right">
+      <button type="button" class="btn btn-soft-accent" id="flip-match">추천 뒤집기</button>
+      <button type="button" class="btn" id="flip-all">다섯 장 뒤집기</button>
+      <button type="button" class="btn btn-accent" id="to-rx-4" data-goto="5">처방전 →</button>
+    </div>
+  </div>
+
+  <div class="pc-grid" id="pc-grid"></div>
+
+  <div class="foot-bar">
+    <p class="flip-status" id="flip-status">뒤집힌 카드: 0 / 5장 · 카드를 누르면 3D로 뒤집혀.</p>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = D94.load();
+var flipped = {};
+
+function buildStatic() {
+  var ft = document.getElementById("ftabs");
+  ft.innerHTML = D94.DATA.friends.map(function (f) {
+    return '<button type="button" class="ftab" data-friend="' + f.id + '"><span class="fdot"></span>' + f.name + '</button>';
+  }).join("");
+
+  var grid = document.getElementById("pc-grid");
+  grid.innerHTML = D94.DATA.members.map(function (m, idx) {
+    return '<div class="pc-slot" data-member="' + m.id + '">' +
+      '<div class="pc-ribbon" id="rib-' + m.id + '">★ 추천 최애</div>' +
+      '<div class="pc-inner" style="transition-delay:0ms">' +
+        '<button type="button" class="pc-face pc-front check-clip" data-flip="' + m.id + '">' +
+          '<div class="pc-top"><span class="pc-num" style="color:' + m.color + '">' + m.num + '</span><span class="zine-meta">55×85</span></div>' +
+          '<div class="pc-art">' + D94.memberSvg(m.id, 152) + '</div>' +
+          '<div class="pc-info">' +
+            '<div class="pc-name">' + m.name + '</div>' +
+            '<div class="pc-pos" style="color:' + m.color + '">' + m.pos + '</div>' +
+            '<div class="pc-tags">' + m.topTags.join(" · ") + '</div>' +
+          '</div>' +
+          '<div class="pc-hint">눌러서 뒤집기 ↻</div>' +
+        '</button>' +
+        '<div class="pc-face pc-back check-clip">' +
+          '<div class="pc-back-head" style="background:' + m.color + '"><span>' + m.num + ' ' + m.name + '</span><span>' + m.shortPos + '</span></div>' +
+          '<button type="button" class="pc-back-body" data-flip="' + m.id + '">' +
+            '<div class="pc-copy">' + m.copy + '</div>' +
+            '<div class="pc-scene" style="background:' + m.soft + '">' + m.scene + '</div>' +
+            '<div class="pc-lyric">“' + m.lyric + '”</div>' +
+          '</button>' +
+          '<div class="pc-back-foot">' +
+            '<button type="button" class="pc-flip-back" data-flip="' + m.id + '">앞면</button>' +
+            '<button type="button" class="pc-choose" data-member="' + m.id + '" style="background:' + m.color + '">처방 →</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+function render() {
+  var fid = S.activeFriend;
+  var fr = S.friends[fid];
+  var fObj = D94.byId(D94.DATA.friends, fid);
+  var matchInfo = fr.picks.length === 2 ? D94.match(fr.picks) : null;
+  var matchId = fr.member || (matchInfo ? matchInfo.id : "");
+
+  var tabs = document.querySelectorAll("#ftabs .ftab");
+  for (var i = 0; i < tabs.length; i++) {
+    var id = tabs[i].getAttribute("data-friend");
+    tabs[i].classList.toggle("is-on", id === fid);
+    tabs[i].classList.toggle("is-filed", Boolean(S.friends[id].filed));
+  }
+
+  var banner = document.getElementById("match-banner");
+  var flipMatchBtn = document.getElementById("flip-match");
+  if (matchId) {
+    var mm = D94.byId(D94.DATA.members, matchId);
+    var pct = matchInfo ? matchInfo.pct : D94.match(D94.canonicalPair(matchId)).pct;
+    banner.textContent = fObj.name + " → " + mm.name + " (" + pct + "%)";
+    banner.classList.add("has-match");
+    flipMatchBtn.disabled = false;
+  } else {
+    banner.textContent = fObj.name + ": 약점 미선택";
+    banner.classList.remove("has-match");
+    flipMatchBtn.disabled = true;
+  }
+
+  var count = 0;
+  var slots = document.querySelectorAll(".pc-slot");
+  for (var j = 0; j < slots.length; j++) {
+    var mid = slots[j].getAttribute("data-member");
+    var isF = Boolean(flipped[mid]);
+    if (isF) { count++; }
+    slots[j].classList.toggle("is-flipped", isF);
+    slots[j].classList.toggle("is-match", mid === matchId);
+    var rib = document.getElementById("rib-" + mid);
+    if (rib) { rib.textContent = "★ " + fObj.name + " 최애"; }
+  }
+
+  var allBtn = document.getElementById("flip-all");
+  allBtn.textContent = (count === 5) ? "모두 앞면으로" : "다섯 장 뒤집기";
+
+  document.getElementById("flip-status").textContent =
+    "뒤집힌 카드: " + count + " / 5장 · 카드를 누르면 3D로 뒤집혀.";
+}
+
+buildStatic();
+render();
+
+document.getElementById("ftabs").addEventListener("click", function (e) {
+  var b = e.target.closest(".ftab");
+  if (!b) { return; }
+  S.activeFriend = b.getAttribute("data-friend");
+  D94.save(S);
+  render();
+});
+
+document.getElementById("pc-grid").addEventListener("click", function (e) {
+  var ch = e.target.closest(".pc-choose");
+  if (ch) {
+    var mid = ch.getAttribute("data-member");
+    var fr = S.friends[S.activeFriend];
+    if (fr.picks.length < 2 || fr.member !== mid) {
+      fr.picks = D94.canonicalPair(mid);
+      fr.member = mid;
+    }
+    D94.save(S);
+    render();
+    if (typeof pptHtml !== "undefined" && pptHtml.gotoSlide) { pptHtml.gotoSlide(5); }
+    return;
+  }
+  var fl = e.target.closest("[data-flip]");
+  if (!fl) { return; }
+  var id = fl.getAttribute("data-flip");
+  var inner = document.querySelector('.pc-slot[data-member="' + id + '"] .pc-inner');
+  if (inner) { inner.style.transitionDelay = "0ms"; }
+  flipped[id] = !flipped[id];
+  render();
+});
+
+document.getElementById("flip-match").addEventListener("click", function () {
+  var fr = S.friends[S.activeFriend];
+  if (!fr.member) { return; }
+  flipped = {};
+  flipped[fr.member] = true;
+  var inners = document.querySelectorAll(".pc-inner");
+  for (var i = 0; i < inners.length; i++) { inners[i].style.transitionDelay = "0ms"; }
+  render();
+});
+
+document.getElementById("flip-all").addEventListener("click", function () {
+  var count = 0;
+  for (var i = 0; i < D94.M_IDS.length; i++) { if (flipped[D94.M_IDS[i]]) { count++; } }
+  var target = (count < 5);
+  var inners = document.querySelectorAll(".pc-inner");
+  for (var j = 0; j < D94.M_IDS.length; j++) {
+    flipped[D94.M_IDS[j]] = target;
+    if (inners[j]) { inners[j].style.transitionDelay = (j * 50) + "ms"; }
+  }
+  render();
+});
+
+PH.onShow(function () {
+  S = D94.load();
+  render();
+});
+
+D94._onZero = function () { flipped = {}; };
+D94._onRefresh = function () { flipped = {}; };
+
+D94.probe = function () {
+  var fr = S.friends[S.activeFriend];
+  var list = D94.M_IDS.filter(function (id) { return Boolean(flipped[id]); });
+  return "friend=" + S.activeFriend + ";match=" + (fr.member || "") + ";flipped=" + (list.length ? list.join(",") : "none") + ";count=" + list.length;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>아까 함께 돌려 본 정규식 목록을 보며 질문을 받겠습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .qa-top {
+    flex: 0 0 58px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .qa-btns {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .qa-grid {
+    flex: 1 1 auto;
+    display: flex;
+    gap: 20px;
+    min-height: 0;
+  }
+  .qa-list-pane {
+    flex: 0 0 760px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow: hidden;
+  }
+  .qa-empty {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 36px;
+    gap: 12px;
+    color: var(--ed-ink2);
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  .qa-row {
+    width: 100%;
+    height: 64px;
+    padding: 0 16px;
+    border-radius: 5px;
+    border: 1px solid var(--ed-border);
+    background: var(--ed-bg);
+    color: var(--ed-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .qa-row:hover { border-color: var(--ed-border-hi); background: var(--ed-elev); }
+  .qa-row.is-sel {
+    border-color: var(--ed-amber);
+    background: var(--ed-amber-bg);
+  }
+  .qa-row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .qa-re {
+    font-family: var(--ed-mono);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ed-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .qa-in {
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    color: var(--ed-ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .qa-row-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .qa-step-num {
+    font-family: var(--ed-mono);
+    font-size: 19px;
+    font-weight: 700;
+    min-width: 96px;
+    text-align: right;
+  }
+  .qa-detail {
+    flex: 1 1 auto;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+  .det-code {
+    padding: 12px 14px;
+    border-radius: 5px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border);
+    font-family: var(--ed-mono);
+    font-size: 19px;
+    color: var(--ed-amber);
+    word-break: break-all;
+    line-height: 1.4;
+  }
+  .det-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 5px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border);
+  }
+  .det-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 18px;
+  }
+  .det-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ed-border);
+  }
+  .speaker-note {
+    font-size: 18px;
+    color: var(--ed-ink2);
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">14-qa-history.log</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 14 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title">아까 함께 돌려 본 정규식 목록을 보며 <em>질문을 받겠습니다</em></h1>
+  </div>
+
+  <div class="ed-stage">
+    <div class="panel qa-top">
+      <span class="mono c-amber" id="qa-count" style="font-size:20px;font-weight:700;">8장에서 기록한 정규식 0건</span>
+      <div class="qa-btns">
+        <button type="button" class="btn btn-sm" data-goto="8">8장 실험실로 이동</button>
+        <button type="button" class="btn btn-sm" id="qa-seed">기본 예시 채우기</button>
+        <button type="button" class="btn btn-sm" id="qa-wipe">목록 비우기</button>
+      </div>
+    </div>
+
+    <div class="qa-grid">
+      <div class="panel qa-list-pane" id="qa-list"></div>
+
+      <div class="panel qa-detail" id="qa-detail">
+        <div id="det-body"></div>
+        <div class="det-foot">
+          <button type="button" class="btn btn-primary" id="qa-open">8장에서 한 단계씩 되감기</button>
+          <span class="speaker-note">질문해 주세요 · 서도현 (마루예약 백엔드)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>Q&amp;A Session</span>
+      <span>Synced from Slide 08</span>
+    </div>
+    <div class="ed-status-right">
+      <span>이 덱의 서비스·인물·사고 시각과 수치는 지어낸 예시입니다</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function validList(x) {
+  return Array.isArray(x) ? x.slice(0, 6) : [];
+}
+
+var S = {
+  audList: validList(PH.kept("audList", [])),
+  sel: 0,
+  armed: false
+};
+
+function syncFromStorage() {
+  var st = shGet("audList", null);
+  if (Array.isArray(st)) {
+    S.audList = st.slice(0, 6);
+    if (S.sel >= S.audList.length) { S.sel = 0; }
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function render() {
+  var list = S.audList;
+  document.getElementById("qa-count").textContent = "8장에서 기록한 정규식 " + list.length + "건";
+
+  var wipeBtn = document.getElementById("qa-wipe");
+  wipeBtn.disabled = (list.length === 0);
+  if (S.armed && list.length > 0) {
+    wipeBtn.textContent = "한 번 더 누르면 목록을 비웁니다";
+    wipeBtn.className = "btn btn-danger btn-sm";
+  } else {
+    wipeBtn.textContent = "목록 비우기";
+    wipeBtn.className = "btn btn-sm";
+  }
+
+  var listEl = document.getElementById("qa-list");
+  var detBody = document.getElementById("det-body");
+  var openBtn = document.getElementById("qa-open");
+
+  if (list.length === 0) {
+    listEl.innerHTML =
+      '<div class="qa-empty" id="qa-empty">' +
+      '<div>아직 8장에서 기록한 정규식이 없습니다.</div>' +
+      '<div>8장에서 청중의 식을 돌려 기록하거나, 위의 기본 예시 채우기를 눌러 보세요.</div>' +
+      '</div>';
+    detBody.innerHTML =
+      '<div class="badge badge-cyan" style="margin-bottom:14px;">질문 대기 중</div>' +
+      '<div style="font-size:20px;line-height:1.5;color:var(--ed-ink2);">' +
+      '청중이 부른 정규식을 8장에서 기록하면 이 화면에 남아 질문 시간에 곧바로 다시 열 수 있습니다.' +
+      '</div>';
+    openBtn.disabled = true;
+    return;
+  }
+
+  if (S.sel < 0 || S.sel >= list.length) { S.sel = 0; }
+  var html = "";
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i];
+    var bCls = it.tone === "red" ? "badge-red" : (it.tone === "amber" ? "badge-amber" : "badge-green");
+    var stStr = it.aborted ? "50,000+" : R71.fmt(it.checks) + "단계";
+    html +=
+      '<button type="button" class="qa-row' + (i === S.sel ? ' is-sel' : '') + '" data-i="' + i + '">' +
+      '<div class="qa-row-main">' +
+      '<span class="qa-re">/' + esc(it.pattern) + '/</span>' +
+      '<span class="qa-in">입력: "' + esc(it.input) + '"</span>' +
+      '</div>' +
+      '<div class="qa-row-right">' +
+      '<span class="qa-step-num">' + stStr + '</span>' +
+      '<span class="badge ' + bCls + '">' + esc(it.verdict) + '</span>' +
+      '</div>' +
+      '</button>';
+  }
+  listEl.innerHTML = html;
+
+  var cur = list[S.sel];
+  var curCls = cur.tone === "red" ? "badge-red" : (cur.tone === "amber" ? "badge-amber" : "badge-green");
+  var curSteps = cur.aborted ? "50,000+ (차단)" : R71.fmt(cur.checks) + "단계";
+  var curBt = R71.fmt(cur.backtracks) + (cur.aborted ? "+회" : "회");
+
+  detBody.innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">' +
+    '<span class="badge ' + curCls + '">' + esc(cur.verdict) + '</span>' +
+    '<span class="mono c-ink2">' + (cur.matched ? '일치' : '불일치') + '</span>' +
+    '</div>' +
+    '<div class="det-code">/' + esc(cur.pattern) + '/</div>' +
+    '<div class="det-stats" style="margin-top:12px;">' +
+    '<div class="det-line"><span class="c-ink2">입력</span><span class="mono">"' + esc(cur.input) + '"</span></div>' +
+    '<div class="det-line"><span class="c-ink2">검사 단계</span><span class="num ' + (cur.tone === 'red' ? 'c-red' : (cur.tone === 'amber' ? 'c-amber' : 'c-green')) + '">' + curSteps + '</span></div>' +
+    '<div class="det-line"><span class="c-ink2">되돌아가기</span><span class="num">' + curBt + '</span></div>' +
+    '</div>';
+  openBtn.disabled = false;
+}
+
+function disarm() {
+  if (S.armed) {
+    S.armed = false;
+    render();
+  }
+}
+
+document.getElementById("qa-list").addEventListener("click", function (e) {
+  var row = e.target.closest("button.qa-row");
+  if (!row) { return; }
+  S.armed = false;
+  S.sel = parseInt(row.getAttribute("data-i"), 10) || 0;
+  render();
+});
+
+document.getElementById("qa-seed").addEventListener("click", function () {
+  S.armed = false;
+  S.audList = R71.buildSeedList();
+  S.sel = 0;
+  PH.keep("audList", S.audList);
+  shSet("audList", S.audList);
+  render();
+});
+
+document.getElementById("qa-wipe").addEventListener("click", function () {
+  if (S.audList.length === 0) { return; }
+  if (!S.armed) {
+    S.armed = true;
+    render();
+    if (!PH.still()) {
+      PH.wait(4000, disarm);
+    }
+    return;
+  }
+  S.armed = false;
+  S.audList = [];
+  S.sel = 0;
+  PH.keep("audList", []);
+  shSet("audList", []);
+  render();
+});
+
+document.getElementById("qa-open").addEventListener("click", function () {
+  if (S.audList.length === 0) { return; }
+  var cur = S.audList[S.sel];
+  shSet("inspect", { pattern: cur.pattern, input: cur.input });
+  if (window.pptHtml && typeof pptHtml.gotoSlide === "function") {
+    pptHtml.gotoSlide(8);
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target || !e.target.closest || !e.target.closest("#qa-wipe"))) {
+    disarm();
+  }
+});
+
+PH.onHide(function () {
+  S.armed = false;
+});
+
+PH.onShow(function () {
+  syncFromStorage();
+  render();
+});
+
+syncFromStorage();
+render();
+</script>
+</body>
+</html>

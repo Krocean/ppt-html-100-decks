@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>확정본</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .cut-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 24px;
+    margin-top: 6px;
+  }
+  .cut-dash {
+    flex: 1 1 auto;
+    border-top: 2px dashed var(--p-muted);
+  }
+  .cut-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--p-ink2);
+    white-space: nowrap;
+  }
+
+  .form-frame {
+    margin-top: 6px;
+    height: 546px;
+    padding: 12px 16px;
+    display: flex;
+    gap: 18px;
+  }
+
+  /* 왼쪽 확정 배정표 */
+  .form-left {
+    width: 806px;
+    flex: 0 0 806px;
+    display: flex;
+    flex-direction: column;
+  }
+  .tbl-head-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 38px;
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+  .tbl-head-bar h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--p-ink);
+    white-space: nowrap;
+  }
+  #role-name-4 {
+    color: var(--p-green);
+    border-bottom: 2px solid var(--p-green);
+  }
+  .tbl-head-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #sync-badge {
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--p-tint);
+    color: var(--p-ink2);
+    font-variant-numeric: tabular-nums;
+  }
+  #sync-badge.is-ready {
+    background: var(--p-mint-soft);
+    color: var(--p-green);
+  }
+  #btn-load-default {
+    padding: 4px 12px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  #final-table {
+    width: 806px;
+    table-layout: fixed;
+    border: 1.5px solid var(--p-rule-strong);
+  }
+  #final-table th {
+    height: 36px;
+    background: var(--p-rule-strong);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    border: 1px solid var(--p-rule-strong);
+  }
+  #final-table td {
+    height: 78px;
+    border: 1px solid var(--p-rule);
+    padding: 4px 6px;
+    text-align: center;
+    vertical-align: middle;
+    background: var(--p-paper);
+  }
+  #final-table td.wk-col {
+    background: var(--p-tint);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink2);
+  }
+  #final-table td.is-spare {
+    background: #FAFAF5;
+  }
+  .ft-date {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink2);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+  .ft-who {
+    display: block;
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .ft-who.is-spare {
+    color: var(--p-muted);
+    font-weight: 500;
+  }
+  .tbl-foot {
+    margin-top: 8px;
+    font-size: 18px;
+    color: var(--p-ink2);
+    line-height: 1.3;
+  }
+
+  /* 오른쪽 학급 역할 + 확정 도장 */
+  .form-right {
+    width: 348px;
+    flex: 0 0 348px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .role-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    height: 28px;
+  }
+  .role-head h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  .role-head span {
+    font-size: 18px;
+    color: var(--p-ink2);
+  }
+
+  .role-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .role-btn {
+    width: 348px;
+    height: 74px;
+    padding: 8px 14px;
+    border-radius: 4px;
+    border: 1.5px solid var(--p-rule);
+    background: var(--p-paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 3px;
+    text-align: left;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .role-btn:hover:not(:disabled) {
+    border-color: var(--p-green);
+    background: var(--p-mint-soft);
+  }
+  .role-btn.is-picking {
+    border: 2px solid var(--p-green);
+    background: var(--p-mint-soft);
+  }
+  .role-btn:disabled {
+    background: #FAFAF5;
+    border-color: var(--p-rule);
+    cursor: default;
+  }
+  .role-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink2);
+    line-height: 1.2;
+  }
+  .role-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-muted);
+    line-height: 1.25;
+  }
+  .role-val.is-set {
+    color: var(--p-green);
+  }
+
+  /* 하단 확정 확인란 / 번호 선택판 */
+  .lower-right {
+    flex: 1 1 auto;
+    height: 234px;
+  }
+  #confirm-box {
+    height: 234px;
+    padding: 14px 16px;
+    background: var(--p-bg);
+    border: 1.5px solid var(--p-rule);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cf-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--p-ink);
+  }
+  .cf-row span:first-child {
+    color: var(--p-ink2);
+  }
+  .cf-sign-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--p-rule);
+  }
+  .cf-teacher {
+    font-family: var(--p-serif);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  #stamp-box {
+    width: 112px;
+    height: 54px;
+    border-radius: 4px;
+    border: 2px dashed var(--p-muted);
+    background: var(--p-paper);
+    color: var(--p-muted);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stamp-box.is-done {
+    border: 3px solid var(--p-stamp);
+    background: var(--p-coral-soft);
+    color: var(--p-stamp);
+  }
+
+  #role-picker {
+    display: none;
+    height: 234px;
+    padding: 10px 12px;
+    background: var(--p-bg);
+    border: 2px solid var(--p-green);
+    border-radius: 4px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+  }
+  .pk-head span {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-green);
+  }
+  .pk-close {
+    padding: 2px 10px;
+    height: 30px;
+    border: 1px solid var(--p-rule-strong);
+    border-radius: 3px;
+    background: var(--p-paper);
+    color: var(--p-ink);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .pk-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  .pk-btn {
+    height: 36px;
+    padding: 0;
+    border-radius: 3px;
+    border: 1.5px solid var(--p-rule);
+    background: var(--p-paper);
+    color: var(--p-ink);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .pk-btn:hover {
+    background: var(--p-mint-soft);
+    border-color: var(--p-green);
+  }
+  .pk-btn.is-cur {
+    background: var(--p-green);
+    border-color: var(--p-green);
+    color: #FFFFFF;
+  }
+  .pk-btn.is-clear {
+    grid-column: span 2;
+    color: var(--p-stamp);
+    border-color: var(--p-stamp);
+    background: var(--p-coral-soft);
+  }
+
+  /* 아래 확정 줄 */
+  .bar4 {
+    margin-top: 8px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #export-msg {
+    flex: 1 1 auto;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink);
+    line-height: 1.3;
+  }
+  #export-msg.is-ok {
+    color: var(--p-green);
+  }
+  .bar4-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #btn-unlock {
+    width: 138px;
+    height: 44px;
+    display: none;
+  }
+  #btn-export {
+    width: 276px;
+    height: 44px;
+  }
+</style>
+</head>
+<body>
+<div class="sheet is-tight">
+  <header class="doc-head">
+    <div class="doc-head-left">
+      <span class="doc-serial meta-deco">제 2027-03호</span>
+      <span class="doc-school">달빛내초등학교 가정통신문 · 3학년 2반 확정본</span>
+    </div>
+    <div class="doc-head-right">
+      <span class="doc-date">2027. 3. 18.(목) 학부모 총회</span>
+      <span class="doc-page-no meta-deco">4 / 4</span>
+    </div>
+  </header>
+
+  <div class="cut-line">
+    <span class="cut-dash"></span>
+    <span class="cut-label meta-deco">
+      <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true">
+        <circle cx="4" cy="4" r="2.5" stroke="#47524C" stroke-width="1.5"/>
+        <circle cx="4" cy="10" r="2.5" stroke="#47524C" stroke-width="1.5"/>
+        <line x1="6.2" y1="5" x2="16" y2="11" stroke="#47524C" stroke-width="1.5"/>
+        <line x1="6.2" y1="9" x2="16" y2="3" stroke="#47524C" stroke-width="1.5"/>
+      </svg>
+      자르는 선 · 아래 회신·확정표는 그대로 알림장에 붙습니다
+    </span>
+    <span class="cut-dash"></span>
+  </div>
+
+  <main class="form-frame box-strong">
+    <section class="form-left" aria-label="확정 배정표">
+      <div class="tbl-head-bar">
+        <h1>2027년 1학기 <span id="role-name-4">등굣길 교통 봉사</span> 확정 배정표</h1>
+        <div class="tbl-head-right">
+          <span id="sync-badge">미배정</span>
+          <button type="button" id="btn-load-default" class="btn">기본 배정 채우기</button>
+        </div>
+      </div>
+
+      <table id="final-table">
+        <colgroup>
+          <col style="width: 66px;">
+          <col style="width: 148px;">
+          <col style="width: 148px;">
+          <col style="width: 148px;">
+          <col style="width: 148px;">
+          <col style="width: 148px;">
+        </colgroup>
+        <thead>
+          <tr><th>주차</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr>
+        </thead>
+        <tbody id="final-tbody"></tbody>
+      </table>
+
+      <div class="tbl-foot">등교 시간 08:20~08:50 · 정문 횡단보도 · 변경은 전날 16:00까지 알림장 쪽지 · 지어낸 예시입니다</div>
+    </section>
+
+    <aside class="form-right" aria-label="학급 역할 확정">
+      <div class="role-head">
+        <h2>학급 역할 확정</h2>
+        <span id="role-hint">눌러서 고르기</span>
+      </div>
+
+      <div class="role-list">
+        <button type="button" class="role-btn" data-role="rep">
+          <span class="role-title">학급 대표</span>
+          <span class="role-val" id="val-rep">미정 · 눌러서 고르기</span>
+        </button>
+        <button type="button" class="role-btn" data-role="book">
+          <span class="role-title">도서 정리 도우미</span>
+          <span class="role-val" id="val-book">미정 · 눌러서 고르기</span>
+        </button>
+        <button type="button" class="role-btn" data-role="trip">
+          <span class="role-title">현장 체험 인솔 보조</span>
+          <span class="role-val" id="val-trip">미정 · 눌러서 고르기</span>
+        </button>
+      </div>
+
+      <div class="lower-right">
+        <div id="confirm-box">
+          <div class="cf-row"><span>총회 일시</span><span class="num">2027. 3. 18.(목)</span></div>
+          <div class="cf-row"><span>봉사 배정</span><span id="cf-duty" class="num">0 / 22가정</span></div>
+          <div class="cf-row"><span>학급 역할</span><span id="cf-roles" class="num">0 / 3칸</span></div>
+          <div class="cf-sign-row">
+            <span class="cf-teacher">담임 서지윤</span>
+            <div id="stamp-box">확정 전</div>
+          </div>
+        </div>
+
+        <div id="role-picker">
+          <div class="pk-head">
+            <span id="pk-title">가정 번호 고르기</span>
+            <button type="button" id="pk-close" class="pk-close">닫기</button>
+          </div>
+          <div id="pk-grid" class="pk-grid"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="bar4">
+    <div id="export-msg">3장에서 먼저 교통 봉사를 나누거나 '기본 배정 채우기'를 눌러 주세요.</div>
+    <div class="bar4-actions">
+      <button type="button" id="btn-unlock" class="btn">확정 풀기</button>
+      <button type="button" id="btn-export" class="btn btn-stamp">확정하고 슬라이드로 남기기</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function emptyDutyObj() {
+  return { v: 1, ts: 0, round: -1, assign: D57.emptyAssign(), noDays: {}, lastMsg: "" };
+}
+
+function cleanRoles(raw) {
+  var r = { rep: 0, book: 0, trip: 0 };
+  if (!raw || typeof raw !== "object") { return r; }
+  ["rep", "book", "trip"].forEach(function (k) {
+    var v = Number(raw[k]);
+    if (v >= 1 && v <= 22 && Math.floor(v) === v) { r[k] = v; }
+  });
+  return r;
+}
+
+var S = {
+  duty: emptyDutyObj(),
+  roles: cleanRoles(PH.kept("roles", null) || D57.shGet("roles", null)),
+  finalized: Number(PH.kept("finalized", 0)) || 0,
+  shape: String(PH.kept("shape", "") || ""),
+  pickRole: "",
+  armed: ""
+};
+
+var unlockTimer = null;
+
+var elTbody = document.getElementById("final-tbody");
+var elSyncBadge = document.getElementById("sync-badge");
+var elLoadDefault = document.getElementById("btn-load-default");
+var elConfirmBox = document.getElementById("confirm-box");
+var elRolePicker = document.getElementById("role-picker");
+var elPkTitle = document.getElementById("pk-title");
+var elPkGrid = document.getElementById("pk-grid");
+var elCfDuty = document.getElementById("cf-duty");
+var elCfRoles = document.getElementById("cf-roles");
+var elStamp = document.getElementById("stamp-box");
+var elMsg = document.getElementById("export-msg");
+var elExport = document.getElementById("btn-export");
+var elUnlock = document.getElementById("btn-unlock");
+var elRoleHint = document.getElementById("role-hint");
+
+function readRoleLabels() {
+  var map = { rep: "학급 대표", book: "도서 정리 도우미", trip: "현장 체험 인솔 보조" };
+  var btns = document.querySelectorAll(".role-btn[data-role]");
+  for (var i = 0; i < btns.length; i++) {
+    var k = btns[i].getAttribute("data-role");
+    var t = btns[i].querySelector(".role-title");
+    if (k && t && t.textContent.trim()) { map[k] = t.textContent.trim(); }
+  }
+  return map;
+}
+
+function syncFromSources() {
+  var kept = PH.kept("duty", null);
+  var shared = D57.shGet("duty", null);
+  if (S.finalized > 0 && kept && Array.isArray(kept.assign)) {
+    S.duty = {
+      v: 1,
+      ts: Number(kept.ts) || 0,
+      round: typeof kept.round === "number" ? kept.round : 0,
+      assign: D57.cleanAssign(kept.assign),
+      noDays: D57.cleanNoDays(kept.noDays),
+      lastMsg: kept.lastMsg || ""
+    };
+    return;
+  }
+  var chosen = null;
+  if (kept && shared) {
+    chosen = (shared.ts || 0) >= (kept.ts || 0) ? shared : kept;
+  } else {
+    chosen = shared || kept;
+  }
+  if (chosen && Array.isArray(chosen.assign)) {
+    S.duty = {
+      v: 1,
+      ts: Number(chosen.ts) || 0,
+      round: typeof chosen.round === "number" ? chosen.round : -1,
+      assign: D57.cleanAssign(chosen.assign),
+      noDays: D57.cleanNoDays(chosen.noDays),
+      lastMsg: chosen.lastMsg || ""
+    };
+  } else {
+    S.duty = emptyDutyObj();
+  }
+}
+
+function disarmUnlock() {
+  if (unlockTimer) { PH.stop(unlockTimer); unlockTimer = null; }
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+function countRoles() {
+  var n = 0;
+  if (S.roles.rep > 0) { n++; }
+  if (S.roles.book > 0) { n++; }
+  if (S.roles.trip > 0) { n++; }
+  return n;
+}
+
+function renderPicker() {
+  if (!S.pickRole) {
+    elRolePicker.style.display = "none";
+    elConfirmBox.style.display = "flex";
+    return;
+  }
+  elConfirmBox.style.display = "none";
+  elRolePicker.style.display = "flex";
+  var labels = readRoleLabels();
+  elPkTitle.textContent = labels[S.pickRole] + " 고르기";
+  var curFid = S.roles[S.pickRole] || 0;
+  var html = "";
+  for (var f = 1; f <= 22; f++) {
+    html += "<button type=\"button\" class=\"pk-btn" + (curFid === f ? " is-cur" : "") + "\" data-fid=\"" + f + "\">" + f + "</button>";
+  }
+  html += "<button type=\"button\" class=\"pk-btn is-clear\" data-fid=\"0\">비우기</button>";
+  elPkGrid.innerHTML = html;
+}
+
+function render() {
+  var cnt = D57.counts(S.duty.assign);
+  var rCount = countRoles();
+
+  // 배지 + 기본 채우기 단추
+  if (cnt.placed === 22) {
+    elSyncBadge.textContent = "22 / 22가정 완료";
+    elSyncBadge.classList.add("is-ready");
+    elLoadDefault.style.display = "none";
+  } else {
+    elSyncBadge.textContent = cnt.placed + " / 22가정";
+    elSyncBadge.classList.remove("is-ready");
+    elLoadDefault.style.display = S.finalized > 0 ? "none" : "inline-flex";
+  }
+
+  // 5주 표 채우기
+  var rowsHtml = "";
+  for (var w = 0; w < 5; w++) {
+    rowsHtml += "<tr><td class=\"wk-col\">" + (w + 1) + "주차</td>";
+    for (var d = 0; d < 5; d++) {
+      var idx = w * 5 + d;
+      var sl = D57.DATA.slots[idx];
+      var fid = S.duty.assign[idx];
+      if (sl.holiday) {
+        rowsHtml += "<td class=\"holiday-bg\"><span class=\"ft-date\">" + sl.date + "</span><span class=\"ft-who is-spare\">어린이날</span></td>";
+      } else if (fid) {
+        var fam = D57.getFamily(fid);
+        rowsHtml += "<td><span class=\"ft-date\">" + sl.date + "</span><span class=\"ft-who\">" + fam.id + " " + fam.name + "</span></td>";
+      } else {
+        rowsHtml += "<td class=\"is-spare\"><span class=\"ft-date\">" + sl.date + "</span><span class=\"ft-who is-spare\">" + (cnt.placed > 0 ? "예비" : "—") + "</span></td>";
+      }
+    }
+    rowsHtml += "</tr>";
+  }
+  elTbody.innerHTML = rowsHtml;
+
+  // 역할 3칸
+  var roleKeys = ["rep", "book", "trip"];
+  for (var i = 0; i < roleKeys.length; i++) {
+    var k = roleKeys[i];
+    var btn = document.querySelector(".role-btn[data-role=\"" + k + "\"]");
+    var valEl = document.getElementById("val-" + k);
+    var fidVal = S.roles[k];
+    if (btn) {
+      btn.disabled = S.finalized > 0;
+      if (S.pickRole === k) { btn.classList.add("is-picking"); }
+      else { btn.classList.remove("is-picking"); }
+    }
+    if (valEl) {
+      if (fidVal > 0) {
+        var famObj = D57.getFamily(fidVal);
+        valEl.textContent = famObj.id + "번 " + famObj.name + " 가정";
+        valEl.classList.add("is-set");
+      } else {
+        valEl.textContent = S.finalized > 0 ? "미정" : "미정 · 눌러서 고르기";
+        valEl.classList.remove("is-set");
+      }
+    }
+  }
+
+  elCfDuty.textContent = cnt.placed + " / 22가정 (1인 1회)";
+  elCfRoles.textContent = rCount + " / 3칸";
+  if (elRoleHint) {
+    elRoleHint.textContent = S.finalized > 0 ? "확정됨" : "눌러서 고르기";
+  }
+  if (S.finalized > 0) {
+    elStamp.textContent = "확정 완료";
+    elStamp.classList.add("is-done");
+  } else {
+    elStamp.textContent = "확정 전";
+    elStamp.classList.remove("is-done");
+  }
+
+  renderPicker();
+
+  // 아래쪽 메시지와 단추 상태
+  elMsg.classList.remove("is-ok");
+  if (cnt.placed < 22) {
+    elMsg.textContent = "3장에서 먼저 교통 봉사를 나누거나 '기본 배정 채우기'를 눌러 주세요.";
+    elExport.disabled = true;
+    elExport.textContent = "확정하고 슬라이드로 남기기";
+    elUnlock.style.display = "none";
+  } else if (S.finalized > 0) {
+    elUnlock.style.display = "inline-flex";
+    elUnlock.textContent = S.armed === "unlock" ? "한 번 더 누름" : "확정 풀기";
+    if (S.armed === "unlock") { elUnlock.classList.add("btn-armed"); }
+    else { elUnlock.classList.remove("btn-armed"); }
+
+    if (S.shape === "done") {
+      elMsg.textContent = "완료! 바로 뒤에 고칠 수 있는 알림장용 표 슬라이드가 생겼습니다.";
+      elMsg.classList.add("is-ok");
+      elExport.disabled = true;
+      elExport.textContent = "표 슬라이드 생성됨";
+    } else if (S.shape === "sent") {
+      elMsg.textContent = "바로 뒤에 PowerPoint 표 슬라이드를 만들고 있습니다…";
+      elExport.disabled = true;
+      elExport.textContent = "만드는 중…";
+    } else if (S.shape === "fail") {
+      elMsg.textContent = "이 화면에 확정본을 저장했습니다. (표 슬라이드 추가는 다시 시도할 수 있습니다)";
+      elExport.disabled = false;
+      elExport.textContent = "슬라이드 다시 만들기";
+    } else {
+      elMsg.textContent = "이 화면에 확정본을 저장했습니다. (Windows 최신 쇼에서는 표 슬라이드가 바로 뒤에 생깁니다)";
+      elMsg.classList.add("is-ok");
+      elExport.disabled = true;
+      elExport.textContent = "확정 저장됨";
+    }
+  } else {
+    elMsg.textContent = "22가정이 1회씩 배정되었습니다. 확정하면 뒤에 알림장용 표 슬라이드가 생깁니다.";
+    elExport.disabled = false;
+    elExport.textContent = "확정하고 슬라이드로 남기기";
+    elUnlock.style.display = "none";
+  }
+}
+
+elLoadDefault.addEventListener("click", function () {
+  var assign = D57.deal(0, {});
+  S.duty = {
+    v: 1,
+    ts: Date.now(),
+    round: 0,
+    assign: assign,
+    noDays: {},
+    lastMsg: "기본 배정을 불러왔습니다."
+  };
+  PH.keep("duty", S.duty);
+  D57.shSet("duty", S.duty);
+  render();
+});
+
+document.querySelector(".role-list").addEventListener("click", function (e) {
+  if (S.finalized > 0) { return; }
+  var btn = e.target.closest(".role-btn[data-role]");
+  if (!btn) { return; }
+  var k = btn.getAttribute("data-role");
+  S.pickRole = S.pickRole === k ? "" : k;
+  render();
+});
+
+document.getElementById("pk-close").addEventListener("click", function () {
+  S.pickRole = "";
+  render();
+});
+
+elPkGrid.addEventListener("click", function (e) {
+  var btn = e.target.closest(".pk-btn[data-fid]");
+  if (!btn || !S.pickRole) { return; }
+  var fid = Number(btn.getAttribute("data-fid")) || 0;
+  S.roles[S.pickRole] = fid;
+  PH.keep("roles", S.roles);
+  D57.shSet("roles", S.roles);
+  S.pickRole = "";
+  render();
+});
+
+elExport.addEventListener("click", function () {
+  var cnt = D57.counts(S.duty.assign);
+  if (cnt.placed < 22 || S.shape === "done") { return; }
+  S.pickRole = "";
+  S.finalized = Date.now();
+  PH.keep("finalized", S.finalized);
+  PH.keep("duty", S.duty);
+  PH.keep("roles", S.roles);
+
+  var roleTitle = document.getElementById("role-name-4").textContent;
+  var spec = D57.buildShapesSpec(S, roleTitle, readRoleLabels());
+  var sent = false;
+  if (window.pptHtml && typeof pptHtml.addShapes === "function") {
+    sent = !!pptHtml.addShapes(spec, "new");
+  }
+  S.shape = sent ? "sent" : "none";
+  PH.keep("shape", S.shape);
+  render();
+});
+
+elUnlock.addEventListener("click", function () {
+  if (S.armed === "unlock") {
+    if (unlockTimer) { PH.stop(unlockTimer); unlockTimer = null; }
+    S.armed = "";
+    S.finalized = 0;
+    S.shape = "";
+    PH.keep("finalized", null);
+    PH.keep("shape", null);
+    syncFromSources();
+    render();
+    return;
+  }
+  S.armed = "unlock";
+  render();
+  if (!PH.still()) {
+    unlockTimer = PH.wait(4000, disarmUnlock);
+  }
+});
+
+window.addEventListener("pptshapes", function (e) {
+  if (!e || !e.detail) { return; }
+  S.shape = e.detail.ok ? "done" : "fail";
+  PH.keep("shape", S.shape);
+  render();
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && !(e.target && e.target.closest && e.target.closest("#btn-unlock"))) {
+    disarmUnlock();
+  }
+});
+
+PH.onShow(function () {
+  syncFromSources();
+  render();
+});
+
+PH.onHide(function () {
+  disarmUnlock();
+  S.pickRole = "";
+});
+
+// 확인용 도우미
+D57.readRoleLabels = readRoleLabels;
+
+D57.loadDemo = function () {
+  S.duty = { v: 1, ts: Date.now(), round: 0, assign: D57.deal(0, {}), noDays: {}, lastMsg: "" };
+  PH.keep("duty", S.duty);
+  D57.shSet("duty", S.duty);
+  render();
+};
+
+D57.loadCascadedDemo = function () {
+  var a = D57.deal(0, {});
+  var nd = { 18: [2] };
+  var m = D57.move(a, nd, 2, 4);
+  S.duty = { v: 1, ts: Date.now(), round: 0, assign: m.assign, noDays: nd, lastMsg: "" };
+  PH.keep("duty", S.duty);
+  D57.shSet("duty", S.duty);
+  render();
+};
+
+D57.zero = function () {
+  if (unlockTimer) { PH.stop(unlockTimer); unlockTimer = null; }
+  S.duty = emptyDutyObj();
+  S.roles = { rep: 0, book: 0, trip: 0 };
+  S.finalized = 0;
+  S.shape = "";
+  S.pickRole = "";
+  S.armed = "";
+  PH.keep("duty", null);
+  PH.keep("roles", null);
+  PH.keep("finalized", null);
+  PH.keep("shape", null);
+  D57.shDel("duty");
+  D57.shDel("roles");
+  render();
+};
+
+D57.probe = function () {
+  var c = D57.counts(S.duty.assign);
+  return "placed=" + c.placed +
+    ";roles=" + countRoles() +
+    ";fin=" + (S.finalized > 0 ? 1 : 0) +
+    ";shape=" + S.shape +
+    ";err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+syncFromSources();
+render();
+</script>
+</body>
+</html>

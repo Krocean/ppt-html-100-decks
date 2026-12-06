@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>퇴사 정산: 줄 돈과 확인 서류 정리</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .retire-grid {
+    display: grid;
+    grid-template-columns: 332px 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .pay-panel {
+    background: var(--c-bg);
+    border: 1px solid var(--c-accent);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .pay-big {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--c-accent-tx);
+    line-height: 1.1;
+  }
+
+  .pay-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--c-line);
+    color: var(--c-ink2);
+  }
+
+  .pay-row:last-child { border-bottom: none; }
+  .pay-row strong { color: var(--c-ink); }
+
+  .chk-panel {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .chk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .chk-item {
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--c-tile);
+    border: 1px solid var(--c-line);
+    color: var(--c-ink);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chk-item.is-on {
+    background: var(--c-done);
+    border-color: var(--c-teal);
+    color: var(--c-teal);
+    font-weight: 700;
+  }
+
+  .chk-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid var(--c-line2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  .chk-item.is-on .chk-box {
+    background: var(--c-teal);
+    border-color: var(--c-teal);
+    color: var(--c-teal-ink);
+  }
+
+  .s8-note {
+    background: var(--c-muted-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 18px;
+    color: var(--c-ink3);
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 06 · 퇴사</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 06</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">다음 고민 (9장) →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“그만두는 사람 정산이 겁난다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">퇴사일을 고르면 마지막 급여와 확인할 서류 목록이 정리됩니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">누락 불안 → 4항목 체크</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stage-head">
+        <span class="stage-title">배성훈 (입사 2026-04-01)</span>
+        <div class="stage-actions" id="retire-chips">
+          <button type="button" class="btn-chip tnum" data-retire="2027-05-15">5월 15일</button>
+          <button type="button" class="btn-chip is-on tnum" data-retire="2027-05-22">5월 22일</button>
+          <button type="button" class="btn-chip tnum" data-retire="2027-05-31">5월 31일</button>
+          <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+        </div>
+      </div>
+
+      <div class="retire-grid">
+        <div class="pay-panel tnum">
+          <div>
+            <span class="pill pill-accent">마지막 달 급여 (지어낸 예시)</span>
+            <div id="s8-pay" class="pay-big" style="margin-top:12px;">990,000원</div>
+          </div>
+          <div>
+            <div class="pay-row"><span>퇴사 예정일</span><strong id="s8-date">2027-05-22</strong></div>
+            <div class="pay-row"><span>5월 근무</span><strong id="s8-work">15일 · 90시간</strong></div>
+            <div class="pay-row"><span>예시 계산식</span><strong id="s8-form">90h × 11,000원</strong></div>
+            <div class="pay-row"><span>근무 기간</span><strong>1년 이상 (확인 대상)</strong></div>
+          </div>
+        </div>
+
+        <div class="chk-panel">
+          <div class="chk-head">
+            <span class="stage-title">퇴사 확인 체크리스트</span>
+            <span id="s8-chk-cnt" class="pill tnum">0 / 4 확인</span>
+          </div>
+          <div id="s8-chk-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+
+      <div class="s8-note">지어낸 예시이며, 최종 퇴직금 산정·세액·신고 기한은 노무·세무 확인 후 확정합니다.</div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var RETIRE_MAP = {
+  "2027-05-15": { days: 10, hours: 60, pay: 660000 },
+  "2027-05-22": { days: 15, hours: 90, pay: 990000 },
+  "2027-05-31": { days: 21, hours: 126, pay: 1386000 }
+};
+
+var CHECKS = [
+  "마지막 근무일 기준 급여 산정 확인",
+  "미사용 휴가 잔여 일수 확인",
+  "장기근무 정산 대상 여부 (노무·세무 확인)",
+  "근로계약서·퇴사 확인 서류 보관 및 신고 일정 기록"
+];
+
+var S = { retire: "2027-05-22", pay: 990000, checks: [false, false, false, false] };
+var ansFrame = D21.mountAnswerChrome("t06", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && RETIRE_MAP[k.retire]) {
+      S.retire = k.retire;
+      if (Array.isArray(k.checks) && k.checks.length === 4) { S.checks = k.checks; }
+    }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { retire: S.retire, checks: S.checks }); } catch (e) {}
+}
+
+function render() {
+  ansFrame.sync();
+  var info = RETIRE_MAP[S.retire] || RETIRE_MAP["2027-05-22"];
+  S.pay = info.pay;
+
+  var chips = document.querySelectorAll("#retire-chips button[data-retire]");
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].className = chips[i].getAttribute("data-retire") === S.retire ? "btn-chip is-on tnum" : "btn-chip tnum";
+  }
+
+  document.getElementById("s8-pay").textContent = D21.fmtWon(info.pay);
+  document.getElementById("s8-date").textContent = S.retire;
+  document.getElementById("s8-work").textContent = info.days + "일 · " + info.hours + "시간";
+  document.getElementById("s8-form").textContent = info.hours + "h × 11,000원";
+
+  var doneCnt = S.checks.filter(Boolean).length;
+  var cntEl = document.getElementById("s8-chk-cnt");
+  cntEl.textContent = doneCnt + " / 4 확인";
+  cntEl.className = doneCnt === 4 ? "pill pill-teal tnum" : "pill tnum";
+
+  var html = "";
+  for (var j = 0; j < CHECKS.length; j++) {
+    var on = !!S.checks[j];
+    html += '<button type="button" class="chk-item' + (on ? " is-on" : "") + '" data-chk="' + j + '">'
+      + '<span class="chk-box">' + (on ? "✓" : "") + '</span>'
+      + '<span>' + CHECKS[j] + '</span>'
+      + '</button>';
+  }
+  document.getElementById("s8-chk-list").innerHTML = html;
+}
+
+document.getElementById("retire-chips").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-retire]");
+  if (!b) { return; }
+  S.retire = b.getAttribute("data-retire");
+  saveDemo();
+  render();
+});
+
+document.getElementById("s8-chk-list").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-chk]");
+  if (!b) { return; }
+  var idx = Number(b.getAttribute("data-chk"));
+  S.checks[idx] = !S.checks[idx];
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.retire = "2027-05-22";
+  S.checks = [false, false, false, false];
+  try { PH.keep("demo", null); } catch (e) {}
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.probe = function () {
+  var doneCnt = S.checks.filter(Boolean).length;
+  return "retire=" + S.retire + ";pay=" + S.pay + ";chk=" + doneCnt + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.retire = "2027-05-22";
+  S.checks = [false, false, false, false];
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

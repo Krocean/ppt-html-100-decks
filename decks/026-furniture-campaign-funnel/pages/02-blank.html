@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>용의자 넷</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .ctrl-bar {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .ctrl-hint { font-size: 18px; color: var(--d-ink2); }
+  .ctrl-acts { display: flex; gap: 10px; }
+
+  .split {
+    display: flex;
+    gap: 18px;
+    height: 480px;
+  }
+  .sus-grid {
+    width: 748px;
+    height: 480px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 20px;
+  }
+  .sus-card {
+    width: 100%;
+    height: 100%;
+    padding: 18px 20px;
+    background: var(--d-sheet);
+    border: 1px solid var(--d-line);
+    border-top: 4px solid var(--d-rule);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .sus-card:hover {
+    background: var(--d-navy-soft);
+    border-color: var(--d-navy);
+  }
+  .sus-card.is-sel {
+    background: var(--d-navy-soft);
+    border: 2px solid var(--d-navy);
+    border-top: 4px solid var(--d-navy);
+  }
+  .sus-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sus-no { font-size: 18px; font-weight: 700; color: var(--d-navy); }
+  .sus-name {
+    font-family: var(--d-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--d-ink);
+    margin-top: 4px;
+  }
+  .sus-charge {
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--d-ink);
+    margin-top: 8px;
+  }
+  .sus-foot {
+    padding-top: 10px;
+    border-top: 1px solid var(--d-line);
+  }
+
+  .detail-card {
+    width: 432px;
+    height: 480px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .det-head {
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--d-rule);
+  }
+  .det-kicker { font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--d-navy); }
+  .det-title {
+    font-family: var(--d-serif);
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--d-ink);
+    margin-top: 2px;
+  }
+  .det-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .det-item {
+    background: var(--d-paper);
+    border: 1px solid var(--d-line);
+    padding: 7px 12px;
+  }
+  .det-lbl { font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--d-navy); }
+  .det-val { font-size: 18px; color: var(--d-ink); margin-top: 2px; line-height: 1.32; }
+
+  .stage-map {
+    padding-top: 8px;
+    border-top: 1px solid var(--d-line);
+  }
+  .stage-map-lbl { font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--d-ink2); margin-bottom: 6px; }
+  .stage-pills {
+    display: flex;
+    gap: 6px;
+  }
+  .st-pill {
+    flex: 1;
+    text-align: center;
+    padding: 5px 2px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    background: var(--d-folder);
+    color: var(--d-muted);
+    border: 1px solid var(--d-line);
+  }
+  .st-pill.is-hit {
+    background: var(--d-navy);
+    color: #FFFFFF;
+    border-color: var(--d-navy);
+  }
+</style>
+</head>
+<body>
+<div class="sheet-frame">
+  <div class="doc-meta">
+    <div class="doc-case">사건번호 2026-마-0400 · 마루결 가구 봄 이사철 캠페인 (2026.03.02~03.29)</div>
+    <div class="doc-tab">기록 02 · 용의자 넷</div>
+  </div>
+  <div class="doc-head">
+    <h1>용의자는 넷. 각 혐의를 가릴 증거는 깔때기 다섯 단에 있습니다</h1>
+  </div>
+
+  <div class="doc-body">
+    <div class="ctrl-bar" data-box>
+      <div class="ctrl-hint">혐의자 4건 색인 · 카드를 누르면 검증 기준과 확인 단이 오른쪽에 열립니다</div>
+      <div class="ctrl-acts">
+        <button type="button" class="btn" id="s2-show-all">4건 모두 보기</button>
+        <button type="button" class="btn btn-primary" id="s2-next-frag" data-next>다음 용의자 / 3장으로 →</button>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="sus-grid" id="s2-grid" data-box></div>
+
+      <div class="card card-navy detail-card" data-box>
+        <div class="det-head">
+          <div class="det-kicker">혐의 검증 조서</div>
+          <div class="det-title" id="s2-detail-title">용의자 01 · 광고 소재</div>
+        </div>
+        <div class="det-list">
+          <div class="det-item">
+            <div class="det-lbl">가릴 핵심 지표</div>
+            <div class="det-val" id="s2-metric"></div>
+          </div>
+          <div class="det-item">
+            <div class="det-lbl">무혐의 판정 기준</div>
+            <div class="det-val" id="s2-rule"></div>
+          </div>
+          <div class="det-item">
+            <div class="det-lbl">소관 부서 · 검증 위치</div>
+            <div class="det-val" id="s2-dept"></div>
+          </div>
+        </div>
+        <div class="stage-map">
+          <div class="stage-map-lbl">증거가 위치한 깔때기 단</div>
+          <div class="stage-pills" id="s2-stage-pills">
+            <span class="st-pill" data-st="1">1단</span>
+            <span class="st-pill" data-st="2">2단</span>
+            <span class="st-pill" data-st="3">3단</span>
+            <span class="st-pill" data-st="4">4단</span>
+            <span class="st-pill" data-st="5">5단</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-foot">
+    <div class="doc-footnote">근거: 원자료 40행 실시간 집계 · 마루결 가구 월간 성과 회의 (2026.04.03)</div>
+    <div class="doc-folio">철 02 / 07</div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+var S = { sel: "creative" };
+
+function buildCards() {
+  var grid = document.getElementById("s2-grid");
+  var list = D26.DATA.suspects;
+  var html = "", i, s;
+  for (i = 0; i < list.length; i++) {
+    s = list[i];
+    html += '<button type="button" class="sus-card ph-frag" id="sus-' + s.id + '" data-sus="' + s.id + '">' +
+      '<div>' +
+        '<div class="sus-top"><span class="sus-no">' + s.no + '</span><span class="badge badge-amber">검증 대기</span></div>' +
+        '<div class="sus-name">' + s.name + '</div>' +
+        '<div class="sus-charge">' + s.charge + '</div>' +
+      '</div>' +
+      '<div class="sus-foot"><span class="tip-tag" data-tip="' + s.tip + '">' + s.badge + '</span></div>' +
+      '</button>';
+  }
+  grid.innerHTML = html;
+}
+
+buildCards();
+PH.deck({ progress: false });
+
+function findSuspect(id) {
+  var list = D26.DATA.suspects, i;
+  for (i = 0; i < list.length; i++) {
+    if (list[i].id === id) { return list[i]; }
+  }
+  return list[0];
+}
+
+function go(id) {
+  S.sel = findSuspect(id).id;
+  render();
+}
+
+function render() {
+  var cur = findSuspect(S.sel);
+  var cards = document.querySelectorAll(".sus-card");
+  var i;
+  for (i = 0; i < cards.length; i++) {
+    cards[i].classList.toggle("is-sel", cards[i].getAttribute("data-sus") === cur.id);
+  }
+  document.getElementById("s2-detail-title").textContent = cur.no + " · " + cur.name;
+  document.getElementById("s2-metric").textContent = cur.metric;
+  document.getElementById("s2-rule").textContent = cur.alibiRule;
+  document.getElementById("s2-dept").textContent = cur.dept + " / " + cur.where;
+
+  var pills = document.querySelectorAll("#s2-stage-pills .st-pill");
+  for (i = 0; i < pills.length; i++) {
+    var st = Number(pills[i].getAttribute("data-st"));
+    pills[i].classList.toggle("is-hit", cur.stages.indexOf(st) >= 0);
+  }
+}
+
+document.getElementById("s2-grid").addEventListener("click", function (e) {
+  var c = e.target.closest(".sus-card");
+  if (!c) { return; }
+  c.classList.add("is-on");
+  go(c.getAttribute("data-sus"));
+});
+
+document.getElementById("s2-show-all").addEventListener("click", function () {
+  var cards = document.querySelectorAll(".sus-card");
+  for (var i = 0; i < cards.length; i++) { cards[i].classList.add("is-on"); }
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

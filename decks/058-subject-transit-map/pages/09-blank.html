@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘 객석 집계와 상담 신청 안내</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s9-body {
+    padding: 14px 36px 16px;
+    height: 652px;
+    display: flex;
+    gap: 24px;
+  }
+  .s9-left {
+    width: 548px;
+    background: var(--d-panel);
+    border: 2px solid var(--d-line);
+    border-radius: 10px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .panel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .panel-h {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .src-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: #0E1726;
+    border: 1.5px solid var(--d-line);
+    color: var(--d-gold);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .st-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .st-bar-item {
+    background: #0E1726;
+    border: 1.5px solid var(--d-line);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .st-bar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .st-track {
+    height: 18px;
+    border-radius: 9px;
+    background: #172336;
+    overflow: hidden;
+  }
+  .st-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    transition: transform 280ms ease-out;
+  }
+  .empty-msg {
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #0E1726;
+    border: 1.5px dashed var(--d-line);
+    color: var(--d-ink2);
+    font-size: 18px;
+  }
+  .s9-ranks-box .empty-msg {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .s9-right {
+    width: 636px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .s9-ranks-box {
+    height: 316px;
+    background: var(--d-panel);
+    border: 2px solid var(--d-line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .rank-row {
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: #0E1726;
+    border: 1.5px solid var(--d-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rank-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .r-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .rank-cnt {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--d-gold);
+  }
+  .s9-guide {
+    flex: 1;
+    background: var(--d-panel);
+    border: 2px solid var(--d-line);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .guide-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 18px;
+    color: var(--d-ink2);
+  }
+  .guide-list b {
+    color: var(--d-gold);
+  }
+  .s9-acts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s9-notice {
+    font-size: 18px;
+    color: var(--d-ink3);
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+<header class="tr-head">
+  <div class="tr-head-left">
+    <span class="tr-num">09</span>
+    <h1 class="tr-title">오늘 강당에서 가장 많이 불린 노선이 이 파일에 남습니다</h1>
+  </div>
+  <span class="tr-tag">설명회 집계 · 학급 상담 연계</span>
+</header>
+
+<main class="s9-body">
+  <section class="s9-left">
+    <div>
+      <div class="panel-top">
+        <h2 class="panel-h">오늘 객석이 선 자리 (1장 집계)</h2>
+        <span class="src-pill" id="s9-src">집계 대기</span>
+      </div>
+
+      <div class="st-bars">
+        <div class="st-bar-item">
+          <div class="st-bar-top"><span>출구 A · 진로를 정했다</span><span class="tnum" id="val-one" style="color:#2ED573">0명 (0%)</span></div>
+          <div class="st-track"><div class="st-fill" id="bar-one" style="background:#2ED573"></div></div>
+        </div>
+        <div class="st-bar-item">
+          <div class="st-bar-top"><span>출구 B · 둘 사이에서 못 정했다</span><span class="tnum" id="val-two" style="color:#22D3EE">0명 (0%)</span></div>
+          <div class="st-track"><div class="st-fill" id="bar-two" style="background:#22D3EE"></div></div>
+        </div>
+        <div class="st-bar-item">
+          <div class="st-bar-top"><span>출구 C · 전혀 모르겠다</span><span class="tnum" id="val-none" style="color:#FFD43B">0명 (0%)</span></div>
+          <div class="st-track"><div class="st-fill" id="bar-none" style="background:#FFD43B"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-msg" id="s9-stance-empty">1장에서 손 든 인원을 입력하시면 이 전광판에 모입니다.</div>
+  </section>
+
+  <section class="s9-right">
+    <div class="s9-ranks-box">
+      <div class="panel-top" style="margin-bottom:10px;">
+        <h2 class="panel-h">오늘 많이 불린 노선 (3·4장 집계)</h2>
+        <span class="tnum" id="rank-sum" style="font-size:18px;color:var(--d-ink3);font-weight:700;">총 0회</span>
+      </div>
+      <div class="rank-list" id="s9-ranks"></div>
+      <div class="empty-msg" id="s9-rank-empty">3·4장에서 객석이 부른 계열을 누르면 순위가 자동으로 쌓입니다.</div>
+    </div>
+
+    <div class="s9-guide">
+      <ul class="guide-list">
+        <li><b>1.</b> 오늘 켜 본 희망 계열 1~2개와 겹치는 과목을 메모해 두세요.</li>
+        <li><b>2.</b> 담임 선생님 개별 면담: 5월 11일~19일 (방과후 20분, 진로진학실 2층)</li>
+        <li><b>3.</b> 1차 수요 조사 제출: 5월 20일 마감 (이후 7월·10월·3월 조정 가능)</li>
+      </ul>
+      <div class="s9-acts">
+        <button type="button" class="tr-btn primary" id="save-snap">오늘 집계 파일에 남기기</button>
+        <button type="button" class="tr-btn" data-goto="1">갈림길</button>
+        <button type="button" class="tr-btn" id="wipe-s9">집계 초기화</button>
+      </div>
+      <p class="s9-notice">※ 가온들고 편성·일정·수치는 지어낸 예시입니다.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  counts: { one: 0, two: 0, none: 0 },
+  singleCalls: {},
+  pairCalls: {},
+  src: "none",
+  snap: false,
+  armed: 0
+};
+var armTimer = null;
+
+function cleanCounts(o) {
+  o = o && typeof o === "object" ? o : {};
+  return {
+    one: Math.max(0, Math.min(120, Number(o.one) || 0)),
+    two: Math.max(0, Math.min(120, Number(o.two) || 0)),
+    none: Math.max(0, Math.min(120, Number(o.none) || 0))
+  };
+}
+
+function cleanMap(o) {
+  var out = {};
+  if (o && typeof o === "object") {
+    Object.keys(o).forEach(function (k) {
+      var n = Number(o[k]) || 0;
+      if (n > 0) { out[k] = n; }
+    });
+  }
+  return out;
+}
+
+function rankItems() {
+  var list = [];
+  Object.keys(S.pairCalls).forEach(function (k) {
+    var parts = k.split("+");
+    if (parts.length === 2 && D58.DATA.lineMap[parts[0]] && D58.DATA.lineMap[parts[1]]) {
+      list.push({
+        key: k,
+        isPair: 1,
+        count: S.pairCalls[k],
+        la: D58.DATA.lineMap[parts[0]],
+        lb: D58.DATA.lineMap[parts[1]]
+      });
+    }
+  });
+  Object.keys(S.singleCalls).forEach(function (k) {
+    if (D58.DATA.lineMap[k]) {
+      list.push({
+        key: k,
+        isPair: 0,
+        count: S.singleCalls[k],
+        la: D58.DATA.lineMap[k],
+        lb: null
+      });
+    }
+  });
+  list.sort(function (a, b) {
+    if (b.count !== a.count) { return b.count - a.count; }
+    if (b.isPair !== a.isPair) { return b.isPair - a.isPair; }
+    return a.key < b.key ? -1 : (a.key > b.key ? 1 : 0);
+  });
+  return list;
+}
+
+function loadLive() {
+  var sc = D58.shGet("stanceCounts", null);
+  var pc = D58.shGet("pairCalls", null);
+  var sg = D58.shGet("singleCalls", null);
+  var kept = PH.kept("snap", null);
+
+  var hasLive = (sc && (sc.one + sc.two + sc.none > 0)) ||
+    (pc && Object.keys(cleanMap(pc)).length > 0) ||
+    (sg && Object.keys(cleanMap(sg)).length > 0);
+
+  if (hasLive) {
+    S.counts = cleanCounts(sc);
+    S.pairCalls = cleanMap(pc);
+    S.singleCalls = cleanMap(sg);
+    S.src = "local";
+    S.snap = !!kept;
+  } else if (kept && typeof kept === "object") {
+    S.counts = cleanCounts(kept.counts);
+    S.pairCalls = cleanMap(kept.pairCalls);
+    S.singleCalls = cleanMap(kept.singleCalls);
+    S.src = "kept";
+    S.snap = true;
+  } else {
+    S.counts = { one: 0, two: 0, none: 0 };
+    S.pairCalls = {};
+    S.singleCalls = {};
+    S.src = "none";
+    S.snap = false;
+  }
+}
+
+function disarm() {
+  S.armed = 0;
+  if (armTimer) { PH.stop(armTimer); armTimer = null; }
+  var btn = document.getElementById("wipe-s9");
+  btn.textContent = "집계 초기화";
+  btn.classList.remove("danger");
+}
+
+function render() {
+  var c = S.counts;
+  var sum = c.one + c.two + c.none;
+  var pct = function (v) { return sum > 0 ? Math.round((v / sum) * 100) : 0; };
+
+  document.getElementById("val-one").textContent = c.one + "명 (" + pct(c.one) + "%)";
+  document.getElementById("val-two").textContent = c.two + "명 (" + pct(c.two) + "%)";
+  document.getElementById("val-none").textContent = c.none + "명 (" + pct(c.none) + "%)";
+
+  document.getElementById("bar-one").style.transform = "scaleX(" + (sum > 0 ? (c.one / sum).toFixed(3) : "0") + ")";
+  document.getElementById("bar-two").style.transform = "scaleX(" + (sum > 0 ? (c.two / sum).toFixed(3) : "0") + ")";
+  document.getElementById("bar-none").style.transform = "scaleX(" + (sum > 0 ? (c.none / sum).toFixed(3) : "0") + ")";
+
+  var stEmpty = document.getElementById("s9-stance-empty");
+  if (sum > 0) {
+    stEmpty.textContent = "총 " + sum + "명 응답 — 둘 사이·미정 비율 " + Math.round(((c.two + c.none) / sum) * 100) + "%";
+  } else {
+    stEmpty.textContent = "1장에서 손 든 인원을 입력하시면 이 전광판에 모입니다.";
+  }
+
+  var srcEl = document.getElementById("s9-src");
+  srcEl.textContent = S.snap ? "파일에 보관됨" : (S.src === "local" ? "실시간 집계" : "집계 대기");
+
+  var ranks = rankItems();
+  var totalCallCnt = ranks.reduce(function (acc, it) { return acc + it.count; }, 0);
+  document.getElementById("rank-sum").textContent = "총 " + totalCallCnt + "회";
+
+  var ranksEl = document.getElementById("s9-ranks");
+  var rankEmpty = document.getElementById("s9-rank-empty");
+  ranksEl.textContent = "";
+
+  if (ranks.length === 0) {
+    ranksEl.style.display = "none";
+    rankEmpty.style.display = "flex";
+  } else {
+    ranksEl.style.display = "flex";
+    rankEmpty.style.display = "none";
+    ranks.slice(0, 5).forEach(function (it, idx) {
+      var row = document.createElement("div");
+      row.className = "rank-row";
+      var left = document.createElement("div");
+      left.className = "rank-name";
+      var labelHtml = '<span class="tnum" style="color:var(--d-gold);width:24px;">' + (idx + 1) + '.</span>' +
+        '<i class="r-dot" style="background:' + it.la.color + '"></i>';
+      if (it.lb) {
+        labelHtml += '<span>' + it.la.name + '</span><span style="color:var(--d-ink3)">×</span>' +
+          '<i class="r-dot" style="background:' + it.lb.color + '"></i><span>' + it.lb.name + '</span>';
+      } else {
+        labelHtml += '<span>' + it.la.name + ' (단독)</span>';
+      }
+      left.innerHTML = labelHtml;
+      var right = document.createElement("span");
+      right.className = "rank-cnt tnum";
+      right.textContent = it.count + "회";
+      row.appendChild(left);
+      row.appendChild(right);
+      ranksEl.appendChild(row);
+    });
+  }
+
+  var saveBtn = document.getElementById("save-snap");
+  saveBtn.textContent = S.snap ? "파일 보관 갱신" : "오늘 집계 파일에 남기기";
+}
+
+document.getElementById("save-snap").addEventListener("click", function () {
+  disarm();
+  S.snap = true;
+  PH.keep("snap", { counts: S.counts, pairCalls: S.pairCalls, singleCalls: S.singleCalls });
+  render();
+});
+
+document.getElementById("wipe-s9").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === 0) {
+    S.armed = 1;
+    this.textContent = "한 번 더 누르면 지웁니다";
+    this.classList.add("danger");
+    if (!PH.still()) { armTimer = PH.wait(4000, disarm); }
+    return;
+  }
+  D58.zero();
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed === 1 && e.target && e.target.id !== "wipe-s9") { disarm(); }
+});
+
+D58.inject = function (obj) {
+  obj = obj || {};
+  S.counts = cleanCounts(obj.stanceCounts);
+  S.pairCalls = cleanMap(obj.pairCalls);
+  S.singleCalls = cleanMap(obj.singleCalls);
+  S.src = "local";
+  render();
+};
+
+D58.probe = function () {
+  var sum = S.counts.one + S.counts.two + S.counts.none;
+  var ranks = rankItems();
+  var top = ranks.length > 0 ? (ranks[0].key + ":" + ranks[0].count) : "none";
+  return "sum=" + sum + ";top=" + top + ";snap=" + (S.snap ? 1 : 0);
+};
+
+D58.zero = function () {
+  disarm();
+  S.counts = { one: 0, two: 0, none: 0 };
+  S.pairCalls = {};
+  S.singleCalls = {};
+  S.src = "none";
+  S.snap = false;
+  PH.keep("snap", null);
+  D58.shSet("stanceCounts", { one: 0, two: 0, none: 0 });
+  D58.shSet("pairCalls", {});
+  D58.shSet("singleCalls", {});
+  render();
+};
+
+loadLive();
+render();
+PH.onShow(function () { loadLive(); render(); });
+PH.onHide(disarm);
+</script>
+</body>
+</html>

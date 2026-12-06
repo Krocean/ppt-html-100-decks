@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>학교 둘레 위험한 곳 서른두 군데를 유형별로 한 장에 담았어요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-filters {
+    height: 48px;
+    flex: 0 0 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .flt-btn {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 18px;
+  }
+  .flt-cnt {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+  }
+  .s3-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    gap: 20px;
+  }
+  .s3-map {
+    width: 752px;
+    height: 530px;
+    flex: 0 0 752px;
+  }
+  .s3-card {
+    width: 436px;
+    height: 530px;
+    flex: 0 0 436px;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px;
+    overflow: hidden;
+  }
+  .pin-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  #pin-id {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--m-navy);
+    font-variant-numeric: tabular-nums;
+  }
+  #pin-place {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--m-ink);
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  #pin-meta {
+    font-size: 18px;
+    color: var(--m-ink2);
+    margin-bottom: 12px;
+  }
+  #pin-note {
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--m-ink);
+    background: var(--m-bg);
+    border: 1.5px solid var(--m-line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    min-height: 82px;
+    margin-bottom: 12px;
+  }
+  #pin-sketch {
+    width: 100%;
+    height: 196px;
+    flex: 0 0 196px;
+  }
+  .pin-nav {
+    margin-top: auto;
+    height: 46px;
+    flex: 0 0 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #pin-pos {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--m-navy);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-kicker">03 · 통학로 안전 지도</div>
+      <h1>학교 둘레 위험한 곳 서른두 군데를 유형별로 한 장에 담았어요</h1>
+    </div>
+    <div class="hdr-right">
+      <span class="page-num deco-meta">3 / 8</span>
+    </div>
+  </header>
+
+  <main class="body">
+    <div class="s3-filters" id="filter-bar"></div>
+    <div class="s3-main">
+      <div class="map-frame s3-map">
+        <svg id="map3" viewBox="0 0 760 520" aria-label="위험한 곳 32군데 지도"></svg>
+      </div>
+      <div class="card s3-card" id="pin-card">
+        <div class="pin-head">
+          <span id="pin-id">#01</span>
+          <span id="pin-type" class="badge badge-blind">▲ 사각지대</span>
+        </div>
+        <div id="pin-place">후문 삼거리 모퉁이</div>
+        <div id="pin-meta">후문 공통 · 화 · 최도윤</div>
+        <div id="pin-note"></div>
+        <figure id="pin-sketch" class="zoom-fig" data-zoom>
+          <div id="sketch-svg" style="width:100%;height:100%;"></div>
+          <span class="zoom-tag">확대 보기</span>
+        </figure>
+        <div class="pin-nav">
+          <button type="button" class="btn" id="pin-prev">← 이전 핀</button>
+          <span id="pin-pos">1 / 32</span>
+          <button type="button" class="btn" id="pin-next">다음 핀 →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { filter: "all", pin: "P01" };
+var mapSvg = document.getElementById("map3");
+var layers = M59.drawBaseMap(mapSvg);
+var pinEls = {};
+
+/* Build filter buttons */
+var fltBar = document.getElementById("filter-bar");
+var countsByType = { all: M59.PINS.length };
+M59.TYPES.forEach(function (t) { countsByType[t.id] = 0; });
+M59.PINS.forEach(function (p) { countsByType[p.type]++; });
+
+var filterDefs = [{ id: "all", label: "전체", symbol: "" }].concat(M59.TYPES);
+filterDefs.forEach(function (f) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn flt-btn";
+  b.setAttribute("data-type", f.id);
+  b.innerHTML = (f.symbol ? '<span>' + f.symbol + '</span>' : '') + '<span>' + f.label + '</span><span class="flt-cnt">' + countsByType[f.id] + '</span>';
+  b.addEventListener("click", function () { setFilter(f.id); });
+  fltBar.appendChild(b);
+});
+
+/* Draw all 32 clickable pins */
+M59.PINS.forEach(function (p) {
+  var t = M59.TYPE_MAP[p.type];
+  var g = M59.elSvg("g", { "class": "pin", "data-pin": p.id }, layers.pins);
+  M59.elSvg("circle", { cx: p.x, cy: p.y, r: 17, "class": "pin-hit" }, g);
+  var halo = M59.elSvg("circle", { cx: p.x, cy: p.y, r: 18, "class": "pin-halo", style: "display:none;" }, g);
+  var sh = M59.pinShapeAttrs(p.type, p.x, p.y, 11);
+  sh.attrs["class"] = "pin-shape";
+  sh.attrs.fill = t.color;
+  sh.attrs.stroke = "#FFFFFF";
+  sh.attrs["stroke-width"] = 2;
+  M59.elSvg(sh.tag, sh.attrs, g);
+  var num = M59.elSvg("text", { x: p.x, y: p.y + (p.type === "blind" ? 4 : 0), fill: "#FFFFFF", "class": "map-pin-num pin-num" }, g);
+  num.textContent = String(p.n);
+  g.addEventListener("click", function () { pickPin(p.id); });
+  pinEls[p.id] = { g: g, halo: halo };
+});
+
+function visiblePins() {
+  return M59.PINS.filter(function (p) { return S.filter === "all" || p.type === S.filter; });
+}
+
+function setFilter(f) {
+  S.filter = f;
+  var vis = visiblePins();
+  var found = vis.some(function (p) { return p.id === S.pin; });
+  if (!found && vis.length > 0) { S.pin = vis[0].id; }
+  render();
+}
+
+function pickPin(id) {
+  var p = M59.PIN_MAP[id];
+  if (!p) { return; }
+  if (S.filter !== "all" && p.type !== S.filter) { S.filter = "all"; }
+  S.pin = id;
+  render();
+}
+
+document.getElementById("pin-prev").addEventListener("click", function () {
+  var vis = visiblePins(), idx = 0, i;
+  for (i = 0; i < vis.length; i++) { if (vis[i].id === S.pin) { idx = i; break; } }
+  S.pin = vis[(idx - 1 + vis.length) % vis.length].id;
+  render();
+});
+
+document.getElementById("pin-next").addEventListener("click", function () {
+  var vis = visiblePins(), idx = 0, i;
+  for (i = 0; i < vis.length; i++) { if (vis[i].id === S.pin) { idx = i; break; } }
+  S.pin = vis[(idx + 1) % vis.length].id;
+  render();
+});
+
+function render() {
+  var vis = visiblePins(), visSet = {}, i, idx = 0;
+  for (i = 0; i < vis.length; i++) {
+    visSet[vis[i].id] = true;
+    if (vis[i].id === S.pin) { idx = i; }
+  }
+
+  var fbtns = fltBar.querySelectorAll(".flt-btn");
+  for (i = 0; i < fbtns.length; i++) {
+    fbtns[i].classList.toggle("is-on", fbtns[i].getAttribute("data-type") === S.filter);
+  }
+
+  M59.PINS.forEach(function (p) {
+    var pe = pinEls[p.id];
+    var on = !!visSet[p.id];
+    var sel = p.id === S.pin;
+    pe.g.classList.toggle("is-dim", !on);
+    pe.g.classList.toggle("is-sel", sel);
+    pe.halo.style.display = sel ? "" : "none";
+  });
+
+  var cur = M59.PIN_MAP[S.pin] || M59.PINS[0];
+  var t = M59.TYPE_MAP[cur.type];
+  document.getElementById("pin-id").textContent = "#" + (cur.n < 10 ? "0" + cur.n : cur.n);
+  var badge = document.getElementById("pin-type");
+  badge.className = "badge badge-" + cur.type;
+  badge.textContent = t.symbol + " " + t.label;
+  document.getElementById("pin-place").textContent = cur.place;
+  document.getElementById("pin-meta").textContent = cur.seg + " · " + cur.meta;
+  document.getElementById("pin-note").textContent = cur.note;
+  document.getElementById("sketch-svg").innerHTML = M59.typeSketchSvg(cur.type);
+  document.getElementById("pin-pos").textContent = (idx + 1) + " / " + vis.length;
+}
+
+M59.probe = function () {
+  return "filter=" + S.filter + ";shown=" + visiblePins().length + ";pin=" + S.pin;
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>통념과 앞선 연구</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../sim/bp.css">
+<style>
+  .bp-h1.s2-ttl {
+    top: 63px;
+    font-size: 31px;
+    line-height: 1.2;
+  }
+
+  #myth {
+    position: absolute;
+    left: 40px;
+    top: 114px;
+    width: 1200px;
+    height: 44px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-left: 3px solid var(--bp-stuck);
+    z-index: 4;
+  }
+
+  .myth-main {
+    display: flex;
+    align-items: center;
+  }
+
+  .myth-text {
+    margin-left: 14px;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--bp-ink);
+    letter-spacing: -0.01em;
+  }
+
+  .myth-note {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-muted);
+    white-space: nowrap;
+  }
+
+  .s2-bar {
+    position: absolute;
+    left: 40px;
+    top: 170px;
+    width: 780px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    z-index: 4;
+  }
+
+  .s2-filters {
+    display: flex;
+    align-items: center;
+  }
+
+  .s2-filters .bp-btn {
+    margin-right: 8px;
+  }
+
+  #cards {
+    position: absolute;
+    left: 40px;
+    top: 218px;
+    width: 780px;
+    height: 436px;
+    display: grid;
+    grid-template-columns: repeat(3, 250px);
+    grid-template-rows: repeat(2, 210px);
+    gap: 16px 15px;
+    z-index: 4;
+  }
+
+  .ref {
+    position: relative;
+    width: 250px;
+    height: 210px;
+    padding: 11px 13px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    color: var(--bp-ink);
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+  }
+
+  .ref:hover {
+    border-color: var(--bp-line-strong);
+    background: #0d3663;
+  }
+
+  .ref.is-sel {
+    border-color: var(--bp-accent);
+    background: #103c6d;
+    box-shadow: inset 0 0 0 1px var(--bp-accent);
+  }
+
+  .ref.is-dim {
+    background: transparent;
+    border: 1px dashed var(--bp-line);
+    box-shadow: none;
+    color: var(--bp-muted);
+  }
+
+  .ref.is-dim.is-sel {
+    border-color: var(--bp-accent);
+  }
+
+  .ref.is-dim .bp-tag {
+    color: var(--bp-muted);
+    border-color: var(--bp-line);
+    background: transparent;
+  }
+
+  .ref.is-dim .ref-cite,
+  .ref.is-dim .ref-sum,
+  .ref.is-dim .ref-depth,
+  .ref.is-dim .ref-dir {
+    color: var(--bp-muted);
+  }
+
+  .ref-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+  }
+
+  .ref-depth {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-muted);
+    line-height: 1.2;
+  }
+
+  .ref-cite {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.22;
+    color: var(--bp-ink);
+    margin-bottom: 5px;
+    letter-spacing: -0.015em;
+  }
+
+  .ref-sum {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--bp-ink);
+  }
+
+  .ref-dir {
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  #detail {
+    position: absolute;
+    left: 836px;
+    top: 170px;
+    width: 404px;
+    height: 484px;
+    padding: 10px 15px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 4;
+  }
+
+  #detailTop {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .d-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--bp-muted);
+    padding-bottom: 6px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid var(--bp-line);
+  }
+
+  #detailBody {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .d-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+
+  .d-head-left {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .d-dir {
+    margin-left: 7px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .d-depth {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--bp-muted);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .d-full {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.26;
+    color: var(--bp-ink);
+    padding-bottom: 7px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid var(--bp-line);
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  .d-sec {
+    margin-bottom: 6px;
+  }
+
+  .d-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--bp-muted);
+    margin-bottom: 1px;
+  }
+
+  .d-txt {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.28;
+    color: var(--bp-ink);
+  }
+
+  #gap {
+    padding-top: 8px;
+    border-top: 1px solid var(--bp-line-strong);
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--bp-ink);
+  }
+
+  #gap strong {
+    color: var(--bp-accent);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="bp-frame">
+  <header class="bp-head">
+    <div class="bp-sec">C3-4 · 피난과 군중</div>
+    <nav class="bp-chips" aria-label="발표 단계">
+      <button type="button" class="bp-chip is-on" data-goto="2" aria-current="page">통념</button>
+      <button type="button" class="bp-chip" data-goto="3">가설</button>
+      <button type="button" class="bp-chip" data-goto="4">방법</button>
+      <button type="button" class="bp-chip" data-goto="5">예측</button>
+      <button type="button" class="bp-chip" data-goto="6">실험</button>
+      <button type="button" class="bp-chip" data-goto="7">결과</button>
+      <button type="button" class="bp-chip" data-goto="8">한계</button>
+      <button type="button" class="bp-chip" data-goto="9">질의</button>
+    </nav>
+  </header>
+
+  <h1 class="bp-h1 s2-ttl">앞선 연구: 모형과 동물 실험에서는 빨라졌지만, 사람 실험의 결과는 엇갈린다</h1>
+
+  <div id="myth" class="bp-panel">
+    <div class="myth-main">
+      <span class="bp-tag is-stuck">통념</span>
+      <span class="myth-text">문 앞은 비울수록 빨리 나간다</span>
+    </div>
+    <span class="myth-note">실제 문헌 6편 검토 · 본문 3 · 초록 3</span>
+  </div>
+
+  <div class="s2-bar">
+    <div class="s2-filters" role="group" aria-label="문헌 분류 거르개">
+      <button type="button" class="bp-btn is-on" id="fAll" data-filter="all" aria-pressed="true">전체</button>
+      <button type="button" class="bp-btn" id="fSim" data-filter="sim" aria-pressed="false">모형</button>
+      <button type="button" class="bp-btn" id="fHuman" data-filter="human" aria-pressed="false">사람 실험</button>
+      <button type="button" class="bp-btn" id="fOther" data-filter="other" aria-pressed="false">동물·알갱이</button>
+    </div>
+  </div>
+
+  <div id="cards" role="list" aria-label="앞선 연구 문헌 카드"></div>
+
+  <aside id="detail" class="bp-panel" data-box aria-live="polite">
+    <div id="detailTop">
+      <div class="d-meta" data-deco>
+        <span>선택 문헌 상세</span>
+        <span class="tnum" id="selIdx">1 / 6</span>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+    <div id="gap"><strong>이 발표:</strong> 기둥 자리·굵기를 바꿔 같은 모형으로 좋고 나쁜 구간을 그린다</div>
+  </aside>
+
+  <div class="bp-foot">서지와 요약은 2026년 12월에 공개 자료로 확인한 것</div>
+  <div class="bp-tblock"><span>도면 046-02</span><span>단위 m</span><span>2 / 9</span></div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../sim/audit.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var DATA = {
+  refs: [
+    {
+      key: 'F1',
+      kind: 'sim',
+      kindLabel: '모형',
+      cite: '(Helbing 외, 2000)',
+      summary: '출구 앞 비대칭 기둥이 유출을 늘리고 압력을 줄인다',
+      full: 'Helbing, D., Farkas, I., & Vicsek, T. (2000). Simulating dynamical features of escape panic. Nature, 407(6803), 487–490. DOI: 10.1038/35035023',
+      cond: '사회적 힘 모형 · 15 × 15 m 방, 1 m 출구, 200명(어깨폭 0.5–0.7 m), 출구 앞 비대칭 기둥',
+      result: '원하는 속도 1.5 m/s 초과 시 아치 막힘과 빠를수록 느린 현상 발생. 비대칭 기둥이 유출을 개선하고 치명적 압력 축적을 방지',
+      dir: '▲ 흐름이 좋아짐',
+      dirClass: 'c-good',
+      depth: '본문'
+    },
+    {
+      key: 'F3',
+      kind: 'human',
+      kindLabel: '사람 실험',
+      cite: '(Yanagisawa 외, 2009)',
+      summary: '치우친 기둥은 유량 4.3% 증가, 모형상 가운데는 감소',
+      full: 'Yanagisawa, D., Kimura, A., Tomoeda, A., Nishi, R., Suma, Y., Ohtsuka, K., & Nishinari, K. (2009). Introduction of frictional and turning function for pedestrian outflow with an obstacle. Phys. Rev. E, 80(3), 036110. DOI: 10.1103/PhysRevE.80.036110',
+      cond: '사람 50명, 출구 50 cm, Ø20 cm 기둥(벽에서 65 cm · 치우친 배치, 6회) + 바닥장 모형',
+      result: '치우친 기둥에서 유량 2.80 → 2.92명/(m·s) 증가(p < 0.01). 모형 계산상 가운데 배치는 2.78명/(m·s)로 감소',
+      dir: '▲ 흐름이 좋아짐',
+      dirClass: 'c-good',
+      depth: '본문'
+    },
+    {
+      key: 'F6',
+      kind: 'human',
+      kindLabel: '사람 실험',
+      cite: '(Garcimartín 외, 2018)',
+      summary: '가운데 기둥 실험에서 대피 시간 개선이 없었다',
+      full: 'Garcimartín, A., Maza, D., Pastor, J. M., Parisi, D. R., Martín-Gómez, C., & Zuriguel, I. (2018). Redefining the role of obstacles in pedestrian evacuation. New J. Phys., 20(12), 123025. DOI: 10.1088/1367-2630/aaf4ca',
+      cond: '대학생 72–88명 · 군인 165–179명, 문 69–75 cm, 가운데 Ø100 cm 기둥(문 앞 50–100 cm)',
+      result: '모든 시험 조건에서 대피 시간과 통과 간격 분포에 뚜렷한 개선 없음. 다만 경쟁 대피 시 횡방향 쏠림은 완화',
+      dir: '▬ 뚜렷한 차이 없음',
+      dirClass: 'c-stuck',
+      depth: '본문'
+    },
+    {
+      key: 'F4',
+      kind: 'other',
+      kindLabel: '알갱이',
+      cite: '(Zuriguel 외, 2011)',
+      summary: '출구 위 장애물로 알갱이 막힘 확률 1/100 감소',
+      full: 'Zuriguel, I., Janda, A., Garcimartín, A., Lozano, C., Arévalo, R., & Maza, D. (2011). Silo Clogging Reduction by the Presence of an Obstacle. Phys. Rev. Lett., 107(27), 278001. DOI: 10.1103/PhysRevLett.107.278001',
+      cond: '사일로 알갱이 배출 실험 · 출구 바로 위 장애물 위치 변화에 따른 막힘 관찰',
+      result: '적절한 위치에서 막힘 확률이 약 100배 감소(유량 변화는 미미). 아치 형성 구역의 압력 감소를 원인으로 제시',
+      dir: '▲ 흐름이 좋아짐',
+      dirClass: 'c-good',
+      depth: '초록'
+    },
+    {
+      key: 'F5',
+      kind: 'other',
+      kindLabel: '동물(양)',
+      cite: '(Zuriguel 외, 2016)',
+      summary: '양 무리는 두 위치 개선, 너무 가까우면 악화',
+      full: 'Zuriguel, I., Olivares, J., Pastor, J. M., Martín-Gómez, C., Ferrer, L. M., Ramos, J. J., & Garcimartín, A. (2016). Effect of obstacle position in the flow of sheep through a narrow door. Phys. Rev. E, 94(3), 032302. DOI: 10.1103/PhysRevE.94.032302',
+      cond: '좁은 문을 통과하는 양 무리 실험 · 문 앞 장애물 위치 세 조건 비교',
+      result: '두 위치는 흐름이 좋아졌으나 문에 너무 가까운 한 위치는 문설주 사이가 막혀 악화. 사람 실험과 직접 비교 주의',
+      dir: '◆ 조건에 따라 다름',
+      dirClass: 'c-accent',
+      depth: '초록'
+    },
+    {
+      key: 'F7',
+      kind: 'sim human',
+      kindLabel: '종설',
+      cite: '(Shiwakoti 외, 2019)',
+      summary: '효과 조건의 불확실성이 크고 사람 실증이 부족',
+      full: 'Shiwakoti, N., Shi, X., & Ye, Z. (2019). A review on the performance of an obstacle near an exit on pedestrian crowd evacuation. Safety Science, 113, 54–67. DOI: 10.1016/j.ssci.2018.11.016',
+      cond: '출구 앞 장애물 대피 연구(모형·실험)에 대한 비판적 문헌 검토',
+      result: '긍정 효과 조건의 불확실성이 크고 출구 폭·거리·크기 관계가 미확립. 사람 실증 부족과 현장 적용 의문 제기',
+      dir: '◆ 조건에 따라 다름',
+      dirClass: 'c-accent',
+      depth: '초록'
+    }
+  ]
+};
+
+var S = { filter: 'all', sel: 0 };
+
+var cardsEl = document.getElementById('cards');
+var detailBodyEl = document.getElementById('detailBody');
+var selIdxEl = document.getElementById('selIdx');
+var filterBtns = [
+  document.getElementById('fAll'),
+  document.getElementById('fSim'),
+  document.getElementById('fHuman'),
+  document.getElementById('fOther')
+];
+var cardEls = [];
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function buildCards() {
+  var html = '';
+  for (var i = 0; i < DATA.refs.length; i++) {
+    var r = DATA.refs[i];
+    html += '<button type="button" class="ref bp-panel" data-box data-verified="1" data-idx="' + i + '" role="listitem">' +
+      '<div class="ref-top">' +
+        '<span class="bp-tag">' + esc(r.kindLabel) + '</span>' +
+        '<span class="ref-depth">' + esc(r.depth) + '</span>' +
+      '</div>' +
+      '<div class="ref-cite">' + esc(r.cite) + '</div>' +
+      '<div class="ref-sum">' + esc(r.summary) + '</div>' +
+      '<div class="ref-dir ' + r.dirClass + '">' + esc(r.dir) + '</div>' +
+    '</button>';
+  }
+  cardsEl.innerHTML = html;
+  cardEls = cardsEl.querySelectorAll('.ref');
+  for (var j = 0; j < cardEls.length; j++) {
+    (function (idx) {
+      cardEls[idx].addEventListener('click', function () {
+        S.sel = idx;
+        render();
+      });
+    })(j);
+  }
+}
+
+function matchesFilter(ref, f) {
+  if (f === 'all') { return true; }
+  return ref.kind.indexOf(f) >= 0;
+}
+
+function render() {
+  var i;
+  for (i = 0; i < filterBtns.length; i++) {
+    var b = filterBtns[i];
+    var on = b.getAttribute('data-filter') === S.filter;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  for (i = 0; i < cardEls.length; i++) {
+    var match = matchesFilter(DATA.refs[i], S.filter);
+    var sel = i === S.sel;
+    cardEls[i].classList.toggle('is-dim', !match);
+    cardEls[i].classList.toggle('is-sel', sel);
+    cardEls[i].setAttribute('aria-pressed', sel ? 'true' : 'false');
+  }
+  var r = DATA.refs[S.sel] || DATA.refs[0];
+  selIdxEl.textContent = (S.sel + 1) + ' / ' + DATA.refs.length;
+  detailBodyEl.innerHTML =
+    '<div class="d-head">' +
+      '<div class="d-head-left">' +
+        '<span class="bp-tag">' + esc(r.kindLabel) + '</span>' +
+        '<span class="d-dir ' + r.dirClass + '">' + esc(r.dir) + '</span>' +
+      '</div>' +
+      '<span class="d-depth">읽은 범위: ' + esc(r.depth) + '</span>' +
+    '</div>' +
+    '<div class="d-full" data-deco>' + esc(r.full) + '</div>' +
+    '<div class="d-sec"><div class="d-lbl">조건</div><div class="d-txt">' + esc(r.cond) + '</div></div>' +
+    '<div class="d-sec"><div class="d-lbl">결과</div><div class="d-txt">' + esc(r.result) + '</div></div>';
+}
+
+function allRefs() {
+  var origF = S.filter;
+  var origS = S.sel;
+  var smallSum = 0;
+  var spillSum = 0;
+  function add() {
+    smallSum += parseInt(smallText(), 10) || 0;
+    spillSum += parseInt(spill(), 10) || 0;
+  }
+  for (var fi = 0; fi < filterBtns.length; fi++) {
+    filterBtns[fi].click();
+    add();
+  }
+  filterBtns[0].click();
+  for (var ci = 0; ci < cardEls.length; ci++) {
+    cardEls[ci].click();
+    add();
+  }
+  S.filter = origF;
+  S.sel = origS;
+  render();
+  return smallSum + ' ' + spillSum;
+}
+
+for (var k = 0; k < filterBtns.length; k++) {
+  (function (btn) {
+    btn.addEventListener('click', function () {
+      S.filter = btn.getAttribute('data-filter');
+      render();
+    });
+  })(filterBtns[k]);
+}
+
+buildCards();
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

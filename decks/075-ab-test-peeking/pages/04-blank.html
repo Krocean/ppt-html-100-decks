@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>매일 들여다보면 달라지는 결과</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .rule-bar {
+    height: 72px;
+    background: var(--b-yellow);
+    border-bottom: 3px solid var(--b-ink);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rule-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .compare-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 3px solid var(--b-ink);
+    background: var(--b-bg);
+    font-size: 18px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .cnt-peek-hi {
+    color: var(--b-red);
+  }
+  .grid-wrap {
+    margin: 12px 32px 0;
+    width: 1216px;
+    height: 446px;
+  }
+  #peek20 {
+    display: block;
+    width: 1216px;
+    height: 446px;
+    cursor: pointer;
+  }
+  .detail-bar {
+    margin: 10px 32px 0;
+    width: 1216px;
+    height: 48px;
+    border: 3px solid var(--b-ink);
+    background: var(--b-bg);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  #peek-detail {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .warn-right {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--b-red);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+  <header class="b-topbar">
+    <span class="b-exp">EXP-2026-114 · 소담마켓 그로스 팀 공유회</span>
+    <span class="b-pg">04 / 08</span>
+  </header>
+  <div class="b-head">
+    <h1>같은 스무 판인데 '매일 들여다보기'로 바꾸면 승자가 몇 배로 늘어요</h1>
+  </div>
+
+  <div class="rule-bar">
+    <div class="rule-left">
+      <button type="button" id="rule-fixed" class="b-btn is-on">규칙 A · 14일 끝 판정</button>
+      <button type="button" id="rule-peek" class="b-btn">규칙 B · 매일 들여다보기</button>
+      <button type="button" id="btn-again-4" class="b-btn">새 스무 판</button>
+      <button type="button" id="btn-first-4" class="b-btn">처음 판</button>
+    </div>
+    <div id="compare-box" class="compare-box">
+      <span>14일 끝</span>
+      <span id="cnt-fixed">1판(5%)</span>
+      <span>→ 매일</span>
+      <span id="cnt-peek" class="cnt-peek-hi">5판(25%·5.0배)</span>
+    </div>
+  </div>
+
+  <div class="grid-wrap">
+    <canvas id="peek20"></canvas>
+  </div>
+
+  <div class="detail-bar">
+    <span id="peek-detail">3장과 완전히 같은 스무 판이에요(승자 1판). '규칙 B · 매일 들여다보기'를 눌러 보세요.</span>
+    <span class="warn-right">2주 매일 확인 시 오탐률 20% 초과</span>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  mode: PH.kept("mode", "fixed") === "peek" ? "peek" : "fixed",
+  seed: 0,
+  runNo: 0,
+  nPerDay: 300,
+  sel: -1
+};
+
+var canvas = document.getElementById("peek20");
+var trials = [];
+var animT = 1;
+var dirty = true;
+
+function loadShared() {
+  var sh = D75.shGet("trials", null);
+  if (sh && typeof sh.seed === "number") {
+    S.seed = sh.seed;
+    S.runNo = sh.runNo || 0;
+    S.nPerDay = [100, 300, 1000].indexOf(sh.nPerDay) >= 0 ? sh.nPerDay : 300;
+  }
+}
+
+function getIds(kind) {
+  var ids = [], i;
+  for (i = 0; i < trials.length; i++) {
+    if (kind === "peek" ? trials[i].peekWinner : trials[i].fixedWinner) {
+      ids.push(trials[i].id);
+    }
+  }
+  return ids;
+}
+
+function render(animate) {
+  trials = D75.getTwenty(S.seed, S.nPerDay);
+  var fIds = getIds("fixed");
+  var pIds = getIds("peek");
+  var fc = fIds.length, pc = pIds.length;
+  var fPct = Math.round(fc * 100 / 20);
+  var pPct = Math.round(pc * 100 / 20);
+
+  document.getElementById("rule-fixed").className = "b-btn" + (S.mode === "fixed" ? " is-on" : "");
+  document.getElementById("rule-peek").className = "b-btn" + (S.mode === "peek" ? " is-on-red" : "");
+
+  document.getElementById("cnt-fixed").textContent = fc + "판(" + fPct + "%)";
+  var ratioStr = "";
+  if (fc > 0 && pc > 0) {
+    ratioStr = "·" + (pc / fc).toFixed(1) + "배";
+  }
+  document.getElementById("cnt-peek").textContent = pc + "판(" + pPct + "%" + ratioStr + ")";
+
+  var det = document.getElementById("peek-detail");
+  if (S.sel >= 0 && S.sel < 20) {
+    var tr = trials[S.sel];
+    var idTxt = "#" + (tr.id < 10 ? "0" + tr.id : tr.id) + "판";
+    if (S.mode === "peek" && tr.peekWinner) {
+      var ps = tr.days[tr.peekDay - 1];
+      var endTag = tr.fixedWinner ? ("끝까지 가도 " + tr.fixedWinner + " 승자") : ("끝엔 " + D75.fmtDiff(tr.last.diff) + " 무승부");
+      det.textContent = idTxt + " · " + tr.peekDay + "일째 " + D75.fmtDiff(ps.diff) + "(z=" + D75.fmtZ(ps.z) + ")에 조기 종료 → " + tr.peekWinner + " 승자! (" + endTag + ")";
+    } else {
+      var st = tr.last;
+      det.textContent = idTxt + " · 14일 끝 " + D75.fmtDiff(st.diff) + " · z = " + D75.fmtZ(st.z) + " · " + (tr.fixedWinner ? (tr.fixedWinner + " 승자") : "차이 없음");
+    }
+  } else if (S.mode === "fixed") {
+    det.textContent = "3장과 완전히 같은 스무 판이에요(승자 " + fc + "판). '규칙 B · 매일 들여다보기'를 눌러 보세요.";
+  } else {
+    var extra = (S.seed === 0 && S.nPerDay === 300) ? " #02판은 3일째 +4.0%p에 멈췄지만 끝엔 무승부였어요." : " 빨간 세로선이 조기 종료된 날이에요.";
+    det.textContent = "같은 데이터인데 승자가 " + fc + "판 → " + pc + "판으로 늘었어요." + extra;
+  }
+
+  animT = (animate && !PH.still()) ? 0 : 1;
+  dirty = true;
+  D75.drawGrid20(canvas, trials, { mode: S.mode, progress: animT, sel: S.sel });
+}
+
+document.getElementById("rule-fixed").addEventListener("click", function () {
+  S.mode = "fixed";
+  S.sel = -1;
+  PH.keep("mode", "fixed");
+  render(false);
+});
+document.getElementById("rule-peek").addEventListener("click", function () {
+  S.mode = "peek";
+  S.sel = -1;
+  PH.keep("mode", "peek");
+  render(true);
+});
+document.getElementById("btn-again-4").addEventListener("click", function () {
+  S.runNo += 1;
+  S.seed = S.seed === 0 ? 20261205 : S.seed + 1;
+  S.sel = -1;
+  D75.shSet("trials", { seed: S.seed, runNo: S.runNo, nPerDay: S.nPerDay });
+  render(true);
+});
+document.getElementById("btn-first-4").addEventListener("click", function () {
+  S.seed = 0; S.runNo = 0; S.nPerDay = 300; S.sel = -1;
+  D75.shSet("trials", { seed: 0, runNo: 0, nPerDay: 300 });
+  render(false);
+});
+
+canvas.addEventListener("click", function (e) {
+  var idx = D75.hitGrid20(canvas, e.clientX, e.clientY);
+  if (idx >= 0) {
+    S.sel = S.sel === idx ? -1 : idx;
+    render(false);
+  }
+});
+
+PH.loop(function (t, dt) {
+  if (animT < 1) {
+    animT = Math.min(1, animT + dt / 450);
+    var eased = 1 - Math.pow(1 - animT, 3);
+    D75.drawGrid20(canvas, trials, { mode: S.mode, progress: eased, sel: S.sel });
+    dirty = false;
+  } else if (dirty) {
+    D75.drawGrid20(canvas, trials, { mode: S.mode, progress: 1, sel: S.sel });
+    dirty = false;
+  }
+});
+
+PH.onShow(function () {
+  loadShared();
+  render(false);
+});
+PH.onResize(function () {
+  dirty = true;
+  D75.drawGrid20(canvas, trials, { mode: S.mode, progress: 1, sel: S.sel });
+});
+
+D75.pickCell = function (idx) {
+  S.sel = idx;
+  render(false);
+};
+D75.zero = function () {
+  S.mode = "fixed"; S.seed = 0; S.runNo = 0; S.nPerDay = 300; S.sel = -1;
+  PH.keep("mode", null);
+  D75.shDel("trials");
+  render(false);
+};
+D75.probe = function () {
+  var fIds = getIds("fixed"), pIds = getIds("peek");
+  return "mode=" + S.mode + ";seed=" + S.seed + ";n=" + S.nPerDay +
+    ";fixed=" + fIds.length + ";peek=" + pIds.length +
+    ";peekIds=" + (pIds.length ? pIds.join(",") : "-");
+};
+
+loadShared();
+render(false);
+</script>
+</body>
+</html>

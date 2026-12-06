@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>작년에 확정된 목표 다섯 중 넷을 달성했고 하나는 미달했습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 616px;
+  }
+  .meta-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+    margin-bottom: 8px;
+    font-size: 18px;
+    color: var(--a-ink2);
+  }
+  .meta-strip strong {
+    color: var(--a-ink);
+  }
+  .goal-table thead th {
+    height: 40px;
+    padding: 0 10px;
+  }
+  .goal-table tbody tr {
+    height: 52px;
+    background: var(--a-surface);
+    transition: background-color 0.18s ease-out;
+  }
+  .goal-table tbody tr.is-sel {
+    background: var(--a-accent-soft);
+  }
+  .goal-table tbody tr.is-miss.is-sel {
+    background: var(--a-red-soft);
+  }
+  .goal-table tbody td {
+    height: 51px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  .goal-id-btn {
+    width: 100%;
+    height: 50px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--a-accent);
+  }
+  .goal-table tbody tr.is-miss .goal-id-btn {
+    color: var(--a-red);
+  }
+  .goal-text-btn {
+    width: 100%;
+    height: 50px;
+    font-size: 18px;
+    color: var(--a-ink);
+    white-space: nowrap;
+  }
+  .goal-table tbody tr.is-sel .goal-text-btn {
+    font-weight: 700;
+  }
+  .goal-table tfoot td {
+    height: 48px;
+    padding: 0 12px;
+  }
+  .detail-band {
+    margin-top: auto;
+    height: 196px;
+    background: var(--a-surface);
+    border: 1px solid var(--a-line);
+    border-top: 3px solid var(--a-accent);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .detail-band.is-miss {
+    border-top-color: var(--a-red);
+  }
+  .detail-left {
+    flex: 1;
+  }
+  .detail-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .detail-title {
+    font-family: var(--a-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--a-ink);
+  }
+  .detail-line {
+    font-size: 18px;
+    color: var(--a-ink);
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+  .detail-notes {
+    font-size: 18px;
+    color: var(--a-ink2);
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="head-bar">
+    <h1 class="head-title">작년에 확정된 목표 다섯 중 넷을 달성했고 하나는 미달했습니다</h1>
+    <div class="head-right">
+      <span class="meta-micro doc-code">AUD-2026-CS-037 · 03/10</span>
+    </div>
+  </header>
+
+  <main class="main-body s3-wrap">
+    <div class="meta-strip num">
+      <span>확정일: <strong>2025.01.15</strong> · 합의: <strong>김도현 고객지원팀장</strong></span>
+      <span>집계 마감: <strong>2026.10.31</strong> (단위: %, 점, 건)</span>
+    </div>
+
+    <table class="ledger goal-table">
+      <colgroup>
+        <col style="width: 68px">
+        <col style="width: 534px">
+        <col style="width: 112px">
+        <col style="width: 132px">
+        <col style="width: 224px">
+        <col style="width: 130px">
+      </colgroup>
+      <thead>
+        <tr>
+          <th class="c">번호</th>
+          <th>작년 목표 원문</th>
+          <th class="r">기준치</th>
+          <th class="r">목표치</th>
+          <th class="r">최종 실적</th>
+          <th class="c">판정</th>
+        </tr>
+      </thead>
+      <tbody id="goal-tbody"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4">합계: 확정 목표 5건 중 4건 달성 · 1건 미달 (G5)</td>
+          <td colspan="2" class="r num">달성률 80.0% (4 / 5건)</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <section class="detail-band" id="goal-detail" aria-label="선택 목표 합의 조건">
+      <div class="detail-left">
+        <div class="detail-head">
+          <span class="badge badge-ok num" id="d-badge"></span>
+          <span class="detail-title num" id="d-title"></span>
+        </div>
+        <p class="detail-line num" id="d-formula"></p>
+        <p class="detail-notes" id="d-notes"></p>
+      </div>
+      <div>
+        <button type="button" class="btn-primary" id="btn-goal-go"></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { goal: "G1" };
+var tbody = document.getElementById("goal-tbody");
+
+function getGoal(id) {
+  var list = D37.DATA.goals;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id === id) { return list[i]; }
+  }
+  return list[0];
+}
+
+function buildRows() {
+  var html = "";
+  var list = D37.DATA.goals;
+  for (var i = 0; i < list.length; i++) {
+    var g = list[i];
+    var bCls = g.pass ? "badge badge-ok" : "badge badge-red";
+    var bTxt = g.pass ? "달성" : "미달";
+    html += '<tr class="goal-row' + (g.pass ? '' : ' is-miss') + '" data-goal="' + g.id + '">' +
+      '<td class="c num"><button type="button" class="goal-id-btn" data-g="' + g.id + '">' + g.id + '</button></td>' +
+      '<td><button type="button" class="goal-text-btn" data-g="' + g.id + '">' + g.text + '</button></td>' +
+      '<td class="r num">' + g.base + '</td>' +
+      '<td class="r num">' + g.target + '</td>' +
+      '<td class="r num" style="font-weight:700">' + g.actual + '</td>' +
+      '<td class="c"><span class="' + bCls + '">' + bTxt + '</span></td>' +
+    '</tr>';
+  }
+  tbody.innerHTML = html;
+}
+
+function render() {
+  var rows = tbody.querySelectorAll(".goal-row");
+  for (var i = 0; i < rows.length; i++) {
+    rows[i].classList.toggle("is-sel", rows[i].getAttribute("data-goal") === S.goal);
+  }
+  var cur = getGoal(S.goal);
+  var band = document.getElementById("goal-detail");
+  band.classList.toggle("is-miss", !cur.pass);
+  var badge = document.getElementById("d-badge");
+  badge.className = cur.pass ? "badge badge-ok num" : "badge badge-red num";
+  badge.textContent = cur.id + " · " + (cur.pass ? "달성" : "미달");
+  document.getElementById("d-title").textContent = "기준 " + cur.base + " → 목표 " + cur.target + " → 실적 " + cur.actual;
+  document.getElementById("d-formula").textContent = cur.formula;
+  document.getElementById("d-notes").textContent = cur.notes;
+  document.getElementById("btn-goal-go").textContent = cur.goLabel;
+}
+
+buildRows();
+render();
+
+tbody.addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-g]");
+  var tr = e.target.closest("tr.goal-row");
+  if (btn) { S.goal = btn.getAttribute("data-g"); render(); }
+  else if (tr) { S.goal = tr.getAttribute("data-goal"); render(); }
+});
+
+document.getElementById("btn-goal-go").addEventListener("click", function () {
+  D37.go(getGoal(S.goal).goSlide);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>선 위의 공약은 두 학기 달력에 곧바로 올립니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.cal-sum {
+  position: absolute;
+  left: 40px;
+  top: 122px;
+  width: 1200px;
+  height: 50px;
+  background: var(--e-blue-soft);
+  border: 2px solid var(--e-blue);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cs-stats {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--e-blue);
+  white-space: nowrap;
+}
+
+.cs-stats b {
+  font-weight: 900;
+  color: var(--e-ink);
+}
+
+.cs-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sem-chip {
+  height: 34px;
+  padding: 0 14px;
+  font-family: var(--e-font);
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 2px;
+  border: 2px solid var(--e-blue);
+  background: var(--e-card);
+  color: var(--e-blue);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sem-chip.is-on {
+  background: var(--e-blue);
+  color: #FFFFFF;
+}
+
+.sem-chip:disabled {
+  background: var(--e-dis-bg);
+  border-color: var(--e-line-mid);
+  color: var(--e-ink2);
+  cursor: default;
+}
+
+#cal-grid {
+  position: absolute;
+  left: 40px;
+  top: 186px;
+  width: 860px;
+  height: 470px;
+  background: var(--e-card);
+  border: 2px solid var(--e-ink);
+  overflow: hidden;
+}
+
+#cal-grid[hidden], #cal-detail[hidden] { display: none; }
+
+.cal-terms {
+  display: flex;
+  height: 32px;
+  border-bottom: 2px solid var(--e-ink);
+}
+
+.ct-label {
+  width: 298px;
+  background: var(--e-paper);
+  color: var(--e-ink);
+  font-size: 18px;
+  font-weight: 900;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  border-right: 2px solid var(--e-ink);
+  flex-shrink: 0;
+}
+
+.ct-s1 {
+  width: 186px;
+  background: var(--e-blue);
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 2px solid var(--e-ink);
+}
+
+.ct-vac {
+  width: 124px;
+  background: var(--e-ink2);
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 2px solid var(--e-ink);
+}
+
+.ct-s2 {
+  flex: 1;
+  background: var(--e-blue);
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-months {
+  display: flex;
+  height: 34px;
+  border-bottom: 2px solid var(--e-ink);
+  background: var(--e-paper);
+}
+
+.cm-pad {
+  width: 298px;
+  padding: 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--e-red-deep);
+  display: flex;
+  align-items: center;
+  border-right: 2px solid var(--e-ink);
+  flex-shrink: 0;
+}
+
+.cm-m {
+  width: 62px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--e-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--e-line-soft);
+  flex-shrink: 0;
+}
+
+.cm-m:last-child { border-right: 0; }
+
+.cal-rows {
+  position: relative;
+  height: 400px;
+}
+
+.check-line {
+  position: absolute;
+  left: 484px;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 3px dashed var(--e-red);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cal-row {
+  width: 100%;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--e-line-soft);
+  background: var(--e-card);
+  font-family: var(--e-font);
+  display: flex;
+  align-items: stretch;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.cal-row.is-on {
+  background: var(--e-blue-soft);
+  box-shadow: inset 5px 0 0 var(--e-blue);
+}
+
+.cal-row.is-dim {
+  background: var(--e-muted-bg);
+}
+
+.cr-info {
+  width: 298px;
+  padding: 6px 10px 6px 12px;
+  border-right: 2px solid var(--e-ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.cr-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--e-ink);
+  line-height: 1.2;
+}
+
+.cr-meta {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--e-ink2);
+  line-height: 1.2;
+}
+
+.cr-cells {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.cr-cell {
+  width: 62px;
+  height: 100%;
+  border-right: 1px solid var(--e-line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  flex-shrink: 0;
+}
+
+.cr-cell:last-child { border-right: 0; }
+
+.cr-bar {
+  width: 100%;
+  height: 26px;
+  border-radius: 2px;
+  background: var(--e-blue);
+}
+
+.cal-row.is-dim .cr-bar {
+  background: var(--e-ink2);
+}
+
+#cal-detail {
+  position: absolute;
+  left: 920px;
+  top: 186px;
+  width: 320px;
+  height: 470px;
+  background: var(--e-card);
+  border: 2px solid var(--e-ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cd-head {
+  height: 44px;
+  background: var(--e-blue);
+  color: #FFFFFF;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.cd-body {
+  flex: 1;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#cd-title {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--e-ink);
+}
+
+#cd-cost {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--e-blue);
+}
+
+.cd-meta {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--e-ink2);
+  line-height: 1.35;
+}
+
+.cd-mile-box {
+  background: var(--e-red-soft);
+  border-left: 4px solid var(--e-red);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cd-mile-h {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--e-red-deep);
+}
+
+#cd-mile {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--e-ink);
+  line-height: 1.4;
+}
+
+#cd-plan {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--e-ink2);
+  line-height: 1.45;
+}
+</style>
+</head>
+<body>
+<div id="deck-root">
+  <header class="e-sash">
+    <div class="e-sash-left">제42대 새물결대학교 총학생회 선거 · 합동 연설회</div>
+    <div class="e-sash-right">
+      <span class="e-sash-badge">기호 2</span>
+      <span class="e-sash-team">반듯</span>
+      <span class="e-meta-small e-sash-pg">4 / 6</span>
+    </div>
+  </header>
+
+  <h1 class="e-h1">선 위의 공약은 두 학기 달력에 곧바로 올립니다</h1>
+
+  <section class="cal-sum" aria-label="채택 공약 요약과 학기 필터">
+    <div class="cs-stats e-num">
+      채택 <b id="c-cnt">0</b>개 · 총 집행 <b id="c-used">0원</b> · 예비비 <b id="c-rem">1억 2,000만 원</b> · 점검 2027. 6. 23.
+    </div>
+    <div class="cs-chips">
+      <button type="button" class="sem-chip is-on" data-sem="all">전체</button>
+      <button type="button" class="sem-chip" data-sem="s1">1학기</button>
+      <button type="button" class="sem-chip" data-sem="s2">방학·2학기</button>
+    </div>
+  </section>
+
+  <main id="cal-grid" class="e-fit-box" aria-label="두 학기 실행 달력">
+    <div class="cal-terms">
+      <div class="ct-label">순위 · 공약 · 예산</div>
+      <div class="ct-s1">1학기 (4~6월)</div>
+      <div class="ct-vac">방학</div>
+      <div class="ct-s2">2학기 (9~12월)</div>
+    </div>
+    <div class="cal-months e-num">
+      <div class="cm-pad">붉은 점선: 6/23 점검</div>
+      <div class="cm-m">4월</div>
+      <div class="cm-m">5월</div>
+      <div class="cm-m">6월</div>
+      <div class="cm-m">7월</div>
+      <div class="cm-m">8월</div>
+      <div class="cm-m">9월</div>
+      <div class="cm-m">10월</div>
+      <div class="cm-m">11월</div>
+      <div class="cm-m">12월</div>
+    </div>
+    <div class="cal-rows" id="cal-rows">
+      <div class="check-line"></div>
+    </div>
+  </main>
+
+  <aside id="cal-detail" class="e-fit-box" aria-label="선택 공약 실행 계획">
+    <div class="cd-head" id="cd-head">1위 채택 · 복지국</div>
+    <div class="cd-body">
+      <div id="cd-title"></div>
+      <div id="cd-cost" class="e-num"></div>
+      <div id="cd-meta" class="cd-meta e-num"></div>
+      <div class="cd-mile-box">
+        <div class="cd-mile-h">100일 점검 기준 (6/23)</div>
+        <div id="cd-mile"></div>
+      </div>
+      <div id="cd-plan"></div>
+    </div>
+  </aside>
+
+  <section id="cal-empty" class="e-empty-box" hidden>
+    <div class="e-empty-title">아직 3장에서 손 든 수를 모두 넣지 않았습니다</div>
+    <div class="e-empty-desc">3장에서 아홉 공약의 표를 모두 넣으면 1억 2,000만 원 예산선 위의 공약이 이 두 학기 달력에 자동으로 올라옵니다.</div>
+    <button type="button" id="cal-preview" class="e-btn e-btn-blue">예시 순서로 미리 보기</button>
+  </section>
+
+  <footer class="e-foot">
+    <span id="foot-txt">공약 행을 누르면 6월 23일 중간 점검 기준이 나옵니다</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var MONTHS = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+var S = {
+  payload: null,
+  src: "none",
+  sem: "all",
+  sel: "",
+  preview: false
+};
+
+var cCnt = document.getElementById("c-cnt");
+var cUsed = document.getElementById("c-used");
+var cRem = document.getElementById("c-rem");
+var calGrid = document.getElementById("cal-grid");
+var calRows = document.getElementById("cal-rows");
+var calDetail = document.getElementById("cal-detail");
+var calEmpty = document.getElementById("cal-empty");
+var cdHead = document.getElementById("cd-head");
+var cdTitle = document.getElementById("cd-title");
+var cdCost = document.getElementById("cd-cost");
+var cdMeta = document.getElementById("cd-meta");
+var cdMile = document.getElementById("cd-mile");
+var cdPlan = document.getElementById("cd-plan");
+var footTxt = document.getElementById("foot-txt");
+
+function matchesSem(item, sem) {
+  if (sem === "all") { return true; }
+  for (var i = 0; i < item.months.length; i++) {
+    var m = item.months[i];
+    if (sem === "s1" && m <= 6) { return true; }
+    if (sem === "s2" && m >= 7) { return true; }
+  }
+  return false;
+}
+
+function activeCalc() {
+  if (S.payload) { return D90.compute(S.payload.votes); }
+  if (S.preview) { return D90.compute(D90.PRESETS.demo); }
+  return D90.compute(D90.emptyVotes());
+}
+
+function render() {
+  var c = activeCalc();
+  var chips = document.querySelectorAll(".sem-chip");
+  for (var ci = 0; ci < chips.length; ci++) {
+    chips[ci].disabled = !c.ready;
+    chips[ci].classList.toggle("is-on", c.ready && chips[ci].getAttribute("data-sem") === S.sem);
+  }
+
+  if (!c.ready) {
+    cCnt.textContent = "0";
+    cUsed.textContent = "0원";
+    cRem.textContent = D90.fmtMan(D90.DATA.budgetLimit);
+    calGrid.hidden = true;
+    calDetail.hidden = true;
+    calEmpty.hidden = false;
+    S.sel = "";
+    footTxt.textContent = "3장에서 순서를 정한 뒤 이 장으로 오면 자동으로 채워집니다";
+    return;
+  }
+
+  calGrid.hidden = false;
+  calDetail.hidden = false;
+  calEmpty.hidden = true;
+
+  cCnt.textContent = String(c.above.length);
+  cUsed.textContent = D90.fmtMan(c.used);
+  cRem.textContent = D90.fmtMan(c.remain);
+
+  var foundSel = null;
+  for (var a = 0; a < c.above.length; a++) {
+    if (c.above[a].id === S.sel) { foundSel = c.above[a]; break; }
+  }
+  if (!foundSel) {
+    foundSel = c.above[0];
+    S.sel = foundSel.id;
+  }
+
+  var html = '<div class="check-line"></div>';
+  for (var i = 0; i < c.above.length; i++) {
+    var item = c.above[i];
+    var isOn = (item.id === S.sel);
+    var isDim = !matchesSem(item, S.sem);
+    html += '<button type="button" class="cal-row' +
+      (isOn ? ' is-on' : '') + (isDim ? ' is-dim' : '') +
+      '" data-id="' + item.id + '">' +
+      '<div class="cr-info">' +
+        '<div class="cr-title e-nowrap">' + item.rank + '위 ' + item.title + '</div>' +
+        '<div class="cr-meta e-num e-nowrap">' + D90.fmtShort(item.cost) + ' · ' + item.votes + '명</div>' +
+      '</div><div class="cr-cells">';
+    for (var m = 0; m < MONTHS.length; m++) {
+      var has = item.months.indexOf(MONTHS[m]) >= 0;
+      html += '<div class="cr-cell">' + (has ? '<span class="cr-bar"></span>' : '') + '</div>';
+    }
+    html += '</div></button>';
+  }
+  calRows.innerHTML = html;
+
+  cdHead.textContent = foundSel.rank + "위 채택 · " + foundSel.dept;
+  cdTitle.textContent = foundSel.title;
+  cdCost.textContent = D90.fmtMan(foundSel.cost) + " (" + foundSel.votes + "명)";
+  cdMeta.textContent = foundSel.term + " · " + foundSel.owner;
+  cdMile.textContent = foundSel.milestone100;
+  cdPlan.textContent = foundSel.plan;
+  footTxt.textContent = S.preview && !S.payload
+    ? "미리 보기 상태입니다 · 3장에서 실제 표를 넣으면 그 결과로 바뀝니다"
+    : "공약 행을 누르면 6월 23일 중간 점검 기준이 나옵니다";
+}
+
+function refresh(injected) {
+  var localP = (typeof injected !== "undefined") ? injected : D90.shGet("votes", null);
+  var keptP = PH.kept("votes", null);
+  var picked = D90.pickLatest(localP, keptP);
+  S.payload = picked.payload;
+  S.src = picked.src;
+  if (picked.src === "local" && picked.payload && (!PH.preloading() || typeof injected !== "undefined")) {
+    PH.keep("votes", picked.payload);
+  }
+  if (S.payload) { S.preview = false; }
+  render();
+}
+
+calRows.addEventListener("click", function (e) {
+  var r = e.target.closest(".cal-row");
+  if (r) {
+    S.sel = r.getAttribute("data-id");
+    if (S.payload) { PH.keep("votes", S.payload); }
+    render();
+  }
+});
+
+document.querySelector(".cs-chips").addEventListener("click", function (e) {
+  var ch = e.target.closest(".sem-chip");
+  if (ch && !ch.disabled) {
+    S.sem = ch.getAttribute("data-sem");
+    if (S.payload) { PH.keep("votes", S.payload); }
+    render();
+  }
+});
+
+document.getElementById("cal-preview").addEventListener("click", function () {
+  S.preview = true;
+  render();
+});
+
+PH.onShow(function () { refresh(); });
+
+D90.refresh = refresh;
+D90.zero = function () {
+  S.payload = null;
+  S.src = "none";
+  S.sem = "all";
+  S.sel = "";
+  S.preview = false;
+  PH.keep("votes", null);
+  D90.shDel("votes");
+  render();
+};
+D90.probe = function () {
+  var c = activeCalc();
+  return "ready=" + c.ready +
+    ";above=" + (c.ready ? c.above.length : 0) +
+    ";used=" + (c.ready ? c.used : 0) +
+    ";sem=" + S.sem +
+    ";sel=" + (c.ready ? S.sel : "") +
+    ";src=" + S.src;
+};
+
+refresh();
+</script>
+</body>
+</html>

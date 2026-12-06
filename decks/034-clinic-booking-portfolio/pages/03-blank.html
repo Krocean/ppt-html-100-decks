@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>완성 화면: 일곱 군데 시안 이력 되감기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p3-head-right { display: flex; align-items: center; gap: 14px; }
+  .p3-count { font-size: 18px; font-weight: 700; color: var(--d-ink2); white-space: nowrap; }
+  .p3-count.is-done { color: var(--d-clinic-deep); }
+
+  .p3-index { position: absolute; left: 48px; top: 106px; width: 188px; height: 580px; display: flex; flex-direction: column; gap: 8px; }
+  .z-tab {
+    width: 188px; height: 68px; padding: 8px 11px; border-radius: 2px;
+    border: 1px solid var(--d-line); background: var(--d-surface);
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .z-tab:hover { border-color: var(--d-ink); }
+  .z-tab.is-active { border-color: var(--d-accent); border-left: 4px solid var(--d-accent); background: var(--d-accent-soft); }
+  .z-tab-top { display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--d-ink); }
+  .z-tab-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--d-ink3); flex-shrink: 0; }
+  .z-tab-dot.is-seen { background: var(--d-clinic); border-color: var(--d-clinic); }
+  .z-tab-sub { font-size: 18px; font-weight: 500; line-height: 1.2; color: var(--d-ink2); }
+  .z-tab-sub.is-rew { color: var(--d-accent-deep); font-weight: 700; }
+  .p3-index-hint { margin-top: auto; font-size: 18px; line-height: 1.3; color: var(--d-ink2); }
+
+  .p3-phone-col { position: absolute; left: 260px; top: 106px; width: 380px; height: 564px; }
+
+  .p3-cap {
+    position: absolute; left: 668px; top: 106px; width: 564px; height: 580px;
+    padding: 22px 24px 20px; display: flex; flex-direction: column;
+  }
+  .cap-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 62px; border-bottom: 1px solid var(--d-line); padding-bottom: 12px; }
+  .cap-code { font-size: 18px; font-weight: 700; color: var(--d-ink); line-height: 1.3; }
+  .cap-meta { font-size: 18px; color: var(--d-ink2); line-height: 1.3; margin-top: 2px; }
+  .cap-title { font-family: var(--d-serif); font-weight: 600; font-size: 24px; line-height: 1.3; color: var(--d-ink); margin-top: 16px; }
+  .cap-desc { font-size: 18px; line-height: 1.5; color: var(--d-ink2); margin-top: 8px; min-height: 54px; }
+
+  .cap-reason {
+    margin-top: 16px; padding: 16px 18px; border-radius: 2px;
+    border-left: 3px solid var(--d-clinic); background: var(--d-clinic-soft);
+    min-height: 184px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .cap-reason.is-discard { border-left-color: var(--d-accent); background: var(--d-accent-soft); }
+  .cap-reason.is-outside { border-left-color: var(--d-ink2); background: var(--d-bg2); }
+  .cap-reason-lbl { font-size: 18px; font-weight: 700; color: var(--d-clinic-deep); line-height: 1.25; }
+  .cap-reason.is-discard .cap-reason-lbl { color: var(--d-accent-deep); }
+  .cap-reason.is-outside .cap-reason-lbl { color: var(--d-ink); }
+  .cap-quote { font-family: var(--d-serif); font-weight: 600; font-size: 20px; line-height: 1.48; color: var(--d-ink); margin-top: 8px; }
+  .cap-source { font-size: 18px; color: var(--d-ink2); line-height: 1.35; margin-top: 10px; }
+
+  .cap-ctrl { margin-top: auto; border-top: 1px solid var(--d-line); padding-top: 14px; }
+  .cap-steps { display: flex; gap: 8px; min-height: 40px; }
+  .step-pill {
+    flex: 1; height: 40px; border-radius: 4px; border: 1px solid var(--d-line);
+    background: var(--d-bg); color: var(--d-ink); font-size: 18px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  }
+  .step-pill:hover { border-color: var(--d-ink); }
+  .step-pill.is-cur { background: var(--d-ink); border-color: var(--d-ink); color: #FFFFFF; font-weight: 700; }
+  .cap-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .cap-steps[hidden] + .cap-actions { margin-top: 0; }
+  .cap-actions .d-btn { flex: 1; padding: 0 10px; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <header class="slide-head is-wide">
+    <div class="head-titles">
+      <div class="plate-code ex-mini">PLATE 02 · INTERACTIVE SPECIMEN (v14 FINAL)</div>
+      <h1 class="slide-h1 is-28">일곱 군데 중 어디를 짚어도 첫 시안까지 되감깁니다</h1>
+    </div>
+    <div class="p3-head-right">
+      <span id="inspected-count" class="p3-count num">확인한 구역 1 / 7</span>
+      <button type="button" id="btn-reset-all" class="d-btn">모두 최종안으로</button>
+    </div>
+  </header>
+
+  <nav id="zone-index" class="p3-index" aria-label="일곱 구역 목록"></nav>
+  <section id="phone-host" class="p3-phone-col" aria-label="예약 화면 시안"></section>
+
+  <aside class="p3-cap cap-panel" aria-label="박물관 전시 캡션">
+    <div id="cap-body" class="vt-caption">
+      <div class="cap-top">
+        <div>
+          <div id="cap-code" class="cap-code"></div>
+          <div id="cap-meta" class="cap-meta num"></div>
+        </div>
+        <span id="cap-badge" class="d-badge"></span>
+      </div>
+      <h2 id="cap-title" class="cap-title"></h2>
+      <p id="cap-desc" class="cap-desc"></p>
+      <div id="cap-reason-box" class="cap-reason">
+        <div id="cap-reason-lbl" class="cap-reason-lbl"></div>
+        <div id="cap-quote" class="cap-quote"></div>
+        <div id="cap-source" class="cap-source"></div>
+      </div>
+    </div>
+
+    <div class="cap-ctrl">
+      <div id="cap-steps" class="cap-steps"></div>
+      <div class="cap-actions">
+        <button type="button" id="btn-rewind" class="d-btn is-accent">◀ 되감기</button>
+        <button type="button" id="btn-forward" class="d-btn">다음 ▶</button>
+        <button type="button" id="btn-auto-rewind" class="d-btn">1안까지</button>
+        <button type="button" id="btn-latest" class="d-btn">최종안</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var autoTimer = 0;
+
+function cloneFinal() {
+  return { z1: 4, z2: 3, z3: 4, z4: 4, z5: 3, z6: 3, z7: 4 };
+}
+
+function validSteps(obj) {
+  var out = cloneFinal();
+  if (!obj || typeof obj !== "object") { return out; }
+  D34.ZONES.forEach(function (z) {
+    var v = Number(obj[z.id]);
+    if (v >= 1 && v <= z.stages.length) { out[z.id] = Math.round(v); }
+  });
+  return out;
+}
+
+function validInspected(arr) {
+  if (!Array.isArray(arr)) { return ["z4"]; }
+  var out = [];
+  arr.forEach(function (id) {
+    if (D34.ZONE_MAP[id] && out.indexOf(id) < 0) { out.push(id); }
+  });
+  return out.length ? out : ["z4"];
+}
+
+var S = {
+  active: "z4",
+  steps: validSteps(PH.kept("steps", null)),
+  inspected: validInspected(PH.kept("inspected", null))
+};
+D34.shSet("inspected", S.inspected);
+
+function stopAuto() {
+  if (autoTimer) { PH.stop(autoTimer); autoTimer = 0; }
+}
+
+function addInspected(zId) {
+  if (D34.ZONE_MAP[zId] && S.inspected.indexOf(zId) < 0) {
+    S.inspected.push(zId);
+  }
+}
+
+function saveState() {
+  PH.keep("steps", S.steps);
+  PH.keep("inspected", S.inspected);
+  D34.shSet("inspected", S.inspected);
+}
+
+function rewoundCount() {
+  var c = 0;
+  D34.ZONES.forEach(function (z) {
+    if (S.steps[z.id] < z.stages.length) { c++; }
+  });
+  return c;
+}
+
+function render(useVt) {
+  var doDraw = function () {
+    /* Header count */
+    var cntEl = document.getElementById("inspected-count");
+    var n = S.inspected.length;
+    cntEl.textContent = n >= 7 ? "확인한 구역 7 / 7 · 모두 살펴봄" : ("확인한 구역 " + n + " / 7");
+    cntEl.className = "p3-count num" + (n >= 7 ? " is-done" : "");
+
+    /* Left index */
+    var idxHtml = "";
+    D34.ZONES.forEach(function (z) {
+      var st = S.steps[z.id];
+      var max = z.stages.length;
+      var seen = S.inspected.indexOf(z.id) >= 0;
+      var isAct = S.active === z.id;
+      var isRew = st < max;
+      idxHtml += '<button type="button" class="z-tab' + (isAct ? ' is-active' : '') + '" data-zone="' + z.id + '">' +
+        '<div class="z-tab-top"><span>' + z.num + ' ' + z.name + '</span><span class="z-tab-dot' + (seen ? ' is-seen' : '') + '"></span></div>' +
+        '<div class="z-tab-sub num' + (isRew ? ' is-rew' : '') + '">' + st + '/' + max + (isRew ? ' 되감김' : ' 최종') + '</div>' +
+        '</button>';
+    });
+    idxHtml += '<div class="p3-index-hint">화면을 누르거나 번호를 고르세요</div>';
+    document.getElementById("zone-index").innerHTML = idxHtml;
+
+    /* Center phone */
+    D34.renderPhone(document.getElementById("phone-host"), S.steps, {
+      activeZone: S.active,
+      showPin: true,
+      showStageInPin: true,
+      markRewound: true,
+      vtActive: true
+    });
+
+    /* Right caption */
+    var z = D34.ZONE_MAP[S.active];
+    var codeEl = document.getElementById("cap-code");
+    var metaEl = document.getElementById("cap-meta");
+    var badgeEl = document.getElementById("cap-badge");
+    var titleEl = document.getElementById("cap-title");
+    var descEl = document.getElementById("cap-desc");
+    var boxEl = document.getElementById("cap-reason-box");
+    var lblEl = document.getElementById("cap-reason-lbl");
+    var quoteEl = document.getElementById("cap-quote");
+    var srcEl = document.getElementById("cap-source");
+    var stepsEl = document.getElementById("cap-steps");
+    var btnRew = document.getElementById("btn-rewind");
+    var btnFwd = document.getElementById("btn-forward");
+    var btnAuto = document.getElementById("btn-auto-rewind");
+    var btnLat = document.getElementById("btn-latest");
+
+    if (!z) {
+      codeEl.textContent = D34.Z0.code + " · " + D34.Z0.name;
+      metaEl.textContent = D34.Z0.date;
+      badgeEl.textContent = "변경 없음";
+      badgeEl.className = "d-badge is-neutral";
+      titleEl.textContent = D34.Z0.title;
+      descEl.textContent = D34.Z0.desc;
+      boxEl.className = "cap-reason is-outside";
+      lblEl.textContent = "처음 안 그대로인 영역";
+      quoteEl.textContent = D34.Z0.quote;
+      srcEl.textContent = D34.Z0.source;
+      stepsEl.hidden = true;
+      stepsEl.innerHTML = "";
+      btnRew.disabled = true;
+      btnFwd.disabled = true;
+      btnAuto.disabled = true;
+      btnLat.disabled = true;
+      return;
+    }
+
+    var stNum = S.steps[z.id];
+    var stObj = z.stages[stNum - 1];
+    var max = z.stages.length;
+    codeEl.textContent = z.code + " · " + z.name;
+    metaEl.textContent = stNum + "/" + max + "단계 · v" + (stObj.ver < 10 ? "0" : "") + stObj.ver + " · " + stObj.date;
+    badgeEl.textContent = stObj.isFinal ? "최종 채택안" : "버린 시안";
+    badgeEl.className = "d-badge " + (stObj.isFinal ? "is-clinic" : "is-accent");
+    titleEl.textContent = stObj.title;
+    descEl.textContent = stObj.desc;
+    boxEl.className = "cap-reason" + (stObj.isFinal ? "" : " is-discard");
+    lblEl.textContent = stObj.isFinal ? "이 안을 남긴 이유" : "테스트에서 버린 이유";
+    quoteEl.textContent = stObj.quote;
+    srcEl.textContent = stObj.source;
+
+    stepsEl.hidden = false;
+    var pHtml = "";
+    z.stages.forEach(function (item) {
+      var vLbl = "v" + (item.ver < 10 ? "0" : "") + item.ver;
+      pHtml += '<button type="button" class="step-pill num' + (item.step === stNum ? ' is-cur' : '') + '" data-step="' + item.step + '">' +
+        item.step + '안 ' + vLbl + '</button>';
+    });
+    stepsEl.innerHTML = pHtml;
+
+    btnRew.disabled = stNum <= 1;
+    btnFwd.disabled = stNum >= max;
+    btnAuto.disabled = stNum <= 1;
+    btnLat.disabled = stNum >= max;
+  };
+
+  if (useVt) { D34.vt(doDraw); } else { doDraw(); }
+}
+
+function selectZone(zId, allowRewindIfSame) {
+  stopAuto();
+  if (zId === "z0") {
+    S.active = "z0";
+    render(true);
+    return;
+  }
+  var z = D34.ZONE_MAP[zId];
+  if (!z) { return; }
+  if (allowRewindIfSame && S.active === zId && S.steps[zId] > 1) {
+    S.steps[zId] -= 1;
+  }
+  S.active = zId;
+  addInspected(zId);
+  saveState();
+  render(true);
+}
+
+function stepZone(delta) {
+  stopAuto();
+  var z = D34.ZONE_MAP[S.active];
+  if (!z) { return; }
+  var next = S.steps[z.id] + delta;
+  if (next < 1 || next > z.stages.length) { return; }
+  S.steps[z.id] = next;
+  saveState();
+  render(true);
+}
+
+function setZoneStep(stepNum) {
+  stopAuto();
+  var z = D34.ZONE_MAP[S.active];
+  if (!z) { return; }
+  var n = Math.max(1, Math.min(z.stages.length, Number(stepNum)));
+  S.steps[z.id] = n;
+  saveState();
+  render(true);
+}
+
+function autoRewind() {
+  stopAuto();
+  var z = D34.ZONE_MAP[S.active];
+  if (!z || S.steps[z.id] <= 1) { return; }
+  if (PH.still()) {
+    S.steps[z.id] = 1;
+    saveState();
+    render(false);
+    return;
+  }
+  function tick() {
+    if (S.active !== z.id || S.steps[z.id] <= 1) { stopAuto(); return; }
+    S.steps[z.id] -= 1;
+    saveState();
+    render(true);
+    if (S.steps[z.id] > 1) { autoTimer = PH.wait(900, tick); }
+  }
+  tick();
+}
+
+function resetAll() {
+  stopAuto();
+  S.steps = cloneFinal();
+  saveState();
+  render(true);
+}
+
+/* Events */
+document.getElementById("zone-index").addEventListener("click", function (e) {
+  var b = e.target.closest("button.z-tab");
+  if (b) { selectZone(b.getAttribute("data-zone"), false); }
+});
+
+document.getElementById("phone-host").addEventListener("click", function (e) {
+  var zb = e.target.closest("button.zone-box");
+  if (zb) { selectZone(zb.getAttribute("data-zone"), true); return; }
+  if (e.target.closest("[data-outside='z0']")) { selectZone("z0", false); }
+});
+
+document.getElementById("cap-steps").addEventListener("click", function (e) {
+  var p = e.target.closest("button.step-pill");
+  if (p) { setZoneStep(p.getAttribute("data-step")); }
+});
+
+document.getElementById("btn-rewind").addEventListener("click", function () { stepZone(-1); });
+document.getElementById("btn-forward").addEventListener("click", function () { stepZone(1); });
+document.getElementById("btn-auto-rewind").addEventListener("click", autoRewind);
+document.getElementById("btn-latest").addEventListener("click", function () {
+  var z = D34.ZONE_MAP[S.active];
+  if (z) { setZoneStep(z.stages.length); }
+});
+document.getElementById("btn-reset-all").addEventListener("click", resetAll);
+
+document.addEventListener("keydown", function (e) {
+  var t = e.target;
+  if (t && t.closest && t.closest("input, textarea, [contenteditable]")) { return; }
+  if (e.key === "[") { stepZone(-1); e.preventDefault(); }
+  else if (e.key === "]") { stepZone(1); e.preventDefault(); }
+  else if (e.key === "0") { resetAll(); e.preventDefault(); }
+}, true);
+
+PH.onShow(function () {
+  var fz = D34.shGet("focusZone", "");
+  if (fz && D34.ZONE_MAP[fz]) {
+    S.active = fz;
+    addInspected(fz);
+    D34.shDel("focusZone");
+    D34.shSet("inspected", S.inspected);
+  }
+  render(false);
+});
+
+PH.onHide(function () { stopAuto(); });
+
+var P = {
+  probe: function () {
+    var z = D34.ZONE_MAP[S.active];
+    if (!z) {
+      return "active=z0;step=0/0;ver=0;inspected=" + S.inspected.length + ";rewound=" + rewoundCount();
+    }
+    var st = S.steps[z.id];
+    var ver = z.stages[st - 1].ver;
+    return "active=" + z.id + ";step=" + st + "/" + z.stages.length + ";ver=" + ver + ";inspected=" + S.inspected.length + ";rewound=" + rewoundCount();
+  },
+  zero: function () {
+    stopAuto();
+    S.active = "z4";
+    S.steps = cloneFinal();
+    S.inspected = ["z4"];
+    PH.keep("steps", null);
+    PH.keep("inspected", null);
+    D34.shDel("focusZone");
+    D34.shDel("inspected");
+    render(false);
+  },
+  go: function (zId, stepNum) {
+    stopAuto();
+    if (zId === "z0") {
+      S.active = "z0";
+      render(false);
+      return;
+    }
+    var z = D34.ZONE_MAP[zId];
+    if (!z) { return; }
+    S.active = zId;
+    addInspected(zId);
+    if (stepNum !== undefined) {
+      S.steps[zId] = Math.max(1, Math.min(z.stages.length, Number(stepNum)));
+    }
+    render(false);
+  },
+  setSteps: function (map) {
+    stopAuto();
+    S.steps = validSteps(map);
+    render(false);
+  }
+};
+
+render(false);
+</script>
+</body>
+</html>

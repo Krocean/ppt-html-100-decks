@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>패자 부활전</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .rev-sub {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--gb-back);
+  }
+
+  .rev-question {
+    margin-top: 10px;
+  }
+
+  .rev-ans-row {
+    margin-top: 16px;
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .rev-ans-row #reveal {
+    flex: 0 0 156px;
+    min-width: 156px;
+    height: 64px;
+    padding: 0 16px;
+    align-self: flex-start;
+  }
+
+  .rev-ans-row .gb-answer {
+    margin-top: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto;
+    min-height: 160px;
+    padding: 14px 20px;
+  }
+
+  .rev-ans-row .gb-answer.is-open {
+    border-color: var(--gb-back);
+  }
+
+  .rev-ans-row .gb-ans-label {
+    color: var(--gb-back);
+  }
+
+  .rev-actions {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rev-btn-main {
+    flex: 1 1 auto;
+    min-width: 200px;
+    height: 72px;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .rev-btn-no {
+    flex: 0 0 auto;
+    min-width: 156px;
+    height: 72px;
+    padding: 0 22px;
+  }
+
+  .rev-btn-undo {
+    flex: 0 0 auto;
+    min-width: 108px;
+    height: 64px;
+    padding: 0 14px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gb-ink2);
+  }
+
+  .rev-target {
+    margin-top: 14px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--gb-back);
+  }
+
+  .rev-target.is-zero {
+    color: var(--gb-ink2);
+  }
+
+  .gb-q-right .gb-legend {
+    margin-top: 10px;
+  }
+
+  .gb-sw-rev {
+    background: var(--gb-back-bg);
+    border: 2px dashed var(--gb-back);
+  }
+</style>
+</head>
+<body>
+  <header class="gb-head">
+    <div class="gb-head-left">
+      <span class="gb-badge is-back">패자 부활전</span>
+      <span class="gb-sub">과학 · 식물의 구조와 기능</span>
+    </div>
+    <div class="gb-head-right ph-noedit">
+      <div id="pips" class="gb-pips" aria-hidden="true"></div>
+      <button type="button" id="clock" class="gb-clock ph-noedit">0:10</button>
+    </div>
+  </header>
+
+  <main class="gb-main">
+    <section class="gb-q-left">
+      <p class="rev-sub">한 명이라도 맞히면 모두 돌아옵니다</p>
+      <h1 id="question" class="gb-question rev-question">식물이 빛과 이산화 탄소, 물을 이용해 스스로 양분을 만드는 작용을 무엇이라고 합니까?</h1>
+
+      <div class="rev-ans-row">
+        <button type="button" id="reveal" class="gb-btn gb-btn-lit ph-noedit" aria-expanded="false">정답 공개</button>
+        <div id="answer" class="gb-answer">
+          <div class="gb-ans-body">
+            <div class="gb-ans-top">
+              <span class="gb-ans-label ph-noedit">정답</span>
+              <strong class="gb-ans-main">광합성</strong>
+            </div>
+            <p class="gb-ans-exp">식물의 잎이 햇빛을 받아 스스로 양분을 만드는 작용입니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rev-actions ph-noedit">
+        <button type="button" id="revive" class="gb-btn gb-btn-back rev-btn-main" disabled>부활</button>
+        <button type="button" id="revive-no" class="gb-btn gb-btn-ghost rev-btn-no" disabled>부활 없음</button>
+        <button type="button" id="revive-undo" class="gb-btn gb-btn-text rev-btn-undo" hidden>되돌리기</button>
+      </div>
+    </section>
+
+    <section class="gb-q-right">
+      <div class="board is-revive ph-noedit" aria-label="패자 부활전 자리표"></div>
+      <div id="rev-target" class="rev-target ph-noedit">부활 대상 없음</div>
+      <div class="gb-legend ph-noedit">
+        <span class="gb-legend-item"><i class="gb-sw gb-sw-on"></i>채운 칸 남음</span>
+        <span class="gb-legend-item"><i class="gb-sw gb-sw-rev"></i>빈 칸 탈락</span>
+        <span class="gb-legend-item"><i class="gb-sw gb-sw-ab"></i>점선 결석</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="gb-band ph-noedit">
+    <div class="gb-counter">
+      <div class="gb-count-label">남은 사람</div>
+      <div class="gb-count-row">
+        <span class="gb-count-box"><strong id="count" class="gb-count-num" data-value="24">24</strong></span>
+        <span class="gb-count-of">/ <span id="players">24</span></span>
+      </div>
+    </div>
+    <div class="gb-band-sep" aria-hidden="true"></div>
+    <div class="gb-ticker-wrap">
+      <div class="gb-ticker-old" aria-hidden="true"></div>
+      <div id="ticker" class="gb-ticker-text">탈락 없음, 부활전 생략</div>
+      <div class="gb-ticker-flash" aria-hidden="true"></div>
+    </div>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { canUndo: false };
+
+var reviveBtn = document.getElementById("revive");
+var reviveNoBtn = document.getElementById("revive-no");
+var undoBtn = document.getElementById("revive-undo");
+var targetEl = document.getElementById("rev-target");
+
+function render(s) {
+  s = s || GB.load();
+  var outs = GB.outs(s);
+  var rev = s.revival;
+  var canAct = (rev === null && outs > 0);
+
+  if (rev === null) {
+    S.canUndo = false;
+  }
+
+  reviveBtn.disabled = !canAct;
+  reviveNoBtn.disabled = !canAct;
+  reviveBtn.textContent = (rev && rev.ok) ? "부활 완료" : "부활";
+  reviveNoBtn.textContent = (rev && !rev.ok) ? "끝냄" : "부활 없음";
+  undoBtn.hidden = !(S.canUndo && rev !== null);
+
+  targetEl.textContent = "부활 대상 " + GB.num(outs);
+  targetEl.classList.toggle("is-zero", outs === 0);
+}
+
+reviveBtn.addEventListener("click", function () {
+  var res = GB.revive(true);
+  if (res && res.changed) {
+    S.canUndo = true;
+    render();
+  }
+});
+
+reviveNoBtn.addEventListener("click", function () {
+  var res = GB.revive(false);
+  if (res && res.changed) {
+    S.canUndo = true;
+    render();
+  }
+});
+
+undoBtn.addEventListener("click", function () {
+  if (GB.unrevive()) {
+    S.canUndo = false;
+    render();
+  }
+});
+
+GB.question({
+  key: "r",
+  kind: "short",
+  board: "view",
+  customShow: true,
+  onPaint: function (s) {
+    render(s);
+  },
+  onShow: function (s) {
+    S.canUndo = false;
+    render(s);
+    if (s.revival !== null) {
+      GB.say("rev.done", { N: GB.alive(s) });
+    } else if (GB.outs(s) === 0) {
+      GB.say("rev.none");
+    } else {
+      GB.say("rev.enter", { O: GB.outs(s) });
+    }
+  },
+  onHide: function () {
+    S.canUndo = false;
+    render();
+  }
+});
+</script>
+</body>
+</html>

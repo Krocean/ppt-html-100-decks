@@ -1,0 +1,499 @@
+:root {
+  --c-floor: #24272B;
+  --c-light: #F1EEE6;
+  --c-light2: #B9B5AA;
+  --c-paper: #F6F3EA;
+  --c-shade: #E9E4D6;
+  --c-ink: #1D1D1B;
+  --c-ink2: #5E5B54;
+  --c-rule: #A9A498;
+  --c-red: #B83227;
+  --c-drop: #15171A;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--c-floor);
+  color: var(--c-light);
+  font-family: "IBM Plex Sans KR", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+
+h1, h2, h3, h4, p {
+  margin: 0;
+}
+
+h1, h2, h3, b, strong {
+  font-weight: 600;
+}
+
+button, input {
+  font-family: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #E07A2F;
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.is-red {
+  color: var(--c-red);
+}
+
+.is-muted {
+  color: var(--c-ink2);
+}
+
+[data-fit] {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ---------- paper & sawtooth ---------- */
+.paper {
+  position: relative;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--c-drop);
+}
+
+.paper-saw::before,
+.paper-saw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background-size: 16px 10px;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.paper-saw::before {
+  top: -10px;
+  background-image:
+    linear-gradient(128.66deg, transparent 66.2%, var(--c-paper) 67.2%),
+    linear-gradient(231.34deg, transparent 66.2%, var(--c-paper) 67.2%);
+}
+
+.paper-saw::after {
+  bottom: -10px;
+  background-image:
+    linear-gradient(51.34deg, transparent 66.2%, var(--c-paper) 67.2%),
+    linear-gradient(308.66deg, transparent 66.2%, var(--c-paper) 67.2%);
+}
+
+.paper-locked {
+  box-shadow: inset 0 0 0 2px var(--c-ink), 8px 8px 0 var(--c-drop);
+}
+
+/* ---------- dashed rules ---------- */
+.rule {
+  height: 0;
+  border: 0;
+  border-top: 2px dashed var(--c-rule);
+  margin: 0;
+}
+
+.rule-double {
+  height: 8px;
+  border: 0;
+  border-top: 2px dashed var(--c-rule);
+  border-bottom: 2px dashed var(--c-rule);
+  margin: 0;
+}
+
+/* ---------- editable number underline ---------- */
+.edit-num {
+  border-bottom: 2px dashed var(--c-ink);
+}
+
+/* ---------- ink color chips (12px dots) ---------- */
+.chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+}
+
+.chip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.chip-k {
+  background: #1D1D1B;
+  border-color: #1D1D1B;
+}
+
+.chip-o {
+  background: #E07A2F;
+  border-color: #E07A2F;
+}
+
+.chip-g {
+  background: #5E8C4A;
+  border-color: #5E8C4A;
+}
+
+.chip.is-off {
+  background: transparent;
+  border-color: var(--c-rule);
+}
+
+/* ---------- buttons (paper & floor, no opacity on disabled) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  height: 40px;
+  border-radius: 4px;
+  border: 1px solid var(--c-ink);
+  background: var(--c-ink);
+  color: var(--c-paper);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:not(:disabled):active {
+  transform: translate(1px, 1px);
+}
+
+.btn:disabled {
+  background: var(--c-paper);
+  color: var(--c-ink2);
+  border: 1px dashed var(--c-rule);
+  cursor: default;
+}
+
+.btn-floor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  height: 44px;
+  border-radius: 4px;
+  border: 1px solid var(--c-paper);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn-floor:not(:disabled):active {
+  transform: translate(1px, 1px);
+}
+
+.btn-floor:disabled {
+  background: transparent;
+  color: var(--c-light2);
+  border: 1px solid var(--c-ink2);
+  cursor: default;
+}
+
+.btn-floor.is-armed {
+  border: 2px solid var(--c-red);
+  color: var(--c-red);
+}
+
+.step-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ---------- stamp ---------- */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-red);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  border: 2px solid var(--c-red);
+  box-shadow: inset 0 0 0 2px var(--c-paper), inset 0 0 0 3px var(--c-red);
+  transform: rotate(-6deg);
+  line-height: 1;
+  user-select: none;
+}
+
+.stamp-sm {
+  font-size: 22px;
+  padding: 5px 10px;
+}
+
+.stamp-lg {
+  font-size: 26px;
+  padding: 8px 16px;
+}
+
+.stamp[hidden] {
+  display: none;
+}
+
+/* ---------- slip (ticket card) ---------- */
+.slip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 136px 362px 192px;
+  width: 690px;
+  height: 148px;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--c-drop);
+}
+
+.slip::before,
+.slip::after {
+  content: "";
+  position: absolute;
+  left: 126px;
+  width: 20px;
+  height: 10px;
+  background: var(--c-floor);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.slip::before {
+  top: 0;
+  border-radius: 0 0 10px 10px;
+}
+
+.slip::after {
+  bottom: 0;
+  border-radius: 10px 10px 0 0;
+}
+
+.slip-ear {
+  position: relative;
+  padding: 14px 10px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.slip-code {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.slip-ear .name {
+  margin-top: 4px;
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--c-ink2);
+}
+
+.slip-ear .stamp {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+}
+
+.slip-body {
+  border-left: 2px dashed var(--c-rule);
+  padding: 16px 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.slip-body .ln {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  line-height: 32px;
+  font-size: 18px;
+}
+
+.slip-body .ln[hidden] {
+  display: none;
+}
+
+.slip-body .ln-diff {
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.slip-body .ln-eq {
+  display: block;
+  color: var(--c-ink2);
+  letter-spacing: -0.02em;
+}
+
+.slip-body .ln-short {
+  display: block;
+  color: var(--c-red);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.slip-body .ln-blank {
+  display: block;
+  color: var(--c-ink2);
+}
+
+.slip-val {
+  padding: 14px 18px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.slip-val .res {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.slip-val .yr {
+  margin-top: 2px;
+  min-height: 24px;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--c-ink2);
+  white-space: nowrap;
+}
+
+.slip-val .pick-btn {
+  margin-top: auto;
+  width: 130px;
+  height: 40px;
+}
+
+/* slip states (no opacity!) */
+.slip[data-state="picked"] {
+  box-shadow: inset 0 0 0 3px var(--c-red), 8px 8px 0 var(--c-drop);
+}
+
+.slip[data-state="dim"] {
+  background: var(--c-shade);
+  color: var(--c-ink2);
+}
+
+.slip[data-state="dim"] .slip-code,
+.slip[data-state="dim"] .name,
+.slip[data-state="dim"] .ln,
+.slip[data-state="dim"] .ln-eq,
+.slip[data-state="dim"] .res,
+.slip[data-state="dim"] .yr {
+  color: var(--c-ink2);
+}
+
+.slip[data-state="short"] .res {
+  font-size: 22px;
+  color: var(--c-red);
+  padding-top: 8px;
+}
+
+.slip[data-state="blank"] .res,
+.slip[data-state="none"] .res {
+  color: var(--c-ink2);
+}
+
+/* ---------- animations (transform & opacity only, base state visible) ---------- */
+@keyframes d23-print {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes d23-reprint {
+  from {
+    opacity: 0.2;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes d23-pop {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes d23-stamp-pick {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.5);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
+}
+
+@keyframes d23-stamp-ok {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
+}
+
+.anim-print {
+  animation: d23-print 220ms cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+.anim-cell {
+  animation: d23-print 200ms cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+.anim-reprint {
+  animation: d23-reprint 260ms cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+.anim-pop {
+  animation: d23-pop 200ms cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+.anim-stamp-pick {
+  animation: d23-stamp-pick 180ms cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+.anim-stamp-ok {
+  animation: d23-stamp-ok 180ms cubic-bezier(.2, .7, .2, 1) backwards;
+}

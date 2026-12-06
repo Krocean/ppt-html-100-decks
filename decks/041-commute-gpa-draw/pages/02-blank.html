@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>먼저 그려 보세요: 212명 설문의 실제 학점선은 어디일까요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-toolbar {
+    margin-top: 10px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s2-tabs, .s2-presets {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .q-tab {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--np-surface);
+    color: var(--np-ink2);
+    border: 1px solid var(--np-rule);
+  }
+  .q-tab.is-on {
+    background: var(--np-ink);
+    color: #FFFFFF;
+    border-color: var(--np-ink);
+  }
+  .preset-btn {
+    height: 40px;
+    padding: 0 12px;
+    font-size: 18px;
+    background: var(--np-surface);
+    color: var(--np-ink);
+    border: 1px solid var(--np-rule);
+  }
+  .preset-btn.is-on {
+    background: var(--np-pred-soft);
+    color: var(--np-pred-ink);
+    border-color: var(--np-pred);
+    font-weight: 700;
+  }
+  #btn-reset {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 18px;
+    background: var(--np-bg2);
+    color: var(--np-ink);
+    border: 1px solid var(--np-rule);
+  }
+  #btn-reset.is-armed {
+    background: var(--np-actual-soft);
+    color: var(--np-actual-ink);
+    border-color: var(--np-actual);
+    font-weight: 700;
+  }
+  .s2-main {
+    margin-top: 10px;
+    height: 528px;
+    display: flex;
+    gap: 20px;
+  }
+  .chart-box {
+    width: 812px;
+    height: 528px;
+    background: var(--np-surface);
+    border: 1px solid var(--np-rule);
+    border-top: 3px solid var(--np-rule-heavy);
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-bar {
+    height: 42px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--np-rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .legend-wrap {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .leg-line {
+    display: inline-block;
+    width: 24px;
+    height: 0;
+  }
+  .leg-line.is-pred {
+    border-top: 3px dashed var(--np-pred);
+  }
+  .leg-line.is-pred.is-solid {
+    border-top-style: solid;
+  }
+  .leg-line.is-actual {
+    border-top: 4px solid var(--np-actual);
+  }
+  .leg-line.is-wait {
+    border-top: 3px dotted var(--np-muted);
+  }
+  .leg-pred { color: var(--np-pred); }
+  .leg-actual { color: var(--np-actual); }
+  .leg-wait { color: var(--np-muted); }
+  #chart-status {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--np-ink2);
+  }
+  #chart-status.is-rev {
+    color: var(--np-actual);
+  }
+  .chart-svg-wrap {
+    height: 356px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #draw-svg {
+    display: block;
+    user-select: none;
+    touch-action: none;
+  }
+  .col-hit {
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .drag-pt {
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .val-lbl {
+    font-family: var(--np-sans);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    stroke: #FFFFFF;
+    stroke-width: 6px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .val-lbl.is-pred { fill: var(--np-pred); }
+  .val-lbl.is-actual { fill: var(--np-actual); }
+  .axis-x-lbl {
+    font-family: var(--np-sans);
+    font-size: 18px;
+    font-weight: 700;
+    fill: var(--np-ink);
+    pointer-events: none;
+  }
+  .gap-poly {
+    fill: var(--np-gap);
+    opacity: 0;
+    transition: opacity 420ms ease-out 180ms;
+    pointer-events: none;
+  }
+  .gap-poly.is-on {
+    opacity: 1;
+  }
+  .step-row {
+    height: 127px;
+    border-top: 1px solid var(--np-rule);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .step-cell {
+    padding: 10px 10px 8px;
+    border-right: 1px solid var(--np-rule);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .step-cell:last-child {
+    border-right: 0;
+  }
+  .step-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .step-bin {
+    font-size: 18px;
+    color: var(--np-ink2);
+  }
+  .step-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--np-pred);
+  }
+  .step-btns {
+    display: flex;
+    gap: 10px;
+  }
+  .step-btn {
+    width: 44px;
+    height: 34px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 32px;
+    text-align: center;
+    background: var(--np-bg);
+    color: var(--np-ink);
+    border: 1px solid var(--np-rule);
+  }
+  .step-btn:hover:not(:disabled) {
+    background: var(--np-pred-soft);
+    border-color: var(--np-pred);
+    color: var(--np-pred-ink);
+  }
+  .step-diff {
+    font-size: 18px;
+    color: var(--np-ink2);
+    white-space: nowrap;
+  }
+  .step-diff.is-rev {
+    font-weight: 700;
+    color: var(--np-actual);
+  }
+  .side-panel {
+    width: 400px;
+    height: 528px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .reveal-block {
+    height: 112px;
+  }
+  #btn-reveal {
+    width: 100%;
+    height: 54px;
+    font-size: 20px;
+    font-weight: 700;
+    background: var(--np-actual);
+    color: #FFFFFF;
+    border: 2px solid var(--np-actual);
+  }
+  #btn-reveal.is-rev {
+    background: var(--np-surface);
+    color: var(--np-ink);
+    border-color: var(--np-ink);
+  }
+  #reveal-hint {
+    margin-top: 8px;
+    font-size: 18px;
+    line-height: 1.38;
+    color: var(--np-ink2);
+  }
+  #result-box {
+    flex: 1 1 auto;
+    background: var(--np-surface);
+    border: 1px solid var(--np-rule);
+    border-top: 3px solid var(--np-rule-heavy);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .res-nums {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--np-rule);
+    border-bottom: 1px solid var(--np-rule);
+  }
+  .res-num-lbl {
+    font-size: 18px;
+    color: var(--np-ink2);
+  }
+  .res-num-val {
+    font-family: var(--np-serif);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--np-ink);
+  }
+  .res-num-val.is-actual {
+    color: var(--np-actual);
+  }
+  .res-num-val.is-ok {
+    color: var(--np-ok);
+  }
+  #verdict-text {
+    font-size: 18px;
+    line-height: 1.46;
+    color: var(--np-ink);
+  }
+  #btn-try-peers {
+    display: none;
+    width: 100%;
+    height: 42px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--np-pred-soft);
+    color: var(--np-pred-ink);
+    border: 2px solid var(--np-pred);
+  }
+  #btn-try-peers.is-show {
+    display: block;
+  }
+  #save-note {
+    height: 68px;
+    background: var(--np-bg2);
+    border: 1px solid var(--np-rule);
+    padding: 10px 14px;
+    font-size: 18px;
+    line-height: 1.35;
+    color: var(--np-ink);
+    display: flex;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead">
+    <span class="d41-micro masthead-brand">한빛대 사회조사방법론 3조 특보</span>
+    <span class="d41-micro masthead-section">기획 조사 · 통학과 대학생활</span>
+    <span class="d41-micro masthead-issue">2026. 12. 04. · 제2면 / 6면</span>
+  </header>
+
+  <div class="slide-head">
+    <h1 class="slide-h1">먼저 그려 보세요: 212명 설문의 실제 학점선은 어디일까요</h1>
+  </div>
+
+  <div class="s2-toolbar">
+    <div class="s2-tabs" role="tablist">
+      <button type="button" class="q-tab is-on" data-q="gpa">① 평균 학점 (4.5 만점)</button>
+      <button type="button" class="q-tab" data-q="peers">② 이름 아는 동기 수 (명)</button>
+    </div>
+    <div class="s2-presets">
+      <div id="preset-group" class="s2-presets"></div>
+      <button type="button" id="btn-reset">처음으로</button>
+    </div>
+  </div>
+
+  <div class="s2-main">
+    <section class="chart-box">
+      <div class="chart-bar">
+        <div class="legend-wrap">
+          <span class="leg-item leg-pred"><i class="leg-line is-pred" id="leg-pred-line"></i>우리 반 예측선</span>
+          <span class="leg-item leg-wait" id="leg-actual"><i class="leg-line is-wait" id="leg-actual-line"></i><span id="leg-actual-txt">212명 실제선 (공개 전)</span></span>
+        </div>
+        <span id="chart-status">점을 끌어 선을 그려 보세요</span>
+      </div>
+
+      <div class="chart-svg-wrap">
+        <svg id="draw-svg" width="780" height="356" viewBox="0 0 780 356"></svg>
+      </div>
+
+      <div class="step-row">
+        <div class="step-cell">
+          <div class="step-head"><span class="step-bin">30분</span><span id="val-0" class="step-val tnum">3.50</span></div>
+          <div class="step-btns">
+            <button type="button" class="step-btn" data-idx="0" data-dir="-1">−</button>
+            <button type="button" class="step-btn" data-idx="0" data-dir="1">+</button>
+          </div>
+          <div id="diff-0" class="step-diff tnum">끌거나 눌러 조정</div>
+        </div>
+        <div class="step-cell">
+          <div class="step-head"><span class="step-bin">60분</span><span id="val-1" class="step-val tnum">3.50</span></div>
+          <div class="step-btns">
+            <button type="button" class="step-btn" data-idx="1" data-dir="-1">−</button>
+            <button type="button" class="step-btn" data-idx="1" data-dir="1">+</button>
+          </div>
+          <div id="diff-1" class="step-diff tnum">끌거나 눌러 조정</div>
+        </div>
+        <div class="step-cell">
+          <div class="step-head"><span class="step-bin">90분</span><span id="val-2" class="step-val tnum">3.50</span></div>
+          <div class="step-btns">
+            <button type="button" class="step-btn" data-idx="2" data-dir="-1">−</button>
+            <button type="button" class="step-btn" data-idx="2" data-dir="1">+</button>
+          </div>
+          <div id="diff-2" class="step-diff tnum">끌거나 눌러 조정</div>
+        </div>
+        <div class="step-cell">
+          <div class="step-head"><span class="step-bin">120분</span><span id="val-3" class="step-val tnum">3.50</span></div>
+          <div class="step-btns">
+            <button type="button" class="step-btn" data-idx="3" data-dir="-1">−</button>
+            <button type="button" class="step-btn" data-idx="3" data-dir="1">+</button>
+          </div>
+          <div id="diff-3" class="step-diff tnum">끌거나 눌러 조정</div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="reveal-block">
+        <button type="button" id="btn-reveal">실제 212명 결과 공개하기</button>
+        <p id="reveal-hint">네 점을 끌어 예측선을 맞춘 뒤 위 단추를 눌러 공개하세요.</p>
+      </div>
+
+      <div id="result-box">
+        <div>
+          <span id="verdict-badge" class="badge badge-pred">예측 입력 중</span>
+        </div>
+        <div class="res-nums">
+          <div>
+            <div id="num-lbl-1" class="res-num-lbl">30→120 예측 낙폭</div>
+            <div id="out-mae" class="res-num-val tnum">0.00점</div>
+          </div>
+          <div>
+            <div id="num-lbl-2" class="res-num-lbl">120분 예측값</div>
+            <div id="out-gap120" class="res-num-val tnum">3.50점</div>
+          </div>
+        </div>
+        <p id="verdict-text">212명 실제 설문선은 아직 가려져 있습니다. 강의실이 합의한 네 점을 맞춘 뒤 공개를 눌러 빈틈을 확인해 보세요.</p>
+        <button type="button" id="btn-try-peers">둘째 물음(동기 수) 그려 보기 →</button>
+      </div>
+
+      <div id="save-note">보관 상태: 점을 옮기면 자동 저장됩니다.</div>
+    </aside>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var XS = [134, 312, 490, 668];
+var PLOT = { left: 68, right: 736, top: 38, bot: 312, h: 274, safeTop: 14, safeBot: 302 };
+
+function freshState() {
+  return {
+    q: "gpa",
+    predGpa: [3.50, 3.50, 3.50, 3.50],
+    predPeers: [12, 12, 12, 12],
+    revGpa: false,
+    revPeers: false,
+    touchedGpa: false,
+    touchedPeers: false,
+    armed: ""
+  };
+}
+
+function loadState() {
+  var def = freshState();
+  var k = PH.kept("s2", null);
+  if (!k || typeof k !== "object") { return def; }
+  if (k.q === "gpa" || k.q === "peers") { def.q = k.q; }
+  if (Array.isArray(k.predGpa) && k.predGpa.length === 4) {
+    def.predGpa = k.predGpa.map(function (v) { return D41.round2(D41.clamp(Number(v) || 3.5, 2.0, 4.5)); });
+  }
+  if (Array.isArray(k.predPeers) && k.predPeers.length === 4) {
+    def.predPeers = k.predPeers.map(function (v) { return Math.round(D41.clamp(Number(v) || 12, 0, 24)); });
+  }
+  def.revGpa = !!k.revGpa;
+  def.revPeers = !!k.revPeers;
+  def.touchedGpa = !!k.touchedGpa;
+  def.touchedPeers = !!k.touchedPeers;
+  return def;
+}
+
+var S = loadState();
+var drag = null;
+var armTimer = 0;
+
+function curPred() { return S.q === "gpa" ? S.predGpa : S.predPeers; }
+function curRev() { return S.q === "gpa" ? S.revGpa : S.revPeers; }
+function curTouched() { return S.q === "gpa" ? S.touchedGpa : S.touchedPeers; }
+
+function valToY(qId, v) {
+  var q = D41.DATA.questions[qId];
+  return PLOT.bot - ((v - q.min) / (q.max - q.min)) * PLOT.h;
+}
+
+function yToVal(qId, y) {
+  var q = D41.DATA.questions[qId];
+  var ratio = D41.clamp((PLOT.bot - y) / PLOT.h, 0, 1);
+  var raw = q.min + ratio * (q.max - q.min);
+  var snapped = Math.round(raw / q.dragStep) * q.dragStep;
+  return qId === "gpa" ? D41.round2(D41.clamp(snapped, q.min, q.max)) : Math.round(D41.clamp(snapped, q.min, q.max));
+}
+
+function publishShared() {
+  if (S.touchedGpa || S.revGpa) {
+    D41.shSet("pred", {
+      gpa: S.predGpa.slice(),
+      revGpa: S.revGpa,
+      peers: S.predPeers.slice(),
+      revPeers: S.revPeers,
+      t: Date.now()
+    });
+  }
+}
+
+function saveAll() {
+  PH.keep("s2", {
+    q: S.q,
+    predGpa: S.predGpa,
+    predPeers: S.predPeers,
+    revGpa: S.revGpa,
+    revPeers: S.revPeers,
+    touchedGpa: S.touchedGpa,
+    touchedPeers: S.touchedPeers
+  });
+  publishShared();
+}
+
+/* Re-publish kept prediction on load so saved files pass their line to slide 6 */
+if (S.touchedGpa || S.revGpa) {
+  publishShared();
+}
+
+var svg = document.getElementById("draw-svg");
+var ui = {};
+var lastGridQ = "";
+
+function buildSvg() {
+  svg.innerHTML = "";
+  ui.gridG = D41.svgEl("g", {}, svg);
+  ui.hitG = D41.svgEl("g", {}, svg);
+  ui.gapPoly = D41.svgEl("polygon", { id: "gap-poly", "class": "gap-poly" }, svg);
+  ui.actualLine = D41.svgEl("polyline", {
+    id: "actual-line",
+    "class": "svg-line-draw is-hidden",
+    pathLength: "1",
+    fill: "none",
+    stroke: "#B91C1C",
+    "stroke-width": "4",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+  }, svg);
+  ui.actualDotsG = D41.svgEl("g", { id: "actual-dots" }, svg);
+  ui.predLine = D41.svgEl("polyline", {
+    id: "pred-line",
+    fill: "none",
+    stroke: "#1D4ED8",
+    "stroke-width": "3.5",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+  }, svg);
+  ui.dotsG = D41.svgEl("g", {}, svg);
+  ui.lblG = D41.svgEl("g", {}, svg);
+
+  ui.colHits = [];
+  ui.actualDots = [];
+  ui.actualLbls = [];
+  ui.predDots = [];
+  ui.predHits = [];
+  ui.predLbls = [];
+
+  var i;
+  for (i = 0; i < 4; i++) {
+    D41.svgEl("line", { x1: XS[i], y1: PLOT.top, x2: XS[i], y2: PLOT.bot, stroke: "#ECE8DF", "stroke-width": "1" }, ui.hitG);
+    var hit = D41.svgEl("rect", {
+      "class": "col-hit",
+      "data-idx": i,
+      x: XS[i] - 54,
+      y: PLOT.top - 10,
+      width: 108,
+      height: PLOT.h + 20,
+      fill: "#000000",
+      "fill-opacity": "0"
+    }, ui.hitG);
+    ui.colHits.push(hit);
+
+    D41.svgEl("text", {
+      "class": "axis-x-lbl",
+      x: XS[i],
+      y: 342,
+      "text-anchor": "middle"
+    }, ui.hitG).textContent = D41.DATA.bins[i].label;
+
+    var ad = D41.svgEl("circle", { cx: XS[i], cy: PLOT.bot, r: 7, fill: "#B91C1C", stroke: "#FFFFFF", "stroke-width": "2" }, ui.actualDotsG);
+    ui.actualDots.push(ad);
+
+    var al = D41.svgEl("text", { "class": "val-lbl is-actual", x: XS[i], y: PLOT.bot, "text-anchor": "middle", "dominant-baseline": "central" }, ui.lblG);
+    ui.actualLbls.push(al);
+
+    var pd = D41.svgEl("circle", { cx: XS[i], cy: PLOT.bot, r: 10, fill: "#FFFFFF", stroke: "#1D4ED8", "stroke-width": "3.5", "pointer-events": "none" }, ui.dotsG);
+    ui.predDots.push(pd);
+
+    var ph = D41.svgEl("circle", { "class": "drag-pt", "data-idx": i, cx: XS[i], cy: PLOT.bot, r: 24, fill: "#1D4ED8", "fill-opacity": "0" }, ui.dotsG);
+    ui.predHits.push(ph);
+
+    var pl = D41.svgEl("text", { "class": "val-lbl is-pred", x: XS[i], y: PLOT.bot, "text-anchor": "middle", "dominant-baseline": "central" }, ui.lblG);
+    ui.predLbls.push(pl);
+  }
+}
+
+function drawGrid(qId) {
+  if (lastGridQ === qId) { return; }
+  lastGridQ = qId;
+  ui.gridG.innerHTML = "";
+  var q = D41.DATA.questions[qId];
+  var i, v, y, t;
+  for (i = 0; i < q.ticks.length; i++) {
+    v = q.ticks[i];
+    y = valToY(qId, v);
+    D41.svgEl("line", {
+      x1: PLOT.left,
+      y1: y,
+      x2: PLOT.right,
+      y2: y,
+      stroke: i === 0 ? "#121417" : "#E2DDD3",
+      "stroke-width": i === 0 ? "1.5" : "1",
+      "stroke-dasharray": i === 0 ? "" : "4 4"
+    }, ui.gridG);
+    t = D41.svgEl("text", {
+      "class": "d41-micro tnum",
+      x: PLOT.left - 12,
+      y: y,
+      "text-anchor": "end",
+      "dominant-baseline": "central",
+      fill: "#4A4F57"
+    }, ui.gridG);
+    t.textContent = qId === "gpa" ? v.toFixed(1) : String(v);
+  }
+}
+
+function fmtPred(qId, v) {
+  return qId === "gpa" ? v.toFixed(2) : String(Math.round(v));
+}
+
+function fmtAct(qId, v) {
+  return qId === "gpa" ? v.toFixed(2) : v.toFixed(1);
+}
+
+function renderPresets() {
+  var box = document.getElementById("preset-group");
+  var q = D41.DATA.questions[S.q];
+  var pred = curPred();
+  box.innerHTML = "";
+  q.presets.forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "preset-btn";
+    b.setAttribute("data-preset", p.id);
+    b.textContent = p.label;
+    var same = p.vals.every(function (v, idx) { return Math.abs(v - pred[idx]) < 0.001; });
+    if (same && curTouched()) { b.className += " is-on"; }
+    box.appendChild(b);
+  });
+}
+
+function render(animateReveal) {
+  var q = D41.DATA.questions[S.q];
+  var pred = curPred();
+  var rev = curRev();
+  var m = D41.calcMetrics(S.q, pred);
+  var i, yp, ya, lp, ptsP = [], ptsA = [], polyPts = [];
+
+  drawGrid(S.q);
+  renderPresets();
+
+  var tabs = document.querySelectorAll(".q-tab");
+  for (i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle("is-on", tabs[i].getAttribute("data-q") === S.q);
+  }
+
+  for (i = 0; i < 4; i++) {
+    yp = valToY(S.q, pred[i]);
+    ya = valToY(S.q, q.actual[i]);
+    ptsP.push(XS[i] + "," + yp.toFixed(1));
+    ptsA.push(XS[i] + "," + ya.toFixed(1));
+
+    ui.predDots[i].setAttribute("cy", yp.toFixed(1));
+    ui.predHits[i].setAttribute("cy", yp.toFixed(1));
+    ui.actualDots[i].setAttribute("cy", ya.toFixed(1));
+    ui.actualDots[i].style.display = rev ? "" : "none";
+
+    lp = D41.placePairLabels(yp, ya, PLOT.safeTop, PLOT.safeBot, rev);
+    ui.predLbls[i].setAttribute("y", lp.lp.toFixed(1));
+    ui.predLbls[i].textContent = fmtPred(S.q, pred[i]);
+
+    if (rev) {
+      ui.actualLbls[i].style.display = "";
+      ui.actualLbls[i].setAttribute("y", lp.la.toFixed(1));
+      ui.actualLbls[i].textContent = fmtAct(S.q, q.actual[i]);
+    } else {
+      ui.actualLbls[i].style.display = "none";
+      ui.actualLbls[i].textContent = "";
+    }
+
+    document.getElementById("val-" + i).textContent = fmtPred(S.q, pred[i]);
+    var diffEl = document.getElementById("diff-" + i);
+    if (rev) {
+      diffEl.textContent = "실제 " + fmtAct(S.q, q.actual[i]) + " · " + D41.fmtSigned(m.diffs[i], q.digits);
+      diffEl.className = "step-diff tnum is-rev";
+    } else {
+      diffEl.textContent = "끌거나 눌러 조정";
+      diffEl.className = "step-diff tnum";
+    }
+  }
+
+  ui.predLine.setAttribute("points", ptsP.join(" "));
+  ui.predLine.setAttribute("stroke-dasharray", curTouched() ? "" : "8 5");
+  ui.actualLine.setAttribute("points", ptsA.join(" "));
+
+  for (i = 0; i < 4; i++) { polyPts.push(ptsP[i]); }
+  for (i = 3; i >= 0; i--) { polyPts.push(ptsA[i]); }
+  ui.gapPoly.setAttribute("points", polyPts.join(" "));
+
+  if (rev) {
+    if (animateReveal && !PH.still()) {
+      D41.setSvgClass(ui.actualLine, "svg-line-draw is-hidden");
+      D41.setSvgClass(ui.gapPoly, "gap-poly");
+      void ui.actualLine.getBoundingClientRect();
+      D41.setSvgClass(ui.actualLine, "svg-line-draw");
+      D41.setSvgClass(ui.gapPoly, "gap-poly is-on");
+    } else {
+      D41.setSvgClass(ui.actualLine, "svg-line-draw");
+      D41.setSvgClass(ui.gapPoly, "gap-poly is-on");
+    }
+  } else {
+    D41.setSvgClass(ui.actualLine, "svg-line-draw is-hidden");
+    D41.setSvgClass(ui.gapPoly, "gap-poly");
+  }
+
+  /* Legend & status */
+  var legPredLine = document.getElementById("leg-pred-line");
+  if (legPredLine) {
+    legPredLine.className = "leg-line is-pred" + (curTouched() ? " is-solid" : "");
+  }
+  var legActual = document.getElementById("leg-actual");
+  var legActualLine = document.getElementById("leg-actual-line");
+  var legActualTxt = document.getElementById("leg-actual-txt");
+  var statusEl = document.getElementById("chart-status");
+  if (rev) {
+    legActual.className = "leg-item leg-actual";
+    legActualLine.className = "leg-line is-actual";
+    legActualTxt.textContent = "212명 실제 설문";
+    statusEl.textContent = "실제 선 공개 완료";
+    statusEl.className = "is-rev";
+  } else {
+    legActual.className = "leg-item leg-wait";
+    legActualLine.className = "leg-line is-wait";
+    legActualTxt.textContent = "212명 실제선 (공개 전)";
+    statusEl.textContent = "점을 끌어 선을 그려 보세요";
+    statusEl.className = "";
+  }
+
+  /* Right panel */
+  var btnRev = document.getElementById("btn-reveal");
+  var hint = document.getElementById("reveal-hint");
+  var badge = document.getElementById("verdict-badge");
+  var l1 = document.getElementById("num-lbl-1");
+  var l2 = document.getElementById("num-lbl-2");
+  var out1 = document.getElementById("out-mae");
+  var out2 = document.getElementById("out-gap120");
+  var vText = document.getElementById("verdict-text");
+  var peersBtn = document.getElementById("btn-try-peers");
+  var saveNote = document.getElementById("save-note");
+
+  if (rev) {
+    btnRev.textContent = "예측 다시 수정하기";
+    btnRev.className = "is-rev";
+    hint.textContent = "점을 옮기면 오차가 바로 다시 계산됩니다.";
+    badge.textContent = m.badge;
+    badge.className = "badge " + (m.verdict === "hit" ? "badge-ok" : "badge-actual");
+    l1.textContent = "평균 오차 (MAE)";
+    l2.textContent = "120분 구간 빈틈";
+    out1.textContent = m.mae.toFixed(q.digits) + q.unit;
+    out1.className = "res-num-val tnum " + (m.verdict === "hit" ? "is-ok" : "is-actual");
+    out2.textContent = D41.fmtSigned(m.gap120, q.digits) + q.unit;
+    out2.className = "res-num-val tnum " + (m.verdict === "hit" ? "is-ok" : "is-actual");
+    vText.textContent = m.text;
+    peersBtn.classList.toggle("is-show", S.q === "gpa" && m.verdict === "hit");
+    saveNote.textContent = S.q === "gpa"
+      ? "보관 완료: 이 반의 학점 예측선이 파일과 6장에 남았습니다."
+      : "보관 완료: 둘째 물음(동기 수) 예측선도 이 장에 저장됐습니다.";
+  } else {
+    btnRev.textContent = "실제 212명 결과 공개하기";
+    btnRev.className = "";
+    hint.textContent = "네 점을 끌어 예측선을 맞춘 뒤 위 단추를 눌러 공개하세요.";
+    badge.textContent = "예측 입력 중";
+    badge.className = "badge badge-pred";
+    l1.textContent = "30→120 예측 낙폭";
+    l2.textContent = "120분 예측값";
+    out1.textContent = D41.fmtSigned(m.predSlope, q.digits) + q.unit;
+    out1.className = "res-num-val tnum";
+    out2.textContent = fmtPred(S.q, pred[3]) + q.unit;
+    out2.className = "res-num-val tnum";
+    vText.textContent = "212명 실제 설문선은 아직 가려져 있습니다. 강의실이 합의한 네 점을 맞춘 뒤 공개를 눌러 빈틈을 확인해 보세요.";
+    peersBtn.classList.remove("is-show");
+    saveNote.textContent = curTouched()
+      ? "보관 중: 조정한 예측선이 자동 저장되고 있습니다."
+      : "보관 상태: 점을 옮기면 자동 저장됩니다.";
+  }
+
+  var btnRst = document.getElementById("btn-reset");
+  if (S.armed === "reset") {
+    btnRst.textContent = "한 번 더 누르면 초기화";
+    btnRst.className = "is-armed";
+  } else {
+    btnRst.textContent = "처음으로";
+    btnRst.className = "";
+  }
+}
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  if (S.armed) {
+    S.armed = "";
+    render(false);
+  }
+}
+
+function setPointValue(idx, val, doSave) {
+  var q = D41.DATA.questions[S.q];
+  var v = S.q === "gpa" ? D41.round2(D41.clamp(val, q.min, q.max)) : Math.round(D41.clamp(val, q.min, q.max));
+  if (S.q === "gpa") {
+    S.predGpa[idx] = v;
+    S.touchedGpa = true;
+  } else {
+    S.predPeers[idx] = v;
+    S.touchedPeers = true;
+  }
+  if (doSave) { saveAll(); }
+  render(false);
+}
+
+function clientYToSvgY(clientY) {
+  var r = svg.getBoundingClientRect();
+  if (!r.height) { return PLOT.bot; }
+  return ((clientY - r.top) / r.height) * 356;
+}
+
+svg.addEventListener("pointerdown", function (e) {
+  var t = e.target;
+  if (!t || !t.hasAttribute("data-idx")) { return; }
+  disarm();
+  var idx = Number(t.getAttribute("data-idx"));
+  drag = { idx: idx, startY: e.clientY, captured: false, pointerId: e.pointerId, el: t };
+});
+
+svg.addEventListener("pointermove", function (e) {
+  if (!drag) { return; }
+  if (!drag.captured && Math.abs(e.clientY - drag.startY) > 4) {
+    drag.captured = true;
+    try { drag.el.setPointerCapture(e.pointerId); } catch (err) { }
+  }
+  if (drag.captured) {
+    setPointValue(drag.idx, yToVal(S.q, clientYToSvgY(e.clientY)), false);
+  }
+});
+
+function endDrag(e) {
+  if (!drag) { return; }
+  var idx = drag.idx;
+  var sy = clientYToSvgY(e.clientY);
+  if (drag.captured) {
+    try { drag.el.releasePointerCapture(drag.pointerId); } catch (err) { }
+  }
+  drag = null;
+  setPointValue(idx, yToVal(S.q, sy), true);
+}
+
+window.addEventListener("pointerup", endDrag);
+window.addEventListener("pointercancel", function () { drag = null; });
+
+document.querySelector(".s2-tabs").addEventListener("click", function (e) {
+  var b = e.target.closest(".q-tab");
+  if (!b) { return; }
+  disarm();
+  S.q = b.getAttribute("data-q");
+  saveAll();
+  render(false);
+});
+
+document.getElementById("preset-group").addEventListener("click", function (e) {
+  var b = e.target.closest(".preset-btn");
+  if (!b) { return; }
+  disarm();
+  var id = b.getAttribute("data-preset");
+  var q = D41.DATA.questions[S.q];
+  var p = q.presets.filter(function (x) { return x.id === id; })[0];
+  if (!p) { return; }
+  if (S.q === "gpa") {
+    S.predGpa = p.vals.slice();
+    S.touchedGpa = true;
+  } else {
+    S.predPeers = p.vals.slice();
+    S.touchedPeers = true;
+  }
+  saveAll();
+  render(false);
+});
+
+document.querySelector(".step-row").addEventListener("click", function (e) {
+  var b = e.target.closest(".step-btn");
+  if (!b) { return; }
+  disarm();
+  var idx = Number(b.getAttribute("data-idx"));
+  var dir = Number(b.getAttribute("data-dir"));
+  var q = D41.DATA.questions[S.q];
+  var cur = curPred()[idx];
+  setPointValue(idx, cur + dir * q.btnStep, true);
+});
+
+document.getElementById("btn-reveal").addEventListener("click", function () {
+  disarm();
+  var nowRev;
+  if (S.q === "gpa") {
+    S.revGpa = !S.revGpa;
+    S.touchedGpa = true;
+    nowRev = S.revGpa;
+  } else {
+    S.revPeers = !S.revPeers;
+    S.touchedPeers = true;
+    nowRev = S.revPeers;
+  }
+  saveAll();
+  render(nowRev);
+});
+
+document.getElementById("btn-try-peers").addEventListener("click", function () {
+  disarm();
+  S.q = "peers";
+  saveAll();
+  render(false);
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  if (S.armed === "reset") {
+    if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+    S.armed = "";
+    if (S.q === "gpa") {
+      S.predGpa = [3.50, 3.50, 3.50, 3.50];
+      S.revGpa = false;
+      S.touchedGpa = false;
+      D41.shDel("pred");
+    } else {
+      S.predPeers = [12, 12, 12, 12];
+      S.revPeers = false;
+      S.touchedPeers = false;
+    }
+    saveAll();
+    render(false);
+  } else {
+    S.armed = "reset";
+    render(false);
+    if (!PH.still()) {
+      armTimer = PH.wait(4000, disarm);
+    }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  var id = e.target && e.target.id;
+  if (id === "ihCmd" || id === "ihShow" || id === "ihHide") { return; }
+  if (S.armed && (!e.target.closest || !e.target.closest("#btn-reset"))) {
+    disarm();
+  }
+});
+
+PH.onShow(function () {
+  render(curRev());
+});
+
+PH.onHide(function () {
+  drag = null;
+  disarm();
+});
+
+D41.probe = function () {
+  var q = D41.DATA.questions[S.q];
+  var pred = curPred();
+  var rev = curRev();
+  var m = D41.calcMetrics(S.q, pred);
+  var pStr = pred.map(function (v) { return fmtPred(S.q, v); }).join(",");
+  var mStr = m.mae.toFixed(q.digits);
+  return "q=" + S.q + ";rev=" + (rev ? 1 : 0) + ";pred=" + pStr + ";mae=" + mStr + ";verdict=" + m.verdict;
+};
+
+D41.zero = function () {
+  S = freshState();
+  PH.keep("s2", null);
+  D41.shDel("pred");
+  render(false);
+};
+
+D41.setCustom = function (qId, vals, rev) {
+  S.q = qId;
+  if (qId === "gpa") {
+    S.predGpa = vals.slice();
+    S.revGpa = !!rev;
+    S.touchedGpa = true;
+  } else {
+    S.predPeers = vals.slice();
+    S.revPeers = !!rev;
+    S.touchedPeers = true;
+  }
+  render(false);
+};
+
+D41.checkAllOverlap = function () {
+  var snap = JSON.stringify(S);
+  var cases = [
+    ["gpa", [3.75, 3.70, 3.70, 3.65], true],
+    ["gpa", [3.74, 3.71, 3.68, 3.65], true],
+    ["gpa", [4.50, 2.00, 4.50, 2.00], true],
+    ["gpa", [4.50, 4.50, 4.50, 4.50], true],
+    ["gpa", [2.00, 2.00, 2.00, 2.00], true],
+    ["peers", [16, 15, 14, 12], true],
+    ["peers", [24, 0, 24, 0], true]
+  ];
+  var total = 0;
+  cases.forEach(function (c) {
+    D41.setCustom(c[0], c[1], c[2]);
+    total += D41.checkLabelOverlap("draw-svg");
+  });
+  S = JSON.parse(snap);
+  render(false);
+  return total;
+};
+
+buildSvg();
+render(false);
+</script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘 강당에서 나온 정류장별 의견이 그대로 회의록에 남습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s8-top {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .s8-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .st-pill {
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: var(--t-sign);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .st-pill.is-bad {
+    background: var(--t-bad-bg);
+    color: var(--t-bad-ink);
+    border: 2px solid var(--t-bad);
+  }
+  .s8-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .s8-filters .t-chip {
+    padding: 6px 10px;
+  }
+  #m-close {
+    height: 44px;
+    padding: 0 14px;
+  }
+  #m-close.is-locked {
+    background: var(--t-good);
+    border-color: var(--t-good);
+    color: #FFFFFF;
+  }
+  .s8-body {
+    display: flex;
+    gap: 20px;
+    height: 544px;
+  }
+  .s8-left {
+    width: 760px;
+    height: 544px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .s8-tbl th { padding: 8px 6px; text-align: center; }
+  .s8-tbl th.col-st { text-align: left; }
+  .s8-tbl td { padding: 11px 6px; text-align: center; }
+  .s8-tbl td.col-st { text-align: left; font-weight: 800; width: 224px; }
+  .s8-tbl td.col-v { width: 108px; }
+  .s8-tbl td.col-n { width: 68px; font-variant-numeric: tabular-nums; }
+  .s8-tbl td.col-sum { width: 76px; font-weight: 800; color: var(--t-sign); font-variant-numeric: tabular-nums; }
+  .mini-v {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .mini-v.is-worse { background: var(--t-bad-bg); color: var(--t-bad-ink); }
+  .mini-v.is-better { background: var(--t-good-bg); color: var(--t-good-ink); }
+  .mini-v.is-same { background: var(--t-info-bg); color: var(--t-info-ink); }
+  #m-empty {
+    margin: auto 16px;
+    padding: 28px 24px;
+    background: var(--t-surface2);
+    border: 2px dashed var(--t-line);
+    border-radius: 6px;
+    font-size: 20px;
+    color: var(--t-ink2);
+    line-height: 1.55;
+    text-align: center;
+  }
+  #m-more {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--t-line);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--t-info-ink);
+    text-align: right;
+  }
+  .s8-right {
+    width: 436px;
+    height: 544px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .s8-bars-card {
+    height: 236px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s8-bars-card h2 {
+    margin: 0 0 12px;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--t-sign);
+  }
+  .type-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tb-row {
+    display: grid;
+    grid-template-columns: 104px 1fr 66px;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+  }
+  .tb-lbl { font-size: 18px; font-weight: 700; color: var(--t-ink); }
+  .tb-trk {
+    height: 22px;
+    background: var(--t-surface2);
+    border: 1px solid var(--t-line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .tb-fil {
+    height: 100%;
+    background: var(--r-trunk);
+  }
+  .tb-cnt {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--t-sign);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .s8-memo {
+    height: 294px;
+    background: var(--t-warn-bg);
+    border: 2px solid var(--t-warn);
+    border-radius: 6px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s8-memo h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--t-warn-ink);
+  }
+  .memo-slot {
+    margin: 0;
+    padding: 10px 12px;
+    background: #FFFFFF;
+    border: 1px solid #D9B370;
+    border-radius: 4px;
+    font-size: 18px;
+    color: var(--t-ink);
+    line-height: 1.38;
+  }
+</style>
+</head>
+<body>
+  <header class="t-head">
+    <span class="t-step-badge">08/09</span>
+    <h1>오늘 강당에서 나온 정류장별 의견이 그대로 회의록에 남습니다</h1>
+    <span class="t-head-meta">솔마루동 주민설명회</span>
+  </header>
+  <div class="t-stripe" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>
+
+  <main class="t-main">
+    <div class="s8-top">
+      <div class="s8-stats">
+        <span id="m-total" class="st-pill">총 접수 0건</span>
+        <span id="m-stops" class="st-pill">정류장 0곳</span>
+        <span id="m-worse-cnt" class="st-pill is-bad">불편 6곳 중 0곳</span>
+      </div>
+      <div class="s8-filters" id="m-filters">
+        <button type="button" class="t-chip m-filter is-on" data-type="all">전체</button>
+        <button type="button" class="t-chip m-filter" data-type="headway">배차</button>
+        <button type="button" class="t-chip m-filter" data-type="transfer">환승</button>
+        <button type="button" class="t-chip m-filter" data-type="location">위치</button>
+        <button type="button" class="t-chip m-filter" data-type="other">그 밖</button>
+      </div>
+      <button type="button" id="m-close" class="t-btn is-primary" disabled>회의록으로 확정</button>
+    </div>
+
+    <div class="s8-body">
+      <section class="s8-left board">
+        <table id="m-table" class="t-table s8-tbl">
+          <thead>
+            <tr>
+              <th class="col-st">정류장</th>
+              <th>판정</th>
+              <th>배차</th>
+              <th>환승</th>
+              <th>위치</th>
+              <th>그 밖</th>
+              <th>합계</th>
+            </tr>
+          </thead>
+          <tbody id="m-tbody"></tbody>
+        </table>
+        <div id="m-empty">
+          아직 접수된 의견이 없습니다.<br>
+          4장(내 정류장은) 또는 5장(나빠지는 여섯 곳)에서 의견 유형 단추를 누르면 이 표에 자동으로 모입니다.
+        </div>
+        <div id="m-more" style="display:none"></div>
+      </section>
+
+      <aside class="s8-right">
+        <div class="s8-bars-card board">
+          <h2>의견 유형별 집계</h2>
+          <div id="type-bars" class="type-bars"></div>
+        </div>
+
+        <!-- Static HTML memo slots for Pencil edit tool (NEVER overwritten by render()) -->
+        <div class="s8-memo">
+          <h2>현장 추가 메모 (연필 도구로 직접 기입)</h2>
+          <p class="memo-slot">메모 1: 29번 약수터입구 오전 DRT 시각 조정</p>
+          <p class="memo-slot">메모 2: 35번 은행나무삼거리 조명 보강</p>
+          <p class="memo-slot">메모 3: 쇼 종료 전 연필로 현장 문구 기입</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  filter: "all",
+  closed: Number(PH.kept("closed", 0)) ? 1 : 0,
+  opinions: D81.pickNewestOpinions(PH.kept("opinions", null), D81.store.readOpinions())
+};
+
+function getRows() {
+  var rows = [];
+  var items = S.opinions.items || {};
+  Object.keys(items).forEach(function (id) {
+    var st = D81.stopById(id);
+    if (!st) { return; }
+    var r = items[id];
+    var sum = (r.headway || 0) + (r.transfer || 0) + (r.location || 0) + (r.other || 0);
+    if (sum <= 0) { return; }
+    if (S.filter !== "all" && !(r[S.filter] > 0)) { return; }
+    rows.push({ st: st, r: r, sum: sum });
+  });
+  rows.sort(function (a, b) {
+    var av = S.filter === "all" ? a.sum : (a.r[S.filter] || 0);
+    var bv = S.filter === "all" ? b.sum : (b.r[S.filter] || 0);
+    if (bv !== av) { return bv - av; }
+    return a.st.id < b.st.id ? -1 : 1;
+  });
+  return rows;
+}
+
+function render() {
+  var tot = D81.totalOpinions(S.opinions);
+  var stCnt = D81.opinionStopCount(S.opinions);
+  var wCnt = 0;
+  D81.DATA.worseIds.forEach(function (id) {
+    if (D81.stopOpinionCount(id, S.opinions) > 0) { wCnt++; }
+  });
+
+  document.getElementById("m-total").textContent = "총 접수 " + tot + "건";
+  document.getElementById("m-stops").textContent = "정류장 " + stCnt + "곳";
+  document.getElementById("m-worse-cnt").textContent = "불편 6곳 중 " + wCnt + "곳";
+
+  var fs = document.querySelectorAll(".m-filter");
+  var i;
+  for (i = 0; i < fs.length; i++) {
+    PH.toggle(fs[i], "is-on", fs[i].getAttribute("data-type") === S.filter);
+  }
+
+  var clBtn = document.getElementById("m-close");
+  clBtn.disabled = (tot === 0 && S.closed === 0);
+  if (S.closed === 1) {
+    clBtn.textContent = "확정됨 · 해제";
+    PH.add(clBtn, "is-locked");
+  } else {
+    clBtn.textContent = "회의록으로 확정";
+    PH.remove(clBtn, "is-locked");
+  }
+
+  var rows = getRows();
+  var tbl = document.getElementById("m-table");
+  var emp = document.getElementById("m-empty");
+  var more = document.getElementById("m-more");
+  var tbody = document.getElementById("m-tbody");
+
+  if (rows.length === 0) {
+    tbl.style.display = "none";
+    emp.style.display = "";
+    more.style.display = "none";
+    if (tot > 0) {
+      emp.textContent = "선택한 유형으로 접수된 정류장이 없습니다. '전체'를 눌러 확인하세요.";
+    } else {
+      emp.innerHTML = "아직 접수된 의견이 없습니다.<br>4장(내 정류장은) 또는 5장(나빠지는 여섯 곳)에서 의견 유형 단추를 누르면 이 표에 자동으로 모입니다.";
+    }
+  } else {
+    tbl.style.display = "";
+    emp.style.display = "none";
+    var show = rows.slice(0, 8);
+    var html = "";
+    show.forEach(function (item) {
+      var st = item.st, r = item.r;
+      var vLbl = st.verdict === "worse" ? "불편" : (st.verdict === "better" ? "개선" : "유지");
+      html += '<tr>' +
+        '<td class="col-st no-clip">' + st.id + ' ' + st.name + '</td>' +
+        '<td class="col-v"><span class="mini-v is-' + st.verdict + '">' + vLbl + '</span></td>' +
+        '<td class="col-n">' + (r.headway || 0) + '</td>' +
+        '<td class="col-n">' + (r.transfer || 0) + '</td>' +
+        '<td class="col-n">' + (r.location || 0) + '</td>' +
+        '<td class="col-n">' + (r.other || 0) + '</td>' +
+        '<td class="col-sum">' + item.sum + '건</td>' +
+      '</tr>';
+    });
+    tbody.innerHTML = html;
+    if (rows.length > 8) {
+      more.style.display = "";
+      more.textContent = "상위 8곳 표시 · 외 " + (rows.length - 8) + "개 정류장 더 있음";
+    } else {
+      more.style.display = "none";
+    }
+  }
+
+  /* Type aggregation bars */
+  var totals = { headway: 0, transfer: 0, location: 0, other: 0 };
+  var items = S.opinions.items || {};
+  Object.keys(items).forEach(function (id) {
+    var r = items[id];
+    totals.headway += (r.headway || 0);
+    totals.transfer += (r.transfer || 0);
+    totals.location += (r.location || 0);
+    totals.other += (r.other || 0);
+  });
+  var maxT = Math.max(1, totals.headway, totals.transfer, totals.location, totals.other);
+  var bHtml = "";
+  D81.DATA.opinionTypes.forEach(function (tp) {
+    var v = totals[tp.id];
+    var pct = tot > 0 ? Math.round((v / maxT) * 100) : 0;
+    var barColor = tp.id === "transfer" ? "#B91C1C" : (tp.id === "headway" ? "#1558B0" : "#147A4B");
+    bHtml += '<div class="tb-row">' +
+      '<span class="tb-lbl">' + tp.label + '</span>' +
+      '<div class="tb-trk"><div class="tb-fil" style="width:' + pct + '%;background:' + barColor + '"></div></div>' +
+      '<span class="tb-cnt">' + v + '건</span>' +
+    '</div>';
+  });
+  document.getElementById("type-bars").innerHTML = bHtml;
+}
+
+D81.refresh = function (rec) {
+  if (S.closed === 1) { return; }
+  var nextRec;
+  if (rec) {
+    nextRec = D81.cloneOpinions(rec);
+  } else {
+    nextRec = D81.pickNewestOpinions(PH.kept("opinions", null), D81.store.readOpinions());
+  }
+  S.opinions = nextRec;
+  if (nextRec.t > 0) {
+    PH.keep("opinions", nextRec);
+  }
+  render();
+};
+
+document.getElementById("m-filters").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest(".m-filter") : null;
+  if (!b) { return; }
+  S.filter = b.getAttribute("data-type");
+  render();
+});
+
+document.getElementById("m-close").addEventListener("click", function () {
+  if (S.closed === 0) {
+    if (D81.totalOpinions(S.opinions) === 0) { return; }
+    S.closed = 1;
+    PH.keep("closed", 1);
+    PH.keep("opinions", S.opinions);
+    render();
+  } else {
+    S.closed = 0;
+    PH.keep("closed", 0);
+    D81.refresh();
+  }
+});
+
+PH.onShow(function () {
+  D81.refresh();
+});
+
+D81.probe = function () {
+  return "total=" + D81.totalOpinions(S.opinions) + ";stops=" + D81.opinionStopCount(S.opinions) +
+    ";closed=" + S.closed + ";filter=" + S.filter + " err=" + window.__ihErr.length;
+};
+
+D81.zero = function () {
+  PH.keep("opinions", null);
+  PH.keep("closed", null);
+  D81.store.clearAll();
+  S.filter = "all";
+  S.closed = 0;
+  S.opinions = D81.emptyOpinions();
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

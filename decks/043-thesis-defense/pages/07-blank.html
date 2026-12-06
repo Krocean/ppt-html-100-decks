@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>분석 모형</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s7-eq {
+    border-top: 3px solid var(--s-ink); border-bottom: 2px solid var(--s-ink);
+    padding: 14px 18px 14px 20px; margin-bottom: 22px; height: 146px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s7-formula { font-size: 22px; font-weight: 700; color: var(--s-ink); letter-spacing: -0.01em; }
+  .s7-eq-note { font-size: 18px; color: var(--s-ink2); margin: 0; }
+
+  .s7-cols { display: flex; gap: 24px; height: 402px; }
+  .s7-col {
+    flex: 1; border-top: 3px solid var(--s-ink); border-bottom: 2px solid var(--s-ink);
+    padding: 16px 16px 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s7-col-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .s7-step { font-size: 28px; font-weight: 700; color: var(--s-ink); line-height: 1; }
+  .s7-col .spot-title { margin-bottom: 10px; }
+  .s7-list { margin: 0; padding-left: 20px; font-size: 18px; line-height: 1.55; color: var(--s-ink2); }
+  .s7-list li { margin-bottom: 8px; }
+  .s7-foot { border-top: 1px solid var(--s-rule); padding-top: 10px; font-size: 18px; font-weight: 700; color: var(--s-ink); }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div id="topbar"></div>
+  <h1 class="slide-h1">위계적 OLS 회귀와 부트스트랩(5,000회) 매개 분석으로 세 가설을 순차 검증했다</h1>
+
+  <div class="stage">
+    <div class="spot-box is-tinted s7-eq" data-spot-box="s07-1">
+      <div class="spot-head" style="margin-bottom:4px;">
+        <div class="spot-title">분석 회귀식 및 중심화 기준</div>
+        <div class="spot-actions">
+          <span class="spot-badges"></span>
+          <button type="button" class="spot-btn" data-spot="s07-1">+ 지적 찍기</button>
+        </div>
+      </div>
+      <div class="s7-formula num">Y = β0 + β1(배속) + β2(과목유형) + β3(배속 × 과목유형) + γ'C + ε</div>
+      <p class="s7-eq-note num">연속 배속은 +0.5배속 단위로 중심화했으며, 4구간 더미 모형(기준 1.0x)으로 비선형 낙폭을 함께 확인했습니다.</p>
+    </div>
+
+    <div class="s7-cols">
+      <div class="spot-box s7-col" data-spot-box="s07-2">
+        <div>
+          <div class="s7-col-top">
+            <div class="s7-step num">01</div>
+            <div class="spot-actions">
+              <span class="spot-badges"></span>
+              <button type="button" class="spot-btn" data-spot="s07-2">+ 지적 찍기</button>
+            </div>
+          </div>
+          <div class="spot-title">1단계 · 주효과 및 구간 비교</div>
+          <ul class="s7-list">
+            <li>통제변수 3종(사전 성취·시청 완료율·주간 학습시간) 먼저 투입</li>
+            <li>연속 배속(+0.5x) 선형 기울기와 4구간 더미(1.0x 기준) 병행 추정</li>
+            <li>쌍별 사후 비교에 Bonferroni 다중비교 보정 적용</li>
+          </ul>
+        </div>
+        <div class="s7-foot num">검증 대상: H1 · 최대 VIF 1.42</div>
+      </div>
+
+      <div class="spot-box s7-col" data-spot-box="s07-3">
+        <div>
+          <div class="s7-col-top">
+            <div class="s7-step num">02</div>
+            <div class="spot-actions">
+              <span class="spot-badges"></span>
+              <button type="button" class="spot-btn" data-spot="s07-3">+ 지적 찍기</button>
+            </div>
+          </div>
+          <div class="spot-title">2단계 · 과목 유형 조절 검증</div>
+          <ul class="s7-list">
+            <li>개념·풀이형 더미(W=1)와 배속×유형 상호작용항(β3) 추가</li>
+            <li>설명력 증가(ΔR²)와 두 과목 유형별 단순 기울기 별도 검정</li>
+            <li>6개 개별 강좌 기울기로 특정 강좌 편중 여부 점검</li>
+          </ul>
+        </div>
+        <div class="s7-foot num">검증 대상: H2 · R² .384 → .419</div>
+      </div>
+
+      <div class="spot-box s7-col" data-spot-box="s07-4">
+        <div>
+          <div class="s7-col-top">
+            <div class="s7-step num">03</div>
+            <div class="spot-actions">
+              <span class="spot-badges"></span>
+              <button type="button" class="spot-btn" data-spot="s07-4">+ 지적 찍기</button>
+            </div>
+          </div>
+          <div class="spot-title">3단계 · 매개 및 강건성 점검</div>
+          <ul class="s7-list">
+            <li>배속 → 다시 보기(M) → 성취도 간접효과(a×b) 추정</li>
+            <li>5,000회 비모수 부트스트랩 95% 신뢰구간(0 미포함 여부)</li>
+            <li>극단치·저완료자 제외, 강좌 고정효과, IPW 가중 4종 점검</li>
+          </ul>
+        </div>
+        <div class="s7-foot num">검증 대상: H3 · 민감도 4종</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D43.init({ slide: 7, section: "분석 모형" });
+</script>
+</body>
+</html>

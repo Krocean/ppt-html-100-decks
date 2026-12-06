@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>옮겨 달라는 말이 곧 다음 발언입니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-actions {
+    position: absolute;
+    right: 48px;
+    top: 48px;
+    display: flex;
+    gap: 10px;
+  }
+
+  /* 왼쪽 기준 단 */
+  .ref-panel {
+    position: absolute;
+    left: 48px;
+    top: 106px;
+    width: 308px;
+    height: 558px;
+    background: var(--d-tint);
+    border: 1px solid var(--d-line);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ref-head {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    line-height: 26px;
+  }
+
+  .ref-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .ref-tab {
+    position: relative;
+    height: 36px;
+    border: 1px solid var(--d-line);
+    border-radius: 3px;
+    background: var(--d-surface);
+    color: var(--d-ink);
+    font-family: var(--d-sans);
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .ref-tab:hover { border-color: var(--d-ink); }
+  .ref-tab.is-on {
+    background: var(--d-ink);
+    color: var(--d-bg);
+    border-color: var(--d-ink);
+  }
+
+  .ref-tab.is-marked::after {
+    content: "";
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--d-left);
+  }
+
+  .ref-tab.is-on.is-marked::after {
+    background: #F5C396;
+  }
+
+  .ref-quote {
+    margin-top: 10px;
+    height: 224px;
+    padding: 12px 14px;
+    background: var(--d-surface);
+    border: 1px solid var(--d-line-soft);
+    border-left: 3px solid var(--d-left);
+    overflow: hidden;
+  }
+
+  .ref-meta {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--d-left);
+    line-height: 1.3;
+  }
+
+  .ref-text {
+    margin-top: 8px;
+    font-family: var(--d-serif);
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--d-ink);
+  }
+
+  .last-move {
+    margin-top: 10px;
+    height: 172px;
+    padding: 12px 14px;
+    background: var(--d-surface);
+    border: 1px solid var(--d-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .last-move-h {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-left);
+    line-height: 1.25;
+  }
+
+  .last-move-body {
+    font-size: 18px;
+    line-height: 1.44;
+    color: var(--d-ink2);
+  }
+
+  .last-move-path {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .last-move-q {
+    margin-top: 4px;
+    font-size: 18px;
+    color: var(--d-ink2);
+  }
+
+  .last-move-ask {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-left);
+  }
+
+  /* 오른쪽 펼침면 보드 (856 x 558, 내부 854 x 556) */
+  .debate-board {
+    position: absolute;
+    left: 376px;
+    top: 106px;
+    width: 856px;
+    height: 558px;
+    background: var(--d-surface);
+    border: 1px solid var(--d-line);
+  }
+
+  .board-head {
+    position: relative;
+    height: 44px;
+    border-bottom: 1px solid var(--d-line);
+    background: var(--d-bg);
+  }
+
+  .bh-side {
+    position: absolute;
+    top: 0;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .bh-left { left: 0; width: 405px; color: var(--d-left); }
+  .bh-right { left: 449px; width: 405px; color: var(--d-right); }
+
+  .bh-gutter {
+    position: absolute;
+    left: 405px;
+    top: 0;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .bh-gutter span {
+    position: relative;
+    z-index: 2;
+    background: var(--d-bg);
+    padding: 1px 2px;
+  }
+
+  .scale-bar {
+    position: relative;
+    height: 26px;
+    border-bottom: 1px solid var(--d-line-soft);
+    background: var(--d-surface);
+  }
+
+  .scale-lbl {
+    position: absolute;
+    top: 4px;
+    width: 60px;
+    margin-left: -30px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scale-gutter {
+    position: absolute;
+    left: 405px;
+    top: 0;
+    width: 44px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .d-lanes {
+    position: relative;
+    width: 854px;
+    height: 400px;
+    overflow: hidden;
+  }
+
+  .lane-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50px;
+    border-bottom: 1px solid var(--d-line-soft);
+    pointer-events: none;
+  }
+
+  .lane-bg.is-hot {
+    background: #F4EDE0;
+  }
+
+  .lanes-gutter {
+    position: absolute;
+    left: 405px;
+    top: 0;
+    width: 44px;
+    height: 400px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .d-slot {
+    position: absolute;
+    width: 92px;
+    height: 46px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    z-index: 2;
+  }
+
+  .d-slot:hover {
+    background: rgba(29, 25, 22, 0.05);
+    border-color: var(--d-line);
+  }
+
+  .d-slot.is-target {
+    background: rgba(140, 59, 43, 0.09);
+    border-color: var(--d-left);
+  }
+
+  #trails-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 854px;
+    height: 400px;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .trail-line {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .trail-line.is-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: d67Draw 380ms cubic-bezier(.2, .7, .2, 1) backwards;
+  }
+
+  @keyframes d67Draw {
+    from { stroke-dashoffset: 1; }
+  }
+
+  .d-tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 88px;
+    height: 36px;
+    padding: 0 8px 0 11px;
+    border: 1px solid var(--d-line);
+    border-left: 4px solid var(--d-left);
+    border-radius: 3px;
+    background: var(--d-surface);
+    color: var(--d-ink);
+    font-family: var(--d-sans);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 34px;
+    text-align: center;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    z-index: 4;
+    transition: transform 220ms cubic-bezier(.2, .7, .2, 1), border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .d-tag.is-right { border-left-color: var(--d-right); }
+  .d-tag.is-crossed { border-left-color: var(--d-cross); background: var(--d-hi); }
+  .d-tag.is-sel {
+    border-color: var(--d-ink);
+    border-left-width: 5px;
+    z-index: 6;
+  }
+
+  .d-tag.is-dragging {
+    transition: none;
+    cursor: grabbing;
+    z-index: 8;
+    border-color: var(--d-ink);
+    background: var(--d-bg);
+  }
+
+  .board-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 86px;
+    padding: 8px 16px 6px;
+    background: var(--d-tint);
+    border-top: 1px solid var(--d-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .bf-row1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+  }
+
+  .bf-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bf-sel {
+    min-width: 136px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bf-btn {
+    height: 38px;
+    padding: 0 14px;
+  }
+
+  .bf-stats {
+    font-size: 18px;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bf-msg {
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--d-ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bf-msg.is-warn {
+    color: var(--d-left);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="d-slide">
+  <div class="d-top">
+    <span class="is-meta">한 쪽 건너 제4호 · 본 토론</span>
+    <span class="is-meta">05 / 06</span>
+  </div>
+
+  <h1 class="d-title">옮겨 달라는 말이 곧 다음 발언입니다</h1>
+
+  <div class="top-actions">
+    <button type="button" class="d-btn is-ghost" id="btn-undo">방금 이동 취소</button>
+    <button type="button" class="d-btn is-ghost" id="btn-reset-debate">토론 자취 비우기</button>
+  </div>
+
+  <aside class="ref-panel">
+    <div class="ref-head">토론 기준 · 뽑은 문장</div>
+    <div class="ref-tabs" id="ref-tabs"></div>
+    <div class="ref-quote" id="ref-quote">
+      <div class="ref-meta" id="ref-meta"></div>
+      <p class="ref-text" id="ref-text"></p>
+    </div>
+    <div class="last-move" id="last-move">
+      <div class="last-move-h">방금 옮긴 자리</div>
+      <div class="last-move-body" id="last-move-body"></div>
+    </div>
+  </aside>
+
+  <section class="debate-board" id="debate-board">
+    <div class="board-head">
+      <div class="bh-side bh-left"><span>← 버린 것이다</span><span class="d-num"><b id="d-left">4</b>명</span></div>
+      <div class="bh-gutter d-gutter"><span class="is-meta">중립</span></div>
+      <div class="bh-side bh-right"><span class="d-num"><b id="d-right">4</b>명</span><span>버린 것이 아니다 →</span></div>
+    </div>
+    <div class="scale-bar" id="scale-bar">
+      <div class="scale-gutter d-gutter"><span class="is-meta">×</span></div>
+    </div>
+    <div class="d-lanes" id="d-lanes">
+      <div class="lanes-gutter d-gutter" id="lanes-gutter"></div>
+      <svg id="trails-svg" viewBox="0 0 854 400" width="854" height="400"></svg>
+    </div>
+    <div class="board-foot">
+      <div class="bf-row1">
+        <div class="bf-ctrl">
+          <span class="bf-sel" id="d-sel-label">박도윤 (-2)</span>
+          <button type="button" class="d-btn is-ghost bf-btn" id="d-btn-left">◀ 한 칸</button>
+          <button type="button" class="d-btn is-ghost bf-btn" id="d-btn-right">▶ 한 칸</button>
+        </div>
+        <div class="bf-stats">옮김 <b id="d-moved">0</b>/8 · 선 넘음 <b id="d-crossed">0</b></div>
+      </div>
+      <div class="bf-msg" id="d-msg">이름표를 좌우로 끌거나, 고른 뒤 칸을 눌러 옮겨 주세요.</div>
+    </div>
+  </section>
+
+  <div class="d-folio">
+    <span class="is-meta">『겨울 정류장』 · 떠난 것은 버린 것인가</span>
+    <span class="is-meta">05 / 06 · 토론</span>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var COL_X = { "-4": 58, "-3": 154, "-2": 250, "-1": 346, "1": 508, "2": 604, "3": 700, "4": 796 };
+var GUTTER_L = 405, GUTTER_R = 449, LANE_H = 50, TAG_W = 88, TAG_H = 36;
+var DEFAULT_MSG = "이름표를 좌우로 끌거나, 고른 뒤 칸을 눌러 옮겨 주세요.";
+
+var S = D67.loadBest(false);
+S.sel = "m1";
+S.activeQuote = "q3";
+S.armed = "";
+S.msg = DEFAULT_MSG;
+S.msgWarn = false;
+S.justMovedId = "";
+
+var armTimer = 0;
+var drag = null;
+var suppressTagClick = null;
+var lanesEl = document.getElementById("d-lanes");
+var gutterEl = document.getElementById("lanes-gutter");
+var svgEl = document.getElementById("trails-svg");
+var tagEls = {};
+var laneBgs = {};
+var slotEls = [];
+
+function resolveAll(st) {
+  var i, id;
+  for (i = 0; i < D67.MEMBERS.length; i++) {
+    id = D67.MEMBERS[i].id;
+    if (!D67.isValidPos(st.init[id])) { st.init[id] = D67.MEMBERS[i].defaultInit; }
+    if (!D67.isValidPos(st.cur[id])) { st.cur[id] = st.init[id]; }
+  }
+}
+resolveAll(S);
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function buildStaticDOM() {
+  var tabs = document.getElementById("ref-tabs");
+  var scaleBar = document.getElementById("scale-bar");
+  var i, j, q, m, pos, btn, lbl, bg, slot, tag;
+
+  for (i = 0; i < D67.QUOTES.length; i++) {
+    q = D67.QUOTES[i];
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ref-tab";
+    btn.setAttribute("data-qid", q.id);
+    btn.textContent = q.num;
+    tabs.appendChild(btn);
+  }
+
+  for (i = 0; i < D67.SLOTS.length; i++) {
+    pos = D67.SLOTS[i];
+    lbl = document.createElement("span");
+    lbl.className = "scale-lbl is-meta";
+    lbl.style.left = COL_X[String(pos)] + "px";
+    lbl.textContent = D67.fmtPos(pos);
+    scaleBar.appendChild(lbl);
+  }
+
+  for (i = 0; i < D67.MEMBERS.length; i++) {
+    m = D67.MEMBERS[i];
+    bg = document.createElement("div");
+    bg.className = "lane-bg";
+    bg.style.top = (i * LANE_H) + "px";
+    lanesEl.insertBefore(bg, gutterEl);
+    laneBgs[m.id] = bg;
+
+    for (j = 0; j < D67.SLOTS.length; j++) {
+      pos = D67.SLOTS[j];
+      slot = document.createElement("button");
+      slot.type = "button";
+      slot.className = "d-slot";
+      slot.setAttribute("data-m", m.id);
+      slot.setAttribute("data-pos", String(pos));
+      slot.setAttribute("aria-label", m.name + " " + D67.fmtPos(pos) + " 칸");
+      slot.style.left = (COL_X[String(pos)] - 46) + "px";
+      slot.style.top = (i * LANE_H + 2) + "px";
+      lanesEl.insertBefore(slot, svgEl);
+      slotEls.push(slot);
+    }
+
+    tag = document.createElement("button");
+    tag.type = "button";
+    tag.className = "d-tag";
+    tag.setAttribute("data-id", m.id);
+    tag.textContent = m.name;
+    lanesEl.appendChild(tag);
+    tagEls[m.id] = tag;
+  }
+}
+
+function posFromLocalX(lx) {
+  if (lx >= GUTTER_L && lx <= GUTTER_R) { return 0; }
+  var best = 1, bestDist = 9999, i, pos, d;
+  for (i = 0; i < D67.SLOTS.length; i++) {
+    pos = D67.SLOTS[i];
+    d = Math.abs(lx - COL_X[String(pos)]);
+    if (d < bestDist) { bestDist = d; best = pos; }
+  }
+  return best;
+}
+
+function persist() {
+  var saved = D67.saveState({
+    v: 1,
+    t: S.t,
+    init: S.init,
+    cur: S.cur,
+    touched: S.touched,
+    moves: S.moves,
+    marks: S.marks,
+    quoteOfMonth: S.quoteOfMonth,
+    archived: S.archived
+  });
+  S.t = saved.t;
+}
+
+function moveMember(id, toPos) {
+  var m = D67.memberById(id);
+  if (!m) { return false; }
+  disarm();
+  if (toPos === 0 || !D67.isValidPos(toPos)) {
+    S.sel = id;
+    S.msg = "접힌 선에는 설 수 없습니다. 왼쪽이나 오른쪽 칸에 놓아 주세요.";
+    S.msgWarn = true;
+    S.justMovedId = "";
+    render();
+    return false;
+  }
+  var fromPos = S.cur[id];
+  S.sel = id;
+  if (fromPos === toPos) {
+    S.msg = DEFAULT_MSG;
+    S.msgWarn = false;
+    S.justMovedId = "";
+    render();
+    return true;
+  }
+  S.cur[id] = toPos;
+  S.touched[id] = true;
+  S.moves.push({
+    id: id,
+    from: fromPos,
+    to: toPos,
+    quoteId: S.activeQuote,
+    seq: S.moves.length + 1
+  });
+  S.justMovedId = id;
+  S.msg = m.name + " 님이 " + D67.fmtPos(fromPos) + "에서 " + D67.fmtPos(toPos) + " 칸으로 자리를 옮겼습니다.";
+  S.msgWarn = false;
+  persist();
+  render();
+  return true;
+}
+
+function undoMove() {
+  disarm();
+  if (!S.moves.length) { return; }
+  var last = S.moves.pop();
+  var i, still = false;
+  S.cur[last.id] = last.from;
+  for (i = 0; i < S.moves.length; i++) {
+    if (S.moves[i].id === last.id) { still = true; break; }
+  }
+  S.touched[last.id] = still;
+  S.sel = last.id;
+  S.justMovedId = "";
+  S.msg = D67.memberById(last.id).name + " 님의 방금 이동을 되돌렸습니다.";
+  S.msgWarn = false;
+  persist();
+  render();
+}
+
+function resetDebate() {
+  var i, id;
+  if (!S.moves.length && !S.armed) { return; }
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) {
+      armTimer = PH.wait(4000, disarm);
+    }
+    return;
+  }
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  S.armed = "";
+  for (i = 0; i < D67.MEMBERS.length; i++) {
+    id = D67.MEMBERS[i].id;
+    S.cur[id] = S.init[id];
+    S.touched[id] = false;
+  }
+  S.moves = [];
+  S.justMovedId = "";
+  S.msg = "토론 중 옮긴 자취를 모두 비우고 처음 자리로 돌아왔습니다.";
+  S.msgWarn = false;
+  persist();
+  render();
+}
+
+function renderTrails() {
+  while (svgEl.firstChild) { svgEl.removeChild(svgEl.firstChild); }
+  var i, j, m, a, b, y, x1, x2, col, p, dir, headX, pts, midX;
+  for (i = 0; i < D67.MEMBERS.length; i++) {
+    m = D67.MEMBERS[i];
+    a = S.init[m.id];
+    b = S.cur[m.id];
+    if (a === b) { continue; }
+    y = i * LANE_H + 25;
+    x1 = COL_X[String(a)];
+    x2 = COL_X[String(b)];
+    col = D67.crossed(a, b) ? "#8A5314" : (b < a ? "#8C3B2B" : "#234B5C");
+    dir = x2 > x1 ? 1 : -1;
+    headX = x2 - dir * 48;
+
+    p = PH.svg("path", {
+      "class": "trail-line" + (S.justMovedId === m.id ? " is-draw" : ""),
+      d: "M " + x1 + " " + y + " L " + x2 + " " + y,
+      stroke: col,
+      pathLength: "1"
+    }, svgEl);
+
+    if (Math.abs(x2 - x1) >= 60) {
+      pts = (headX - dir * 7) + "," + (y - 5) + " " + headX + "," + y + " " + (headX - dir * 7) + "," + (y + 5);
+      PH.svg("polyline", {
+        points: pts,
+        fill: "none",
+        stroke: col,
+        "stroke-width": "2.2",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      }, svgEl);
+    }
+
+    for (j = 0; j < S.moves.length; j++) {
+      if (S.moves[j].id === m.id && S.moves[j].to !== b && S.moves[j].to !== a) {
+        midX = COL_X[String(S.moves[j].to)];
+        PH.svg("circle", { cx: midX, cy: y, r: "3.5", fill: "#8C7F70" }, svgEl);
+      }
+    }
+
+    PH.svg("circle", {
+      cx: x1,
+      cy: y,
+      r: "6",
+      fill: "#FBF8F3",
+      stroke: "#524B42",
+      "stroke-width": "2"
+    }, svgEl);
+  }
+}
+
+function render() {
+  var q = D67.quoteById(S.activeQuote) || D67.QUOTES[2];
+  var pickNames = q.pickers.map(function (pid) { return D67.memberById(pid).name; }).join("·");
+  var tabs = document.querySelectorAll("#ref-tabs .ref-tab");
+  var i, tab, qid, m, tag, cx, cy, pos, sum, selM, selPos;
+
+  for (i = 0; i < tabs.length; i++) {
+    tab = tabs[i];
+    qid = tab.getAttribute("data-qid");
+    PH.toggle(tab, "is-on", qid === S.activeQuote);
+    PH.toggle(tab, "is-marked", S.marks.indexOf(qid) >= 0);
+  }
+
+  document.getElementById("ref-meta").textContent = q.page + " · " + pickNames;
+  document.getElementById("ref-text").textContent = "“" + q.text + "”";
+
+  var body = document.getElementById("last-move-body");
+  if (!S.moves.length) {
+    body.innerHTML = "누가 ‘저 좀 옮겨 주세요’ 하면 이름표를 끌어 옮기세요. 자취가 남아 다음 발언이 됩니다.";
+  } else {
+    var lm = S.moves[S.moves.length - 1];
+    var lmm = D67.memberById(lm.id);
+    var lmq = D67.quoteById(lm.quoteId) || q;
+    var dist = D67.steps(lm.from, lm.to);
+    var crossTxt = D67.crossed(lm.from, lm.to) ? ", 선 넘음" : "";
+    body.innerHTML =
+      '<div class="last-move-path">' + lmm.name + "  " + D67.fmtPos(lm.from) + " → " + D67.fmtPos(lm.to) + " (" + dist + "칸" + crossTxt + ")</div>" +
+      '<div class="last-move-q">기준: ' + lmq.num + "번 · " + lmq.page + "</div>" +
+      '<div class="last-move-ask">누구의 어떤 말이 나를 옮겼나요?</div>';
+  }
+
+  for (i = 0; i < D67.MEMBERS.length; i++) {
+    m = D67.MEMBERS[i];
+    pos = S.cur[m.id];
+    tag = tagEls[m.id];
+    cx = COL_X[String(pos)] - TAG_W / 2;
+    cy = i * LANE_H + Math.round((LANE_H - TAG_H) / 2);
+    if (!drag || !drag.active || drag.id !== m.id) {
+      tag.style.transform = "translate3d(" + cx + "px," + cy + "px,0)";
+    }
+    PH.toggle(tag, "is-right", pos > 0);
+    PH.toggle(tag, "is-crossed", D67.crossed(S.init[m.id], pos));
+    PH.toggle(tag, "is-sel", S.sel === m.id);
+    PH.toggle(laneBgs[m.id], "is-hot", S.sel === m.id);
+  }
+
+  renderTrails();
+
+  sum = D67.summarize(S);
+  document.getElementById("d-left").textContent = String(sum.leftCur);
+  document.getElementById("d-right").textContent = String(sum.rightCur);
+  document.getElementById("d-moved").textContent = String(sum.movedIds.length);
+  document.getElementById("d-crossed").textContent = String(sum.crossedIds.length);
+
+  selM = D67.memberById(S.sel) || D67.MEMBERS[1];
+  selPos = S.cur[selM.id];
+  document.getElementById("d-sel-label").textContent = selM.name + " (" + D67.fmtPos(selPos) + ")";
+  document.getElementById("d-btn-left").disabled = selPos <= -4;
+  document.getElementById("d-btn-right").disabled = selPos >= 4;
+
+  document.getElementById("btn-undo").disabled = S.moves.length === 0;
+  var resetBtn = document.getElementById("btn-reset-debate");
+  resetBtn.disabled = S.moves.length === 0 && !S.armed;
+  PH.toggle(resetBtn, "is-armed", S.armed === "reset");
+  resetBtn.textContent = S.armed === "reset" ? "한 번 더 누르면 비움" : "토론 자취 비우기";
+
+  var msgEl = document.getElementById("d-msg");
+  msgEl.textContent = S.msg;
+  PH.toggle(msgEl, "is-warn", S.msgWarn);
+}
+
+/* 이벤트 연결 */
+document.getElementById("ref-tabs").addEventListener("click", function (e) {
+  var b = e.target.closest(".ref-tab");
+  if (!b) { return; }
+  disarm();
+  S.activeQuote = b.getAttribute("data-qid");
+  S.justMovedId = "";
+  render();
+});
+
+document.getElementById("btn-undo").addEventListener("click", undoMove);
+document.getElementById("btn-reset-debate").addEventListener("click", resetDebate);
+
+document.getElementById("d-btn-left").addEventListener("click", function () {
+  var id = S.sel || "m2";
+  moveMember(id, D67.stepPos(S.cur[id], -1));
+});
+
+document.getElementById("d-btn-right").addEventListener("click", function () {
+  var id = S.sel || "m2";
+  moveMember(id, D67.stepPos(S.cur[id], 1));
+});
+
+lanesEl.addEventListener("click", function (e) {
+  var slot = e.target.closest(".d-slot");
+  if (slot) {
+    suppressTagClick = null;
+    var mid = slot.getAttribute("data-m");
+    var pos = Number(slot.getAttribute("data-pos"));
+    moveMember(mid, pos);
+    return;
+  }
+  var tag = e.target.closest(".d-tag");
+  if (tag) {
+    if (suppressTagClick === tag) {
+      suppressTagClick = null;
+      return;
+    }
+    suppressTagClick = null;
+    disarm();
+    S.sel = tag.getAttribute("data-id");
+    S.justMovedId = "";
+    render();
+  }
+});
+
+/* 포인터 끌기: pointerdown에서 setPointerCapture를 걸지 않고 4px 초과 이동 시에만 건다 */
+lanesEl.addEventListener("pointerdown", function (e) {
+  suppressTagClick = null;
+  var tag = e.target.closest(".d-tag");
+  if (!tag || e.button !== 0) { return; }
+  var id = tag.getAttribute("data-id");
+  var m = D67.memberById(id);
+  var rect = lanesEl.getBoundingClientRect();
+  drag = {
+    id: id,
+    lane: m.lane,
+    el: tag,
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    boardLeft: rect.left,
+    active: false,
+    lastTarget: null
+  };
+});
+
+document.addEventListener("pointermove", function (e) {
+  if (!drag) { return; }
+  var dx = e.clientX - drag.startX;
+  var dy = e.clientY - drag.startY;
+  if (!drag.active) {
+    if (Math.hypot(dx, dy) <= 4) { return; }
+    drag.active = true;
+    try { drag.el.setPointerCapture(drag.pointerId); } catch (err) { }
+    PH.add(drag.el, "is-dragging");
+    S.sel = drag.id;
+    PH.add(laneBgs[drag.id], "is-hot");
+  }
+  var lx = Math.max(44, Math.min(810, e.clientX - drag.boardLeft));
+  var cy = drag.lane * LANE_H + Math.round((LANE_H - TAG_H) / 2);
+  drag.el.style.transform = "translate3d(" + Math.round(lx - TAG_W / 2) + "px," + cy + "px,0) scale(1.04)";
+  var cand = posFromLocalX(lx);
+  PH.toggle(gutterEl, "is-warn", cand === 0);
+  if (drag.lastTarget) { PH.remove(drag.lastTarget, "is-target"); drag.lastTarget = null; }
+  if (cand !== 0) {
+    var target = lanesEl.querySelector('.d-slot[data-m="' + drag.id + '"][data-pos="' + cand + '"]');
+    if (target) { PH.add(target, "is-target"); drag.lastTarget = target; }
+  }
+});
+
+function finishDrag(e) {
+  if (!drag) { return; }
+  var d = drag;
+  drag = null;
+  PH.remove(gutterEl, "is-warn");
+  if (d.lastTarget) { PH.remove(d.lastTarget, "is-target"); }
+  PH.remove(d.el, "is-dragging");
+  if (!d.active) {
+    disarm();
+    S.sel = d.id;
+    S.justMovedId = "";
+    render();
+    return;
+  }
+  try { d.el.releasePointerCapture(d.pointerId); } catch (err) { }
+  suppressTagClick = d.el;
+  var lx = e.clientX - d.boardLeft;
+  var targetPos = posFromLocalX(lx);
+  moveMember(d.id, targetPos);
+}
+
+document.addEventListener("pointerup", finishDrag);
+document.addEventListener("pointercancel", function () {
+  if (!drag) { return; }
+  var d = drag;
+  drag = null;
+  PH.remove(gutterEl, "is-warn");
+  if (d.lastTarget) { PH.remove(d.lastTarget, "is-target"); }
+  PH.remove(d.el, "is-dragging");
+  render();
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && !e.target.closest("#btn-reset-debate")) { disarm(); }
+});
+
+/* 확인 식·보기용 사본 도우미 */
+D67.moveMember = moveMember;
+D67.applyInitUpdate = function (initMap) {
+  var id;
+  for (id in initMap) {
+    if (initMap.hasOwnProperty(id) && D67.isValidPos(initMap[id])) {
+      S.init[id] = initMap[id];
+      if (!S.touched[id]) { S.cur[id] = initMap[id]; }
+    }
+  }
+  persist();
+  render();
+};
+D67.stackAllCur = function (pos) {
+  var i, id;
+  if (!D67.isValidPos(pos)) { return; }
+  for (i = 0; i < D67.MEMBERS.length; i++) {
+    id = D67.MEMBERS[i].id;
+    if (S.cur[id] !== pos) {
+      S.moves.push({ id: id, from: S.cur[id], to: pos, quoteId: S.activeQuote, seq: S.moves.length + 1 });
+      S.cur[id] = pos;
+      S.touched[id] = true;
+    }
+  }
+  S.justMovedId = "";
+  persist();
+  render();
+};
+
+D67._onZero = function () {
+  var fresh = D67.defaultState();
+  S.t = fresh.t;
+  S.init = fresh.init;
+  S.cur = fresh.cur;
+  S.touched = fresh.touched;
+  S.moves = fresh.moves;
+  S.marks = fresh.marks;
+  S.quoteOfMonth = fresh.quoteOfMonth;
+  S.archived = fresh.archived;
+  S.sel = "m1";
+  S.activeQuote = "q3";
+  S.armed = "";
+  S.msg = DEFAULT_MSG;
+  S.msgWarn = false;
+  S.justMovedId = "";
+  render();
+};
+
+D67._onInject = function (st) {
+  resolveAll(st);
+  S.t = st.t;
+  S.init = st.init;
+  S.cur = st.cur;
+  S.touched = st.touched;
+  S.moves = st.moves;
+  S.marks = st.marks;
+  S.quoteOfMonth = st.quoteOfMonth;
+  S.archived = st.archived;
+  S.justMovedId = "";
+  S.armed = "";
+  render();
+};
+
+PH.onShow(function () {
+  var best = D67.loadBest(false);
+  resolveAll(best);
+  S.t = best.t;
+  S.init = best.init;
+  S.cur = best.cur;
+  S.touched = best.touched;
+  S.moves = best.moves;
+  S.marks = best.marks;
+  S.quoteOfMonth = best.quoteOfMonth;
+  S.archived = best.archived;
+  S.justMovedId = "";
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+buildStaticDOM();
+render();
+</script>
+</body>
+</html>

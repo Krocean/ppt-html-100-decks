@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free" data-table="1" data-focus="">
+<head>
+<meta charset="utf-8">
+<title>3. 테이블 인사</title>
+<link rel="stylesheet" href="../shared/theme-wedding.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../shared/wedding.css">
+<style>
+  /* ---------- 2-column layout (L 250 | gap 30 | R 920 = 1200) ---------- */
+  .s3-grid {
+    display: grid;
+    grid-template-columns: 250px 920px;
+    gap: 30px;
+    height: 100%;
+  }
+
+  /* ---------- Left: table buttons + legend + greeted counter ---------- */
+  .s3-left {
+    display: flex;
+    flex-direction: column;
+    height: 584px;
+  }
+
+  .s3-tbl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+
+  .tbl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 52px;
+    padding: 0 14px;
+    border: 1px solid var(--ph-line);
+    border-radius: var(--ph-radius);
+    background: var(--ph-surface);
+    color: var(--ph-ink);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .tbl:hover {
+    background: var(--ph-bg2);
+  }
+
+  .tbl:focus-visible {
+    outline: 2px solid var(--ph-accent);
+    outline-offset: 2px;
+  }
+
+  .tbl.is-on {
+    background: var(--ph-bg2);
+    border-color: var(--ph-accent);
+  }
+
+  .tbl-main {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .tbl-num {
+    flex: 0 0 auto;
+    font-family: var(--ph-display);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--ph-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tbl.is-on .tbl-num {
+    color: var(--ph-accent);
+  }
+
+  .tbl-lbl {
+    font-family: var(--ph-body);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.2;
+    color: var(--ph-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tbl.is-on .tbl-lbl {
+    font-weight: 500;
+  }
+
+  .tbl-dot {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ph-accent);
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+
+  .tbl.is-greeted .tbl-dot {
+    opacity: 1;
+  }
+
+  .s3-legend {
+    margin-top: auto;
+    padding: 12px 2px 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+  }
+
+  .s3-leg-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15px;
+    line-height: 1.25;
+    color: var(--ph-ink2);
+    white-space: nowrap;
+  }
+
+  .s3-leg-line {
+    flex: 0 0 18px;
+    height: 0;
+    border-top: 2px solid var(--w-groom);
+  }
+
+  .s3-leg-line--b {
+    border-top-color: var(--w-bride);
+  }
+
+  .s3-leg-line--both {
+    border-top-color: var(--w-gold);
+  }
+
+  .s3-leg-line--pair {
+    border-top: 1.5px dashed rgba(43, 42, 38, 0.35);
+  }
+
+  .s3-foot {
+    padding-top: 10px;
+    border-top: 1px solid var(--ph-line);
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ph-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s3-foot b {
+    font-weight: 500;
+  }
+
+  .s3-all-done {
+    color: var(--ph-accent);
+    font-weight: 500;
+  }
+
+  .s3-all-done:not([hidden]) {
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* ---------- Right: Stage (920 x 584) ---------- */
+  #stage {
+    position: relative;
+    width: 920px;
+    height: 584px;
+    overflow: hidden;
+  }
+
+  #stage-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 920px;
+    height: 584px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .couple-link {
+    stroke: var(--ph-line);
+    stroke-width: 1.25;
+  }
+
+  .rel-line {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: opacity 220ms ease;
+  }
+
+  .rel-line--g {
+    stroke: var(--w-groom);
+  }
+
+  .rel-line--b {
+    stroke: var(--w-bride);
+  }
+
+  .rel-line--both {
+    stroke: var(--w-gold);
+  }
+
+  #stage.is-anim-lines .rel-line {
+    animation: s3-line-draw 500ms var(--w-ease) both;
+  }
+
+  @keyframes s3-line-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .pair-arc {
+    fill: none;
+    stroke: rgba(43, 42, 38, 0.30);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 4;
+    stroke-linecap: round;
+    opacity: 1;
+    transition: opacity 220ms ease;
+  }
+
+  /* Center couple badges */
+  .s3-badge {
+    position: absolute;
+    top: 242px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--ph-surface);
+    border: 1.5px solid var(--w-groom);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--ph-display);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--ph-ink);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .s3-badge--g {
+    left: 348px;
+    border-color: var(--w-groom);
+  }
+
+  .s3-badge--b {
+    left: 508px;
+    border-color: var(--w-bride);
+  }
+
+  /* Guest cards */
+  #stage-cards {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 920px;
+    height: 584px;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .guest {
+    position: absolute;
+    width: 208px;
+    height: 116px;
+    padding: 10px 14px 8px;
+    border: 1px solid var(--ph-line);
+    border-radius: var(--ph-radius);
+    background: var(--ph-surface);
+    color: var(--ph-ink);
+    cursor: pointer;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow: hidden;
+    opacity: 1;
+    transition: opacity 220ms ease, border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .guest::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--w-groom);
+  }
+
+  .guest--b::before {
+    background: var(--w-bride);
+  }
+
+  .guest--both::before {
+    background: var(--w-gold);
+  }
+
+  .guest:hover {
+    background: var(--ph-bg2);
+  }
+
+  .guest:focus-visible {
+    outline: 2px solid var(--ph-accent);
+    outline-offset: 2px;
+  }
+
+  #stage.is-anim-cards .guest {
+    animation: s3-card-in 320ms var(--w-ease) backwards;
+  }
+
+  @keyframes s3-card-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .guest-top {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .guest-name {
+    font-family: var(--ph-display);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.15;
+    color: var(--ph-ink);
+    white-space: nowrap;
+  }
+
+  .guest-rel {
+    font-family: var(--ph-body);
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--ph-ink2);
+    white-space: nowrap;
+  }
+
+  .guest-how {
+    margin-top: 6px;
+    font-family: var(--ph-body);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--ph-ink);
+    word-break: keep-all;
+  }
+
+  /* Focus dimming state */
+  #stage.has-focus .guest:not(.is-focus) {
+    opacity: 0.3;
+  }
+
+  #stage.has-focus .guest.is-focus {
+    background: var(--ph-bg2);
+    border-color: var(--ph-ink2);
+  }
+
+  #stage.has-focus .rel-line:not(.is-focus) {
+    opacity: 0.3;
+  }
+
+  #stage.has-focus .rel-line.is-focus {
+    stroke-width: 2.25;
+  }
+
+  #stage.has-focus .pair-arc {
+    opacity: 0.3;
+  }
+
+  /* Stage bottom bar */
+  .s3-stage-foot {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 12px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 4;
+  }
+
+  #stage-meta {
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--ph-ink2);
+  }
+
+  #greet {
+    height: 38px;
+    padding: 0 18px;
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="w-sheet">
+  <header class="w-head">
+    <div class="w-head-left">
+      <div class="w-eyebrow">윤재현 · 한서영 결혼식 · 2027. 10. 16.</div>
+      <h1 class="w-title">한 테이블의 여덟 사람은 두 사람과 이렇게 이어져 있습니다</h1>
+    </div>
+    <div class="w-branch" aria-hidden="true">
+      <svg viewBox="0 0 124 42" width="124" height="42" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 31 C 34 27, 70 19, 116 13" />
+        <path d="M25 27 C 21 19, 27 11, 37 11 C 37 19, 32 25, 25 27 Z" />
+        <path d="M43 24 C 46 33, 56 36, 63 30 C 57 25, 49 23, 43 24 Z" />
+        <path d="M58 20 C 56 12, 63 6, 73 7 C 72 14, 65 19, 58 20 Z" />
+        <path d="M77 17 C 81 25, 90 28, 97 22 C 91 17, 83 16, 77 17 Z" />
+        <path d="M89 15 C 89 8, 96 4, 105 6 C 102 12, 96 15, 89 15 Z" />
+        <path d="M107 14 C 111 9, 117 9, 121 12 C 117 16, 111 16, 107 14 Z" />
+      </svg>
+    </div>
+  </header>
+
+  <main class="w-body">
+    <div class="s3-grid">
+      <aside class="s3-left" aria-label="테이블 목록">
+        <div class="s3-tbl-list" id="tbl-list"></div>
+
+        <div class="s3-legend" aria-label="선 색 안내">
+          <span class="s3-leg-item"><span class="s3-leg-line"></span>신랑 쪽</span>
+          <span class="s3-leg-item"><span class="s3-leg-line s3-leg-line--b"></span>신부 쪽</span>
+          <span class="s3-leg-item"><span class="s3-leg-line s3-leg-line--both"></span>두 사람 모두</span>
+          <span class="s3-leg-item"><span class="s3-leg-line s3-leg-line--pair"></span>함께 온 부부</span>
+        </div>
+
+        <footer class="s3-foot">
+          인사드린 테이블 <b id="greet-n">0</b> / 8<span id="greet-all" class="s3-all-done" hidden> · 모두 뵈었습니다</span>
+        </footer>
+      </aside>
+
+      <section id="stage" class="w-card" aria-label="테이블 관계도">
+        <svg id="stage-svg" viewBox="0 0 920 584" width="920" height="584" aria-hidden="true"></svg>
+        <div class="s3-badge s3-badge--g">재현</div>
+        <div class="s3-badge s3-badge--b">서영</div>
+        <div id="stage-cards"></div>
+        <div class="s3-stage-foot">
+          <span id="stage-meta"></span>
+          <button type="button" id="greet" class="w-btn">인사드렸습니다</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../shared/guests.js"></script>
+<script src="../shared/w91.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  table: 1,
+  focus: '',
+  greeted: []
+};
+
+(function () {
+  'use strict';
+
+  var DATA = W91.DATA;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  var CARD_W = 208;
+  var CARD_H = 116;
+  var COL_XS = [20, 244, 468, 692];
+  var TOP_Y = 20;
+  var BOT_Y = 406;
+  var BADGE_Y = 274;
+  var BADGE_R = 32;
+  var GROOM_X = 380;
+  var BRIDE_X = 540;
+
+  var rootEl = document.documentElement;
+  var tblListEl = document.getElementById('tbl-list');
+  var greetNEl = document.getElementById('greet-n');
+  var greetAllEl = document.getElementById('greet-all');
+  var stageEl = document.getElementById('stage');
+  var stageSvg = document.getElementById('stage-svg');
+  var stageCardsEl = document.getElementById('stage-cards');
+  var stageMetaEl = document.getElementById('stage-meta');
+  var greetBtn = document.getElementById('greet');
+
+  var tblBtns = {};
+
+  function isStill() {
+    if (typeof PH !== 'undefined' && typeof PH.still === 'function' && PH.still()) return true;
+    return rootEl.classList.contains('ph-lite');
+  }
+
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      var ks = Object.keys(attrs);
+      for (var i = 0; i < ks.length; i++) {
+        el.setAttribute(ks[i], String(attrs[ks[i]]));
+      }
+    }
+    return el;
+  }
+
+  function cleanGreeted(val) {
+    if (!Array.isArray(val)) return [];
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < val.length; i++) {
+      var n = Number(val[i]);
+      if (isFinite(n) && n >= 1 && n <= 8 && n === Math.floor(n) && !seen[n]) {
+        seen[n] = true;
+        out.push(n);
+      }
+    }
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+
+  function tableById(num) {
+    for (var i = 0; i < DATA.tables.length; i++) {
+      if (DATA.tables[i].id === num) return DATA.tables[i];
+    }
+    return null;
+  }
+
+  function buildTableButtons() {
+    var frag = document.createDocumentFragment();
+    for (var t = 1; t <= 8; t++) {
+      var info = tableById(t);
+      if (!info) continue;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tbl';
+      btn.setAttribute('data-table', String(info.id));
+
+      var main = document.createElement('span');
+      main.className = 'tbl-main';
+      var num = document.createElement('span');
+      num.className = 'tbl-num';
+      num.textContent = info.id + '번';
+      var lbl = document.createElement('span');
+      lbl.className = 'tbl-lbl';
+      lbl.textContent = info.label;
+      main.appendChild(num);
+      main.appendChild(lbl);
+
+      var dot = document.createElement('span');
+      dot.className = 'tbl-dot';
+      dot.setAttribute('aria-hidden', 'true');
+
+      btn.appendChild(main);
+      btn.appendChild(dot);
+      tblBtns[info.id] = btn;
+      frag.appendChild(btn);
+    }
+    tblListEl.appendChild(frag);
+  }
+
+  /* Arrange 8 guests into top 4 + bottom 4:
+     - Ordered g left -> both middle -> b right, seat order within each side.
+     - Single-side tables use clockwise bottom row (8,7,6,5) so spouse pairs sit adjacent or aligned in col 3 without diagonal crossings.
+     - Mixed-side tables (Table 8: 4 both + 4 b) split each side evenly across top and bottom so `both` sits on left-middle cols (0,1) and `b` sits on right cols (2,3). */
+  function layoutGuests(tableNum) {
+    var list = W91.tableGuests(tableNum);
+    var gList = [], bothList = [], bList = [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].side === 'g') gList.push(list[i]);
+      else if (list[i].side === 'both') bothList.push(list[i]);
+      else bList.push(list[i]);
+    }
+
+    var distinctSides = (gList.length > 0 ? 1 : 0) + (bothList.length > 0 ? 1 : 0) + (bList.length > 0 ? 1 : 0);
+    var topRow = [];
+    var botRow = [];
+
+    if (distinctSides === 1) {
+      var sorted = gList.concat(bothList, bList);
+      topRow = sorted.slice(0, 4);
+      botRow = sorted.slice(4, 8).reverse();
+    } else {
+      var groups = [gList, bothList, bList];
+      for (var gi = 0; gi < groups.length; gi++) {
+        var grp = groups[gi];
+        if (!grp.length) continue;
+        var half = Math.ceil(grp.length / 2);
+        topRow = topRow.concat(grp.slice(0, half));
+        botRow = botRow.concat(grp.slice(half));
+      }
+      while (topRow.length > 4) botRow.unshift(topRow.pop());
+      while (botRow.length > 4) topRow.push(botRow.shift());
+    }
+
+    var placed = [];
+    var c;
+    for (c = 0; c < topRow.length; c++) {
+      placed.push({
+        guest: topRow[c],
+        row: 0,
+        col: c,
+        x: COL_XS[c],
+        y: TOP_Y,
+        cx: COL_XS[c] + CARD_W / 2,
+        ay: TOP_Y + CARD_H
+      });
+    }
+    for (c = 0; c < botRow.length; c++) {
+      placed.push({
+        guest: botRow[c],
+        row: 1,
+        col: c,
+        x: COL_XS[c],
+        y: BOT_Y,
+        cx: COL_XS[c] + CARD_W / 2,
+        ay: BOT_Y
+      });
+    }
+    return placed;
+  }
+
+  function makeCurvePath(sx, sy, tx, ty, isTop) {
+    var cy1 = isTop ? (sy + 60) : (sy - 56);
+    var cy2 = isTop ? (ty - 50) : (ty + 48);
+    return 'M ' + sx + ' ' + sy + ' C ' + sx + ' ' + cy1 + ', ' + tx + ' ' + cy2 + ', ' + tx + ' ' + ty;
+  }
+
+  function makePairArc(a, b) {
+    if (a.row === b.row) {
+      var left = a.col < b.col ? a : b;
+      var right = a.col < b.col ? b : a;
+      var x1 = left.x + CARD_W - 26;
+      var x2 = right.x + 26;
+      var mx = (x1 + x2) / 2;
+      if (left.row === 0) {
+        var yt = left.y;
+        return 'M ' + x1 + ' ' + yt + ' Q ' + mx + ' ' + (yt - 16) + ' ' + x2 + ' ' + yt;
+      } else {
+        var yb = left.y + CARD_H;
+        return 'M ' + x1 + ' ' + yb + ' Q ' + mx + ' ' + (yb + 16) + ' ' + x2 + ' ' + yb;
+      }
+    }
+    var topP = a.row === 0 ? a : b;
+    var botP = a.row === 0 ? b : a;
+    var xr = Math.max(topP.x, botP.x) + CARD_W;
+    var y1 = topP.y + CARD_H - 18;
+    var y2 = botP.y + 18;
+    var my = (y1 + y2) / 2;
+    return 'M ' + xr + ' ' + y1 + ' Q ' + (xr + 16) + ' ' + my + ' ' + xr + ' ' + y2;
+  }
+
+  function renderSidebar() {
+    var greetedMap = {};
+    for (var i = 0; i < S.greeted.length; i++) greetedMap[S.greeted[i]] = true;
+
+    for (var t = 1; t <= 8; t++) {
+      var btn = tblBtns[t];
+      if (!btn) continue;
+      btn.classList.toggle('is-on', t === S.table);
+      btn.classList.toggle('is-greeted', !!greetedMap[t]);
+      btn.setAttribute('aria-pressed', t === S.table ? 'true' : 'false');
+    }
+
+    greetNEl.textContent = String(S.greeted.length);
+    greetAllEl.hidden = (S.greeted.length < 8);
+
+    var isG = !!greetedMap[S.table];
+    greetBtn.classList.toggle('is-on', isG);
+    greetBtn.setAttribute('aria-pressed', isG ? 'true' : 'false');
+  }
+
+  function applyFocusState() {
+    rootEl.setAttribute('data-table', String(S.table));
+    rootEl.setAttribute('data-focus', S.focus);
+    stageEl.classList.toggle('has-focus', !!S.focus);
+
+    var cards = stageCardsEl.querySelectorAll('.guest');
+    var i;
+    for (i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle('is-focus', cards[i].getAttribute('data-id') === S.focus);
+    }
+
+    var lines = stageSvg.querySelectorAll('.rel-line');
+    for (i = 0; i < lines.length; i++) {
+      lines[i].classList.toggle('is-focus', lines[i].getAttribute('data-guest') === S.focus);
+    }
+  }
+
+  function replayLinesOnly() {
+    if (isStill()) return;
+    stageEl.classList.remove('is-anim-lines');
+    void stageEl.offsetWidth;
+    stageEl.classList.add('is-anim-lines');
+  }
+
+  function renderStage(animate) {
+    var info = tableById(S.table);
+    stageMetaEl.textContent = info ? (info.id + '번 테이블 · ' + info.label + ' (' + info.where + ')') : '';
+
+    var placed = layoutGuests(S.table);
+    var byId = {};
+    var i, p;
+    for (i = 0; i < placed.length; i++) {
+      byId[placed[i].guest.id] = placed[i];
+    }
+
+    // Build cards
+    stageCardsEl.innerHTML = '';
+    var cFrag = document.createDocumentFragment();
+    for (i = 0; i < placed.length; i++) {
+      p = placed[i];
+      var g = p.guest;
+      var card = document.createElement('div');
+      card.className = 'guest guest--' + g.side;
+      card.setAttribute('data-id', g.id);
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.style.left = p.x + 'px';
+      card.style.top = p.y + 'px';
+      card.style.animationDelay = (i * 40) + 'ms';
+
+      var top = document.createElement('div');
+      top.className = 'guest-top';
+      var nm = document.createElement('span');
+      nm.className = 'guest-name';
+      nm.textContent = g.name;
+      var rl = document.createElement('span');
+      rl.className = 'guest-rel';
+      rl.textContent = g.rel;
+      top.appendChild(nm);
+      top.appendChild(rl);
+
+      var how = document.createElement('div');
+      how.className = 'guest-how';
+      how.textContent = g.how;
+
+      card.appendChild(top);
+      card.appendChild(how);
+      cFrag.appendChild(card);
+    }
+    stageCardsEl.appendChild(cFrag);
+
+    // Build SVG lines
+    stageSvg.innerHTML = '';
+    stageSvg.appendChild(svgEl('line', {
+      class: 'couple-link',
+      x1: GROOM_X + BADGE_R,
+      y1: BADGE_Y,
+      x2: BRIDE_X - BADGE_R,
+      y2: BADGE_Y
+    }));
+
+    // Pair dashed arcs (NOT counted in .rel-line)
+    var donePair = {};
+    for (i = 0; i < placed.length; i++) {
+      p = placed[i];
+      var pid = p.guest.pair;
+      if (!pid || !byId[pid]) continue;
+      var key = p.guest.id < pid ? (p.guest.id + '|' + pid) : (pid + '|' + p.guest.id);
+      if (donePair[key]) continue;
+      donePair[key] = true;
+      stageSvg.appendChild(svgEl('path', {
+        class: 'pair-arc',
+        'data-pair': key,
+        d: makePairArc(p, byId[pid])
+      }));
+    }
+
+    // Relationship curves (.rel-line)
+    var lineItems = [];
+    for (i = 0; i < placed.length; i++) {
+      p = placed[i];
+      var guest = p.guest;
+      var isTop = (p.row === 0);
+      var ty = isTop ? (BADGE_Y - BADGE_R) : (BADGE_Y + BADGE_R);
+      var colOffset = (p.col - 1.5) * 4;
+
+      if (guest.side === 'g') {
+        lineItems.push({
+          id: guest.id,
+          cls: 'rel-line rel-line--g',
+          d: makeCurvePath(p.cx, p.ay, GROOM_X + colOffset, ty, isTop)
+        });
+      } else if (guest.side === 'b') {
+        lineItems.push({
+          id: guest.id,
+          cls: 'rel-line rel-line--b',
+          d: makeCurvePath(p.cx, p.ay, BRIDE_X + colOffset, ty, isTop)
+        });
+      } else {
+        lineItems.push({
+          id: guest.id,
+          cls: 'rel-line rel-line--both',
+          d: makeCurvePath(p.cx - 6, p.ay, GROOM_X + colOffset, ty, isTop)
+        });
+        lineItems.push({
+          id: guest.id,
+          cls: 'rel-line rel-line--both',
+          d: makeCurvePath(p.cx + 6, p.ay, BRIDE_X + colOffset, ty, isTop)
+        });
+      }
+    }
+
+    var stagger = lineItems.length > 1 ? Math.min(60, Math.floor(680 / (lineItems.length - 1))) : 60;
+    for (i = 0; i < lineItems.length; i++) {
+      var item = lineItems[i];
+      var path = svgEl('path', {
+        class: item.cls,
+        'data-guest': item.id,
+        d: item.d,
+        pathLength: '1'
+      });
+      path.style.animationDelay = (200 + i * stagger) + 'ms';
+      stageSvg.appendChild(path);
+    }
+
+    applyFocusState();
+
+    stageEl.classList.remove('is-anim-cards', 'is-anim-lines');
+    if (animate && !isStill()) {
+      void stageEl.offsetWidth;
+      stageEl.classList.add('is-anim-cards', 'is-anim-lines');
+    }
+  }
+
+  function render(animate) {
+    renderSidebar();
+    renderStage(!!animate);
+  }
+
+  /* ---------- Actions ---------- */
+  function selectTable(num) {
+    var t = Number(num);
+    if (!isFinite(t) || t < 1 || t > 8) return;
+    S.table = t;
+    S.focus = '';
+    render(true);
+  }
+
+  function toggleFocus(id) {
+    if (!id) return;
+    S.focus = (S.focus === id) ? '' : id;
+    applyFocusState();
+  }
+
+  function toggleGreet() {
+    var idx = S.greeted.indexOf(S.table);
+    if (idx >= 0) {
+      S.greeted.splice(idx, 1);
+    } else {
+      S.greeted.push(S.table);
+      S.greeted.sort(function (a, b) { return a - b; });
+    }
+    PH.keep('greeted', S.greeted.slice());
+    renderSidebar();
+  }
+
+  /* ---------- Events ---------- */
+  tblListEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('button.tbl[data-table]');
+    if (!btn) return;
+    selectTable(btn.getAttribute('data-table'));
+  });
+
+  stageCardsEl.addEventListener('click', function (e) {
+    var card = e.target.closest('.guest[data-id]');
+    if (!card) return;
+    e.stopPropagation();
+    toggleFocus(card.getAttribute('data-id'));
+  });
+
+  stageCardsEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      var card = e.target.closest('.guest[data-id]');
+      if (!card) return;
+      e.preventDefault();
+      toggleFocus(card.getAttribute('data-id'));
+    }
+  });
+
+  stageEl.addEventListener('click', function (e) {
+    if (e.target.closest('.guest, #greet')) return;
+    if (S.focus) {
+      S.focus = '';
+      applyFocusState();
+    }
+  });
+
+  greetBtn.addEventListener('click', toggleGreet);
+
+  PH.onShow(function () {
+    replayLinesOnly();
+  });
+
+  /* ---------- Verification hooks (Section 3.0, 3.3, 9.2) ---------- */
+  W91.probe = function () {
+    return 'table=' + S.table +
+      ';lines=' + stageSvg.querySelectorAll('.rel-line').length +
+      ';focus=' + S.focus +
+      ';greeted=' + S.greeted.length;
+  };
+
+  W91.check = function () {
+    var counts = [];
+    for (var t = 1; t <= 8; t++) {
+      var gs = W91.tableGuests(t);
+      var n = 0;
+      for (var i = 0; i < gs.length; i++) {
+        n += (gs[i].side === 'both') ? 2 : 1;
+      }
+      counts.push(n);
+    }
+    return counts.join(',');
+  };
+
+  W91.zero = function () {
+    PH.keep('greeted', null);
+    S.greeted = [];
+    S.table = 1;
+    S.focus = '';
+    render(false);
+  };
+
+  /* ---------- Init ---------- */
+  buildTableButtons();
+  S.greeted = cleanGreeted(PH.kept('greeted', []));
+  render(false);
+})();
+</script>
+</body>
+</html>

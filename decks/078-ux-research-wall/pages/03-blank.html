@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>가림막 걷어 보기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .verdict-bar {
+    height: 52px;
+    padding: 0 18px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-left: 6px solid var(--flag);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-card);
+  }
+  .verdict-bar.is-miss {
+    border-left-color: var(--cta);
+    background: #FFFBF7;
+  }
+  .verdict-bar.is-match {
+    border-left-color: var(--note-y-bd);
+    background: #FEFCE8;
+  }
+  .verdict-text {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .overlay-wrap {
+    position: relative;
+    width: 1200px;
+    height: 380px;
+    margin-bottom: 10px;
+  }
+
+  .ov-col {
+    display: flex;
+    flex-direction: column;
+    height: 380px;
+  }
+
+  .ov-flags-box {
+    height: 170px;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+  }
+  .ov-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 4px;
+  }
+  .ov-stage-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .ov-flag-cnt {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--flag);
+    font-variant-numeric: tabular-nums;
+  }
+  .ov-flag-cnt.is-zero {
+    color: var(--muted-ink);
+  }
+  .ov-flag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 6px;
+    align-content: start;
+    flex: 1;
+  }
+  .ov-flag {
+    height: 28px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--flag-soft);
+    border: 1.5px solid var(--flag);
+    color: var(--flag-ink);
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .ov-flag .flag-svg {
+    width: 12px;
+    height: 14px;
+  }
+  .ov-no-flag {
+    grid-column: 1 / -1;
+    margin-top: 34px;
+    text-align: center;
+    font-size: 18px;
+    color: var(--muted-ink);
+  }
+
+  .ov-notes-box {
+    height: 202px;
+    margin-top: 8px;
+    position: relative;
+  }
+
+  .stack-btn {
+    position: relative;
+    width: 100%;
+    height: 202px;
+    padding: 0;
+    border-radius: 8px;
+    border-width: 2px;
+    border-style: solid;
+    text-align: center;
+    box-shadow: var(--shadow-note);
+    transition: transform 220ms cubic-bezier(.2, .8, .2, 1), border-color 160ms ease;
+  }
+  .stack-inner {
+    width: 100%;
+    height: 100%;
+    padding: 12px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  @keyframes stackRise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .stack-inner.anim-rise {
+    animation: stackRise 280ms cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+  .stack-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+  }
+  .stack-btn.is-selected {
+    border-color: var(--cta);
+    border-width: 3px;
+    transform: translateY(-4px);
+  }
+
+  /* 쌓인 쪽지 시각 층 (쪽지 수 = 근거의 수) */
+  .stack-layers {
+    width: 100%;
+    height: 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 3px;
+  }
+  .stack-slip {
+    height: 7px;
+    border-radius: 3px;
+    border: 1.5px solid currentColor;
+  }
+  .tone-s3 .stack-slip { background: #FDE047; border-color: #A16207; }
+  .tone-s4 .stack-slip { background: #FDBA74; border-color: #C2410C; }
+  .tone-s1 .stack-slip, .tone-s2 .stack-slip { background: #A7F3D0; border-color: #047857; }
+
+  .stack-count {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .stack-share {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .stack-cta {
+    width: 100%;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, .72);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .tone-s5 .stack-cta {
+    background: var(--surface);
+    color: var(--muted-ink);
+  }
+
+  /* 가림막: 아랫칸(쪽지 층)만 덮어 팀 깃발은 늘 보인다 */
+  .curtain {
+    position: absolute;
+    left: 0;
+    top: 176px;
+    width: 1200px;
+    height: 204px;
+    background: var(--curtain);
+    border: 2px solid #181B20;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    transform-origin: top center;
+    transform: scaleY(1);
+    opacity: 1;
+    transition: transform 480ms cubic-bezier(.4, 0, .2, 1), opacity 300ms ease 180ms;
+    z-index: 5;
+  }
+  .curtain.is-open {
+    transform: scaleY(0);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .curtain-label {
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--curtain-ink);
+    margin: 0;
+  }
+  .btn-reveal {
+    background: var(--note-y);
+    border: 2px solid #FACC15;
+    color: var(--ink);
+    font-size: 22px;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .24);
+  }
+  .btn-reveal:hover {
+    background: #FDE047;
+  }
+
+  /* 바닥 원문 쪽지 펼침 선반 */
+  .note-drawer {
+    height: 156px;
+    padding: 12px 18px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .drawer-closed {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: nowrap;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid var(--ink2);
+    display: inline-block;
+  }
+  .swatch-flag { background: var(--flag-soft); border-color: var(--flag); }
+  .swatch-y { background: var(--note-y); border-color: var(--note-y-bd); }
+  .swatch-p { background: var(--note-p); border-color: var(--note-p-bd); }
+  .swatch-g { background: var(--note-g); border-color: var(--note-g-bd); }
+
+  .drawer-left {
+    width: 344px;
+    height: 132px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .drawer-stage-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .btn-reclose {
+    padding: 4px 10px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .drawer-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .drawer-nav button {
+    padding: 5px 12px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .note-pos {
+    min-width: 64px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .note-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .note-pill {
+    width: 38px;
+    height: 32px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    border-radius: 5px;
+  }
+  .note-pill.is-on {
+    background: var(--cta);
+    border-color: var(--cta);
+    color: #FFFFFF;
+  }
+
+  .quote-card {
+    flex: 1;
+    height: 132px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    border-width: 2px;
+    border-style: solid;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow-card);
+  }
+  .quote-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .quote-who {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .quote-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .quote-text {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .drawer-empty {
+    flex: 1;
+    height: 132px;
+    padding: 18px 22px;
+    border-radius: 8px;
+    border: 1.5px dashed var(--muted-bd);
+    background: var(--muted-bg);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    font-size: 19px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <header class="board-head">
+    <div class="head-top">
+      <span class="head-kicker">손끝하루 첫 예약 UX 리서치 · 3. 가림막 걷어 보기</span>
+      <span class="slide-num">03 / 06</span>
+    </div>
+    <h1 class="board-title" id="slide-h1">가림막을 걷으면 열두 명의 쪽지가 우리 깃발 위에 겹칩니다</h1>
+  </header>
+
+  <main class="board-main">
+    <div class="verdict-bar" id="verdict-bar">
+      <div class="verdict-text" id="verdict-text"></div>
+      <button type="button" class="btn-next-link" id="btn-to4" data-next style="display:none;">4장 민서 씨 밤으로 →</button>
+    </div>
+
+    <div class="overlay-wrap">
+      <div class="journey-grid" id="overlay-grid"></div>
+
+      <div class="curtain" id="curtain">
+        <p class="curtain-label">열두 명의 실제 발언 쪽지가 이 아래에 쌓여 있습니다</p>
+        <button type="button" class="btn-reveal" id="btn-reveal">가림막 걷기 — 쪽지 겹쳐 보기</button>
+      </div>
+    </div>
+
+    <section class="note-drawer" id="note-drawer"></section>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  flags: D78.loadBestFlags(),
+  revealed: !!PH.kept("revealed", false),
+  openStage: PH.kept("revealed", false) ? "s3" : "",
+  noteIdx: 0,
+  justRevealed: false
+};
+
+function renderGrid() {
+  var grid = document.getElementById("overlay-grid");
+  var st = D78.flagStats(S.flags);
+  var html = "";
+  D78.DATA.stages.forEach(function (stage, sIdx) {
+    var members = st.byStage[stage.id];
+    var users = D78.usersByStage(stage.id);
+    var cnt = users.length;
+    var pct = Math.round((cnt / D78.DATA.users.length) * 100);
+    var flagHtml = "";
+    if (members.length === 0) {
+      flagHtml = '<div class="ov-no-flag">깃발 없음</div>';
+    } else {
+      members.forEach(function (m) {
+        flagHtml += '<span class="ov-flag">' + D78.flagSvg() + '<span>' + m.short + '</span></span>';
+      });
+    }
+
+    var layerCount = cnt >= 7 ? 5 : (cnt >= 3 ? 3 : (cnt >= 1 ? 1 : 0));
+    var layersHtml = "";
+    var widths = [74, 82, 88, 92, 96];
+    for (var l = 0; l < layerCount; l++) {
+      var w = widths[widths.length - layerCount + l];
+      var rot = (l % 2 === 0 ? -1.1 : 1.1);
+      layersHtml += '<span class="stack-slip" style="width:' + w + '%;transform:rotate(' + rot + 'deg)"></span>';
+    }
+
+    var isSel = S.revealed && S.openStage === stage.id;
+    var ctaLabel = cnt > 0 ? ("눌러서 " + cnt + "장 펼치기") : "도달 전 이탈";
+    var riseCls = S.justRevealed ? ' anim-rise' : '';
+    var riseStyle = S.justRevealed ? ' style="animation-delay:' + (180 + sIdx * 40) + 'ms"' : '';
+    html +=
+      '<div class="ov-col">' +
+        '<div class="ov-flags-box">' +
+          '<div class="ov-col-head">' +
+            '<span class="ov-stage-name">' + (sIdx + 1) + ' ' + stage.name + '</span>' +
+            '<span class="ov-flag-cnt' + (members.length === 0 ? ' is-zero' : '') + '">' + members.length + '표</span>' +
+          '</div>' +
+          '<div class="ov-flag-grid">' + flagHtml + '</div>' +
+        '</div>' +
+        '<div class="ov-notes-box">' +
+          '<button type="button" class="stack-btn tone-' + stage.id + (isSel ? ' is-selected' : '') + '" data-stage="' + stage.id + '">' +
+            '<div class="stack-inner' + riseCls + '"' + riseStyle + '>' +
+              '<div class="stack-layers" aria-hidden="true">' + layersHtml + '</div>' +
+              '<div class="stack-count">' + cnt + '명</div>' +
+              '<div class="stack-share tone-accent">' + pct + '%</div>' +
+              '<div class="stack-cta">' + ctaLabel + '</div>' +
+            '</div>' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+  });
+  grid.innerHTML = html;
+}
+
+function renderVerdict() {
+  var h1 = document.getElementById("slide-h1");
+  var bar = document.getElementById("verdict-bar");
+  var txt = document.getElementById("verdict-text");
+  var to4 = document.getElementById("btn-to4");
+  var st = D78.flagStats(S.flags);
+
+  bar.classList.remove("is-miss", "is-match");
+  if (!S.revealed) {
+    h1.textContent = "가림막을 걷으면 열두 명의 쪽지가 우리 깃발 위에 겹칩니다";
+    to4.style.display = "none";
+    if (st.total > 0) {
+      txt.textContent = S.flags.locked
+        ? ("우리 팀 깃발 " + st.total + "개가 잠겨 있습니다. 가림막을 걷어 실제 발언 쪽지와 겹쳐 보세요.")
+        : ("우리 팀 깃발 " + st.total + "개가 올라와 있습니다. 가림막을 걷으면 깃발이 잠기고 쪽지가 겹칩니다.");
+    } else {
+      txt.textContent = "2장에서 꽂은 깃발이 아직 없습니다. 2장으로 가거나 열두 명의 쪽지만 먼저 열어 볼 수 있습니다.";
+    }
+    return;
+  }
+
+  h1.innerHTML = '열두 명 중 <span class="em-cta">아홉</span>은 결제 화면까지 가지도 않았습니다';
+  to4.style.display = "";
+  if (st.branch === "match") {
+    bar.classList.add("is-match");
+    txt.textContent = "우리 팀도 '날짜 고르기'를 짚었습니다(" + st.counts.s3 + "표). 이미 알고 있었는데 왜 손대지 못했는지, 쪽지 원문을 열어 봅니다.";
+  } else if (st.branch === "miss") {
+    bar.classList.add("is-miss");
+    var names = st.topStages.map(function (s) { return s.name; }).join("·");
+    txt.textContent = "우리 팀은 '" + names + "'에 가장 많이 걸었지만(" + st.max + "표), 열두 명 중 일곱은 '날짜 고르기'에서 멈췄습니다.";
+  } else {
+    txt.textContent = "열두 명 중 일곱이 '날짜 고르기'에서, 셋이 '결제 화면'에서 멈췄습니다. 단계를 눌러 원문을 펼쳐 보세요.";
+  }
+}
+
+function renderDrawer() {
+  var box = document.getElementById("note-drawer");
+  if (!S.revealed) {
+    box.innerHTML =
+      '<div class="drawer-closed">' +
+        '<div class="legend-row">' +
+          '<span class="legend-item"><i class="swatch swatch-flag"></i>파란 깃발 = 우리 팀 예상</span>' +
+          '<span class="legend-item"><i class="swatch swatch-y"></i>노랑 = 날짜 고르기</span>' +
+          '<span class="legend-item"><i class="swatch swatch-p"></i>살구 = 결제 화면</span>' +
+          '<span class="legend-item"><i class="swatch swatch-g"></i>민트 = 탐색·상세</span>' +
+        '</div>' +
+        '<button type="button" class="btn-next-link" data-goto="2">← 2장 깃발 보러 가기</button>' +
+      '</div>';
+    return;
+  }
+
+  var stage = D78.stageById(S.openStage) || D78.stageById("s3");
+  var users = D78.usersByStage(stage.id);
+  if (S.noteIdx >= users.length) { S.noteIdx = 0; }
+  if (S.noteIdx < 0) { S.noteIdx = 0; }
+
+  var pillsHtml = "";
+  for (var i = 0; i < users.length; i++) {
+    pillsHtml += '<button type="button" class="note-pill' + (i === S.noteIdx ? ' is-on' : '') + '" data-idx="' + i + '">' + (i + 1) + '</button>';
+  }
+
+  var rightHtml = "";
+  if (users.length === 0) {
+    rightHtml =
+      '<div class="drawer-empty">' +
+        stage.name + ' · 0장 — 이번 인터뷰 열두 명은 모두 첫 예약 전에 떠났으므로 여기까지 온 분이 없습니다.' +
+      '</div>';
+  } else {
+    var u = users[S.noteIdx];
+    rightHtml =
+      '<div class="quote-card tone-' + stage.id + ' anim-note-in">' +
+        '<div class="quote-top">' +
+          '<span class="quote-who tone-accent">' + u.name + ' (' + u.age + '세 · ' + u.cls + ' · ' + u.party + ')</span>' +
+          '<span class="quote-meta"><span class="meta-code" id="quote-uid">' + u.id + '</span><span class="meta-code">· ' + u.when + '</span></span>' +
+        '</div>' +
+        '<p class="quote-text" id="quote-text">“' + u.quote + '”</p>' +
+      '</div>';
+  }
+
+  box.innerHTML =
+    '<div class="drawer-left">' +
+      '<div class="drawer-head">' +
+        '<span class="drawer-stage-title">' + stage.name + ' · ' + users.length + '장</span>' +
+        '<button type="button" class="btn-reclose" id="btn-reclose">가림막 닫기</button>' +
+      '</div>' +
+      '<div class="drawer-nav">' +
+        '<button type="button" id="btn-note-prev"' + (users.length <= 1 ? ' disabled' : '') + '>◀ 이전</button>' +
+        '<span class="note-pos" id="note-pos">' + (users.length ? (S.noteIdx + 1) + ' / ' + users.length : '0 / 0') + '</span>' +
+        '<button type="button" id="btn-note-next"' + (users.length <= 1 ? ' disabled' : '') + '>다음 ▶</button>' +
+      '</div>' +
+      '<div class="note-pills">' + pillsHtml + '</div>' +
+    '</div>' +
+    rightHtml;
+}
+
+function render() {
+  var curtain = document.getElementById("curtain");
+  if (S.revealed) {
+    curtain.classList.add("is-open");
+  } else {
+    curtain.classList.remove("is-open");
+  }
+  renderVerdict();
+  renderGrid();
+  S.justRevealed = false;
+  renderDrawer();
+}
+
+function revealNow() {
+  S.revealed = true;
+  S.justRevealed = true;
+  if (!S.openStage) { S.openStage = "s3"; }
+  S.noteIdx = 0;
+  var st = D78.flagStats(S.flags);
+  if (st.total > 0 && !S.flags.locked) {
+    S.flags.locked = true;
+    S.flags.t = Date.now();
+    D78.store.write("flags", S.flags);
+  }
+  PH.keep("flags", S.flags);
+  PH.keep("revealed", true);
+  render();
+}
+
+document.getElementById("btn-reveal").addEventListener("click", revealNow);
+
+document.getElementById("overlay-grid").addEventListener("click", function (e) {
+  var btn = e.target.closest("button.stack-btn");
+  if (!btn || !S.revealed) { return; }
+  S.openStage = btn.getAttribute("data-stage");
+  S.noteIdx = 0;
+  render();
+});
+
+document.getElementById("note-drawer").addEventListener("click", function (e) {
+  var pill = e.target.closest("button.note-pill");
+  if (pill) {
+    S.noteIdx = parseInt(pill.getAttribute("data-idx"), 10) || 0;
+    render();
+    return;
+  }
+  if (e.target.closest("#btn-note-prev")) {
+    var usersP = D78.usersByStage(S.openStage || "s3");
+    if (usersP.length > 1) {
+      S.noteIdx = (S.noteIdx - 1 + usersP.length) % usersP.length;
+      render();
+    }
+    return;
+  }
+  if (e.target.closest("#btn-note-next")) {
+    var usersN = D78.usersByStage(S.openStage || "s3");
+    if (usersN.length > 1) {
+      S.noteIdx = (S.noteIdx + 1) % usersN.length;
+      render();
+    }
+    return;
+  }
+  if (e.target.closest("#btn-reclose")) {
+    S.revealed = false;
+    S.openStage = "";
+    S.noteIdx = 0;
+    PH.keep("revealed", false);
+    render();
+  }
+});
+
+D78.refresh = function (mockFlags) {
+  if (mockFlags !== undefined) {
+    S.flags = D78.sanitizeFlags(mockFlags);
+  } else {
+    S.flags = D78.loadBestFlags();
+  }
+  render();
+};
+
+D78.zero = function () {
+  S.flags = D78.emptyFlags();
+  S.revealed = false;
+  S.openStage = "";
+  S.noteIdx = 0;
+  PH.keep("flags", null);
+  PH.keep("revealed", null);
+  D78.store.del("flags");
+  render();
+};
+
+D78.go = function (stageId, idx) {
+  S.revealed = true;
+  S.openStage = stageId || "s3";
+  S.noteIdx = idx || 0;
+  render();
+};
+
+D78.checkAllNotes = function () {
+  var savedStage = S.openStage;
+  var savedIdx = S.noteIdx;
+  var savedRev = S.revealed;
+  S.revealed = true;
+  var ok = true;
+  D78.DATA.stages.forEach(function (st) {
+    var list = D78.usersByStage(st.id);
+    for (var i = 0; i < list.length; i++) {
+      S.openStage = st.id;
+      S.noteIdx = i;
+      render();
+      var qt = document.getElementById("quote-text");
+      var card = document.querySelector("#note-drawer .quote-card");
+      if (!D78.checkOverflow() || !qt || qt.scrollHeight > qt.clientHeight + 2 ||
+          !card || card.scrollHeight > card.clientHeight + 2) {
+        ok = false;
+      }
+    }
+  });
+  S.revealed = savedRev;
+  S.openStage = savedStage;
+  S.noteIdx = savedIdx;
+  render();
+  return ok;
+};
+
+D78.probe = function () {
+  var st = D78.flagStats(S.flags);
+  return "revealed=" + (S.revealed ? 1 : 0) +
+    ";branch=" + st.branch +
+    ";flags=" + st.total +
+    ";stage=" + S.openStage +
+    ";idx=" + S.noteIdx +
+    ";curtain=" + (S.revealed ? "open" : "closed") +
+    " err=" + D78.errCount();
+};
+
+PH.onShow(function () {
+  D78.refresh();
+});
+
+render();
+</script>
+</body>
+</html>

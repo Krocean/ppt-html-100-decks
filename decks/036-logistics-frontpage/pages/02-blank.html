@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>지금과 내년 물량으로 1면 넘기기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .np-page { padding: 14px 36px 16px; }
+  .np-head { height: 56px; }
+
+  /* 구역 A: 위쪽 물량·연도 눈금 막대 */
+  #ruler-box {
+    margin-top: 8px;
+    height: 116px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ruler-ctrl {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ctrl-left, .ctrl-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mode-btn {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--n-ink);
+    border-radius: 3px;
+    background: var(--n-sheet);
+    color: var(--n-ink);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .mode-btn.is-now-on {
+    background: var(--n-crimson);
+    border-color: var(--n-crimson);
+    color: var(--n-on-dark);
+  }
+
+  .mode-btn.is-next-on {
+    background: var(--n-navy);
+    border-color: var(--n-navy);
+    color: var(--n-on-dark);
+  }
+
+  #range-readout {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink);
+    white-space: nowrap;
+    margin-left: 4px;
+  }
+
+  .step-btn {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--n-ink);
+    border-radius: 3px;
+    background: var(--n-sheet);
+    color: var(--n-ink);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .step-btn:hover:not(:disabled) { background: var(--n-tint); }
+  .step-btn:disabled {
+    background: var(--n-tint);
+    border-color: var(--n-rule);
+    color: var(--n-muted);
+    cursor: default;
+  }
+
+  #ruler {
+    height: 76px;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    border: 1px solid var(--n-ink);
+    background: var(--n-sheet);
+    touch-action: none;
+    user-select: none;
+  }
+
+  .tick {
+    height: 74px;
+    border-right: 1px solid var(--n-rule);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0;
+    background: var(--n-sheet);
+    position: relative;
+    transition: background-color 140ms ease;
+  }
+
+  .tick:last-child { border-right: 0; }
+  .tick:hover { background: var(--n-tint); }
+  .tick.in-range { background: var(--n-navy-soft); }
+  .tick.is-oob-tick { background: #F6F3EC; }
+  .tick.is-oob-tick.in-range { background: var(--n-crimson-soft); }
+
+  .t-tag {
+    width: 100%;
+    height: 24px;
+    line-height: 24px;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .t-tag.tag-now { background: var(--n-crimson); color: var(--n-on-dark); }
+  .t-tag.tag-next { background: var(--n-navy); color: var(--n-on-dark); }
+  .t-tag.tag-both { background: var(--n-ink); color: var(--n-on-dark); }
+
+  .t-vol {
+    height: 25px;
+    line-height: 25px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink);
+    white-space: nowrap;
+  }
+
+  .t-yr {
+    height: 24px;
+    line-height: 24px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--n-ink2);
+    white-space: nowrap;
+  }
+
+  .tick.is-oob-tick .t-yr { color: var(--n-crimson-deep); }
+
+  /* 구역 B: 구간·동률·범위 밖 제어 줄 */
+  #s2-bar {
+    margin-top: 6px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .bar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  #dup-box {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  #dup-box.is-show { display: flex; }
+
+  .dup-label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink2);
+  }
+
+  .dup-btn {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--n-navy);
+    border-radius: 3px;
+    background: var(--n-sheet);
+    color: var(--n-navy);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .dup-btn.is-on {
+    background: var(--n-navy);
+    color: var(--n-on-dark);
+  }
+
+  #oob-notice {
+    display: none;
+    height: 34px;
+    line-height: 34px;
+    padding: 0 12px;
+    background: var(--n-crimson-soft);
+    border: 1px solid var(--n-crimson);
+    border-radius: 2px;
+    color: var(--n-crimson-deep);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  #oob-notice.is-show { display: block; }
+
+  #bar-hint {
+    font-size: 18px;
+    color: var(--n-ink2);
+    white-space: nowrap;
+  }
+
+  .bar-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  #yr-pos {
+    min-width: 72px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink);
+  }
+
+  /* 구역 C: 펼쳐진 그해의 1면 */
+  #frontpage {
+    margin-top: 6px;
+    height: 268px;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 740px 1fr;
+    background: var(--n-sheet);
+    border-top: 3px solid var(--n-ink);
+    border-bottom: 2px solid var(--n-ink);
+    border-left: 1px solid var(--n-rule);
+    border-right: 1px solid var(--n-rule);
+    view-transition-name: frontpage-sheet;
+  }
+
+  .fp-main {
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #fp-meta {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-crimson);
+    line-height: 1.3;
+  }
+
+  #fp-headline {
+    font-family: var(--n-serif);
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: var(--n-ink);
+    margin: 2px 0 0;
+  }
+
+  #fp-body {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.44;
+    color: var(--n-ink);
+    margin: 0;
+  }
+
+  #fp-kpi {
+    height: 46px;
+    background: var(--n-tint);
+    border-left: 4px solid var(--n-navy);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .kpi-tag {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink2);
+  }
+
+  #fp-kpi-val {
+    font-family: var(--n-serif);
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--n-navy);
+  }
+
+  .fp-side {
+    border-left: 1px solid var(--n-rule);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .fp-brief {
+    height: 98px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--n-rule);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .side-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink2);
+    line-height: 1.25;
+  }
+
+  #fp-role {
+    font-family: var(--n-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--n-ink);
+    line-height: 1.3;
+  }
+
+  #fp-type {
+    font-size: 18px;
+    color: var(--n-ink2);
+    line-height: 1.25;
+  }
+
+  .fp-corr {
+    flex: 1;
+    background: var(--n-crimson-soft);
+    border-left: 4px solid var(--n-crimson);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .corr-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-crimson-deep);
+    line-height: 1.25;
+  }
+
+  #fp-corr-text {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.36;
+    color: var(--n-ink);
+    margin: 0;
+  }
+
+  /* 구역 D: 귀사의 열두 달 예보란 */
+  #forecast {
+    margin-top: 8px;
+    height: 180px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fc-head {
+    height: 30px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .fc-head-left {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .fc-title {
+    font-family: var(--n-serif);
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--n-navy);
+  }
+
+  .fc-caveat {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink2);
+  }
+
+  #fc-summary {
+    font-size: 18px;
+    color: var(--n-ink2);
+  }
+
+  #fc-grid {
+    margin-top: 6px;
+    height: 144px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .fc-card {
+    height: 144px;
+    padding: 10px 14px;
+    text-align: left;
+    background: var(--n-sheet);
+    border: 1px solid var(--n-rule);
+    border-top: 3px solid var(--n-navy);
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .fc-card:hover:not(:disabled) { background: var(--n-tint); }
+
+  .fc-card.is-on {
+    background: var(--n-navy-soft);
+    border: 2px solid var(--n-navy);
+    border-top-width: 4px;
+    padding: 9px 13px;
+  }
+
+  .fc-card.is-oob {
+    background: var(--n-crimson-soft);
+    border: 1px solid var(--n-crimson);
+    border-top: 3px solid var(--n-crimson);
+    cursor: default;
+  }
+
+  .fc-card.is-empty {
+    background: var(--n-tint);
+    border: 1px solid var(--n-rule);
+    border-top: 3px solid var(--n-rule);
+    cursor: default;
+  }
+
+  .fc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .fc-period {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-navy);
+    white-space: nowrap;
+  }
+
+  .fc-card.is-oob .fc-period { color: var(--n-crimson-deep); }
+  .fc-card.is-empty .fc-period { color: var(--n-muted); }
+
+  .fc-yr {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink);
+    white-space: nowrap;
+  }
+
+  .fc-card.is-oob .fc-yr { color: var(--n-crimson-deep); }
+  .fc-card.is-empty .fc-yr { color: var(--n-muted); }
+
+  .fc-hl {
+    font-family: var(--n-serif);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--n-ink);
+    white-space: nowrap;
+  }
+
+  .fc-card.is-oob .fc-hl { color: var(--n-crimson-deep); }
+  .fc-card.is-empty .fc-hl { color: var(--n-muted); font-family: var(--n-sans); font-weight: 500; }
+
+  .fc-note {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.32;
+    color: var(--n-ink2);
+  }
+
+  .fc-card.is-oob .fc-note { color: var(--n-ink); }
+  .fc-card.is-empty .fc-note { color: var(--n-muted); }
+</style>
+</head>
+<body>
+<main class="np-page">
+  <header class="np-head">
+    <div class="np-head-left">
+      <span class="np-sec-tag">제2면 · 1면</span>
+      <h1 class="np-h1">지금 물량과 내년 목표를 맞추면 그 구간의 1면이 열립니다</h1>
+    </div>
+    <div class="np-head-right">
+      <button type="button" class="np-btn" id="s2-reset">처음으로</button>
+      <span class="np-folio-orn">현장일보 · 2026.12.14</span>
+    </div>
+  </header>
+
+  <section id="ruler-box" aria-label="하루 출고 건수 눈금">
+    <div class="ruler-ctrl">
+      <div class="ctrl-left">
+        <button type="button" class="mode-btn is-now-on" id="mode-now">지금 맞추기</button>
+        <button type="button" class="mode-btn" id="mode-next">내년 맞추기</button>
+        <span id="range-readout" class="num">지금 5천(2021) → 내년 1.5만(2023)</span>
+      </div>
+      <div class="ctrl-right">
+        <button type="button" class="step-btn" id="now-dec">지금 −</button>
+        <button type="button" class="step-btn" id="now-inc">지금 +</button>
+        <button type="button" class="step-btn" id="next-dec">내년 −</button>
+        <button type="button" class="step-btn" id="next-inc">내년 +</button>
+      </div>
+    </div>
+    <div id="ruler"></div>
+  </section>
+
+  <section id="s2-bar">
+    <div class="bar-left">
+      <div id="dup-box">
+        <span class="dup-label">1만 두 해:</span>
+        <button type="button" class="dup-btn" data-year="2022">2022 물결</button>
+        <button type="button" class="dup-btn" data-year="2024">2024 가람</button>
+      </div>
+      <div id="oob-notice"></div>
+      <span id="bar-hint">눈금을 누르거나 끌고, 오른쪽 단추로 한 해씩 넘겨 보십시오.</span>
+    </div>
+    <div class="bar-nav">
+      <button type="button" class="np-btn" id="prev-yr">◀ 이전 해</button>
+      <span id="yr-pos" class="num">1 / 5</span>
+      <button type="button" class="np-btn" id="next-yr">다음 해 ▶</button>
+    </div>
+  </section>
+
+  <article id="frontpage">
+    <div class="fp-main">
+      <div>
+        <div id="fp-meta" class="num"></div>
+        <h2 id="fp-headline"></h2>
+      </div>
+      <p id="fp-body"></p>
+      <div id="fp-kpi">
+        <span class="kpi-tag">핵심 숫자</span>
+        <span id="fp-kpi-val" class="num"></span>
+      </div>
+    </div>
+    <aside class="fp-side">
+      <div class="fp-brief">
+        <span class="side-lbl">단신 · 직함과 맡은 인원</span>
+        <div id="fp-role" class="num"></div>
+        <div id="fp-type"></div>
+      </div>
+      <div class="fp-corr">
+        <span class="corr-lbl">정정 보도 · 그해 틀린 판단</span>
+        <p id="fp-corr-text"></p>
+      </div>
+    </aside>
+  </article>
+
+  <section id="forecast">
+    <div class="fc-head">
+      <div class="fc-head-left">
+        <span class="fc-title">귀사의 열두 달 예보란</span>
+        <span class="fc-caveat">물량 기준의 어림</span>
+      </div>
+      <span id="fc-summary" class="num"></span>
+    </div>
+    <div id="fc-grid">
+      <button type="button" class="fc-card" data-slot="0"></button>
+      <button type="button" class="fc-card" data-slot="1"></button>
+      <button type="button" class="fc-card" data-slot="2"></button>
+    </div>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var DEFAULT_S = { now: 3, next: 6, year: 2021, dup10k: 2022, mode: "now" };
+var S = loadInitial();
+var lastCalc = null;
+
+function sanitize(raw) {
+  if (!raw || typeof raw !== "object") {
+    return { now: 3, next: 6, year: 2021, dup10k: 2022, mode: "now" };
+  }
+  var now = typeof raw.now === "number" && raw.now >= 0 && raw.now <= 9 ? (raw.now | 0) : 3;
+  var next = typeof raw.next === "number" && raw.next >= 0 && raw.next <= 9 ? (raw.next | 0) : 6;
+  if (next < now) next = now;
+  var dup10k = raw.dup10k === 2024 ? 2024 : 2022;
+  var c = D36.calcRange(now, next, dup10k);
+  var yr = typeof raw.year === "number" ? (raw.year | 0) : c.matched[0].year;
+  var found = false;
+  for (var i = 0; i < c.matched.length; i++) {
+    if (c.matched[i].year === yr) { found = true; break; }
+  }
+  if (!found) yr = c.matched[0].year;
+  return { now: now, next: next, year: yr, dup10k: dup10k, mode: "now" };
+}
+
+function loadInitial() {
+  return sanitize(PH.kept("s2", null));
+}
+
+function saveState() {
+  PH.keep("s2", { now: S.now, next: S.next, year: S.year, dup10k: S.dup10k });
+}
+
+/* 눈금 DOM 1회 생성 */
+var rulerEl = document.getElementById("ruler");
+(function buildRuler() {
+  var html = "";
+  var ticks = D36.DATA.ticks;
+  for (var i = 0; i < ticks.length; i++) {
+    var t = ticks[i];
+    var cls = "tick" + (t.oob ? " is-oob-tick" : "");
+    html += '<button type="button" class="' + cls + '" data-tick="' + t.idx + '">' +
+      '<span class="t-tag"></span>' +
+      '<span class="t-vol num">' + t.label + '</span>' +
+      '<span class="t-yr num">' + t.yrLabel + '</span>' +
+      '</button>';
+  }
+  rulerEl.innerHTML = html;
+})();
+
+var tickEls = rulerEl.querySelectorAll(".tick");
+var modeNowBtn = document.getElementById("mode-now");
+var modeNextBtn = document.getElementById("mode-next");
+var readoutEl = document.getElementById("range-readout");
+var nowDecBtn = document.getElementById("now-dec");
+var nowIncBtn = document.getElementById("now-inc");
+var nextDecBtn = document.getElementById("next-dec");
+var nextIncBtn = document.getElementById("next-inc");
+var dupBox = document.getElementById("dup-box");
+var dupBtns = dupBox.querySelectorAll(".dup-btn");
+var oobEl = document.getElementById("oob-notice");
+var hintEl = document.getElementById("bar-hint");
+var prevYrBtn = document.getElementById("prev-yr");
+var nextYrBtn = document.getElementById("next-yr");
+var yrPosEl = document.getElementById("yr-pos");
+var fpMetaEl = document.getElementById("fp-meta");
+var fpHeadEl = document.getElementById("fp-headline");
+var fpBodyEl = document.getElementById("fp-body");
+var fpKpiEl = document.getElementById("fp-kpi-val");
+var fpRoleEl = document.getElementById("fp-role");
+var fpTypeEl = document.getElementById("fp-type");
+var fpCorrEl = document.getElementById("fp-corr-text");
+var fcSumEl = document.getElementById("fc-summary");
+var fcCards = document.querySelectorAll(".fc-card");
+
+function render() {
+  var c = D36.calcRange(S.now, S.next, S.dup10k);
+  lastCalc = c;
+
+  var idxInMatched = 0;
+  for (var i = 0; i < c.matched.length; i++) {
+    if (c.matched[i].year === S.year) { idxInMatched = i; break; }
+  }
+  var cur = c.matched[idxInMatched];
+  S.year = cur.year;
+
+  /* 제어 버튼 */
+  modeNowBtn.className = "mode-btn" + (S.mode === "now" ? " is-now-on" : "");
+  modeNextBtn.className = "mode-btn" + (S.mode === "next" ? " is-next-on" : "");
+
+  var tNow = D36.DATA.ticks[S.now];
+  var tNext = D36.DATA.ticks[S.next];
+  readoutEl.textContent = "지금 " + tNow.label + "(" + tNow.yrLabel + ") → 내년 " + tNext.label + "(" + tNext.yrLabel + ")";
+
+  nowDecBtn.disabled = S.now <= 0;
+  nowIncBtn.disabled = S.now >= 9;
+  nextDecBtn.disabled = S.next <= S.now;
+  nextIncBtn.disabled = S.next >= 9;
+
+  /* 눈금 칸 갱신 */
+  for (var k = 0; k < tickEls.length; k++) {
+    var el = tickEls[k];
+    var isOob = D36.DATA.ticks[k].oob !== "";
+    var inRange = k >= S.now && k <= S.next;
+    el.className = "tick" + (isOob ? " is-oob-tick" : "") + (inRange ? " in-range" : "");
+    var tag = el.querySelector(".t-tag");
+    if (k === S.now && k === S.next) {
+      tag.className = "t-tag tag-both";
+      tag.textContent = "지금·내년";
+    } else if (k === S.now) {
+      tag.className = "t-tag tag-now";
+      tag.textContent = "지금";
+    } else if (k === S.next) {
+      tag.className = "t-tag tag-next";
+      tag.textContent = "내년";
+    } else {
+      tag.className = "t-tag";
+      tag.textContent = "";
+    }
+  }
+
+  /* 동률 1만 & 범위 밖 표시 */
+  if (c.has10k) {
+    dupBox.className = "is-show";
+    for (var d = 0; d < dupBtns.length; d++) {
+      var dy = parseInt(dupBtns[d].getAttribute("data-year"), 10);
+      dupBtns[d].className = "dup-btn" + (S.dup10k === dy ? " is-on" : "");
+    }
+  } else {
+    dupBox.className = "";
+  }
+
+  if (c.oob === "both") {
+    oobEl.className = "is-show";
+    oobEl.textContent = "1,500건 미만·4만+는 겪지 못했습니다 (1.5천~3만 기준)";
+  } else if (c.oob === "high") {
+    oobEl.className = "is-show";
+    oobEl.textContent = "여기부터는 겪지 못했습니다 (최대 3만 건 기준)";
+  } else if (c.oob === "low") {
+    oobEl.className = "is-show";
+    oobEl.textContent = "1,500건 미만은 겪지 못했습니다 (최소 2018년 기준)";
+  } else {
+    oobEl.className = "";
+    oobEl.textContent = "";
+  }
+
+  hintEl.style.display = (!c.has10k && c.oob === "none") ? "" : "none";
+
+  /* 해 넘기기 */
+  yrPosEl.textContent = (idxInMatched + 1) + " / " + c.matched.length;
+  prevYrBtn.disabled = idxInMatched <= 0;
+  nextYrBtn.disabled = idxInMatched >= c.matched.length - 1;
+
+  /* 1면 본판 */
+  fpMetaEl.textContent = cur.issue + " · " + cur.year + "년 (" + cur.career + "년 차) · " + cur.company + " · 하루 " + D36.fmt(cur.vol) + "건";
+  fpHeadEl.textContent = cur.headline;
+  fpBodyEl.textContent = cur.body;
+  fpKpiEl.textContent = cur.kpi;
+  fpRoleEl.textContent = cur.role + " · 맡은 인원 " + cur.staff + "명";
+  fpTypeEl.textContent = cur.type + " · " + cur.company;
+  fpCorrEl.textContent = cur.corr;
+
+  /* 아래 예보란 */
+  var sumText = "구간 " + c.matched.length + "개 해";
+  if ((c.oob === "high" || c.oob === "both") && c.matched.length === 1) {
+    sumText = "최대 경험 2026년(3만 건) 기준 · 왼쪽 눈금으로 구간 비교";
+  } else if (c.oob === "high" || c.oob === "both") {
+    sumText += " + 상한 초과 · 카드를 누르면 1면 이동";
+  } else if (c.matched.length === 1) {
+    sumText += (S.next >= 8 ? " · 지금 눈금을 왼쪽으로 옮겨 구간을 비교하십시오" : " · 내년 눈금을 옮겨 구간을 넓혀 보십시오");
+  } else {
+    sumText += " 중 대표 시점 · 카드를 누르면 1면 이동";
+  }
+  fcSumEl.textContent = sumText;
+
+  for (var s = 0; s < 3; s++) {
+    var slot = c.slots[s];
+    var card = fcCards[s];
+    if (slot.kind === "year") {
+      var it = slot.item;
+      var active = it.year === S.year;
+      card.disabled = false;
+      card.className = "fc-card" + (active ? " is-on" : "");
+      card.setAttribute("data-year", String(it.year));
+      card.innerHTML =
+        '<div class="fc-top"><span class="fc-period">' + slot.period + '</span><span class="fc-yr num">' + it.year + ' · ' + it.volShort + '</span></div>' +
+        '<div class="fc-hl">' + it.headline + '</div>' +
+        '<div class="fc-note">' + it.fc + '</div>';
+    } else if (slot.kind === "oob") {
+      card.disabled = true;
+      card.className = "fc-card is-oob";
+      card.removeAttribute("data-year");
+      card.innerHTML =
+        '<div class="fc-top"><span class="fc-period">' + slot.period + '</span><span class="fc-yr num">4만+ 미경험</span></div>' +
+        '<div class="fc-hl">여기부터는 겪지 못했습니다</div>' +
+        '<div class="fc-note">최대 3만 건(2026년) 지면까지만 물량 기준으로 어림합니다.</div>';
+    } else {
+      card.disabled = true;
+      card.className = "fc-card is-empty";
+      card.removeAttribute("data-year");
+      var emptyHl = "구간 안내";
+      var emptyMsg = "";
+      if (c.oob === "high") {
+        emptyHl = "경험 범위 밖";
+        emptyMsg = "3만 건 이하 눈금으로 낮추면 해당 구간의 예보를 봅니다.";
+      } else if (c.matched.length === 2) {
+        emptyHl = "구간 안내";
+        emptyMsg = "선택 구간에 2개 해가 해당합니다. 카드를 눌러 1면을 비교하십시오.";
+      } else if (S.next >= 8) {
+        emptyHl = (s === 1) ? "이전 구간 비교" : "최대 경험 기준";
+        emptyMsg = (s === 1)
+          ? "지금 눈금을 왼쪽으로 옮기면 앞선 물량 구간의 예보가 열립니다."
+          : "이 덱은 3만 건(2026년) 지면까지 경험 수치를 담았습니다.";
+      } else {
+        emptyHl = (s === 1) ? "중간 변곡 구간" : "목표 도달 구간";
+        emptyMsg = (s === 1)
+          ? "내년 목표를 높이면 중간에 겪을 병목 지면이 채워집니다."
+          : "오른쪽 눈금에서 목표 물량을 고르면 1년 예보가 완성됩니다.";
+      }
+      card.innerHTML =
+        '<div class="fc-top"><span class="fc-period">' + slot.period + '</span><span class="fc-yr">—</span></div>' +
+        '<div class="fc-hl">' + emptyHl + '</div>' +
+        '<div class="fc-note">' + emptyMsg + '</div>';
+    }
+  }
+}
+
+function applyTick(which, idx, persist, useTrans) {
+  var v = Math.max(0, Math.min(9, idx | 0));
+  var prevNow = S.now, prevNext = S.next, prevYear = S.year;
+  if (which === "now") {
+    S.now = v;
+    if (S.next < S.now) S.next = S.now;
+    var c = D36.calcRange(S.now, S.next, S.dup10k);
+    S.year = c.matched[0].year;
+  } else {
+    S.next = v;
+    if (S.now > S.next) S.now = S.next;
+    var c2 = D36.calcRange(S.now, S.next, S.dup10k);
+    var stillIn = false;
+    for (var i = 0; i < c2.matched.length; i++) {
+      if (c2.matched[i].year === S.year) { stillIn = true; break; }
+    }
+    if (!stillIn) S.year = c2.matched[0].year;
+  }
+  if (persist) saveState();
+  var changed = (prevNow !== S.now || prevNext !== S.next || prevYear !== S.year);
+  if (useTrans && changed) D36.trans(render);
+  else render();
+}
+
+modeNowBtn.addEventListener("click", function () { S.mode = "now"; render(); });
+modeNextBtn.addEventListener("click", function () { S.mode = "next"; render(); });
+
+nowDecBtn.addEventListener("click", function () { S.mode = "now"; applyTick("now", S.now - 1, true, true); });
+nowIncBtn.addEventListener("click", function () { S.mode = "now"; applyTick("now", S.now + 1, true, true); });
+nextDecBtn.addEventListener("click", function () { S.mode = "next"; applyTick("next", S.next - 1, true, true); });
+nextIncBtn.addEventListener("click", function () { S.mode = "next"; applyTick("next", S.next + 1, true, true); });
+
+prevYrBtn.addEventListener("click", function () {
+  var m = lastCalc.matched;
+  for (var i = 0; i < m.length; i++) {
+    if (m[i].year === S.year && i > 0) {
+      S.year = m[i - 1].year;
+      saveState();
+      D36.trans(render);
+      return;
+    }
+  }
+});
+
+nextYrBtn.addEventListener("click", function () {
+  var m = lastCalc.matched;
+  for (var i = 0; i < m.length; i++) {
+    if (m[i].year === S.year && i < m.length - 1) {
+      S.year = m[i + 1].year;
+      saveState();
+      D36.trans(render);
+      return;
+    }
+  }
+});
+
+dupBox.addEventListener("click", function (e) {
+  var b = D36.closest(e.target, ".dup-btn");
+  if (!b) return;
+  var yr = parseInt(b.getAttribute("data-year"), 10);
+  S.dup10k = yr;
+  S.year = yr;
+  saveState();
+  D36.trans(render);
+});
+
+document.getElementById("fc-grid").addEventListener("click", function (e) {
+  var c = D36.closest(e.target, ".fc-card[data-year]");
+  if (!c || c.disabled) return;
+  var yr = parseInt(c.getAttribute("data-year"), 10);
+  if (yr === S.year) return;
+  S.year = yr;
+  saveState();
+  D36.trans(render);
+});
+
+document.getElementById("s2-reset").addEventListener("click", function () {
+  S = { now: 3, next: 6, year: 2021, dup10k: 2022, mode: "now" };
+  PH.keep("s2", null);
+  D36.trans(render);
+});
+
+/* 포인터 끌기와 누르기 공존 (deck-rules.md 5절: 4px 초과 이동 뒤에만 setPointerCapture) */
+var drag = { active: false, moved: false, startX: 0, handle: "now", pid: 0 };
+var suppressClickUntil = 0;
+
+function tickFromX(clientX) {
+  var rect = rulerEl.getBoundingClientRect();
+  var rel = (clientX - rect.left) / (rect.width || 1);
+  var idx = Math.floor(rel * 10);
+  return Math.max(0, Math.min(9, idx));
+}
+
+rulerEl.addEventListener("pointerdown", function (e) {
+  if (e.button !== undefined && e.button !== 0) return;
+  var startIdx = tickFromX(e.clientX);
+  var dNow = Math.abs(startIdx - S.now);
+  var dNext = Math.abs(startIdx - S.next);
+  var h = S.mode;
+  if (dNow < dNext) h = "now";
+  else if (dNext < dNow) h = "next";
+  drag = { active: true, moved: false, startX: e.clientX, handle: h, pid: e.pointerId };
+});
+
+rulerEl.addEventListener("pointermove", function (e) {
+  if (!drag.active) return;
+  if (!drag.moved && Math.abs(e.clientX - drag.startX) > 4) {
+    drag.moved = true;
+    try { rulerEl.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  if (drag.moved) {
+    var idx = tickFromX(e.clientX);
+    applyTick(drag.handle, idx, false, false);
+  }
+});
+
+rulerEl.addEventListener("pointerup", function (e) {
+  if (!drag.active) return;
+  var wasMoved = drag.moved;
+  drag.active = false;
+  drag.moved = false;
+  suppressClickUntil = Date.now() + 300;
+  if (wasMoved) {
+    try { rulerEl.releasePointerCapture(e.pointerId); } catch (err) {}
+    var idxDrag = tickFromX(e.clientX);
+    applyTick(drag.handle, idxDrag, true, false);
+  } else {
+    var hit = document.elementFromPoint(e.clientX, e.clientY) || e.target;
+    var tk = D36.closest(hit, ".tick");
+    var idxTap = tk ? parseInt(tk.getAttribute("data-tick"), 10) : tickFromX(e.clientX);
+    applyTick(S.mode, idxTap, true, true);
+  }
+});
+
+rulerEl.addEventListener("pointercancel", function () {
+  drag.active = false;
+  drag.moved = false;
+});
+
+rulerEl.addEventListener("click", function (e) {
+  if (Date.now() < suppressClickUntil) return;
+  var tk = D36.closest(e.target, ".tick");
+  var idx = tk ? parseInt(tk.getAttribute("data-tick"), 10) : (typeof e.clientX === "number" && e.clientX > 0 ? tickFromX(e.clientX) : -1);
+  if (idx < 0) return;
+  applyTick(S.mode, idx, true, true);
+});
+
+/* 확인 식 도우미 */
+D36.probe = function () {
+  var c = lastCalc || D36.calcRange(S.now, S.next, S.dup10k);
+  var fcList = c.slots.map(function (sl) {
+    if (sl.kind === "year") return String(sl.item.year);
+    if (sl.kind === "oob") return "OOB";
+    return "-";
+  }).join(",");
+  return "now=" + S.now + ";next=" + S.next + ";yr=" + S.year + ";cnt=" + c.matched.length + ";fc=" + fcList + ";oob=" + c.oob;
+};
+
+D36.zero = function () {
+  S = { now: 3, next: 6, year: 2021, dup10k: 2022, mode: "now" };
+  PH.keep("s2", null);
+  render();
+};
+
+D36.go = function (now, next, year, dup10k) {
+  S = sanitize({ now: now, next: next, year: year, dup10k: dup10k || 2022 });
+  render();
+};
+
+D36.testAllRanges = function () {
+  var ok = 0, overflow = 0, overlap = 0, small = 0;
+  var pairs = [
+    ["#ruler-box", "#s2-bar"],
+    ["#s2-bar", "#frontpage"],
+    ["#frontpage", "#forecast"],
+    [".fp-main", ".fp-side"],
+    [".fp-brief", ".fp-corr"],
+    [".fc-card[data-slot='0']", ".fc-card[data-slot='1']"],
+    [".fc-card[data-slot='1']", ".fc-card[data-slot='2']"]
+  ];
+  for (var n = 0; n <= 9; n++) {
+    for (var x = n; x <= 9; x++) {
+      S.now = n;
+      S.next = x;
+      S.dup10k = 2022;
+      var c = D36.calcRange(n, x, 2022);
+      S.year = c.matched[0].year;
+      render();
+      var ov = !D36.checkOverflow();
+      if (fpHeadEl.scrollWidth > fpHeadEl.clientWidth + 2) ov = true;
+      if (fpBodyEl.scrollHeight > fpBodyEl.clientHeight + 2) ov = true;
+      if (fpCorrEl.scrollHeight > fpCorrEl.clientHeight + 2) ov = true;
+      if (ov) overflow++;
+      var ol = D36.checkOverlap(pairs);
+      if (ol > 0) overlap++;
+      var sm = D36.countSmallText();
+      if (sm > 0) small++;
+      if (!ov && ol === 0 && sm === 0) ok++;
+    }
+  }
+  D36.zero();
+  return "ok=" + ok + ";overflow=" + overflow + ";overlap=" + overlap + ";small=" + small;
+};
+
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

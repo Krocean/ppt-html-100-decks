@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>돈과 날짜</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #moneyP {
+    position: absolute;
+    left: 56px;
+    top: 156px;
+    width: 580px;
+    height: 448px;
+    padding: 16px 18px;
+  }
+
+  #dateP {
+    position: absolute;
+    left: 668px;
+    top: 156px;
+    width: 556px;
+    height: 448px;
+    padding: 16px 18px;
+  }
+
+  .p-title {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 32px;
+    color: var(--c-ink);
+  }
+
+  .use-bar {
+    margin-top: 8px;
+    width: 540px;
+    height: 28px;
+    display: flex;
+    gap: 2px;
+    background: var(--c-cream);
+  }
+
+  .use-a { width: 376px; background: var(--c-mat); border: 1.5px solid var(--c-ink); border-radius: 4px 0 0 4px; }
+  .use-b { width: 108px; background: var(--c-kraft); border: 1.5px solid var(--c-ink); }
+  .use-c { width: 52px;  background: var(--c-brick); border: 1.5px solid var(--c-ink); border-radius: 0 4px 4px 0; }
+
+  .use-list {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 24px;
+    color: var(--c-ink);
+  }
+
+  .use-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .sw {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+    border: 1.5px solid var(--c-ink);
+    border-radius: 2px;
+  }
+
+  .sw-a { background: var(--c-mat); }
+  .sw-b { background: var(--c-kraft); }
+  .sw-c { background: var(--c-brick); }
+
+  .n-chips {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .n-chip {
+    width: 100px;
+    height: 52px;
+  }
+
+  #money {
+    margin-top: 12px;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 34px;
+    color: var(--c-ink);
+    white-space: nowrap;
+  }
+
+  .bar-wrap {
+    margin-top: 8px;
+    position: relative;
+    width: 540px;
+    height: 56px;
+  }
+
+  .goal-lbl {
+    position: absolute;
+    left: 250px;
+    top: 0;
+    width: 44px;
+    margin-left: -22px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+    color: var(--c-ink);
+  }
+
+  #barTag {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 24px;
+    line-height: 22px;
+    padding: 0 8px;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    border: 1.5px solid var(--c-ink);
+    white-space: nowrap;
+  }
+
+  #barTag.is-short {
+    background: var(--c-brick);
+    color: var(--c-white);
+  }
+
+  #barTag.is-met {
+    background: var(--c-yellow);
+    color: var(--c-ink);
+  }
+
+  .bar-track {
+    position: absolute;
+    left: 0;
+    top: 28px;
+    width: 525px;
+    height: 28px;
+    background: var(--c-paper);
+    border: 2px solid var(--c-ink);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  #bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 525px;
+    height: 100%;
+    transform-origin: left center;
+    transform: scaleX(0.478);
+    transition: transform 300ms ease;
+    background: var(--c-mat);
+  }
+
+  #bar.is-short {
+    background: var(--c-brick);
+  }
+
+  .goal-line {
+    position: absolute;
+    left: 250px;
+    top: 26px;
+    width: 3px;
+    height: 32px;
+    background: var(--c-ink);
+    pointer-events: none;
+  }
+
+  #verdict {
+    margin-top: 8px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 25px;
+    height: 50px;
+    color: var(--c-ink);
+  }
+
+  .money-note {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 24px;
+    color: var(--c-ink-soft);
+    white-space: nowrap;
+  }
+
+  .date-rows {
+    margin-top: 8px;
+  }
+
+  .drow {
+    height: 41px;
+    border-bottom: 1px dashed var(--c-ink-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .drow-k {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c-ink);
+    white-space: nowrap;
+  }
+
+  .drow-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drow-v {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--c-ink);
+    white-space: nowrap;
+  }
+
+  .drow.is-moved .drow-v {
+    color: var(--c-brick-ink);
+    font-weight: 700;
+  }
+
+  .moved-tag {
+    display: none;
+    padding: 0 8px;
+    height: 26px;
+    line-height: 24px;
+    background: var(--c-yellow);
+    color: var(--c-ink);
+    border: 1.5px solid var(--c-ink);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .drow.is-moved .moved-tag {
+    display: inline-block;
+  }
+
+  .d-chips {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+  }
+
+  #d0 { width: 106px; height: 52px; }
+  #d1 { width: 195px; height: 52px; }
+  #d2 { width: 195px; height: 52px; }
+
+  #promise {
+    margin-top: 12px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 27px;
+    color: var(--c-ink);
+  }
+
+  #pay {
+    position: absolute;
+    left: 56px;
+    top: 616px;
+    width: 1168px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c-ink);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<main id="s4">
+  <h1 class="hd" data-box>목표 700만 원은 인쇄소가 받아 주는 가장 적은 수량, 500부의 값입니다</h1>
+  <p class="sub" data-box>상자 수와 늦어지는 경우를 눌러 보세요.</p>
+
+  <section id="moneyP" class="paper" data-box>
+    <h2 class="p-title">목표 7,000,000원</h2>
+    <div class="use-bar" aria-hidden="true">
+      <div class="use-a"></div>
+      <div class="use-b"></div>
+      <div class="use-c"></div>
+    </div>
+    <ul class="use-list">
+      <li><span class="sw sw-a"></span><span>인쇄 500부 4,900,000원 (한 부 9,800원)</span></li>
+      <li><span class="sw sw-b"></span><span>나무 말·발자국 토큰 500벌 1,400,000원 (한 벌 2,800원)</span></li>
+      <li><span class="sw sw-c"></span><span>결제·플랫폼 수수료 700,000원 (목표의 10%)</span></li>
+    </ul>
+
+    <div class="n-chips">
+      <button type="button" id="n100" class="btn-chip n-chip" data-n="100" aria-pressed="false" data-box>100상자</button>
+      <button type="button" id="n200" class="btn-chip n-chip" data-n="200" aria-pressed="false" data-box>200상자</button>
+      <button type="button" id="n242" class="btn-chip n-chip" data-n="242" aria-pressed="true" data-box>242상자</button>
+      <button type="button" id="n400" class="btn-chip n-chip" data-n="400" aria-pressed="false" data-box>400상자</button>
+      <button type="button" id="n500" class="btn-chip n-chip" data-n="500" aria-pressed="false" data-box>500상자</button>
+    </div>
+
+    <div id="money">모인 돈 7,018,000원 · 달성률 100%</div>
+
+    <div class="bar-wrap">
+      <span class="goal-lbl">목표</span>
+      <span id="barTag" class="is-met">달성</span>
+      <div class="bar-track"><div id="bar"></div></div>
+      <div class="goal-line" aria-hidden="true"></div>
+    </div>
+
+    <p id="verdict"></p>
+    <p class="money-note">한 상자 값으로만 셈했습니다. 품삯은 목표에 넣지 않았습니다.</p>
+  </section>
+
+  <section id="dateP" class="paper" data-box>
+    <h2 class="p-title">일정</h2>
+    <div class="date-rows">
+      <div id="r1" class="drow"><span class="drow-k">펀딩 시작</span><span class="drow-right"><span class="drow-v">5월 14일(금) 오전 10시</span></span></div>
+      <div id="r2" class="drow"><span class="drow-k">펀딩 마감</span><span class="drow-right"><span class="drow-v">6월 11일(금) 오후 6시</span></span></div>
+      <div id="r3" class="drow"><span class="drow-k">인쇄소에 파일</span><span class="drow-right"><span class="drow-v">6월 14일(월)</span></span></div>
+      <div id="r4" class="drow"><span class="drow-k">인쇄·나무 가공 끝</span><span class="drow-right"><span id="r4v" class="drow-v">7월 30일(금)</span><span class="moved-tag">바뀜</span></span></div>
+      <div id="r5" class="drow"><span class="drow-k">발송</span><span class="drow-right"><span id="r5v" class="drow-v">8월 9일(월) ~ 13일(금)</span><span class="moved-tag">바뀜</span></span></div>
+    </div>
+
+    <div class="d-chips">
+      <button type="button" id="d0" class="btn-chip" data-d="0" aria-pressed="true" data-box>제때</button>
+      <button type="button" id="d1" class="btn-chip" data-d="1" aria-pressed="false" data-box>2주 늦어지면</button>
+      <button type="button" id="d2" class="btn-chip" data-d="2" aria-pressed="false" data-box>8월을 넘기면</button>
+    </div>
+
+    <p id="promise"></p>
+  </section>
+
+  <div id="pay" class="paper" data-box>오늘은 결제가 없습니다. 후원은 내일(5월 14일 금요일) 오전 10시에 열리는 펀딩 페이지에서 합니다.</div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script src="cats.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var DATA = {
+  goal: 7000000,
+  price: 29000,
+  plans: [
+    {
+      print: "7월 30일(금)", printCode: "7.30",
+      ship: "8월 9일(월) ~ 13일(금)", shipCode: "8.9-8.13",
+      moved: false,
+      promise: "제작 일지는 매주 금요일에 올립니다(첫 일지 5월 21일). 인쇄가 끝나는 7월 30일까지 11번입니다."
+    },
+    {
+      print: "8월 13일(금)", printCode: "8.13",
+      ship: "8월 23일(월) ~ 27일(금)", shipCode: "8.23-8.27",
+      moved: true,
+      promise: "늦어지는 것을 안 그 주 금요일 일지에 까닭과 새 날짜를 적습니다. 발송은 8월 23일(월)부터입니다."
+    },
+    {
+      print: "8월 27일(금)", printCode: "8.27",
+      ship: "9월 6일(월) ~ 10일(금)", shipCode: "9.6-9.10",
+      moved: true,
+      promise: "발송이 8월을 넘기면 후원자가 고릅니다. 기다리거나, 전액 돌려받거나. 새 발송은 9월 6일(월)부터입니다."
+    }
+  ]
+};
+
+var S = { n: 242, delay: 0 };
+
+function calcMoney() {
+  var money = S.n * DATA.price;
+  var pct = Math.floor(money * 100 / DATA.goal);
+  var diff = money - DATA.goal;
+  var met = money >= DATA.goal ? 1 : 0;
+  var bar = Math.round(money / DATA.goal * 250);
+  return { money: money, pct: pct, diff: diff, met: met, bar: bar };
+}
+
+CAT.state = function () {
+  var m = calcMoney();
+  var pl = DATA.plans[S.delay];
+  var diffStr = (m.diff >= 0 ? "+" : "") + m.diff;
+  return "n=" + S.n +
+    ";money=" + m.money +
+    ";pct=" + m.pct +
+    ";diff=" + diffStr +
+    ";met=" + m.met +
+    ";bar=" + m.bar +
+    ";delay=" + S.delay +
+    ";print=" + pl.printCode +
+    ";ship=" + pl.shipCode;
+};
+
+var nChips = document.querySelectorAll(".n-chip");
+var dChips = [document.getElementById("d0"), document.getElementById("d1"), document.getElementById("d2")];
+var moneyEl = document.getElementById("money");
+var barEl = document.getElementById("bar");
+var barTagEl = document.getElementById("barTag");
+var verdictEl = document.getElementById("verdict");
+var r4El = document.getElementById("r4");
+var r5El = document.getElementById("r5");
+var r4vEl = document.getElementById("r4v");
+var r5vEl = document.getElementById("r5v");
+var promiseEl = document.getElementById("promise");
+
+function render() {
+  var m = calcMoney(), pl = DATA.plans[S.delay], i, on;
+  for (i = 0; i < nChips.length; i++) {
+    on = Number(nChips[i].getAttribute("data-n")) === S.n;
+    nChips[i].classList.toggle("is-on", on);
+    nChips[i].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  moneyEl.textContent = "모인 돈 " + CAT.fmt(m.money) + "원 · 달성률 " + m.pct + "%";
+  barEl.style.transform = "scaleX(" + (m.bar / 525) + ")";
+  barEl.classList.toggle("is-short", !m.met);
+  barTagEl.textContent = m.met ? "달성" : "미달";
+  barTagEl.className = m.met ? "is-met" : "is-short";
+  if (m.met) {
+    verdictEl.textContent = "목표를 " + CAT.fmt(m.diff) + "원 넘겼습니다. 500부를 찍습니다. 넘긴 돈은 두 번째 인쇄를 위해 남겨 둡니다.";
+  } else {
+    verdictEl.textContent = "목표에 " + CAT.fmt(-m.diff) + "원이 모자랍니다. 이대로 끝나면 결제되지 않고, 상자도 만들지 않습니다.";
+  }
+  for (i = 0; i < dChips.length; i++) {
+    on = i === S.delay;
+    dChips[i].classList.toggle("is-on", on);
+    dChips[i].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  r4vEl.textContent = pl.print;
+  r5vEl.textContent = pl.ship;
+  r4El.classList.toggle("is-moved", pl.moved);
+  r5El.classList.toggle("is-moved", pl.moved);
+  promiseEl.textContent = pl.promise;
+}
+
+for (var i = 0; i < nChips.length; i++) {
+  nChips[i].addEventListener("click", function () {
+    S.n = Number(this.getAttribute("data-n"));
+    render();
+  });
+}
+
+for (var j = 0; j < dChips.length; j++) {
+  dChips[j].addEventListener("click", function () {
+    S.delay = Number(this.getAttribute("data-d"));
+    render();
+  });
+}
+
+render();
+PH.onShow(render);
+CAT.bootStart();
+</script>
+</body>
+</html>

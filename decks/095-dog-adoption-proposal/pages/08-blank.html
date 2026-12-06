@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>최종 결재와 다음 할 일</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.s8-wrap {
+  display: flex;
+  gap: 20px;
+  width: 1208px;
+  height: 576px;
+}
+
+.verdict-doc {
+  width: 732px;
+  height: 576px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.vd-top {
+  height: 136px;
+  border-bottom: 2px solid var(--d-ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+}
+
+.vd-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 540px;
+}
+
+.vd-doc-name {
+  font-family: var(--d-serif);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--d-ink);
+}
+
+.vd-sub {
+  font-size: 18px;
+  color: var(--d-ink2);
+  line-height: 1.35;
+}
+
+.stamp-slot {
+  width: 132px;
+  height: 132px;
+  flex: 0 0 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.stamp-empty {
+  width: 120px;
+  height: 120px;
+  border: 2px dashed var(--d-rule);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-muted);
+}
+
+.stamp-svg {
+  width: 128px;
+  height: 128px;
+  transform: rotate(-6deg);
+  display: none;
+}
+
+.stamp-svg.is-show { display: block; }
+
+.stamp-svg.is-pop {
+  animation: stampPop 0.28s cubic-bezier(.2, .85, .35, 1.15) backwards;
+}
+
+@keyframes stampPop {
+  from { opacity: 0; transform: scale(1.55) rotate(-14deg); }
+}
+
+.sum-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 340px);
+  grid-template-rows: repeat(2, 86px);
+  gap: 12px;
+}
+
+.sum-card {
+  background: var(--d-bg);
+  border: 1px solid var(--d-rule);
+  border-radius: 2px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sum-label {
+  font-size: 18px;
+  color: var(--d-ink2);
+  font-weight: 500;
+}
+
+.sum-val {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-ink);
+  white-space: nowrap;
+}
+
+.sum-val.is-ok { color: var(--d-ok-ink); }
+.sum-val.is-warn { color: var(--d-hold-ink); }
+
+.next-box {
+  height: 196px;
+  background: var(--d-bg);
+  border: 1.5px solid var(--d-ink);
+  border-radius: 2px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.next-head {
+  font-family: var(--d-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-navy);
+  border-bottom: 1px solid var(--d-rule);
+  padding-bottom: 6px;
+}
+
+#action-empty {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--d-ink2);
+  padding-top: 12px;
+}
+
+#action-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#action-list li {
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--d-ink);
+}
+
+/* 오른쪽 결재 패드 */
+.verdict-pad {
+  width: 456px;
+  height: 576px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.vp-title {
+  font-family: var(--d-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--d-ink);
+  border-bottom: 1.5px solid var(--d-ink);
+  padding-bottom: 8px;
+}
+
+.vp-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v-btn {
+  width: 100%;
+  height: 112px;
+  padding: 12px 16px;
+  border: 2px solid var(--d-ink);
+  border-radius: 3px;
+  background: var(--d-paper);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.v-btn:hover { background: var(--d-bg2); }
+
+.v-btn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.v-btn-name {
+  font-family: var(--d-serif);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.v-btn-desc {
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--d-ink2);
+}
+
+.v-pick-tag {
+  display: none;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 2px;
+}
+
+#v-approve .v-btn-name { color: var(--d-stamp-ink); }
+#v-conditional .v-btn-name { color: var(--d-navy); }
+#v-hold .v-btn-name { color: var(--d-hold-ink); }
+
+#v-approve.is-picked {
+  background: var(--d-stamp-soft);
+  border-color: var(--d-stamp);
+}
+#v-approve.is-picked .v-pick-tag {
+  display: inline-block;
+  background: var(--d-stamp);
+  color: #FFFFFF;
+}
+
+#v-conditional.is-picked {
+  background: var(--d-navy-soft);
+  border-color: var(--d-navy);
+}
+#v-conditional.is-picked .v-pick-tag {
+  display: inline-block;
+  background: var(--d-navy);
+  color: #FFFFFF;
+}
+
+#v-hold.is-picked {
+  background: var(--d-hold-soft);
+  border-color: var(--d-hold);
+}
+#v-hold.is-picked .v-pick-tag {
+  display: inline-block;
+  background: var(--d-hold);
+  color: #FFFFFF;
+}
+
+.vp-save {
+  background: var(--d-bg);
+  border: 1px solid var(--d-rule);
+  border-radius: 2px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vp-save p {
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--d-ink2);
+}
+
+.vp-save-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+</style>
+</head>
+<body>
+<div class="doc-sheet">
+  <header class="doc-head">
+    <div class="doc-head-left">
+      <div class="doc-meta num">가정-2026-제095호 · 8 / 8면 · 최종 심의 판결</div>
+      <h1 class="doc-title">승인·조건부 승인·보류 중 도장을 찍어 오늘의 결정을 파일에 남깁니다</h1>
+    </div>
+    <div class="doc-actions">
+      <button type="button" class="btn btn-soft" data-goto="7">← 7장 각서</button>
+      <button type="button" class="btn" data-goto="1">1장 표지</button>
+    </div>
+  </header>
+
+  <main class="doc-main">
+    <div class="s8-wrap">
+      <section class="box verdict-doc">
+        <div class="vd-top">
+          <div class="vd-head-text">
+            <div class="vd-doc-name">최종 결재 통보서</div>
+            <div class="vd-sub">안건: 반려견 '보리' 가정 입양 승인 요청 (가정-2026-제095호)</div>
+            <div class="vd-sub num">심의일: 2026년 12월 6일 · 검토 윤도현 · 승인 한지혜</div>
+          </div>
+          <div id="final-stamp" class="stamp-slot">
+            <div id="stamp-empty" class="stamp-empty">결재 대기</div>
+            <svg id="stamp-svg" class="stamp-svg" viewBox="0 0 128 128" aria-label="최종 결재 관인">
+              <circle cx="64" cy="64" r="58" fill="#FFFFFF" stroke="#B82925" stroke-width="5"></circle>
+              <circle cx="64" cy="64" r="52" fill="none" stroke="#B82925" stroke-width="1.6"></circle>
+              <line x1="17" y1="43" x2="111" y2="43" stroke="#B82925" stroke-width="1.5"></line>
+              <line x1="17" y1="85" x2="111" y2="85" stroke="#B82925" stroke-width="1.5"></line>
+              <text x="64" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B82925" class="doc-decor">윤씨가정결재</text>
+              <text id="stamp-word" x="64" y="73" text-anchor="middle" font-size="24" font-weight="700" font-family="Noto Serif KR, Malgun Gothic, serif" fill="#B82925">승인</text>
+              <text x="64" y="99" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B82925" class="doc-decor">2026.12.06.</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sum-grid">
+          <div class="sum-card">
+            <span class="sum-label">확정 각서 조항</span>
+            <span id="sum-clauses" class="sum-val num">미확정 (3·7장 확인)</span>
+          </div>
+          <div class="sum-card">
+            <span class="sum-label">첫해 예산 합의</span>
+            <span id="sum-budget" class="sum-val num">168만 원 (딸 43% · 부모 월 8만)</span>
+          </div>
+          <div class="sum-card">
+            <span class="sum-label">돌봄 당번 합의</span>
+            <span id="sum-duty" class="sum-val num">기안자 17/21 (81%) · 주 6일</span>
+          </div>
+          <div class="sum-card">
+            <span class="sum-label">가족 서명 현황</span>
+            <span id="sum-sigs" class="sum-val num">서명 0 / 3</span>
+          </div>
+        </div>
+
+        <div id="next-actions" class="next-box">
+          <div id="next-head" class="next-head">판결에 따른 다음 할 일</div>
+          <div id="action-empty">오른쪽에서 최종 판결을 고르면 다음 할 일 세 가지가 여기 채워집니다.</div>
+          <ol id="action-list"></ol>
+        </div>
+      </section>
+
+      <aside class="box verdict-pad">
+        <div class="vp-title">최종 결재 선택 (부모님)</div>
+
+        <div class="vp-choices">
+          <button type="button" id="v-approve" class="v-btn" data-verdict="approve">
+            <div class="v-btn-top">
+              <span class="v-btn-name">승인</span>
+              <span class="v-pick-tag">선택됨 ✓</span>
+            </div>
+            <span class="v-btn-desc">정식 입양을 허가하고 준비를 시작합니다.</span>
+          </button>
+
+          <button type="button" id="v-conditional" class="v-btn" data-verdict="conditional">
+            <div class="v-btn-top">
+              <span class="v-btn-name">조건부 승인</span>
+              <span class="v-pick-tag">선택됨 ✓</span>
+            </div>
+            <span class="v-btn-desc">2주 체험 입양 후 약속 이행률로 확정합니다.</span>
+          </button>
+
+          <button type="button" id="v-hold" class="v-btn" data-verdict="hold">
+            <div class="v-btn-top">
+              <span class="v-btn-name">보류</span>
+              <span class="v-pick-tag">선택됨 ✓</span>
+            </div>
+            <span class="v-btn-desc">부족한 조건을 보완한 뒤 다시 심의합니다.</span>
+          </button>
+        </div>
+
+        <div class="vp-save">
+          <p>결재 도장과 7장의 서명은 PowerPoint를 저장(Ctrl+S)하면 이 파일에 그대로 남습니다.</p>
+          <div class="vp-save-row">
+            <span style="font-size:18px;color:var(--d-ink2)">기안자: 윤서연</span>
+            <button type="button" id="btn-reset" class="btn">판결 취소</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="doc-foot">
+    <span class="doc-foot-note">이 덱의 가족·보호소·비용 어림은 설득 발표용으로 지어낸 예시입니다.</span>
+    <span class="doc-decor">210㎜×297㎜(백상지 80g/㎡)</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  verdict: "",
+  clauses: 0,
+  signed: 0,
+  missingNames: [],
+  budget: D95.calcBudget(D95.DEFAULT_BUDGET),
+  duty: D95.calcDuty(D95.DEFAULT_DUTY),
+  popped: false,
+  armed: ""
+};
+
+var stampEmpty = document.getElementById("stamp-empty");
+var stampSvg = document.getElementById("stamp-svg");
+var stampWord = document.getElementById("stamp-word");
+var sumClauses = document.getElementById("sum-clauses");
+var sumBudget = document.getElementById("sum-budget");
+var sumDuty = document.getElementById("sum-duty");
+var sumSigs = document.getElementById("sum-sigs");
+var nextHead = document.getElementById("next-head");
+var actionEmpty = document.getElementById("action-empty");
+var actionList = document.getElementById("action-list");
+var btnReset = document.getElementById("btn-reset");
+
+function loadState() {
+  var keptV = PH.kept("verdict", "");
+  var shV = D95.shGet("verdict", "");
+  var v = keptV || shV || "";
+  S.verdict = D95.DATA.verdicts[v] ? v : "";
+
+  var fl = D95.shGet("flipped", null);
+  S.clauses = Array.isArray(fl) ? fl.length : 0;
+
+  var b = D95.shGet("budget", null);
+  S.budget = D95.calcBudget(b);
+
+  var d = D95.shGet("duty", null);
+  S.duty = D95.calcDuty(d);
+
+  var sigs = D95.shGet("sigs", null);
+  S.signed = D95.countSigs(sigs);
+  S.missingNames = [];
+  if (!sigs || !Array.isArray(sigs.daughter) || sigs.daughter.length === 0) { S.missingNames.push("딸"); }
+  if (!sigs || !Array.isArray(sigs.dad) || sigs.dad.length === 0) { S.missingNames.push("아빠"); }
+  if (!sigs || !Array.isArray(sigs.mom) || sigs.mom.length === 0) { S.missingNames.push("엄마"); }
+}
+
+function setStampColor(hex) {
+  var shapes = stampSvg.querySelectorAll("circle, line");
+  for (var i = 0; i < shapes.length; i++) { shapes[i].setAttribute("stroke", hex); }
+  var texts = stampSvg.querySelectorAll("text");
+  for (var j = 0; j < texts.length; j++) { texts[j].setAttribute("fill", hex); }
+}
+
+function render() {
+  sumClauses.textContent = S.clauses > 0 ? (S.clauses + "개 조항 확정") : "미확정 (3·7장 확인)";
+  sumClauses.className = "sum-val num" + (S.clauses > 0 ? " is-ok" : " is-warn");
+
+  var totMan = Math.round(S.budget.grandTotal / 10000);
+  var pmText = (S.budget.parentMonthly % 10000 === 0)
+    ? ((S.budget.parentMonthly / 10000) + "만")
+    : (D95.fmt(S.budget.parentMonthly) + "원");
+  sumBudget.textContent = totMan + "만 원 (딸 " + S.budget.daughterPct + "% · 부모 월 " + pmText + ")";
+
+  sumDuty.textContent = "기안자 " + S.duty.counts["딸"] + "/21 (" + S.duty.daughterPct + "%) · 주 " + S.duty.walkDays + "일";
+  sumDuty.className = "sum-val num" + (S.duty.ok ? " is-ok" : " is-warn");
+
+  if (S.signed === 3) {
+    sumSigs.textContent = "3 / 3 전원 서명 완료";
+    sumSigs.className = "sum-val num is-ok";
+  } else {
+    sumSigs.textContent = "서명 " + S.signed + " / 3" + (S.missingNames.length ? (" (미서명: " + S.missingNames.join("·") + ")") : "");
+    sumSigs.className = "sum-val num is-warn";
+  }
+
+  var vBtns = document.querySelectorAll(".v-btn");
+  for (var i = 0; i < vBtns.length; i++) {
+    vBtns[i].classList.toggle("is-picked", vBtns[i].getAttribute("data-verdict") === S.verdict);
+  }
+
+  if (!S.verdict) {
+    stampEmpty.style.display = "flex";
+    stampSvg.classList.remove("is-show", "is-pop");
+    nextHead.textContent = "판결에 따른 다음 할 일";
+    actionEmpty.style.display = "block";
+    actionList.innerHTML = "";
+  } else {
+    var info = D95.DATA.verdicts[S.verdict];
+    var colorHex = S.verdict === "approve" ? "#B82925" : (S.verdict === "conditional" ? "#1E3A5F" : "#854D0E");
+    setStampColor(colorHex);
+    stampWord.textContent = info.stamp;
+    stampEmpty.style.display = "none";
+    stampSvg.classList.add("is-show");
+    if (S.popped) {
+      stampSvg.classList.remove("is-pop");
+      void stampSvg.offsetWidth;
+      stampSvg.classList.add("is-pop");
+      S.popped = false;
+    }
+    nextHead.textContent = "[" + info.title + "] 판결에 따른 다음 할 일 3건";
+    actionEmpty.style.display = "none";
+    var html = "";
+    for (var k = 0; k < info.actions.length; k++) {
+      html += "<li>" + info.actions[k] + "</li>";
+    }
+    actionList.innerHTML = html;
+  }
+
+  btnReset.classList.toggle("btn-armed", S.armed === "reset");
+  btnReset.textContent = S.armed === "reset" ? "한 번 더 누르면 취소" : "판결 취소";
+  btnReset.disabled = !S.verdict && S.armed !== "reset";
+}
+
+function pickVerdict(v) {
+  if (!D95.DATA.verdicts[v]) { return; }
+  S.verdict = v;
+  S.armed = "";
+  S.popped = true;
+  PH.keep("verdict", v);
+  D95.shSet("verdict", v);
+  render();
+}
+
+document.querySelector(".vp-choices").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-verdict]");
+  if (b) { pickVerdict(b.getAttribute("data-verdict")); }
+});
+
+function disarm() {
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+btnReset.addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (!S.verdict) { return; }
+  if (S.armed === "reset") {
+    S.verdict = "";
+    S.armed = "";
+    PH.keep("verdict", null);
+    D95.shDel("verdict");
+    render();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target.closest || !e.target.closest("#btn-reset"))) {
+    disarm();
+  }
+});
+
+D95.mockSummary = function (clauseCount, signedCount) {
+  S.clauses = clauseCount;
+  S.signed = signedCount;
+  S.missingNames = signedCount >= 3 ? [] : (signedCount === 2 ? ["엄마"] : ["아빠", "엄마"]);
+  render();
+};
+
+D95.probe = function () {
+  var cnt = S.verdict ? D95.DATA.verdicts[S.verdict].actions.length : 0;
+  return "verdict=" + (S.verdict || "none") + ";actions=" + cnt;
+};
+
+D95.zero = function () {
+  S.verdict = "";
+  S.clauses = 0;
+  S.signed = 0;
+  S.missingNames = ["딸", "아빠", "엄마"];
+  S.budget = D95.calcBudget(D95.DEFAULT_BUDGET);
+  S.duty = D95.calcDuty(D95.DEFAULT_DUTY);
+  S.armed = "";
+  S.popped = false;
+  PH.keep("verdict", null);
+  D95.clearAllShared();
+  render();
+};
+
+loadState();
+render();
+
+PH.onShow(function () {
+  loadState();
+  render();
+});
+
+PH.onHide(function () {
+  if (S.armed) { S.armed = ""; render(); }
+});
+</script>
+</body>
+</html>

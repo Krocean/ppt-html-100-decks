@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>고민 벽과 오늘의 요약</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .wall-slide {
+    padding: 20px 36px 16px 36px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wall-top {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .wall-top h1 {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--c-ink);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .wall-ctrls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .wall-ctrls button {
+    white-space: nowrap;
+  }
+
+  .pick-count {
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--c-tile);
+    border: 1px solid var(--c-line);
+    color: var(--c-ink2);
+  }
+
+  .pick-count.is-full {
+    background: var(--c-picked);
+    border-color: var(--c-accent);
+    color: var(--c-accent-tx);
+  }
+
+  .btn-reset.is-armed {
+    background: #2B151B;
+    border-color: var(--c-rose);
+    color: var(--c-rose);
+    font-weight: 700;
+  }
+
+  .wall-stage {
+    margin-top: 12px;
+    height: 576px;
+    position: relative;
+  }
+
+  .view-pane {
+    display: none;
+    height: 576px;
+  }
+
+  html[data-view="pick"] #view-pick { display: grid; }
+  html[data-view="focus"] #view-focus { display: flex; }
+  html[data-view="summary"] #view-summary { display: grid; }
+
+  /* View 1: 4x3 Bento Wall */
+  #view-pick {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 182px);
+    gap: 14px;
+  }
+
+  .pain-tile {
+    background: var(--c-tile);
+    border: 1px solid var(--c-line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .pain-tile:hover {
+    border-color: var(--c-line2);
+    background: var(--c-raised);
+  }
+
+  .pain-tile.is-picked {
+    background: var(--c-picked);
+    border: 2px solid var(--c-accent);
+  }
+
+  .pain-tile.is-done {
+    background: var(--c-done);
+    border: 2px solid var(--c-teal);
+  }
+
+  .tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 30px;
+  }
+
+  .tile-cat {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink3);
+  }
+
+  .pain-tile.is-picked .tile-cat { color: var(--c-accent-tx); }
+  .pain-tile.is-done .tile-cat { color: var(--c-teal); }
+
+  .tile-num {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink3);
+  }
+
+  .tile-order {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--c-accent);
+    color: var(--c-accent-ink);
+    font-size: 18px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pain-tile.is-done .tile-order {
+    background: var(--c-teal);
+    color: var(--c-teal-ink);
+  }
+
+  .tile-quote {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.32;
+    color: var(--c-ink);
+  }
+
+  .tile-hint {
+    font-size: 18px;
+    color: var(--c-ink2);
+    line-height: 1.3;
+  }
+
+  /* View 2: Focus (3 Pillars + 9 Folded Dock) */
+  #view-focus {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    height: 406px;
+  }
+
+  .pillar {
+    background: var(--c-tile);
+    border: 2px solid var(--c-accent);
+    border-radius: 18px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 406px;
+  }
+
+  .pillar.is-done {
+    background: var(--c-done);
+    border-color: var(--c-teal);
+  }
+
+  .pillar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pillar-ord {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--c-accent-tx);
+  }
+
+  .pillar.is-done .pillar-ord {
+    color: var(--c-teal);
+  }
+
+  .pillar-quote {
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.32;
+    color: var(--c-ink);
+    margin: 0;
+  }
+
+  .pillar-ans {
+    font-size: 18px;
+    line-height: 1.42;
+    color: var(--c-ink2);
+    margin: 0;
+  }
+
+  .pillar-metric {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-accent-tx);
+  }
+
+  .pillar-btns {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-open {
+    flex: 1;
+    height: 48px;
+    font-size: 18px;
+  }
+
+  .btn-done-pill {
+    height: 48px;
+    padding: 0 14px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+
+  .folded-dock {
+    height: 156px;
+    background: var(--c-muted-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dock-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+  }
+
+  .dock-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink2);
+  }
+
+  .dock-sub {
+    font-size: 18px;
+    color: var(--c-ink3);
+  }
+
+  .dock-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: 42px 42px;
+    gap: 8px;
+    height: 92px;
+  }
+
+  .folded-chip {
+    background: var(--c-tile);
+    border: 1px solid var(--c-line);
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 18px;
+    color: var(--c-ink2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+  }
+
+  .folded-chip.is-later {
+    background: var(--c-picked);
+    border-color: var(--c-accent);
+    color: var(--c-accent-tx);
+    font-weight: 700;
+  }
+
+  .btn-go-sum {
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  /* View 3: Summary + 2-Week Pilot Card */
+  #view-summary {
+    grid-template-columns: 724px 468px;
+    gap: 16px;
+  }
+
+  .sum-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 576px;
+  }
+
+  .sum-card {
+    height: 132px;
+    background: var(--c-tile);
+    border: 1px solid var(--c-line);
+    border-radius: 16px;
+    padding: 15px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .sum-card.is-done {
+    border-color: var(--c-teal);
+    background: var(--c-done);
+  }
+
+  .sum-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sum-ord {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-accent-tx);
+  }
+
+  .sum-card.is-done .sum-ord { color: var(--c-teal); }
+
+  .sum-quote {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sum-ans {
+    font-size: 18px;
+    color: var(--c-ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .later-card {
+    height: 144px;
+    background: var(--c-muted-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .later-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+  }
+
+  .later-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+    height: 80px;
+    overflow: hidden;
+  }
+
+  .later-pill {
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 18px;
+    background: var(--c-tile);
+    border: 1px solid var(--c-line);
+    color: var(--c-ink2);
+  }
+
+  .later-pill.is-later {
+    background: var(--c-picked);
+    border-color: var(--c-accent);
+    color: var(--c-accent-tx);
+    font-weight: 700;
+  }
+
+  .pilot-card {
+    height: 576px;
+    background: var(--c-tile);
+    border: 2px solid var(--c-accent);
+    border-radius: 18px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .pilot-card.is-confirmed {
+    border-color: var(--c-teal);
+  }
+
+  .pilot-h {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--c-accent-tx);
+    margin: 0;
+  }
+
+  .pilot-card.is-confirmed .pilot-h { color: var(--c-teal); }
+
+  .pilot-sub {
+    font-size: 18px;
+    color: var(--c-ink2);
+    margin: 4px 0 0 0;
+  }
+
+  .pilot-sec-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink2);
+    margin-bottom: 8px;
+  }
+
+  .store-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .store-btn {
+    padding: 10px 6px;
+    border-radius: 12px;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    color: var(--c-ink2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 18px;
+  }
+
+  .store-btn.is-on {
+    background: var(--c-picked);
+    border-color: var(--c-accent);
+    color: var(--c-ink);
+    font-weight: 700;
+  }
+
+  .date-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .date-btn {
+    height: 44px;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    color: var(--c-ink2);
+    font-size: 18px;
+  }
+
+  .date-btn.is-on {
+    background: var(--c-picked);
+    border-color: var(--c-accent);
+    color: var(--c-accent-tx);
+    font-weight: 700;
+  }
+
+  .step-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .step-row button {
+    flex: 1;
+    height: 38px;
+    padding: 4px 10px;
+    font-size: 18px;
+  }
+
+  .range-box {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink);
+    text-align: center;
+  }
+
+  .confirm-btn {
+    height: 54px;
+    border-radius: 14px;
+    font-size: 19px;
+    font-weight: 800;
+    width: 100%;
+  }
+
+  .pilot-stamp {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink2);
+    text-align: center;
+    min-height: 25px;
+  }
+
+  .pilot-stamp.is-ok {
+    color: var(--c-teal);
+  }
+
+  /* Footer */
+  .wall-foot {
+    margin-top: 10px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .wall-hint {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-accent-tx);
+    margin: 0;
+  }
+
+  .wall-status {
+    font-size: 18px;
+    color: var(--c-ink2);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide wall-slide">
+  <header class="wall-top">
+    <h1 id="wall-title">사장님, 오늘 급한 고민 세 개만 골라 주세요</h1>
+    <div class="wall-ctrls">
+      <button type="button" id="btn-ind-cycle" class="btn-ghost">카페·베이커리 ▾</button>
+      <span id="pick-count" class="pick-count tnum">0 / 3</span>
+      <div class="seg">
+        <button type="button" id="tab-pick" class="is-on">12칸 벽</button>
+        <button type="button" id="tab-focus" disabled>고른 3장</button>
+        <button type="button" id="tab-summary" disabled>요약</button>
+      </div>
+      <button type="button" id="btn-reset" class="btn-reset">초기화</button>
+    </div>
+  </header>
+
+  <div class="wall-stage">
+    <section id="view-pick" class="view-pane"></section>
+    <section id="view-focus" class="view-pane"></section>
+    <section id="view-summary" class="view-pane"></section>
+  </div>
+
+  <footer class="wall-foot">
+    <p id="wall-foot-msg" class="legal-note">이 덱의 매장·직원·수치는 지어낸 예시입니다. PowerPoint를 저장하면 고른 셋과 시범 시작일이 이 파일에 남습니다.</p>
+    <span id="wall-status" class="wall-status tnum">0/3 선택 · 0/3 확인</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = D21.defaultState();
+S.view = "pick";
+S.hint = "";
+S.armed = "";
+var disarmTimer = null;
+
+function persistAll() {
+  var snap = {
+    t: (S.t || 0) + 1,
+    industry: S.industry,
+    picked: S.picked.slice(),
+    done: S.done.slice(),
+    later: S.later.slice(),
+    pilotStoreIdx: S.pilotStoreIdx,
+    pilotDate: S.pilotDate,
+    confirmed: S.confirmed
+  };
+  S.t = snap.t;
+  try { PH.keep("state", snap); } catch (e) {}
+  D21.shSet("state", snap);
+  D21.shSet("industry", snap.industry);
+}
+
+function loadMerged(autoSummary) {
+  var kept = null;
+  try { kept = PH.kept("state", null); } catch (e) {}
+  var kSt = kept ? D21.sanitizeState(kept) : null;
+  var sSt = D21.readShared();
+  var chosen;
+  if (kSt && sSt.t > kSt.t) {
+    chosen = sSt;
+  } else if (kSt) {
+    chosen = kSt;
+    if (sSt.industry && sSt.t > 0) { chosen.industry = sSt.industry; }
+    D21.shSet("state", chosen);
+    D21.shSet("industry", chosen.industry);
+  } else {
+    chosen = sSt;
+  }
+  S.t = chosen.t;
+  S.industry = chosen.industry;
+  S.picked = chosen.picked;
+  S.done = chosen.done;
+  S.later = chosen.later;
+  S.pilotStoreIdx = chosen.pilotStoreIdx;
+  S.pilotDate = chosen.pilotDate;
+  S.confirmed = chosen.confirmed;
+
+  if (S.picked.length < 3) {
+    S.view = "pick";
+  } else {
+    var allDone = S.picked.every(function (id) { return S.done.indexOf(id) >= 0; });
+    if (S.confirmed || (autoSummary && allDone)) {
+      S.view = "summary";
+    } else if (S.view === "pick" && S.picked.length === 3 && autoSummary) {
+      S.view = "focus";
+    }
+  }
+}
+
+function disarm() {
+  S.armed = "";
+  if (S.hint.indexOf("초기화") >= 0) { S.hint = ""; }
+  render();
+}
+
+function renderPick(ind) {
+  var box = document.getElementById("view-pick");
+  var html = "";
+  for (var i = 0; i < D21.DATA.topics.length; i++) {
+    var tp = D21.DATA.topics[i];
+    var pIdx = S.picked.indexOf(tp.id);
+    var isPicked = pIdx >= 0;
+    var isDone = isPicked && S.done.indexOf(tp.id) >= 0;
+    var cls = "pain-tile" + (isDone ? " is-done" : (isPicked ? " is-picked" : ""));
+    var badge = isPicked
+      ? '<span class="tile-order tnum">' + (isDone ? "✓" : String(pIdx + 1)) + "</span>"
+      : '<span class="tile-num tnum">' + tp.slide + "장</span>";
+    html += '<button type="button" class="' + cls + '" data-id="' + tp.id + '">'
+      + '<div class="tile-top"><span class="tile-cat">' + tp.cat + "</span>" + badge + "</div>"
+      + '<div class="tile-quote">“' + D21.fmtText(tp.quote, S.industry) + '”</div>'
+      + '<div class="tile-hint">' + D21.fmtText(tp.hint, S.industry) + "</div>"
+      + "</button>";
+  }
+  box.innerHTML = html;
+}
+
+function renderFocus(ind) {
+  var box = document.getElementById("view-focus");
+  var pillarsHtml = '<div class="pillars-grid">';
+  for (var i = 0; i < S.picked.length; i++) {
+    var tp = D21.getTopic(S.picked[i]);
+    var isDone = S.done.indexOf(tp.id) >= 0;
+    var cls = "pillar anim-pillar anim-d" + (i + 1) + (isDone ? " is-done" : "");
+    var stPill = isDone
+      ? '<span class="pill pill-teal">답 확인 ✓</span>'
+      : '<span class="pill">아직 안 봄</span>';
+    pillarsHtml += '<article class="' + cls + '" data-id="' + tp.id + '">'
+      + '<div class="pillar-top"><span class="pillar-ord tnum">오늘의 ' + (i + 1) + '번 · ' + tp.slide + '장</span>' + stPill + "</div>"
+      + '<h2 class="pillar-quote">“' + D21.fmtText(tp.quote, S.industry) + '”</h2>'
+      + '<p class="pillar-ans">' + D21.fmtText(tp.answer, S.industry) + "</p>"
+      + '<div class="pillar-metric tnum">예시 · ' + tp.metric + "</div>"
+      + '<div class="pillar-btns">'
+      + '<button type="button" class="btn-accent btn-open" data-open="' + tp.slide + '">이 장 열기 (' + tp.slide + '장) →</button>'
+      + '<button type="button" class="' + (isDone ? "btn-chip is-teal" : "btn-ghost") + ' btn-done-pill" data-done="' + tp.id + '">' + (isDone ? "확인 ✓" : "답 확인") + "</button>"
+      + "</div>"
+      + "</article>";
+  }
+  pillarsHtml += "</div>";
+
+  var unselected = D21.DATA.topics.filter(function (tp) {
+    return S.picked.indexOf(tp.id) < 0;
+  });
+  var allDone = S.picked.length === 3 && S.picked.every(function (id) { return S.done.indexOf(id) >= 0; });
+  var dockHtml = '<div class="folded-dock">'
+    + '<div class="dock-head">'
+    + '<span class="dock-title">오늘 접어 둔 9장 (4분의 3을 건너뜁니다)</span>'
+    + '<span class="dock-sub">누르면 ‘다음에 볼 것’에 담깁니다</span>'
+    + "</div>"
+    + '<div class="dock-grid">';
+  for (var j = 0; j < unselected.length; j++) {
+    var ut = unselected[j];
+    var isLater = S.later.indexOf(ut.id) >= 0;
+    dockHtml += '<button type="button" class="folded-chip' + (isLater ? " is-later" : "") + '" data-later="' + ut.id + '">'
+      + '<span>' + (isLater ? "✓ " : "") + ut.cat + "</span>"
+      + '<span class="tnum">' + ut.slide + "장</span>"
+      + "</button>";
+  }
+  dockHtml += '<button type="button" id="btn-go-summary" class="' + (allDone ? "btn-teal" : "btn-outline-accent") + ' btn-go-sum">요약·시범일 →</button>';
+  dockHtml += "</div></div>";
+
+  box.innerHTML = pillarsHtml + dockHtml;
+}
+
+function renderSummary(ind) {
+  var box = document.getElementById("view-summary");
+  var leftHtml = '<div class="sum-left">';
+  for (var i = 0; i < S.picked.length; i++) {
+    var tp = D21.getTopic(S.picked[i]);
+    var isDone = S.done.indexOf(tp.id) >= 0;
+    leftHtml += '<article class="sum-card' + (isDone ? " is-done" : "") + '">'
+      + '<div class="sum-card-top">'
+      + '<span class="sum-ord tnum">' + (i + 1) + '번 · ' + tp.slide + '장 · ' + tp.cat + "</span>"
+      + '<button type="button" class="' + (isDone ? "btn-chip is-teal" : "btn-chip") + '" data-done="' + tp.id + '">' + (isDone ? "해결 확인 ✓" : "미확인") + "</button>"
+      + "</div>"
+      + '<div class="sum-quote">“' + D21.fmtText(tp.quote, S.industry) + '”</div>'
+      + '<div class="sum-ans">' + D21.fmtText(tp.answer, S.industry) + ' (' + tp.metric + ")</div>"
+      + "</article>";
+  }
+
+  var unselected = D21.DATA.topics.filter(function (tp) { return S.picked.indexOf(tp.id) < 0; });
+  var showLaterIds = S.later.length > 0 ? S.later.slice(0, 6) : unselected.slice(0, 3).map(function (t) { return t.id; });
+  var extraCnt = S.later.length > 6 ? (S.later.length - 6) : 0;
+  leftHtml += '<div class="later-card">'
+    + '<div class="later-head">'
+    + '<span class="dock-title">다음 방문에 볼 것 (접어 둔 9장 중)</span>'
+    + '<span class="sum-ord tnum">찜 ' + S.later.length + '건</span>'
+    + "</div>"
+    + '<div class="later-chips">';
+  for (var k = 0; k < showLaterIds.length; k++) {
+    var lt = D21.getTopic(showLaterIds[k]);
+    var on = S.later.indexOf(lt.id) >= 0;
+    leftHtml += '<button type="button" class="later-pill' + (on ? " is-later" : "") + '" data-later="' + lt.id + '">'
+      + (on ? "✓ " : "+ ") + lt.cat + " (" + lt.slide + "장)"
+      + "</button>";
+  }
+  if (extraCnt > 0) {
+    leftHtml += '<span class="pill tnum">외 ' + extraCnt + '건</span>';
+  }
+  leftHtml += "</div></div></div>";
+
+  var store = ind.stores[S.pilotStoreIdx] || ind.stores[0];
+  var di = D21.dateInfo(S.pilotDate);
+  var storeBtns = "";
+  for (var s = 0; s < ind.stores.length; s++) {
+    var st = ind.stores[s];
+    storeBtns += '<button type="button" class="store-btn' + (s === S.pilotStoreIdx ? " is-on" : "") + '" data-store="' + s + '">'
+      + '<span>' + st.name + "</span>"
+      + '<span class="tnum">' + st.count + "명</span>"
+      + "</button>";
+  }
+
+  var dateBtns = "";
+  for (var d = 0; d < D21.DATA.pilotDates.length; d++) {
+    var pd = D21.DATA.pilotDates[d];
+    dateBtns += '<button type="button" class="date-btn tnum' + (pd.start === S.pilotDate ? " is-on" : "") + '" data-date="' + pd.start + '">'
+      + pd.label + "</button>";
+  }
+
+  var rightHtml = '<aside class="pilot-card' + (S.confirmed ? " is-confirmed" : "") + '">'
+    + '<div><h2 class="pilot-h">한 ' + ind.unitPlace + ' 2주 시범 도입</h2>'
+    + '<p class="pilot-sub">' + ind.client + ' · ' + ind.summary + "</p></div>"
+    + '<div><div class="pilot-sec-lbl">시범 ' + ind.unitPlace + ' 고르기</div><div class="store-grid">' + storeBtns + "</div></div>"
+    + '<div><div class="pilot-sec-lbl">시작일 고르기 (월요일 기준)</div><div class="date-grid">' + dateBtns + '</div>'
+    + '<div class="step-row">'
+    + '<button type="button" id="btn-wk-prev" class="btn-ghost">−1주 앞당김</button>'
+    + '<button type="button" id="btn-wk-next" class="btn-ghost">+1주 미룸</button>'
+    + "</div></div>"
+    + '<div class="range-box tnum">' + di.range + " · 14일</div>"
+    + '<button type="button" id="btn-confirm" class="' + (S.confirmed ? "btn-teal" : "btn-accent") + ' confirm-btn">'
+    + (S.confirmed ? "파일에 기록됨 ✓ (저장하면 유지)" : "이 요약과 시범일 파일에 남기기")
+    + "</button>"
+    + '<div id="pilot-stamp" class="pilot-stamp tnum' + (S.confirmed ? " is-ok" : "") + '">'
+    + (S.confirmed ? ("확정: " + store.name + " · " + di.start.replace(/-/g, ". ") + " 시작") : (ind.unitPlace + "과 시작일을 골라 확정해 주세요"))
+    + "</div></aside>";
+
+  box.innerHTML = leftHtml + rightHtml;
+}
+
+function render() {
+  var ind = D21.getInd(S.industry);
+  document.documentElement.setAttribute("data-view", S.view);
+
+  var title = "";
+  if (S.view === "pick") {
+    if (S.picked.length === 0) { title = "사장님, 오늘 급한 고민 세 개만 골라 주세요"; }
+    else if (S.picked.length === 1) { title = "하나 고르셨습니다. 두 개 더 골라 주세요"; }
+    else if (S.picked.length === 2) { title = "둘 고르셨습니다. 마지막 하나를 골라 주세요"; }
+    else { title = "세 개를 고르셨습니다. 고른 3장으로 넘어갈 수 있습니다"; }
+  } else if (S.view === "focus") {
+    title = "고르신 세 장만 남겼습니다. 아홉 장은 접었습니다";
+  } else {
+    title = "오늘 고르신 셋과 2주 시범 시작일입니다";
+  }
+  document.getElementById("wall-title").textContent = title;
+  document.getElementById("btn-ind-cycle").textContent = ind.name + " ▾";
+
+  var cntEl = document.getElementById("pick-count");
+  cntEl.textContent = S.picked.length + " / 3";
+  cntEl.className = S.picked.length === 3 ? "pick-count tnum is-full" : "pick-count tnum";
+
+  var tabPick = document.getElementById("tab-pick");
+  var tabFocus = document.getElementById("tab-focus");
+  var tabSum = document.getElementById("tab-summary");
+  tabPick.className = S.view === "pick" ? "is-on" : "";
+  tabFocus.className = S.view === "focus" ? "is-on" : "";
+  tabSum.className = S.view === "summary" ? "is-on" : "";
+  tabFocus.disabled = S.picked.length < 3;
+  tabSum.disabled = S.picked.length < 3;
+
+  var rst = document.getElementById("btn-reset");
+  rst.className = S.armed === "reset" ? "btn-reset is-armed" : "btn-reset";
+  rst.textContent = S.armed === "reset" ? "한 번 더" : "초기화";
+
+  var footMsg = document.getElementById("wall-foot-msg");
+  if (S.hint) {
+    footMsg.className = "wall-hint";
+    footMsg.textContent = S.hint;
+  } else {
+    footMsg.className = "legal-note";
+    footMsg.textContent = "이 덱의 매장·직원·수치는 지어낸 예시입니다. PowerPoint를 저장하면 고른 셋과 시범 시작일이 이 파일에 남습니다.";
+  }
+
+  var donePicked = S.picked.filter(function (id) { return S.done.indexOf(id) >= 0; }).length;
+  document.getElementById("wall-status").textContent = S.picked.length + "/3 선택 · " + donePicked + "/3 확인";
+
+  if (S.view === "pick") { renderPick(ind); }
+  else if (S.view === "focus") { renderFocus(ind); }
+  else { renderSummary(ind); }
+}
+
+document.getElementById("view-pick").addEventListener("click", function (e) {
+  var btn = e.target.closest("button.pain-tile[data-id]");
+  if (!btn) { return; }
+  S.armed = "";
+  var id = btn.getAttribute("data-id");
+  var idx = S.picked.indexOf(id);
+  if (idx >= 0) {
+    S.picked.splice(idx, 1);
+    S.confirmed = false;
+    S.hint = "";
+  } else if (S.picked.length >= 3) {
+    S.hint = "이미 세 개를 골랐습니다. 하나를 뺀 뒤 골라 주세요.";
+    render();
+    return;
+  } else {
+    S.picked.push(id);
+    var lIdx = S.later.indexOf(id);
+    if (lIdx >= 0) { S.later.splice(lIdx, 1); }
+    S.hint = "";
+    if (S.picked.length === 3) {
+      S.view = "focus";
+    }
+  }
+  persistAll();
+  render();
+});
+
+document.getElementById("view-focus").addEventListener("click", function (e) {
+  S.armed = "";
+  var openBtn = e.target.closest("button[data-open]");
+  if (openBtn) {
+    var slideNo = Number(openBtn.getAttribute("data-open"));
+    persistAll();
+    D21.gotoSlide(slideNo);
+    return;
+  }
+  var doneBtn = e.target.closest("button[data-done]");
+  if (doneBtn) {
+    var id = doneBtn.getAttribute("data-done");
+    var i = S.done.indexOf(id);
+    if (i >= 0) { S.done.splice(i, 1); } else { S.done.push(id); }
+    var allDone = S.picked.length === 3 && S.picked.every(function (pid) { return S.done.indexOf(pid) >= 0; });
+    if (allDone) { S.view = "summary"; }
+    persistAll();
+    render();
+    return;
+  }
+  var laterBtn = e.target.closest("button[data-later]");
+  if (laterBtn) {
+    var lid = laterBtn.getAttribute("data-later");
+    var li = S.later.indexOf(lid);
+    if (li >= 0) { S.later.splice(li, 1); } else { S.later.push(lid); }
+    persistAll();
+    render();
+    return;
+  }
+  if (e.target.closest("#btn-go-summary")) {
+    S.view = "summary";
+    persistAll();
+    render();
+  }
+});
+
+document.getElementById("view-summary").addEventListener("click", function (e) {
+  S.armed = "";
+  var doneBtn = e.target.closest("button[data-done]");
+  if (doneBtn) {
+    var id = doneBtn.getAttribute("data-done");
+    var i = S.done.indexOf(id);
+    if (i >= 0) { S.done.splice(i, 1); } else { S.done.push(id); }
+    persistAll();
+    render();
+    return;
+  }
+  var laterBtn = e.target.closest("button[data-later]");
+  if (laterBtn) {
+    var lid = laterBtn.getAttribute("data-later");
+    var li = S.later.indexOf(lid);
+    if (li >= 0) { S.later.splice(li, 1); } else { S.later.push(lid); }
+    persistAll();
+    render();
+    return;
+  }
+  var stBtn = e.target.closest("button[data-store]");
+  if (stBtn) {
+    S.pilotStoreIdx = Number(stBtn.getAttribute("data-store")) || 0;
+    persistAll();
+    render();
+    return;
+  }
+  var dtBtn = e.target.closest("button[data-date]");
+  if (dtBtn) {
+    S.pilotDate = dtBtn.getAttribute("data-date");
+    persistAll();
+    render();
+    return;
+  }
+  if (e.target.closest("#btn-wk-prev")) {
+    S.pilotDate = D21.shiftWeeks(S.pilotDate, -1);
+    persistAll();
+    render();
+    return;
+  }
+  if (e.target.closest("#btn-wk-next")) {
+    S.pilotDate = D21.shiftWeeks(S.pilotDate, 1);
+    persistAll();
+    render();
+    return;
+  }
+  if (e.target.closest("#btn-confirm")) {
+    S.confirmed = true;
+    S.hint = "";
+    persistAll();
+    render();
+  }
+});
+
+document.getElementById("tab-pick").addEventListener("click", function () {
+  S.armed = ""; S.hint = ""; S.view = "pick"; render();
+});
+document.getElementById("tab-focus").addEventListener("click", function () {
+  if (S.picked.length < 3) { return; }
+  S.armed = ""; S.hint = ""; S.view = "focus"; render();
+});
+document.getElementById("tab-summary").addEventListener("click", function () {
+  if (S.picked.length < 3) { return; }
+  S.armed = ""; S.hint = ""; S.view = "summary"; render();
+});
+
+document.getElementById("btn-ind-cycle").addEventListener("click", function () {
+  S.armed = "";
+  var idx = D21.DATA.indOrder.indexOf(S.industry);
+  S.industry = D21.DATA.indOrder[(idx + 1) % D21.DATA.indOrder.length];
+  persistAll();
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  if (S.armed === "reset") {
+    S.armed = "";
+    S.hint = "";
+    var keepInd = S.industry;
+    var fresh = D21.defaultState();
+    fresh.industry = keepInd;
+    S.picked = []; S.done = []; S.later = [];
+    S.pilotStoreIdx = 0; S.pilotDate = "2027-05-24"; S.confirmed = false; S.view = "pick";
+    try { PH.keep("state", null); } catch (e) {}
+    D21.writeShared(fresh);
+    render();
+  } else {
+    S.armed = "reset";
+    S.hint = "한 번 더 누르면 고른 기록을 모두 초기화합니다.";
+    render();
+    if (!PH.still()) {
+      disarmTimer = PH.wait(4000, disarm);
+    }
+  }
+});
+
+PH.onShow(function () {
+  S.armed = "";
+  loadMerged(true);
+  render();
+});
+
+PH.onHide(function () {
+  S.armed = "";
+});
+
+/* Probe & Viewing Helpers */
+D21.tapTile = function (id) {
+  return D21.click('#view-pick .pain-tile[data-id="' + id + '"]');
+};
+D21.pickDemo3 = function () {
+  D21.tapTile("t01");
+  D21.tapTile("t03");
+  D21.tapTile("t09");
+};
+D21.markAllDone = function () {
+  for (var i = 0; i < S.picked.length; i++) {
+    if (S.done.indexOf(S.picked[i]) < 0) { S.done.push(S.picked[i]); }
+  }
+  S.view = "summary";
+  persistAll();
+  render();
+};
+D21.tapLater = function (id) {
+  var li = S.later.indexOf(id);
+  if (li >= 0) { S.later.splice(li, 1); } else { S.later.push(id); }
+  persistAll();
+  render();
+};
+D21.setPilot = function (storeIdx, dateStr) {
+  S.pilotStoreIdx = storeIdx;
+  S.pilotDate = dateStr;
+  persistAll();
+  render();
+};
+D21.setIndustry = function (code) {
+  S.industry = D21.DATA.industries[code] ? code : "cafe";
+  persistAll();
+  render();
+};
+D21.checkAllViewsOverlap = function () {
+  var snap = JSON.stringify(S);
+  var total = 0;
+  S.view = "pick"; render();
+  total += D21.checkOverlap("#view-pick .pain-tile");
+  if (S.picked.length < 3) { S.picked = ["t01", "t03", "t09"]; }
+  S.view = "focus"; render();
+  total += D21.checkOverlap("#view-focus .pillar");
+  total += D21.checkOverlap("#view-focus .folded-chip, #view-focus #btn-go-summary");
+  S.view = "summary"; render();
+  total += D21.checkOverlap("#view-summary .sum-card, #view-summary .later-card, #view-summary .pilot-card");
+  var back = JSON.parse(snap);
+  Object.keys(back).forEach(function (k) { S[k] = back[k]; });
+  render();
+  return total;
+};
+
+D21.probe = function () {
+  var err = window.__ihErr ? window.__ihErr.length : 0;
+  var base = "view=" + S.view + ";picked=" + S.picked.length + ";done=" + S.done.length + ";later=" + S.later.length + ";confirmed=" + (S.confirmed ? 1 : 0);
+  if (S.view === "pick") {
+    return base + ";tiles=" + document.querySelectorAll("#view-pick .pain-tile").length + " err=" + err;
+  }
+  if (S.view === "focus") {
+    return base + ";pillars=" + document.querySelectorAll("#view-focus .pillar").length + ";folded=" + document.querySelectorAll("#view-focus .folded-chip").length + " err=" + err;
+  }
+  var ind = D21.getInd(S.industry);
+  var store = ind.stores[S.pilotStoreIdx] || ind.stores[0];
+  var di = D21.dateInfo(S.pilotDate);
+  return base + ";pilot=" + store.name + ":" + di.start + "~" + di.end + " err=" + err;
+};
+
+D21.zero = function () {
+  try { PH.keep("state", null); } catch (e) {}
+  var fresh = D21.defaultState();
+  D21.shSet("state", fresh);
+  D21.shSet("industry", "cafe");
+  S.t = 0; S.industry = "cafe"; S.picked = []; S.done = []; S.later = [];
+  S.pilotStoreIdx = 0; S.pilotDate = "2027-05-24"; S.confirmed = false;
+  S.view = "pick"; S.hint = ""; S.armed = "";
+  render();
+};
+
+loadMerged(false);
+render();
+</script>
+</body>
+</html>

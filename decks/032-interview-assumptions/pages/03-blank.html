@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>가정 장부: 면접관 숫자 재계산</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .ledger-wrap {
+    background: var(--nb-sheet);
+    border: 1.5px solid #94A3B8;
+    border-radius: 6px;
+    overflow: hidden;
+    height: 298px;
+  }
+  .ledger-tbl {
+    width: 1173px;
+    table-layout: fixed;
+  }
+  .ledger-tbl thead th {
+    height: 36px;
+    padding: 0 12px;
+    text-align: left;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nb-ink);
+    background: var(--nb-margin-bg);
+    border-bottom: 1.5px solid #94A3B8;
+    white-space: nowrap;
+  }
+  .ledger-row {
+    height: 52px;
+    border-bottom: 1px solid var(--nb-rule);
+    background: var(--nb-sheet);
+    transition: background-color 150ms ease;
+  }
+  .ledger-row:last-child { border-bottom: 0; }
+  .ledger-row.is-edited { background: var(--nb-red-soft); }
+  .ledger-row.is-focus td:first-child { box-shadow: inset 4px 0 0 var(--nb-blue); }
+  .ledger-row td {
+    padding: 0 12px;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .col-name { width: 214px; font-weight: 700; color: var(--nb-ink); }
+  .col-est { width: 126px; color: var(--nb-pencil); }
+  .col-ctrl { width: 356px; }
+  .col-flip { width: 170px; }
+  .col-basis { width: 307px; color: var(--nb-pencil); }
+  .ledger-row.is-edited .col-basis { color: var(--nb-red); font-weight: 700; }
+
+  .ctrl-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .step-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1.5px solid #94A3B8;
+    border-radius: 4px;
+    background: var(--nb-sheet);
+    color: var(--nb-ink);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .step-btn:hover { background: var(--nb-blue-soft); border-color: var(--nb-blue); color: var(--nb-blue); }
+  .val-in {
+    width: 78px;
+    height: 34px;
+    padding: 0 8px;
+    border: 1.5px solid #64748B;
+    border-radius: 4px;
+    background: var(--nb-sheet);
+    color: var(--nb-ink);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .val-in:focus { outline: 2px solid var(--nb-blue); outline-offset: 1px; }
+  .ledger-row.is-edited .val-in {
+    border-color: var(--nb-red);
+    color: var(--nb-red);
+    background: #FFFFFF;
+  }
+  .val-in.is-bad {
+    border-color: var(--nb-red);
+    background: #FEE2E2;
+  }
+  .mul-btn {
+    height: 34px;
+    padding: 0 10px;
+    border: 1.5px solid #94A3B8;
+    border-radius: 4px;
+    background: var(--nb-margin-bg);
+    color: var(--nb-ink);
+    font-size: 18px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .mul-btn:hover { background: var(--nb-blue-soft); border-color: var(--nb-blue); color: var(--nb-blue); }
+  .mul-btn.is-active { background: var(--nb-red); border-color: var(--nb-red); color: #FFFFFF; font-weight: 700; }
+
+  .flip-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 4px;
+    background: var(--nb-hi);
+    color: var(--nb-ink);
+    font-size: 18px;
+    font-weight: 700;
+    border: 1.5px solid #D97706;
+  }
+  .flip-tag.is-crossed {
+    background: var(--nb-hi-hot);
+    border-color: var(--nb-red);
+    color: var(--nb-ink);
+  }
+
+  /* Bottom comparison panel: y 310..556 */
+  .result-panel {
+    margin-top: 12px;
+    height: 248px;
+    background: var(--nb-sheet);
+    border: 1.5px solid #94A3B8;
+    border-radius: 6px;
+    padding: 12px 18px 10px 18px;
+  }
+  .verdict-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 5px;
+    background: var(--nb-blue-soft);
+    border: 1.5px solid #93C5FD;
+    margin-bottom: 10px;
+  }
+  .verdict-bar.is-flip {
+    background: var(--nb-red-soft);
+    border-color: var(--nb-red);
+  }
+  .verdict-bar.is-halt {
+    background: var(--nb-hi-hot);
+    border-color: var(--nb-red);
+  }
+  .verdict-text {
+    font-family: var(--nb-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--nb-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .verdict-bar.is-flip .verdict-text { color: var(--nb-red); }
+  .edit-pill {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nb-pencil);
+    white-space: nowrap;
+    margin-left: 12px;
+  }
+  .verdict-bar.is-flip .edit-pill,
+  .verdict-bar.is-halt .edit-pill { color: var(--nb-red); }
+
+  .bars-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    height: 50px;
+    padding: 0 10px;
+    border-radius: 5px;
+    border: 1.5px solid transparent;
+    background: var(--nb-paper);
+  }
+  .bar-row.is-win {
+    background: var(--nb-blue-soft);
+    border-color: #93C5FD;
+  }
+  .bar-row.is-win.is-flip-win {
+    background: var(--nb-red-soft);
+    border-color: #FCA5A5;
+  }
+  .bar-name {
+    width: 264px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nb-ink);
+    white-space: nowrap;
+  }
+  .bar-track {
+    position: relative;
+    width: 486px;
+    height: 30px;
+    background: #EEF2F6;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-zero {
+    position: absolute;
+    left: 88px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--nb-pencil);
+    z-index: 3;
+  }
+  .bar-fill-pos {
+    position: absolute;
+    left: 90px;
+    top: 4px;
+    width: 392px;
+    height: 20px;
+    border-radius: 0 3px 3px 0;
+    background: var(--nb-bar-idle);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 240ms cubic-bezier(.2,.7,.2,1);
+    z-index: 2;
+  }
+  .bar-row.is-win .bar-fill-pos { background: var(--nb-blue); }
+  .bar-row.is-win.is-flip-win .bar-fill-pos { background: var(--nb-red); }
+  .bar-fill-neg {
+    position: absolute;
+    left: 2px;
+    top: 4px;
+    width: 86px;
+    height: 20px;
+    border-radius: 3px 0 0 3px;
+    background: #FCA5A5;
+    border: 1.5px solid var(--nb-red);
+    transform-origin: right center;
+    transform: scaleX(0);
+    transition: transform 240ms cubic-bezier(.2,.7,.2,1);
+    z-index: 2;
+  }
+  .bar-cap {
+    position: absolute;
+    right: 6px;
+    top: 2px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+    z-index: 4;
+    display: none;
+  }
+  .bar-cap.is-on { display: block; }
+  .bar-cap-neg {
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nb-red);
+    z-index: 4;
+    display: none;
+  }
+  .bar-cap-neg.is-on { display: block; }
+  .bar-nums {
+    width: 368px;
+    padding-left: 14px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .bar-net {
+    font-family: var(--nb-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--nb-ink);
+  }
+  .bar-row.is-win .bar-net { color: var(--nb-blue); }
+  .bar-row.is-win.is-flip-win .bar-net { color: var(--nb-red); }
+  .bar-row.is-neg-row .bar-net { color: var(--nb-red); }
+  .bar-sub {
+    font-size: 18px;
+    color: var(--nb-pencil);
+  }
+  .foot-hint {
+    font-size: 18px;
+    color: var(--nb-pencil);
+    white-space: nowrap;
+  }
+  .foot-hint.is-err { color: var(--nb-red); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="nb-shell">
+  <div class="nb-margin-rule"></div>
+  <div class="nb-hole h1"></div>
+  <div class="nb-hole h2"></div>
+  <div class="nb-hole h3"></div>
+
+  <header class="nb-head">
+    <div class="nb-head-top">
+      <span class="nb-meta">식탁이웃 · 사흘 과제 풀이 공책 · 지원자 박서윤</span>
+      <div class="nb-head-right">
+        <span id="syncPill" class="nb-sync-pill nb-meta">초기 추정 판</span>
+        <span class="nb-meta">3 / 9 · 가정 장부 (핵심)</span>
+      </div>
+    </div>
+    <h1 class="nb-title">가정 한 줄을 고치면 세 방안 순위가 바로 다시 셈됩니다</h1>
+  </header>
+
+  <main class="nb-stage">
+    <section class="ledger-wrap">
+      <table class="ledger-tbl">
+        <thead>
+          <tr>
+            <th class="col-name">가정 항목</th>
+            <th class="col-est">내 추정 (연필)</th>
+            <th class="col-ctrl">면접관 정정 (빨간 펜)</th>
+            <th class="col-flip">뒤집히는 선</th>
+            <th class="col-basis">추정 근거 / 정정 상태</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </section>
+
+    <section class="result-panel">
+      <div id="verdictBar" class="verdict-bar">
+        <div id="verdictText" class="verdict-text"></div>
+        <div id="editCount" class="edit-pill tnum">초기 추정 (정정 0/5)</div>
+      </div>
+
+      <div class="bars-box">
+        <div id="barRowA" class="bar-row">
+          <div class="bar-name">
+            <span>안 A · 2주 안 교체권</span>
+            <span class="rank-wrap"><span id="rankA">1위</span><svg class="rank-svg" viewBox="0 0 60 42"><path pathLength="1" d="M 8 22 C 6 9, 25 4, 43 7 C 57 10, 58 29, 44 35 C 27 40, 7 35, 6 22 C 6 12, 23 7, 41 10"/></svg></span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-zero"></div>
+            <div id="negA" class="bar-fill-neg"></div>
+            <div id="posA" class="bar-fill-pos"></div>
+            <span id="capNegA" class="bar-cap-neg">◂</span>
+            <span id="capA" class="bar-cap">▸</span>
+          </div>
+          <div class="bar-nums tnum">
+            <span id="netA" class="bar-net">+310만 원</span>
+            <span id="subA" class="bar-sub">유지 110명 · 비용 240만</span>
+          </div>
+        </div>
+
+        <div id="barRowB" class="bar-row">
+          <div class="bar-name">
+            <span>안 B · 첫 달 6천 원 할인</span>
+            <span class="rank-wrap"><span id="rankB">3위</span><svg class="rank-svg" viewBox="0 0 60 42"><path pathLength="1" d="M 8 22 C 6 9, 25 4, 43 7 C 57 10, 58 29, 44 35 C 27 40, 7 35, 6 22 C 6 12, 23 7, 41 10"/></svg></span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-zero"></div>
+            <div id="negB" class="bar-fill-neg"></div>
+            <div id="posB" class="bar-fill-pos"></div>
+            <span id="capNegB" class="bar-cap-neg">◂</span>
+            <span id="capB" class="bar-cap">▸</span>
+          </div>
+          <div class="bar-nums tnum">
+            <span id="netB" class="bar-net">+156만 원</span>
+            <span id="subB" class="bar-sub">유지 90명 · 비용 294만</span>
+          </div>
+        </div>
+
+        <div id="barRowC" class="bar-row">
+          <div class="bar-name">
+            <span>안 C · 월간 신메뉴 4종</span>
+            <span class="rank-wrap"><span id="rankC">2위</span><svg class="rank-svg" viewBox="0 0 60 42"><path pathLength="1" d="M 8 22 C 6 9, 25 4, 43 7 C 57 10, 58 29, 44 35 C 27 40, 7 35, 6 22 C 6 12, 23 7, 41 10"/></svg></span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-zero"></div>
+            <div id="negC" class="bar-fill-neg"></div>
+            <div id="posC" class="bar-fill-pos"></div>
+            <span id="capNegC" class="bar-cap-neg">◂</span>
+            <span id="capC" class="bar-cap">▸</span>
+          </div>
+          <div class="bar-nums tnum">
+            <span id="netC" class="bar-net">+195만 원</span>
+            <span id="subC" class="bar-sub">유지 99명 · 비용 300만</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="nb-foot">
+    <div class="nb-foot-left">
+      <button type="button" id="resetLedger" class="nb-btn-ghost">초기 추정으로 되돌리기</button>
+      <button type="button" id="goFormula" class="nb-btn-ghost" data-goto="7">7장 계산식 보기 →</button>
+      <button type="button" id="goReviews" class="nb-btn-ghost" data-goto="8">8장 리뷰 표 보기 →</button>
+    </div>
+    <div id="inputHint" class="foot-hint">순효과 = 유지 인원 × 순마진 − 실행 비용</div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  led: NB.readLedger(true),
+  armed: "",
+  armTimer: 0,
+  focusRow: ""
+};
+
+var rowsById = {};
+
+function findAssump(id) {
+  var arr = NB.DATA.ASSUMPTIONS, i;
+  for (i = 0; i < arr.length; i++) {
+    if (arr[i].id === id) { return arr[i]; }
+  }
+  return null;
+}
+
+function buildRows() {
+  var tbody = document.getElementById("ledgerBody"), i, a, tr, td1, td2, td3, td4, td5;
+  tbody.innerHTML = "";
+  for (i = 0; i < NB.DATA.ASSUMPTIONS.length; i++) {
+    a = NB.DATA.ASSUMPTIONS[i];
+    tr = document.createElement("tr");
+    tr.className = "ledger-row";
+    tr.setAttribute("data-id", a.id);
+
+    td1 = document.createElement("td");
+    td1.className = "col-name";
+    td1.textContent = a.name;
+
+    td2 = document.createElement("td");
+    td2.className = "col-est tnum";
+    td2.innerHTML = '<span class="strike-wrap">' + a.fmt(a.def) +
+      '<svg class="strike-svg" viewBox="0 0 100 28" preserveAspectRatio="none">' +
+      '<path class="s1" pathLength="1" d="M 2 15 Q 50 11 98 14"/>' +
+      '<path class="s2" pathLength="1" d="M 97 17 Q 48 15 3 19"/>' +
+      '</svg></span>';
+
+    td3 = document.createElement("td");
+    td3.className = "col-ctrl";
+    td3.innerHTML =
+      '<div class="ctrl-box">' +
+        '<button type="button" class="step-btn step-dec" aria-label="줄이기">−</button>' +
+        '<input type="text" class="val-in" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false" value="' + a.def + '">' +
+        '<button type="button" class="step-btn step-inc" aria-label="늘리기">+</button>' +
+        '<button type="button" class="mul-btn btn-half">절반</button>' +
+        '<button type="button" class="mul-btn btn-dbl">' + a.dblLabel + '</button>' +
+      '</div>';
+
+    td4 = document.createElement("td");
+    td4.className = "col-flip tnum";
+    td4.innerHTML = '<span class="flip-tag">' + a.flipLabel + '</span>';
+
+    td5 = document.createElement("td");
+    td5.className = "col-basis";
+    td5.textContent = a.basis;
+
+    tr.appendChild(td1);
+    tr.appendChild(td2);
+    tr.appendChild(td3);
+    tr.appendChild(td4);
+    tr.appendChild(td5);
+    tbody.appendChild(tr);
+
+    rowsById[a.id] = {
+      tr: tr,
+      input: td3.querySelector(".val-in"),
+      dec: td3.querySelector(".step-dec"),
+      inc: td3.querySelector(".step-inc"),
+      half: td3.querySelector(".btn-half"),
+      dbl: td3.querySelector(".btn-dbl"),
+      flip: td4.querySelector(".flip-tag"),
+      basis: td5
+    };
+    bindRow(a, rowsById[a.id]);
+  }
+}
+
+function setHint(msg, isErr) {
+  var h = document.getElementById("inputHint");
+  h.textContent = msg || "순효과 = 유지 인원 × 순마진 − 실행 비용";
+  h.classList.toggle("is-err", !!isErr);
+}
+
+function disarm() {
+  if (S.armTimer && window.PH && PH.stop) { PH.stop(S.armTimer); }
+  S.armTimer = 0;
+  S.armed = "";
+  var b = document.getElementById("resetLedger");
+  b.textContent = "초기 추정으로 되돌리기";
+  b.classList.remove("nb-btn-warn");
+}
+
+function applyVal(id, rawVal, syncInput, keepHint) {
+  var a = findAssump(id), n = Number(rawVal);
+  if (!a || isNaN(n) || !isFinite(n)) { return; }
+  if (n < a.min) { n = a.min; }
+  if (n > a.max) { n = a.max; }
+  n = NB.round1(n);
+  S.led.vals[id] = n;
+  if (n === a.def) { delete S.led.edited[id]; }
+  else { S.led.edited[id] = true; }
+  S.led = NB.writeLedger(S.led, true);
+  if (syncInput && rowsById[id]) {
+    rowsById[id].input.value = formatInputVal(a, n);
+    rowsById[id].input.classList.remove("is-bad");
+  }
+  if (!keepHint) { setHint("", false); }
+  disarm();
+  render();
+}
+
+function formatInputVal(a, n) {
+  if (a.step < 1) { return Number(n).toFixed(1); }
+  return String(NB.round1(n));
+}
+
+function bindRow(a, r) {
+  r.dec.addEventListener("click", function () {
+    applyVal(a.id, NB.round1(S.led.vals[a.id] - a.step), true);
+  });
+  r.inc.addEventListener("click", function () {
+    applyVal(a.id, NB.round1(S.led.vals[a.id] + a.step), true);
+  });
+  r.half.addEventListener("click", function () {
+    applyVal(a.id, a.half, true);
+  });
+  r.dbl.addEventListener("click", function () {
+    applyVal(a.id, a.dbl, true);
+  });
+  function handleInputText() {
+    var txt = r.input.value.trim();
+    if (txt === "" || txt === "-" || txt === ".") {
+      r.input.classList.add("is-bad");
+      setHint(a.name + ": 숫자만 입력해 주세요 (범위 " + a.min + "~" + a.max + ")", true);
+      return;
+    }
+    var n = Number(txt);
+    if (isNaN(n) || !isFinite(n)) {
+      r.input.classList.add("is-bad");
+      setHint(a.name + ": 숫자만 입력해 주세요 (범위 " + a.min + "~" + a.max + ")", true);
+      return;
+    }
+    if (n < a.min || n > a.max) {
+      r.input.classList.add("is-bad");
+      applyVal(a.id, n, false, true);
+      setHint(a.name + ": 허용 범위 " + a.min + "~" + a.max + " 안에서 계산됩니다", true);
+      return;
+    }
+    r.input.classList.remove("is-bad");
+    applyVal(a.id, n, false);
+  }
+  r.input.addEventListener("input", function (e) {
+    if (e && e.isComposing) { return; }
+    handleInputText();
+  });
+  r.input.addEventListener("compositionend", function () {
+    handleInputText();
+  });
+  r.input.addEventListener("blur", function () {
+    r.input.value = formatInputVal(a, S.led.vals[a.id]);
+    r.input.classList.remove("is-bad");
+    setHint("", false);
+  });
+  r.input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      r.input.blur();
+      e.preventDefault();
+    }
+  });
+}
+
+function syncAllInputs() {
+  var i, a;
+  for (i = 0; i < NB.DATA.ASSUMPTIONS.length; i++) {
+    a = NB.DATA.ASSUMPTIONS[i];
+    if (rowsById[a.id]) {
+      rowsById[a.id].input.value = formatInputVal(a, S.led.vals[a.id]);
+      rowsById[a.id].input.classList.remove("is-bad");
+    }
+  }
+}
+
+function updateBar(key, net, saved, cost, rankText, isWin, isFlipWin) {
+  var row = document.getElementById("barRow" + key);
+  var pos = document.getElementById("pos" + key);
+  var neg = document.getElementById("neg" + key);
+  var cap = document.getElementById("cap" + key);
+  var capNeg = document.getElementById("capNeg" + key);
+  var netEl = document.getElementById("net" + key);
+  var subEl = document.getElementById("sub" + key);
+  var rankEl = document.getElementById("rank" + key);
+
+  row.classList.toggle("is-win", isWin);
+  row.classList.toggle("is-flip-win", isWin && isFlipWin);
+  row.classList.toggle("is-neg-row", net < 0);
+
+  if (net > 0) {
+    pos.style.transform = "scaleX(" + Math.min(net / 900, 1).toFixed(4) + ")";
+    neg.style.transform = "scaleX(0)";
+    cap.classList.toggle("is-on", net > 900);
+    capNeg.classList.remove("is-on");
+  } else if (net < 0) {
+    pos.style.transform = "scaleX(0)";
+    neg.style.transform = "scaleX(" + Math.min(Math.abs(net) / 200, 1).toFixed(4) + ")";
+    cap.classList.remove("is-on");
+    capNeg.classList.toggle("is-on", net < -200);
+  } else {
+    pos.style.transform = "scaleX(0)";
+    neg.style.transform = "scaleX(0)";
+    cap.classList.remove("is-on");
+    capNeg.classList.remove("is-on");
+  }
+
+  rankEl.textContent = rankText;
+  netEl.textContent = NB.fmtWon(net);
+  subEl.textContent = "유지 " + NB.fmtNum(saved) + "명 · 비용 " + NB.fmtNum(cost) + "만";
+}
+
+function render() {
+  var res = NB.calc(S.led.vals);
+  var edCount = NB.countEdited(S.led);
+  var i, a, r, isEd, isCr;
+
+  NB.updateHeaderSync(S.led);
+
+  for (i = 0; i < NB.DATA.ASSUMPTIONS.length; i++) {
+    a = NB.DATA.ASSUMPTIONS[i];
+    r = rowsById[a.id];
+    isEd = !!S.led.edited[a.id];
+    isCr = !!res.crossed[a.id];
+    r.tr.classList.toggle("is-edited", isEd);
+    r.tr.classList.toggle("is-focus", S.focusRow === a.id);
+    r.flip.classList.toggle("is-crossed", isCr);
+    r.half.classList.toggle("is-active", S.led.vals[a.id] === a.half);
+    r.dbl.classList.toggle("is-active", S.led.vals[a.id] === a.dbl);
+    if (isEd) {
+      r.basis.textContent = "정정 " + a.deltaFmt(S.led.vals[a.id]) + (isCr ? " · 선 넘음" : " · 선 안쪽");
+    } else {
+      r.basis.textContent = a.basis;
+    }
+  }
+
+  var vb = document.getElementById("verdictBar");
+  var vt = document.getElementById("verdictText");
+  var ec = document.getElementById("editCount");
+  vb.classList.toggle("is-flip", res.status === "flip");
+  vb.classList.toggle("is-halt", res.status === "halt");
+
+  if (res.status === "hold") {
+    vt.textContent = "판정: 안 A (2주 안 교체권) 1위 유지 · 2위와 " + NB.fmtWon(res.gap) + " 격차";
+  } else if (res.status === "flip") {
+    vt.textContent = "결론 뒤집힘: 현재 숫자에서는 " + NB.DATA.PROPOSALS[res.winner].fullName + " 1위 역전";
+  } else {
+    vt.textContent = "실행 보류: 현재 숫자에서는 세 방안 모두 적자입니다";
+  }
+  ec.textContent = edCount > 0 ? ("면접관 정정 " + edCount + "/5 · 저장됨") : "초기 추정 (정정 0/5)";
+
+  var order = [
+    { k: "A", n: res.netA },
+    { k: "B", n: res.netB },
+    { k: "C", n: res.netC }
+  ].sort(function (x, y) { return y.n - x.n; });
+  var ranks = {};
+  for (i = 0; i < order.length; i++) {
+    ranks[order[i].k] = order[i].n <= 0 ? "적자" : ((i + 1) + "위");
+  }
+
+  updateBar("A", res.netA, res.savedA, res.costA, ranks.A, res.winner === "A", false);
+  updateBar("B", res.netB, res.savedB, res.costB, ranks.B, res.winner === "B", true);
+  updateBar("C", res.netC, res.savedC, res.costC, ranks.C, res.winner === "C", true);
+}
+
+document.getElementById("resetLedger").addEventListener("click", function () {
+  var b = document.getElementById("resetLedger");
+  if (S.armed === "reset") {
+    disarm();
+    S.led = NB.makeDefaultLedger();
+    S.led.ts = Date.now();
+    NB.shSet("ledger", S.led);
+    if (window.PH && PH.keep) { PH.keep("ledger", null); }
+    syncAllInputs();
+    setHint("", false);
+    render();
+    return;
+  }
+  S.armed = "reset";
+  b.textContent = "한 번 더 누르면 초기 추정으로 돌아갑니다";
+  b.classList.add("nb-btn-warn");
+  if (window.PH && PH.still && !PH.still()) {
+    S.armTimer = PH.wait(4000, disarm);
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed === "reset" && (!e.target || !e.target.closest || !e.target.closest("#resetLedger"))) {
+    disarm();
+  }
+});
+
+document.getElementById("goFormula").addEventListener("click", function () { NB.goto(7); });
+document.getElementById("goReviews").addEventListener("click", function () { NB.goto(8); });
+
+NB.setVal = function (id, num) {
+  applyVal(id, num, true);
+};
+
+NB.probe = function () {
+  var r = NB.calc(S.led.vals);
+  return "A=" + r.netA + ";B=" + r.netB + ";C=" + r.netC +
+    ";win=" + r.winner + ";st=" + r.status +
+    ";ed=" + NB.countEdited(S.led) + ";cr=" + r.crossedCount;
+};
+
+NB.zero = function () {
+  disarm();
+  S.focusRow = "";
+  S.led = NB.makeDefaultLedger();
+  NB.shDel("ledger");
+  NB.shDel("focusRow");
+  if (window.PH && PH.keep) { PH.keep("ledger", null); }
+  syncAllInputs();
+  setHint("", false);
+  render();
+};
+
+buildRows();
+syncAllInputs();
+render();
+
+PH.onShow(function () {
+  S.led = NB.readLedger(true);
+  var fr = NB.shGet("focusRow", "");
+  if (fr) { S.focusRow = fr; NB.shDel("focusRow"); }
+  syncAllInputs();
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+</script>
+</body>
+</html>

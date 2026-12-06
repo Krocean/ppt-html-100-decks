@@ -1,0 +1,580 @@
+/* Deck 084: Korean Civil Litigation Case File (D31)
+   Never redefine --ph-* variables; use --d-* tokens only.
+   1280 x 720 fixed canvas, no scrolling, no backdrop-filter/blur/opacity-dimming. */
+
+:root {
+  --d-bg: #EEF0F4;
+  --d-navy: #162338;
+  --d-navy2: #243652;
+  --d-surface: #FFFFFF;
+  --d-surface-dim: #E2E6EC;
+  --d-ink: #141923;
+  --d-ink2: #434D5E;
+  --d-ink-dim: #525E70;
+  --d-plaintiff: #1D4E89;
+  --d-plaintiff-bg: #EBF2FA;
+  --d-crimson: #B42318;
+  --d-crimson-bg: #FDECEB;
+  --d-defendant: #3A4454;
+  --d-line: #9AA5B4;
+  --d-spine-ink: #CBD5E1;
+  --d-serif: "Noto Serif KR", "Malgun Gothic", serif;
+  --d-sans: "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+html, body {
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  background: var(--d-bg);
+  color: var(--d-ink);
+  font-family: var(--d-sans);
+  font-size: 18px;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+table {
+  font: inherit;
+  color: inherit;
+  border-collapse: collapse;
+}
+
+button {
+  font-family: var(--d-sans);
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--d-ink);
+  background: var(--d-surface);
+  border: 1.5px solid var(--d-navy);
+  border-radius: 2px;
+  padding: 6px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+button:hover {
+  background: var(--d-plaintiff-bg);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--d-plaintiff);
+  outline-offset: 2px;
+}
+
+button.is-active {
+  background: var(--d-navy);
+  color: #FFFFFF;
+  border-color: var(--d-navy);
+  font-weight: 700;
+}
+
+button.is-crimson.is-active {
+  background: var(--d-crimson);
+  color: #FFFFFF;
+  border-color: var(--d-crimson);
+}
+
+button.is-plaintiff.is-active {
+  background: var(--d-plaintiff);
+  color: #FFFFFF;
+  border-color: var(--d-plaintiff);
+}
+
+button:disabled {
+  background: var(--d-surface-dim);
+  color: var(--d-ink-dim);
+  border-color: var(--d-line);
+  cursor: default;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Case File Spine (Slides 2~13) ---------- */
+.spine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 52px;
+  height: 720px;
+  background: var(--d-navy);
+  border-right: 2px solid #0E1726;
+  z-index: 10;
+}
+
+.spine .hole {
+  position: absolute;
+  left: 19px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--d-bg);
+  border: 2px solid var(--d-ink2);
+}
+
+.spine .hole-top { top: 168px; }
+.spine .hole-bot { top: 552px; }
+
+.spine .spine-no {
+  position: absolute;
+  left: 14px;
+  top: 235px;
+  width: 24px;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--d-spine-ink);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.spine .page-no {
+  position: absolute;
+  left: 0;
+  bottom: 20px;
+  width: 52px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #E2E8F0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Document Header (Slides 2~13) ---------- */
+.doc-head {
+  position: absolute;
+  left: 72px;
+  top: 14px;
+  width: 1180px;
+  height: 80px;
+  border-bottom: 2px solid var(--d-navy);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 8px;
+}
+
+.doc-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: var(--d-ink2);
+}
+
+.doc-head-left {
+  min-width: 0;
+}
+
+.doc-kicker {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--d-ink2);
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+
+.doc-title {
+  font-family: var(--d-serif);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--d-ink);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.doc-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.doc-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 18px;
+  font-weight: 700;
+  border: 2px solid var(--d-navy);
+  background: var(--d-surface);
+  color: var(--d-navy);
+  white-space: nowrap;
+}
+
+.doc-badge.is-crimson {
+  border-color: var(--d-crimson);
+  background: var(--d-crimson-bg);
+  color: var(--d-crimson);
+}
+
+.doc-badge.is-plaintiff {
+  border-color: var(--d-plaintiff);
+  background: var(--d-plaintiff-bg);
+  color: var(--d-plaintiff);
+}
+
+/* ---------- Double-ruled Legal Sheet ---------- */
+.legal-box {
+  background: var(--d-surface);
+  border: 2px solid var(--d-navy);
+  position: relative;
+}
+
+.legal-box::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  border: 1px solid var(--d-line);
+  pointer-events: none;
+}
+
+/* ---------- Exhibit Stamp ---------- */
+.ex-stamp {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 2px solid var(--d-crimson);
+  color: var(--d-crimson);
+  background: var(--d-surface);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Shared Timeline (Slides 4 & 5) ---------- */
+.tl-stage {
+  position: absolute;
+  left: 68px;
+  top: 168px;
+  width: 1188px;
+  height: 346px;
+}
+
+.tl-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1188px;
+  height: 346px;
+  pointer-events: none;
+}
+
+.ex-card {
+  position: absolute;
+  width: 154px;
+  height: 94px;
+  padding: 7px 9px;
+  background: var(--d-surface);
+  border: 1.5px solid var(--d-navy);
+  border-radius: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  white-space: normal;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.25s cubic-bezier(.2,.7,.2,1);
+}
+
+.ex-card:hover {
+  background: var(--d-plaintiff-bg);
+}
+
+.ex-card .ex-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.ex-card .ex-no {
+  font-weight: 700;
+  color: var(--d-navy);
+}
+
+.ex-card .ex-dt {
+  font-weight: 500;
+  color: var(--d-ink2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-card .ex-nm {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.22;
+  color: var(--d-ink);
+}
+
+.ex-card.is-sel {
+  border-width: 2.5px;
+  border-color: var(--d-plaintiff);
+  background: var(--d-plaintiff-bg);
+}
+
+.ex-card.is-pending {
+  background: var(--d-surface-dim);
+  border-color: var(--d-line);
+}
+
+.ex-card.is-pending .ex-no,
+.ex-card.is-pending .ex-dt,
+.ex-card.is-pending .ex-nm {
+  color: var(--d-ink-dim);
+}
+
+.ex-card.is-def-link {
+  border-color: var(--d-defendant);
+  background: #F6F7F9;
+}
+
+.ex-card.is-orphan {
+  border: 2.5px solid var(--d-crimson);
+  background: var(--d-crimson-bg);
+}
+
+.ex-card.is-orphan .ex-no {
+  color: var(--d-crimson);
+}
+
+.ex-card.is-orphan .ex-nm {
+  color: var(--d-ink);
+  font-weight: 700;
+}
+
+/* ---------- Modal Dialog (Slides 5 & 13) ---------- */
+dialog.doc-dialog {
+  width: 940px;
+  max-width: 940px;
+  padding: 0;
+  border: 3px solid var(--d-navy);
+  background: var(--d-surface);
+  color: var(--d-ink);
+  box-shadow: 6px 6px 0 var(--d-navy);
+}
+
+dialog.doc-dialog::backdrop {
+  background: rgba(22, 35, 56, 0.68);
+}
+
+.dlg-head {
+  background: var(--d-navy);
+  color: #FFFFFF;
+  padding: 14px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dlg-head-title {
+  font-family: var(--d-serif);
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.dlg-body {
+  padding: 20px 24px 22px;
+}
+
+.dlg-meta {
+  width: 100%;
+  margin-bottom: 14px;
+  border-top: 2px solid var(--d-navy);
+  border-bottom: 1.5px solid var(--d-navy);
+}
+
+.dlg-meta th {
+  width: 120px;
+  text-align: left;
+  padding: 7px 10px;
+  background: var(--d-bg);
+  color: var(--d-ink2);
+  font-weight: 700;
+  border-bottom: 1px solid var(--d-line);
+}
+
+.dlg-meta td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--d-line);
+}
+
+.dlg-excerpt {
+  font-family: var(--d-serif);
+  font-size: 20px;
+  line-height: 1.65;
+  background: #F8F9FB;
+  border-left: 4px solid var(--d-navy);
+  padding: 14px 18px;
+  margin-bottom: 14px;
+}
+
+.dlg-excerpt.is-big {
+  font-size: 24px;
+  line-height: 1.6;
+}
+
+.dlg-verdict {
+  padding: 12px 16px;
+  border: 2px solid var(--d-plaintiff);
+  background: var(--d-plaintiff-bg);
+  color: var(--d-ink);
+  margin-bottom: 16px;
+}
+
+.dlg-verdict.is-orphan {
+  border-color: var(--d-crimson);
+  background: var(--d-crimson-bg);
+}
+
+.dlg-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- Toast for gotoSlide fallback (Mac / Preview) ---------- */
+.d84-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--d-navy);
+  color: #FFFFFF;
+  padding: 10px 20px;
+  border: 2px solid #FFFFFF;
+  font-size: 18px;
+  z-index: 200;
+  display: none;
+}
+
+.d84-toast.is-on {
+  display: block;
+}
+
+/* ---------- 2-column Evidence Zoom Slides (6, 7, 8) ---------- */
+.ev-doc-wrap {
+  position: absolute;
+  left: 72px;
+  top: 112px;
+  width: 740px;
+  height: 484px;
+  background: var(--d-surface);
+  border: 2px solid var(--d-navy);
+  padding: 20px 24px;
+  overflow: hidden;
+}
+
+.ev-doc-wrap::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  border: 1px solid var(--d-line);
+  pointer-events: none;
+}
+
+.ev-controls {
+  position: absolute;
+  left: 72px;
+  top: 612px;
+  width: 740px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.ev-controls button {
+  padding: 8px 12px;
+}
+
+.ev-side {
+  position: absolute;
+  left: 836px;
+  top: 112px;
+  width: 416px;
+  height: 576px;
+  background: var(--d-surface);
+  border: 2px solid var(--d-navy);
+  border-top: 8px solid var(--d-crimson);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ev-sec-label {
+  display: inline-block;
+  background: var(--d-navy);
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 2px 10px;
+  margin-bottom: 6px;
+}
+
+.ev-sec-label.is-crimson {
+  background: var(--d-crimson);
+}
+
+.ev-sec-label.is-plaintiff {
+  background: var(--d-plaintiff);
+}
+
+.ev-hl {
+  padding: 2px 4px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ev-hl.is-focus {
+  background: var(--d-crimson-bg);
+  color: var(--d-crimson);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* ---------- Timer Chip ---------- */
+.timer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border: 1.5px solid var(--d-navy);
+  background: var(--d-surface);
+  color: var(--d-ink);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-chip.is-dark {
+  border-color: var(--d-spine-ink);
+  background: var(--d-navy2);
+  color: #FFFFFF;
+}
+
+.timer-chip.is-hidden {
+  display: none;
+}
+
+/* ---------- View Transitions (Slide 5) ---------- */
+::view-transition-old(tl-stage),
+::view-transition-new(tl-stage) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(.2, .7, .2, 1);
+}

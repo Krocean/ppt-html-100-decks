@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>순서·요금·수정 기준</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p5-top {
+    margin-top: 14px;
+    height: 174px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .steps-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    height: 82px;
+  }
+  .step-btn {
+    height: 82px;
+    padding: 10px 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-top: 4px solid var(--g-line);
+  }
+  .step-btn.is-on {
+    border-color: var(--g-ink);
+    border-top: 4px solid var(--g-ink);
+    background: #FFFFFF;
+  }
+  .st-name { font-size: 18px; font-weight: 700; color: var(--g-ink); }
+  .st-days { font-size: 18px; color: var(--g-ink2); font-variant-numeric: tabular-nums; }
+  .step-btn.is-on .st-days { color: var(--g-fix-ink); font-weight: 700; }
+
+  #step-detail {
+    height: 82px;
+    padding: 12px 18px;
+    background: var(--g-surface);
+    border: 1px solid var(--g-line);
+    border-left: 5px solid var(--g-ink);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  #st-work { font-size: 18px; color: var(--g-ink); font-weight: 500; }
+  #st-check { font-size: 18px; color: var(--g-keep-ink); font-weight: 700; }
+
+  .p5-bot {
+    margin-top: 16px;
+    height: 400px;
+    display: grid;
+    grid-template-columns: 776px 428px;
+    gap: 20px;
+  }
+  .plans-col { display: flex; flex-direction: column; justify-content: space-between; height: 400px; }
+  .plans-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    height: 356px;
+  }
+  .plan-card {
+    height: 356px;
+    padding: 16px 16px 18px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--g-surface);
+    border: 1px solid var(--g-line);
+    border-top: 4px solid var(--g-line);
+    border-radius: 4px;
+  }
+  .plan-card.is-on {
+    border: 2px solid var(--g-ink);
+    border-top: 5px solid var(--g-fix);
+    background: #FFFFFF;
+  }
+  .pl-head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
+  .pl-name { font-family: var(--g-serif); font-size: 20px; font-weight: 700; color: var(--g-ink); }
+  .pl-price { font-size: 28px; font-weight: 700; color: var(--g-ink); font-variant-numeric: tabular-nums; margin-top: 8px; }
+  .plan-card.is-on .pl-price { color: var(--g-fix-ink); }
+  .pl-days { font-size: 18px; color: var(--g-ink2); font-variant-numeric: tabular-nums; margin-top: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--g-line); }
+  .pl-list {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .pl-list li {
+    font-size: 18px;
+    line-height: 1.38;
+    color: var(--g-ink);
+    padding-left: 14px;
+    position: relative;
+  }
+  .pl-list li::before {
+    content: "·";
+    position: absolute;
+    left: 0;
+    font-weight: 700;
+    color: var(--g-ink2);
+  }
+  .pl-note { font-size: 18px; color: var(--g-ink2); height: 34px; line-height: 34px; }
+
+  .rev-box {
+    height: 400px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .rev-title { font-family: var(--g-serif); font-size: 20px; font-weight: 700; margin: 0; }
+  .rev-tabs {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .rev-tab { height: 40px; font-weight: 700; }
+  #rev-in.is-on { background: var(--g-keep); color: #FFFFFF; border-color: var(--g-keep); }
+  #rev-out.is-on { background: var(--g-fix); color: #FFFFFF; border-color: var(--g-fix); }
+
+  #rev-list {
+    margin: 8px 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  #rev-list li {
+    padding: 7px 11px;
+    border-radius: 4px;
+    font-size: 18px;
+    line-height: 1.32;
+  }
+  #rev-list.is-in li { background: var(--g-keep-soft); color: var(--g-keep-ink); }
+  #rev-list.is-out li { background: var(--g-fix-soft); color: var(--g-fix-ink); }
+
+  .rev-rule {
+    padding: 8px 12px;
+    background: var(--g-bg2);
+    border-radius: 4px;
+    font-size: 18px;
+    line-height: 1.35;
+    color: var(--g-ink);
+  }
+</style>
+</head>
+<body>
+<div class="g-slide">
+  <header class="g-head">
+    <div class="g-head-left">
+      <div class="deco-code">SPEC 05 · 순서 · 요금 · 수정 기준</div>
+      <h1>작업은 15영업일, 요금은 정해 둔 세 가지 가운데 고르십니다</h1>
+    </div>
+    <div class="g-head-meta">표준형 기준 15영업일</div>
+  </header>
+
+  <section class="p5-top" aria-label="일하는 순서 4단계">
+    <div class="steps-row" id="steps-row"></div>
+    <div id="step-detail">
+      <div id="st-work"></div>
+      <div id="st-check"></div>
+    </div>
+  </section>
+
+  <section class="p5-bot">
+    <div class="plans-col" aria-label="정해 둔 요금 세 가지">
+      <div class="plans-row" id="plans-row"></div>
+      <div class="pl-note">부가세 별도 · 4장 표시 목록에 맞춰 진행하며 금액은 정해 둔 값입니다.</div>
+    </div>
+
+    <aside class="g-panel rev-box" aria-label="수정 두 번이 뜻하는 것">
+      <div>
+        <h2 class="rev-title">‘수정 두 번’의 기준</h2>
+        <div class="rev-tabs">
+          <button type="button" class="rev-tab" id="rev-in">포함되는 수정</button>
+          <button type="button" class="rev-tab" id="rev-out">새 범위가 되는 것</button>
+        </div>
+      </div>
+      <ul id="rev-list" class="is-in"></ul>
+      <div class="rev-rule">수정 요청은 구역별로 모아서 한 번에 주시면 1회로 셉니다.</div>
+    </aside>
+  </section>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function validPlan(v) {
+  return (v === "polish" || v === "standard" || v === "bundle") ? v : "standard";
+}
+
+var S = {
+  step: 0,
+  plan: validPlan(PH.kept("plan", "standard")),
+  rev: "in"
+};
+
+var stepsRow = document.getElementById("steps-row");
+var plansRow = document.getElementById("plans-row");
+
+function buildStatic() {
+  var html = "", i, st, pl, j;
+  for (i = 0; i < D38.DATA.steps.length; i++) {
+    st = D38.DATA.steps[i];
+    html += '<button type="button" class="step-btn" data-step="' + i + '">' +
+      '<span class="st-name">' + st.name + '</span>' +
+      '<span class="st-days">' + st.days + '영업일 (' + st.range + ')</span></button>';
+  }
+  stepsRow.innerHTML = html;
+
+  html = "";
+  for (i = 0; i < D38.DATA.plans.length; i++) {
+    pl = D38.DATA.plans[i];
+    html += '<button type="button" class="plan-card" data-plan="' + pl.id + '">' +
+      '<div><div class="pl-head"><span class="pl-name">' + pl.name + '</span>' +
+      (pl.badge ? '<span class="g-badge is-fix">' + pl.badge + '</span>' : '') + '</div>' +
+      '<div class="pl-price">' + pl.price + '</div>' +
+      '<div class="pl-days">기간 ' + pl.days + '</div></div>' +
+      '<ul class="pl-list">';
+    for (j = 0; j < pl.items.length; j++) { html += '<li>' + pl.items[j] + '</li>'; }
+    html += '</ul></button>';
+  }
+  plansRow.innerHTML = html;
+}
+
+function render() {
+  var i, st = D38.DATA.steps[S.step] || D38.DATA.steps[0];
+  var sBtns = stepsRow.querySelectorAll(".step-btn");
+  for (i = 0; i < sBtns.length; i++) {
+    sBtns[i].classList.toggle("is-on", Number(sBtns[i].getAttribute("data-step")) === S.step);
+  }
+  document.getElementById("st-work").textContent = st.work;
+  document.getElementById("st-check").textContent = st.check;
+
+  var pCards = plansRow.querySelectorAll(".plan-card");
+  for (i = 0; i < pCards.length; i++) {
+    pCards[i].classList.toggle("is-on", pCards[i].getAttribute("data-plan") === S.plan);
+  }
+
+  document.getElementById("rev-in").classList.toggle("is-on", S.rev === "in");
+  document.getElementById("rev-out").classList.toggle("is-on", S.rev === "out");
+  var revList = document.getElementById("rev-list");
+  revList.className = S.rev === "in" ? "is-in" : "is-out";
+  var items = D38.DATA.revisions[S.rev] || D38.DATA.revisions.in, rHtml = "";
+  for (i = 0; i < items.length; i++) { rHtml += "<li>" + items[i] + "</li>"; }
+  revList.innerHTML = rHtml;
+}
+
+stepsRow.addEventListener("click", function (e) {
+  var b = e.target.closest("button.step-btn");
+  if (b) { S.step = Number(b.getAttribute("data-step")); render(); }
+});
+plansRow.addEventListener("click", function (e) {
+  var b = e.target.closest("button.plan-card");
+  if (b) { S.plan = validPlan(b.getAttribute("data-plan")); PH.keep("plan", S.plan); render(); }
+});
+document.getElementById("rev-in").addEventListener("click", function () { S.rev = "in"; render(); });
+document.getElementById("rev-out").addEventListener("click", function () { S.rev = "out"; render(); });
+
+D38.zero = function () {
+  PH.keep("plan", null);
+  S.step = 0; S.plan = "standard"; S.rev = "in";
+  render();
+};
+D38.go = function (opts) {
+  if (!opts) { return; }
+  if (opts.step !== undefined) { S.step = Math.max(0, Math.min(3, Number(opts.step) || 0)); }
+  if (opts.plan) { S.plan = validPlan(opts.plan); }
+  if (opts.rev === "in" || opts.rev === "out") { S.rev = opts.rev; }
+  render();
+};
+
+buildStatic();
+render();
+PH.onShow(function () { render(); });
+</script>
+</body>
+</html>

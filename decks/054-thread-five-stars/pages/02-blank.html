@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>별 꿰기 판</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Header board tabs (x 940..1240, y 24..68) */
+  .board-tabs {
+    position: absolute;
+    left: 940px;
+    top: 24px;
+    width: 300px;
+    height: 44px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .tab-btn {
+    flex: 1 1 0;
+    height: 44px;
+    border: 1.5px solid var(--n-graphite);
+    border-radius: 8px;
+    background: var(--n-paper-btn);
+    color: var(--n-ink);
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .tab-btn.is-on {
+    border: 2px solid var(--n-ink);
+    background: var(--n-hi-yellow);
+  }
+
+  .tab-star {
+    display: none;
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+  }
+
+  .tab-btn.is-done .tab-star {
+    display: inline-block;
+  }
+
+  /* Plane curves & stars */
+  .trace {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .trace.is-none,
+  .curve-path.is-none {
+    display: none;
+  }
+
+  #plane-top {
+    pointer-events: none;
+  }
+
+  #live {
+    stroke-width: 4.5;
+  }
+
+  #live2 {
+    stroke-width: 1.5;
+  }
+
+  #live.is-new {
+    animation: curveDraw 900ms cubic-bezier(.45, .05, .35, 1) backwards;
+  }
+
+  #live2.is-new {
+    animation: curveDraw 900ms cubic-bezier(.45, .05, .35, 1) 40ms backwards;
+  }
+
+  .star-blob {
+    fill: var(--n-hi-yellow-soft);
+  }
+
+  .star-shape {
+    fill: var(--n-hi-yellow);
+    stroke: var(--n-ink);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
+  .star-ring1,
+  .star-ring2 {
+    display: none;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .star.is-off .star-blob {
+    fill: transparent;
+  }
+
+  .star.is-off .star-shape {
+    fill: var(--n-paper);
+    stroke: var(--n-graphite);
+  }
+
+  .star.is-off .star-ring1,
+  .star.is-off .star-ring2 {
+    display: block;
+  }
+
+  @keyframes starDim {
+    from { fill: #FFE45C; stroke: #2A2A2A; }
+  }
+
+  @keyframes blobOff {
+    from { fill: #FFF3A6; }
+    to { fill: transparent; }
+  }
+
+  .star.is-off.is-hit .star-shape {
+    animation: starDim 240ms ease var(--d, 0ms) backwards;
+  }
+
+  .star.is-off.is-hit .star-blob {
+    animation: blobOff 240ms ease var(--d, 0ms) backwards;
+  }
+
+  .star.is-off.is-hit .star-ring1 {
+    animation: curveDraw 360ms ease-out var(--d, 0ms) backwards;
+  }
+
+  .star.is-off.is-hit .star-ring2 {
+    animation: curveDraw 360ms ease-out calc(var(--d, 0ms) + 120ms) backwards;
+  }
+
+  /* Right column: prompt + timer (y 92..188 -> local 0..96) */
+  .say-row {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 588px;
+    height: 96px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .say-box {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  #say-last {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: -0.6px;
+    color: var(--n-ink);
+    text-wrap: balance;
+  }
+
+  #say-next {
+    margin-top: 4px;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.28;
+    color: var(--n-ink-soft);
+  }
+
+  .say-box.is-anim #say-last,
+  .say-box.is-anim #say-next {
+    animation: sayIn 280ms ease 900ms backwards;
+  }
+
+  #timer {
+    flex: 0 0 110px;
+    width: 110px;
+    height: 64px;
+    border: 1.5px solid var(--n-ink);
+    border-radius: 8px;
+    background: var(--n-paper-btn);
+    font-family: var(--n-math);
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 60px;
+    text-align: center;
+  }
+
+  /* Equation slots (local y 100..200 -> page y 192..292) */
+  .s2-eq {
+    position: absolute;
+    left: 0;
+    top: 100px;
+    width: 588px;
+  }
+
+  /* Keys & action row (local y 212..370 -> page y 304..462) */
+  .s2-keys {
+    position: absolute;
+    left: 0;
+    top: 212px;
+  }
+
+  .act-row {
+    position: absolute;
+    left: 0;
+    top: 318px;
+    width: 588px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .primary-slot {
+    width: 200px;
+    flex: 0 0 200px;
+    height: 52px;
+  }
+
+  .primary-slot .n-btn {
+    width: 200px;
+  }
+
+  #pass {
+    width: 96px;
+    flex: 0 0 96px;
+    padding: 0 8px;
+  }
+
+  #undo {
+    width: 166px;
+    flex: 0 0 166px;
+    padding: 0 8px;
+  }
+
+  #menu {
+    width: 102px;
+    flex: 0 0 102px;
+    padding: 0 8px;
+  }
+
+  /* New class panel (replaces keys + act-row at local y 212..370) */
+  #panel {
+    position: absolute;
+    left: 0;
+    top: 212px;
+    width: 588px;
+    height: 158px;
+    padding: 16px 12px;
+    border: 2px solid var(--n-ink);
+    border-radius: 10px;
+    background: var(--n-paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .panel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .panel-q {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--n-ink);
+    white-space: nowrap;
+  }
+
+  .cls-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .cls-btn {
+    width: 64px;
+    height: 46px;
+    border: 1.5px solid var(--n-graphite);
+    border-radius: 7px;
+    background: var(--n-paper-btn);
+    color: var(--n-ink);
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  .cls-btn.is-on {
+    border: 2px solid var(--n-ink);
+    background: var(--n-hi-yellow);
+  }
+
+  .panel-acts {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .panel-acts .n-btn {
+    height: 50px;
+    padding: 0 10px;
+    font-size: 20px;
+    letter-spacing: -0.6px;
+  }
+
+  #d-new,
+  #d-zero {
+    flex: 1 1 auto;
+  }
+
+  #d-close {
+    flex: 0 0 68px;
+  }
+
+  /* Scoreboard (local y 386..486 -> page y 478..578) */
+  .scores {
+    position: absolute;
+    left: 0;
+    top: 386px;
+    width: 588px;
+    height: 100px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .sc-card {
+    width: 92px;
+    height: 100px;
+    border: 1.5px solid var(--n-graphite);
+    border-radius: 8px;
+    background: var(--n-paper);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sc-bar {
+    width: 100%;
+    height: 10px;
+    flex: 0 0 10px;
+  }
+
+  .sc-name {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 22px;
+    color: var(--n-ink);
+  }
+
+  .sc-card .n {
+    margin-top: 4px;
+    font-family: var(--n-math);
+    font-weight: 600;
+    font-size: 34px;
+    line-height: 40px;
+    font-variant-numeric: tabular-nums;
+    color: var(--n-ink);
+  }
+
+  .sc-card.is-turn {
+    border: 2px solid var(--n-ink);
+    background: var(--n-hi-pink);
+  }
+
+  .sc-card .n.is-pop {
+    animation: scorePop 300ms ease 900ms backwards;
+  }
+
+  /* Bottom record strip (local y 500..588 -> page y 592..680, non-clickable) */
+  .rec-strip {
+    position: absolute;
+    left: 0;
+    top: 500px;
+    width: 588px;
+    height: 88px;
+    padding-top: 12px;
+    border-top: 1.5px solid var(--n-grid);
+  }
+
+  #tries {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 30px;
+    color: var(--n-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #rec {
+    margin-top: 4px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 28px;
+    color: var(--n-ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+  <div class="glyphs-box" aria-hidden="true">
+    <span class="glyphs glyphs-500">0123456789 − + = . , ( ) ² x y — : ·</span>
+    <span class="glyphs glyphs-700">0123456789 − + = . , ( ) ² x y — : ·</span>
+    <span class="glyphs glyphs-math">0123456789 − + = . , ( ) ² x y — : ·</span>
+  </div>
+
+  <header class="slide-head">
+    <p class="kicker" id="kicker">돌담중학교 3학년 5반 · 이차함수 마무리</p>
+    <h1>식 하나로 별 다섯 개를 꿰어 보세요</h1>
+  </header>
+
+  <nav class="board-tabs" aria-label="판 고르기">
+    <button type="button" id="tab1" class="tab-btn"><span>1판 쉬움</span><svg class="tab-star" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1 10,6 15,6.4 11.2,9.8 12.4,15 8,12.1 3.6,15 4.8,9.8 1,6.4 6,6" fill="#2A2A2A"/></svg></button>
+    <button type="button" id="tab2" class="tab-btn"><span>2판 보통</span><svg class="tab-star" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1 10,6 15,6.4 11.2,9.8 12.4,15 8,12.1 3.6,15 4.8,9.8 1,6.4 6,6" fill="#2A2A2A"/></svg></button>
+    <button type="button" id="tab3" class="tab-btn"><span>3판 결승</span><svg class="tab-star" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1 10,6 15,6.4 11.2,9.8 12.4,15 8,12.1 3.6,15 4.8,9.8 1,6.4 6,6" fill="#2A2A2A"/></svg></button>
+  </nav>
+
+  <div class="margin-rule" aria-hidden="true"></div>
+
+  <div class="plane-wrap">
+    <svg id="plane-base" class="plane-svg" viewBox="0 0 588 588" width="588" height="588">
+      <g id="grid-layer"></g>
+      <g id="traces-layer">
+        <path id="tr6" class="trace is-none"></path>
+        <path id="tr5" class="trace is-none"></path>
+        <path id="tr4" class="trace is-none"></path>
+        <path id="tr3" class="trace is-none"></path>
+        <path id="tr2" class="trace is-none"></path>
+        <path id="tr1" class="trace is-none"></path>
+      </g>
+      <g id="stars-layer">
+        <g id="st1" class="star"><ellipse class="star-blob" cx="0" cy="0" rx="20" ry="13" transform="rotate(-14)"/><polygon class="star-shape" points="0,-15 3.8,-5.2 14.3,-4.6 6.1,2.0 8.8,12.1 0,6.4 -8.8,12.1 -6.1,2.0 -14.3,-4.6 -3.8,-5.2"/><path class="star-ring1" pathLength="1" d="M 3 -20.3 A 21.5 20.5 0 1 1 -3 20.3 A 21.5 20.5 0 1 1 7.4 -19.3"/><path class="star-ring2" pathLength="1" d="M 10 -20.4 A 20.2 21.4 0 1 1 -7 18.4 A 20.2 21.4 0 1 1 11.6 -19.5"/></g>
+        <g id="st2" class="star"><ellipse class="star-blob" cx="0" cy="0" rx="20" ry="13" transform="rotate(-14)"/><polygon class="star-shape" points="0,-15 3.8,-5.2 14.3,-4.6 6.1,2.0 8.8,12.1 0,6.4 -8.8,12.1 -6.1,2.0 -14.3,-4.6 -3.8,-5.2"/><path class="star-ring1" pathLength="1" d="M 3 -20.3 A 21.5 20.5 0 1 1 -3 20.3 A 21.5 20.5 0 1 1 7.4 -19.3"/><path class="star-ring2" pathLength="1" d="M 10 -20.4 A 20.2 21.4 0 1 1 -7 18.4 A 20.2 21.4 0 1 1 11.6 -19.5"/></g>
+        <g id="st3" class="star"><ellipse class="star-blob" cx="0" cy="0" rx="20" ry="13" transform="rotate(-14)"/><polygon class="star-shape" points="0,-15 3.8,-5.2 14.3,-4.6 6.1,2.0 8.8,12.1 0,6.4 -8.8,12.1 -6.1,2.0 -14.3,-4.6 -3.8,-5.2"/><path class="star-ring1" pathLength="1" d="M 3 -20.3 A 21.5 20.5 0 1 1 -3 20.3 A 21.5 20.5 0 1 1 7.4 -19.3"/><path class="star-ring2" pathLength="1" d="M 10 -20.4 A 20.2 21.4 0 1 1 -7 18.4 A 20.2 21.4 0 1 1 11.6 -19.5"/></g>
+        <g id="st4" class="star"><ellipse class="star-blob" cx="0" cy="0" rx="20" ry="13" transform="rotate(-14)"/><polygon class="star-shape" points="0,-15 3.8,-5.2 14.3,-4.6 6.1,2.0 8.8,12.1 0,6.4 -8.8,12.1 -6.1,2.0 -14.3,-4.6 -3.8,-5.2"/><path class="star-ring1" pathLength="1" d="M 3 -20.3 A 21.5 20.5 0 1 1 -3 20.3 A 21.5 20.5 0 1 1 7.4 -19.3"/><path class="star-ring2" pathLength="1" d="M 10 -20.4 A 20.2 21.4 0 1 1 -7 18.4 A 20.2 21.4 0 1 1 11.6 -19.5"/></g>
+        <g id="st5" class="star"><ellipse class="star-blob" cx="0" cy="0" rx="20" ry="13" transform="rotate(-14)"/><polygon class="star-shape" points="0,-15 3.8,-5.2 14.3,-4.6 6.1,2.0 8.8,12.1 0,6.4 -8.8,12.1 -6.1,2.0 -14.3,-4.6 -3.8,-5.2"/><path class="star-ring1" pathLength="1" d="M 3 -20.3 A 21.5 20.5 0 1 1 -3 20.3 A 21.5 20.5 0 1 1 7.4 -19.3"/><path class="star-ring2" pathLength="1" d="M 10 -20.4 A 20.2 21.4 0 1 1 -7 18.4 A 20.2 21.4 0 1 1 11.6 -19.5"/></g>
+      </g>
+    </svg>
+    <svg id="plane-top" class="plane-svg" viewBox="0 0 588 588" width="588" height="588">
+      <path id="live" class="curve-path is-none" pathLength="1"></path>
+      <path id="live2" class="curve-path is-none" pathLength="1" transform="translate(1.5, 1)"></path>
+    </svg>
+  </div>
+
+  <div class="right-col">
+    <div class="say-row">
+      <div class="say-box" id="say-box">
+        <p id="say-last"></p>
+        <p id="say-next"></p>
+      </div>
+      <button type="button" id="timer">0:30</button>
+    </div>
+
+    <div class="eq-block s2-eq">
+      <div class="eq-slots">
+        <span class="eq-sym">y =</span>
+        <button type="button" id="slot-a" class="slot">1</button>
+        <span class="eq-sym">(x −</span>
+        <button type="button" id="slot-p" class="slot">0</button>
+        <span class="eq-sym">)² +</span>
+        <button type="button" id="slot-q" class="slot">0</button>
+      </div>
+      <div id="eq" class="eq-clean">y = x²</div>
+    </div>
+
+    <div id="keys" class="s2-keys"></div>
+
+    <div class="act-row" id="act-row">
+      <div class="primary-slot">
+        <button type="button" id="draw" class="n-btn n-btn-primary">그리기</button>
+        <button type="button" id="nextboard" class="n-btn n-btn-primary" hidden>다음 판</button>
+        <button type="button" id="torec" class="n-btn n-btn-primary" data-next hidden>기록 보기</button>
+      </div>
+      <button type="button" id="pass" class="n-btn">넘기기</button>
+      <button type="button" id="undo" class="n-btn">방금 것 지우기</button>
+      <button type="button" id="menu" class="n-btn">새 수업</button>
+    </div>
+
+    <div id="panel" hidden>
+      <div class="panel-top">
+        <span class="panel-q">어느 반입니까</span>
+        <div class="cls-btns">
+          <button type="button" id="c1" class="cls-btn" data-c="1">1반</button>
+          <button type="button" id="c2" class="cls-btn" data-c="2">2반</button>
+          <button type="button" id="c3" class="cls-btn" data-c="3">3반</button>
+          <button type="button" id="c4" class="cls-btn" data-c="4">4반</button>
+          <button type="button" id="c5" class="cls-btn" data-c="5">5반</button>
+          <button type="button" id="c6" class="cls-btn" data-c="6">6반</button>
+        </div>
+      </div>
+      <div class="panel-acts">
+        <button type="button" id="d-new" class="n-btn">이 반으로 새로 시작</button>
+        <button type="button" id="d-zero" class="n-btn">기록까지 처음으로</button>
+        <button type="button" id="d-close" class="n-btn">닫기</button>
+      </div>
+    </div>
+
+    <div class="scores">
+      <div id="sc1" class="sc-card"><div class="sc-bar" style="background:var(--n-g1)"></div><div class="sc-name">1모둠</div><div class="n">0</div></div>
+      <div id="sc2" class="sc-card"><div class="sc-bar" style="background:var(--n-g2)"></div><div class="sc-name">2모둠</div><div class="n">0</div></div>
+      <div id="sc3" class="sc-card"><div class="sc-bar" style="background:var(--n-g3)"></div><div class="sc-name">3모둠</div><div class="n">0</div></div>
+      <div id="sc4" class="sc-card"><div class="sc-bar" style="background:var(--n-g4)"></div><div class="sc-name">4모둠</div><div class="n">0</div></div>
+      <div id="sc5" class="sc-card"><div class="sc-bar" style="background:var(--n-g5)"></div><div class="sc-name">5모둠</div><div class="n">0</div></div>
+      <div id="sc6" class="sc-card"><div class="sc-bar" style="background:var(--n-g6)"></div><div class="sc-name">6모둠</div><div class="n">0</div></div>
+    </div>
+
+    <div class="rec-strip">
+      <div id="tries">이 판 시도 0번</div>
+      <div id="rec">이 판 최소 기록 1번 · 2반</div>
+    </div>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var WORDS = ["", "하나", "둘", "셋", "넷", "다섯"];
+var keptGame = PH.kept("game", null);
+var initGame = D54.valid(keptGame) ? keptGame : D54.fresh();
+var S = {
+  game: initGame,
+  slot: "a",
+  menu: 0,
+  pick: initGame.cls,
+  armed: ""
+};
+
+var lastAction = "init";
+var disarmId = 0;
+
+D54.buildGrid(D54.el("grid-layer"), 42);
+D54.buildKeys(D54.el("keys"));
+var T = PH.timer(D54.el("timer"), 30);
+
+/* Publish current game to shared storage on load (never call PH.keep on load) */
+D54.shSet("game", S.game);
+
+function cancelDisarm() {
+  if (disarmId) {
+    PH.stop(disarmId);
+    disarmId = 0;
+  }
+}
+
+function armBtn(id) {
+  cancelDisarm();
+  S.armed = id;
+  if (!PH.still()) {
+    disarmId = PH.wait(4000, function () {
+      disarmId = 0;
+      S.armed = "";
+      render();
+    });
+  }
+}
+
+function saveAndRender(opts) {
+  PH.keep("game", S.game);
+  D54.shSet("game", S.game);
+  render(opts);
+}
+
+function render(opts) {
+  var o = opts || {};
+  var g = S.game;
+  var b = g.board;
+  var board = D54.DATA.BOARDS[b];
+  var log = g.logs[b];
+  var d = D54.derive(b, log);
+  var turn = D54.turn(g);
+  var closed = !!(d.done || log.length >= 24);
+  var sc = D54.scores(g);
+  var tbl = D54.table(g);
+  var i, j, el, attempts, cur, prevs, starEl, ring1, ring2, byG, col, sp, delay;
+
+  /* Header kicker */
+  D54.el("kicker").textContent = "돌담중학교 3학년 " + g.cls + "반 · 이차함수 마무리";
+
+  /* Board tabs */
+  for (i = 0; i < 3; i++) {
+    el = D54.el("tab" + (i + 1));
+    var di = (i === b) ? d : D54.derive(i, g.logs[i]);
+    el.classList.toggle("is-on", i === b);
+    el.classList.toggle("is-done", !!di.done);
+  }
+
+  /* Curves: attempts only */
+  attempts = [];
+  for (i = 0; i < d.rows.length; i++) {
+    if (!d.rows[i].pass) { attempts.push(d.rows[i]); }
+  }
+
+  var liveEl = D54.el("live");
+  var live2El = D54.el("live2");
+  liveEl.classList.remove("is-new");
+  live2El.classList.remove("is-new");
+
+  if (attempts.length === 0) {
+    liveEl.classList.add("is-none");
+    live2El.classList.add("is-none");
+    liveEl.removeAttribute("d");
+    live2El.removeAttribute("d");
+    for (i = 1; i <= 6; i++) {
+      el = D54.el("tr" + i);
+      el.classList.add("is-none");
+      el.removeAttribute("d");
+    }
+  } else {
+    cur = attempts[attempts.length - 1];
+    var curD = D54.path(cur.a, cur.p, cur.q);
+    var curCol = D54.DATA.GROUPS[cur.g - 1].color;
+    liveEl.classList.remove("is-none");
+    live2El.classList.remove("is-none");
+    liveEl.setAttribute("d", curD);
+    live2El.setAttribute("d", curD);
+    liveEl.setAttribute("stroke", curCol);
+    live2El.setAttribute("stroke", curCol);
+
+    if (o.drawNew) {
+      if (!PH.still()) {
+        void liveEl.getBoundingClientRect();
+      }
+      liveEl.classList.add("is-new");
+      live2El.classList.add("is-new");
+    }
+
+    prevs = attempts.slice(0, attempts.length - 1).reverse();
+    for (i = 1; i <= 6; i++) {
+      el = D54.el("tr" + i);
+      if (i - 1 < prevs.length) {
+        var pr = prevs[i - 1];
+        el.classList.remove("is-none");
+        el.setAttribute("d", D54.path(pr.a, pr.p, pr.q));
+        el.setAttribute("stroke", D54.DATA.GROUPS[pr.g - 1].trace);
+      } else {
+        el.classList.add("is-none");
+        el.removeAttribute("d");
+      }
+    }
+  }
+
+  /* Stars */
+  if (o.drawNew && cur) {
+    sp = D54.span(cur.a, cur.p, cur.q);
+  }
+  for (j = 0; j < 5; j++) {
+    starEl = D54.el("st" + (j + 1));
+    var sx = board.stars[j][0];
+    var sy = board.stars[j][1];
+    starEl.setAttribute("transform", "translate(" + D54.X(sx) + "," + D54.Y(sy) + ")");
+    starEl.classList.remove("is-hit");
+    ring1 = starEl.querySelector(".star-ring1");
+    ring2 = starEl.querySelector(".star-ring2");
+
+    if (d.lit[j]) {
+      starEl.classList.remove("is-off");
+      starEl.removeAttribute("data-by");
+      starEl.style.removeProperty("--d");
+    } else {
+      byG = d.by[j];
+      col = D54.DATA.GROUPS[byG - 1].color;
+      starEl.classList.add("is-off");
+      starEl.setAttribute("data-by", String(byG));
+      ring1.setAttribute("stroke", col);
+      ring2.setAttribute("stroke", col);
+      if (o.drawNew && o.prevLit && o.prevLit[j] && sp) {
+        delay = Math.round(900 * (sx - sp.x0) / (sp.x1 - sp.x0));
+        if (delay < 0) { delay = 0; }
+        starEl.style.setProperty("--d", delay + "ms");
+        if (!PH.still()) {
+          void starEl.getBoundingClientRect();
+        }
+        starEl.classList.add("is-hit");
+      }
+    }
+  }
+
+  /* Prompt lines (#say-last, #say-next) */
+  var sayLast = "";
+  var sayNext = "";
+  if (lastAction === "undo") {
+    sayLast = "방금 것을 지웠습니다";
+    sayNext = turn + "모둠 차례입니다";
+  } else if (log.length === 0) {
+    if (b === 0) {
+      sayLast = "세 숫자만 부르세요, 포물선은 선생님이 그립니다";
+    } else if (b === 1) {
+      sayLast = "2판입니다. 별 다섯, 식 하나";
+    } else {
+      sayLast = "결승입니다. 식 하나로 될까요?";
+    }
+    sayNext = turn + "모둠 차례입니다";
+  } else if (d.done) {
+    var lastAtt = attempts[attempts.length - 1];
+    if (d.n === 1 && lastAtt && lastAtt.hits === 5) {
+      sayLast = lastAtt.g + "모둠, 한 번에 별 다섯!";
+    } else if (lastAtt) {
+      sayLast = lastAtt.g + "모둠, 별 " + WORDS[lastAtt.hits] + "! 다섯 별을 모두 꿰었습니다";
+    }
+    if (b < 2) {
+      sayNext = "시도 " + d.n + "번. 다음 판으로 넘어갑니다";
+    } else {
+      sayNext = "시도 " + d.n + "번. 오늘 기록을 보러 갑니다";
+    }
+  } else if (log.length >= 24) {
+    sayLast = "스물네 번을 다 썼습니다. 이 판은 여기까지입니다";
+    sayNext = "지우기로 한 줄씩 되돌릴 수 있습니다";
+  } else {
+    var lastRow = d.rows[d.rows.length - 1];
+    if (lastRow.pass) {
+      sayLast = lastRow.g + "모둠은 한 번 쉽니다";
+    } else if (lastRow.hits > 0) {
+      sayLast = lastRow.g + "모둠, 별 " + WORDS[lastRow.hits] + "!";
+    } else {
+      sayLast = lastRow.g + "모둠, 빗나갔습니다. 자국은 남겨 둡니다";
+    }
+    sayNext = turn + "모둠 차례입니다";
+  }
+
+  var sayBox = D54.el("say-box");
+  sayBox.classList.remove("is-anim");
+  D54.el("say-last").textContent = sayLast;
+  D54.el("say-next").textContent = sayNext;
+  if (o.drawNew) {
+    if (!PH.still()) { void sayBox.getBoundingClientRect(); }
+    sayBox.classList.add("is-anim");
+  }
+
+  /* Equation slots & clean eq */
+  D54.el("slot-a").textContent = D54.num(g.val[0]);
+  D54.el("slot-p").textContent = D54.slot(g.val[1]);
+  D54.el("slot-q").textContent = D54.slot(g.val[2]);
+  D54.el("slot-a").classList.toggle("is-on", S.slot === "a");
+  D54.el("slot-p").classList.toggle("is-on", S.slot === "p");
+  D54.el("slot-q").classList.toggle("is-on", S.slot === "q");
+  D54.el("eq").textContent = D54.eq(g.val[0], g.val[1], g.val[2]);
+
+  /* Keys */
+  var curVal = S.slot === "a" ? g.val[0] : (S.slot === "p" ? g.val[1] : g.val[2]);
+  var keyBtns = D54.el("keys").querySelectorAll(".key-btn");
+  for (i = 0; i < keyBtns.length; i++) {
+    var kb = keyBtns[i];
+    var kv = Number(kb.getAttribute("data-v"));
+    var dis = (S.slot === "a") && (D54.DATA.A.indexOf(kv) < 0);
+    kb.disabled = dis;
+    kb.classList.toggle("is-on", !dis && kv === curVal);
+  }
+
+  /* Menu panel vs keys + action row */
+  var menuOpen = !!S.menu;
+  D54.el("keys").hidden = menuOpen;
+  D54.el("act-row").hidden = menuOpen;
+  D54.el("panel").hidden = !menuOpen;
+
+  /* Primary button visibility & disabled state */
+  var drawBtn = D54.el("draw");
+  var nextBtn = D54.el("nextboard");
+  var recBtn = D54.el("torec");
+  if (d.done && b < 2) {
+    drawBtn.hidden = true;
+    nextBtn.hidden = false;
+    recBtn.hidden = true;
+  } else if (d.done && b === 2) {
+    drawBtn.hidden = true;
+    nextBtn.hidden = true;
+    recBtn.hidden = false;
+  } else {
+    drawBtn.hidden = false;
+    drawBtn.disabled = closed;
+    nextBtn.hidden = true;
+    recBtn.hidden = true;
+  }
+  D54.el("pass").disabled = closed;
+  D54.el("undo").disabled = (log.length === 0);
+
+  /* Panel buttons */
+  for (i = 1; i <= 6; i++) {
+    D54.el("c" + i).classList.toggle("is-on", S.pick === i);
+  }
+  var dNew = D54.el("d-new");
+  var dZero = D54.el("d-zero");
+  dNew.classList.toggle("is-armed", S.armed === "d-new");
+  dNew.textContent = S.armed === "d-new" ? "한 번 더 누르면 새로 시작합니다" : "이 반으로 새로 시작";
+  dZero.classList.toggle("is-armed", S.armed === "d-zero");
+  dZero.textContent = S.armed === "d-zero" ? "한 번 더 누르면 처음으로 돌립니다" : "기록까지 처음으로";
+
+  /* Scoreboard */
+  for (i = 1; i <= 6; i++) {
+    var card = D54.el("sc" + i);
+    var numEl = card.querySelector(".n");
+    numEl.classList.remove("is-pop");
+    numEl.textContent = String(sc[i - 1]);
+    card.classList.toggle("is-turn", !closed && turn === i);
+    if (o.drawNew && cur && cur.hits > 0 && cur.g === i) {
+      if (!PH.still()) { void numEl.getBoundingClientRect(); }
+      numEl.classList.add("is-pop");
+    }
+  }
+
+  /* Record strip */
+  D54.el("tries").textContent = "이 판 시도 " + d.n + "번";
+  var minRec = Infinity;
+  var bestCls = [];
+  for (i = 1; i <= 6; i++) {
+    var rv = tbl[i][b];
+    if (rv !== null) {
+      if (rv < minRec) {
+        minRec = rv;
+        bestCls = [i + "반"];
+      } else if (rv === minRec) {
+        bestCls.push(i + "반");
+      }
+    }
+  }
+  D54.el("rec").textContent = bestCls.length
+    ? ("이 판 최소 기록 " + minRec + "번 · " + bestCls.join(", "))
+    : "이 판 최소 기록 없음";
+}
+
+/* Slot click handlers */
+function pickSlot(name) {
+  S.slot = name;
+  S.armed = "";
+  cancelDisarm();
+  render();
+}
+D54.el("slot-a").addEventListener("click", function () { pickSlot("a"); });
+D54.el("slot-p").addEventListener("click", function () { pickSlot("p"); });
+D54.el("slot-q").addEventListener("click", function () { pickSlot("q"); });
+
+/* Key pad click handler */
+D54.el("keys").addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest("button[data-v]") : null;
+  if (!btn || btn.disabled) { return; }
+  var v = Number(btn.getAttribute("data-v"));
+  if (S.slot === "a") {
+    if (D54.DATA.A.indexOf(v) < 0) { return; }
+    S.game.val[0] = v;
+    S.slot = "p";
+  } else if (S.slot === "p") {
+    S.game.val[1] = v;
+    S.slot = "q";
+  } else {
+    S.game.val[2] = v;
+  }
+  saveAndRender();
+});
+
+/* Draw click */
+D54.el("draw").addEventListener("click", function () {
+  var b = S.game.board;
+  var log = S.game.logs[b];
+  var prev = D54.derive(b, log);
+  if (prev.done || log.length >= 24) { return; }
+  var g = D54.turn(S.game);
+  var v = S.game.val;
+  log.push([g, v[0], v[1], v[2]]);
+  S.slot = "a";
+  S.armed = "";
+  cancelDisarm();
+  lastAction = "draw";
+  T.reset();
+  saveAndRender({ drawNew: true, prevLit: prev.lit });
+});
+
+/* Pass click */
+D54.el("pass").addEventListener("click", function () {
+  var b = S.game.board;
+  var log = S.game.logs[b];
+  var prev = D54.derive(b, log);
+  if (prev.done || log.length >= 24) { return; }
+  log.push([D54.turn(S.game)]);
+  S.armed = "";
+  cancelDisarm();
+  lastAction = "pass";
+  T.reset();
+  saveAndRender();
+});
+
+/* Undo click */
+D54.el("undo").addEventListener("click", function () {
+  var log = S.game.logs[S.game.board];
+  if (log.length === 0) { return; }
+  log.pop();
+  S.armed = "";
+  cancelDisarm();
+  lastAction = "undo";
+  T.reset();
+  saveAndRender();
+});
+
+/* Next board click */
+D54.el("nextboard").addEventListener("click", function () {
+  if (S.game.board < 2) {
+    S.game.board += 1;
+    S.armed = "";
+    cancelDisarm();
+    lastAction = "tab";
+    T.reset();
+    saveAndRender();
+  }
+});
+
+/* Board tabs */
+function switchBoard(idx) {
+  S.game.board = idx;
+  S.menu = 0;
+  S.armed = "";
+  cancelDisarm();
+  lastAction = "tab";
+  T.reset();
+  saveAndRender();
+}
+D54.el("tab1").addEventListener("click", function () { switchBoard(0); });
+D54.el("tab2").addEventListener("click", function () { switchBoard(1); });
+D54.el("tab3").addEventListener("click", function () { switchBoard(2); });
+
+/* Menu & panel handlers */
+D54.el("menu").addEventListener("click", function () {
+  S.menu = S.menu ? 0 : 1;
+  if (S.menu) { S.pick = S.game.cls; }
+  S.armed = "";
+  cancelDisarm();
+  render();
+});
+
+D54.el("panel").addEventListener("click", function (e) {
+  var cb = e.target.closest ? e.target.closest("button[data-c]") : null;
+  if (!cb) { return; }
+  S.pick = Number(cb.getAttribute("data-c"));
+  S.armed = "";
+  cancelDisarm();
+  render();
+});
+
+D54.el("d-new").addEventListener("click", function () {
+  if (S.armed !== "d-new") {
+    armBtn("d-new");
+    render();
+    return;
+  }
+  cancelDisarm();
+  var g = S.game;
+  var b, db;
+  for (b = 0; b < 3; b++) {
+    db = D54.derive(b, g.logs[b]);
+    if (db.done) {
+      if (!g.rec[g.cls]) { g.rec[g.cls] = [null, null, null]; }
+      if (g.rec[g.cls][b] === null || db.n < g.rec[g.cls][b]) {
+        g.rec[g.cls][b] = db.n;
+      }
+    }
+  }
+  g.logs = [[], [], []];
+  g.cls = S.pick;
+  g.board = 0;
+  g.val = [1, 0, 0];
+  S.slot = "a";
+  S.menu = 0;
+  S.armed = "";
+  lastAction = "init";
+  T.reset();
+  saveAndRender();
+});
+
+D54.el("d-zero").addEventListener("click", function () {
+  if (S.armed !== "d-zero") {
+    armBtn("d-zero");
+    render();
+    return;
+  }
+  cancelDisarm();
+  PH.keep("game", null);
+  S.game = D54.fresh();
+  S.slot = "a";
+  S.menu = 0;
+  S.pick = S.game.cls;
+  S.armed = "";
+  lastAction = "init";
+  T.reset();
+  D54.shSet("game", S.game);
+  render();
+});
+
+D54.el("d-close").addEventListener("click", function () {
+  S.menu = 0;
+  S.armed = "";
+  cancelDisarm();
+  render();
+});
+
+document.addEventListener("click", function (e) {
+  if (!S.armed) { return; }
+  var t = e.target;
+  if (t && (t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide")) { return; }
+  if (t && t.closest && t.closest("#d-new, #d-zero")) { return; }
+  S.armed = "";
+  cancelDisarm();
+  render();
+});
+
+/* Slide lifecycle */
+PH.onShow(function () {
+  render();
+});
+
+PH.onHide(function () {
+  cancelDisarm();
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+});
+
+/* Probe & test helpers */
+D54.probe = function () {
+  var g = S.game;
+  var d = D54.derive(g.board, g.logs[g.board]);
+  var stars = document.querySelectorAll(".star");
+  var lit = 0, sc = [], i;
+  for (i = 0; i < stars.length; i++) {
+    if (!stars[i].classList.contains("is-off")) { lit++; }
+  }
+  for (i = 1; i <= 6; i++) {
+    sc.push(D54.el("sc" + i).querySelector(".n").textContent.trim());
+  }
+  return "cls=" + g.cls +
+    ";board=" + (g.board + 1) +
+    ";turn=" + D54.turn(g) +
+    ";n=" + d.n +
+    ";lit=" + lit +
+    ";done=" + d.done +
+    ";score=" + sc.join(",") +
+    ";val=" + g.val.join(",") +
+    ";slot=" + S.slot;
+};
+
+D54.zero = function () {
+  cancelDisarm();
+  S.game = D54.fresh();
+  S.slot = "a";
+  S.menu = 0;
+  S.pick = S.game.cls;
+  S.armed = "";
+  lastAction = "init";
+  T.reset();
+  D54.shSet("game", S.game);
+  render();
+};
+
+D54.go = function (ids) {
+  D54.zero();
+  D54.press(ids);
+  return D54.probe();
+};
+
+render();
+
+var startAttr = document.documentElement.getAttribute("data-start");
+if (startAttr) {
+  D54.press(startAttr);
+}
+</script>
+</body>
+</html>

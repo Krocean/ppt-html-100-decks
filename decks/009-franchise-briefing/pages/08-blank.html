@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>근처에 또 내줍니까</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .head h1 { font-size: 26px; }
+  .s8-left {
+    position: absolute; left: 28px; top: 118px; width: 740px; height: 544px;
+    overflow: hidden; background: var(--k-bg); border: 1px solid var(--k-line); border-radius: 8px;
+  }
+  #s8-map { width: 740px; height: 544px; display: block; }
+  #s8-ring-grp {
+    transform-origin: 330px 272px;
+    transition: transform 0.28s cubic-bezier(.2,.7,.2,1);
+  }
+  .s8-right {
+    position: absolute; left: 792px; top: 118px; width: 460px; height: 544px;
+    padding: 14px 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .s8-areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .s8-area { height: 42px; padding: 0; }
+  .s8-views { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .s8-vbtn { height: 42px; padding: 0; }
+  .s8-cards { display: flex; flex-direction: column; gap: 9px; flex: 1; }
+  .s8-card {
+    padding: 10px 14px; border-radius: 6px;
+    background: var(--k-well); border: 1px solid var(--k-line);
+  }
+  .s8-card.is-hi { background: var(--k-amber-soft); border-color: var(--k-amber); }
+  .s8-cl { font-size: 18px; color: var(--k-ink2); }
+  .s8-cv { font-size: 20px; font-weight: 700; color: var(--k-ink); margin-top: 2px; line-height: 1.32; font-variant-numeric: tabular-nums; }
+  .s8-card.is-hi .s8-cv { color: var(--k-amber-txt); font-size: 26px; }
+  .s8-exc {
+    padding: 13px 15px; border-radius: 6px;
+    background: var(--k-well); border: 1px solid var(--k-line);
+    border-left: 4px solid var(--k-amber);
+    font-size: 18px; color: var(--k-ink); line-height: 1.42;
+  }
+</style>
+</head>
+<body>
+  <header id="pos-bar" class="pos-bar"></header>
+  <div class="head">
+    <h1 id="s8-title"></h1>
+    <div id="s8-sync" class="pill pill-top">3장 조건 연동 중</div>
+  </div>
+
+  <main class="s8-left">
+    <svg id="s8-map" viewBox="0 0 740 544">
+      <defs>
+        <pattern id="cadgrid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E2738" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect x="0" y="0" width="740" height="544" fill="url(#cadgrid)"/>
+      <rect x="0" y="256" width="740" height="32" fill="#1A2233"/>
+      <rect x="314" y="0" width="32" height="544" fill="#1A2233"/>
+
+      <!-- Demand blocks -->
+      <rect x="28" y="34" width="186" height="44" rx="6" fill="#19202E" stroke="#323E54"/>
+      <text id="s8-blk1" x="121" y="62" text-anchor="middle" fill="#B8C4D9" font-size="18" font-weight="500"></text>
+      <rect x="28" y="464" width="186" height="44" rx="6" fill="#19202E" stroke="#323E54"/>
+      <text id="s8-blk2" x="121" y="492" text-anchor="middle" fill="#B8C4D9" font-size="18" font-weight="500"></text>
+      <rect x="524" y="464" width="188" height="44" rx="6" fill="#19202E" stroke="#323E54"/>
+      <text id="s8-blk3" x="618" y="492" text-anchor="middle" fill="#B8C4D9" font-size="18" font-weight="500"></text>
+
+      <!-- Protection circle (scaled around 330, 272) -->
+      <g id="s8-ring-grp">
+        <circle cx="330" cy="272" r="196" fill="rgba(245,165,36,0.12)" stroke="#F5A524" stroke-width="2.5" stroke-dasharray="10 6"/>
+      </g>
+
+      <!-- Radius line & badge -->
+      <line id="s8-rline" x1="330" y1="272" x2="470" y2="272" stroke="#FFC247" stroke-width="2"/>
+      <rect id="s8-rbox" x="184" y="340" width="292" height="40" rx="6" fill="#2D2618" stroke="#F5A524"/>
+      <text id="s8-rtxt" x="330" y="366" text-anchor="middle" fill="#FFC247" font-size="18" font-weight="700"></text>
+
+      <!-- Center planned store -->
+      <circle cx="330" cy="272" r="12" fill="#F5A524" stroke="#111620" stroke-width="3"/>
+      <rect x="240" y="212" width="180" height="38" rx="6" fill="#19202E" stroke="#F5A524"/>
+      <text x="330" y="237" text-anchor="middle" fill="#F3F6FC" font-size="18" font-weight="700">예정 점포 · 한칸</text>
+
+      <!-- Nearest existing store (always outside circle) -->
+      <circle cx="610" cy="116" r="10" fill="#2DD4BF" stroke="#111620" stroke-width="3"/>
+      <rect id="s8-near-box" x="498" y="54" width="224" height="40" rx="6" fill="#132A2B" stroke="#2DD4BF"/>
+      <text id="s8-near-txt" x="610" y="80" text-anchor="middle" fill="#5EEAD4" font-size="18" font-weight="700"></text>
+    </svg>
+  </main>
+
+  <aside class="panel s8-right">
+    <div class="s8-areas">
+      <button type="button" class="k-btn s8-area" data-v="학원가">학원가</button>
+      <button type="button" class="k-btn s8-area" data-v="대학가">대학가</button>
+      <button type="button" class="k-btn s8-area" data-v="주거지">주거지</button>
+    </div>
+    <div class="s8-views">
+      <button type="button" id="s8-view-zone" class="k-btn s8-vbtn">보호 기준 보기</button>
+      <button type="button" id="s8-view-exc" class="k-btn s8-vbtn">재협의 예외 보기</button>
+    </div>
+    <div id="s8-zone-panel" class="s8-cards">
+      <div class="s8-card is-hi">
+        <div class="s8-cl">신규 출점 제한 보호 반경</div>
+        <div id="s8-radius" class="s8-cv"></div>
+      </div>
+      <div class="s8-card">
+        <div class="s8-cl">도보 이동권 · 주변 배후 예시</div>
+        <div id="s8-demand" class="s8-cv" style="font-size:18px;"></div>
+      </div>
+      <div class="s8-card">
+        <div class="s8-cl">최인접 기존 점포 거리 예시</div>
+        <div id="s8-nearest" class="s8-cv" style="color:var(--k-top-txt);"></div>
+      </div>
+      <div class="s8-card">
+        <div class="s8-cl">계약서 기재 방식</div>
+        <div class="s8-cv" style="font-size:18px; font-weight:500; color:var(--k-ink2);">계약 시 지도에 보호 경계를 그려 서면 첨부합니다(예시 기준).</div>
+      </div>
+    </div>
+    <div id="s8-exc-panel" class="s8-cards" style="display:none;">
+      <div class="s8-exc"><b>예외 1 · 배후 급증</b><br>대규모 신축 아파트·학교 신설로 상권 수요가 크게 늘어난 경우 갱신 시 재협의합니다.</div>
+      <div class="s8-exc"><b>예외 2 · 상권 단절</b><br>신규 지하철역 개통·대로 신설 등으로 상권 경계가 물리적으로 바뀐 경우 협의합니다.</div>
+      <div class="s8-exc"><b>예외 3 · 점주 서면 동의</b><br>기존 점주께서 서면으로 신규 출점에 동의하신 경우에만 예외로 검토합니다.</div>
+    </div>
+  </aside>
+
+  <footer class="foot">
+    <span>※ 한칸 지어낸 예시 기준입니다. 실제 영업 지역은 계약서 별지 지도와 정보공개서로 확정합니다.</span>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+HK.renderPosBar(8);
+
+var initCond = HK.shGet("cond", HK.DEFAULT_COND);
+var S = {
+  area: (initCond && HK.DATA.ZONES[initCond.area]) ? initCond.area : "학원가",
+  view: "zone",
+  touchedArea: false
+};
+
+function render() {
+  var z = HK.DATA.ZONES[S.area];
+  document.getElementById("s8-title").textContent =
+    S.area + " 기준 반경 " + z.radius + "m 안에는 한칸 신규 가맹점을 내지 않습니다";
+  var syncEl = document.getElementById("s8-sync");
+  syncEl.textContent = S.touchedArea ? "이 장에서 변경함" : "3장 조건 연동 중";
+  syncEl.className = "pill " + (S.touchedArea ? "pill-amber" : "pill-top");
+
+  document.querySelectorAll(".s8-area").forEach(function (b) {
+    b.classList.toggle("is-on", b.getAttribute("data-v") === S.area);
+  });
+  document.getElementById("s8-view-zone").classList.toggle("is-on", S.view === "zone");
+  document.getElementById("s8-view-exc").classList.toggle("is-on", S.view === "exc");
+
+  var scale = (z.rPx / 196).toFixed(4);
+  document.getElementById("s8-ring-grp").style.transform = "scale(" + scale + ")";
+  document.getElementById("s8-rline").setAttribute("x2", String(330 + z.rPx));
+  document.getElementById("s8-rtxt").textContent = "보호 반경 " + z.radius + "m · " + z.walk;
+  document.getElementById("s8-near-txt").textContent = z.nearestLabel;
+  document.getElementById("s8-blk1").textContent = z.blocks[0];
+  document.getElementById("s8-blk2").textContent = z.blocks[1];
+  document.getElementById("s8-blk3").textContent = z.blocks[2];
+
+  document.getElementById("s8-radius").textContent = z.radius + "m";
+  document.getElementById("s8-demand").textContent = z.walk + " · " + z.demand;
+  document.getElementById("s8-nearest").textContent = "직선 " + z.nearest + "m (보호 구역 밖)";
+
+  document.getElementById("s8-zone-panel").style.display = S.view === "zone" ? "flex" : "none";
+  document.getElementById("s8-exc-panel").style.display = S.view === "exc" ? "flex" : "none";
+}
+
+document.querySelectorAll(".s8-area").forEach(function (b) {
+  b.addEventListener("click", function () {
+    S.area = b.getAttribute("data-v");
+    S.touchedArea = true;
+    render();
+  });
+});
+document.getElementById("s8-view-zone").addEventListener("click", function () { S.view = "zone"; render(); });
+document.getElementById("s8-view-exc").addEventListener("click", function () { S.view = "exc"; render(); });
+
+PH.onShow(function () {
+  var c = HK.shGet("cond", HK.DEFAULT_COND);
+  if (!S.touchedArea && c && HK.DATA.ZONES[c.area]) {
+    S.area = c.area;
+  }
+  render();
+});
+render();
+</script>
+</body>
+</html>

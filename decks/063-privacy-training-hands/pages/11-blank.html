@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>새어 나갔을 때 대응 순서</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .lk-bar {
+    position: absolute; left: 36px; top: 78px; width: 1208px; height: 74px;
+    padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .lk-grp { display: flex; align-items: center; gap: 8px; }
+  .lk-lbl { font-size: 18px; font-weight: 800; color: var(--s-ink2); margin-right: 4px; white-space: nowrap; }
+  .lk-sw {
+    height: 44px; padding: 0 14px; border-radius: 4px; border: 2px solid var(--s-dark);
+    background: var(--s-plate); color: var(--s-dark); font-size: 18px; font-weight: 700; white-space: nowrap;
+  }
+  .lk-sw.is-on { background: var(--s-blue); color: #FFFFFF; }
+  .lk-sw.is-alert.is-on { background: var(--s-red); color: #FFFFFF; }
+
+  .lk-flow {
+    position: absolute; left: 36px; top: 168px; width: 1208px; height: 320px;
+    display: flex; align-items: stretch; justify-content: space-between;
+  }
+  .lk-step {
+    width: 378px; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .lk-st-head {
+    height: 54px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 3px solid var(--s-dark); font-size: 20px; font-weight: 800;
+  }
+  .lk-step.is-req .lk-st-head { background: var(--s-red); color: #FFFFFF; }
+  .lk-step.is-chk .lk-st-head { background: var(--s-yellow); color: var(--s-dark); }
+  .lk-st-body {
+    flex: 1; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .lk-who { font-size: 24px; font-weight: 800; color: var(--s-dark); }
+  .lk-when {
+    padding: 8px 12px; border-radius: 4px; font-size: 18px; font-weight: 800;
+    background: var(--s-red-bg); color: var(--s-red-ink); border: 2px solid var(--s-red);
+  }
+  .lk-step.is-chk .lk-when { background: var(--s-yellow-bg); color: var(--s-yellow-ink); border-color: #B47B00; }
+  .lk-what { font-size: 18px; font-weight: 600; color: var(--s-ink2); line-height: 1.45; margin: 0; }
+  .lk-arr {
+    width: 37px; display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 800; color: var(--s-red);
+  }
+
+  .lk-checks {
+    position: absolute; left: 36px; top: 504px; width: 1208px; height: 140px;
+    padding: 14px 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .lk-ch-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .lk-ch-right { display: flex; align-items: center; gap: 10px; }
+  .lk-reset { height: 38px; padding: 0 14px; font-size: 18px; }
+  .lk-ch-title { font-size: 20px; font-weight: 800; color: var(--s-dark); }
+  .lk-ch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .em-btn {
+    height: 60px; padding: 0 16px; border-radius: 6px; border: 2px solid var(--s-dark);
+    background: var(--s-bg); color: var(--s-dark); font-size: 18px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .em-btn.is-done { background: var(--s-green-bg); border-color: var(--s-green); color: var(--s-green-ink); }
+  .em-mark {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--s-dark);
+    background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; flex-shrink: 0;
+  }
+  .em-btn.is-done .em-mark { background: var(--s-green); border-color: var(--s-green); color: #FFFFFF; }
+</style>
+</head>
+<body>
+  <div id="app" class="s-app">
+    <header class="s-top is-alert" data-box="top">
+      <div class="s-top-left">
+        <span class="s-code is-red">ALERT · E-11</span>
+        <h1 class="s-title">새어 나갔다면 숨기지 말고 세 순서대로 알립니다</h1>
+      </div>
+      <div class="s-top-right"><span class="s-top-meta">사내 대응 기준 (예시)</span></div>
+    </header>
+
+    <section class="s-plate lk-bar" data-box="condbar">
+      <div class="lk-grp">
+        <span class="lk-lbl">규모</span>
+        <button type="button" id="sc-small" class="lk-sw">소규모 · 예시 5명</button>
+        <button type="button" id="sc-large" class="lk-sw is-alert">다수 · 예시 50명+</button>
+      </div>
+      <div class="lk-grp">
+        <span class="lk-lbl">항목</span>
+        <button type="button" id="kd-basic" class="lk-sw">이름·연락처</button>
+        <button type="button" id="kd-sens" class="lk-sw is-alert">계좌·신분증 포함</button>
+      </div>
+      <span id="lk-summary" class="s-pill v-yellow">사내·고객 필수 / 기관 확인</span>
+    </section>
+
+    <section class="lk-flow" data-box="flow">
+      <article class="s-plate lk-step is-req">
+        <div class="lk-st-head"><span>1단계 · 사내 보고</span><span class="s-code is-dark">필수</span></div>
+        <div class="lk-st-body">
+          <div class="lk-who">총무팀 개인정보 담당자</div>
+          <div class="lk-when">사내 기준 예시 · 발견 1시간 내</div>
+          <p class="lk-what">언제, 어떤 항목이, 몇 명분, 어느 경로로 나갔는지 사실 그대로 먼저 보고합니다.</p>
+        </div>
+      </article>
+      <div class="lk-arr" aria-hidden="true">→</div>
+      <article class="s-plate lk-step is-req">
+        <div class="lk-st-head"><span>2단계 · 고객 통지</span><span class="s-code is-dark">필수</span></div>
+        <div class="lk-st-body">
+          <div class="lk-who">정보가 새어 나간 고객</div>
+          <div class="lk-when">사내 기준 예시 · 당일 통지 착수</div>
+          <p class="lk-what">유출된 항목, 발생 시점, 피해 예방 방법, 사내 문의 창구를 서면·문자로 알립니다.</p>
+        </div>
+      </article>
+      <div class="lk-arr" aria-hidden="true">→</div>
+      <article id="step3-card" class="s-plate lk-step is-chk">
+        <div class="lk-st-head"><span>3단계 · 기관 신고</span><span id="step3-code" class="s-code is-dark">확인</span></div>
+        <div class="lk-st-body">
+          <div class="lk-who">개인정보 보호 관계 기관</div>
+          <div id="step3-when" class="lk-when">대상 여부 즉시 확인</div>
+          <p id="step3-what" class="lk-what">규모·민감 항목이 법정 신고 기준에 해당하는지 총무팀이 즉시 확인해 신고합니다.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="s-plate lk-checks" data-box="checks">
+      <div class="lk-ch-head">
+        <span class="lk-ch-title">발견 직후 초동 조치 세 가지 (눌러 확인)</span>
+        <div class="lk-ch-right">
+          <span id="em-count" class="s-pill v-blue s-num">초동 확인 0 / 3</span>
+          <button type="button" id="btn-reset" class="s-btn is-ghost lk-reset">처음으로</button>
+        </div>
+      </div>
+      <div class="lk-ch-row">
+        <button type="button" id="em-0" class="em-btn" data-i="0"><span>1. 추가 전송·공유 즉시 멈추기</span><span class="em-mark"></span></button>
+        <button type="button" id="em-1" class="em-btn" data-i="1"><span>2. 대화방·발송 원본 보전하기</span><span class="em-mark"></span></button>
+        <button type="button" id="em-2" class="em-btn" data-i="2"><span>3. 혼자 지우고 덮지 않기</span><span class="em-mark"></span></button>
+      </div>
+    </section>
+
+    <div class="s-foot" data-box="foot">위 시간·규모 기준은 한결인테리어 사내 기준(지어낸 예시)입니다. 실제 법정 통지·신고 기한과 대상은 최신 법령을 확인하세요.</div>
+  </div>
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+(function () {
+  var kept = PH.kept("leak", null);
+  var S = {
+    scale: kept && kept.scale === "large" ? "large" : "small",
+    kind: kept && kept.kind === "sensitive" ? "sensitive" : "basic",
+    checks: (kept && Array.isArray(kept.checks) && kept.checks.length === 3) ? kept.checks.slice() : [false, false, false],
+    armed: false
+  };
+  window.S = S;
+
+  var bSmall = document.getElementById("sc-small"), bLarge = document.getElementById("sc-large");
+  var bBasic = document.getElementById("kd-basic"), bSens = document.getElementById("kd-sens");
+  var elSum = document.getElementById("lk-summary");
+  var elS3 = document.getElementById("step3-card"), elS3C = document.getElementById("step3-code");
+  var elS3W = document.getElementById("step3-when"), elS3T = document.getElementById("step3-what");
+  var elCnt = document.getElementById("em-count");
+  var btnReset = document.getElementById("btn-reset");
+  var emBtns = [document.getElementById("em-0"), document.getElementById("em-1"), document.getElementById("em-2")];
+  var armTimer = null;
+
+  function disarm() {
+    if (armTimer && PH.stop) { PH.stop(armTimer); }
+    armTimer = null;
+    if (S.armed) { S.armed = false; render(); }
+  }
+
+  function persist() { PH.keep("leak", { scale: S.scale, kind: S.kind, checks: S.checks.slice() }); }
+
+  function render() {
+    var req = S.scale === "large" || S.kind === "sensitive";
+    bSmall.classList.toggle("is-on", S.scale === "small");
+    bLarge.classList.toggle("is-on", S.scale === "large");
+    bBasic.classList.toggle("is-on", S.kind === "basic");
+    bSens.classList.toggle("is-on", S.kind === "sensitive");
+
+    elS3.className = "s-plate lk-step " + (req ? "is-req" : "is-chk");
+    elS3C.textContent = req ? "신고 가동" : "확인";
+    elS3W.textContent = req ? "관계 기관 신고 절차 즉시 가동" : "신고 대상 여부 총무팀 확인";
+    elS3T.textContent = req
+      ? "다수 유출 또는 민감 항목 포함 상태입니다. 관계 기관 신고와 재발 방지 조치를 즉시 시작합니다."
+      : "규모·민감 항목이 법정 신고 기준에 해당하는지 총무팀이 즉시 확인해 신고 여부를 정합니다.";
+
+    elSum.className = "s-pill " + (req ? "v-red" : "v-yellow");
+    elSum.textContent = req ? "1·2·3단계 모두 즉시 가동" : "1·2단계 필수 / 3단계 확인";
+
+    var done = 0;
+    for (var i = 0; i < 3; i++) {
+      var on = !!S.checks[i];
+      if (on) { done++; }
+      emBtns[i].classList.toggle("is-done", on);
+      emBtns[i].querySelector(".em-mark").textContent = on ? "✓" : "";
+    }
+    elCnt.className = "s-pill s-num " + (done === 3 ? "v-green" : "v-blue");
+    elCnt.textContent = "초동 확인 " + done + " / 3";
+    btnReset.textContent = S.armed ? "한 번 더 눌러 초기화" : "처음으로";
+    btnReset.classList.toggle("is-armed", S.armed);
+  }
+
+  bSmall.addEventListener("click", function () { disarm(); S.scale = "small"; persist(); render(); });
+  bLarge.addEventListener("click", function () { disarm(); S.scale = "large"; persist(); render(); });
+  bBasic.addEventListener("click", function () { disarm(); S.kind = "basic"; persist(); render(); });
+  bSens.addEventListener("click", function () { disarm(); S.kind = "sensitive"; persist(); render(); });
+  for (var i = 0; i < 3; i++) {
+    (function (idx) {
+      emBtns[idx].addEventListener("click", function () { disarm(); S.checks[idx] = !S.checks[idx]; persist(); render(); });
+    }(i));
+  }
+  btnReset.addEventListener("click", function () {
+    if (!S.armed) { S.armed = true; render(); if (!PH.still()) { armTimer = PH.wait(4000, disarm); } return; }
+    disarm();
+    S.scale = "small"; S.kind = "basic"; S.checks = [false, false, false];
+    PH.keep("leak", null);
+    render();
+  });
+
+  D63._zero = function () {
+    disarm();
+    S.scale = "small"; S.kind = "basic"; S.checks = [false, false, false];
+    PH.keep("leak", null);
+    render();
+  };
+  D63._probe = function () {
+    var step3 = (S.scale === "large" || S.kind === "sensitive") ? "required" : "check";
+    var cnt = S.checks.filter(Boolean).length;
+    return "page=11;scale=" + S.scale + ";kind=" + S.kind + ";step3=" + step3 + ";checks=" + cnt;
+  };
+  PH.onShow(render);
+  PH.onHide(disarm);
+  render();
+}());
+</script>
+</body>
+</html>

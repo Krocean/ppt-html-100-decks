@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>맺음: 합의 확인과 다음 일정</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .page-title { font-size: 27px; }
+  .grid-s6 {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 24px;
+    height: 572px;
+  }
+  #recap-card {
+    width: 660px;
+    height: 572px;
+    padding: 14px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .rc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--p-line-dark);
+  }
+  .rc-title {
+    font-family: var(--p-serif);
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  .rc-kpi {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 10px;
+    align-items: center;
+    background: var(--p-bg);
+    border: 1.5px solid var(--p-line);
+    border-radius: 4px;
+    padding: 8px 14px;
+    margin-top: 8px;
+  }
+  .kpi-box { display: flex; flex-direction: column; }
+  .kpi-lbl { font-size: 18px; color: var(--p-ink2); line-height: 1.2; }
+  #rc-left { font-family: var(--p-serif); font-size: 25px; font-weight: 700; color: var(--p-fest); line-height: 1.2; }
+  #rc-right { font-family: var(--p-serif); font-size: 25px; font-weight: 700; color: var(--p-req); line-height: 1.2; }
+  #rc-diff {
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    border: 2px solid var(--p-line-dark);
+    background: var(--p-fest-soft);
+    color: var(--p-fest);
+    white-space: nowrap;
+  }
+  #rc-diff.is-exact {
+    background: var(--p-fest);
+    color: var(--p-paper);
+    border-color: #133B2E;
+  }
+  #rc-diff.is-near {
+    background: var(--p-tape);
+    color: var(--p-ink);
+  }
+  #rc-diff.is-right {
+    background: var(--p-req-soft);
+    color: var(--p-req-ink);
+    border-color: var(--p-req);
+  }
+
+  .rc-lists {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 8px;
+    flex: 0 0 auto;
+  }
+  .rc-col {
+    background: var(--p-paper);
+    border: 1.5px solid var(--p-line);
+    border-top: 4px solid var(--p-fest);
+    border-radius: 4px;
+    padding: 7px 12px;
+  }
+  .rc-col.col-r { border-top-color: var(--p-req); }
+  .rc-col-h {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-fest);
+    line-height: 1.25;
+    margin-bottom: 2px;
+  }
+  .rc-col.col-r .rc-col-h { color: var(--p-req-ink); }
+  .rc-ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rc-ul li {
+    font-size: 18px;
+    line-height: 1.32;
+    color: var(--p-ink);
+    white-space: nowrap;
+  }
+
+  .slide-hint {
+    font-size: 18px;
+    color: var(--p-ink2);
+    line-height: 1.3;
+    margin: 6px 0;
+    word-break: keep-all;
+  }
+
+  .chk-wrap {
+    border-top: 1.5px dashed var(--p-line);
+    padding-top: 8px;
+  }
+  .chk-hdr {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink);
+    margin-bottom: 5px;
+  }
+  #chk-status { color: var(--p-fest); }
+  .chk-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .chk-btn {
+    appearance: none;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    background: var(--p-bg);
+    border: 1.5px solid var(--p-line-dark);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-family: var(--p-sans);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--p-ink);
+    text-align: left;
+  }
+  .chk-btn.is-on {
+    background: var(--p-fest-soft);
+    border-color: var(--p-fest);
+    font-weight: 700;
+  }
+  .chk-box {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--p-line-dark);
+    border-radius: 3px;
+    background: var(--p-paper);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-paper);
+    flex-shrink: 0;
+  }
+  .chk-btn.is-on .chk-box {
+    background: var(--p-fest);
+    border-color: var(--p-fest);
+  }
+
+  .right-col {
+    width: 524px;
+    height: 572px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sched-card {
+    height: 278px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sched-h {
+    font-family: var(--p-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--p-ink);
+    margin-bottom: 4px;
+  }
+  .sched-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--p-paper);
+    border: 1.5px solid var(--p-line-dark);
+    border-radius: 4px;
+    padding: 6px 12px;
+  }
+  .sched-dt {
+    min-width: 96px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-fest);
+    white-space: nowrap;
+  }
+  .sched-tx {
+    font-size: 18px;
+    color: var(--p-ink);
+    white-space: nowrap;
+  }
+
+  .close-card {
+    height: 278px;
+    padding: 22px 24px 18px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .close-spine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    background: var(--p-fest);
+    border-right: 2px solid var(--p-line-dark);
+  }
+  .close-body {
+    font-family: var(--p-serif);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.62;
+    color: var(--p-ink);
+    word-break: keep-all;
+  }
+  .close-sign {
+    border-top: 1.5px dashed var(--p-line);
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .close-who {
+    font-family: var(--p-serif);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  .close-tel {
+    font-size: 18px;
+    color: var(--p-ink2);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="hdr">
+    <div>
+      <span class="eyebrow" data-deco-small>6 / 6 · 합의 확인과 끝인사</span>
+      <h1 class="page-title">방금 맞춘 조건 그대로 본부 품의까지 함께 정리해 드리겠습니다</h1>
+    </div>
+  </header>
+
+  <main class="grid-s6">
+    <section id="recap-card" class="paper-card">
+      <div class="tape" style="left:46px;top:-9px;width:96px;transform:rotate(-2deg);"></div>
+      <div>
+        <div class="rc-top">
+          <span class="rc-title">함께 맞춘 협찬 조건 (2027. 04. 15.)</span>
+          <span id="recap-src" class="tag-soft-fest">첫 제안 기준</span>
+        </div>
+
+        <div class="rc-kpi">
+          <div class="kpi-box">
+            <span class="kpi-lbl">과장님이 얻는 것</span>
+            <span id="rc-left" class="num">600만원</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-lbl">저희가 부탁드리는 것</span>
+            <span id="rc-right" class="num">570만원</span>
+          </div>
+          <span id="rc-diff" class="num">과장님 +30만</span>
+        </div>
+      </div>
+
+      <div class="rc-lists">
+        <div class="rc-col">
+          <div class="rc-col-h">축제준비위원회 제공</div>
+          <ul id="rc-left-list" class="rc-ul num"></ul>
+        </div>
+        <div class="rc-col col-r">
+          <div class="rc-col-h">버들집 치킨 협찬</div>
+          <ul id="rc-right-list" class="rc-ul num"></ul>
+        </div>
+      </div>
+
+      <p class="slide-hint">※ PowerPoint 쇼에서는 직전 장 합의서 슬라이드를 바로 편집할 수 있습니다.</p>
+
+      <div class="chk-wrap">
+        <div class="chk-hdr">
+          <span>품의 전달 전 확인 사항</span>
+          <span id="chk-status" class="num">0 / 3 확인</span>
+        </div>
+        <div class="chk-list" id="chk-list">
+          <button type="button" id="chk-0" class="chk-btn" data-chk="0"><span class="chk-box"></span><span>3장 추 셈법 근거표 함께 첨부</span></button>
+          <button type="button" id="chk-1" class="chk-btn" data-chk="1"><span class="chk-box"></span><span>솔마루정문점 사장님께 쿠폰·야식 일정 공유</span></button>
+          <button type="button" id="chk-2" class="chk-btn" data-chk="2"><span class="chk-box"></span><span>4월 22일(목)까지 본부 품의 회신 확인</span></button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="right-col">
+      <section class="kraft-card sched-card">
+        <div class="sched-h">앞으로의 진행 일정</div>
+        <div class="sched-row"><span class="sched-dt num">4. 22 (목)</span><span class="sched-tx">본부 품의 회신 · 세부 문구 확인</span></div>
+        <div class="sched-row"><span class="sched-dt num">4. 28 (수)</span><span class="sched-tx">최종 협약서 날인 · 로고 시안 확정</span></div>
+        <div class="sched-row"><span class="sched-dt num">5. 12 (수)</span><span class="sched-tx">쿠폰 인쇄 납품 · 부스 자리 확인</span></div>
+        <div class="sched-row"><span class="sched-dt num">5. 28 (금)</span><span class="sched-tx">쿠폰 회수 · SNS 결과 보고 전달</span></div>
+      </section>
+
+      <section class="paper-card close-card">
+        <div class="close-spine"></div>
+        <div class="tape" style="right:36px;top:-9px;width:96px;transform:rotate(2deg);"></div>
+        <p class="close-body">서진호 과장님, 오늘 바쁘신 와중에 저울을 함께 맞춰 주셔서 고맙습니다. 과장님께서 본부에 품의하실 때 번거로우시지 않도록, 방금 합의한 조건표와 3장의 셈법 근거를 정리해 내일 오전까지 보내 드리겠습니다.</p>
+        <div class="close-sign">
+          <span class="close-who">솔마루대학교 대외협력팀장 강도윤 올림</span>
+          <span class="close-tel">대외협력팀 대표 연락처: 교내 내선 0415 (지어낸 번호)</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="disclaimer">
+    <span>이 덱의 대학·상호·인물·숫자는 지어낸 예시입니다.</span>
+    <span class="num">2027. 04. 15. · 솔마루대학교 축제준비위원회</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var kChk = PH.kept("checks", [false, false, false]);
+var initChecks = (Array.isArray(kChk) && kChk.length === 3) ? [!!kChk[0], !!kChk[1], !!kChk[2]] : [false, false, false];
+var S = {
+  deal: null,
+  src: "default",
+  checks: initChecks
+};
+
+function shortItemLine(str) {
+  return String(str).replace(" (", " ").replace("만원)", "만").replace("총학생회 ", "").replace("포토존 입간판 제작", "포토존 제작").replace("스태프 야식 지원", "스태프 야식").replace("시식 부스 자리", "시식 부스").replace("야식 퀴즈 이벤트", "야식 퀴즈").replace("주무대 로고·멘트", "주무대 로고");
+}
+
+function render() {
+  var d = S.deal || D30.makeDealSnapshot(D30.defaultScaleState());
+  var srcEl = document.getElementById("recap-src");
+  if (S.src === "shared") {
+    srcEl.textContent = "5장 합의 반영";
+    srcEl.className = "tag-fest";
+  } else if (S.src === "kept") {
+    srcEl.textContent = "보관 합의 반영";
+    srcEl.className = "tag-fest";
+  } else {
+    srcEl.textContent = "첫 제안 기준";
+    srcEl.className = "tag-soft-fest";
+  }
+
+  document.getElementById("rc-left").textContent = D30.fmtNum(d.left) + "만원";
+  document.getElementById("rc-right").textContent = D30.fmtNum(d.right) + "만원";
+
+  var df = document.getElementById("rc-diff");
+  df.className = "num";
+  if (d.diff === 0 && d.left > 0 && d.right > 0) {
+    df.classList.add("is-exact");
+    df.textContent = "수평 맞춤 · 0만";
+  } else if (Math.abs(d.diff) <= 20 && d.left > 0 && d.right > 0) {
+    df.classList.add("is-near");
+    df.textContent = "균형 " + (d.diff > 0 ? "+" : "") + D30.fmtNum(d.diff) + "만";
+  } else if (d.diff > 0) {
+    df.textContent = "과장님 +" + D30.fmtNum(d.diff) + "만";
+  } else {
+    df.classList.add("is-right");
+    df.textContent = "부탁 +" + D30.fmtNum(Math.abs(d.diff)) + "만";
+  }
+
+  var ll = document.getElementById("rc-left-list");
+  ll.innerHTML = "";
+  var lArr = d.leftItems && d.leftItems.length ? d.leftItems : ["올려진 항목 없음"];
+  for (var i = 0; i < lArr.length; i++) {
+    var li = document.createElement("li");
+    li.textContent = "· " + shortItemLine(lArr[i]);
+    ll.appendChild(li);
+  }
+
+  var rl = document.getElementById("rc-right-list");
+  rl.innerHTML = "";
+  var rArr = d.rightItems && d.rightItems.length ? d.rightItems : ["올려진 항목 없음"];
+  for (var j = 0; j < rArr.length; j++) {
+    var rli = document.createElement("li");
+    rli.textContent = "· " + shortItemLine(rArr[j]);
+    rl.appendChild(rli);
+  }
+
+  var cnt = 0;
+  for (var c = 0; c < 3; c++) {
+    var btn = document.getElementById("chk-" + c);
+    var on = !!S.checks[c];
+    if (on) { cnt++; }
+    if (btn) {
+      btn.classList.toggle("is-on", on);
+      btn.querySelector(".chk-box").textContent = on ? "✓" : "";
+    }
+  }
+  document.getElementById("chk-status").textContent = cnt === 3 ? "준비 확인 완료 (3/3)" : (cnt + " / 3 확인");
+}
+
+D30.refresh = function (injected) {
+  if (injected && typeof injected.left === "number" && typeof injected.right === "number") {
+    S.deal = injected;
+    S.src = "shared";
+    PH.keep("deal", injected);
+    render();
+    return;
+  }
+  var shared = D30.shGet("deal", null);
+  if (shared && typeof shared.left === "number") {
+    S.deal = shared;
+    S.src = "shared";
+    PH.keep("deal", shared);
+  } else {
+    var kept = PH.kept("deal", null);
+    if (kept && typeof kept.left === "number") {
+      S.deal = kept;
+      S.src = "kept";
+    } else {
+      S.deal = D30.makeDealSnapshot(D30.defaultScaleState());
+      S.src = "default";
+    }
+  }
+  render();
+};
+
+document.getElementById("chk-list").addEventListener("click", function (e) {
+  var btn = e.target.closest && e.target.closest(".chk-btn");
+  if (!btn) { return; }
+  var idx = Number(btn.getAttribute("data-chk"));
+  if (idx !== 0 && idx !== 1 && idx !== 2) { return; }
+  S.checks[idx] = !S.checks[idx];
+  PH.keep("checks", S.checks);
+  if (S.src !== "default" && S.deal) { PH.keep("deal", S.deal); }
+  render();
+});
+
+D30.probe = function () {
+  var d = S.deal || D30.makeDealSnapshot(D30.defaultScaleState());
+  var cnt = (S.checks[0] ? 1 : 0) + (S.checks[1] ? 1 : 0) + (S.checks[2] ? 1 : 0);
+  return "src=" + S.src + ";L=" + d.left + ";R=" + d.right + ";chk=" + cnt;
+};
+
+D30.zero = function () {
+  S.deal = D30.makeDealSnapshot(D30.defaultScaleState());
+  S.src = "default";
+  S.checks = [false, false, false];
+  PH.keep("deal", null);
+  PH.keep("checks", null);
+  D30.shDel("deal");
+  render();
+};
+
+D30.refresh();
+PH.onShow(function () { D30.refresh(); });
+</script>
+</body>
+</html>

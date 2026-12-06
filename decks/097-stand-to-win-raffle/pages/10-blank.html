@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>3등 추첨: 다섯이 남을 때까지</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .hud-title { font-size: 25px; }
+  .hud-actions .nbtn { height: 58px; font-size: 20px; padding: 0 14px; }
+  .hud-actions .nbtn-sub { height: 58px; font-size: 18px; padding: 0 12px; }
+  #btn-cut { width: 256px; }
+  #btn-reset { width: 158px; }
+</style>
+</head>
+<body>
+  <header class="topbar" id="topbar" data-box="1"></header>
+
+  <section class="board-hud" data-box="1">
+    <div class="hud-title-wrap">
+      <h1 class="hud-title">3등 추첨. 다섯 분이 남을 때까지 절반씩 끕니다</h1>
+      <p class="hud-sub">백화점 상품권 10만 원 × 5명 · 씨앗 #<span class="tnum" id="seed-num">20261218</span></p>
+    </div>
+    <div class="hud-counter">
+      <span class="hud-num tnum" id="rem-count">48</span>
+      <span class="hud-unit">명 생존</span>
+    </div>
+    <div class="hud-actions">
+      <button type="button" class="nbtn nbtn-cyan" id="btn-cut">절반 불 끄기 (24명)</button>
+      <button type="button" class="nbtn nbtn-sub" id="btn-reset">새 판 (씨앗+1)</button>
+    </div>
+  </section>
+
+  <main class="neon-board" id="board" data-box="1"></main>
+
+  <footer class="footer-bar" id="foot" data-box="1">
+    <div class="footer-msg" id="draw-msg">전원 기립! 48명이 서 있습니다. 단추를 누르면 첫 절반 24명의 불이 꺼집니다.</div>
+    <button type="button" class="nbtn nbtn-mint" id="btn-to-final" data-next>2등·1등 결승 →</button>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = D97.readMerged(null);
+S.armed = "";
+var armTimer = 0;
+
+D97.buildTopbar(10, "3등 추첨");
+D97.buildBoard("board", false);
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function getAlive() {
+  var pres = D97.presentIds(S), outMap = {};
+  S.d3.out.forEach(function (id) { outMap[id] = true; });
+  return pres.filter(function (id) { return !outMap[id]; });
+}
+
+function render() {
+  var absMap = {}, outMap = {}, lastMap = {}, winMap = {}, i, r, cnt;
+  S.absent.forEach(function (id) { absMap[id] = true; });
+  S.d3.out.forEach(function (id) { outMap[id] = true; });
+  S.d3.lastOut.forEach(function (id) { lastMap[id] = true; });
+  S.d3.winners.forEach(function (id) { winMap[id] = true; });
+
+  var alive = getAlive();
+  var rem = alive.length;
+  var d = S.d3;
+
+  D97.updateTopbarAtt(S);
+  document.getElementById("seed-num").textContent = String(d.seed);
+
+  var numEl = document.getElementById("rem-count");
+  numEl.textContent = String(rem);
+  numEl.className = "hud-num tnum" + (d.done ? " is-mint" : (rem <= 12 ? " is-amber" : ""));
+
+  var tiles = document.querySelectorAll("#board .tile");
+  for (i = 0; i < tiles.length; i++) {
+    var tile = tiles[i];
+    var id = tile.getAttribute("data-id");
+    var badge = tile.querySelector(".tile-badge");
+    if (absMap[id]) {
+      tile.className = "tile is-absent";
+      badge.textContent = "결석";
+    } else if (outMap[id]) {
+      tile.className = "tile is-off" + (lastMap[id] ? " is-just" : "");
+      badge.textContent = "";
+    } else if (d.done && winMap[id]) {
+      tile.className = "tile is-win3";
+      badge.textContent = "3등";
+    } else {
+      tile.className = "tile";
+      badge.textContent = "";
+    }
+  }
+
+  for (r = 1; r <= 6; r++) {
+    cnt = 0;
+    for (i = (r - 1) * 8; i < r * 8; i++) {
+      var sid = D97.DATA.staff[i].id;
+      if (!absMap[sid] && !outMap[sid]) { cnt++; }
+    }
+    var cEl = document.getElementById("tm-cnt-" + r);
+    if (cEl) { cEl.textContent = String(cnt); }
+  }
+
+  var cutBtn = document.getElementById("btn-cut");
+  var foot = document.getElementById("foot");
+  var msg = document.getElementById("draw-msg");
+
+  if (rem === 0) {
+    cutBtn.disabled = true;
+    cutBtn.textContent = "출석자 없음";
+    cutBtn.className = "nbtn";
+    foot.className = "footer-bar";
+    msg.textContent = "출석자가 0명입니다. 2장 출석판에서 참석자를 켜 주세요.";
+  } else if (d.done) {
+    cutBtn.disabled = true;
+    cutBtn.textContent = "3등 " + d.winners.length + "명 확정 완료";
+    cutBtn.className = "nbtn";
+    foot.className = "footer-bar is-mint";
+    msg.textContent = "3등 당첨 확정: " + d.winners.map(D97.staffName).join(" · ") + " — 앞으로 나와 주세요!";
+  } else if (rem <= 5) {
+    cutBtn.disabled = false;
+    cutBtn.textContent = "출석 " + rem + "명 전원 3등 확정";
+    cutBtn.className = "nbtn nbtn-mint";
+    foot.className = "footer-bar";
+    msg.textContent = "현재 " + rem + "명이 서 있습니다. 단추를 눌러 전원 3등으로 확정해 주세요.";
+  } else {
+    var k = D97.drop3(rem);
+    cutBtn.disabled = false;
+    cutBtn.textContent = k === 1 ? "마지막 1명 불 끄기" : "절반 불 끄기 (" + k + "명)";
+    cutBtn.className = "nbtn " + (rem <= 12 ? "nbtn-amber" : "nbtn-cyan");
+    foot.className = "footer-bar";
+    if (d.round === 0) {
+      msg.textContent = "전원 기립! " + rem + "명이 서 있습니다. 단추를 누르면 첫 " + k + "명의 불이 꺼집니다.";
+    } else {
+      msg.textContent = d.round + "라운드 완료 · " + d.lastOut.length + "명 소등 · " + rem + "명 생존 중 — 꺼진 분들은 앉아 주세요.";
+    }
+  }
+
+  var rBtn = document.getElementById("btn-reset");
+  rBtn.textContent = S.armed === "reset" ? "한 번 더 클릭" : "새 판 (씨앗+1)";
+  rBtn.className = "nbtn nbtn-sub" + (S.armed === "reset" ? " is-armed" : "");
+}
+
+function stepCut(doCommit) {
+  var alive = getAlive();
+  if (S.d3.done || alive.length === 0) { return; }
+  if (alive.length <= 5) {
+    S.d3.winners = alive.slice();
+    S.d3.lastOut = [];
+    S.d3.done = true;
+  } else {
+    var k = D97.drop3(alive.length);
+    var nextRound = S.d3.round + 1;
+    var cut = D97.pickOut(alive, k, S.d3.seed, nextRound);
+    S.d3.round = nextRound;
+    S.d3.out = S.d3.out.concat(cut);
+    S.d3.lastOut = cut;
+    var cutMap = {};
+    cut.forEach(function (id) { cutMap[id] = true; });
+    var left = alive.filter(function (id) { return !cutMap[id]; });
+    if (left.length <= 5) {
+      S.d3.done = true;
+      S.d3.winners = left;
+    }
+  }
+  S.tD3 = D97.nextTs(S);
+  if (doCommit) { D97.commit(S); }
+  render();
+}
+
+document.getElementById("btn-cut").addEventListener("click", function () {
+  disarm();
+  stepCut(true);
+});
+
+document.getElementById("btn-reset").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "reset") {
+    disarm();
+    S.d3 = { seed: S.d3.seed + 1, round: 0, out: [], lastOut: [], winners: [], done: false };
+    S.tD3 = D97.nextTs(S);
+    D97.commit(S);
+    render();
+    return;
+  }
+  S.armed = "reset";
+  render();
+  if (!PH.still()) { armTimer = PH.wait(4000, disarm); }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && !(e.target && e.target.closest && e.target.closest("#btn-reset"))) { disarm(); }
+});
+
+PH.onShow(function () {
+  D97.copyInto(S, D97.readMerged(S));
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+D97.probe = function () {
+  var alive = getAlive();
+  return "round=" + S.d3.round + ";rem=" + alive.length + ";out=" + S.d3.out.length + ";done=" + S.d3.done + ";win=" + S.d3.winners.length + ";seed=" + S.d3.seed;
+};
+
+D97.zero = function () {
+  disarm();
+  if (window.PH && PH.keep) { PH.keep("snap", null); }
+  D97.shDel("snap");
+  D97.copyInto(S, D97.freshSnap());
+  render();
+};
+
+D97.inject = function (patch) {
+  D97.copyInto(S, D97.mergeSnap(S, patch));
+  D97.shSet("snap", D97.sanitizeSnap(S));
+  render();
+};
+
+D97.go = function (n) {
+  var i;
+  S.d3.round = 0; S.d3.out = []; S.d3.lastOut = []; S.d3.winners = []; S.d3.done = false;
+  for (i = 0; i < n; i++) { stepCut(false); }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

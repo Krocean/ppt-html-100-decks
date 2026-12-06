@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>스토리 2: 자리가 나면 차례대로 알림</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-grid {
+    display: grid;
+    grid-template-columns: 316px 370px;
+    gap: 20px;
+    height: 550px;
+  }
+  .slot-panel {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .slot-head {
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--t-line);
+  }
+  .slot-head-t { font-size: 19px; font-weight: 700; color: var(--t-ink); }
+  .slot-head-s { margin-top: 4px; font-size: 18px; color: var(--t-ink2); }
+
+  .book-card {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 8px;
+    background: var(--t-paper);
+    border: 1.5px solid var(--t-line);
+  }
+  .book-card.is-open { background: var(--t-warn-soft); border-color: #E5B97C; }
+  .book-card.is-done { background: var(--t-pass-soft); border-color: #9ED3B5; }
+  .book-lbl { font-size: 18px; color: var(--t-ink2); font-weight: 600; }
+  .book-val { margin-top: 4px; font-size: 21px; font-weight: 700; color: var(--t-ink); }
+  .book-card.is-done .book-val { color: var(--t-pass); }
+  .book-card.is-open .book-val { color: var(--t-warn); }
+  .cancel-btn { margin-top: 12px; width: 100%; height: 46px; }
+
+  .mini-q {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mini-row {
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: var(--t-paper);
+    border: 1.5px solid var(--t-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .mini-row.is-active { background: var(--t-accent-soft); border-color: var(--t-accent); color: var(--t-accent-dark); }
+
+  .stat-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--t-desk);
+    color: var(--t-desk-ink);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* Right: 3 Customer Inboxes */
+  .inboxes {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 550px;
+  }
+  .inbox-card {
+    height: 174px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--t-muted-bg);
+    border: 1.5px solid var(--t-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .inbox-card.is-notified {
+    background: var(--t-surface);
+    border: 2px solid var(--t-accent);
+  }
+  .inbox-card.is-confirmed {
+    background: var(--t-pass-soft);
+    border: 2px solid var(--t-pass);
+  }
+  .inbox-card.is-skipped {
+    background: var(--t-muted-bg);
+    border: 1.5px solid var(--t-line);
+  }
+  .ib-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ib-who { font-size: 19px; font-weight: 700; color: var(--t-ink); }
+  .ib-msg {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--t-muted-ink);
+    line-height: 1.3;
+  }
+  .inbox-card.is-notified .ib-msg { color: var(--t-ink); }
+  .inbox-card.is-confirmed .ib-msg { color: var(--t-pass); }
+
+  .ib-acts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    height: 44px;
+  }
+  .ib-acts button { height: 44px; font-size: 18px; }
+  .ib-wait-foot {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    color: var(--t-muted-ink);
+  }
+</style>
+</head>
+<body>
+<main id="stage-root">
+  <header class="top-bar">
+    <div class="top-left">
+      <button type="button" class="btn-desk" id="btnBack" data-goto="2">← 표 5장</button>
+      <span class="code-pill tnum">WL-102 · 3 SP</span>
+      <h1 class="top-title">스토리 2: 예약이 취소되면 1번 손님에게만 먼저 알림이 가요</h1>
+    </div>
+    <div class="top-right">
+      <span class="owner-chip">시연: 박소연</span>
+      <button type="button" class="btn-desk" id="btnReset">처음으로</button>
+    </div>
+  </header>
+
+  <section class="story-ticket">
+    <div class="ticket-main">
+      <div class="s2-grid">
+        <div class="app-card slot-panel" id="slotPanel">
+          <div>
+            <div class="slot-head">
+              <div class="slot-head-t tnum">12/05(토) 14:00 · 한서아 컷</div>
+              <div class="slot-head-s">예약 슬롯 · 순차 발송기</div>
+            </div>
+
+            <div class="book-card" id="bookCard">
+              <div class="book-lbl">현재 슬롯 상태</div>
+              <div class="book-val" id="bookVal">예약 확정: 조민서</div>
+              <button type="button" class="btn-danger cancel-btn" id="btnCancelBook">조민서 예약 취소 발생</button>
+            </div>
+
+            <div class="mini-q" id="miniQ"></div>
+          </div>
+
+          <div class="stat-box tnum" id="notifStat"><div>발송 인원: 0명</div><div>동시 전체 발송: 0건</div></div>
+        </div>
+
+        <div class="inboxes" id="inboxes"></div>
+      </div>
+    </div>
+
+    <div class="ticket-perf" aria-hidden="true"></div>
+
+    <aside class="ticket-stub">
+      <div class="stub-head">
+        <span class="stub-head-title">인수 조건 (자동 판정)</span>
+        <span class="ac-counter tnum" id="acCount">0/3 미확인</span>
+      </div>
+      <div class="ac-list" id="acList"></div>
+      <hr class="stub-rule">
+      <div class="po-box">
+        <div class="po-top">
+          <div class="po-info">
+            <span class="po-who">PO 판정 · 정하늘</span>
+            <span class="po-msg" id="stampMsg">아직 판정 전</span>
+          </div>
+          <div class="stamp-slot" id="stampBox"></div>
+        </div>
+        <div class="po-btns">
+          <button type="button" class="btn-stamp btn-stamp-pass" id="btnPass">수락 도장</button>
+          <button type="button" class="btn-stamp btn-stamp-fail" id="btnFail">반려 도장</button>
+        </div>
+        <button type="button" class="btn-stamp-clear" id="btnClearStamp">판정 취소</button>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="deck-foot" data-deco-text>
+    <span>← 스토리 1(3장) · 다음 스토리 3(5장) →</span>
+    <span>4 / 9</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function initialPeople() {
+  return [
+    { name: "김도현", st: "wait" },
+    { name: "이서연", st: "wait" },
+    { name: "박지민", st: "wait" }
+  ];
+}
+
+var S = {
+  slot: "booked",
+  holder: "조민서",
+  people: initialPeople(),
+  activeIdx: -1,
+  firstWaveOnlyOne: false,
+  passedToSecond: false,
+  confirmedName: "",
+  extraNotifAfterConfirm: 0,
+  sentCount: 0,
+  stamp: "none",
+  rev: 0
+};
+var prevAc = ["idle", "idle", "idle"];
+
+function getAcStates() {
+  return [
+    S.firstWaveOnlyOne ? "pass" : "idle",
+    S.passedToSecond ? "pass" : "idle",
+    (S.confirmedName !== "" && S.extraNotifAfterConfirm === 0) ? "pass" : "idle"
+  ];
+}
+
+function getAcReasons() {
+  var ac = getAcStates();
+  return [
+    ac[0] === "pass" ? "1번 김도현 단독 발송 확인(동시 0)" : "조민서 예약 취소 눌러 확인",
+    ac[1] === "pass" ? "1번 건너뛰기 → 2번 이서연 발송" : "1번 알림에서 건너뛰기 눌러 확인",
+    ac[2] === "pass" ? S.confirmedName + " 확정 · 추가 발송 0건" : "알림 받은 손님 수락 눌러 확인"
+  ];
+}
+
+function saveState() {
+  S.rev++;
+  D77.saveStoryBoth("s2", S.stamp, getAcStates(), S.rev);
+}
+
+var ST_TEXT = {
+  wait: "차례 대기",
+  notified: "알림 도착",
+  skipped: "건너뜀",
+  confirmed: "예약 확정",
+  closed: "마감됨"
+};
+
+function render() {
+  var bCard = document.getElementById("bookCard");
+  var bVal = document.getElementById("bookVal");
+  var bBtn = document.getElementById("btnCancelBook");
+  bCard.className = "book-card" + (S.slot === "open" ? " is-open" : (S.slot === "confirmed" ? " is-done" : ""));
+  if (S.slot === "booked") {
+    bVal.textContent = "예약 확정: " + S.holder;
+    bBtn.disabled = false;
+    bBtn.textContent = "조민서 예약 취소 발생";
+  } else if (S.slot === "open") {
+    bVal.textContent = S.activeIdx >= 0
+      ? "빈자리 · " + (S.activeIdx + 1) + "번 응답 대기"
+      : "빈자리 · 대기자 모두 건너뜀";
+    bBtn.disabled = true;
+    bBtn.textContent = "취소 처리 완료";
+  } else {
+    bVal.textContent = "예약 확정: " + S.holder;
+    bBtn.disabled = true;
+    bBtn.textContent = "대기 승계 확정 완료";
+  }
+
+  var miniHtml = "";
+  for (var i = 0; i < S.people.length; i++) {
+    var p = S.people[i];
+    var pCls = p.st === "confirmed" ? "pill-pass" : (p.st === "notified" ? "pill-accent" : "pill-muted");
+    miniHtml += '<div class="mini-row' + (i === S.activeIdx ? " is-active" : "") + '">' +
+      '<span>' + (i + 1) + '번 ' + p.name + '</span>' +
+      '<span class="pill ' + pCls + '">' + ST_TEXT[p.st] + '</span>' +
+    '</div>';
+  }
+  document.getElementById("miniQ").innerHTML = miniHtml;
+
+  document.getElementById("notifStat").innerHTML =
+    "<div>발송 인원: " + S.sentCount + "명</div><div>동시 전체 발송: 0건</div>";
+
+  var ibHtml = "";
+  for (var j = 0; j < S.people.length; j++) {
+    var q = S.people[j];
+    var cCls = "inbox-card" + (q.st === "notified" ? " is-notified" : (q.st === "confirmed" ? " is-confirmed" : (q.st === "skipped" ? " is-skipped" : "")));
+    var badgeCls = q.st === "confirmed" ? "pill-pass" : (q.st === "notified" ? "pill-accent" : "pill-muted");
+    var msg = "";
+    if (q.st === "wait") { msg = "아직 차례가 아니에요 (알림 발송 안 함)"; }
+    else if (q.st === "notified") { msg = "14:00 빈자리가 났어요! 지금 예약할까요?"; }
+    else if (q.st === "skipped") { msg = "이번 자리는 건너뛰어 다음 분에게 넘겼어요."; }
+    else if (q.st === "confirmed") { msg = "14:00 예약이 확정됐어요. 내일 뵐게요!"; }
+    else { msg = "앞 순서 손님이 예약해 자리가 마감됐어요."; }
+
+    var foot = q.st === "notified"
+      ? '<div class="ib-acts">' +
+          '<button type="button" class="btn-primary btn-acc" id="acc' + j + '" data-idx="' + j + '">예약 수락</button>' +
+          '<button type="button" class="btn-soft btn-skip" id="skip' + j + '" data-idx="' + j + '">건너뛰기</button>' +
+        '</div>'
+      : '<div class="ib-wait-foot">' + (q.st === "confirmed" ? "예약 완료 · 남은 알림 발송 중단" : "발송 기록: " + (q.st === "wait" || q.st === "closed" ? "미발송" : "14:05 발송됨")) + '</div>';
+
+    ibHtml += '<div class="' + cCls + '">' +
+      '<div class="ib-top">' +
+        '<span class="ib-who">' + (j + 1) + '번 ' + q.name + ' 알림함</span>' +
+        '<span class="pill ' + badgeCls + '">' + ST_TEXT[q.st] + '</span>' +
+      '</div>' +
+      '<div class="ib-msg">' + msg + '</div>' +
+      foot +
+    '</div>';
+  }
+  document.getElementById("inboxes").innerHTML = ibHtml;
+
+  var acNow = getAcStates();
+  D77.renderStub("s2", acNow, getAcReasons(), S.stamp, prevAc);
+  prevAc = acNow.slice();
+}
+
+function triggerCancel() {
+  if (S.slot !== "booked") { return; }
+  S.slot = "open";
+  S.holder = "";
+  S.people[0].st = "notified";
+  S.activeIdx = 0;
+  S.sentCount = 1;
+  var activeCount = 0;
+  for (var i = 0; i < S.people.length; i++) {
+    if (S.people[i].st === "notified") { activeCount++; }
+  }
+  S.firstWaveOnlyOne = (activeCount === 1 && S.people[0].st === "notified");
+  saveState();
+  render();
+}
+
+function acceptPerson(idx) {
+  if (S.activeIdx !== idx) { return; }
+  S.slot = "confirmed";
+  S.holder = S.people[idx].name;
+  S.confirmedName = S.holder;
+  S.people[idx].st = "confirmed";
+  for (var i = 0; i < S.people.length; i++) {
+    if (S.people[i].st === "wait") { S.people[i].st = "closed"; }
+  }
+  S.activeIdx = -1;
+  saveState();
+  render();
+}
+
+function skipPerson(idx) {
+  if (S.activeIdx !== idx) { return; }
+  S.people[idx].st = "skipped";
+  if (idx + 1 < S.people.length) {
+    S.people[idx + 1].st = "notified";
+    S.activeIdx = idx + 1;
+    S.sentCount++;
+    if (idx === 0) { S.passedToSecond = true; }
+  } else {
+    S.activeIdx = -1;
+  }
+  saveState();
+  render();
+}
+
+document.getElementById("btnCancelBook").addEventListener("click", triggerCancel);
+document.getElementById("inboxes").addEventListener("click", function (e) {
+  var acc = e.target.closest(".btn-acc");
+  if (acc) { acceptPerson(Number(acc.getAttribute("data-idx"))); return; }
+  var sk = e.target.closest(".btn-skip");
+  if (sk) { skipPerson(Number(sk.getAttribute("data-idx"))); }
+});
+
+function setStamp(v) { S.stamp = v; saveState(); render(); }
+
+function resetAll() {
+  S.slot = "booked";
+  S.holder = "조민서";
+  S.people = initialPeople();
+  S.activeIdx = -1;
+  S.firstWaveOnlyOne = false;
+  S.passedToSecond = false;
+  S.confirmedName = "";
+  S.extraNotifAfterConfirm = 0;
+  S.sentCount = 0;
+  S.stamp = "none";
+  saveState();
+  render();
+}
+
+document.getElementById("btnPass").addEventListener("click", function () { setStamp("pass"); });
+document.getElementById("btnFail").addEventListener("click", function () { setStamp("fail"); });
+document.getElementById("btnClearStamp").addEventListener("click", function () { setStamp("none"); });
+document.getElementById("btnReset").addEventListener("click", resetAll);
+
+function syncFromStore() {
+  var loaded = D77.syncStoryLoad("s2", S.rev);
+  if (loaded.rev > S.rev) {
+    S.rev = loaded.rev;
+    S.stamp = loaded.stamp;
+    if (loaded.ac[0] === "pass" && loaded.ac[1] === "pass" && loaded.ac[2] === "pass") {
+      S.slot = "confirmed"; S.holder = "이서연"; S.confirmedName = "이서연";
+      S.people = [{ name: "김도현", st: "skipped" }, { name: "이서연", st: "confirmed" }, { name: "박지민", st: "closed" }];
+      S.activeIdx = -1; S.firstWaveOnlyOne = true; S.passedToSecond = true; S.sentCount = 2;
+    } else if (loaded.ac[0] === "idle" && loaded.ac[1] === "idle" && loaded.ac[2] === "idle") {
+      S.slot = "booked"; S.holder = "조민서"; S.people = initialPeople();
+      S.activeIdx = -1; S.firstWaveOnlyOne = false; S.passedToSecond = false; S.confirmedName = ""; S.sentCount = 0;
+    }
+  }
+}
+
+syncFromStore();
+render();
+PH.onShow(function () { syncFromStore(); render(); });
+
+window.P77 = {
+  probe: function () {
+    return "id=s2;slot=" + S.slot + ";active=" + S.activeIdx + ";ac=" + getAcStates().join(",") + ";stamp=" + S.stamp;
+  },
+  zero: function () {
+    S.slot = "booked"; S.holder = "조민서"; S.people = initialPeople();
+    S.activeIdx = -1; S.firstWaveOnlyOne = false; S.passedToSecond = false;
+    S.confirmedName = ""; S.extraNotifAfterConfirm = 0; S.sentCount = 0;
+    S.stamp = "none"; S.rev = 0;
+    if (typeof PH !== "undefined" && PH.keep) { PH.keep("s2", null); }
+    D77.store.setStory("s2", { rev: 0, stamp: "none", ac: ["idle", "idle", "idle"] });
+    prevAc = ["idle", "idle", "idle"];
+    render();
+  }
+};
+</script>
+</body>
+</html>

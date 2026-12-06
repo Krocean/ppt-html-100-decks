@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>추첨 규칙: 일어서고, 꺼지면 앉는다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .rules-col {
+    position: absolute;
+    left: 48px;
+    top: 132px;
+    width: 680px;
+    height: 476px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .rule-card {
+    height: 144px;
+    padding: 20px 26px;
+    border-radius: 12px;
+    background: var(--n97-panel);
+    border: 2px solid var(--n97-line);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .rule-card.is-c1 { border-color: var(--n97-cyan); }
+  .rule-card.is-c2 { border-color: var(--n97-magenta); }
+  .rule-card.is-c3 { border-color: var(--n97-amber); }
+  .rule-num {
+    width: 62px;
+    height: 62px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--n97-dark-ink);
+    background: var(--n97-cyan);
+  }
+  .rule-card.is-c2 .rule-num { background: var(--n97-magenta); }
+  .rule-card.is-c3 .rule-num { background: var(--n97-amber); }
+  .rule-h {
+    font-size: 22px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0 0 6px 0;
+  }
+  .rule-p {
+    font-size: 18px;
+    color: var(--n97-ink2);
+    margin: 0;
+    line-height: 1.45;
+  }
+  .rule-p b { color: var(--n97-cyan); font-weight: 700; }
+
+  .demo-col {
+    position: absolute;
+    left: 756px;
+    top: 132px;
+    width: 476px;
+    height: 476px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .demo-box {
+    height: 298px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: var(--n97-panel);
+    border: 2px solid var(--n97-cyan);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .demo-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .demo-title { font-size: 20px; font-weight: 700; color: var(--n97-ink); }
+  .demo-stat { font-size: 20px; font-weight: 700; color: var(--n97-amber); }
+  .demo-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .demo-tile {
+    width: 102px;
+    height: 42px;
+    border-radius: 6px;
+    background: var(--n97-tile-on);
+    border: 2px solid var(--n97-cyan);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 220ms var(--n97-ease), border-color 220ms var(--n97-ease);
+  }
+  .demo-tile.is-off {
+    background: var(--n97-tile-off);
+    border-color: var(--n97-line-off);
+    color: var(--n97-ink-off);
+  }
+  .demo-tile.is-final {
+    background: var(--n97-tile-mag);
+    border-color: var(--n97-magenta);
+    color: #FFFFFF;
+  }
+  .demo-tile.is-win {
+    background: var(--n97-tile-gold);
+    border-color: var(--n97-amber);
+    color: #FFFFFF;
+  }
+  .demo-ctrl {
+    display: flex;
+    gap: 10px;
+  }
+  .fair-box {
+    height: 160px;
+    padding: 18px 22px;
+    border-radius: 12px;
+    background: var(--n97-tile-win);
+    border: 2px solid var(--n97-mint);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  .fair-h { font-size: 20px; font-weight: 700; color: var(--n97-mint); }
+  .fair-p { margin: 0; font-size: 18px; color: var(--n97-ink); line-height: 1.45; }
+  .prizes {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n97-ink);
+    white-space: nowrap;
+  }
+  .pz-m { color: var(--n97-mint); }
+  .pz-g { color: var(--n97-magenta); }
+  .pz-a { color: var(--n97-amber); }
+</style>
+</head>
+<body>
+  <header class="topbar" id="topbar" data-box="1"></header>
+
+  <section class="page-head" data-box="1">
+    <div class="head-left">
+      <span class="stage-tag">LUCKY DRAW RULES</span>
+      <h1 class="page-title">전원 기립. 불이 꺼지면 자리에 앉으시면 됩니다</h1>
+    </div>
+  </section>
+
+  <section class="rules-col" data-box="1">
+    <div class="rule-card is-c1">
+      <div class="rule-num tnum">01</div>
+      <div>
+        <div class="rule-h">전원 기립 · 출석자만 판에 오릅니다</div>
+        <p class="rule-p">2장 출석 판에 불이 켜진 분들만 참가합니다. 현재 출석 인원은 <b class="tnum" id="rule-att">48명</b>입니다.</p>
+      </div>
+    </div>
+    <div class="rule-card is-c2">
+      <div class="rule-num tnum">02</div>
+      <div>
+        <div class="rule-h">누를 때마다 절반 소등</div>
+        <p class="rule-p">사회자가 단추를 누를 때마다 남은 분의 절반 불이 꺼집니다. 내 이름이 꺼지면 자리에 앉아 주세요.</p>
+      </div>
+    </div>
+    <div class="rule-card is-c3">
+      <div class="rule-num tnum">03</div>
+      <div>
+        <div class="rule-h">3등은 다섯 분 · 결승은 셋부터 한 분씩</div>
+        <p class="rule-p">3등은 다섯 분이 남으면 전원 당첨. 2등·1등 결승은 3등 다섯 분을 빼고 다시 일어나 셋부터 한 분씩 끕니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <aside class="demo-col" data-box="1">
+    <div class="demo-box">
+      <div class="demo-hd">
+        <span class="demo-title">12명 연습 판 · 미리 눌러 보기</span>
+        <span class="demo-stat tnum" id="demo-stat">12명 생존</span>
+      </div>
+      <div class="demo-grid" id="demo-grid"></div>
+      <div class="demo-ctrl">
+        <button type="button" class="nbtn nbtn-cyan" id="btn-demo-cut" style="flex: 1; height: 46px;">연습 불 끄기 (6명)</button>
+        <button type="button" class="nbtn" id="btn-demo-reset" style="height: 46px; padding: 0 16px;">다시 켜기</button>
+      </div>
+    </div>
+
+    <div class="fair-box">
+      <div class="fair-h">공정성 안내 · 미리 정한 순서는 없습니다</div>
+      <p class="fair-p">단추를 누르는 순간 남은 분들 가운데서 무작위로 골라 끕니다. 현장에서 씨앗 번호를 바꿔 새 판으로 돌릴 수도 있습니다.</p>
+    </div>
+  </aside>
+
+  <footer class="footer-bar is-narrow" data-box="1">
+    <div class="prizes">
+      <span><b class="pz-m">3등 (5명)</b> 상품권 10만 원</span>
+      <span>·</span>
+      <span><b class="pz-g">2등 (1명)</b> 스마트 워치</span>
+      <span>·</span>
+      <span><b class="pz-a">1등 (1명)</b> 최신 태블릿 PC</span>
+    </div>
+    <button type="button" class="nbtn nbtn-amber" data-next>3등 추첨 시작 →</button>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = D97.readMerged(null);
+var DEMO_IDS = ["01","02","03","04","05","06","07","08","09","10","11","12"];
+S.demoRound = 0;
+S.demoOut = [];
+
+D97.buildTopbar(9, "추첨 규칙 · 연습 판");
+
+(function initDemo() {
+  var g = document.getElementById("demo-grid"), html = "", i;
+  for (i = 0; i < DEMO_IDS.length; i++) {
+    html += '<div class="demo-tile tnum" data-d="' + DEMO_IDS[i] + '">참가 ' + DEMO_IDS[i] + '</div>';
+  }
+  g.innerHTML = html;
+}());
+
+function getDemoAlive() {
+  var outMap = {};
+  S.demoOut.forEach(function (id) { outMap[id] = true; });
+  return DEMO_IDS.filter(function (id) { return !outMap[id]; });
+}
+
+function render() {
+  var pres = 48 - S.absent.length;
+  var alive = getDemoAlive();
+  var rem = alive.length;
+  var outMap = {};
+  S.demoOut.forEach(function (id) { outMap[id] = true; });
+
+  D97.updateTopbarAtt(S);
+  document.getElementById("rule-att").textContent = pres + "명";
+
+  var tiles = document.querySelectorAll("#demo-grid .demo-tile"), i, id;
+  for (i = 0; i < tiles.length; i++) {
+    id = tiles[i].getAttribute("data-d");
+    if (outMap[id]) { tiles[i].className = "demo-tile tnum is-off"; }
+    else if (rem === 1) { tiles[i].className = "demo-tile tnum is-win"; }
+    else if (rem <= 3) { tiles[i].className = "demo-tile tnum is-final"; }
+    else { tiles[i].className = "demo-tile tnum"; }
+  }
+
+  var stat = document.getElementById("demo-stat");
+  var btn = document.getElementById("btn-demo-cut");
+  if (rem === 1) {
+    stat.textContent = "1등 확정! (참가 " + alive[0] + ")";
+    btn.textContent = "연습 완료";
+    btn.disabled = true;
+  } else {
+    var k = D97.dropF(rem);
+    stat.textContent = rem <= 3 ? (rem + "명 생존 (한 명씩!)") : (rem + "명 생존");
+    btn.textContent = k === 1 ? "연습 불 끄기 (1명)" : "연습 불 끄기 (" + k + "명)";
+    btn.disabled = false;
+  }
+}
+
+function stepDemo() {
+  var alive = getDemoAlive();
+  if (alive.length <= 1) { return; }
+  var k = D97.dropF(alive.length);
+  S.demoRound += 1;
+  var cut = D97.pickOut(alive, k, 9709, S.demoRound);
+  S.demoOut = S.demoOut.concat(cut);
+  render();
+}
+
+document.getElementById("btn-demo-cut").addEventListener("click", stepDemo);
+document.getElementById("btn-demo-reset").addEventListener("click", function () {
+  S.demoRound = 0;
+  S.demoOut = [];
+  render();
+});
+
+PH.onShow(function () {
+  D97.copyInto(S, D97.readMerged(S));
+  render();
+});
+
+D97.probe = function () {
+  return "att=" + (48 - S.absent.length) + ";demoRem=" + getDemoAlive().length + ";demoRound=" + S.demoRound;
+};
+
+D97.zero = function () {
+  if (window.PH && PH.keep) { PH.keep("snap", null); }
+  D97.shDel("snap");
+  D97.copyInto(S, D97.freshSnap());
+  S.demoRound = 0;
+  S.demoOut = [];
+  render();
+};
+
+D97.inject = function (patch) {
+  D97.copyInto(S, D97.mergeSnap(S, patch));
+  D97.shSet("snap", D97.sanitizeSnap(S));
+  render();
+};
+
+D97.go = function (n) {
+  S.demoRound = 0;
+  S.demoOut = [];
+  for (var i = 0; i < n; i++) { stepDemo(); }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

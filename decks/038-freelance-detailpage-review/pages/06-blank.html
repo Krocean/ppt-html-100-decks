@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다음 걸음</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p6-grid {
+    margin-top: 14px;
+    height: 590px;
+    display: grid;
+    grid-template-columns: 636px 564px;
+    gap: 24px;
+  }
+  .p6-left {
+    height: 590px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .prep-top {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: var(--g-surface);
+    border: 1px solid var(--g-line);
+    border-radius: 4px;
+  }
+  .prep-count-txt { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #prep-done[hidden] { display: none; }
+
+  .prep-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .prep-card {
+    height: 146px;
+    padding: 18px 20px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--g-surface);
+    border: 1px solid var(--g-line);
+    border-left: 6px solid var(--g-line);
+    border-radius: 4px;
+  }
+  .prep-card.is-on {
+    border-color: var(--g-keep);
+    border-left-color: var(--g-keep);
+    background: #FFFFFF;
+  }
+  .prep-main { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .prep-title { font-size: 20px; font-weight: 700; color: var(--g-ink); font-variant-numeric: tabular-nums; }
+  .prep-desc { font-size: 18px; line-height: 1.45; color: var(--g-ink2); }
+  .prep-state {
+    width: 108px;
+    height: 42px;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--g-bg2);
+    color: var(--g-ink2);
+    border: 1px solid var(--g-line);
+    flex-shrink: 0;
+  }
+  .prep-card.is-on .prep-state {
+    background: var(--g-keep-soft);
+    color: var(--g-keep-ink);
+    border-color: var(--g-keep);
+  }
+
+  .prep-foot {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #prep-msg { font-size: 18px; color: var(--g-ink2); }
+  #prep-msg.is-done { color: var(--g-keep-ink); font-weight: 700; }
+  #btn-prep-wipe { height: 44px; padding: 0 14px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+  #btn-prep-wipe.is-armed { background: var(--g-fix); color: #FFFFFF; border-color: var(--g-fix); }
+
+  .p6-right {
+    height: 590px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sched-card {
+    height: 232px;
+    padding: 18px 20px;
+    border-top: 4px solid var(--g-ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-h { font-family: var(--g-serif); font-size: 20px; font-weight: 700; margin: 0; }
+  .sched-list { display: flex; flex-direction: column; gap: 12px; }
+  .sched-row { display: flex; align-items: baseline; gap: 14px; font-size: 18px; }
+  .sched-date { width: 112px; font-weight: 700; color: var(--g-fix-ink); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .sched-txt { color: var(--g-ink); }
+
+  .contact-card {
+    height: 198px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ct-name { font-family: var(--g-serif); font-size: 22px; font-weight: 700; color: var(--g-ink); }
+  .ct-line { font-size: 18px; color: var(--g-ink); font-variant-numeric: tabular-nums; }
+  .ct-sub { font-size: 18px; color: var(--g-ink2); }
+
+  .notice-card {
+    height: 128px;
+    padding: 16px 20px;
+    background: var(--g-bg2);
+    border: 1px solid var(--g-line);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  .notice-card div { font-size: 18px; line-height: 1.42; color: var(--g-ink); }
+  .notice-card .nt-sub { color: var(--g-ink2); }
+</style>
+</head>
+<body>
+<div class="g-slide">
+  <header class="g-head">
+    <div class="g-head-left">
+      <div class="deco-code">SPEC 06 · 다음 걸음</div>
+      <h1>오늘 표시가 든 이 파일을 저장해 보내 드리겠습니다</h1>
+    </div>
+    <div class="g-head-meta">2026. 12. 09. 미팅 정리</div>
+  </header>
+
+  <main class="p6-grid">
+    <section class="p6-left" aria-label="착수 전 받아야 할 자료 셋">
+      <div class="prep-top">
+        <div class="prep-count-txt">받아야 할 자료 준비 <span id="prep-cnt">0</span> / 3</div>
+        <span class="g-badge is-keep" id="prep-done" hidden>모두 준비됨 · 착수 가능</span>
+      </div>
+
+      <div class="prep-list" id="prep-list"></div>
+
+      <div class="prep-foot">
+        <div id="prep-msg">자료를 눌러 준비 여부를 파일에 남겨 둘 수 있습니다.</div>
+        <button type="button" id="btn-prep-wipe">표시 비우기</button>
+      </div>
+    </section>
+
+    <section class="p6-right" aria-label="일정과 연락처">
+      <div class="g-panel sched-card">
+        <h2 class="card-h">미팅 뒤 일정 (표준형 15영업일 기준)</h2>
+        <div class="sched-list">
+          <div class="sched-row"><span class="sched-date">12. 09 (수)</span><span class="sched-txt">오늘 표시가 든 이 파일과 범위 정리본 전달</span></div>
+          <div class="sched-row"><span class="sched-date">12. 11 (금)</span><span class="sched-txt">자료 셋 전달 및 작업 유형 확정</span></div>
+          <div class="sched-row"><span class="sched-date">12. 14 (월)</span><span class="sched-txt">착수 → 2027. 01. 05 (화) 납품 예정</span></div>
+        </div>
+      </div>
+
+      <div class="g-panel contact-card">
+        <div class="ct-name">작업실 결 · 정소미 (상세페이지 6년 차)</div>
+        <div class="ct-line">메일  somi@gyeol-studio.example</div>
+        <div class="ct-line">전화  010-0000-0380 · 채널  @gyeol_studio (예시)</div>
+        <div class="ct-sub">평일 10:00 ~ 18:00 · 문의 후 4시간 안에 답드립니다.</div>
+      </div>
+
+      <div class="notice-card">
+        <div>실제 미팅에서는 4장 왼쪽에 의뢰인 상세페이지 캡처를 넣어 씁니다.</div>
+        <div class="nt-sub">이 덱의 작업실·가게·인물·숫자는 지어낸 예시입니다.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function validPrep(arr) {
+  if (!Array.isArray(arr) || arr.length !== 3) { return [false, false, false]; }
+  return [!!arr[0], !!arr[1], !!arr[2]];
+}
+
+var S = {
+  prep: validPrep(PH.kept("prep", [false, false, false])),
+  armed: ""
+};
+var prepList = document.getElementById("prep-list");
+var wipeTimer = 0;
+
+function disarm() {
+  if (wipeTimer) { PH.stop(wipeTimer); wipeTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function buildList() {
+  var html = "", i, p;
+  for (i = 0; i < D38.DATA.preps.length; i++) {
+    p = D38.DATA.preps[i];
+    html += '<button type="button" class="prep-card" data-prep="' + i + '">' +
+      '<div class="prep-main">' +
+      '<div class="prep-title">' + p.no + ' · ' + p.title + '</div>' +
+      '<div class="prep-desc">' + p.desc + '</div>' +
+      '</div><span class="prep-state">준비 전</span></button>';
+  }
+  prepList.innerHTML = html;
+}
+
+function render() {
+  var cards = prepList.querySelectorAll(".prep-card"), i, cnt = 0;
+  for (i = 0; i < cards.length; i++) {
+    var on = !!S.prep[i];
+    if (on) { cnt++; }
+    cards[i].classList.toggle("is-on", on);
+    cards[i].querySelector(".prep-state").textContent = on ? "준비됨" : "준비 전";
+  }
+  document.getElementById("prep-cnt").textContent = String(cnt);
+  document.getElementById("prep-done").hidden = (cnt < 3);
+
+  var msg = document.getElementById("prep-msg");
+  msg.className = cnt === 3 ? "is-done" : "";
+  msg.textContent = cnt === 3
+    ? "자료가 모두 모였습니다. 12월 14일 착수 가능합니다."
+    : "자료를 눌러 준비 여부를 남겨 두세요.";
+
+  var btn = document.getElementById("btn-prep-wipe");
+  if (S.armed === "wipe") {
+    btn.disabled = false;
+    btn.className = "is-armed";
+    btn.textContent = "한 번 더 누르면 비웁니다";
+  } else {
+    btn.disabled = (cnt === 0);
+    btn.className = "";
+    btn.textContent = "표시 비우기";
+  }
+}
+
+prepList.addEventListener("click", function (e) {
+  var b = e.target.closest("button.prep-card");
+  if (!b) { return; }
+  var idx = Number(b.getAttribute("data-prep"));
+  S.prep[idx] = !S.prep[idx];
+  S.armed = "";
+  PH.keep("prep", S.prep);
+  render();
+});
+
+document.getElementById("btn-prep-wipe").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.prep.filter(Boolean).length === 0) { return; }
+  if (S.armed === "wipe") {
+    if (wipeTimer) { PH.stop(wipeTimer); wipeTimer = 0; }
+    S.armed = "";
+    S.prep = [false, false, false];
+    PH.keep("prep", null);
+    render();
+    return;
+  }
+  S.armed = "wipe";
+  render();
+  if (!PH.still()) { wipeTimer = PH.wait(4000, disarm); }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed === "wipe" && (!e.target.closest || !e.target.closest("#btn-prep-wipe"))) {
+    disarm();
+  }
+});
+
+D38.zero = function () {
+  if (wipeTimer) { PH.stop(wipeTimer); wipeTimer = 0; }
+  PH.keep("prep", null);
+  S.prep = [false, false, false];
+  S.armed = "";
+  render();
+};
+D38.go = function (arr) {
+  S.prep = validPrep(arr);
+  S.armed = "";
+  render();
+};
+
+buildList();
+render();
+PH.onShow(function () { render(); });
+PH.onHide(function () { disarm(); });
+</script>
+</body>
+</html>

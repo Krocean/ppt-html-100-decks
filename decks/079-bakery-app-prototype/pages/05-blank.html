@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>깨뜨려 보기: 최악의 경우 손잡이와 청중이 부른 경우</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .lab-left {
+    position: absolute;
+    left: 44px; top: 104px; width: 384px; height: 594px;
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .lab-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .lab-kicker {
+    font-size: 18px; font-weight: 700; color: var(--dk-accent);
+  }
+  .btn-sm {
+    height: 36px; padding: 0 12px; font-size: 18px; border-radius: 8px;
+  }
+  .stress-box {
+    background: #10141B;
+    border: 1px solid var(--dk-line-hi);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .stress-top {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .stress-label { font-size: 18px; font-weight: 700; color: var(--dk-ink); }
+  .stress-val { font-size: 18px; font-weight: 800; color: var(--dk-accent); }
+  .slider-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .step-btn {
+    width: 38px; height: 36px; padding: 0; border-radius: 8px; flex-shrink: 0;
+    font-size: 20px; font-weight: 700;
+  }
+  #stress {
+    flex: 1; height: 8px; accent-color: var(--dk-accent); cursor: pointer;
+  }
+  .lvl-row {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .lvl {
+    height: 34px; padding: 0; font-size: 18px; font-weight: 700;
+  }
+  .grp {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .grp-lbl {
+    font-size: 18px; font-weight: 500; color: var(--dk-ink2); line-height: 1.2;
+  }
+  .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .row-4 .chip, .row-3 .chip, .row-2 .chip { height: 36px; padding: 0 4px; font-size: 18px; }
+  #custom-store { height: 40px; padding: 0 12px; font-size: 18px; }
+
+  .lab-phone {
+    position: absolute;
+    left: 452px; top: 100px; width: 376px; height: 598px;
+  }
+
+  .lab-right {
+    position: absolute;
+    left: 852px; top: 104px; width: 384px; height: 594px;
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  #verdict-badge {
+    width: 100%; height: 48px; justify-content: center;
+  }
+  .metric-card {
+    flex: 1;
+    background: #10141B;
+    border: 1px solid var(--dk-line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  }
+  .metric-card.is-hi {
+    border-color: var(--dk-accent);
+    background: #1A1612;
+  }
+  .m-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .m-title { font-size: 18px; font-weight: 700; color: var(--dk-ink); }
+  .m-val { font-size: 18px; font-weight: 800; color: var(--dk-accent); }
+  .m-desc { font-size: 18px; color: var(--dk-ink2); line-height: 1.32; }
+  .next-btn { width: 100%; height: 48px; }
+</style>
+</head>
+<body>
+<main class="slide">
+  <div class="spotlight" style="left:350px;top:40px;width:580px;height:640px;"></div>
+  <header class="topbar">
+    <span class="fig-meta">FIG 05 · 오븐종 리디자인 시안</span>
+    <span class="fig-meta">05 / 10</span>
+  </header>
+  <h1 class="slide-title stage-in">손잡이를 끝까지 올려도 화면은 깨지지 않습니다</h1>
+
+  <section class="panel lab-left stage-in" aria-label="데이터 가정 조종판">
+    <div class="lab-head">
+      <span class="lab-kicker">데이터 가정 바꾸기</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="reset-stress">견본으로</button>
+    </div>
+
+    <div class="stress-box">
+      <div class="stress-top">
+        <span class="stress-label">최악의 경우 손잡이</span>
+        <span class="stress-val tnum" id="stress-read">0 / 4 · 견본</span>
+      </div>
+      <div class="slider-row">
+        <button type="button" class="btn step-btn" id="stress-down" aria-label="단계 내리기">−</button>
+        <input id="stress" type="range" min="0" max="4" step="1" value="0" aria-label="최악의 경우 단계">
+        <button type="button" class="btn step-btn" id="stress-up" aria-label="단계 올리기">+</button>
+      </div>
+      <div class="lvl-row">
+        <button type="button" class="chip lvl is-on" data-lvl="0">0</button>
+        <button type="button" class="chip lvl" data-lvl="1">1</button>
+        <button type="button" class="chip lvl" data-lvl="2">2</button>
+        <button type="button" class="chip lvl" data-lvl="3">3</button>
+        <button type="button" class="chip lvl" data-lvl="4">4</button>
+      </div>
+    </div>
+
+    <div class="grp">
+      <span class="grp-lbl">가게 이름 가정</span>
+      <div class="row-4">
+        <button type="button" class="chip st-pick is-on" data-store="short">4자</button>
+        <button type="button" class="chip st-pick" data-store="medium">12자</button>
+        <button type="button" class="chip st-pick" data-store="long">17자</button>
+        <button type="button" class="chip st-pick" data-store="worst">22자</button>
+      </div>
+      <input id="custom-store" class="stage-input" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="점주님 가게 이름 직접 입력">
+    </div>
+
+    <div class="grp">
+      <span class="grp-lbl">상품 사진 가정</span>
+      <div class="row-2">
+        <button type="button" class="chip is-on" id="photo-on">사진 있음</button>
+        <button type="button" class="chip" id="photo-off">사진 없음</button>
+      </div>
+    </div>
+
+    <div class="grp">
+      <span class="grp-lbl">글씨 크기 가정</span>
+      <div class="row-3">
+        <button type="button" class="chip is-on" id="fs-100">100%</button>
+        <button type="button" class="chip" id="fs-125">125%</button>
+        <button type="button" class="chip" id="fs-150">150%</button>
+      </div>
+    </div>
+
+    <div class="grp">
+      <span class="grp-lbl">목록 개수 가정</span>
+      <div class="row-3">
+        <button type="button" class="chip is-on" id="cnt-6">6개</button>
+        <button type="button" class="chip" id="cnt-1">1개</button>
+        <button type="button" class="chip" id="cnt-0">0개</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="phone lab-phone stage-in">
+    <div class="phone-screen" id="phone-screen"></div>
+  </div>
+
+  <section class="panel lab-right stage-in" aria-label="배치 안전 계기판">
+    <div class="badge-ok" id="verdict-badge">배치 안전 · 깨짐 0건</div>
+
+    <div class="metric-card" id="m-name">
+      <div class="m-head"><span class="m-title">가게 이름</span><span class="m-val tnum" id="mv-name">4자 · 1줄</span></div>
+      <div class="m-desc" id="md-name">배지와 줄을 나눠 겹치지 않습니다.</div>
+    </div>
+
+    <div class="metric-card" id="m-photo">
+      <div class="m-head"><span class="m-title">상품 사진</span><span class="m-val tnum" id="mv-photo">사진형</span></div>
+      <div class="m-desc" id="md-photo">58px 그림 칸을 유지합니다.</div>
+    </div>
+
+    <div class="metric-card" id="m-font">
+      <div class="m-head"><span class="m-title">글씨·버튼</span><span class="m-val tnum" id="mv-font">100% 1단</span></div>
+      <div class="m-desc" id="md-font">가격과 담기 버튼이 한 줄에 놓입니다.</div>
+    </div>
+
+    <div class="metric-card" id="m-list">
+      <div class="m-head"><span class="m-title">목록·넘침</span><span class="m-val tnum" id="mv-list">6개 · 0px</span></div>
+      <div class="m-desc" id="md-list">가로 넘침 없이 화면에 맞습니다.</div>
+    </div>
+
+    <button type="button" class="btn btn-primary next-btn" data-next>이 최악을 구버전에 넣어 보기 →</button>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var LVL_NAMES = ["견본", "긴이름", "무사진", "22자·150%", "최악"];
+
+function defaultState() {
+  return { level: 0, storeKey: "short", customName: "", photo: true, scale: 100, count: 6, longBread: false, scheduleOpen: false };
+}
+
+function loadInitial() {
+  var kept = PH.kept("stress", null);
+  var base = defaultState();
+  if (kept && typeof kept === "object") {
+    if (typeof kept.level === "number" && kept.level >= 0 && kept.level <= 4) { base.level = kept.level; }
+    if (kept.storeKey && D79.DATA.stores[kept.storeKey]) { base.storeKey = kept.storeKey; }
+    if (typeof kept.customName === "string") { base.customName = kept.customName.slice(0, 30); }
+    if (typeof kept.photo === "boolean") { base.photo = kept.photo; }
+    if (kept.scale === 100 || kept.scale === 125 || kept.scale === 150) { base.scale = kept.scale; }
+    if (kept.count === 0 || kept.count === 1 || kept.count === 6) { base.count = kept.count; }
+    if (typeof kept.longBread === "boolean") { base.longBread = kept.longBread; }
+  }
+  return base;
+}
+
+var S = loadInitial();
+if (PH.kept("stress", null)) {
+  D79.shSet("stress", {
+    level: S.level,
+    storeKey: S.storeKey,
+    customName: S.customName,
+    photo: S.photo,
+    scale: S.scale,
+    count: S.count,
+    longBread: S.longBread
+  });
+}
+var customInput = document.getElementById("custom-store");
+customInput.value = S.customName;
+
+function currentStoreName() {
+  var c = String(S.customName || "").trim();
+  if (c.length > 0) { return c.slice(0, 30); }
+  return (D79.DATA.stores[S.storeKey] || D79.DATA.stores.short).name;
+}
+
+function saveState() {
+  var pack = {
+    level: S.level,
+    storeKey: S.storeKey,
+    customName: S.customName,
+    photo: S.photo,
+    scale: S.scale,
+    count: S.count,
+    longBread: S.longBread
+  };
+  PH.keep("stress", pack);
+  D79.shSet("stress", pack);
+}
+
+function render() {
+  var name = currentStoreName();
+  var screen = document.getElementById("phone-screen");
+  D79.renderNewHome(screen, {
+    storeKey: S.storeKey,
+    storeName: name,
+    photo: S.photo,
+    scale: S.scale,
+    count: S.count,
+    longBread: S.longBread,
+    showCats: S.count > 0,
+    scheduleOpen: S.scheduleOpen
+  });
+
+  // Update controls
+  document.getElementById("stress").value = String(S.level);
+  document.getElementById("stress-read").textContent = S.level + " / 4 · " + (LVL_NAMES[S.level] || "맞춤");
+  document.getElementById("stress-down").disabled = S.level <= 0;
+  document.getElementById("stress-up").disabled = S.level >= 4;
+
+  var lvls = document.querySelectorAll(".lvl");
+  for (var i = 0; i < lvls.length; i++) {
+    lvls[i].classList.toggle("is-on", Number(lvls[i].getAttribute("data-lvl")) === S.level);
+  }
+  var stBtns = document.querySelectorAll(".st-pick");
+  for (var j = 0; j < stBtns.length; j++) {
+    stBtns[j].classList.toggle("is-on", !S.customName.trim() && stBtns[j].getAttribute("data-store") === S.storeKey);
+  }
+  document.getElementById("photo-on").classList.toggle("is-on", S.photo);
+  document.getElementById("photo-off").classList.toggle("is-on", !S.photo);
+  document.getElementById("fs-100").classList.toggle("is-on", S.scale === 100);
+  document.getElementById("fs-125").classList.toggle("is-on", S.scale === 125);
+  document.getElementById("fs-150").classList.toggle("is-on", S.scale === 150);
+  document.getElementById("cnt-6").classList.toggle("is-on", S.count === 6);
+  document.getElementById("cnt-1").classList.toggle("is-on", S.count === 1);
+  document.getElementById("cnt-0").classList.toggle("is-on", S.count === 0);
+
+  // Measure real DOM overflow and rendered line count
+  var pov = D79.phoneOverflowCount();
+  var nameEl = screen.querySelector(".app-store-name");
+  var lines = 1;
+  if (nameEl) {
+    var cs = window.getComputedStyle(nameEl);
+    var lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.24) || 22;
+    var hRect = nameEl.getBoundingClientRect().height;
+    if (hRect > 0) {
+      lines = Math.max(1, Math.min(2, Math.round(hRect / lh)));
+    }
+  }
+
+  document.getElementById("mv-name").textContent = name.length + "자 · " + lines + "줄";
+  document.getElementById("md-name").textContent = lines >= 2 ? "2줄로 접히고 배지 겹침 0건입니다." : "배지와 줄을 나눠 겹치지 않습니다.";
+  document.getElementById("m-name").classList.toggle("is-hi", name.length >= 16);
+
+  document.getElementById("mv-photo").textContent = S.photo ? "사진형" : "텍스트 축약";
+  document.getElementById("md-photo").textContent = S.photo ? "58px 그림 칸을 유지합니다." : "빈 회색 상자 없이 76px로 줄어듭니다.";
+  document.getElementById("m-photo").classList.toggle("is-hi", !S.photo);
+
+  document.getElementById("mv-font").textContent = S.scale === 150 ? "150% 2단" : S.scale + "% 1단";
+  document.getElementById("md-font").textContent = S.scale === 150 ? "가격 위·담기 아래 세로 2단으로 바뀝니다." : "가격과 담기 버튼이 한 줄에 놓입니다.";
+  document.getElementById("m-font").classList.toggle("is-hi", S.scale === 150);
+
+  document.getElementById("mv-list").textContent = S.count + "개 · " + (pov === 0 ? "0px" : pov + "건");
+  document.getElementById("md-list").textContent = S.count === 0 ? "빈 목록 안내 카드가 화면에 안착합니다." : "가로 넘침 없이 화면에 맞습니다.";
+  document.getElementById("m-list").classList.toggle("is-hi", S.count === 0);
+
+  var verdict = document.getElementById("verdict-badge");
+  verdict.className = pov === 0 ? "badge-ok" : "badge-bad";
+  verdict.textContent = pov === 0 ? "배치 안전 · 깨짐 0건" : "넘침 감지 · " + pov + "건";
+}
+
+function applyLevel(n, persist) {
+  var idx = Math.max(0, Math.min(4, Number(n) || 0));
+  var preset = D79.DATA.levels[idx];
+  S.level = idx;
+  S.storeKey = preset.storeKey;
+  S.customName = "";
+  customInput.value = "";
+  S.photo = preset.photo;
+  S.scale = preset.scale;
+  S.count = preset.count;
+  S.longBread = preset.longBread;
+  S.scheduleOpen = false;
+  if (persist) { saveState(); }
+  render();
+}
+
+document.getElementById("stress").addEventListener("input", function (e) {
+  applyLevel(e.target.value, false);
+});
+document.getElementById("stress").addEventListener("change", function (e) {
+  applyLevel(e.target.value, true);
+});
+document.getElementById("stress-down").addEventListener("click", function () {
+  applyLevel(S.level - 1, true);
+});
+document.getElementById("stress-up").addEventListener("click", function () {
+  applyLevel(S.level + 1, true);
+});
+document.querySelector(".lvl-row").addEventListener("click", function (e) {
+  var b = e.target.closest(".lvl");
+  if (b) { applyLevel(b.getAttribute("data-lvl"), true); }
+});
+
+document.querySelector(".row-4").addEventListener("click", function (e) {
+  var b = e.target.closest(".st-pick");
+  if (!b) { return; }
+  S.storeKey = b.getAttribute("data-store");
+  S.customName = "";
+  customInput.value = "";
+  saveState();
+  render();
+});
+
+customInput.addEventListener("input", function (e) {
+  if (e && e.isComposing) { return; }
+  S.customName = String(customInput.value || "").slice(0, 30);
+  saveState();
+  render();
+});
+customInput.addEventListener("compositionend", function () {
+  S.customName = String(customInput.value || "").slice(0, 30);
+  saveState();
+  render();
+});
+customInput.addEventListener("change", function () {
+  S.customName = String(customInput.value || "").slice(0, 30);
+  saveState();
+  render();
+});
+
+document.getElementById("photo-on").addEventListener("click", function () { S.photo = true; saveState(); render(); });
+document.getElementById("photo-off").addEventListener("click", function () { S.photo = false; saveState(); render(); });
+document.getElementById("fs-100").addEventListener("click", function () { S.scale = 100; saveState(); render(); });
+document.getElementById("fs-125").addEventListener("click", function () { S.scale = 125; saveState(); render(); });
+document.getElementById("fs-150").addEventListener("click", function () { S.scale = 150; S.longBread = true; saveState(); render(); });
+document.getElementById("cnt-6").addEventListener("click", function () { S.count = 6; S.scheduleOpen = false; saveState(); render(); });
+document.getElementById("cnt-1").addEventListener("click", function () { S.count = 1; S.scheduleOpen = false; saveState(); render(); });
+document.getElementById("cnt-0").addEventListener("click", function () { S.count = 0; S.scheduleOpen = false; saveState(); render(); });
+
+document.getElementById("reset-stress").addEventListener("click", function () {
+  D79.zero();
+});
+
+document.getElementById("phone-screen").addEventListener("click", function (e) {
+  if (e.target.closest("#phone-sched")) {
+    S.scheduleOpen = !S.scheduleOpen;
+    render();
+  }
+});
+
+D79.probe = function () {
+  var name = currentStoreName();
+  return "lvl=" + S.level + ";len=" + name.length + ";photo=" + S.photo + ";fs=" + S.scale + ";cnt=" + S.count + ";ov=" + D79.phoneOverflowCount();
+};
+
+D79.zero = function () {
+  S = defaultState();
+  customInput.value = "";
+  PH.keep("stress", null);
+  D79.shDel("stress");
+  render();
+};
+
+D79.sweepAllCases = function () {
+  var snap = JSON.parse(JSON.stringify(S));
+  var keys = ["short", "medium", "long", "worst"];
+  var photos = [true, false];
+  var scales = [100, 125, 150];
+  var counts = [6, 1, 0];
+  var cases = 0, maxOv = 0, errCount = 0;
+  for (var a = 0; a < keys.length; a++) {
+    for (var b = 0; b < photos.length; b++) {
+      for (var c = 0; c < scales.length; c++) {
+        for (var d = 0; d < counts.length; d++) {
+          S.storeKey = keys[a];
+          S.customName = "";
+          S.photo = photos[b];
+          S.scale = scales[c];
+          S.count = counts[d];
+          S.longBread = scales[c] >= 125;
+          render();
+          var ov = D79.phoneOverflowCount();
+          if (ov > maxOv) { maxOv = ov; }
+          if (ov > 0) { errCount++; }
+          cases++;
+        }
+      }
+    }
+  }
+  S = snap;
+  customInput.value = S.customName;
+  render();
+  return "cases=" + cases + ";maxOv=" + maxOv + ";errCount=" + errCount;
+};
+
+PH.onShow(function () {
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>우리 반 문장 뽑기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .picker-grid {
+    position: absolute;
+    left: 40px;
+    top: 108px;
+    width: 1200px;
+    height: 336px;
+    display: flex;
+    gap: 20px;
+  }
+
+  .pcol {
+    width: 224px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pcol-head {
+    height: 42px;
+    border-radius: 4px;
+    border: 2px solid rgba(26, 29, 36, 0.25);
+    color: var(--c-ink-dark);
+    font-size: 19px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 3px 3px 0 var(--c-shadow);
+  }
+
+  .opt {
+    width: 224px;
+    height: 62px;
+    padding: 0 14px;
+    border: 2px solid var(--c-border);
+    border-radius: 4px;
+    background-color: var(--c-recess);
+    color: var(--c-ink-light);
+    font-family: var(--c-font);
+    font-size: 19px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    box-shadow: 2px 3px 0 var(--c-shadow);
+    transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .opt:hover {
+    border-color: var(--c-role-s);
+    transform: translateY(-2px);
+  }
+
+  .opt .chk {
+    font-size: 18px;
+    font-weight: 700;
+    visibility: hidden;
+  }
+
+  .opt.is-on {
+    color: var(--c-ink-dark);
+    border-color: var(--c-cream2);
+    transform: rotate(-1deg);
+  }
+
+  .opt.is-on .chk {
+    visibility: visible;
+  }
+
+  .opt.is-on.slot-s { background-color: var(--c-role-s); }
+  .opt.is-on.slot-t { background-color: var(--c-role-t); }
+  .opt.is-on.slot-p { background-color: var(--c-role-p); }
+  .opt.is-on.slot-o { background-color: var(--c-role-o); }
+  .opt.is-on.slot-v { background-color: var(--c-role-v); }
+
+  .tray-box {
+    position: absolute;
+    left: 40px;
+    top: 454px;
+    width: 1200px;
+    height: 142px;
+    padding: 10px 16px 12px;
+    border: 2px dashed var(--c-border-bright);
+    border-radius: 6px;
+    background-color: var(--c-panel);
+  }
+
+  .tray-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+    margin-bottom: 10px;
+  }
+
+  .tray-label {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-ink-sub);
+  }
+
+  .tray-count {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-role-s);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mini-row {
+    display: flex;
+    gap: 17px;
+  }
+
+  .mini-card {
+    width: 220px;
+    height: 92px;
+    padding: 8px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .mini-card.t-neg { transform: rotate(-0.8deg); }
+  .mini-card.t-pos { transform: rotate(0.8deg); }
+
+  .mini-ko {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--c-ink-dark);
+  }
+
+  .mini-en {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.18;
+    color: var(--c-ink-dark2);
+    word-break: keep-all;
+  }
+
+  .bar2 {
+    position: absolute;
+    left: 40px;
+    top: 612px;
+    width: 1130px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  #btn-rand { width: 178px; height: 50px; }
+  #btn-save { width: 274px; height: 50px; }
+  #btn-reset2 { width: 164px; height: 50px; }
+
+  .msg2 {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-role-p);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+</head>
+<body>
+<main class="mat-page" id="page-root">
+  <header class="deck-head">
+    <div class="head-top">
+      <div class="head-meta">
+        <span class="slide-tag">2/6 · 문장 뽑기</span>
+        <span class="school-label">물빛중학교 1학년 2반 영어</span>
+      </div>
+      <nav class="slide-dots" aria-label="슬라이드 이동">
+        <button type="button" class="slide-dot" data-goto-slide="1">1</button>
+        <button type="button" class="slide-dot is-now" data-goto-slide="2">2</button>
+        <button type="button" class="slide-dot" data-goto-slide="3">3</button>
+        <button type="button" class="slide-dot" data-goto-slide="4">4</button>
+        <button type="button" class="slide-dot" data-goto-slide="5">5</button>
+        <button type="button" class="slide-dot" data-goto-slide="6">6</button>
+      </nav>
+    </div>
+    <h1 class="deck-title">다섯 칸에서 조각을 하나씩 골라 우리 반 문장을 만듭니다</h1>
+  </header>
+
+  <section class="picker-grid" id="picker" aria-label="문장 조각 선택판"></section>
+
+  <section class="tray-box" id="tray2" aria-label="고른 문장 미리보기">
+    <div class="tray-head">
+      <span class="tray-label">지금 고른 우리 반 문장 — 3장 거울로 바로 넘어갑니다</span>
+      <span class="tray-count" id="combo-count">총 1,024가지 조합</span>
+    </div>
+    <div class="mini-row" id="mini-row"></div>
+  </section>
+
+  <div class="bar2" id="bar2">
+    <button type="button" class="btn" id="btn-rand">무작위로 뽑기</button>
+    <button type="button" class="btn btn-primary" id="btn-save">우리 반 문장에 담기 (0/5)</button>
+    <button type="button" class="btn" id="btn-reset2">처음 문장으로</button>
+    <span class="msg2" id="msg2">조각을 누르면 우리 반 문장이 바로 바뀝니다.</span>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D55.renderRuler(document.getElementById("page-root"));
+D55.wireNavDots();
+
+var SLOT_LIST = [
+  { code: "s", head: "1 누가", cls: "role-s" },
+  { code: "t", head: "2 언제", cls: "role-t" },
+  { code: "p", head: "3 어디서", cls: "role-p" },
+  { code: "o", head: "4 무엇을", cls: "role-o" },
+  { code: "v", head: "5 했다", cls: "role-v" }
+];
+
+function loadInitialCur() {
+  var k = PH.kept("cur", null);
+  var sh = D55.shGet("cur", null);
+  var best = D55.pickNewest(k, sh);
+  return D55.sanitizePick(best || D55.DATA.DEFAULT_PICK);
+}
+
+function loadInitialSavedPayload() {
+  var k = PH.kept("saved", null);
+  var sh = D55.shGet("saved", null);
+  var best = D55.pickNewest(k, sh);
+  if (best && Array.isArray(best.items)) {
+    return { ts: typeof best.ts === "number" ? best.ts : 0, items: best.items.slice(0, 5) };
+  }
+  return null;
+}
+
+var initSavedPayload = loadInitialSavedPayload();
+
+var S = {
+  cur: loadInitialCur(),
+  saved: initSavedPayload ? initSavedPayload.items : [],
+  seed: PH.kept("seed", 20261205),
+  msg: "조각을 누르면 우리 반 문장이 바로 바뀝니다."
+};
+
+D55.shSet("cur", S.cur);
+if (initSavedPayload) {
+  D55.shSet("saved", initSavedPayload);
+}
+
+function buildPickerDOM() {
+  var wrap = document.getElementById("picker");
+  wrap.innerHTML = "";
+  for (var i = 0; i < SLOT_LIST.length; i++) {
+    var sl = SLOT_LIST[i];
+    var col = document.createElement("div");
+    col.className = "pcol";
+    var hd = document.createElement("div");
+    hd.className = "pcol-head " + sl.cls;
+    hd.textContent = sl.head;
+    col.appendChild(hd);
+
+    var opts = D55.DATA.CHOICES[sl.code];
+    for (var j = 0; j < opts.length; j++) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "opt slot-" + sl.code;
+      btn.setAttribute("data-slot", sl.code);
+      btn.setAttribute("data-id", opts[j].id);
+      btn.innerHTML = '<span>' + opts[j].ko + '</span><span class="chk" aria-hidden="true">✓</span>';
+      col.appendChild(btn);
+    }
+    wrap.appendChild(col);
+  }
+}
+
+function render() {
+  var built = D55.build(S.cur);
+  var btns = document.querySelectorAll(".opt");
+  for (var i = 0; i < btns.length; i++) {
+    var sl = btns[i].getAttribute("data-slot");
+    var id = btns[i].getAttribute("data-id");
+    var on = S.cur[sl] === id;
+    btns[i].classList.toggle("is-on", on);
+    btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+
+  var row = document.getElementById("mini-row");
+  row.innerHTML = "";
+  for (var k = 0; k < 5; k++) {
+    var item = built.koOrder[k];
+    var card = document.createElement("div");
+    card.className = "paper-card mini-card " + item.cls + (k % 2 === 0 ? " t-neg" : " t-pos");
+    card.innerHTML = '<span class="mini-ko">' + item.ko + '</span><span class="mini-en">' + item.en + '</span>';
+    row.appendChild(card);
+  }
+
+  var saveBtn = document.getElementById("btn-save");
+  if (S.saved.length >= 5) {
+    saveBtn.textContent = "우리 반 문장 다 참 (5/5)";
+    saveBtn.disabled = true;
+  } else {
+    saveBtn.textContent = "우리 반 문장에 담기 (" + S.saved.length + "/5)";
+    saveBtn.disabled = false;
+  }
+
+  document.getElementById("msg2").textContent = S.msg;
+}
+
+function syncCur() {
+  S.cur.ts = Date.now();
+  PH.keep("cur", S.cur);
+  D55.shSet("cur", S.cur);
+}
+
+function syncSaved() {
+  var payload = { ts: Date.now(), items: S.saved };
+  PH.keep("saved", payload);
+  D55.shSet("saved", payload);
+}
+
+document.getElementById("picker").addEventListener("click", function (e) {
+  var btn = e.target.closest("button.opt");
+  if (!btn) { return; }
+  var sl = btn.getAttribute("data-slot");
+  var id = btn.getAttribute("data-id");
+  S.cur[sl] = id;
+  syncCur();
+  S.msg = "3장 거울에 이 문장이 준비되었습니다.";
+  render();
+});
+
+document.getElementById("btn-rand").addEventListener("click", function () {
+  var prevKey = D55.keyOf(S.cur);
+  S.seed = (typeof S.seed === "number" ? S.seed : 20261205) + 1;
+  var rng = D55.mulberry32(S.seed);
+  var slots = ["s", "t", "p", "o", "v"];
+  var nextPick = {};
+  for (var attempt = 0; attempt < 3; attempt++) {
+    for (var i = 0; i < slots.length; i++) {
+      var arr = D55.DATA.CHOICES[slots[i]];
+      nextPick[slots[i]] = arr[Math.floor(rng() * arr.length)].id;
+    }
+    if (D55.keyOf(nextPick) !== prevKey) { break; }
+  }
+  S.cur = D55.sanitizePick(nextPick);
+  PH.keep("seed", S.seed);
+  syncCur();
+  S.msg = "새 조합을 뽑았습니다! 3장에서 뒤집어 보세요.";
+  render();
+});
+
+document.getElementById("btn-save").addEventListener("click", function () {
+  if (S.saved.length >= 5) {
+    S.msg = "5문장이 모두 찼습니다. 6장에서 비운 뒤 다시 담을 수 있습니다.";
+    render();
+    return;
+  }
+  var built = D55.build(S.cur);
+  for (var i = 0; i < S.saved.length; i++) {
+    if (S.saved[i].key === built.key) {
+      S.msg = "이미 우리 반 문장에 담긴 문장입니다.";
+      render();
+      return;
+    }
+  }
+  S.saved.push({ key: built.key, ko: built.ko, en: built.en, parts: built.parts });
+  syncSaved();
+  S.msg = "우리 반 문장 " + S.saved.length + "번으로 담았습니다. 6장 복습 문제에 들어갑니다.";
+  render();
+});
+
+document.getElementById("btn-reset2").addEventListener("click", function () {
+  S.cur = D55.sanitizePick(D55.DATA.DEFAULT_PICK);
+  syncCur();
+  S.msg = "처음 기본 문장으로 되돌렸습니다.";
+  render();
+});
+
+PH.onShow(function () {
+  var shSaved = D55.shGet("saved", null);
+  var kpSaved = PH.kept("saved", null);
+  var best = D55.pickNewest(kpSaved, shSaved);
+  if (best && Array.isArray(best.items)) {
+    S.saved = best.items.slice(0, 5);
+  }
+  render();
+});
+
+D55.probe = function () {
+  return "key=" + D55.keyOf(S.cur) + ";saved=" + S.saved.length + ";seed=" + S.seed;
+};
+
+D55.zero = function () {
+  D55.shDel("cur");
+  D55.shDel("saved");
+  PH.keep("cur", null);
+  PH.keep("saved", null);
+  PH.keep("seed", null);
+  S.cur = D55.sanitizePick(D55.DATA.DEFAULT_PICK);
+  S.saved = [];
+  S.seed = 20261205;
+  S.msg = "조각을 누르면 우리 반 문장이 바로 바뀝니다.";
+  render();
+};
+
+D55.go = function (opts) {
+  opts = opts || {};
+  if (opts.cur) { S.cur = D55.sanitizePick(opts.cur); }
+  if (typeof opts.savedCount === "number") {
+    S.saved = [];
+    var presets = [
+      { s: "s1", t: "t1", p: "p1", o: "o1", v: "v1" },
+      { s: "s1", t: "t3", p: "p3", o: "o2", v: "v3" },
+      { s: "s2", t: "t2", p: "p2", o: "o3", v: "v4" },
+      { s: "s4", t: "t4", p: "p4", o: "o4", v: "v2" },
+      { s: "s3", t: "t1", p: "p3", o: "o2", v: "v1" }
+    ];
+    for (var i = 0; i < Math.min(opts.savedCount, 5); i++) {
+      var b = D55.build(presets[i]);
+      S.saved.push({ key: b.key, ko: b.ko, en: b.en, parts: b.parts });
+    }
+    S.msg = opts.savedCount >= 5
+      ? "5문장이 모두 찼습니다. 6장 복습 문제에서 열어 보세요."
+      : "우리 반 문장 " + opts.savedCount + "번으로 담았습니다. 6장 복습 문제에 들어갑니다.";
+  }
+  render();
+};
+
+buildPickerDOM();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>근거 1: 팥은 끝까지 남아야 한다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-grid { display: flex; gap: 24px; height: 496px; }
+  .s4-left {
+    width: 700px; height: 496px; background: var(--b96-panel);
+    border: 2px solid var(--b96-line); border-radius: 6px; padding: 18px 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s4-controls { display: flex; gap: 10px; align-items: center; }
+  .s4-controls .b96-btn { flex: 1; padding: 10px 8px; }
+
+  .s4-svg-box {
+    background: var(--b96-bg); border: 1px solid var(--b96-line); border-radius: 6px;
+    height: 248px; display: flex; align-items: center; justify-content: center;
+  }
+  .bite-seg { cursor: pointer; }
+
+  .s4-gauge {
+    background: #0F162B; border: 1px solid var(--b96-line); border-radius: 6px; padding: 14px 16px;
+  }
+  .s4-ghead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .s4-gtitle { font-size: 19px; font-weight: 900; color: var(--b96-ink); }
+  .s4-gval { font-size: 22px; font-weight: 900; color: var(--b96-tail); font-variant-numeric: tabular-nums; }
+  .s4-gnote { font-size: 18px; color: var(--b96-muted); margin-top: 8px; }
+
+  .s4-right {
+    width: 476px; height: 496px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .s4-kpis { display: flex; gap: 12px; }
+  .s4-kpi {
+    flex: 1; background: var(--b96-panel); border: 2px solid var(--b96-line);
+    border-top: 4px solid var(--b96-tail); border-radius: 6px; padding: 14px;
+  }
+  .s4-kpi.is-cyan { border-top-color: var(--b96-cyan); }
+  .s4-kpi.is-red { border-top-color: var(--b96-head-ink); }
+  .s4-klabel { font-size: 18px; font-weight: 700; color: var(--b96-ink2); margin-bottom: 6px; }
+  .s4-kval { font-size: 34px; font-weight: 900; color: var(--b96-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .s4-ksub { font-size: 18px; color: var(--b96-muted); margin-top: 4px; }
+
+  .s4-hist {
+    flex: 1; background: var(--b96-panel); border: 2px solid var(--b96-line);
+    border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s4-htitle { font-size: 20px; font-weight: 900; color: var(--b96-ink); }
+  .s4-bars {
+    display: flex; align-items: flex-end; gap: 14px; height: 196px; padding-top: 12px;
+  }
+  .s4-bcol {
+    flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px;
+  }
+  .s4-bnum { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--b96-ink); }
+  .s4-btrack {
+    width: 100%; height: 136px; background: var(--b96-bg); border: 1px solid var(--b96-line);
+    border-radius: 4px; position: relative; overflow: hidden;
+  }
+  .s4-bfill {
+    position: absolute; left: 0; bottom: 0; width: 100%; height: 100%;
+    transform-origin: bottom center; transition: transform 280ms ease-out;
+  }
+  .s4-blab { font-size: 18px; font-weight: 700; color: var(--b96-ink2); }
+  .s4-hverdict { font-size: 18px; font-weight: 700; color: var(--b96-cyan); }
+</style>
+</head>
+<body>
+  <div id="b96-bug"></div>
+  <div class="b96-headbar">
+    <div class="b96-headbar-accent"></div>
+    <h1 class="b96-h1">머리부터 베어 물면 팥이 도망가고 꼬리만 남아</h1>
+  </div>
+
+  <main class="b96-stage">
+    <div class="s4-grid">
+      <section class="s4-left">
+        <div class="s4-controls">
+          <button type="button" id="mode-tail" class="b96-btn is-gold">꼬리부터 먹기</button>
+          <button type="button" id="mode-head" class="b96-btn">머리부터 먹기</button>
+          <button type="button" id="btn-bite" class="b96-btn is-cyan">한 입 먹기 (+1)</button>
+          <button type="button" id="btn-bite-reset" class="b96-btn">통째로</button>
+        </div>
+
+        <div class="s4-svg-box">
+          <svg id="fish-svg" width="660" height="226" viewBox="0 0 660 226" aria-label="5입 붕어빵 팥 분포">
+            <!-- 5 interactive segments: Head(0) .. Tail(4) -->
+            <g id="seg-0" class="bite-seg" data-seg="0">
+              <path d="M24 113 C34 52, 92 34, 146 34 L146 192 C92 192, 34 174, 24 113 Z" stroke-width="3"/>
+              <circle cx="84" cy="84" r="8" fill="#0B1020" stroke="#FFB81C" stroke-width="2.5"/>
+              <text x="92" y="138" text-anchor="middle" font-size="20" font-weight="900">팥 15</text>
+              <text x="92" y="214" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">머리</text>
+            </g>
+            <g id="seg-1" class="bite-seg" data-seg="1">
+              <rect x="150" y="34" width="114" height="158" rx="4" stroke-width="3"/>
+              <text x="207" y="122" text-anchor="middle" font-size="22" font-weight="900">팥 30</text>
+              <text x="207" y="214" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">가슴</text>
+            </g>
+            <g id="seg-2" class="bite-seg" data-seg="2">
+              <rect x="268" y="34" width="118" height="158" rx="4" stroke-width="3"/>
+              <text x="327" y="122" text-anchor="middle" font-size="24" font-weight="900">팥 35</text>
+              <text x="327" y="214" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">배 본진</text>
+            </g>
+            <g id="seg-3" class="bite-seg" data-seg="3">
+              <path d="M390 42 L502 68 L502 158 L390 184 Z" stroke-width="3"/>
+              <text x="444" y="122" text-anchor="middle" font-size="20" font-weight="900">팥 15</text>
+              <text x="444" y="214" text-anchor="middle" fill="#B8C4DC" font-size="18" font-weight="700">허리</text>
+            </g>
+            <g id="seg-4" class="bite-seg" data-seg="4">
+              <path d="M506 72 L632 34 L596 113 L632 192 L506 154 Z" stroke-width="3"/>
+              <text x="556" y="122" text-anchor="middle" font-size="20" font-weight="900">팥 5</text>
+              <text x="562" y="214" text-anchor="middle" fill="#FFB81C" font-size="18" font-weight="700">꼬리</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="s4-gauge">
+          <div class="s4-ghead">
+            <span class="s4-gtitle">남은 팥 잔량 (총 100점)</span>
+            <span id="rem-val" class="s4-gval">80 / 100</span>
+          </div>
+          <div class="b96-meter">
+            <div id="rem-bar" class="b96-meter-fill" style="background: #FFB81C;"></div>
+          </div>
+          <div class="s4-gnote">지어낸 팥 분포 모델 · 조각을 직접 눌러도 그 입까지 진행됨</div>
+        </div>
+      </section>
+
+      <aside class="s4-right">
+        <div class="s4-kpis">
+          <div class="s4-kpi">
+            <div class="s4-klabel">진행</div>
+            <div class="s4-kval" id="stat-bite">2 / 5</div>
+            <div class="s4-ksub">한 입씩</div>
+          </div>
+          <div class="s4-kpi is-cyan">
+            <div class="s4-klabel">방금 팥</div>
+            <div class="s4-kval" id="stat-now">15점</div>
+            <div class="s4-ksub" id="stat-part">허리</div>
+          </div>
+          <div class="s4-kpi is-red">
+            <div class="s4-klabel">끝 2입 팥</div>
+            <div class="s4-kval" id="stat-last2">45%</div>
+            <div class="s4-ksub" id="stat-last2-sub">꼬리파</div>
+          </div>
+        </div>
+
+        <div class="s4-hist">
+          <div class="s4-htitle" id="hist-title">꼬리부터 먹을 때 한 입별 팥 곡선</div>
+          <div id="hist-bars" class="s4-bars"></div>
+          <div id="hist-verdict" class="s4-hverdict">뒤로 갈수록 팥이 차오른다! 마지막 2입에 45% 집중.</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="b96-chyron"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+B96.mountChrome({
+  slide: 4, round: "R04", label: "근거 1/4 · 팥 분포",
+  chyronTag: "팥 텔레메트리",
+  chyronText: "꼬리부터 먹으면 후반 2입에 팥 45%가 남아. 머리부터는 20%뿐이야."
+});
+
+var BITES = B96.DATA.BITES;
+var S = { mode: "tail", bites: 2 };
+
+function orderIndices(mode) {
+  return mode === "tail" ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
+}
+
+function calcState() {
+  var ord = orderIndices(S.mode);
+  var eaten = 0, i, curSeg = null;
+  for (i = 0; i < S.bites; i++) {
+    curSeg = BITES[ord[i]];
+    eaten += curSeg.bean;
+  }
+  var rem = 100 - eaten;
+  var last2 = BITES[ord[3]].bean + BITES[ord[4]].bean;
+  return { ord: ord, eaten: eaten, rem: rem, curSeg: curSeg, last2: last2 };
+}
+
+function render() {
+  var st = calcState();
+  var isTail = S.mode === "tail";
+  document.getElementById("mode-tail").className = "b96-btn" + (isTail ? " is-gold" : "");
+  document.getElementById("mode-head").className = "b96-btn" + (!isTail ? " is-head" : "");
+
+  var biteBtn = document.getElementById("btn-bite");
+  biteBtn.disabled = S.bites >= 5;
+  biteBtn.textContent = S.bites >= 5 ? "완식 완료" : "한 입 먹기 (+1)";
+  biteBtn.className = "b96-btn " + (S.bites >= 5 ? "is-off" : "is-cyan");
+
+  /* Paint 5 SVG segments */
+  for (var segIdx = 0; segIdx < 5; segIdx++) {
+    var posInOrd = st.ord.indexOf(segIdx);
+    var isEaten = posInOrd < S.bites;
+    var isCurrent = posInOrd === S.bites - 1;
+    var g = document.getElementById("seg-" + segIdx);
+    var shape = g.querySelector("path, rect");
+    var txt = g.querySelector("text");
+    if (isCurrent) {
+      shape.setAttribute("fill", isTail ? "#FFB81C" : "#C82338");
+      shape.setAttribute("stroke", "#22D3EE");
+      shape.removeAttribute("stroke-dasharray");
+      txt.setAttribute("fill", isTail ? "#0B1020" : "#FFFFFF");
+    } else if (isEaten) {
+      shape.setAttribute("fill", "#10172B");
+      shape.setAttribute("stroke", "#4B5E91");
+      shape.setAttribute("stroke-dasharray", "6 5");
+      txt.setAttribute("fill", "#8D9BB8");
+    } else {
+      shape.setAttribute("fill", segIdx === 2 || segIdx === 1 ? "#7B1D2E" : "#3A2C19");
+      shape.setAttribute("stroke", "#FFB81C");
+      shape.removeAttribute("stroke-dasharray");
+      txt.setAttribute("fill", "#F5F7FA");
+    }
+  }
+
+  document.getElementById("rem-val").textContent = st.rem + " / 100";
+  var bar = document.getElementById("rem-bar");
+  bar.style.transform = "scaleX(" + (st.rem / 100) + ")";
+  bar.style.background = isTail ? "#FFB81C" : "#FF5C6C";
+
+  document.getElementById("stat-bite").textContent = S.bites + " / 5";
+  document.getElementById("stat-now").textContent = st.curSeg ? (st.curSeg.bean + "점") : "0점";
+  document.getElementById("stat-part").textContent = st.curSeg ? st.curSeg.part : "먹기 전";
+  document.getElementById("stat-last2").textContent = st.last2 + "%";
+  document.getElementById("stat-last2-sub").textContent = isTail ? "꼬리파 (2.25배)" : "머리파 (급감)";
+
+  document.getElementById("hist-title").textContent = isTail
+    ? "꼬리부터 먹을 때 한 입별 팥 점수"
+    : "머리부터 먹을 때 한 입별 팥 점수";
+
+  var html = "";
+  for (var i = 0; i < 5; i++) {
+    var b = BITES[st.ord[i]];
+    var scale = b.bean / 35;
+    var active = i < S.bites;
+    var col = active ? (isTail ? "#FFB81C" : "#FF5C6C") : "#334166";
+    html +=
+      '<div class="s4-bcol">' +
+        '<div class="s4-bnum">' + b.bean + '</div>' +
+        '<div class="s4-btrack"><div class="s4-bfill" style="transform:scaleY(' + scale.toFixed(3) + ');background:' + col + ';"></div></div>' +
+        '<div class="s4-blab">' + (i + 1) + '입</div>' +
+      '</div>';
+  }
+  document.getElementById("hist-bars").innerHTML = html;
+
+  var verdict = document.getElementById("hist-verdict");
+  if (isTail) {
+    verdict.style.color = "#34D399";
+    verdict.textContent = S.bites >= 5
+      ? "완식! 끝까지 팥으로 채우고 마무리. 이게 정석이지."
+      : "뒤로 갈수록 팥이 차오른다! 마지막 2입에 45% 집중.";
+    B96.setChyron(S.bites >= 5 ? "끝까지 팥으로 마무리! 이게 정석이지." : "꼬리부터 먹으면 후반 2입에 팥 45%가 남아. 머리부터는 20%뿐이야.");
+  } else {
+    verdict.style.color = "#FF5C6C";
+    verdict.textContent = S.bites >= 5
+      ? "완식 결과: 마지막 한 입이 팥 5점짜리 빈 밀가루 꼬리!"
+      : "앞에서 팥 80%를 다 써 버려! 마지막 2입엔 20%만 남아.";
+    B96.setChyron(S.bites >= 5 ? "마지막 한 입이 팥 5점짜리 빈 밀가루야. 아쉽지 않냐?" : "머리부터 뜯으면 배에서 팥이 뒤로 밀려 옆구리 터질 위험까지 있어!");
+  }
+}
+
+document.getElementById("mode-tail").addEventListener("click", function () { S.mode = "tail"; S.bites = 0; render(); });
+document.getElementById("mode-head").addEventListener("click", function () { S.mode = "head"; S.bites = 0; render(); });
+document.getElementById("btn-bite").addEventListener("click", function () { if (S.bites < 5) { S.bites++; render(); } });
+document.getElementById("btn-bite-reset").addEventListener("click", function () { S.bites = 0; render(); });
+document.getElementById("fish-svg").addEventListener("click", function (e) {
+  var g = e.target.closest(".bite-seg");
+  if (!g) { return; }
+  var segIdx = Number(g.getAttribute("data-seg"));
+  var ord = orderIndices(S.mode);
+  S.bites = ord.indexOf(segIdx) + 1;
+  render();
+});
+
+B96.probe = function () {
+  var st = calcState();
+  return "mode=" + S.mode + ";bites=" + S.bites + ";rem=" + st.rem + ";last2=" + st.last2;
+};
+
+B96.zero = function () {
+  S.mode = "tail";
+  S.bites = 0;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>정할 것: 11월 채널 예산 재배분</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p6-top {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--np-rule);
+    padding-bottom: 4px;
+  }
+  .p6-cards {
+    height: 396px;
+    margin-top: 8px;
+    display: flex;
+    gap: 28px;
+  }
+  .plan-card {
+    width: 590px;
+    background: var(--np-surface);
+    border: 2px solid var(--np-rule);
+    padding: 10px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .plan-card.is-picked {
+    border-color: var(--np-rule-dark);
+    background: var(--np-hi);
+  }
+  .pc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--np-rule-dark);
+  }
+  .pc-title {
+    margin: 0;
+    font-family: var(--np-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--np-ink);
+  }
+  .pc-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--np-rule);
+  }
+  .pc-kpi {
+    display: flex;
+    flex-direction: column;
+  }
+  .pc-kpi-lbl {
+    font-size: 18px;
+    color: var(--np-ink2);
+  }
+  .pc-kpi-val {
+    font-family: var(--np-serif);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--np-ink);
+  }
+  .pc-tbl {
+    width: 100%;
+    table-layout: fixed;
+    margin: 2px 0;
+  }
+  .pc-tbl th, .pc-tbl td {
+    height: 32px;
+    padding: 0 6px;
+    font-size: 18px;
+    border-bottom: 1px solid var(--np-rule);
+    white-space: nowrap;
+  }
+  .pc-tbl th {
+    background: var(--np-tint);
+    font-weight: 700;
+    text-align: left;
+  }
+  .pc-tbl th.num, .pc-tbl td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .pc-caveat {
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--np-ink2);
+    margin: 4px 0 6px 0;
+  }
+  .pc-pick {
+    width: 100%;
+    height: 40px;
+  }
+  .p6-foot-bar {
+    height: 70px;
+    margin-top: 10px;
+    padding: 8px 18px;
+    background: var(--np-surface);
+    border: 2px solid var(--np-rule-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  #p6-status {
+    flex: 1 1 auto;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--np-ink);
+    line-height: 1.35;
+  }
+  .p6-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<main class="np-page" id="slide-root">
+  <header class="np-head">
+    <span class="np-orn"><span class="np-head-brand">다정식탁 월간 분석 정정판</span> · 2026년 11월 9일 월간 경영 회의</span>
+    <span class="np-orn np-num">정정보고 제2026-11호 · 6 / 7면</span>
+  </header>
+
+  <div class="np-title-wrap">
+    <h1 class="np-h1">11월 예산 4,000만 원을 다시 나누는 두 가지 안을 제안합니다</h1>
+    <span class="np-tag" id="p6-mode-tag">기본 가정</span>
+  </div>
+
+  <section class="np-body">
+    <div class="p6-top">
+      <span style="font-size:18px;color:var(--np-ink2);">총 예산 4,000만 원 고정 · 비교 기준: 10월 실적(신규 900명 · 평균 CPA 4.4만 원)</span>
+      <button type="button" class="np-btn" id="p6-stress">보수적 가정 (CPA +20%) 적용</button>
+    </div>
+
+    <div class="p6-cards">
+      <div class="plan-card" id="card-A"></div>
+      <div class="plan-card" id="card-B"></div>
+    </div>
+
+    <div class="p6-foot-bar">
+      <div id="p6-status"></div>
+      <div class="p6-actions">
+        <button type="button" class="np-btn" id="pick-hold">보류</button>
+        <button type="button" class="np-btn" id="p6-reset">처음으로</button>
+        <button type="button" class="np-btn is-primary" id="p6-to-7" data-goto="7">7장 회의록 →</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="np-foot">
+    <span>자료: 다정식탁 10월 채널 실적 기반 11월 예산 시나리오 (예상치는 가정 CPA에 종속)</span>
+    <span>선택한 안은 7장과 발표 파일에 남습니다</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { plan: "", stress: false };
+
+(function initSaved() {
+  var kept = PH.kept("decision", null);
+  if (kept && typeof kept === "object") {
+    if (kept.plan === "A" || kept.plan === "B" || kept.plan === "hold") { S.plan = kept.plan; }
+    S.stress = !!kept.stress;
+    D74.shSet("decision", { t: Date.now(), plan: S.plan, stress: S.stress });
+  }
+})();
+
+function saveDecision() {
+  var payload = { t: Date.now(), plan: S.plan, stress: S.stress };
+  if (!S.plan && !S.stress) {
+    PH.keep("decision", null);
+  } else {
+    PH.keep("decision", payload);
+  }
+  D74.shSet("decision", payload);
+}
+
+function renderCard(planKey) {
+  var p = D74.calcPlan(planKey, S.stress);
+  var picked = (S.plan === planKey);
+  var el = document.getElementById("card-" + planKey);
+  el.classList.toggle("is-picked", picked);
+
+  var rowsHtml = "";
+  for (var i = 0; i < p.rows.length; i++) {
+    var r = p.rows[i];
+    var diffTxt = (r.diff > 0 ? "+" : "") + D74.fmtNum(r.diff) + "만";
+    var dCls = r.diff > 0 ? "is-up" : (r.diff < 0 ? "is-down" : "");
+    rowsHtml += '<tr>' +
+      '<td>' + r.label + '</td>' +
+      '<td class="num">' + D74.fmtNum(r.b11) + '만</td>' +
+      '<td class="num ' + dCls + '">' + diffTxt + '</td>' +
+      '<td class="num">' + D74.fmt1(r.cpa) + '만</td>' +
+      '<td class="num"><strong>' + D74.fmtNum(r.expNew) + '명</strong></td>' +
+      '</tr>';
+  }
+
+  el.innerHTML =
+    '<div class="pc-head">' +
+      '<h2 class="pc-title">' + p.name + '</h2>' +
+      '<span class="np-tag ' + (picked ? "is-red" : "") + '">' + (picked ? "채택됨" : (planKey === "A" ? "추천·제휴 50%" : "추천·제휴 35%")) + '</span>' +
+    '</div>' +
+    '<div class="pc-kpis np-num">' +
+      '<div class="pc-kpi"><span class="pc-kpi-lbl">예상 신규</span><span class="pc-kpi-val is-up">' + D74.fmtNum(p.totalNew) + '명</span></div>' +
+      '<div class="pc-kpi"><span class="pc-kpi-lbl">예상 CPA</span><span class="pc-kpi-val">' + D74.fmt1(p.avgCpa) + '만 원</span></div>' +
+      '<div class="pc-kpi"><span class="pc-kpi-lbl">신규 재구매율</span><span class="pc-kpi-val">' + D74.fmt1(p.expRet) + '%</span></div>' +
+    '</div>' +
+    '<table class="pc-tbl">' +
+      '<colgroup><col style="width:138px"><col style="width:104px"><col style="width:104px"><col style="width:94px"><col style="width:110px"></colgroup>' +
+      '<thead><tr><th>채널</th><th class="num">11월 예산</th><th class="num">10월 대비</th><th class="num">가정 CPA</th><th class="num">예상 신규</th></tr></thead>' +
+      '<tbody>' + rowsHtml + '</tbody>' +
+    '</table>' +
+    '<div class="pc-caveat">' + (S.stress ? p.stressCaveat : p.caveat) + '</div>' +
+    '<button type="button" class="np-btn pc-pick ' + (picked ? "is-on" : "") + '" id="pick-' + planKey + '">' +
+      (picked ? ("안 " + planKey + " 채택됨 ✓") : ("안 " + planKey + " 채택")) +
+    '</button>';
+}
+
+function render() {
+  renderCard("A");
+  renderCard("B");
+
+  var stressBtn = document.getElementById("p6-stress");
+  stressBtn.classList.toggle("is-red", S.stress);
+  stressBtn.classList.toggle("is-on", S.stress);
+  stressBtn.textContent = S.stress ? "보수적 가정 (CPA +20%) 적용 중" : "보수적 가정 (CPA +20%) 적용";
+
+  var tag = document.getElementById("p6-mode-tag");
+  tag.textContent = S.stress ? "보수적 가정 (CPA +20%)" : "기본 가정";
+  tag.className = S.stress ? "np-tag is-red" : "np-tag";
+
+  document.getElementById("pick-hold").classList.toggle("is-on", S.plan === "hold");
+  document.getElementById("p6-reset").disabled = (!S.plan && !S.stress);
+
+  var st = document.getElementById("p6-status");
+  if (!S.plan) {
+    st.textContent = "현재 결정: 아직 선택하지 않았습니다. 회의에서 고른 안을 누르면 7장과 파일에 남습니다.";
+  } else if (S.plan === "hold") {
+    st.textContent = "현재 결정: [보류 · 1주 추가 검증 후 확정] (" + (S.stress ? "보수적 가정 검토" : "기본 가정 검토") + ")";
+  } else {
+    var chosen = D74.calcPlan(S.plan, S.stress);
+    st.textContent = "현재 결정: [" + chosen.name + "] 채택 (예상 신규 " + D74.fmtNum(chosen.totalNew) +
+      "명 · 평균 CPA " + D74.fmt1(chosen.avgCpa) + "만 원)";
+  }
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || !t.closest) { return; }
+  if (t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide") { return; }
+
+  if (t.closest("#pick-A")) { S.plan = "A"; saveDecision(); render(); return; }
+  if (t.closest("#pick-B")) { S.plan = "B"; saveDecision(); render(); return; }
+  if (t.closest("#pick-hold")) { S.plan = "hold"; saveDecision(); render(); return; }
+  if (t.closest("#p6-stress")) { S.stress = !S.stress; saveDecision(); render(); return; }
+  var rst = t.closest("#p6-reset");
+  if (rst && !rst.disabled) {
+    S.plan = "";
+    S.stress = false;
+    saveDecision();
+    render();
+  }
+});
+
+PH.onShow(render);
+
+D74.probe = function () {
+  var a = D74.calcPlan("A", S.stress);
+  var b = D74.calcPlan("B", S.stress);
+  return "plan=" + S.plan + ";stress=" + (S.stress ? 1 : 0) + ";aNew=" + a.totalNew + ";bNew=" + b.totalNew;
+};
+
+D74.zero = function () {
+  S.plan = "";
+  S.stress = false;
+  saveDecision();
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

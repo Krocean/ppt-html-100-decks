@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>그때, 어디에 썼나</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-stage {
+    display: flex;
+    gap: 24px;
+    height: 570px;
+  }
+  .s2-left {
+    width: 740px;
+    flex: 0 0 740px;
+    height: 570px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s2-bar {
+    height: 44px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s2-bar-tip {
+    font-size: 18px;
+    color: var(--rc-ink2);
+  }
+  #cat-receipt {
+    height: 518px;
+    padding: 16px 24px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .cat-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+  .cat-group {
+    border-bottom: 1px dotted var(--rc-rule);
+  }
+  .cat-group:last-child {
+    border-bottom: 0;
+  }
+  .cat-head {
+    width: 100%;
+    height: 52px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: var(--rc-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .cat-head:hover {
+    background: var(--rc-paper-alt);
+  }
+  .cat-head.is-open {
+    background: var(--rc-green-soft);
+  }
+  .cat-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 210px;
+    text-align: left;
+  }
+  .cat-chev {
+    display: inline-block;
+    width: 18px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rc-green);
+  }
+  .cat-name {
+    font-size: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .cat-head-mid {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 220px;
+  }
+  .cat-bar-track {
+    width: 120px;
+    height: 8px;
+    background: #DFDCD2;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .cat-bar-fill {
+    height: 100%;
+    background: #636864;
+  }
+  .cat-bar-fill.is-op {
+    background: var(--rc-green);
+  }
+  .cat-share {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rc-ink2);
+    font-variant-numeric: tabular-nums;
+    width: 64px;
+    text-align: right;
+  }
+  .cat-amt {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    width: 150px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .cat-body {
+    padding: 4px 12px 10px 34px;
+  }
+  .cat-sub-row {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--rc-ink);
+    border-bottom: 1px dotted #D2CEC2;
+  }
+  .cat-sub-row:last-of-type {
+    border-bottom: 0;
+  }
+  .cat-sub-amt {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .cat-rule-row {
+    margin-top: 6px;
+    height: 34px;
+    padding: 0 12px;
+    background: var(--rc-paper-alt);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rc-green);
+  }
+  .cat-total {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 2px solid var(--rc-rule-strong);
+    border-bottom: 3px double var(--rc-rule-strong);
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--rc-ink);
+  }
+
+  /* Right column */
+  .s2-right {
+    width: 436px;
+    flex: 0 0 436px;
+    height: 570px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #s2-units {
+    height: 290px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .u-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--rc-ink);
+    margin-bottom: 10px;
+  }
+  .u-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .u-row {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 4px;
+    border-left: 4px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--rc-ink);
+  }
+  .u-row.is-on {
+    background: var(--rc-green-soft);
+    border-left-color: var(--rc-green);
+    font-weight: 700;
+  }
+  .u-val {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .u-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px dotted var(--rc-rule);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rc-green);
+  }
+
+  #s2-note {
+    height: 262px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+  }
+  .n-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--rc-ink);
+    margin-bottom: 10px;
+  }
+  .n-body {
+    font-size: 18px;
+    color: var(--rc-ink);
+    line-height: 1.55;
+    flex: 1 1 auto;
+  }
+  .n-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="rc-page" id="slide-root">
+  <header class="rc-head">
+    <div class="rc-head-left">
+      <p class="rc-eyebrow">02 · 그때 — 항목별 지출 영수증</p>
+      <h1 class="rc-title">쓴 돈 486만 원 가운데 69.1%가 모임 운영에 쓰였습니다</h1>
+    </div>
+    <div class="rc-head-right">
+      <span class="rc-club-tag">새벽깃 배드민턴 · 2026.12.05</span>
+    </div>
+  </header>
+
+  <main class="rc-stage s2-stage">
+    <section class="s2-left">
+      <div class="s2-bar">
+        <span class="s2-bar-tip">영수증 줄을 누르면 세부 내역이 펼쳐집니다.</span>
+        <button type="button" id="collapse-all" class="rc-btn rc-btn-ghost rc-btn-sm">모두 접기</button>
+      </div>
+      <div class="rc-slip" id="cat-receipt">
+        <div class="cat-list" id="cat-list"></div>
+        <div class="cat-total">
+          <span>지출 합계 (4개 항목 · 12건)</span>
+          <span class="rc-num">4,860,000원</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="s2-right">
+      <div class="rc-card" id="s2-units" data-zoom>
+        <p class="u-title">개인 영수증 계산 단가</p>
+        <div class="u-list" id="u-list"></div>
+        <p class="u-foot">정기 모임 1회 출석당 기본 7,000원</p>
+      </div>
+
+      <div class="rc-card" id="s2-note">
+        <p class="n-title" id="n-title"></p>
+        <p class="n-body" id="n-body"></p>
+        <div class="n-actions">
+          <button type="button" data-next class="rc-btn rc-btn-sm">3장 · 한 사람의 영수증 →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rc-foot">
+    <span class="rc-foot-guide">오른쪽 단가표를 누르면 크게 볼 수 있습니다. · 대관료와 셔틀콕이 출석 비례 지출입니다.</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { open: "court" };
+
+var SHARE_W = { court: 39.5, shuttle: 29.6, dinner: 19.8, match: 11.1 };
+
+function render() {
+  var listEl = document.getElementById("cat-list");
+  var cats = R98.DATA.categories;
+  var html = "";
+  for (var i = 0; i < cats.length; i++) {
+    var c = cats[i];
+    var isOpen = S.open === c.id;
+    html += '<div class="cat-group">';
+    html += '<button type="button" class="cat-head' + (isOpen ? ' is-open' : '') + '" data-cat="' + c.id + '" aria-expanded="' + String(isOpen) + '" data-clip-check>';
+    html += '<span class="cat-head-left"><span class="cat-chev">' + (isOpen ? '▾' : '▸') + '</span><span class="cat-name">' + c.name + '</span></span>';
+    html += '<span class="cat-head-mid"><span class="cat-bar-track"><span class="cat-bar-fill' + (c.operating ? ' is-op' : '') + '" style="display:block;width:' + SHARE_W[c.id] + '%"></span></span><span class="cat-share">' + c.share + '</span></span>';
+    html += '<span class="cat-amt">' + R98.won(c.total) + '</span>';
+    html += '</button>';
+    if (isOpen) {
+      html += '<div class="cat-body">';
+      for (var j = 0; j < c.items.length; j++) {
+        var it = c.items[j];
+        html += '<div class="cat-sub-row" data-clip-check><span>' + it.label + '</span><span class="cat-sub-amt">' + R98.won(it.amount) + '</span></div>';
+      }
+      html += '<div class="cat-rule-row" data-clip-check>' + c.ruleLine + '</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+  listEl.innerHTML = html;
+
+  var uHtml = "";
+  for (var k = 0; k < cats.length; k++) {
+    var u = cats[k];
+    uHtml += '<div class="u-row' + (S.open === u.id ? ' is-on' : '') + '" data-clip-check>' +
+      '<span>' + u.name + '</span><span class="u-val">' + u.unitLabel + '</span></div>';
+  }
+  document.getElementById("u-list").innerHTML = uHtml;
+
+  var active = null;
+  for (var a = 0; a < cats.length; a++) {
+    if (cats[a].id === S.open) { active = cats[a]; break; }
+  }
+  if (active) {
+    document.getElementById("n-title").textContent = active.noteTitle;
+    document.getElementById("n-body").textContent = active.noteBody;
+  } else {
+    document.getElementById("n-title").textContent = "전체 지출 요약 · 4,860,000원";
+    document.getElementById("n-body").textContent = "대관료와 셔틀콕 3,360,000원(69.1%)은 모임 출석에 비례하고, 회식·대회 1,500,000원(30.9%)은 참여자에게 쓰였습니다.";
+  }
+
+  document.getElementById("collapse-all").disabled = (S.open === "");
+}
+
+document.getElementById("cat-list").addEventListener("click", function (e) {
+  var btn = e.target.closest("button.cat-head[data-cat]");
+  if (!btn) { return; }
+  var id = btn.getAttribute("data-cat");
+  S.open = (S.open === id) ? "" : id;
+  render();
+});
+
+document.getElementById("collapse-all").addEventListener("click", function () {
+  S.open = "";
+  render();
+});
+
+R98.probe = function () {
+  return "open=" + (S.open || "none") + ";rows=" + document.querySelectorAll(".cat-sub-row").length +
+    ";sum=4860000 err=" + window.__ihErr.length;
+};
+
+R98.zero = function () {
+  S.open = "court";
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>판정: 두 투표와 첫 0.5초 되감기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-wrap {
+    width: 1280px;
+    height: 628px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 상단 판정 띠 (68px) */
+  .s4-verdict {
+    flex: 0 0 68px;
+    height: 68px;
+    background: var(--b-ink);
+    color: var(--b-white);
+    border-bottom: 3px solid var(--b-ink);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .s4-v-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .s4-v-tag {
+    flex: 0 0 auto;
+    background: var(--b-yellow);
+    color: var(--b-ink);
+    font-size: 19px;
+    font-weight: 900;
+    padding: 4px 12px;
+    white-space: nowrap;
+  }
+
+  .s4-v-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--b-white);
+    white-space: nowrap;
+  }
+
+  .s4-sample-btn {
+    flex: 0 0 auto;
+    height: 40px;
+    background: #1A1A1A;
+    color: var(--b-white);
+    border: 2px solid var(--b-white);
+    font-size: 18px;
+    font-weight: 700;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+
+  .s4-sample-btn.is-on {
+    background: var(--b-yellow);
+    color: var(--b-ink);
+    border-color: var(--b-yellow);
+  }
+
+  /* 중단 두 투표 비교 (218px) */
+  .s4-bars {
+    flex: 0 0 218px;
+    height: 218px;
+    border-bottom: 3px solid var(--b-ink);
+    display: flex;
+  }
+
+  .s4-panel {
+    flex: 1;
+    width: 640px;
+    padding: 16px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .s4-p1 {
+    background: var(--b-white);
+    border-right: 4px solid var(--b-ink);
+  }
+
+  .s4-p2 {
+    background: var(--b-soft);
+  }
+
+  .s4-p-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .s4-p-name {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--b-ink);
+  }
+
+  .s4-p-tot {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-muted);
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 42px;
+  }
+
+  .bar-lbl {
+    flex: 0 0 54px;
+    font-size: 20px;
+    font-weight: 900;
+  }
+
+  .bar-lbl-a { color: var(--b-blue); }
+  .bar-lbl-b { color: var(--b-red); }
+
+  .bar-track {
+    flex: 1;
+    height: 32px;
+    background: var(--b-concrete);
+    border: 2px solid var(--b-ink);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .bar-fill-a { background: var(--b-blue); }
+  .bar-fill-b { background: var(--b-red); }
+
+  .bar-txt {
+    flex: 0 0 132px;
+    text-align: right;
+    font-size: 20px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .bar-delta {
+    flex: 0 0 98px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    border: 2px solid var(--b-ink);
+    background: var(--b-white);
+    color: var(--b-ink);
+  }
+
+  .bar-delta.is-up {
+    background: var(--b-yellow);
+    color: var(--b-ink);
+  }
+
+  .bar-delta.is-down {
+    background: var(--b-dis-bg);
+    color: var(--b-dis-ink);
+  }
+
+  .s4-p-note {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--b-muted);
+  }
+
+  /* 하단 0.5초 슬로모션 해부 (342px) */
+  .s4-replay {
+    flex: 0 0 342px;
+    height: 342px;
+    background: var(--b-concrete);
+    padding: 14px 28px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s4-r-ctrl {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .s4-r-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--b-ink);
+    margin-right: 6px;
+    white-space: nowrap;
+  }
+
+  .stop {
+    height: 42px;
+    padding: 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--b-white);
+    color: var(--b-ink);
+    border: 3px solid var(--b-ink);
+  }
+
+  .stop.is-on {
+    background: var(--b-ink);
+    color: var(--b-yellow);
+    font-weight: 900;
+  }
+
+  .s4-play-btn {
+    height: 42px;
+    padding: 0 16px;
+    font-size: 18px;
+    margin-left: 6px;
+  }
+
+  .s4-clock {
+    margin-left: auto;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--b-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .s4-cards {
+    margin-top: 12px;
+    height: 254px;
+    display: flex;
+    gap: 28px;
+  }
+
+  .s4-card {
+    flex: 1;
+    background: var(--b-white);
+    border: 3px solid var(--b-ink);
+    padding: 14px 16px;
+    display: flex;
+    gap: 16px;
+  }
+
+  .mini-phone {
+    flex: 0 0 184px;
+    width: 184px;
+    height: 220px;
+    border: 3px solid var(--b-ink);
+    background: #1C1C1C;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mini-eyeline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 107px;
+    border-bottom: 2px dashed rgba(255, 230, 0, 0.85);
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .mini-eye-tag {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    background: var(--b-yellow);
+    color: var(--b-ink);
+    font-size: 12px;
+    font-weight: 900;
+    padding: 1px 6px;
+  }
+
+  .mini-slide {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 340px;
+    height: 316px;
+    transform-origin: top left;
+  }
+
+  .diag-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .diag-head {
+    margin-top: 8px;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--b-ink);
+    line-height: 1.25;
+  }
+
+  .diag-body {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 500;
+    color: #222222;
+    line-height: 1.42;
+  }
+
+  .diag-flags {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+  }
+
+  .flag-pill {
+    padding: 4px 10px;
+    font-size: 18px;
+    font-weight: 900;
+    border: 2px solid var(--b-ink);
+  }
+
+  .flag-pill.is-yes {
+    background: var(--b-yellow);
+    color: var(--b-ink);
+  }
+
+  .flag-pill.is-no {
+    background: var(--b-dis-bg);
+    color: var(--b-dis-ink);
+    border-color: var(--b-dis-line);
+  }
+</style>
+</head>
+<body>
+<div id="deck-root" class="d-wrap">
+  <header id="d-top" class="d-top"></header>
+  <main class="d-stage">
+    <div class="s4-wrap">
+      <div class="s4-verdict">
+        <div class="s4-v-left">
+          <span id="verdict-tag" class="s4-v-tag">투표 대기</span>
+          <h1 id="verdict-title" class="s4-v-title">2장과 3장의 투표를 마치면 두 결과가 나란히 뜹니다</h1>
+        </div>
+        <button type="button" id="sample-toggle" class="s4-sample-btn">예시 표 보기</button>
+      </div>
+
+      <section class="s4-bars" aria-label="1차와 2차 투표 비교">
+        <div class="s4-panel s4-p1">
+          <div class="s4-p-top">
+            <span class="s4-p-name">1차 · 회의실의 눈 (정지 화면)</span>
+            <span id="r1-total" class="s4-p-tot">총 0표</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-lbl bar-lbl-a">A안</span>
+            <div class="bar-track"><div id="r1-a-bar" class="bar-fill bar-fill-a"></div></div>
+            <span id="r1-a-txt" class="bar-txt">0표 · 0%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-lbl bar-lbl-b">B안</span>
+            <div class="bar-track"><div id="r1-b-bar" class="bar-fill bar-fill-b"></div></div>
+            <span id="r1-b-txt" class="bar-txt">0표 · 0%</span>
+          </div>
+          <div id="r1-note" class="s4-p-note">2장에서 1차 투표를 입력하면 여기에 뜹니다</div>
+        </div>
+
+        <div class="s4-panel s4-p2">
+          <div class="s4-p-top">
+            <span id="r2-title" class="s4-p-name">2차 · 피드의 눈 (1.7초 시험)</span>
+            <span id="r2-total" class="s4-p-tot">총 0표</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-lbl bar-lbl-a">A안</span>
+            <div class="bar-track"><div id="r2-a-bar" class="bar-fill bar-fill-a"></div></div>
+            <span id="r2-a-txt" class="bar-txt">0표 · 0%</span>
+            <span id="r2-a-delta" class="bar-delta">—</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-lbl bar-lbl-b">B안</span>
+            <div class="bar-track"><div id="r2-b-bar" class="bar-fill bar-fill-b"></div></div>
+            <span id="r2-b-txt" class="bar-txt">0표 · 0%</span>
+            <span id="r2-b-delta" class="bar-delta">—</span>
+          </div>
+          <div id="r2-note" class="s4-p-note">3장에서 2차 투표를 입력하면 여기에 뜹니다</div>
+        </div>
+      </section>
+
+      <section class="s4-replay" aria-label="0.5초 슬로모션 해부">
+        <div class="s4-r-ctrl">
+          <span class="s4-r-title">피드 0.25배속 해부</span>
+          <button type="button" class="stop" data-stop="0">0.0초 진입</button>
+          <button type="button" class="stop is-on" data-stop="1">0.5초 첫 시선</button>
+          <button type="button" class="stop" data-stop="2">1.0초 인지</button>
+          <button type="button" class="stop" data-stop="3">1.7초 이탈</button>
+          <button type="button" id="slow-play" class="b-btn-main s4-play-btn">0.25배속 재생</button>
+          <span id="slow-clock" class="s4-clock">0.50s / 1.70s</span>
+        </div>
+
+        <div class="s4-cards">
+          <div class="s4-card">
+            <div class="mini-phone is-deco">
+              <div class="mini-eyeline"><span class="mini-eye-tag">첫 시선</span></div>
+              <div id="mini-a-card" class="mini-slide"></div>
+            </div>
+            <div class="diag-col">
+              <div>
+                <span id="diag-a-badge" class="b-tag-a">A안 · 0.5초 첫 시선</span>
+                <div id="diag-a-head" class="diag-head"></div>
+                <p id="diag-a-body" class="diag-body"></p>
+              </div>
+              <div id="diag-a-flags" class="diag-flags"></div>
+            </div>
+          </div>
+
+          <div class="s4-card">
+            <div class="mini-phone is-deco">
+              <div class="mini-eyeline"><span class="mini-eye-tag">첫 시선</span></div>
+              <div id="mini-b-card" class="mini-slide"></div>
+            </div>
+            <div class="diag-col">
+              <div>
+                <span id="diag-b-badge" class="b-tag-b">B안 · 0.5초 첫 시선</span>
+                <div id="diag-b-head" class="diag-head"></div>
+                <p id="diag-b-body" class="diag-body"></p>
+              </div>
+              <div id="diag-b-flags" class="diag-flags"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="d-foot">
+    <span>이 덱의 브랜드·대행사·시안·숫자·게시물은 지어낸 예시입니다.</span>
+    <span class="d-page-num">04 / 05</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D29.renderHeader(4);
+
+document.getElementById("mini-a-card").innerHTML = D29.verticalAdHtml("A", true);
+document.getElementById("mini-b-card").innerHTML = D29.verticalAdHtml("B", true);
+
+var S = {
+  v1: D29.emptyV1(),
+  v2: D29.emptyV2(),
+  sample: false,
+  stop: 1,
+  t: 0.5,
+  playing: false
+};
+
+var STOP_TIMES = [0.0, 0.5, 1.0, 1.7];
+var STOP_Y = [162, 106, 56, -52];
+
+function miniYFromTime(t) {
+  var x = Math.max(0, Math.min(1.7, t));
+  for (var i = 0; i < STOP_TIMES.length - 1; i++) {
+    if (x <= STOP_TIMES[i + 1]) {
+      var u = (x - STOP_TIMES[i]) / (STOP_TIMES[i + 1] - STOP_TIMES[i]);
+      return STOP_Y[i] + (STOP_Y[i + 1] - STOP_Y[i]) * u;
+    }
+  }
+  return STOP_Y[STOP_Y.length - 1];
+}
+
+function loadVotes() {
+  var sh1 = D29.shGet("v1", null);
+  var sh2 = D29.shGet("v2", null);
+  S.v1 = sh1 ? D29.normV1(sh1) : D29.emptyV1();
+  S.v2 = sh2 ? D29.normV2(sh2) : D29.emptyV2();
+  if (S.v1.a + S.v1.b + S.v1.skip > 0 || S.v2.a + S.v2.b + S.v2.none > 0) {
+    S.sample = false;
+  }
+}
+
+function activeVotes() {
+  if (S.sample) {
+    return {
+      v1: { a: 3, b: 1, skip: 0, locked: true, t: 1 },
+      v2: { a: 1, b: 3, none: 0, locked: true, secPerPost: 1.7, t: 1 }
+    };
+  }
+  return { v1: S.v1, v2: S.v2 };
+}
+
+function stopIndexFromTime(t) {
+  if (t < 0.25) { return 0; }
+  if (t < 0.75) { return 1; }
+  if (t < 1.35) { return 2; }
+  return 3;
+}
+
+function flagsHtml(arr) {
+  var names = ["브랜드", "속성", "제품"];
+  var out = "";
+  for (var i = 0; i < 3; i++) {
+    out += '<span class="flag-pill ' + (arr[i] ? 'is-yes' : 'is-no') + '">' + names[i] + ' ' + (arr[i] ? 'O' : 'X') + '</span>';
+  }
+  return out;
+}
+
+function renderReplay() {
+  var idx = stopIndexFromTime(S.t);
+  S.stop = idx;
+  var st = D29.DATA.stops[idx];
+
+  var btns = document.querySelectorAll(".stop");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].className = i === idx ? "stop is-on" : "stop";
+  }
+
+  document.getElementById("slow-clock").textContent = S.t.toFixed(2) + "s / 1.70s";
+  document.getElementById("slow-play").textContent = S.playing ? "멈춤" : "0.25배속 재생";
+
+  // 0.00s -> y=+162px (상단 여백만 진입), 0.50s -> +106px, 1.00s -> +56px, 1.70s -> -52px (상단 이탈)
+  var y = miniYFromTime(S.t);
+  var tf = "translate3d(0," + y.toFixed(1) + "px,0) scale(0.5235)";
+  document.getElementById("mini-a-card").style.transform = tf;
+  document.getElementById("mini-b-card").style.transform = tf;
+
+  document.getElementById("diag-a-badge").textContent = "A안 · " + st.label;
+  document.getElementById("diag-a-head").textContent = st.a.head;
+  document.getElementById("diag-a-body").textContent = st.a.body;
+  document.getElementById("diag-a-flags").innerHTML = flagsHtml(st.a.flags);
+
+  document.getElementById("diag-b-badge").textContent = "B안 · " + st.label;
+  document.getElementById("diag-b-head").textContent = st.b.head;
+  document.getElementById("diag-b-body").textContent = st.b.body;
+  document.getElementById("diag-b-flags").innerHTML = flagsHtml(st.b.flags);
+}
+
+function render() {
+  var av = activeVotes();
+  var j = D29.judge(av.v1, av.v2);
+
+  document.getElementById("verdict-tag").textContent = S.sample ? "예시 · 뒤집힘" : j.tag;
+  document.getElementById("verdict-title").textContent = j.title;
+
+  var sBtn = document.getElementById("sample-toggle");
+  sBtn.textContent = S.sample ? "실제 표 보기" : "예시 표 보기";
+  sBtn.className = S.sample ? "s4-sample-btn is-on" : "s4-sample-btn";
+
+  document.getElementById("r1-total").textContent =
+    j.c1.total > 0 ? ("총 " + j.c1.total + "표 · " + (j.c1.win === "A" ? "우세 A안" : (j.c1.win === "B" ? "우세 B안" : "동률/보류"))) : "총 0표 · 미투표";
+  document.getElementById("r1-a-bar").style.transform = "scaleX(" + (j.c1.pctA / 100).toFixed(3) + ")";
+  document.getElementById("r1-b-bar").style.transform = "scaleX(" + (j.c1.pctB / 100).toFixed(3) + ")";
+  document.getElementById("r1-a-txt").textContent = j.c1.a + "표 · " + j.c1.pctA + "%";
+  document.getElementById("r1-b-txt").textContent = j.c1.b + "표 · " + j.c1.pctB + "%";
+  document.getElementById("r1-note").textContent =
+    j.c1.total > 0 ? ("보류 " + j.c1.skip + "표 · 120인치 정지 화면 기준") : "2장에서 1차 투표를 입력하면 여기에 뜹니다";
+
+  document.getElementById("r2-title").textContent = "2차 · 피드의 눈 (" + j.c2.secPerPost + "초 시험)";
+  document.getElementById("r2-total").textContent =
+    j.c2.total > 0 ? ("총 " + j.c2.total + "표 · " + (j.c2.win === "A" ? "우세 A안" : (j.c2.win === "B" ? "우세 B안" : (j.c2.win === "none" ? "미기억 최다" : "동률")))) : "총 0표 · 미투표";
+  document.getElementById("r2-a-bar").style.transform = "scaleX(" + (j.c2.pctA / 100).toFixed(3) + ")";
+  document.getElementById("r2-b-bar").style.transform = "scaleX(" + (j.c2.pctB / 100).toFixed(3) + ")";
+  document.getElementById("r2-a-txt").textContent = j.c2.a + "표 · " + j.c2.pctA + "%";
+  document.getElementById("r2-b-txt").textContent = j.c2.b + "표 · " + j.c2.pctB + "%";
+
+  var dAEl = document.getElementById("r2-a-delta");
+  var dBEl = document.getElementById("r2-b-delta");
+  dAEl.textContent = j.dAText;
+  dBEl.textContent = j.dBText;
+  dAEl.className = "bar-delta" + (j.c1.total > 0 && j.c2.total > 0 ? (j.dA > 0 ? " is-up" : (j.dA < 0 ? " is-down" : "")) : "");
+  dBEl.className = "bar-delta" + (j.c1.total > 0 && j.c2.total > 0 ? (j.dB > 0 ? " is-up" : (j.dB < 0 ? " is-down" : "")) : "");
+
+  document.getElementById("r2-note").textContent =
+    j.c2.total > 0 ? ("둘 다 기억 안 남 " + j.c2.none + "표 (" + j.c2.pctN + "%) · " + j.c2.secPerPost + "초 시험 기준") : "3장에서 2차 투표를 입력하면 여기에 뜹니다";
+
+  renderReplay();
+}
+
+var stopBtns = document.querySelectorAll(".stop");
+for (var i = 0; i < stopBtns.length; i++) {
+  stopBtns[i].addEventListener("click", function () {
+    var k = Number(this.getAttribute("data-stop"));
+    S.playing = false;
+    S.stop = k;
+    S.t = STOP_TIMES[k];
+    renderReplay();
+  });
+}
+
+document.getElementById("slow-play").addEventListener("click", function () {
+  if (S.playing) {
+    S.playing = false;
+  } else {
+    if (S.t >= 1.7) { S.t = 0.0; }
+    S.playing = true;
+  }
+  renderReplay();
+});
+
+document.getElementById("sample-toggle").addEventListener("click", function () {
+  S.sample = !S.sample;
+  render();
+});
+
+PH.loop(function (t, dt) {
+  if (!S.playing) { return; }
+  S.t += (dt / 1000) * 0.25;
+  if (S.t >= 1.7) {
+    S.t = 1.7;
+    S.playing = false;
+  }
+  renderReplay();
+});
+
+PH.onShow(function () {
+  loadVotes();
+  render();
+});
+
+PH.onHide(function () {
+  S.playing = false;
+  renderReplay();
+});
+
+D29.injectVotes = function (v1, v2) {
+  S.v1 = D29.normV1(v1);
+  S.v2 = D29.normV2(v2);
+  S.sample = false;
+  render();
+};
+
+D29.zero = function () {
+  S.v1 = D29.emptyV1();
+  S.v2 = D29.emptyV2();
+  S.sample = false;
+  S.stop = 1;
+  S.t = 0.5;
+  S.playing = false;
+  render();
+};
+
+D29.probe = function () {
+  var av = activeVotes();
+  var j = D29.judge(av.v1, av.v2);
+  return "verdict=" + j.code + ";stop=" + S.stop + ";rec=" + j.rec;
+};
+
+loadVotes();
+render();
+</script>
+</body>
+</html>

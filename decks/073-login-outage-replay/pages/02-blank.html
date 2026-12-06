@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>그날 밤</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #title {
+    position: absolute; left: 24px; top: 12px; height: 52px; line-height: 52px;
+    font-size: 26px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap;
+  }
+  #reset {
+    position: absolute; left: 500px; top: 20px; height: 36px; min-width: 132px;
+    font-size: 18px; font-weight: 600;
+  }
+  #status {
+    position: absolute; right: 160px; top: 20px; height: 36px; line-height: 34px;
+    padding: 0 14px; font-size: 18px; font-weight: 600;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    white-space: nowrap;
+  }
+  #clock {
+    position: absolute; right: 24px; top: 12px; width: 124px; height: 52px; line-height: 52px;
+    text-align: right; font-size: 40px; font-weight: 700; color: var(--ink);
+  }
+
+  .tile {
+    position: absolute; top: 72px; width: 272px; height: 142px; padding: 12px 13px;
+  }
+  #tA { left: 24px; }
+  #tB { left: 308px; }
+  #tC { left: 592px; }
+  .tile.is-off { border-style: dashed; }
+  .tile .tile-off { display: none; }
+  .tile.is-off .tile-on { display: none; }
+  .tile.is-off .tile-off {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100%; text-align: center; font-size: 18px; line-height: 26px; color: var(--ink2);
+  }
+  .tt { font-size: 18px; color: var(--ink2); height: 24px; line-height: 24px; white-space: nowrap; }
+  .valrow {
+    display: flex; align-items: baseline; justify-content: space-between;
+    height: 38px; margin-top: 2px;
+  }
+  .valrow .v { font-size: 30px; font-weight: 700; line-height: 36px; white-space: nowrap; }
+  .valrow .sub { font-size: 18px; color: var(--ink2); white-space: nowrap; }
+  .chart {
+    position: relative; width: 244px; height: 52px; margin-top: 2px; overflow: hidden;
+  }
+  .chart svg { display: block; }
+  .cover {
+    position: absolute; left: 0; top: 0; width: 244px; height: 52px;
+    border-left: 2px solid var(--ink); pointer-events: none;
+    transition: transform .12s linear;
+  }
+
+  .strip {
+    position: absolute; left: 24px; width: 840px; height: 185px; padding: 6px 14px;
+  }
+  #log { top: 224px; }
+  #chat { top: 419px; }
+  .striph {
+    height: 30px; line-height: 28px; font-size: 18px; font-weight: 600; color: var(--ink2);
+    white-space: nowrap;
+  }
+  .rows { display: flex; flex-direction: column; }
+  .row {
+    display: grid; align-items: center; height: 28px; line-height: 28px;
+    padding-left: 8px; border-left: 3px solid transparent; font-size: 18px;
+  }
+  #logrows .row { grid-template-columns: 86px 68px 142px 1fr; column-gap: 8px; }
+  #chatrows .row { grid-template-columns: 56px 84px 1fr; column-gap: 8px; }
+  .row.is-new {
+    background: var(--panel2); border-left-color: var(--info); border-radius: 0 4px 4px 0;
+  }
+  .row.is-void { visibility: hidden; }
+  .row > span { min-width: 0; white-space: nowrap; overflow: hidden; }
+  .cell-dim { color: var(--ink2); }
+  .cell-lv { font-weight: 600; }
+  .cell-lv.lv-info-txt { color: var(--ink2); font-weight: 400; }
+  .cell-msg { color: var(--ink); }
+  .msg-in { display: inline-block; white-space: nowrap; }
+  .tag { display: none; }
+  .tag.old { display: inline; margin-left: 10px; color: var(--warn); font-weight: 600; }
+
+  #panel {
+    position: absolute; left: 880px; top: 72px; width: 376px; height: 532px;
+    padding: 14px 16px; overflow: hidden;
+  }
+  #prep, #step, #endp { display: none; }
+  body[data-mode="pre"] #prep { display: block; }
+  body[data-mode="ask"] #step, body[data-mode="seen"] #step { display: block; }
+  body[data-mode="end"] #endp { display: block; }
+
+  .prep-h { margin-top: 36px; font-size: 20px; font-weight: 600; line-height: 28px; color: var(--ink); }
+  .prep-b { margin-top: 16px; font-size: 20px; line-height: 30px; color: var(--ink2); }
+
+  #pk { height: 24px; line-height: 24px; font-size: 18px; color: var(--ink2); white-space: nowrap; }
+  #pq {
+    margin-top: 8px; height: 60px; font-size: 22px; font-weight: 700; line-height: 30px;
+    letter-spacing: -0.02em; color: var(--ink);
+  }
+  body[data-mode="seen"] #pq,
+  body[data-mode="seen"] #psum,
+  body[data-mode="seen"] #open { display: none; }
+  body[data-mode="ask"] #same,
+  body[data-mode="ask"] #did { display: none; }
+
+  #opts { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+  body[data-mode="seen"] #opts { margin-top: 12px; gap: 10px; }
+  .opt-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    min-height: 24px; letter-spacing: -0.02em;
+  }
+  .opt-lbl { font-size: 18px; line-height: 24px; color: var(--ink); white-space: nowrap; }
+  body[data-mode="seen"] .opt.is-act .opt-lbl { font-weight: 700; }
+  .opt-tag {
+    display: none; background: var(--ink); color: #0D1117;
+    font-size: 18px; font-weight: 600; line-height: 22px; padding: 1px 7px;
+    border-radius: 4px; white-space: nowrap; flex: 0 0 auto;
+  }
+  body[data-mode="seen"] .opt.is-act .opt-tag { display: inline-block; }
+
+  .opt-ctrl { display: flex; align-items: center; gap: 6px; margin-top: 6px; height: 34px; }
+  body[data-mode="seen"] .opt-ctrl { display: none; }
+  .vbtn {
+    width: 34px; height: 34px; padding: 0; flex: 0 0 34px;
+    font-size: 20px; font-weight: 700; text-align: center;
+  }
+  .vtrack {
+    flex: 1 1 auto; height: 34px; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 6px; overflow: hidden; cursor: pointer;
+  }
+  .vbar {
+    width: 100%; height: 100%; background: var(--bar);
+    transform-origin: left center; transform: scaleX(0);
+    transition: transform .18s ease-out; pointer-events: none;
+  }
+  .n {
+    width: 40px; flex: 0 0 40px; text-align: right;
+    font-size: 20px; font-weight: 700; line-height: 34px; color: var(--ink);
+  }
+
+  .opt-seen { display: none; align-items: center; gap: 10px; margin-top: 5px; height: 24px; }
+  body[data-mode="seen"] .opt-seen { display: flex; }
+  .sbar-track {
+    flex: 1 1 auto; height: 14px; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+  }
+  .sbar {
+    width: 100%; height: 100%; background: var(--bar);
+    transform-origin: left center; transform: scaleX(0);
+    transition: transform .18s ease-out;
+  }
+  body[data-mode="seen"] .opt.is-act .sbar { background: var(--ink); }
+  .sn {
+    width: 40px; flex: 0 0 40px; text-align: right;
+    font-size: 20px; font-weight: 700; line-height: 24px; color: var(--ink);
+  }
+
+  #psum {
+    margin-top: 12px; height: 24px; line-height: 24px;
+    font-size: 18px; color: var(--ink2); white-space: nowrap;
+  }
+  #open, #to3 {
+    position: absolute; left: 16px; right: 16px; bottom: 14px; height: 48px;
+    font-size: 18px; font-weight: 700;
+  }
+  #same {
+    margin-top: 14px; font-size: 20px; font-weight: 700; line-height: 28px; color: var(--ink);
+  }
+  #did {
+    margin-top: 10px; padding: 10px 14px; background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 6px;
+  }
+  .did-h, .ec-h { font-size: 18px; line-height: 24px; color: var(--ink2); }
+  .did-b, .ec-b {
+    margin-top: 4px; font-size: 18px; font-weight: 600; line-height: 26px; color: var(--ink);
+  }
+
+  #eh { font-size: 22px; font-weight: 700; line-height: 30px; color: var(--ink); }
+  #erows { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .er-top { font-size: 18px; font-weight: 600; line-height: 24px; color: var(--ink); white-space: nowrap; }
+  .er-sub { font-size: 18px; line-height: 24px; color: var(--ink2); white-space: nowrap; }
+  #ecause {
+    margin-top: 12px; padding: 10px 14px; background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 6px;
+  }
+
+  #tl { position: absolute; left: 0; top: 612px; width: 1280px; height: 100px; }
+  #minus, #plus {
+    position: absolute; top: 22px; width: 86px; height: 44px; padding: 0;
+    font-size: 18px; font-weight: 600; text-align: center;
+  }
+  #minus { left: 24px; }
+  #plus { left: 1170px; }
+  .dp-line {
+    position: absolute; top: 24px; width: 1px; height: 30px;
+    background: var(--ink2); pointer-events: none;
+  }
+  .dp-btn {
+    position: absolute; top: 0; height: 24px; line-height: 24px;
+    padding: 0 4px; background: transparent; border: 0; border-radius: 4px;
+    font-size: 18px; font-weight: 400; color: var(--ink2);
+  }
+  .dp-btn.is-open { font-weight: 600; color: var(--ink); }
+  #dp0 { right: 1001px; text-align: right; }
+  #dp1 { left: 372px; }
+  #dp2 { left: 661px; }
+  #dp3 { left: 950px; }
+
+  #scrub {
+    position: absolute; left: 115px; top: 24px; width: 1050px; height: 40px;
+    touch-action: none; cursor: pointer; z-index: 2;
+  }
+  #track {
+    position: absolute; left: 130px; top: 38px; width: 1020px; height: 12px;
+    background: var(--panel2); border-radius: 6px; overflow: hidden; pointer-events: none;
+  }
+  #outage {
+    position: absolute; left: 0; top: 0; width: 1020px; height: 12px;
+    background: var(--bad); transform-origin: left center;
+    transition: transform .12s linear;
+  }
+  #lock {
+    position: absolute; left: 0; top: 0; width: 1020px; height: 12px;
+    transform-origin: right center; transition: transform .12s linear;
+  }
+  #knob {
+    position: absolute; left: 115px; top: 29px; width: 30px; height: 30px;
+    border-radius: 50%; background: var(--info); border: 2px solid var(--bg);
+    pointer-events: none; z-index: 3; transition: transform .12s linear;
+  }
+  #knob.is-drag { transition: none; }
+  body.is-jump .cover, body.is-jump #knob, body.is-jump #outage, body.is-jump #lock, body.is-jump .vbar, body.is-jump .sbar,
+  body.is-drag .cover, body.is-drag #knob, body.is-drag #outage, body.is-drag #lock {
+    transition: none !important;
+  }
+  .tick {
+    position: absolute; top: 64px; width: 60px; font-size: 18px; line-height: 22px;
+    color: var(--ink3); text-align: center; pointer-events: none;
+  }
+  .tick.t-first { text-align: left; }
+  .tick.t-last { text-align: right; }
+</style>
+</head>
+<body data-mode="ask">
+  <h1 id="title">경보는 2분 만에 울렸는데 왜 47분이 걸렸나</h1>
+  <button type="button" id="reset">처음으로</button>
+  <div id="status" class="num">장애 중 · 2분 경과</div>
+  <div id="clock" class="num">02:09</div>
+
+  <div id="tA" class="panel tile" data-zoom>
+    <div class="tile-on">
+      <div class="tt">로그인 성공률</div>
+      <div class="valrow"><span class="v num"></span><span class="sub">경보 기준 90%</span></div>
+      <div class="chart">
+        <svg id="svgA" viewBox="0 0 244 52" width="244" height="52"></svg>
+        <div class="cover hatch"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tB" class="panel tile is-off" data-zoom>
+    <div class="tile-on">
+      <div class="tt">account-db 복제 지연</div>
+      <div class="valrow"><span class="v num"></span><span class="sub">경고 기준 5초</span></div>
+      <div class="chart">
+        <svg id="svgB" viewBox="0 0 244 52" width="244" height="52"></svg>
+        <div class="cover hatch"></div>
+      </div>
+    </div>
+    <div class="tile-off"><div>꺼진 화면</div><div>아직 아무도 열지 않음</div></div>
+  </div>
+
+  <div id="tC" class="panel tile is-off" data-zoom>
+    <div class="tile-on">
+      <div class="tt">account-db 연결 수</div>
+      <div class="valrow"><span class="v num"></span><span class="sub">한도 500</span></div>
+      <div class="chart">
+        <svg id="svgDbc" viewBox="0 0 244 52" width="244" height="52"></svg>
+        <svg id="svgSsc" viewBox="0 0 244 52" width="244" height="52"></svg>
+        <div class="cover hatch"></div>
+      </div>
+    </div>
+    <div class="tile-off"><div>꺼진 화면</div><div>아직 아무도 열지 않음</div></div>
+  </div>
+
+  <div id="log" class="panel strip" data-zoom>
+    <div id="logh" class="striph">로그 · 열린 로그 없음</div>
+    <div id="logrows" class="rows"></div>
+  </div>
+
+  <div id="chat" class="panel strip" data-zoom>
+    <div class="striph">당직 채널</div>
+    <div id="chatrows" class="rows"></div>
+  </div>
+
+  <aside id="panel" class="panel">
+    <div id="prep">
+      <p class="prep-h">경보 없음. 화면을 보는 사람 없음.</p>
+      <p class="prep-b">손잡이를 끌거나 +1분을 누르면 화면이 그 시각의 모습으로 바뀜. 결정 지점 네 곳에서 멈춤.</p>
+    </div>
+
+    <div id="step">
+      <div id="pk" class="num"></div>
+      <div id="pq"></div>
+      <div id="opts"></div>
+      <div id="psum" class="num"></div>
+      <button type="button" id="open" class="btn-primary"></button>
+      <div id="same" class="num"></div>
+      <div id="did">
+        <div class="did-h">실제로 한 일</div>
+        <div id="didb" class="did-b"></div>
+      </div>
+    </div>
+
+    <div id="endp">
+      <div id="eh" class="num"></div>
+      <div id="erows"></div>
+      <div id="ecause">
+        <div class="ec-h">원인 한 줄</div>
+        <div id="ecb" class="ec-b"></div>
+      </div>
+      <button type="button" id="to3" class="btn-primary" data-next>3장: 다시 안 생기게</button>
+    </div>
+  </aside>
+
+  <div id="tl">
+    <button type="button" id="minus" class="num">−1분</button>
+    <div id="dplines"></div>
+    <button type="button" id="dp0" class="dp-btn num" data-g="0"></button>
+    <button type="button" id="dp1" class="dp-btn num" data-g="1"></button>
+    <button type="button" id="dp2" class="dp-btn num" data-g="2"></button>
+    <button type="button" id="dp3" class="dp-btn num" data-g="3"></button>
+    <div id="scrub"></div>
+    <div id="track">
+      <div id="outage"></div>
+      <div id="lock" class="hatch"></div>
+    </div>
+    <div id="knob"></div>
+    <div id="ticks"></div>
+    <button type="button" id="plus" class="num">+1분</button>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = {
+  t: 9,
+  gate: 0,
+  votes: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]],
+  armed: ""
+};
+
+var MK = IR.marks();
+var EL = {
+  reset: document.getElementById("reset"),
+  status: document.getElementById("status"),
+  clock: document.getElementById("clock"),
+  tA: document.getElementById("tA"),
+  tB: document.getElementById("tB"),
+  tC: document.getElementById("tC"),
+  svgDbc: document.getElementById("svgDbc"),
+  svgSsc: document.getElementById("svgSsc"),
+  logh: document.getElementById("logh"),
+  logrows: document.getElementById("logrows"),
+  chatrows: document.getElementById("chatrows"),
+  panel: document.getElementById("panel"),
+  pk: document.getElementById("pk"),
+  pq: document.getElementById("pq"),
+  opts: document.getElementById("opts"),
+  psum: document.getElementById("psum"),
+  open: document.getElementById("open"),
+  same: document.getElementById("same"),
+  didb: document.getElementById("didb"),
+  eh: document.getElementById("eh"),
+  erows: document.getElementById("erows"),
+  ecb: document.getElementById("ecb"),
+  minus: document.getElementById("minus"),
+  plus: document.getElementById("plus"),
+  scrub: document.getElementById("scrub"),
+  track: document.getElementById("track"),
+  outage: document.getElementById("outage"),
+  lock: document.getElementById("lock"),
+  knob: document.getElementById("knob"),
+  dps: [0, 1, 2, 3].map(function (i) { return document.getElementById("dp" + i); })
+};
+
+var LETTERS = ["A", "B", "C", "D"];
+var LOG_HEADS = {
+  "none": "로그 · 열린 로그 없음",
+  "account-db": "로그 · account-db (경보에 걸린 대시보드)",
+  "deploy": "로그 · 배포",
+  "login-api": "로그 · login-api 오류"
+};
+
+function clampInt(v, lo, hi) {
+  var n = Math.round(Number(v));
+  if (isNaN(n)) { return lo; }
+  return n < lo ? lo : (n > hi ? hi : n);
+}
+
+function emptyVotes() {
+  return [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+}
+
+function copyVotes(v) {
+  var out = [], g, i, sum, n;
+  if (!Array.isArray(v) || v.length !== 4) { return null; }
+  for (g = 0; g < 4; g++) {
+    if (!Array.isArray(v[g]) || v[g].length !== 4) { return null; }
+    out.push([]);
+    sum = 0;
+    for (i = 0; i < 4; i++) {
+      n = v[g][i];
+      if (typeof n !== "number" || Math.floor(n) !== n || n < 0) { return null; }
+      sum += n;
+      out[g].push(n);
+    }
+    if (sum > DATA.ROOM) { return null; }
+  }
+  return out;
+}
+
+function sumRow(arr) {
+  return arr[0] + arr[1] + arr[2] + arr[3];
+}
+
+function buildSpark(svgEl, vals, maxV, thresh, stepFix) {
+  var pts = [], m, x, y, y1, y2, xf;
+  if (stepFix) {
+    y1 = (50 - DATA.LIMIT0 / maxV * 48).toFixed(1);
+    y2 = (50 - DATA.LIMIT1 / maxV * 48).toFixed(1);
+    xf = (DATA.MARK.fix * 244 / 60).toFixed(1);
+    PH.svg("path", {
+      d: "M0," + y1 + " L" + xf + "," + y1 + " L" + xf + "," + y2 + " L244," + y2,
+      fill: "none", stroke: "#7D8794", "stroke-width": "1", "stroke-dasharray": "4 4"
+    }, svgEl);
+  } else if (thresh !== null) {
+    y1 = (50 - thresh / maxV * 48).toFixed(1);
+    PH.svg("line", {
+      x1: "0", y1: y1, x2: "244", y2: y1,
+      stroke: "#7D8794", "stroke-width": "1", "stroke-dasharray": "4 4"
+    }, svgEl);
+  }
+  for (m = 0; m <= DATA.N; m++) {
+    x = (m * 244 / 60).toFixed(1);
+    y = (50 - vals[m] / maxV * 48).toFixed(1);
+    pts.push(x + "," + y);
+  }
+  PH.svg("polyline", {
+    points: pts.join(" "),
+    fill: "none", stroke: "#E6EDF3", "stroke-width": "2",
+    "stroke-linejoin": "round", "stroke-linecap": "round"
+  }, svgEl);
+}
+
+var logEls = [], chatEls = [], optEls = [], erEls = [];
+
+function buildStatic() {
+  var i, row, d, top, lbl, tag, ctrl, bm, tr, bar, bp, nn, seen, str, sb, sn, er, e1, e2, m, tk, dl;
+  buildSpark(document.getElementById("svgA"), DATA.ok, 100, 90, false);
+  buildSpark(document.getElementById("svgB"), DATA.lag, 10, 5, false);
+  buildSpark(EL.svgDbc, DATA.dbc, 500, null, false);
+  buildSpark(EL.svgSsc, DATA.ssc, 4400, null, true);
+
+  for (i = 0; i < DATA.LINES; i++) {
+    row = PH.make("div", "row num is-void", null, EL.logrows);
+    logEls.push({
+      row: row,
+      ts: PH.make("span", "cell-dim", "", row),
+      lv: PH.make("span", "cell-lv", "", row),
+      src: PH.make("span", "cell-dim", "", row),
+      msgCell: (d = PH.make("span", "cell-msg", null, row)),
+      msgIn: (top = PH.make("span", "msg-in", null, d)),
+      msgTxt: PH.make("span", "", "", top),
+      tag: PH.make("span", "tag", "", top)
+    });
+  }
+  for (i = 0; i < DATA.LINES; i++) {
+    row = PH.make("div", "row num is-void", null, EL.chatrows);
+    chatEls.push({
+      row: row,
+      ts: PH.make("span", "cell-dim", "", row),
+      who: PH.make("span", "cell-dim", "", row),
+      msgCell: (d = PH.make("span", "cell-msg", null, row)),
+      msgIn: (top = PH.make("span", "msg-in", null, d)),
+      msgTxt: PH.make("span", "", "", top)
+    });
+  }
+  for (i = 0; i < 4; i++) {
+    d = PH.make("div", "opt", null, EL.opts);
+    top = PH.make("div", "opt-top", null, d);
+    lbl = PH.make("span", "opt-lbl", "", top);
+    tag = PH.make("span", "opt-tag", "실제로 한 일", top);
+    ctrl = PH.make("div", "opt-ctrl", null, d);
+    bm = PH.make("button", "vbtn num", "−", ctrl); bm.type = "button"; bm.id = "m" + i; bm.setAttribute("data-i", i); bm.setAttribute("data-d", -1);
+    tr = PH.make("div", "vtrack", null, ctrl); tr.id = "k" + i; tr.setAttribute("data-i", i);
+    bar = PH.make("div", "vbar", null, tr);
+    bp = PH.make("button", "vbtn num", "+", ctrl); bp.type = "button"; bp.id = "p" + i; bp.setAttribute("data-i", i); bp.setAttribute("data-d", 1);
+    nn = PH.make("span", "n num", "0", ctrl);
+    seen = PH.make("div", "opt-seen", null, d);
+    str = PH.make("div", "sbar-track", null, seen);
+    sb = PH.make("div", "sbar", null, str);
+    sn = PH.make("span", "sn num", "0", seen);
+    optEls.push({ box: d, lbl: lbl, vbar: bar, n: nn, sbar: sb, sn: sn });
+  }
+  for (i = 0; i < 4; i++) {
+    er = PH.make("div", "er", null, EL.erows);
+    e1 = PH.make("div", "er-top num", "", er);
+    e2 = PH.make("div", "er-sub num", "", er);
+    erEls.push({ top: e1, sub: e2 });
+  }
+  EL.eh.textContent = IR.hhmm(MK.rec) + " 복구 · 장애 " + (MK.rec - MK.start) + "분";
+  EL.ecb.textContent = "session-store 연결 한도 " + IR.comma(DATA.LIMIT0) + " 소진. 새 로그인의 세션 생성 불가.";
+
+  dl = document.getElementById("dplines");
+  for (i = 0; i < DATA.DP.length; i++) {
+    d = PH.make("div", "dp-line", null, dl);
+    d.style.left = (130 + DATA.DP[i] * 17) + "px";
+  }
+  tk = document.getElementById("ticks");
+  for (m = 0; m <= 60; m += 10) {
+    d = PH.make("div", "tick num" + (m === 0 ? " t-first" : (m === 60 ? " t-last" : "")), IR.hhmm(m), tk);
+    d.style.left = (m === 0 ? 120 : (m === 60 ? 1090 : (130 + m * 17 - 30))) + "px";
+  }
+}
+
+function setTileLevel(vEl, lv) {
+  vEl.className = "v num lv-" + lv;
+}
+
+function render(dragging) {
+  var t = S.t, F = IR.frontier(S.gate), md = IR.mode(t), i, g, q, sum, v, lv;
+  var bodyMode = md === "pre" ? "pre" : (md === "end" ? "end" : (md.indexOf("ask") === 0 ? "ask" : "seen"));
+  document.body.setAttribute("data-mode", bodyMode);
+
+  EL.clock.textContent = IR.hhmm(t);
+  EL.status.textContent = IR.status(t);
+  EL.status.className = "num " + (t >= MK.start && t < MK.rec ? "lv-bad" : "lv-good");
+
+  EL.reset.textContent = S.armed === "reset" ? "한 번 더 누르면 처음으로" : "처음으로";
+  EL.reset.classList.toggle("is-armed", S.armed === "reset");
+
+  var covTr = "translateX(" + (t * 244 / 60).toFixed(2) + "px)";
+
+  // Tile A
+  var vA = EL.tA.querySelector(".v");
+  vA.textContent = DATA.ok[t].toFixed(1) + "%";
+  setTileLevel(vA, IR.level("ok", t));
+  EL.tA.querySelector(".cover").style.transform = covTr;
+
+  // Tile B
+  var offBC = t < DATA.MARK.ack;
+  EL.tB.classList.toggle("is-off", offBC);
+  EL.tB.querySelector(".cover").style.transform = covTr;
+  if (!offBC) {
+    var vB = EL.tB.querySelector(".v");
+    vB.textContent = DATA.lag[t].toFixed(1) + "초";
+    setTileLevel(vB, IR.level("lag", t));
+  }
+
+  // Tile C
+  EL.tC.classList.toggle("is-off", offBC);
+  EL.tC.querySelector(".cover").style.transform = covTr;
+  if (!offBC) {
+    var ttC = EL.tC.querySelector(".tt"), vC = EL.tC.querySelector(".v"), subC = EL.tC.querySelector(".sub");
+    if (t < DATA.MARK.found) {
+      ttC.textContent = "account-db 연결 수";
+      vC.textContent = IR.comma(DATA.dbc[t]);
+      setTileLevel(vC, IR.level("dbc", t));
+      subC.textContent = "한도 " + IR.comma(DATA.DBMAX);
+      EL.svgDbc.style.display = "block";
+      EL.svgSsc.style.display = "none";
+    } else {
+      ttC.textContent = "session-store 연결 수";
+      vC.textContent = IR.comma(DATA.ssc[t]);
+      setTileLevel(vC, IR.level("ssc", t));
+      subC.textContent = "한도 " + IR.comma(IR.limit(t));
+      EL.svgDbc.style.display = "none";
+      EL.svgSsc.style.display = "block";
+    }
+  }
+
+  // Log strip
+  EL.logh.textContent = LOG_HEADS[IR.logSrc(t)];
+  var lVis = IR.vis(DATA.LOG, t), item, diff, r;
+  for (i = 0; i < DATA.LINES; i++) {
+    r = logEls[i];
+    if (i < lVis.length) {
+      item = DATA.LOG[lVis[i]];
+      r.row.className = "row num" + (item[0] === t ? " is-new" : "");
+      r.ts.textContent = item[2];
+      r.lv.textContent = item[3];
+      r.lv.className = "cell-lv " + (item[3] === "ERROR" ? "lv-bad" : (item[3] === "WARN" ? "lv-warn" : "lv-info-txt"));
+      r.src.textContent = item[4];
+      r.msgTxt.textContent = IR.fill(item[5], item[1]);
+      diff = item[0] - item[1];
+      if (diff >= 5) {
+        r.tag.className = "tag old";
+        r.tag.textContent = diff + "분 전 기록";
+      } else {
+        r.tag.className = "tag";
+        r.tag.textContent = "";
+      }
+    } else {
+      r.row.className = "row num is-void";
+      r.ts.textContent = "";
+      r.lv.textContent = "";
+      r.src.textContent = "";
+      r.msgTxt.textContent = "";
+      r.tag.className = "tag";
+      r.tag.textContent = "";
+    }
+  }
+
+  // Chat strip
+  var cVis = IR.vis(DATA.CHAT, t);
+  for (i = 0; i < DATA.LINES; i++) {
+    r = chatEls[i];
+    if (i < cVis.length) {
+      item = DATA.CHAT[cVis[i]];
+      r.row.className = "row num" + (item[0] === t ? " is-new" : "");
+      r.ts.textContent = IR.hhmm(item[0]);
+      r.who.textContent = item[1];
+      r.msgTxt.textContent = IR.fill(item[2], item[0]);
+    } else {
+      r.row.className = "row num is-void";
+      r.ts.textContent = "";
+      r.who.textContent = "";
+      r.msgTxt.textContent = "";
+    }
+  }
+
+  // Right panel
+  if (bodyMode === "ask" || bodyMode === "seen") {
+    g = Number(md.charAt(md.length - 1));
+    q = DATA.Q[g];
+    sum = sumRow(S.votes[g]);
+    EL.pk.textContent = "결정 지점 " + (g + 1) + " / 4 · " + IR.hhmm(q.m) + " " + q.name;
+    EL.pq.textContent = q.q;
+    for (i = 0; i < 4; i++) {
+      v = S.votes[g][i];
+      optEls[i].box.classList.toggle("is-act", bodyMode === "seen" && i === q.act);
+      optEls[i].lbl.textContent = LETTERS[i] + ". " + q.opts[i];
+      optEls[i].n.textContent = String(v);
+      optEls[i].sn.textContent = String(v);
+      optEls[i].vbar.style.transform = "scaleX(" + (v / DATA.ROOM).toFixed(4) + ")";
+      optEls[i].sbar.style.transform = "scaleX(" + (v / DATA.ROOM).toFixed(4) + ")";
+    }
+    if (bodyMode === "ask") {
+      EL.psum.textContent = "손 든 수 " + sum + " / " + DATA.ROOM + "명";
+      EL.open.textContent = S.gate > g ? "다음 1분으로" : (sum === 0 ? "고르지 않고 다음 1분 열기" : "다음 1분 열기");
+    } else {
+      EL.same.textContent = sum === 0 ? "손 든 수 기록 없음" : ("같은 선택 " + S.votes[g][q.act] + " / " + sum + "명");
+      EL.didb.textContent = IR.hhmm(q.m + 1) + " " + q.did;
+    }
+  } else if (bodyMode === "end") {
+    for (g = 0; g < 4; g++) {
+      q = DATA.Q[g];
+      sum = sumRow(S.votes[g]);
+      erEls[g].top.textContent = IR.hhmm(q.m + 1) + " " + q.opts[q.act];
+      erEls[g].sub.textContent = sum === 0 ? "손 든 수 기록 없음" : ("같은 선택 " + S.votes[g][q.act] + " / " + sum + "명");
+    }
+  }
+
+  // Timeline
+  var oEnd = Math.max(MK.start, Math.min(t, MK.rec));
+  EL.outage.style.transform = "translateX(" + (MK.start * 17) + "px) scaleX(" + ((oEnd - MK.start) / 60).toFixed(5) + ")";
+  EL.lock.style.transform = "scaleX(" + ((60 - F) / 60).toFixed(5) + ")";
+  if (!dragging) {
+    EL.knob.style.transform = "translateX(" + (t * 17) + "px)";
+  }
+  EL.minus.classList.toggle("is-locked", t <= 0);
+  EL.plus.classList.toggle("is-locked", t >= F);
+  for (g = 0; g < 4; g++) {
+    var openDp = g <= S.gate;
+    EL.dps[g].classList.toggle("is-open", openDp);
+    EL.dps[g].textContent = IR.hhmm(DATA.DP[g]) + " " + (openDp ? DATA.Q[g].name : ("결정 지점 " + (g + 1)));
+  }
+}
+
+function save() {
+  PH.keep("t", S.t);
+  PH.keep("gate", S.gate);
+  PH.keep("votes", S.votes);
+}
+
+IR.go = function (n) {
+  S.t = clampInt(n, 0, IR.frontier(S.gate));
+  render(false);
+};
+IR.step = function (d) {
+  IR.go(S.t + d);
+};
+IR.open = function () {
+  var md = IR.mode(S.t), g;
+  if (md.indexOf("ask") !== 0) { return; }
+  g = Number(md.charAt(3));
+  if (S.gate === g) { S.gate = g + 1; }
+  S.t = Math.min(S.t + 1, IR.frontier(S.gate));
+  render(false);
+};
+IR.vote = function (g, i, n) {
+  if (IR.mode(S.t) !== "ask" + g || i < 0 || i > 3) { return; }
+  var others = sumRow(S.votes[g]) - S.votes[g][i];
+  S.votes[g][i] = clampInt(n, 0, DATA.ROOM - others);
+  render(false);
+};
+IR.jump = function (t, gate, votes) {
+  S.gate = clampInt(gate, 0, 4);
+  if (votes !== undefined) {
+    var cp = copyVotes(votes);
+    if (cp) { S.votes = cp; }
+  }
+  S.armed = "";
+  document.body.classList.add("is-jump");
+  IR.go(t);
+  void EL.tA.offsetWidth;
+  document.body.classList.remove("is-jump");
+};
+IR.zero = function () {
+  S.t = 9;
+  S.gate = 0;
+  S.votes = emptyVotes();
+  S.armed = "";
+  PH.keep("t", null);
+  PH.keep("gate", null);
+  PH.keep("votes", null);
+  render(false);
+};
+IR.state = function () {
+  var t = S.t, md = IR.mode(t), vStr, g;
+  if (md === "pre") {
+    vStr = "-";
+  } else if (md === "end") {
+    vStr = S.votes[3].join(",");
+  } else {
+    g = Number(md.charAt(md.length - 1));
+    vStr = S.votes[g].join(",");
+  }
+  return [
+    "t=" + IR.hhmm(t),
+    "gate=" + S.gate,
+    "mode=" + md,
+    "tiles=" + IR.tiles(t).join("|"),
+    "log=" + IR.vis(DATA.LOG, t).length + "+" + IR.news(DATA.LOG, t),
+    "chat=" + IR.vis(DATA.CHAT, t).length + "+" + IR.news(DATA.CHAT, t),
+    "votes=" + vStr
+  ].join(";");
+};
+IR.cover = function () {
+  return [EL.tA, EL.tB, EL.tC].map(function (tile) {
+    if (tile.classList.contains("is-off")) { return "-"; }
+    var tr = window.getComputedStyle(tile.querySelector(".cover")).transform;
+    var tx = 0, m;
+    if (tr && tr !== "none") {
+      m = tr.match(/matrix\(([^)]+)\)/);
+      if (m) { tx = parseFloat(m[1].split(",")[4]) || 0; }
+    }
+    return String(Math.round(tx * 60 / 244));
+  }).join(",");
+};
+IR.fit = function () {
+  var prev = { t: S.t, gate: S.gate, votes: copyVotes(S.votes), armed: S.armed };
+  var over = 0, minSlack = 9999, m, i, r, cells, k, sl;
+  S.gate = 4;
+  for (m = 0; m <= DATA.N; m++) {
+    S.t = m;
+    render(false);
+    for (i = 0; i < DATA.LINES; i++) {
+      r = logEls[i];
+      if (!r.row.classList.contains("is-void")) {
+        cells = r.row.children;
+        for (k = 0; k < cells.length; k++) {
+          if (cells[k].scrollWidth > cells[k].clientWidth) { over++; }
+        }
+        sl = r.msgCell.clientWidth - Math.ceil(r.msgIn.getBoundingClientRect().width);
+        if (sl < minSlack) { minSlack = sl; }
+      }
+      r = chatEls[i];
+      if (!r.row.classList.contains("is-void")) {
+        cells = r.row.children;
+        for (k = 0; k < cells.length; k++) {
+          if (cells[k].scrollWidth > cells[k].clientWidth) { over++; }
+        }
+        sl = r.msgCell.clientWidth - Math.ceil(r.msgIn.getBoundingClientRect().width);
+        if (sl < minSlack) { minSlack = sl; }
+      }
+    }
+  }
+  S.t = prev.t; S.gate = prev.gate; S.votes = prev.votes; S.armed = prev.armed;
+  render(false);
+  return "over=" + over + ";minSlack=" + minSlack;
+};
+
+// Event wiring
+EL.minus.addEventListener("click", function () {
+  if (S.t <= 0) { return; }
+  S.armed = "";
+  IR.step(-1);
+  save();
+});
+EL.plus.addEventListener("click", function () {
+  if (S.t >= IR.frontier(S.gate)) { return; }
+  S.armed = "";
+  IR.step(1);
+  save();
+});
+EL.open.addEventListener("click", function () {
+  S.armed = "";
+  IR.open();
+  save();
+});
+EL.dps.forEach(function (btn, g) {
+  btn.addEventListener("click", function () {
+    S.armed = "";
+    IR.go(DATA.DP[g]);
+    save();
+  });
+});
+EL.opts.addEventListener("click", function (e) {
+  var md = IR.mode(S.t), g, btn, tr, i, d, rect, val;
+  if (md.indexOf("ask") !== 0) { return; }
+  g = Number(md.charAt(3));
+  btn = e.target.closest("button.vbtn");
+  if (btn) {
+    S.armed = "";
+    i = Number(btn.getAttribute("data-i"));
+    d = Number(btn.getAttribute("data-d"));
+    IR.vote(g, i, S.votes[g][i] + d);
+    save();
+    return;
+  }
+  tr = e.target.closest(".vtrack");
+  if (tr) {
+    S.armed = "";
+    i = Number(tr.getAttribute("data-i"));
+    rect = tr.getBoundingClientRect();
+    val = Math.round((e.clientX - rect.left) / rect.width * DATA.ROOM);
+    IR.vote(g, i, val);
+    save();
+  }
+});
+
+EL.reset.addEventListener("click", function () {
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render(false);
+    if (!PH.still()) {
+      PH.wait(4000, function () {
+        if (S.armed === "reset") { S.armed = ""; render(false); }
+      });
+    }
+  } else {
+    IR.zero();
+  }
+});
+
+document.addEventListener("click", function (e) {
+  var id = e.target ? e.target.id : "";
+  if (id === "ihCmd" || id === "ihShow" || id === "ihHide") { return; }
+  if (S.armed && (!e.target.closest || !e.target.closest("#reset"))) {
+    S.armed = "";
+    render(false);
+  }
+});
+
+// Scrub drag (pointer events)
+var dragId = null;
+function applyScrub(clientX) {
+  var rect = EL.track.getBoundingClientRect();
+  if (!rect.width) { return; }
+  var F = IR.frontier(S.gate);
+  var rawPx = (clientX - rect.left) / rect.width * 1020;
+  var maxPx = F * 17;
+  var px = rawPx < 0 ? 0 : (rawPx > maxPx ? maxPx : rawPx);
+  EL.knob.style.transform = "translateX(" + px.toFixed(1) + "px)";
+  var m = clampInt((clientX - rect.left) / rect.width * 60, 0, F);
+  if (m !== S.t) {
+    S.t = m;
+    render(true);
+  }
+}
+EL.scrub.addEventListener("pointerdown", function (e) {
+  if (e.button && e.button !== 0) { return; }
+  var wasArmed = !!S.armed;
+  S.armed = "";
+  if (wasArmed) { render(true); }
+  dragId = e.pointerId;
+  try { EL.scrub.setPointerCapture(dragId); } catch (err) { }
+  EL.knob.classList.add("is-drag");
+  document.body.classList.add("is-drag");
+  applyScrub(e.clientX);
+});
+EL.scrub.addEventListener("pointermove", function (e) {
+  if (dragId === null || e.pointerId !== dragId) { return; }
+  applyScrub(e.clientX);
+});
+function endScrub(e) {
+  if (dragId === null || e.pointerId !== dragId) { return; }
+  try { EL.scrub.releasePointerCapture(dragId); } catch (err) { }
+  dragId = null;
+  EL.knob.classList.remove("is-drag");
+  document.body.classList.remove("is-drag");
+  EL.knob.style.transform = "translateX(" + (S.t * 17) + "px)";
+  save();
+}
+EL.scrub.addEventListener("pointerup", endScrub);
+EL.scrub.addEventListener("pointercancel", endScrub);
+
+// Init & lifecycle
+buildStatic();
+(function restore() {
+  var kt = PH.kept("t", null), kg = PH.kept("gate", null), kv = PH.kept("votes", null);
+  var validG = typeof kg === "number" && Math.floor(kg) === kg && kg >= 0 && kg <= 4;
+  var validT = typeof kt === "number" && Math.floor(kt) === kt && kt >= 0 && kt <= DATA.N;
+  var cpV = copyVotes(kv);
+  if (validG && validT && cpV && kt <= IR.frontier(kg)) {
+    S.t = kt;
+    S.gate = kg;
+    S.votes = cpV;
+  }
+  var ds = document.documentElement.getAttribute("data-start");
+  if (ds) {
+    try {
+      var arr = JSON.parse(ds);
+      if (Array.isArray(arr)) { IR.jump(arr[0], arr[1], arr[2]); return; }
+    } catch (err) { }
+  }
+  render(false);
+}());
+
+PH.onShow(function () { S.armed = ""; render(false); });
+PH.onHide(function () { S.armed = ""; render(false); });
+</script>
+</body>
+</html>

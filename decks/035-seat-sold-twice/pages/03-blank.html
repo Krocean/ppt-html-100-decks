@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>재현</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+#code {
+  position: absolute;
+  left: 40px;
+  top: 108px;
+  width: 548px;
+  height: 355px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+}
+.code-h {
+  height: 32px;
+  line-height: 32px;
+  padding: 0 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ln {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 29px;
+  line-height: 29px;
+  padding: 0 6px 0 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  text-align: left;
+  white-space: nowrap;
+}
+.lno {
+  flex: 0 0 34px;
+  width: 34px;
+  text-align: right;
+  color: var(--grey);
+}
+.lsw {
+  flex: 0 0 46px;
+  width: 46px;
+  text-align: center;
+}
+.lcd {
+  flex: 0 0 auto;
+  white-space: pre;
+}
+.llb {
+  margin-left: auto;
+  padding-left: 4px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+button.ln.on {
+  background: var(--mark);
+  color: var(--ink);
+}
+button.ln.on .lno {
+  color: var(--ink);
+}
+button.ln.off {
+  background: var(--bg);
+  color: var(--ink);
+}
+button.ln.off .lno {
+  color: var(--ink);
+}
+button.ln.off .lcd {
+  color: var(--grey);
+  text-decoration: line-through;
+}
+button.ln:hover:not(:disabled) {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  position: relative;
+  z-index: 1;
+}
+button.ln.on:hover:not(:disabled) {
+  background: var(--mark);
+  color: var(--ink);
+}
+button.ln.off:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+#ctl1 {
+  position: absolute;
+  left: 40px;
+  top: 470px;
+  width: 548px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ctl-lbl {
+  flex: 0 0 96px;
+  width: 96px;
+  white-space: nowrap;
+}
+.pm {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  line-height: 32px;
+  font-weight: 700;
+  text-align: center;
+}
+#nr {
+  flex: 0 0 210px;
+  width: 210px;
+  margin: 0;
+  accent-color: #000000;
+  cursor: pointer;
+}
+#nval {
+  flex: 0 0 86px;
+  width: 86px;
+  margin-left: auto;
+  text-align: right;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 36px;
+  white-space: nowrap;
+}
+
+#ctl2 {
+  position: absolute;
+  left: 40px;
+  top: 512px;
+  width: 548px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pre {
+  height: 36px;
+  line-height: 32px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.pre[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+#run {
+  position: absolute;
+  left: 40px;
+  top: 556px;
+  width: 352px;
+  height: 52px;
+  line-height: 48px;
+  font-size: 22px;
+  white-space: nowrap;
+}
+#again {
+  position: absolute;
+  left: 408px;
+  top: 556px;
+  width: 176px;
+  height: 52px;
+  line-height: 48px;
+  white-space: nowrap;
+}
+#log {
+  position: absolute;
+  left: 40px;
+  top: 620px;
+  width: 548px;
+  height: 78px;
+}
+#log > div {
+  height: 26px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+
+#stat {
+  position: absolute;
+  left: 620px;
+  top: 108px;
+  width: 620px;
+  height: 78px;
+  display: flex;
+  gap: 8px;
+}
+.st {
+  flex: 1 1 0;
+  border: 2px solid var(--ink);
+  padding: 2px 8px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.st.bad {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--bg);
+}
+.sv {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 44px;
+  height: 44px;
+  white-space: nowrap;
+}
+.sk {
+  font-size: 18px;
+  line-height: 26px;
+  height: 26px;
+  white-space: nowrap;
+}
+
+#map {
+  position: absolute;
+  left: 646px;
+  top: 196px;
+  width: 568px;
+}
+.stage {
+  margin-left: 52px;
+  width: 514px;
+  height: 24px;
+  line-height: 24px;
+  background: var(--ink);
+  color: var(--bg);
+  text-align: center;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mnums {
+  display: flex;
+  align-items: center;
+  margin-left: 52px;
+  margin-top: 2px;
+  height: 24px;
+}
+.mnum {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  margin-right: 2px;
+}
+.mrow {
+  display: flex;
+  align-items: center;
+  margin-top: 2px;
+  height: 24px;
+}
+.mhd {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 24px;
+  line-height: 24px;
+  padding-right: 6px;
+  text-align: right;
+  white-space: nowrap;
+}
+.cell {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 24px;
+  line-height: 22px;
+  text-align: center;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  margin-right: 2px;
+  white-space: nowrap;
+}
+.aisle { margin-right: 14px; }
+.last { margin-right: 0; }
+.cell.held { background: var(--held); }
+.cell.sold { background: var(--ink); }
+.cell.x2 { background: var(--red); border-color: var(--red); color: var(--bg); }
+
+#legend {
+  position: absolute;
+  left: 646px;
+  top: 622px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  white-space: nowrap;
+}
+.leg-i {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  line-height: 24px;
+}
+.sw {
+  display: inline-block;
+  width: 22px;
+  height: 14px;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+}
+.sw.held { background: var(--held); }
+.sw.sold { background: var(--ink); }
+.sw.x2 { background: var(--red); border-color: var(--red); }
+
+#tick {
+  position: absolute;
+  left: 646px;
+  top: 650px;
+  width: 568px;
+  height: 26px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+#note {
+  position: absolute;
+  left: 646px;
+  top: 678px;
+  width: 590px;
+  height: 26px;
+  line-height: 26px;
+  color: var(--grey);
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<nav id="nav" data-box></nav>
+<button type="button" id="reset" data-box data-fit>처음으로</button>
+<h1 class="title" data-box data-fit>이 한 줄을 지우면 같은 좌석이 두 번 팔립니다</h1>
+
+<div id="code" data-box>
+  <div class="code-h" data-fit>reserve.js · 서버 코드를 자바스크립트로 옮긴 축소판</div>
+  <div class="ln" data-fit><span class="lno">01</span><span class="lsw"></span><span class="lcd">async function reserve(user, no) {</span></div>
+  <button type="button" class="ln on" id="ln02" role="switch" aria-checked="true" data-fit><span class="lno">02</span><span class="lsw">[x]</span><span class="lcd">  await gate.wait(user);</span><span class="llb">대기열</span></button>
+  <div class="ln" data-fit><span class="lno">03</span><span class="lsw"></span><span class="lcd">  const tx = await db.begin();</span></div>
+  <button type="button" class="ln on" id="ln04" role="switch" aria-checked="true" data-fit><span class="lno">04</span><span class="lsw">[x]</span><span class="lcd">  await tx.lock(no);</span><span class="llb">잠금</span></button>
+  <div class="ln" data-fit><span class="lno">05</span><span class="lsw"></span><span class="lcd">  const seat = await tx.read(no);</span></div>
+  <button type="button" class="ln on" id="ln06" role="switch" aria-checked="true" data-fit><span class="lno">06</span><span class="lsw">[x]</span><span class="lcd">  if (seat.holder) return tx.fail(409);</span><span class="llb">확인</span></button>
+  <div class="ln" data-fit><span class="lno">07</span><span class="lsw"></span><span class="lcd">  await tx.write(no, { holder: user });</span></div>
+  <div class="ln" data-fit><span class="lno">08</span><span class="lsw"></span><span class="lcd">  await tx.commit();</span></div>
+  <button type="button" class="ln on" id="ln09" role="switch" aria-checked="true" data-fit><span class="lno">09</span><span class="lsw">[x]</span><span class="lcd">  expire(no, user, PAY_LIMIT);</span><span class="llb">결제 제한 시간</span></button>
+  <div class="ln" data-fit><span class="lno">10</span><span class="lsw"></span><span class="lcd">  return ok(user, no);</span></div>
+  <div class="ln" data-fit><span class="lno">11</span><span class="lsw"></span><span class="lcd">}</span></div>
+</div>
+
+<div id="ctl1" data-box>
+  <span class="ctl-lbl">동시 접속</span>
+  <button type="button" id="minus" class="pm" aria-label="동시 접속 줄이기">−</button>
+  <input type="range" id="nr" min="1" max="400" step="1" value="200" aria-label="동시 접속 인원">
+  <button type="button" id="plus" class="pm" aria-label="동시 접속 늘리기">+</button>
+  <div id="nval" data-fit>200명</div>
+</div>
+
+<div id="ctl2" data-box>
+  <button type="button" id="p1" class="pre" aria-pressed="false" data-fit>1명</button>
+  <button type="button" id="p38" class="pre" aria-pressed="false" data-fit>38명 · 그날</button>
+  <button type="button" id="p200" class="pre" aria-pressed="true" data-fit>200명</button>
+  <button type="button" id="p400" class="pre" aria-pressed="false" data-fit>400명</button>
+</div>
+
+<button type="button" id="run" class="pri" data-box data-fit>▶ 200명 동시 예매</button>
+<button type="button" id="again" data-box data-fit>다른 200명</button>
+<div id="log" data-box></div>
+
+<div id="stat" data-box>
+  <div class="st" id="st1"><div class="sv" id="s1" data-fit>0</div><div class="sk" data-fit>겹친 좌석</div></div>
+  <div class="st" id="st2"><div class="sv" id="s2" data-fit>0</div><div class="sk" data-fit>표 / 168석</div></div>
+  <div class="st" id="st3"><div class="sv" id="s3" data-fit>0</div><div class="sk" data-fit>시간 초과</div></div>
+  <div class="st" id="st4"><div class="sv" id="s4" data-fit>0</div><div class="sk" data-fit>미결제 좌석</div></div>
+</div>
+
+<div id="map" data-box></div>
+
+<div id="legend" data-box>
+  <span class="leg-i"><i class="sw"></i>빈 좌석</span>
+  <span class="leg-i"><i class="sw held"></i>미결제</span>
+  <span class="leg-i"><i class="sw sold"></i>표 1장</span>
+  <span class="leg-i"><i class="sw x2"></i>표 2장 이상</span>
+</div>
+
+<div id="tick" data-box data-fit>대기 · 줄을 눌러 끄고 ▶ 를 누릅니다</div>
+<div id="note" data-box data-fit>DB 연결 5개 · 왕복 5~14ms · 결제 시간 1/120 · 씨앗 14883</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D35.nav(3);
+
+var DATA = {
+  codes: ["02", "04", "06", "09"],
+  swIds: ["ln02", "ln04", "ln06", "ln09"],
+  presets: [[1, "p1"], [38, "p38"], [200, "p200"], [400, "p400"]],
+  demoLog: [
+    "#1 끈 줄 없음 · 200명 · 겹침 0 · 초과 0",
+    "#2 끈 줄 04 · 200명 · 겹침 13 · 초과 0",
+    "#3 끈 줄 없음 · 200명 · 겹침 0 · 초과 0"
+  ]
+};
+
+var S = { on: [1, 1, 1, 1], n: 200, seed: D35.SEED0, ran: 0, p: 0, k: 0, log: [], hold: 0 };
+var R = null, RKey = "";
+var cells = [], prevCls = [], prevTxt = [];
+var prevUI = { s1: "", s2: "", s3: "", s4: "", bad: -1, tick: "", run: "", logKey: "" };
+
+var elSw = DATA.swIds.map(function (id) { return document.getElementById(id); });
+var elNr = document.getElementById("nr");
+var elNval = document.getElementById("nval");
+var elRun = document.getElementById("run");
+var elAgain = document.getElementById("again");
+var elLog = document.getElementById("log");
+var elSt1 = document.getElementById("st1");
+var elS1 = document.getElementById("s1");
+var elS2 = document.getElementById("s2");
+var elS3 = document.getElementById("s3");
+var elS4 = document.getElementById("s4");
+var elTick = document.getElementById("tick");
+var elNote = document.getElementById("note");
+var elPre = DATA.presets.map(function (p) { return document.getElementById(p[1]); });
+
+(function buildMap() {
+  var map = document.getElementById("map"), r, c, idx, row, el;
+  el = document.createElement("div");
+  el.className = "stage";
+  el.textContent = "무대";
+  map.appendChild(el);
+  row = document.createElement("div");
+  row.className = "mnums";
+  for (c = 0; c < 12; c++) {
+    el = document.createElement("span");
+    el.className = "mnum" + (c === 5 ? " aisle" : (c === 11 ? " last" : ""));
+    el.textContent = String(c + 1);
+    row.appendChild(el);
+  }
+  map.appendChild(row);
+  for (r = 0; r < 14; r++) {
+    row = document.createElement("div");
+    row.className = "mrow";
+    el = document.createElement("span");
+    el.className = "mhd";
+    el.textContent = (r + 1) + "열";
+    row.appendChild(el);
+    for (c = 0; c < 12; c++) {
+      idx = r * 12 + c;
+      el = document.createElement("span");
+      el.id = "c" + idx;
+      el.className = "cell" + (c === 5 ? " aisle" : (c === 11 ? " last" : ""));
+      row.appendChild(el);
+      cells.push(el);
+      prevCls.push(el.className);
+      prevTxt.push("");
+    }
+    map.appendChild(row);
+  }
+}());
+
+function ensureSim() {
+  var key = S.n + ":" + S.seed + ":" + S.on.join("");
+  if (key !== RKey || !R) {
+    R = D35.sim({ n: S.n, seed: S.seed, gate: S.on[0], lock: S.on[1], check: S.on[2], limit: S.on[3] });
+    RKey = key;
+  }
+  return R;
+}
+
+function logLineOf(res) {
+  var offs = [], i;
+  for (i = 0; i < 4; i++) { if (!S.on[i]) { offs.push(DATA.codes[i]); } }
+  return "#" + S.k + " 끈 줄 " + (offs.length ? offs.join(" ") : "없음") + " · " + S.n + "명 · 겹침 " + res.dup + " · 초과 " + res.timeouts;
+}
+
+function renderFrame() {
+  var playing = S.ran === 1 && S.p < 1;
+  var at = S.ran ? D35.at(ensureSim(), D35.timeAt(R, S.p)) : null;
+  var i, c, baseCls, cls, txt, v1, v2, v3, v4, bad, tickTxt, runTxt, shownLog, logKey, d;
+
+  for (i = 0; i < 168; i++) {
+    c = i % 12;
+    baseCls = "cell" + (c === 5 ? " aisle" : (c === 11 ? " last" : ""));
+    cls = baseCls;
+    txt = "";
+    if (at) {
+      if (at.tk[i] >= 2) { cls = baseCls + " x2"; txt = "×" + at.tk[i]; }
+      else if (at.tk[i] === 1) { cls = baseCls + " sold"; }
+      else if (at.hd[i]) { cls = baseCls + " held"; }
+    }
+    if (cls !== prevCls[i]) { cells[i].className = cls; prevCls[i] = cls; }
+    if (txt !== prevTxt[i]) { cells[i].textContent = txt; prevTxt[i] = txt; }
+  }
+
+  v1 = at ? String(at.x2) : "0";
+  v2 = at ? String(at.tickets) : "0";
+  v3 = at ? String(at.to) : "0";
+  v4 = at ? String(at.held) : "0";
+  if (v1 !== prevUI.s1) { elS1.textContent = v1; prevUI.s1 = v1; }
+  if (v2 !== prevUI.s2) { elS2.textContent = v2; prevUI.s2 = v2; }
+  if (v3 !== prevUI.s3) { elS3.textContent = v3; prevUI.s3 = v3; }
+  if (v4 !== prevUI.s4) { elS4.textContent = v4; prevUI.s4 = v4; }
+
+  bad = (at && at.x2 >= 1) ? 1 : 0;
+  if (bad !== prevUI.bad) { elSt1.className = bad ? "st bad" : "st"; prevUI.bad = bad; }
+
+  if (!at) {
+    tickTxt = "대기 · 줄을 눌러 끄고 ▶ 를 누릅니다";
+  } else if (playing) {
+    tickTxt = "t = " + (at.t / 1000).toFixed(3) + "초 · 요청 " + D35.fmt(at.req) + "건 · 거절(409) " + D35.fmt(at.rej) + "건";
+  } else if (at.x2 === 0 && (!S.on[1] || !S.on[2])) {
+    var miss = [];
+    if (!S.on[1]) { miss.push("04"); }
+    if (!S.on[2]) { miss.push("06"); }
+    tickTxt = "끝 · 이번엔 안 겹침. 꺼진 줄(" + miss.join(" ") + ")은 그대로입니다";
+  } else {
+    tickTxt = "끝 t = " + (at.t / 1000).toFixed(3) + "초 · 요청 " + D35.fmt(at.req) + "건 · 거절(409) " + D35.fmt(at.rej) + "건";
+  }
+  if (tickTxt !== prevUI.tick) { elTick.textContent = tickTxt; prevUI.tick = tickTxt; }
+
+  runTxt = playing ? "▶▶ 끝으로" : ("▶ " + S.n + "명 동시 예매");
+  if (runTxt !== prevUI.run) { elRun.textContent = runTxt; prevUI.run = runTxt; }
+
+  shownLog = (playing && S.log.length > 0) ? S.log.slice(0, S.log.length - 1) : S.log;
+  logKey = shownLog.join("\n");
+  if (logKey !== prevUI.logKey) {
+    prevUI.logKey = logKey;
+    elLog.textContent = "";
+    for (i = 0; i < shownLog.length; i++) {
+      d = document.createElement("div");
+      d.setAttribute("data-fit", "");
+      d.textContent = shownLog[i];
+      elLog.appendChild(d);
+    }
+  }
+}
+
+function render() {
+  var i;
+  for (i = 0; i < 4; i++) {
+    elSw[i].className = S.on[i] ? "ln on" : "ln off";
+    elSw[i].setAttribute("aria-checked", S.on[i] ? "true" : "false");
+    elSw[i].querySelector(".lsw").textContent = S.on[i] ? "[x]" : "[ ]";
+  }
+  if (elNr.value !== String(S.n)) { elNr.value = String(S.n); }
+  elNval.textContent = S.n + "명";
+  elAgain.textContent = "다른 " + S.n + "명";
+  elNote.textContent = "DB 연결 5개 · 왕복 5~14ms · 결제 시간 1/120 · 씨앗 " + S.seed;
+  for (i = 0; i < DATA.presets.length; i++) {
+    elPre[i].setAttribute("aria-pressed", S.n === DATA.presets[i][0] ? "true" : "false");
+  }
+  renderFrame();
+}
+
+function keepAll() {
+  PH.keep("on", S.on.slice());
+  PH.keep("n", S.n);
+  PH.keep("seed", S.seed);
+  PH.keep("ran", S.ran);
+  PH.keep("k", S.k);
+  PH.keep("log", S.log.slice());
+}
+
+function clearKept() {
+  PH.keep("on", null);
+  PH.keep("n", null);
+  PH.keep("seed", null);
+  PH.keep("ran", null);
+  PH.keep("k", null);
+  PH.keep("log", null);
+}
+
+function startRun() {
+  var res = ensureSim();
+  S.ran = 1;
+  S.hold = 0;
+  S.k += 1;
+  S.log.push(logLineOf(res));
+  if (S.log.length > 3) { S.log = S.log.slice(S.log.length - 3); }
+  keepAll();
+  S.p = PH.still() ? 1 : 0;
+  render();
+}
+
+function applyParams(o) {
+  var offs, i, idx, v;
+  S = { on: [1, 1, 1, 1], n: 200, seed: D35.SEED0, ran: 0, p: 0, k: 0, log: [], hold: 1 };
+  if (o.n !== undefined) {
+    v = parseInt(o.n, 10);
+    if (!isNaN(v)) { S.n = Math.max(1, Math.min(400, v)); }
+  }
+  if (o.seed !== undefined) {
+    v = parseInt(o.seed, 10);
+    if (!isNaN(v)) { S.seed = v; }
+  }
+  if (o.off) {
+    offs = String(o.off).split(",");
+    for (i = 0; i < offs.length; i++) {
+      idx = DATA.codes.indexOf(offs[i].replace(/^\s+|\s+$/g, ""));
+      if (idx >= 0) { S.on[idx] = 0; }
+    }
+  }
+  if (o.run === "1") {
+    S.ran = 1;
+    v = o.p !== undefined ? parseFloat(o.p) : 1;
+    S.p = isNaN(v) ? 1 : Math.max(0, Math.min(1, v));
+  }
+  if (o.log === "1") {
+    S.k = 3;
+    S.log = DATA.demoLog.slice();
+  }
+  render();
+}
+
+function loadKept() {
+  var on = PH.kept("on", null), n = PH.kept("n", 200), seed = PH.kept("seed", D35.SEED0);
+  var ran = PH.kept("ran", 0), k = PH.kept("k", 0), log = PH.kept("log", null), i;
+  S = { on: [1, 1, 1, 1], n: 200, seed: D35.SEED0, ran: 0, p: 0, k: 0, log: [], hold: 0 };
+  if (Array.isArray(on) && on.length === 4) {
+    for (i = 0; i < 4; i++) { S.on[i] = on[i] ? 1 : 0; }
+  }
+  if (typeof n === "number" && isFinite(n)) { S.n = Math.max(1, Math.min(400, Math.round(n))); }
+  if (typeof seed === "number" && isFinite(seed)) { S.seed = Math.round(seed); }
+  S.ran = ran ? 1 : 0;
+  S.p = S.ran ? 1 : 0;
+  S.k = (typeof k === "number" && isFinite(k) && k >= 0) ? Math.round(k) : 0;
+  if (Array.isArray(log)) {
+    S.log = log.slice(-3).map(function (x) { return String(x); });
+  }
+}
+
+elSw.forEach(function (btn, idx) {
+  btn.addEventListener("click", function () {
+    S.on[idx] = S.on[idx] ? 0 : 1;
+    S.ran = 0;
+    S.p = 0;
+    S.hold = 0;
+    keepAll();
+    render();
+  });
+});
+
+elNr.addEventListener("input", function () {
+  var v = parseInt(elNr.value, 10);
+  if (!isNaN(v)) {
+    S.n = Math.max(1, Math.min(400, v));
+    S.ran = 0;
+    S.p = 0;
+    S.hold = 0;
+    render();
+  }
+});
+elNr.addEventListener("change", function () {
+  keepAll();
+});
+
+document.getElementById("plus").addEventListener("click", function () {
+  S.n = Math.min(400, Math.floor(S.n / 10) * 10 + 10);
+  S.ran = 0;
+  S.p = 0;
+  S.hold = 0;
+  keepAll();
+  render();
+});
+document.getElementById("minus").addEventListener("click", function () {
+  S.n = Math.max(1, Math.ceil(S.n / 10) * 10 - 10);
+  S.ran = 0;
+  S.p = 0;
+  S.hold = 0;
+  keepAll();
+  render();
+});
+
+DATA.presets.forEach(function (p, i) {
+  elPre[i].addEventListener("click", function () {
+    S.n = p[0];
+    S.ran = 0;
+    S.p = 0;
+    S.hold = 0;
+    keepAll();
+    render();
+  });
+});
+
+elRun.addEventListener("click", function () {
+  if (S.ran === 1 && S.p < 1) {
+    S.p = 1;
+    S.hold = 0;
+    render();
+    return;
+  }
+  startRun();
+});
+
+elAgain.addEventListener("click", function () {
+  S.seed += 1;
+  startRun();
+});
+
+document.getElementById("reset").addEventListener("click", function () {
+  S = { on: [1, 1, 1, 1], n: 200, seed: D35.SEED0, ran: 0, p: 0, k: 0, log: [], hold: 0 };
+  clearKept();
+  render();
+});
+
+D35.go = function (str) {
+  applyParams(D35.parse(str));
+};
+
+D35.end = function () {
+  if (S.ran === 1 && S.p < 1) {
+    S.p = 1;
+    S.hold = 0;
+    render();
+  }
+};
+
+D35.stat = function () {
+  var x2 = document.querySelectorAll(".cell.x2").length;
+  var sold = document.querySelectorAll(".cell.sold").length;
+  var held = document.querySelectorAll(".cell.held").length;
+  var free = 168 - x2 - sold - held;
+  return elS1.textContent + "/" + elS2.textContent + "/" + elS3.textContent + "/" + elS4.textContent +
+    " x2=" + x2 + " sold=" + sold + " held=" + held + " free=" + free + " ran=" + S.ran;
+};
+
+D35.sweep = function () {
+  var ns = [1, 38, 200, 400], ps = [0.3, 0.6, 1], total = 0, bad = 0, ni, m, pi, offs, bi, q;
+  for (ni = 0; ni < ns.length; ni++) {
+    for (m = 0; m < 16; m++) {
+      offs = [];
+      for (bi = 0; bi < 4; bi++) { if (!(m & (1 << bi))) { offs.push(DATA.codes[bi]); } }
+      for (pi = 0; pi < ps.length; pi++) {
+        q = "n=" + ns[ni] + (offs.length ? ";off=" + offs.join(",") : "") + ";run=1;p=" + ps[pi];
+        D35.go(q);
+        total++;
+        if (D35.lay() !== "fit=0 over=0 out=0 small=0 sw=1280" ||
+            Number(elS1.textContent) !== document.querySelectorAll(".cell.x2").length ||
+            Number(elS4.textContent) !== document.querySelectorAll(".cell.held").length) {
+          bad++;
+        }
+      }
+    }
+  }
+  return "states=" + total + " bad=" + bad;
+};
+
+PH.loop(function (t, dt) {
+  if (S.ran === 1 && S.p < 1 && !S.hold) {
+    var dur = ensureSim().end > 1200 ? 5000 : 3000;
+    S.p = Math.min(1, S.p + dt / dur);
+    renderFrame();
+  }
+});
+
+PH.onHide(function () {
+  if (S.ran === 1 && S.p < 1) {
+    S.p = 1;
+    S.hold = 0;
+    render();
+  }
+});
+
+PH.onShow(function () {
+  render();
+});
+
+var initStart = D35.start();
+if (initStart) {
+  applyParams(initStart);
+} else {
+  loadKept();
+  render();
+}
+</script>
+</body>
+</html>

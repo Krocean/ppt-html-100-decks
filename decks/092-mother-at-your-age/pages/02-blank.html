@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>일흔 해</title>
+<link rel="stylesheet" href="../kit/theme-paper.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Slide 2 layout (1280 x 720 fixed canvas) */
+  #head {
+    position: absolute;
+    left: 40px;
+    top: 16px;
+    width: 1200px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .head-l, .head-r {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .head-title {
+    font-size: 22px;
+    color: var(--a-chalk);
+    letter-spacing: -0.01em;
+  }
+  .head-span, .head-rule {
+    font-size: 18px;
+    color: var(--a-dim);
+  }
+
+  /* Photo print area: direct child of body, no clipping ancestor */
+  #photo {
+    position: absolute;
+    left: 70px;
+    top: 70px;
+    width: 460px;
+    height: 352px;
+    transform: rotate(var(--rot, 0deg));
+    cursor: default;
+  }
+  #photo[data-zoom] {
+    cursor: zoom-in;
+  }
+  #photo .empty-msg {
+    font-size: 44px;
+  }
+  #photo.is-later .empty-msg {
+    font-size: 32px;
+  }
+
+  /* Handwritten year & Korean age words */
+  #yr {
+    position: absolute;
+    left: 68px;
+    top: 436px;
+    width: 210px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    --yr-h: 60px;
+    color: var(--a-chalk);
+  }
+  #yr.is-later {
+    color: var(--a-dim);
+  }
+  #ageW {
+    position: absolute;
+    left: 290px;
+    top: 448px;
+    width: 310px;
+    height: 56px;
+    line-height: 56px;
+    font-family: var(--a-serif);
+    font-weight: 600;
+    font-size: 40px;
+    color: var(--a-chalk);
+    white-space: nowrap;
+  }
+
+  /* Pinned name tags */
+  #tags {
+    position: absolute;
+    left: 68px;
+    top: 520px;
+    max-width: 532px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+
+  /* Caption card (#caps): 72 <p> elements, editable with pencil */
+  #caps {
+    position: absolute;
+    left: 632px;
+    top: 70px;
+    width: 608px;
+    height: 110px;
+    padding: 12px 22px;
+  }
+  #caps p {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    font-family: var(--a-serif);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.45;
+    color: var(--a-ink);
+    word-break: keep-all;
+  }
+
+  /* Mirror line */
+  #mirror {
+    position: absolute;
+    left: 632px;
+    top: 192px;
+    width: 608px;
+    height: 30px;
+    line-height: 30px;
+    font-size: 20px;
+    color: var(--a-chalk);
+    white-space: nowrap;
+  }
+
+  /* Family in that year */
+  #famL {
+    position: absolute;
+    left: 632px;
+    top: 232px;
+    width: 608px;
+    height: 24px;
+    line-height: 24px;
+    font-size: 18px;
+    color: var(--a-dim);
+  }
+  #fam {
+    position: absolute;
+    left: 632px;
+    top: 262px;
+    width: 608px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+  }
+  #fam .chip {
+    padding: 0 10px;
+    gap: 5px;
+  }
+
+  /* Added remarks */
+  #says {
+    position: absolute;
+    left: 632px;
+    top: 432px;
+    width: 608px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #says .more {
+    line-height: 24px;
+    padding-left: 4px;
+  }
+
+  /* Controls bar */
+  #bar {
+    position: absolute;
+    left: 40px;
+    top: 568px;
+    width: 1200px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .bar-l, .bar-r {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bar-r {
+    gap: 10px;
+  }
+  .bar-step {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 24px;
+    font-weight: 500;
+  }
+  #ageBox {
+    width: 84px;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: 4px;
+    border: 1px solid var(--a-mount);
+    background: var(--a-slot);
+    color: var(--a-chalk);
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .bar-unit {
+    font-size: 20px;
+    color: var(--a-chalk);
+    margin-right: 10px;
+  }
+  #hint {
+    font-size: 18px;
+    color: var(--a-dim);
+  }
+
+  /* Timeline strip */
+  #strip {
+    position: absolute;
+    left: 40px;
+    top: 620px;
+    width: 1200px;
+    height: 88px;
+    touch-action: none;
+  }
+  #mark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 48px;
+    height: 28px;
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--a-ink);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 28px;
+    text-align: center;
+    pointer-events: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    transition: transform 260ms cubic-bezier(0, 0, .32, 1);
+  }
+  #mark::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    margin-left: -5px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 5px solid var(--paper);
+  }
+  .cell {
+    position: absolute;
+    top: 28px;
+    width: 15px;
+    height: 38px;
+    background: var(--a-slot);
+    border: 1px solid var(--a-slot-bd);
+    border-radius: 2px;
+  }
+  .cell:hover {
+    border-color: var(--a-mount);
+  }
+  .cell.is-on {
+    background: var(--paper);
+    border-color: var(--paper);
+  }
+  .cell.has-say {
+    border-bottom: 3px solid var(--a-chalk);
+  }
+  .cell.is-on.has-say {
+    border-bottom: 3px solid var(--a-ink);
+  }
+  .cell .pdot, #beyond .pdot {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    margin-left: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--a-pin);
+    pointer-events: none;
+  }
+  #beyond {
+    position: absolute;
+    left: 1132px;
+    top: 28px;
+    width: 68px;
+    height: 38px;
+    border-radius: 3px;
+    border: 1px dashed var(--a-line);
+    background: transparent;
+    color: var(--a-dim);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 36px;
+    text-align: center;
+  }
+  #beyond:hover {
+    border-color: var(--a-mount);
+    color: var(--a-chalk);
+  }
+  #beyond.is-on {
+    background: var(--paper);
+    border: 1px solid var(--paper);
+    color: var(--a-ink);
+    font-weight: 700;
+  }
+  #beyond.has-say {
+    border-bottom: 3px solid var(--a-chalk);
+  }
+  #beyond.is-on.has-say {
+    border-bottom: 3px solid var(--a-ink);
+  }
+  .tick {
+    position: absolute;
+    top: 66px;
+    height: 22px;
+    line-height: 22px;
+    font-size: 18px;
+    color: var(--a-dim);
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  /* Picker panel (#dlg) covering right side x 632..1240, y 64..560 */
+  #dlg {
+    position: absolute;
+    left: 632px;
+    top: 64px;
+    width: 608px;
+    height: 496px;
+    padding: 14px 6px;
+    background: #27221E;
+    border: 1px solid var(--a-mount);
+    border-radius: 4px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .dlg-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+  }
+  #dlgTitle {
+    margin: 0;
+    font-family: var(--a-serif);
+    font-weight: 600;
+    font-size: 24px;
+    color: var(--a-chalk);
+  }
+  #dlgClose {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 18px;
+  }
+  .dlg-grps {
+    display: flex;
+    gap: 6px;
+    padding: 0 4px;
+    margin-bottom: 8px;
+  }
+  .grp {
+    flex: 1 1 0;
+    height: 44px;
+    padding: 0 4px;
+    border-radius: 4px;
+    border: 1px solid var(--a-line);
+    background: var(--a-slot);
+    color: var(--a-chalk);
+    font-size: 18px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .grp:hover {
+    border-color: var(--a-mount);
+  }
+  .grp.is-on {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--a-ink);
+    font-weight: 700;
+  }
+  .dlg-whos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 0 4px;
+  }
+  .who {
+    height: 52px;
+    padding: 0 14px;
+    border-radius: 4px;
+    border: 1px solid var(--a-slot-bd);
+    background: var(--a-slot);
+    color: var(--a-chalk);
+    font-size: 20px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .who:hover {
+    border-color: var(--a-mount);
+    background: #473F37;
+  }
+  .who.is-here {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--a-ink);
+    font-weight: 700;
+  }
+  .who-at {
+    font-size: 18px;
+    color: var(--a-dim);
+    font-weight: 400;
+  }
+  .who.is-here .who-at {
+    color: var(--a-ink2);
+  }
+  .dlg-anon-row {
+    padding: 4px 4px 0;
+  }
+  #anon {
+    width: 100%;
+    height: 46px;
+    font-size: 20px;
+  }
+
+  /* Step 2 (#words) */
+  #words {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 8px 8px 0;
+  }
+  .w4-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .w4 {
+    min-height: 76px;
+    padding: 14px 16px;
+    border-radius: 4px;
+    border: 1px solid var(--a-mount);
+    background: var(--a-slot);
+    color: var(--a-chalk);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .w4:hover {
+    background: var(--paper);
+    color: var(--a-ink);
+  }
+  .say-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  #sayBox {
+    flex: 1 1 auto;
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 4px;
+    border: 1px solid var(--a-mount);
+    background: var(--a-tag);
+    color: var(--a-ink);
+    font-size: 20px;
+  }
+  #sayBox::placeholder {
+    color: var(--a-ink2);
+  }
+  #sayAdd {
+    height: 48px;
+    padding: 0 22px;
+    font-size: 20px;
+  }
+</style>
+</head>
+<body class="p2">
+  <h1 class="sr-only">나이를 말하면, 그 나이의 엄마가 있던 해로 갑니다</h1>
+
+  <header id="head">
+    <div class="head-l">
+      <span class="serif head-title">서옥분 · 일흔 해</span>
+      <span class="head-span">1956 – 2026</span>
+    </div>
+    <div class="head-r">
+      <span class="head-rule">나이는 만 나이로 셉니다 · n살의 해 = 1956 + n</span>
+      <button type="button" id="wipe" class="btn-wipe ph-noedit">처음으로</button>
+    </div>
+  </header>
+
+  <div id="photo" class="photo is-empty">
+    <span class="mt tl"></span>
+    <span class="mt tr"></span>
+    <span class="mt bl"></span>
+    <span class="mt br"></span>
+    <div class="pic" id="pic"></div>
+    <div class="empty-msg" id="emptyMsg">몇 살이세요?</div>
+    <span class="stamp" id="stamp" hidden></span>
+  </div>
+
+  <div id="yr" class="ph-noedit" aria-live="polite"></div>
+  <div id="ageW" class="ph-noedit"></div>
+  <div id="tags" class="ph-noedit"></div>
+
+  <div id="caps" class="paper"></div>
+  <div id="mirror" class="ph-noedit"></div>
+  <div id="famL" hidden>그해의 식구 (숫자는 그해의 나이 · 점선은 아직 만나기 전)</div>
+  <div id="fam" class="ph-noedit" hidden></div>
+  <div id="says" class="ph-noedit" hidden></div>
+
+  <div id="bar" class="ph-noedit">
+    <div class="bar-l">
+      <button type="button" id="minus" class="btn bar-step" aria-label="한 살 줄이기">−</button>
+      <input id="ageBox" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="나이">
+      <button type="button" id="plus" class="btn bar-step" aria-label="한 살 늘리기">+</button>
+      <span class="bar-unit">살</span>
+      <span id="hint">연표의 칸을 누르거나, 끌거나, 숫자를 넣어요.</span>
+    </div>
+    <div class="bar-r">
+      <button type="button" id="btnPin" class="btn" disabled>이름표 꽂기</button>
+      <button type="button" id="btnSay" class="btn" disabled>말 보태기</button>
+    </div>
+  </div>
+
+  <div id="strip" class="ph-noedit">
+    <div id="mark" hidden></div>
+    <button type="button" id="beyond">71+</button>
+  </div>
+
+  <div id="dlg" class="ph-noedit" hidden>
+    <div class="dlg-hd">
+      <h2 id="dlgTitle"></h2>
+      <button type="button" id="dlgClose" class="btn btn-ghost">닫기</button>
+    </div>
+    <div id="dlgPick">
+      <div class="dlg-grps" id="dlgGrps"></div>
+      <div class="dlg-whos" id="dlgWhos"></div>
+      <div class="dlg-anon-row" id="anonRow" hidden>
+        <button type="button" id="anon" class="btn btn-ghost">이름 없이</button>
+      </div>
+    </div>
+    <div id="words" hidden>
+      <div class="w4-grid" id="w4Grid"></div>
+      <div class="say-form">
+        <input id="sayBox" type="text" maxlength="40" autocomplete="off" spellcheck="false" lang="ko" placeholder="직접 적기 (마흔 자까지)">
+        <button type="button" id="sayAdd" class="btn btn-primary">붙이기</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var guestById = {};
+(function () {
+  for (var i = 0; i < DATA.guests.length; i++) {
+    guestById[DATA.guests[i].id] = DATA.guests[i];
+  }
+})();
+
+var START_MODE = document.documentElement.getAttribute("data-start") || "";
+var IS_START = START_MODE !== "";
+
+var S = {
+  age: 0,
+  pins: {},
+  says: [],
+  armed: "",
+  dlg: { open: false, mode: "pin", step: 1, grp: 1, who: "" },
+  drag: null
+};
+
+var hintMsg = DATA.text.hint;
+var armTimer = 0;
+
+var elPhoto = document.getElementById("photo");
+var elPic = document.getElementById("pic");
+var elEmpty = document.getElementById("emptyMsg");
+var elStamp = document.getElementById("stamp");
+var elYr = document.getElementById("yr");
+var elAgeW = document.getElementById("ageW");
+var elTags = document.getElementById("tags");
+var elCaps = document.getElementById("caps");
+var elMirror = document.getElementById("mirror");
+var elFamL = document.getElementById("famL");
+var elFam = document.getElementById("fam");
+var elSays = document.getElementById("says");
+var elAgeBox = document.getElementById("ageBox");
+var elHint = document.getElementById("hint");
+var elBtnPin = document.getElementById("btnPin");
+var elBtnSay = document.getElementById("btnSay");
+var elWipe = document.getElementById("wipe");
+var elStrip = document.getElementById("strip");
+var elMark = document.getElementById("mark");
+var elBeyond = document.getElementById("beyond");
+var elDlg = document.getElementById("dlg");
+var elDlgTitle = document.getElementById("dlgTitle");
+var elDlgPick = document.getElementById("dlgPick");
+var elDlgGrps = document.getElementById("dlgGrps");
+var elDlgWhos = document.getElementById("dlgWhos");
+var elAnonRow = document.getElementById("anonRow");
+var elWords = document.getElementById("words");
+var elW4Grid = document.getElementById("w4Grid");
+var elSayBox = document.getElementById("sayBox");
+
+/* Build static DOM once */
+var capEls = {};
+var cellEls = {};
+(function buildStatic() {
+  var frag = document.createDocumentFragment(), p, n, id, b, t;
+  p = document.createElement("p");
+  p.id = "cap-none";
+  p.textContent = DATA.text.capNone;
+  p.hidden = true;
+  frag.appendChild(p);
+  capEls.none = p;
+
+  for (n = 1; n <= 70; n++) {
+    id = "cap-" + (n < 10 ? "0" + n : String(n));
+    p = document.createElement("p");
+    p.id = id;
+    p.textContent = DATA.scenes[n] ? DATA.scenes[n].cap : "";
+    p.hidden = true;
+    frag.appendChild(p);
+    capEls[n] = p;
+  }
+
+  p = document.createElement("p");
+  p.id = "cap-later";
+  p.textContent = DATA.text.capLater;
+  p.hidden = true;
+  frag.appendChild(p);
+  capEls.later = p;
+
+  elCaps.appendChild(frag);
+
+  /* Timeline cells 1..70 and decade ticks */
+  var sfrag = document.createDocumentFragment();
+  for (n = 1; n <= 70; n++) {
+    b = document.createElement("button");
+    b.type = "button";
+    b.className = "cell";
+    b.setAttribute("data-age", String(n));
+    b.setAttribute("data-era", String(D92.era(n)));
+    b.setAttribute("aria-label", n + "살, " + D92.year(n) + "년");
+    b.style.left = ((n - 1) * 16) + "px";
+    sfrag.appendChild(b);
+    cellEls[n] = b;
+
+    if (n % 10 === 0) {
+      t = document.createElement("span");
+      t.className = "tick";
+      t.style.left = ((n - 1) * 16 + 7.5) + "px";
+      t.textContent = n + " · " + D92.year(n);
+      sfrag.appendChild(t);
+    }
+  }
+  elStrip.appendChild(sfrag);
+
+  /* Group buttons 1..5 */
+  for (n = 0; n < DATA.groups.length; n++) {
+    b = document.createElement("button");
+    b.type = "button";
+    b.className = "grp";
+    b.setAttribute("data-grp", String(n + 1));
+    b.textContent = DATA.groups[n];
+    elDlgGrps.appendChild(b);
+  }
+
+  /* Quick 4 phrases */
+  for (n = 0; n < DATA.words4.length; n++) {
+    b = document.createElement("button");
+    b.type = "button";
+    b.className = "w4";
+    b.setAttribute("data-k", String(n));
+    b.textContent = DATA.words4[n];
+    elW4Grid.appendChild(b);
+  }
+})();
+
+function saveAll() {
+  if (IS_START) { return; }
+  PH.keep("age", S.age || null);
+  PH.keep("pins", S.pins);
+  PH.keep("says", S.says);
+  shSet("pins", S.pins);
+  shSet("says", S.says);
+}
+
+function replay(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  if (S.armed) {
+    S.armed = "";
+    renderWipe();
+  }
+}
+
+function renderWipe() {
+  if (S.armed === "wipe") {
+    elWipe.textContent = "한 번 더 누르면 지웁니다";
+    elWipe.classList.add("is-armed");
+  } else {
+    elWipe.textContent = "처음으로";
+    elWipe.classList.remove("is-armed");
+  }
+}
+
+function renderDlg() {
+  if (!S.dlg.open) {
+    elDlg.hidden = true;
+    elBtnPin.classList.remove("is-on");
+    elBtnSay.classList.remove("is-on");
+    return;
+  }
+  elDlg.hidden = false;
+  elBtnPin.classList.toggle("is-on", S.dlg.mode === "pin");
+  elBtnSay.classList.toggle("is-on", S.dlg.mode === "say");
+
+  if (S.dlg.step === 1) {
+    elDlgPick.hidden = false;
+    elWords.hidden = true;
+    elDlgTitle.textContent = S.dlg.mode === "pin" ? "누구의 이름표인가요" : "누가 보태는 말인가요";
+    elAnonRow.hidden = S.dlg.mode !== "say";
+
+    var grps = elDlgGrps.children, i, g, b, at, sp;
+    for (i = 0; i < grps.length; i++) {
+      grps[i].classList.toggle("is-on", Number(grps[i].getAttribute("data-grp")) === S.dlg.grp);
+    }
+
+    elDlgWhos.textContent = "";
+    for (i = 0; i < DATA.guests.length; i++) {
+      g = DATA.guests[i];
+      if (g.grp !== S.dlg.grp) { continue; }
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "who";
+      b.setAttribute("data-id", g.id);
+      at = S.pins[g.id];
+      if (at === S.age) { b.classList.add("is-here"); }
+      sp = document.createElement("span");
+      sp.textContent = g.tag;
+      b.appendChild(sp);
+      if (at && at !== S.age) {
+        var atEl = document.createElement("span");
+        atEl.className = "who-at";
+        atEl.textContent = "· " + at;
+        b.appendChild(atEl);
+      }
+      elDlgWhos.appendChild(b);
+    }
+  } else {
+    elDlgPick.hidden = true;
+    elWords.hidden = false;
+    elDlgTitle.textContent = S.dlg.who && guestById[S.dlg.who]
+      ? (guestById[S.dlg.who].tag + " 님이 보태는 말")
+      : "보태는 말";
+  }
+}
+
+function render(animate, fx) {
+  var n = S.age, era, y, rot, play, i, k, g, list, el, activeCap, dotAge;
+  fx = fx || {};
+  play = !!animate && !PH.still() && !document.documentElement.classList.contains("is-scrub");
+
+  /* Era attribute */
+  if (n === 0) {
+    document.documentElement.setAttribute("data-era", "");
+  } else {
+    era = D92.era(n);
+    document.documentElement.setAttribute("data-era", String(era));
+  }
+
+  /* Photo */
+  if (n === 0) {
+    elPhoto.classList.add("is-empty");
+    elPhoto.classList.remove("is-later");
+    elPhoto.removeAttribute("data-zoom");
+    elPhoto.style.setProperty("--rot", "0deg");
+    elPic.innerHTML = "";
+    elEmpty.hidden = false;
+    elEmpty.textContent = "몇 살이세요?";
+    elStamp.hidden = true;
+  } else if (n > 70) {
+    elPhoto.classList.add("is-empty");
+    elPhoto.classList.add("is-later");
+    elPhoto.removeAttribute("data-zoom");
+    elPhoto.style.setProperty("--rot", "0deg");
+    elPic.innerHTML = "";
+    elEmpty.hidden = false;
+    elEmpty.textContent = "아직 찍지 않은 사진";
+    elStamp.hidden = true;
+  } else {
+    elPhoto.classList.remove("is-empty");
+    elPhoto.classList.remove("is-later");
+    elPhoto.setAttribute("data-zoom", "");
+    rot = (((n * 37) % 11) - 5) * 0.5;
+    elPhoto.style.setProperty("--rot", rot + "deg");
+    elPic.innerHTML = ART.photo(D92.art(n));
+    elEmpty.hidden = true;
+    if (era === 3 || era === 4) {
+      elStamp.hidden = false;
+      elStamp.textContent = "'" + String(D92.year(n)).slice(2);
+    } else {
+      elStamp.hidden = true;
+    }
+    if (play) { replay(elPhoto, "anim-photo"); }
+  }
+
+  /* Year & age words */
+  if (n === 0) {
+    ART.year(elYr, "", false);
+    elYr.classList.remove("is-later");
+    elAgeW.textContent = "";
+  } else {
+    y = D92.year(n);
+    elYr.classList.toggle("is-later", n > 70);
+    ART.year(elYr, String(y), play);
+    elAgeW.textContent = D92.words(n);
+    if (play) { replay(elAgeW, "anim-rise-1"); }
+  }
+
+  /* Captions: toggle hidden & is-on ONLY, never rewrite textContent */
+  activeCap = n === 0 ? capEls.none : (n > 70 ? capEls.later : capEls[n]);
+  capEls.none.hidden = capEls.none !== activeCap;
+  capEls.none.classList.toggle("is-on", capEls.none === activeCap);
+  capEls.later.hidden = capEls.later !== activeCap;
+  capEls.later.classList.toggle("is-on", capEls.later === activeCap);
+  for (i = 1; i <= 70; i++) {
+    capEls[i].hidden = capEls[i] !== activeCap;
+    capEls[i].classList.toggle("is-on", capEls[i] === activeCap);
+  }
+  if (play && n > 0) { replay(activeCap, "anim-rise-1"); }
+
+  /* Mirror line */
+  elMirror.textContent = n === 0 ? DATA.text.mirrorNone : D92.mirrorText(n);
+  if (play && n > 0) { replay(elMirror, "anim-rise-2"); }
+
+  /* Family chips */
+  if (n === 0 || n > 70) {
+    elFamL.hidden = true;
+    elFam.hidden = true;
+    elFam.textContent = "";
+  } else {
+    elFamL.hidden = false;
+    elFam.hidden = false;
+    elFam.textContent = "";
+    list = D92.fam(n);
+    for (i = 0; i < list.length; i++) {
+      el = document.createElement("span");
+      el.className = list[i].joined ? "chip" : "chip pre";
+      el.appendChild(document.createTextNode(list[i].label + " "));
+      var bAge = document.createElement("b");
+      bAge.textContent = String(list[i].age);
+      el.appendChild(bAge);
+      elFam.appendChild(el);
+    }
+    if (play) { replay(elFam, "anim-fade"); }
+  }
+
+  /* Pinned tags at current age (in DATA.guests order, max 2 + '외 N명') */
+  elTags.textContent = "";
+  if (n > 0) {
+    var here = [];
+    for (i = 0; i < DATA.guests.length; i++) {
+      g = DATA.guests[i];
+      if (S.pins[g.id] === n) { here.push(g); }
+    }
+    for (i = 0; i < here.length && i < 2; i++) {
+      el = document.createElement("button");
+      el.type = "button";
+      el.className = "tag" + (fx.newTag === here[i].id && !PH.still() ? " anim-tag" : "");
+      el.setAttribute("data-id", here[i].id);
+      el.textContent = here[i].tag;
+      elTags.appendChild(el);
+    }
+    if (here.length > 2) {
+      el = document.createElement("span");
+      el.className = "more";
+      el.textContent = "외 " + (here.length - 2) + "명";
+      elTags.appendChild(el);
+    }
+  }
+
+  /* Remarks at current age (newest 2 + '외 N마디') */
+  if (n === 0) {
+    elSays.hidden = true;
+    elSays.textContent = "";
+  } else {
+    elSays.hidden = false;
+    elSays.textContent = "";
+    var sHere = [];
+    for (i = S.says.length - 1; i >= 0; i--) {
+      if (S.says[i].a === n) { sHere.push({ item: S.says[i], idx: i }); }
+    }
+    for (i = 0; i < sHere.length && i < 2; i++) {
+      var row = sHere[i].item;
+      var box = document.createElement("div");
+      box.className = "say" + (i === 0 && fx.newSay && !PH.still() ? " anim-say" : "");
+      var whoSpan = document.createElement("span");
+      whoSpan.className = "say-who";
+      whoSpan.textContent = row.g && guestById[row.g] ? guestById[row.g].tag : "이 방의 누군가";
+      var txtSpan = document.createElement("span");
+      txtSpan.className = "say-txt";
+      txtSpan.textContent = row.k < 4 ? DATA.words4[row.k] : row.t;
+      var xBtn = document.createElement("button");
+      xBtn.type = "button";
+      xBtn.className = "x";
+      xBtn.setAttribute("data-i", String(sHere[i].idx));
+      xBtn.setAttribute("aria-label", "지우기");
+      xBtn.textContent = "×";
+      box.appendChild(whoSpan);
+      box.appendChild(txtSpan);
+      box.appendChild(xBtn);
+      elSays.appendChild(box);
+    }
+    if (sHere.length > 2) {
+      el = document.createElement("span");
+      el.className = "more";
+      el.textContent = "외 " + (sHere.length - 2) + "마디";
+      elSays.appendChild(el);
+    }
+  }
+
+  /* Controls bar */
+  if (document.activeElement !== elAgeBox) {
+    elAgeBox.value = n ? String(n) : "";
+  }
+  elHint.textContent = hintMsg;
+  elBtnPin.disabled = n === 0;
+  elBtnSay.disabled = n === 0;
+
+  /* Timeline strip marks, pins, says */
+  var pinCount = {}, sayCount = {}, beyondPin = false, beyondSay = false;
+  for (k in S.pins) {
+    if (Object.prototype.hasOwnProperty.call(S.pins, k)) {
+      if (S.pins[k] > 70) { beyondPin = true; }
+      else { pinCount[S.pins[k]] = true; }
+    }
+  }
+  for (i = 0; i < S.says.length; i++) {
+    if (S.says[i].a > 70) { beyondSay = true; }
+    else { sayCount[S.says[i].a] = true; }
+  }
+
+  for (i = 1; i <= 70; i++) {
+    var c = cellEls[i];
+    c.classList.toggle("is-on", i === n);
+    c.classList.toggle("has-say", !!sayCount[i]);
+    var hasP = !!pinCount[i];
+    var dot = c.querySelector(".pdot");
+    if (hasP && !dot) {
+      dot = document.createElement("i");
+      dot.className = "pdot" + (fx.newDot === i && !PH.still() ? " anim-dot" : "");
+      c.appendChild(dot);
+    } else if (!hasP && dot) {
+      c.removeChild(dot);
+    } else if (hasP && dot && fx.newDot === i && !PH.still()) {
+      replay(dot, "anim-dot");
+    }
+  }
+
+  elBeyond.classList.toggle("is-on", n > 70);
+  elBeyond.classList.toggle("has-say", beyondSay);
+  var bDot = elBeyond.querySelector(".pdot");
+  if (beyondPin && !bDot) {
+    bDot = document.createElement("i");
+    bDot.className = "pdot" + (fx.newDot > 70 && !PH.still() ? " anim-dot" : "");
+    elBeyond.appendChild(bDot);
+  } else if (!beyondPin && bDot) {
+    elBeyond.removeChild(bDot);
+  } else if (beyondPin && bDot && fx.newDot > 70 && !PH.still()) {
+    replay(bDot, "anim-dot");
+  }
+
+  if (n === 0) {
+    elMark.hidden = true;
+  } else {
+    elMark.hidden = false;
+    elMark.textContent = String(n);
+    var mx = n > 70 ? 1142 : ((n - 1) * 16 - 16.5);
+    elMark.style.transform = "translateX(" + mx + "px)";
+  }
+
+  renderWipe();
+  renderDlg();
+}
+
+/* Public top-level functions (used by probes & UI) */
+function go(n) {
+  var num = Number(n);
+  if (n === "" || n === null || typeof n === "boolean" || !D92.valid(num)) {
+    return false;
+  }
+  S.age = num;
+  S.dlg.open = false;
+  hintMsg = DATA.text.hint;
+  if (!IS_START) { PH.keep("age", num); }
+  render(true);
+  return true;
+}
+
+function pin(id) {
+  if (!S.age || !guestById[id]) { return false; }
+  var added = false;
+  if (S.pins[id] === S.age) {
+    delete S.pins[id];
+  } else {
+    S.pins[id] = S.age;
+    added = true;
+  }
+  S.dlg.open = false;
+  if (!IS_START) {
+    PH.keep("pins", S.pins);
+    shSet("pins", S.pins);
+  }
+  render(false, added ? { newTag: id, newDot: S.age } : {});
+  return true;
+}
+
+function say(id, k, t) {
+  var g = id ? String(id) : "";
+  var kind = Number(k);
+  var txt = "";
+  if (!S.age) { return false; }
+  if (S.says.length >= 80) {
+    hintMsg = DATA.text.hintFull;
+    S.dlg.open = false;
+    render(false);
+    return false;
+  }
+  if (g !== "" && !guestById[g]) { return false; }
+  if (Math.floor(kind) !== kind || kind < 0 || kind > 4) { return false; }
+  if (kind === 4) {
+    txt = String(t || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!txt) { return false; }
+  }
+  S.says.push({ a: S.age, g: g, k: kind, t: txt });
+  S.dlg.open = false;
+  hintMsg = DATA.text.hint;
+  if (!IS_START) {
+    PH.keep("says", S.says);
+    shSet("says", S.says);
+  }
+  render(false, { newSay: true });
+  return true;
+}
+
+function unsay(i) {
+  var idx = Number(i);
+  if (Math.floor(idx) !== idx || idx < 0 || idx >= S.says.length) { return false; }
+  S.says.splice(idx, 1);
+  if (!IS_START) {
+    PH.keep("says", S.says);
+    shSet("says", S.says);
+  }
+  render(false);
+  return true;
+}
+
+function probe() {
+  var n = S.age, here = [], i, g, pinTotal = 0, k;
+  for (k in S.pins) {
+    if (Object.prototype.hasOwnProperty.call(S.pins, k)) { pinTotal++; }
+  }
+  if (n === 0) {
+    return "age=0;year=;era=;art=;fam=0;mirror=;here=;pins=" + pinTotal + ";says=" + S.says.length;
+  }
+  for (i = 0; i < DATA.guests.length; i++) {
+    g = DATA.guests[i];
+    if (S.pins[g.id] === n) { here.push(g.id); }
+  }
+  return "age=" + n +
+    ";year=" + D92.year(n) +
+    ";era=" + D92.era(n) +
+    ";art=" + D92.art(n) +
+    ";fam=" + D92.fam(n).length +
+    ";mirror=" + D92.mirror(n) +
+    ";here=" + here.join(",") +
+    ";pins=" + pinTotal +
+    ";says=" + S.says.length;
+}
+
+function check() {
+  var sc = 0, caps = 0, uniqMap = {}, uniq = 0, badHead = [], badLen = [], grpCnt = [0, 0, 0, 0, 0], n, s, i;
+  for (n = 1; n <= 70; n++) {
+    s = DATA.scenes[n];
+    if (!s) { continue; }
+    if (s.art === D92.art(n)) { sc++; }
+    if (s.cap && s.cap.trim().length > 0) {
+      caps++;
+      if (!uniqMap[s.cap]) { uniqMap[s.cap] = true; uniq++; }
+    }
+    if (!s.cap || s.cap.indexOf(D92.head(n)) !== 0) { badHead.push(n); }
+    if (!s.cap || s.cap.length > 42) { badLen.push(n); }
+  }
+  for (i = 0; i < DATA.guests.length; i++) {
+    var gr = DATA.guests[i].grp;
+    if (gr >= 1 && gr <= 5) { grpCnt[gr - 1]++; }
+  }
+  return "scenes=" + sc +
+    ";caps=" + caps +
+    ";uniq=" + uniq +
+    ";heads=" + (badHead.length ? badHead.join(",") : "ok") +
+    ";len=" + (badLen.length ? badLen.join(",") : "ok") +
+    ";art=" + Object.keys(ART.photos).length +
+    ";guests=" + DATA.guests.length +
+    ";grp=" + grpCnt.join(",") +
+    ";fam=" + DATA.fam.length;
+}
+
+function zero() {
+  disarm();
+  S.age = 0;
+  S.pins = {};
+  S.says = [];
+  S.dlg.open = false;
+  hintMsg = DATA.text.hint;
+  PH.keep("age", null);
+  PH.keep("pins", null);
+  PH.keep("says", null);
+  shDel("pins");
+  shDel("says");
+  elAgeBox.value = "";
+  render(false);
+}
+
+/* Event listeners */
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target || !e.target.closest || !e.target.closest("#wipe"))) {
+    disarm();
+  }
+}, true);
+
+elWipe.addEventListener("click", function () {
+  if (S.armed === "wipe") {
+    disarm();
+    S.age = 0;
+    S.pins = {};
+    S.says = [];
+    S.dlg.open = false;
+    hintMsg = DATA.text.hint;
+    if (!IS_START) {
+      PH.keep("age", null);
+      PH.keep("pins", null);
+      PH.keep("says", null);
+      shSet("pins", {});
+      shSet("says", []);
+    }
+    elAgeBox.value = "";
+    render(false);
+  } else {
+    S.armed = "wipe";
+    renderWipe();
+    if (!PH.still()) {
+      armTimer = PH.wait(4000, disarm);
+    }
+  }
+});
+
+document.getElementById("minus").addEventListener("click", function () {
+  if (S.age === 0) { return; }
+  go(S.age > 1 ? S.age - 1 : 1);
+});
+
+document.getElementById("plus").addEventListener("click", function () {
+  if (S.age === 0) { go(1); return; }
+  go(S.age < 100 ? S.age + 1 : 100);
+});
+
+elAgeBox.addEventListener("focus", function () {
+  try { elAgeBox.select(); } catch (e) { }
+});
+
+elAgeBox.addEventListener("click", function () {
+  try { elAgeBox.select(); } catch (e) { }
+});
+
+elAgeBox.addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { elAgeBox.blur(); }
+});
+
+elAgeBox.addEventListener("input", function () {
+  var raw = elAgeBox.value.trim();
+  if (/^\d+$/.test(raw) && D92.valid(Number(raw))) {
+    go(Number(raw));
+  } else {
+    hintMsg = DATA.text.hintInvalid;
+    elHint.textContent = hintMsg;
+  }
+});
+
+/* Strip click & pointer scrub */
+var suppressClick = false;
+function ageAtClientX(clientX, left, target) {
+  var dx = clientX - left;
+  if (dx >= 1132 || (target && target.closest && target.closest("#beyond"))) {
+    return S.age > 70 ? S.age : 71;
+  }
+  var a = 1 + Math.floor(dx / 16);
+  if (a < 1) { a = 1; }
+  if (a > 70) { a = 70; }
+  return a;
+}
+
+elStrip.addEventListener("click", function (e) {
+  if (suppressClick) {
+    suppressClick = false;
+    if (e.isTrusted) { return; }
+  }
+  if (e.target.closest("#beyond")) {
+    go(S.age > 70 ? S.age : 71);
+    return;
+  }
+  var c = e.target.closest("[data-age]");
+  if (c) {
+    go(Number(c.getAttribute("data-age")));
+    return;
+  }
+  if (e.clientX > 0) {
+    go(ageAtClientX(e.clientX, elStrip.getBoundingClientRect().left, null));
+  }
+});
+
+elStrip.addEventListener("pointerdown", function (e) {
+  suppressClick = false;
+  if (e.button && e.button !== 0) { return; }
+  var left = elStrip.getBoundingClientRect().left;
+  S.drag = { id: e.pointerId, left: left, moved: false, startX: e.clientX };
+});
+
+elStrip.addEventListener("pointermove", function (e) {
+  if (!S.drag) { return; }
+  if (!S.drag.moved) {
+    if (Math.abs(e.clientX - S.drag.startX) < 4) { return; }
+    try { elStrip.setPointerCapture(S.drag.id); } catch (err) { }
+    S.drag.moved = true;
+    document.documentElement.classList.add("is-scrub");
+    S.dlg.open = false;
+    if (!elDlg.hidden) { renderDlg(); }
+  }
+  var a = ageAtClientX(e.clientX, S.drag.left, e.target);
+  if (a !== S.age) {
+    S.age = a;
+    hintMsg = DATA.text.hint;
+    render(false);
+  }
+});
+
+function endDrag(e) {
+  if (!S.drag) { return; }
+  var moved = S.drag.moved;
+  try { elStrip.releasePointerCapture(S.drag.id); } catch (err) { }
+  S.drag = null;
+  document.documentElement.classList.remove("is-scrub");
+  if (moved) {
+    suppressClick = true;
+    if (!IS_START && S.age) { PH.keep("age", S.age); }
+  }
+}
+elStrip.addEventListener("pointerup", endDrag);
+elStrip.addEventListener("pointercancel", endDrag);
+
+/* Tags & says inline removal */
+elTags.addEventListener("click", function (e) {
+  var b = e.target.closest("button.tag[data-id]");
+  if (b) { pin(b.getAttribute("data-id")); }
+});
+
+elSays.addEventListener("click", function (e) {
+  var b = e.target.closest("button.x[data-i]");
+  if (b) { unsay(Number(b.getAttribute("data-i"))); }
+});
+
+/* Dialog triggers & actions */
+elBtnPin.addEventListener("click", function () {
+  if (!S.age) { return; }
+  if (S.dlg.open && S.dlg.mode === "pin") {
+    S.dlg.open = false;
+  } else {
+    S.dlg.open = true;
+    S.dlg.mode = "pin";
+    S.dlg.step = 1;
+    S.dlg.who = "";
+  }
+  renderDlg();
+});
+
+elBtnSay.addEventListener("click", function () {
+  if (!S.age) { return; }
+  if (S.dlg.open && S.dlg.mode === "say") {
+    S.dlg.open = false;
+  } else {
+    S.dlg.open = true;
+    S.dlg.mode = "say";
+    S.dlg.step = 1;
+    S.dlg.who = "";
+  }
+  renderDlg();
+});
+
+document.getElementById("dlgClose").addEventListener("click", function () {
+  S.dlg.open = false;
+  renderDlg();
+});
+
+elDlgGrps.addEventListener("click", function (e) {
+  var b = e.target.closest("button.grp[data-grp]");
+  if (!b) { return; }
+  S.dlg.grp = Number(b.getAttribute("data-grp"));
+  renderDlg();
+});
+
+elDlgWhos.addEventListener("click", function (e) {
+  var b = e.target.closest("button.who[data-id]");
+  if (!b) { return; }
+  var id = b.getAttribute("data-id");
+  if (S.dlg.mode === "pin") {
+    pin(id);
+  } else {
+    S.dlg.who = id;
+    S.dlg.step = 2;
+    elSayBox.value = "";
+    renderDlg();
+  }
+});
+
+document.getElementById("anon").addEventListener("click", function () {
+  S.dlg.who = "";
+  S.dlg.step = 2;
+  elSayBox.value = "";
+  renderDlg();
+});
+
+elW4Grid.addEventListener("click", function (e) {
+  var b = e.target.closest("button.w4[data-k]");
+  if (!b) { return; }
+  say(S.dlg.who, Number(b.getAttribute("data-k")), "");
+});
+
+function submitSay() {
+  var cleaned = elSayBox.value.replace(/\s+/g, " ").trim().slice(0, 40);
+  if (!cleaned) { return; }
+  if (say(S.dlg.who, 4, cleaned)) {
+    elSayBox.value = "";
+  }
+}
+
+document.getElementById("sayAdd").addEventListener("click", submitSay);
+elSayBox.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+    e.preventDefault();
+    submitSay();
+  }
+});
+
+/* Lifecycle */
+PH.onHide(function () {
+  disarm();
+  if (S.dlg.open) {
+    S.dlg.open = false;
+    renderDlg();
+  }
+});
+
+PH.onShow(function () {
+  render(false);
+});
+
+/* Initialize state */
+(function init() {
+  var i, keptAge;
+  if (IS_START) {
+    if (START_MODE === "worst") {
+      S.age = 66;
+      for (i = 0; i < DATA.guests.length; i++) {
+        S.pins[DATA.guests[i].id] = 66;
+      }
+      for (i = 0; i < 8; i++) {
+        S.says.push({
+          a: 66,
+          g: DATA.guests[i].id,
+          k: 4,
+          t: "그날 밤늦도록 온 식구가 모여 앉아 지난 이야기를 정말 오래도록 나누었지"
+        });
+      }
+    } else if (START_MODE === "dlg") {
+      S.age = 9;
+      S.dlg.open = true;
+      S.dlg.mode = "pin";
+      S.dlg.step = 1;
+      S.dlg.grp = 1;
+    } else if (START_MODE === "say") {
+      S.age = 32;
+      S.dlg.open = true;
+      S.dlg.mode = "say";
+      S.dlg.step = 2;
+      S.dlg.grp = 1;
+      S.dlg.who = "g02";
+    } else if (/^\d+$/.test(START_MODE) && D92.valid(Number(START_MODE))) {
+      S.age = Number(START_MODE);
+    }
+  } else {
+    keptAge = PH.kept("age", 0);
+    S.age = D92.valid(keptAge) ? keptAge : 0;
+    S.pins = D92.cleanPins(PH.kept("pins", {}));
+    S.says = D92.cleanSays(PH.kept("says", []));
+    shSet("pins", S.pins);
+    shSet("says", S.says);
+  }
+  render(false);
+})();
+</script>
+</body>
+</html>

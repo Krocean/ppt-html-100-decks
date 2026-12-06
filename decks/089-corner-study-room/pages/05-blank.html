@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘 밤의 약정 기록</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-top {
+    position: absolute;
+    left: 48px;
+    top: 76px;
+    width: 1184px;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s5-left {
+    width: 716px;
+  }
+  .s5-h1 {
+    font-family: var(--mc-serif);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s5-sub {
+    margin-top: 6px;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+  }
+
+  .s5-mini {
+    width: 446px;
+    height: 86px;
+    display: flex;
+    gap: 10px;
+  }
+  .s5-mchip {
+    width: 104px;
+    height: 84px;
+    padding: 6px 8px;
+    background: var(--mc-paper);
+    border: 2px dashed var(--mc-line);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s5-mchip.is-lit {
+    border-style: solid;
+    border-color: var(--m-color);
+    background: var(--m-soft);
+  }
+  .s5-mchip-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-ink);
+  }
+  .s5-mchip-pct {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 22px;
+    color: var(--mc-ink-sub);
+  }
+  .s5-mchip.is-lit .s5-mchip-pct {
+    color: var(--m-ink);
+  }
+
+  /* 중앙 12테이블 정적 격자 (x: 48..1232, y: 182..560) */
+  .s5-grid {
+    position: absolute;
+    left: 48px;
+    top: 182px;
+    width: 1184px;
+    height: 378px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px 16px;
+  }
+  .s5-tcard {
+    position: relative;
+    width: 284px;
+    height: 116px;
+    padding: 12px 16px 10px 20px;
+    background: var(--mc-paper);
+    border: 2px dashed var(--mc-line);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s5-tcard.is-pledged {
+    background: var(--mc-card);
+    border-style: solid;
+    border-color: var(--mc-line);
+    box-shadow: var(--mc-shadow-sm);
+  }
+  .s5-tcard.is-pledged::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 7px;
+    border-radius: 4px 0 0 4px;
+    background: var(--mc-coral);
+  }
+  .t-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+  }
+  .t-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .t-cnt {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-ink-mute);
+    white-space: nowrap;
+  }
+  .s5-tcard.is-pledged .t-cnt {
+    color: var(--mc-m11-ink);
+  }
+  .t-amt {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 30px;
+    color: var(--mc-ink-mute);
+    white-space: nowrap;
+  }
+  .s5-tcard.is-pledged .t-amt {
+    color: var(--mc-coral-ink);
+  }
+  .t-note {
+    display: block;
+    padding-top: 5px;
+    border-top: 1px dashed var(--mc-line);
+    font-size: 18px;
+    line-height: 22px;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 하단 기록 확정 띠 (x: 48..1232, y: 576..654) */
+  .s5-savebar {
+    position: absolute;
+    left: 48px;
+    top: 576px;
+    width: 1184px;
+    height: 78px;
+    padding: 12px 20px;
+    background: var(--mc-paper-deep);
+    border: 1.5px solid var(--mc-line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s5-save-txt {
+    width: 740px;
+  }
+  .s5-save-main {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 26px;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s5-save-main.is-ok {
+    color: var(--mc-m11-ink);
+  }
+  .s5-save-main.is-warn {
+    color: var(--mc-coral-ink);
+  }
+  .s5-save-sub {
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+  }
+  .s5-save-btns {
+    display: flex;
+    gap: 12px;
+  }
+  #btnSaveSnap.is-saved {
+    background: var(--mc-m11);
+  }
+</style>
+</head>
+<body>
+  <header class="mc-head" id="mcHeader" data-box></header>
+
+  <section class="s5-top" data-box>
+    <div class="s5-left">
+      <h1 class="s5-h1" id="sumTitle">오늘 밤 열두 테이블의 약정이 이 파일에 남습니다</h1>
+      <p class="s5-sub mc-num" id="sumSub">아직 3장에서 약정이 들어오지 않았습니다. 달력에서 약정을 넣으면 여기에 모입니다.</p>
+    </div>
+    <div class="s5-mini" id="miniMonths"></div>
+  </section>
+
+  <main class="s5-grid" data-box>
+    <article class="s5-tcard" id="tCard1"><div class="t-head"><span class="t-name">1번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+    <article class="s5-tcard" id="tCard2"><div class="t-head"><span class="t-name">2번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+    <article class="s5-tcard" id="tCard3"><div class="t-head"><span class="t-name">3번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+    <article class="s5-tcard" id="tCard4"><div class="t-head"><span class="t-name">4번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+    <article class="s5-tcard" id="tCard5"><div class="t-head"><span class="t-name">5번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+    <article class="s5-tcard" id="tCard6"><div class="t-head"><span class="t-name">6번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+    <article class="s5-tcard" id="tCard7"><div class="t-head"><span class="t-name">7번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+    <article class="s5-tcard" id="tCard8"><div class="t-head"><span class="t-name">8번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+    <article class="s5-tcard" id="tCard9"><div class="t-head"><span class="t-name">9번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+    <article class="s5-tcard" id="tCard10"><div class="t-head"><span class="t-name">10번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+    <article class="s5-tcard" id="tCard11"><div class="t-head"><span class="t-name">11번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+    <article class="s5-tcard" id="tCard12"><div class="t-head"><span class="t-name">12번 테이블</span><span class="t-cnt mc-num">대기</span></div><div class="t-amt mc-num">0만 원</div><span class="t-note">이름 메모 (연필)</span></article>
+  </main>
+
+  <section class="s5-savebar" data-box>
+    <div class="s5-save-txt">
+      <div class="s5-save-main" id="saveNotice">쇼를 마친 뒤 PowerPoint를 저장하면 이 약정과 달력이 파일에 남습니다.</div>
+      <div class="s5-save-sub">내일 아침 감사 편지와 내년 후원의 밤 첫 장으로 이 달력을 다시 엽니다.</div>
+    </div>
+    <div class="s5-save-btns">
+      <button type="button" class="mc-btn-ghost" id="btnGoCal" data-goto="3">3장 달력으로</button>
+      <button type="button" class="mc-btn-primary" id="btnSaveSnap">이 장에 기록 담기</button>
+    </div>
+  </section>
+
+  <div class="mc-foot-note" data-box>이 덱의 공부방, 인물, 숫자는 지어낸 예시입니다.</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+MC.renderHeader(5);
+
+function loadPledges() {
+  var shared = MC.shGet("pledges", null);
+  if (shared !== null) { return MC.sanitize(shared); }
+  return MC.sanitize(PH.kept("pledges", []));
+}
+
+var S = {
+  pledges: loadPledges(),
+  saved: !!PH.kept("saved", false),
+  warnEmpty: false
+};
+
+function render() {
+  var r = MC.calc(S.pledges);
+  var titleEl = document.getElementById("sumTitle");
+  var subEl = document.getElementById("sumSub");
+
+  if (r.count === 0) {
+    titleEl.textContent = "오늘 밤 열두 테이블의 약정이 이 파일에 남습니다";
+    subEl.textContent = "아직 3장에서 약정이 들어오지 않았습니다. 달력에서 약정을 넣으면 여기에 모입니다.";
+  } else {
+    if (r.litCount === 0) {
+      titleEl.textContent = "오늘 밤 " + r.activeTables + "개 테이블이 9월을 채우고 있습니다";
+    } else if (r.litCount < 4) {
+      titleEl.textContent = "오늘 밤 " + r.activeTables + "개 테이블이 " + r.litCount + "달의 불을 켰습니다";
+    } else {
+      titleEl.textContent = "오늘 밤 " + r.activeTables + "개 테이블이 열두 달을 모두 열었습니다";
+    }
+    var tail = r.litCount === 4
+      ? (r.extra > 0 ? "9~12월 4달 완료 · 내년 1월 예비 +" + MC.fmt(r.extra) + "만 원" : "9~12월 4달 완료 · 올해 끝까지 운영")
+      : (r.litCount > 0 ? (MC.DATA.targetMonths[r.litCount - 1] + "월까지 열림 · 12월까지 " + MC.fmt(r.remainGoal) + "만 원 남음") : ("9월까지 " + MC.fmt(r.months[0].remain) + "만 원 남음"));
+    subEl.textContent = "총 약정액 " + MC.fmt(r.total) + "만 원 (" + r.count + "건) · " + tail;
+  }
+
+  var mm = document.getElementById("miniMonths");
+  var mHtml = "";
+  for (var i = 0; i < 4; i++) {
+    var mc = r.months[i];
+    var mo = MC.DATA.monthsInfo[mc.month];
+    mHtml += '<div class="s5-mchip' + (mc.lit ? ' is-lit' : '') + '" style="--m-color:' + mo.color + ';--m-ink:' + mo.ink + ';--m-soft:' + mo.soft + ';">'
+      + '<div class="s5-mchip-top"><span>' + mo.short + '</span>' + MC.windowSvg(mc.lit, 28, mo.ink) + '</div>'
+      + '<div class="s5-mchip-pct mc-num">' + mc.pct + '%</div>'
+      + '</div>';
+  }
+  mm.innerHTML = mHtml;
+
+  for (var t = 1; t <= 12; t++) {
+    var row = r.byTable[t - 1];
+    var card = document.getElementById("tCard" + t);
+    card.classList.toggle("is-pledged", row.count > 0);
+    card.querySelector(".t-cnt").textContent = row.count > 0 ? (row.count + "건") : "대기";
+    card.querySelector(".t-amt").textContent = MC.fmt(row.total) + "만 원";
+  }
+
+  var notice = document.getElementById("saveNotice");
+  var saveBtn = document.getElementById("btnSaveSnap");
+  notice.classList.remove("is-ok", "is-warn");
+  if (S.warnEmpty) {
+    notice.textContent = "3장 달력에서 약정을 먼저 넣은 뒤 기록을 담아 주세요.";
+    notice.classList.add("is-warn");
+    saveBtn.textContent = "이 장에 기록 담기";
+    saveBtn.classList.remove("is-saved");
+  } else if (S.saved && r.count > 0) {
+    notice.textContent = "이 장에 오늘 밤 기록을 담았습니다. PowerPoint를 닫을 때 저장해 주세요.";
+    notice.classList.add("is-ok");
+    saveBtn.textContent = "기록 담김 ✓";
+    saveBtn.classList.add("is-saved");
+  } else {
+    notice.textContent = "쇼를 마친 뒤 PowerPoint를 저장하면 이 약정과 달력이 파일에 남습니다.";
+    saveBtn.textContent = "이 장에 기록 담기";
+    saveBtn.classList.remove("is-saved");
+  }
+}
+
+function go(mockPledges, saved) {
+  if (Array.isArray(mockPledges)) {
+    S.pledges = MC.sanitize(mockPledges);
+  }
+  S.saved = !!saved;
+  S.warnEmpty = false;
+  render();
+}
+
+document.getElementById("btnSaveSnap").addEventListener("click", function () {
+  if (S.pledges.length === 0) {
+    S.warnEmpty = true;
+    render();
+    return;
+  }
+  S.warnEmpty = false;
+  S.saved = true;
+  PH.keep("pledges", S.pledges);
+  PH.keep("saved", true);
+  render();
+});
+
+PH.onShow(function () {
+  S.pledges = loadPledges();
+  S.warnEmpty = false;
+  var kept = MC.sanitize(PH.kept("pledges", []));
+  S.saved = !!PH.kept("saved", false) && S.pledges.length > 0 && JSON.stringify(S.pledges) === JSON.stringify(kept);
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

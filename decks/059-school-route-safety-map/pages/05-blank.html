@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>우리 반 손 든 수를 넣으면 가장 굵은 길과 요청문이 완성돼요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-top {
+    height: 454px;
+    flex: 0 0 454px;
+    display: flex;
+    gap: 20px;
+  }
+  .s5-left {
+    width: 656px;
+    height: 454px;
+    flex: 0 0 656px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s5-map-bar {
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .map-cap {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink2);
+  }
+  .map-cap.is-hidden { display: none; }
+  .s5-map {
+    width: 656px;
+    height: 400px;
+    flex: 0 0 400px;
+  }
+  #thickest-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    background: var(--m-hot);
+    color: #FFFFFF;
+    border-radius: 8px;
+    padding: 0 14px;
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  #thickest-tag.is-hidden { display: none; }
+
+  .s5-right {
+    width: 532px;
+    flex: 0 0 532px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s5-bar {
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .tot-label {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--m-navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-btns { display: flex; gap: 8px; }
+  .bar-btns .btn { height: 40px; padding: 0 12px; font-size: 18px; }
+  #btn-reset.is-armed {
+    background: var(--m-hot);
+    border-color: var(--m-hot);
+    color: #FFFFFF;
+  }
+
+  .cnt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cnt-row {
+    height: 58px;
+    flex: 0 0 58px;
+    background: var(--m-surface);
+    border: 1.5px solid var(--m-line);
+    border-radius: 9px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cnt-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: #FFFFFF;
+    flex: 0 0 28px;
+  }
+  .cnt-name {
+    width: 140px;
+    flex: 0 0 140px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink);
+    white-space: nowrap;
+  }
+  .cnt-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 20px;
+    font-weight: 800;
+    flex: 0 0 40px;
+  }
+  .cnt-plus5 {
+    width: 48px;
+    height: 40px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 800;
+    flex: 0 0 48px;
+  }
+  .cnt-in {
+    width: 54px;
+    height: 40px;
+    text-align: center;
+    border: 1.5px solid var(--m-line-strong);
+    border-radius: 7px;
+    background: var(--m-bg);
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    flex: 0 0 54px;
+  }
+  .cnt-gate {
+    margin-left: auto;
+    width: 56px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 3px 0;
+    border-radius: 6px;
+  }
+  .cnt-gate-back { background: var(--m-hot-soft); color: var(--m-hot); }
+  .cnt-gate-front { background: var(--m-cross-soft); color: var(--m-cross); }
+
+  #req-box {
+    height: 126px;
+    flex: 0 0 126px;
+    margin-top: 12px;
+    background: var(--m-surface);
+    border: 2px solid var(--m-navy);
+    border-left-width: 8px;
+    border-radius: 10px;
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .req-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .req-title { font-size: 18px; font-weight: 800; color: var(--m-navy); }
+  #keep-badge { font-size: 18px; font-weight: 700; color: var(--m-ink2); }
+  #keep-badge.is-saved { color: var(--m-safe); }
+  #req-text {
+    font-family: var(--m-serif);
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--m-ink);
+    line-height: 1.4;
+  }
+  .req-blank {
+    display: inline-block;
+    padding: 0 4px;
+    border-bottom: 2.5px dashed var(--m-hot);
+    color: var(--m-hot);
+    font-family: var(--m-sans);
+    font-weight: 800;
+  }
+  .req-fill {
+    display: inline-block;
+    padding: 0 4px;
+    background: var(--m-hot-soft);
+    color: var(--m-hot);
+    border-radius: 4px;
+    font-family: var(--m-sans);
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-kicker">05 · 우리 반 전체 통학로 겹쳐 보기</div>
+      <h1>우리 반 손 든 수를 넣으면 가장 굵은 길과 요청문이 완성돼요</h1>
+    </div>
+    <div class="hdr-right">
+      <span class="page-num deco-meta">5 / 8</span>
+    </div>
+  </header>
+
+  <main class="body">
+    <div class="s5-top">
+      <div class="s5-left">
+        <div class="s5-map-bar">
+          <span id="map-cap" class="map-cap">사람 수만큼 길이 굵어져요</span>
+          <div id="thickest-tag" class="is-hidden"></div>
+        </div>
+        <div class="map-frame s5-map">
+          <svg id="map5" viewBox="0 0 760 520" aria-label="우리 반 등굣길 굵기 비교 지도"></svg>
+        </div>
+      </div>
+      <div class="s5-right">
+        <div class="s5-bar">
+          <span class="tot-label">손 든 친구 <b id="total-n">0</b>명</span>
+          <div class="bar-btns">
+            <button type="button" class="btn" id="btn-preset">연습값 28명</button>
+            <button type="button" class="btn" id="btn-reset">처음으로</button>
+          </div>
+        </div>
+        <div class="cnt-list" id="cnt-list"></div>
+      </div>
+    </div>
+
+    <section id="req-box" aria-label="우리 반 요청문">
+      <div class="req-head">
+        <span class="req-title">샛강중학교 2학년 4반 통학로 안전 요청문</span>
+        <span id="keep-badge">손 든 수를 넣어 주세요</span>
+      </div>
+      <div id="req-text"></div>
+    </section>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function emptyCounts() { return { R1: 0, R2: 0, R3: 0, R4: 0, R5: 0, R6: 0 }; }
+function sanitizeCounts(o) {
+  var out = emptyCounts(), k, v;
+  if (!o || typeof o !== "object") { return out; }
+  for (k in out) {
+    if (out.hasOwnProperty(k)) {
+      v = parseInt(o[k], 10);
+      if (isNaN(v) || v < 0) { v = 0; }
+      if (v > 40) { v = 40; }
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+var S = {
+  counts: sanitizeCounts(PH.kept("counts", emptyCounts())),
+  armed: ""
+};
+
+var mapSvg = document.getElementById("map5");
+var layers = M59.drawBaseMap(mapSvg, { hideParkLabel: true });
+var ownPaths = {}, startBadges = {};
+
+/* Draw 6 individual route paths + 2 shared trunks */
+M59.ROUTES.forEach(function (r) {
+  ownPaths[r.id] = M59.elSvg("path", {
+    id: "rpath-" + r.id,
+    d: r.ownPath, fill: "none",
+    stroke: r.gate === "back" ? "#D94E28" : "#1A5485",
+    "stroke-width": 2.5, "stroke-linecap": "round", "stroke-linejoin": "round"
+  }, layers.routes);
+});
+
+var trunkBack = M59.elSvg("path", {
+  id: "trunk-back", d: M59.TRUNKS.back, fill: "none",
+  stroke: "#B3321F", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round"
+}, layers.routes);
+
+var trunkFront = M59.elSvg("path", {
+  id: "trunk-front", d: M59.TRUNKS.front, fill: "none",
+  stroke: "#1A5485", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round"
+}, layers.routes);
+
+/* Subtle 32 pins in background */
+M59.PINS.forEach(function (p) {
+  M59.elSvg("circle", { cx: p.x, cy: p.y, r: 4.5, fill: "#FFFFFF", stroke: "#8D8475", "stroke-width": 1.4 }, layers.pins);
+});
+
+/* Route start circles with live count inside */
+M59.ROUTES.forEach(function (r) {
+  var g = M59.elSvg("g", { "data-start": r.id }, layers.top);
+  var bg = M59.elSvg("circle", { cx: r.sx, cy: r.sy, r: 16, fill: "#FFFFFF", stroke: r.gate === "back" ? "#B3321F" : "#1A5485", "stroke-width": 2.5 }, g);
+  var tx = M59.elSvg("text", { x: r.sx, y: r.sy, fill: r.gate === "back" ? "#B3321F" : "#1A5485", "class": "map-pin-num" }, g);
+  tx.textContent = "0";
+  var lb = M59.elSvg("text", { x: r.lx, y: r.ly, fill: "#1E2421", "class": "map-deco", "text-anchor": r.id === "R2" ? "start" : "middle" }, layers.top);
+  lb.textContent = r.n + "." + r.short;
+  startBadges[r.id] = { bg: bg, tx: tx };
+});
+
+/* Build 6 input rows */
+var cntList = document.getElementById("cnt-list");
+var inputs = {};
+M59.ROUTES.forEach(function (r) {
+  var row = document.createElement("div");
+  row.className = "cnt-row";
+  row.setAttribute("data-route", r.id);
+  var col = r.gate === "back" ? "#B3321F" : "#1A5485";
+  row.innerHTML =
+    '<span class="cnt-badge" style="background:' + col + ';">' + r.n + '</span>' +
+    '<span class="cnt-name">' + r.short + '</span>' +
+    '<button type="button" class="btn cnt-btn cnt-dec" aria-label="' + r.short + ' 빼기">−</button>' +
+    '<input type="text" class="cnt-in" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" aria-label="' + r.short + ' 인원수">' +
+    '<button type="button" class="btn cnt-btn cnt-inc" aria-label="' + r.short + ' 더하기">+</button>' +
+    '<button type="button" class="btn cnt-plus5" aria-label="' + r.short + ' 5 더하기">+5</button>' +
+    '<span class="cnt-gate cnt-gate-' + r.gate + '">' + (r.gate === "back" ? "후문" : "정문") + '</span>';
+
+  var inp = row.querySelector(".cnt-in");
+  inputs[r.id] = inp;
+
+  row.querySelector(".cnt-dec").addEventListener("click", function () { disarm(); bump(r.id, -1); });
+  row.querySelector(".cnt-inc").addEventListener("click", function () { disarm(); bump(r.id, 1); });
+  row.querySelector(".cnt-plus5").addEventListener("click", function () { disarm(); bump(r.id, 5); });
+  function handleInput() {
+    disarm();
+    var cleaned = inp.value.replace(/[^0-9]/g, "");
+    var n = cleaned === "" ? 0 : parseInt(cleaned, 10);
+    if (isNaN(n) || n < 0) { n = 0; }
+    if (n > 40) { n = 40; }
+    S.counts[r.id] = n;
+    PH.keep("counts", S.counts);
+    render(true);
+  }
+  inp.addEventListener("input", function (e) { if (!e.isComposing) { handleInput(); } });
+  inp.addEventListener("compositionend", handleInput);
+  inp.addEventListener("blur", function () { inp.value = String(S.counts[r.id]); });
+
+  cntList.appendChild(row);
+});
+
+function syncInputs() {
+  M59.ROUTES.forEach(function (r) { inputs[r.id].value = String(S.counts[r.id]); });
+}
+
+function bump(id, delta) {
+  var v = S.counts[id] + delta;
+  if (v < 0) { v = 0; }
+  if (v > 40) { v = 40; }
+  S.counts[id] = v;
+  PH.keep("counts", S.counts);
+  inputs[id].value = String(v);
+  render(false);
+}
+
+var disarmTimer = 0;
+function disarm() {
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = 0; }
+  if (S.armed) { S.armed = ""; renderResetBtn(); }
+}
+
+function renderResetBtn() {
+  var b = document.getElementById("btn-reset");
+  b.classList.toggle("is-armed", S.armed === "reset");
+  b.textContent = S.armed === "reset" ? "한 번 더 누르면 0으로" : "처음으로";
+}
+
+document.getElementById("btn-preset").addEventListener("click", function () {
+  disarm();
+  S.counts = { R1: 6, R2: 4, R3: 7, R4: 4, R5: 4, R6: 3 };
+  PH.keep("counts", S.counts);
+  syncInputs();
+  render(false);
+});
+
+document.getElementById("btn-reset").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "reset") {
+    disarm();
+    S.counts = emptyCounts();
+    PH.keep("counts", null);
+    syncInputs();
+    render(false);
+    return;
+  }
+  S.armed = "reset";
+  renderResetBtn();
+  if (!PH.still()) { disarmTimer = PH.wait(4000, disarm); }
+});
+
+document.addEventListener("click", function (e) {
+  if (e.target && e.target.id !== "btn-reset") { disarm(); }
+});
+
+function render(fromInput) {
+  var c = M59.calcClass(S.counts);
+  if (!fromInput) { syncInputs(); }
+  renderResetBtn();
+
+  document.getElementById("total-n").textContent = String(c.total);
+
+  /* Update map path widths & start circles */
+  M59.ROUTES.forEach(function (r) {
+    var n = S.counts[r.id];
+    var pEl = ownPaths[r.id];
+    pEl.setAttribute("stroke-width", String(M59.routeWidth(n)));
+    pEl.setAttribute("stroke-dasharray", n === 0 ? "6 5" : "");
+    pEl.setAttribute("stroke", n === 0 ? "#C9C1B0" : (r.gate === "back" ? "#D94E28" : "#1A5485"));
+    var sb = startBadges[r.id];
+    sb.tx.textContent = String(n);
+    sb.bg.setAttribute("fill", n > 0 ? (r.gate === "back" ? "#B3321F" : "#1A5485") : "#FFFFFF");
+    sb.tx.setAttribute("fill", n > 0 ? "#FFFFFF" : (r.gate === "back" ? "#B3321F" : "#1A5485"));
+  });
+
+  trunkBack.setAttribute("stroke-width", String(c.backW));
+  trunkBack.setAttribute("stroke", c.back === 0 ? "#C9C1B0" : "#B3321F");
+  trunkFront.setAttribute("stroke-width", String(c.frontW));
+  trunkFront.setAttribute("stroke", c.front === 0 ? "#C9C1B0" : "#1A5485");
+
+  /* Map callout pill */
+  var tag = document.getElementById("thickest-tag");
+  var cap = document.getElementById("map-cap");
+  if (c.total === 0) {
+    tag.classList.add("is-hidden");
+    tag.textContent = "";
+    cap.classList.remove("is-hidden");
+  } else {
+    tag.classList.remove("is-hidden");
+    cap.classList.add("is-hidden");
+    tag.style.background = c.winner === "front" ? "#1A5485" : "#B3321F";
+    tag.textContent = "가장 굵은 곳 · " + c.place + " " + c.maxN + "명";
+  }
+
+  /* Request letter box */
+  var keepBadge = document.getElementById("keep-badge");
+  var reqEl = document.getElementById("req-text");
+  if (c.total === 0) {
+    keepBadge.className = "";
+    keepBadge.textContent = "손 든 수를 넣어 주세요";
+    reqEl.innerHTML = '우리 반 <span class="req-blank">&nbsp;&nbsp;</span>명이 매일 지나는 <span class="req-blank">가장 굵은 통학로</span>에 반사경 설치와 주차 금지 구간 지정을 요청합니다.';
+  } else if (c.winner === "tie") {
+    keepBadge.className = "is-saved";
+    keepBadge.textContent = "과제 파일에 자동 보관됨";
+    reqEl.innerHTML = '우리 반 각 <span class="req-fill">' + c.maxN + '명</span>(전체 ' + c.total + '명 중 50%씩)이 매일 지나는 <span class="req-fill">' + c.place + '</span>에 반사경 설치와 주차 금지 구간 지정을 요청합니다.';
+  } else {
+    keepBadge.className = "is-saved";
+    keepBadge.textContent = "과제 파일에 자동 보관됨";
+    reqEl.innerHTML = '우리 반 <span class="req-fill">' + c.maxN + '명</span>(전체 ' + c.total + '명 중 ' + c.pct + '%)이 매일 지나는 <span class="req-fill">' + c.place + '</span>에 반사경 설치와 주차 금지 구간 지정을 요청합니다.';
+  }
+}
+
+M59.zero = function () {
+  disarm();
+  S.counts = emptyCounts();
+  PH.keep("counts", null);
+  syncInputs();
+  render(false);
+};
+
+M59.setCounts = function (obj) {
+  disarm();
+  S.counts = sanitizeCounts(obj);
+  PH.keep("counts", S.counts);
+  syncInputs();
+  render(false);
+};
+
+M59.probe = function () {
+  var c = M59.calcClass(S.counts);
+  var kObj = sanitizeCounts(PH.kept("counts", emptyCounts()));
+  var kc = M59.calcClass(kObj);
+  return "total=" + c.total + ";back=" + c.back + ";front=" + c.front + ";place=" + c.place + ";pct=" + c.pct + ";kept=" + kc.total;
+};
+
+render(false);
+PH.onHide(disarm);
+PH.onShow(function () {
+  S.counts = sanitizeCounts(PH.kept("counts", S.counts));
+  render(false);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>전과 후 140명 이사</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-bar {
+    position: absolute; left: 48px; top: 102px; width: 1184px; height: 46px;
+    display: flex; align-items: center; justify-content: space-between; z-index: 6;
+  }
+  .dept-group { display: flex; align-items: center; gap: 8px; }
+  .dept-chip {
+    display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 12px;
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line); color: var(--bp-ink);
+    font-size: 18px; font-weight: 500; white-space: nowrap;
+    transition: background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out;
+  }
+  .dept-chip:hover { background: var(--bp-surface-hi); border-color: var(--bp-line-strong); }
+  .dept-chip.is-on { background: var(--bp-amber); border-color: var(--bp-amber); color: var(--bp-bg); font-weight: 700; }
+  .chip-swatch { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(11,34,57,0.45); }
+
+  #stage {
+    position: absolute; left: 48px; top: 158px; width: 884px; height: 434px;
+    background: #0D2640; border: 1.5px solid var(--bp-line-strong); overflow: hidden; z-index: 5;
+  }
+  .boxes-layer { position: absolute; inset: 0; pointer-events: none; transition: opacity 320ms ease-out; }
+  .is-scrubbing .boxes-layer { transition-duration: 0s; }
+  .org-box {
+    position: absolute; border: 1.5px solid var(--bp-line-strong); background: rgba(16, 44, 73, 0.55);
+  }
+  .org-box.is-new { border-style: solid; border-color: var(--bp-mint); background: rgba(16, 48, 68, 0.48); }
+  .org-box.is-old { border-style: dashed; border-color: var(--bp-line-strong); }
+  .org-box-hd {
+    height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--bp-line); font-size: 18px; font-weight: 700; color: var(--bp-ink);
+    white-space: nowrap; transition: opacity 180ms ease-out;
+  }
+  .is-scrubbing .org-box-hd { transition-duration: 0s; }
+  .boxes-layer.hd-off .org-box-hd { opacity: 0; }
+  .org-box.is-new .org-box-hd { border-bottom-color: rgba(74, 222, 181, 0.4); }
+  .org-box-cnt { font-size: 18px; font-weight: 700; color: var(--bp-ink2); }
+  .org-box.is-new .org-box-cnt { color: var(--bp-mint); }
+
+  #traj-svg { position: absolute; inset: 0; width: 884px; height: 434px; pointer-events: none; z-index: 20; }
+  #dots-layer { position: absolute; inset: 0; z-index: 15; }
+  #stage .emp-dot { width: 16px; height: 16px; margin-left: -8px; margin-top: -8px; }
+  #stage .emp-dot-core { width: 10px; height: 10px; }
+  #focus-ring { margin-left: -14px; margin-top: -14px; opacity: 0; }
+  #focus-ring.is-show { opacity: 1; }
+
+  #inspector {
+    position: absolute; left: 948px; top: 158px; width: 284px; height: 434px;
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line-strong);
+    padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; z-index: 6;
+  }
+  .insp-title { font-size: 20px; font-weight: 700; color: var(--bp-amber); margin-bottom: 8px; }
+  .insp-sub { font-size: 18px; color: var(--bp-ink2); margin-bottom: 8px; line-height: 1.32; }
+  .insp-list { display: flex; flex-direction: column; gap: 8px; }
+  .insp-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px; background: var(--bp-bg); border: 1px solid var(--bp-line); font-size: 18px;
+  }
+  .insp-row strong { color: var(--bp-ink); }
+  .insp-kv { padding: 6px 10px; background: var(--bp-bg); border: 1px solid var(--bp-line); margin-bottom: 6px; }
+  .insp-k { font-size: 18px; color: var(--bp-ink2); font-weight: 500; line-height: 1.25; }
+  .insp-v { font-size: 18px; color: var(--bp-ink); font-weight: 700; margin-top: 2px; line-height: 1.25; }
+  .insp-actions { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+  .insp-actions .bp-btn { width: 100%; height: 40px; padding: 0 10px; }
+
+  .ctrl-bar {
+    position: absolute; left: 48px; top: 604px; width: 1184px; height: 62px;
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line-strong);
+    padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 6;
+  }
+  .ctrl-bar .bp-btn { height: 42px; padding: 0 12px; white-space: nowrap; }
+  #slider-track {
+    position: relative; width: 410px; height: 44px; touch-action: none; cursor: ew-resize;
+    display: flex; align-items: center; user-select: none;
+  }
+  .slider-rail {
+    position: absolute; left: 14px; right: 14px; top: 10px; height: 6px;
+    background: var(--bp-bg); border: 1px solid var(--bp-line-strong);
+  }
+  .slider-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
+    background: var(--bp-amber); transform-origin: 0 50%; transform: scaleX(0);
+  }
+  .slider-ticks {
+    position: absolute; left: 14px; right: 14px; top: 28px;
+    display: flex; justify-content: space-between; pointer-events: none;
+  }
+  .slider-ticks span { font-size: 14px; color: var(--bp-ink2); line-height: 1; }
+  #slider-thumb {
+    position: absolute; left: 14px; top: 3px; width: 20px; height: 20px; margin-left: -10px;
+    background: var(--bp-amber); border: 2px solid var(--bp-bg); pointer-events: none;
+    transform: translate3d(0, 0, 0);
+  }
+  #rev-status {
+    min-width: 224px; height: 42px; padding: 0 12px; background: var(--bp-bg);
+    border: 1.5px solid var(--bp-line); display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: var(--bp-amber); white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<main class="bp-sheet">
+  <div class="top-bar">
+    <div class="dept-group" id="dept-group">
+      <button type="button" class="dept-chip is-on" data-dept="all">전체 140</button>
+      <button type="button" class="dept-chip" data-dept="F1"><i class="chip-swatch" style="background:#5CC8FF"></i>기획 36</button>
+      <button type="button" class="dept-chip" data-dept="F2"><i class="chip-swatch" style="background:#C4A5FF"></i>디자인·영상 32</button>
+      <button type="button" class="dept-chip" data-dept="F3"><i class="chip-swatch" style="background:#4ADEB5"></i>개발 34</button>
+      <button type="button" class="dept-chip" data-dept="F4"><i class="chip-swatch" style="background:#F48B7B"></i>영업·운영 24</button>
+      <button type="button" class="dept-chip" data-dept="F5"><i class="chip-swatch" style="background:#D4E4F4"></i>경영지원 14</button>
+    </div>
+    <button type="button" class="bp-btn" id="reset-s3">처음으로</button>
+  </div>
+
+  <section id="stage" aria-label="140명 조직 이동 도면">
+    <div id="old-boxes" class="boxes-layer"></div>
+    <div id="new-boxes" class="boxes-layer"></div>
+    <svg id="traj-svg" viewBox="0 0 884 434" aria-hidden="true">
+      <defs>
+        <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,1 L9,5 L0,9 Z" fill="#F5B73B"></path>
+        </marker>
+      </defs>
+      <circle id="traj-start" cx="0" cy="0" r="6" fill="none" stroke="#F5B73B" stroke-width="2" visibility="hidden"></circle>
+      <line id="traj-line" x1="0" y1="0" x2="0" y2="0" stroke="#F5B73B" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr-gold)" visibility="hidden"></line>
+    </svg>
+    <div id="dots-layer"></div>
+    <div id="focus-ring" class="focus-ring"></div>
+  </section>
+
+  <aside id="inspector"></aside>
+
+  <div class="ctrl-bar">
+    <button type="button" class="bp-btn" id="t-0">개정 전 0%</button>
+    <button type="button" class="bp-btn" id="t-minus">−10%</button>
+    <div id="slider-track" role="slider" aria-label="조직 전환 막대" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="slider-rail"><div class="slider-fill" id="slider-fill"></div></div>
+      <div id="slider-thumb"></div>
+      <div class="slider-ticks bp-meta"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+    </div>
+    <button type="button" class="bp-btn" id="t-plus">+10%</button>
+    <button type="button" class="bp-btn" id="t-100">개정 후 100%</button>
+    <div id="rev-status">0% · REV 1.0 개정 전</div>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+GM.mountFrame({
+  page: 3,
+  kicker: "Q3 · 전과 후 비교 도면 (점 1개 = 직원 1명)",
+  title: "전환 막대를 밀면 직원 140명이 5개 기능 본부에서 3개 사업부로 한꺼번에 이사합니다"
+});
+
+var POS = GM.layoutDots3();
+var S = {
+  t: clampT(PH.kept("t", 0)),
+  dept: "all",
+  sel: validSel(PH.kept("sel", "")) || validSel(GM.shGet("sel", ""))
+};
+
+function clampT(v) {
+  var n = Math.round(Number(v));
+  if (isNaN(n)) { return 0; }
+  return n < 0 ? 0 : (n > 100 ? 100 : n);
+}
+function validSel(id) { return (id && GM.EMP_MAP[id]) ? id : ""; }
+
+var stageEl = document.getElementById("stage");
+var oldBoxesEl = document.getElementById("old-boxes");
+var newBoxesEl = document.getElementById("new-boxes");
+var dotsLayer = document.getElementById("dots-layer");
+var focusRing = document.getElementById("focus-ring");
+var trajStart = document.getElementById("traj-start");
+var trajLine = document.getElementById("traj-line");
+var inspEl = document.getElementById("inspector");
+var trackEl = document.getElementById("slider-track");
+var fillEl = document.getElementById("slider-fill");
+var thumbEl = document.getElementById("slider-thumb");
+var statusEl = document.getElementById("rev-status");
+var dotEls = {};
+
+(function buildStage() {
+  var i, b, d, el;
+  for (i = 0; i < GM.OLD_BOXES_3.length; i++) {
+    b = GM.OLD_BOXES_3[i]; d = GM.OLD_DEPTS[b.id];
+    el = document.createElement("div"); el.className = "org-box is-old";
+    el.style.left = b.x + "px"; el.style.top = b.y + "px"; el.style.width = b.w + "px"; el.style.height = b.h + "px";
+    el.innerHTML = '<div class="org-box-hd"><span>' + d.name + '</span><span class="org-box-cnt">' + d.count + '명</span></div>';
+    oldBoxesEl.appendChild(el);
+  }
+  for (i = 0; i < GM.NEW_BOXES_3.length; i++) {
+    b = GM.NEW_BOXES_3[i]; d = GM.NEW_UNITS[b.id];
+    el = document.createElement("div"); el.className = "org-box is-new";
+    el.style.left = b.x + "px"; el.style.top = b.y + "px"; el.style.width = b.w + "px"; el.style.height = b.h + "px";
+    el.innerHTML = '<div class="org-box-hd"><span>' + d.name + '</span><span class="org-box-cnt">' + d.count + '명</span></div>';
+    newBoxesEl.appendChild(el);
+  }
+  var frag = document.createDocumentFragment();
+  for (i = 0; i < GM.EMPS.length; i++) {
+    var e = GM.EMPS[i];
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "emp-dot is-match";
+    btn.setAttribute("data-id", e.id); btn.setAttribute("data-old", e.oldDept);
+    btn.setAttribute("aria-label", e.name + " (" + e.oldTeamName + " → " + e.newTeamName + ")");
+    btn.innerHTML = '<span class="emp-dot-core"></span>';
+    dotEls[e.id] = btn;
+    frag.appendChild(btn);
+  }
+  dotsLayer.appendChild(frag);
+})();
+
+function renderInspector() {
+  if (S.sel) {
+    var info = GM.getEmp(S.sel), e = info.emp;
+    var leadTxt = e.leadChanged ? (e.oldLead.slice(0, 3) + " → " + e.newLead.slice(0, 3)) : (e.newLead.slice(0, 3) + " 유지");
+    var badgeCls = e.leadChanged ? "is-coral" : "is-mint";
+    var badgeTxt = e.leadChanged ? "팀장 변경" : "팀장 유지";
+    inspEl.innerHTML =
+      '<div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
+          '<strong id="insp-name" style="font-size:24px;color:#F5B73B">' + e.name + '</strong>' +
+          '<span class="bp-badge ' + badgeCls + '">' + badgeTxt + '</span>' +
+        '</div>' +
+        '<div class="insp-sub">' + e.grade + ' · ' + e.oldTeamName + ' → ' + e.newTeamName + '</div>' +
+        '<div class="insp-kv"><div class="insp-k">① 직속 상사</div><div class="insp-v">' + leadTxt + '</div></div>' +
+        '<div class="insp-kv"><div class="insp-k">② 새 팀 동료</div><div class="insp-v">' + info.mates.length + '명 (옛 동료 ' + info.sameOldCount + '명)</div></div>' +
+        '<div class="insp-kv"><div class="insp-k">③ 평가자(1·2차)</div><div class="insp-v">' + e.newEval1.slice(0, 3) + ' · ' + e.newEval2.slice(0, 3) + '</div></div>' +
+      '</div>' +
+      '<div class="insp-actions">' +
+        '<button type="button" class="bp-btn btn-amber" data-goto="4">4장에서 상세 보기 →</button>' +
+        '<button type="button" class="bp-btn" id="clear-sel">선택 해제</button>' +
+      '</div>';
+    return;
+  }
+
+  var title, sub, rows = [];
+  if (S.dept === "all") {
+    title = "전사 140명 이동 요약";
+    sub = "감원 0명 · 팀장 유지 84명(60%), 변경 56명(40%)";
+    rows = [
+      ["초등사업부", "41명"],
+      ["중고등사업부", "41명"],
+      ["성인·자격사업부", "35명"],
+      ["공통기반·지원", "23명"]
+    ];
+  } else {
+    var d = GM.OLD_DEPTS[S.dept];
+    var cnt = { B1: 0, B2: 0, B3: 0, B4: 0 };
+    for (var i = 0; i < GM.EMPS.length; i++) {
+      if (GM.EMPS[i].oldDept === S.dept) { cnt[GM.EMPS[i].newUnit]++; }
+    }
+    title = d.name + " " + d.count + "명";
+    sub = "개정 후 4개 조직 분산 배치 현황";
+    rows = [
+      ["초등사업부", cnt.B1 + "명"],
+      ["중고등사업부", cnt.B2 + "명"],
+      ["성인·자격사업부", cnt.B3 + "명"],
+      ["공통기반·지원", cnt.B4 + "명"]
+    ];
+  }
+  var html = '<div><div class="insp-title">' + title + '</div><div class="insp-sub">' + sub + '</div><div class="insp-list">';
+  for (var r = 0; r < rows.length; r++) {
+    html += '<div class="insp-row"><span>' + rows[r][0] + '</span><strong>' + rows[r][1] + '</strong></div>';
+  }
+  html += '</div></div><div class="insp-actions"><button type="button" class="bp-btn btn-amber" data-goto="4">4장 명단에서 찾기 →</button></div>';
+  inspEl.innerHTML = html;
+}
+
+function render() {
+  var frac = S.t / 100;
+  oldBoxesEl.style.opacity = Math.pow(1 - frac, 1.3).toFixed(3);
+  newBoxesEl.style.opacity = Math.pow(frac, 0.7).toFixed(3);
+  oldBoxesEl.classList.toggle("hd-off", S.t >= 50);
+  newBoxesEl.classList.toggle("hd-off", S.t < 50);
+
+  var i, e, p, x, y, el, match, isSel;
+  for (i = 0; i < GM.EMPS.length; i++) {
+    e = GM.EMPS[i]; p = POS[e.id];
+    x = p.x0 + (p.x1 - p.x0) * frac;
+    y = p.y0 + (p.y1 - p.y0) * frac;
+    el = dotEls[e.id];
+    el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+    match = (S.dept === "all" || e.oldDept === S.dept);
+    isSel = (S.sel === e.id);
+    el.classList.toggle("is-match", match);
+    el.classList.toggle("is-sel", isSel);
+    el.classList.toggle("is-dim", S.sel ? !isSel : !match);
+  }
+
+  if (S.sel && POS[S.sel]) {
+    p = POS[S.sel];
+    x = p.x0 + (p.x1 - p.x0) * frac;
+    y = p.y0 + (p.y1 - p.y0) * frac;
+    focusRing.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+    focusRing.classList.add("is-show");
+    trajStart.setAttribute("cx", p.x0); trajStart.setAttribute("cy", p.y0); trajStart.setAttribute("visibility", "visible");
+    trajLine.setAttribute("x1", p.x0); trajLine.setAttribute("y1", p.y0);
+    trajLine.setAttribute("x2", p.x1); trajLine.setAttribute("y2", p.y1); trajLine.setAttribute("visibility", "visible");
+  } else {
+    focusRing.classList.remove("is-show");
+    trajStart.setAttribute("visibility", "hidden");
+    trajLine.setAttribute("visibility", "hidden");
+  }
+
+  var chips = document.querySelectorAll(".dept-chip");
+  for (i = 0; i < chips.length; i++) {
+    chips[i].classList.toggle("is-on", chips[i].getAttribute("data-dept") === S.dept);
+  }
+
+  fillEl.style.transform = "scaleX(" + frac.toFixed(3) + ")";
+  thumbEl.style.transform = "translate3d(" + (382 * frac).toFixed(1) + "px,0,0)";
+  trackEl.setAttribute("aria-valuenow", String(S.t));
+  document.getElementById("t-0").classList.toggle("is-on", S.t === 0);
+  document.getElementById("t-100").classList.toggle("is-on", S.t === 100);
+  var revTxt = S.t === 0 ? "0% · REV 1.0 개정 전" : (S.t === 100 ? "100% · REV 2.0 개정 후" : S.t + "% · 이동 진행 중");
+  statusEl.textContent = revTxt;
+  var tbRev = document.getElementById("tb-rev");
+  if (tbRev) { tbRev.textContent = S.t < 50 ? "REV 1.0" : "REV 2.0"; }
+
+  renderInspector();
+}
+
+GM.setT = function (v, save) {
+  S.t = clampT(v);
+  if (save !== false) { PH.keep("t", S.t); }
+  render();
+};
+
+GM.checkDots = function () {
+  var frac = S.t / 100, pts = [], i, j, e, p, bad = 0;
+  for (i = 0; i < GM.EMPS.length; i++) {
+    e = GM.EMPS[i]; p = POS[e.id];
+    pts.push([p.x0 + (p.x1 - p.x0) * frac, p.y0 + (p.y1 - p.y0) * frac]);
+  }
+  for (i = 0; i < pts.length; i++) {
+    for (j = i + 1; j < pts.length; j++) {
+      var dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1];
+      if (dx * dx + dy * dy < 144) { bad++; }
+    }
+  }
+  return bad;
+};
+
+GM.zero = function () {
+  S.t = 0; S.dept = "all"; S.sel = "";
+  PH.keep("t", null); PH.keep("sel", null); GM.shDel("sel");
+  render();
+};
+
+document.getElementById("dept-group").addEventListener("click", function (ev) {
+  var b = ev.target.closest(".dept-chip");
+  if (!b) { return; }
+  S.dept = b.getAttribute("data-dept");
+  S.sel = ""; PH.keep("sel", null); GM.shSet("sel", "");
+  render();
+});
+
+dotsLayer.addEventListener("click", function (ev) {
+  var b = ev.target.closest(".emp-dot");
+  if (!b) { return; }
+  var id = b.getAttribute("data-id");
+  S.sel = (S.sel === id) ? "" : id;
+  PH.keep("sel", S.sel || null);
+  GM.shSet("sel", S.sel);
+  render();
+});
+
+inspEl.addEventListener("click", function (ev) {
+  if (ev.target.closest("#clear-sel")) {
+    S.sel = ""; PH.keep("sel", null); GM.shSet("sel", "");
+    render();
+  }
+});
+
+document.getElementById("t-0").addEventListener("click", function () { GM.setT(0, true); });
+document.getElementById("t-100").addEventListener("click", function () { GM.setT(100, true); });
+document.getElementById("t-minus").addEventListener("click", function () { GM.setT(S.t - 10, true); });
+document.getElementById("t-plus").addEventListener("click", function () { GM.setT(S.t + 10, true); });
+document.getElementById("reset-s3").addEventListener("click", function () { GM.zero(); });
+
+var drag = { on: false, moved: false, sx: 0 };
+function ratioFromEvent(ev) {
+  var r = trackEl.getBoundingClientRect();
+  var innerW = r.width - 28;
+  if (innerW <= 0) { return 0; }
+  return clampT(((ev.clientX - r.left - 14) / innerW) * 100);
+}
+trackEl.addEventListener("pointerdown", function (ev) {
+  drag.on = true; drag.moved = false; drag.sx = ev.clientX;
+});
+trackEl.addEventListener("pointermove", function (ev) {
+  if (!drag.on) { return; }
+  if (!drag.moved && Math.abs(ev.clientX - drag.sx) > 4) {
+    drag.moved = true;
+    stageEl.classList.add("is-scrubbing");
+    try { trackEl.setPointerCapture(ev.pointerId); } catch (ex) { }
+  }
+  if (drag.moved) {
+    S.t = ratioFromEvent(ev);
+    render();
+  }
+});
+function endDrag(ev) {
+  if (!drag.on) { return; }
+  drag.on = false;
+  stageEl.classList.remove("is-scrubbing");
+  S.t = ratioFromEvent(ev);
+  PH.keep("t", S.t);
+  render();
+}
+trackEl.addEventListener("pointerup", endDrag);
+trackEl.addEventListener("pointercancel", function () {
+  drag.on = false; stageEl.classList.remove("is-scrubbing");
+});
+
+PH.onShow(function () {
+  var sh = GM.shGet("sel", null);
+  if (sh !== null) { S.sel = validSel(sh); }
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

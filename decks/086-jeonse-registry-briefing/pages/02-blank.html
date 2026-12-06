@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>등기부 읽는 법</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .b-title { font-size: 27px; margin-bottom: 10px; }
+  .s2-grid {
+    display: flex;
+    gap: 18px;
+    height: 590px;
+  }
+  .doc-sheet {
+    width: 672px;
+    height: 590px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .doc-head {
+    position: relative;
+    height: 68px;
+    padding: 8px 16px;
+    border-bottom: 2px solid var(--b-ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .doc-head-tag {
+    position: absolute;
+    left: 14px;
+    top: 8px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .doc-head-title {
+    font-family: var(--b-serif);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .doc-stamp-seal {
+    position: absolute;
+    right: 14px;
+    top: 10px;
+    padding: 2px 10px;
+    border: 2px solid var(--b-red);
+    color: var(--b-red);
+    font-family: var(--b-serif);
+    font-weight: 700;
+    font-size: 18px;
+    transform: rotate(-6deg);
+    background: var(--b-paper);
+  }
+  .reg-sec {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid var(--b-ink);
+    background: var(--b-muted-bg);
+    color: var(--b-ink-muted);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    transition: background-color .15s ease;
+  }
+  .reg-sec[data-sec="1"] { height: 138px; }
+  .reg-sec[data-sec="2"] { height: 162px; }
+  .reg-sec[data-sec="3"] { height: 184px; }
+  .reg-sec.is-on {
+    background: var(--b-paper);
+    color: var(--b-ink);
+    box-shadow: inset 6px 0 0 var(--b-blue);
+  }
+  .reg-sec[data-sec="3"].is-on { box-shadow: inset 6px 0 0 var(--b-red); }
+  .reg-bar {
+    height: 34px;
+    line-height: 34px;
+    padding: 0 14px;
+    background: var(--b-head);
+    border-bottom: 1px solid var(--b-line);
+    font-family: var(--b-serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-ink);
+    display: flex;
+    justify-content: space-between;
+  }
+  .reg-sec.is-on .reg-bar { background: var(--b-mark); }
+  .reg-body {
+    flex: 1 1 auto;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    font-size: 18px;
+  }
+  .reg-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    line-height: 1.35;
+  }
+  .reg-hl {
+    background: var(--b-mark-soft);
+    color: var(--b-ink);
+    font-weight: 700;
+    padding: 0 4px;
+  }
+  .doc-foot {
+    height: 34px;
+    line-height: 34px;
+    padding: 0 14px;
+    display: flex;
+    justify-content: space-between;
+    background: var(--b-muted-bg);
+  }
+
+  .s2-right {
+    width: 534px;
+    height: 590px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sec-tabs {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sec-tab-group { display: flex; gap: 6px; }
+  .sec-pos {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .zoom-box {
+    height: 188px;
+    padding: 14px 18px;
+    background: var(--b-paper);
+    border: 3px solid var(--b-blue);
+    box-shadow: 4px 4px 0 #94A3B8;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .zoom-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .zoom-title { font-family: var(--b-serif); font-size: 20px; font-weight: 700; color: var(--b-blue); }
+  .zoom-quote-wrap {
+    position: relative;
+    padding: 8px 10px;
+    background: var(--b-mark-soft);
+    border-left: 5px solid var(--b-ink);
+  }
+  .zoom-quote {
+    font-family: var(--b-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--b-ink);
+    line-height: 1.3;
+  }
+  .zoom-desc { font-size: 18px; color: var(--b-ink2); line-height: 1.35; }
+
+  .rule-box {
+    height: 274px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .rule-heading { font-size: 18px; font-weight: 700; color: var(--b-ink); margin-bottom: 6px; }
+  .rule-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 18px;
+    color: var(--b-ink2);
+  }
+  .forbid-box {
+    padding: 10px 14px;
+    background: var(--b-red-soft);
+    border: 2px solid var(--b-red);
+    color: var(--b-red-ink);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .s2-ctrl {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s2-ctrl-left { display: flex; gap: 8px; }
+  .seen-count { font-size: 18px; font-weight: 700; color: var(--b-blue); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <header class="b-top">
+    <div class="b-top-left">
+      <span class="b-top-tag">전세 안전성 브리핑 · 2026. 12. 06.</span>
+      <span class="b-top-office">새샘공인중개사사무소</span>
+    </div>
+    <div class="b-top-right">
+      <span class="b-page-no">서류 2 / 7</span>
+      <button type="button" class="b-reset-btn" id="btn-reset">처음으로</button>
+    </div>
+  </header>
+
+  <main class="b-main">
+    <h1 class="b-title">등기부등본은 표제부·갑구·을구 세 칸만 차례로 읽습니다</h1>
+
+    <div class="s2-grid">
+      <section class="b-sheet doc-sheet" id="doc-sheet" aria-label="등기사항전부증명서 양식">
+        <div class="doc-head">
+          <span class="doc-head-tag">[건물]</span>
+          <div class="doc-head-title">등기사항전부증명서 (말소사항 포함)</div>
+          <div class="b-deco" data-deco="1">고유번호 9901-2019-004812 · 열람 2026.12.06 14:20</div>
+          <div class="doc-stamp-seal">열람용</div>
+        </div>
+
+        <button type="button" class="reg-sec is-on" data-sec="1" id="sec-1">
+          <div class="reg-bar"><span>【 표 제 부 】 건물의 표시</span><span>1. 집의 정체</span></div>
+          <div class="reg-body">
+            <div class="reg-line"><span>소재지번: 가상시 새샘구 들꽃로 42길 18</span><span class="tnum">접수 2019.03.18</span></div>
+            <div class="reg-line"><span>건물내역: 철근콘크리트조 4층 <span class="reg-hl">단독주택(다가구)</span></span><span>표시 1번</span></div>
+          </div>
+        </button>
+
+        <button type="button" class="reg-sec" data-sec="2" id="sec-2">
+          <div class="reg-bar"><span>【 갑 구 】 소유권에 관한 사항</span><span>2. 진짜 주인</span></div>
+          <div class="reg-body">
+            <div class="reg-line"><span>1번 · 소유권이전(매매) · 2019.04.12 제18420호</span><span class="reg-hl">소유자 홍길동</span></div>
+            <div class="reg-line"><span>점검 항목: 신탁 · 압류 · 가압류 · 가처분 · 경매개시결정 유무</span></div>
+          </div>
+        </button>
+
+        <button type="button" class="reg-sec" data-sec="3" id="sec-3">
+          <div class="reg-bar"><span>【 을 구 】 소유권 이외의 권리</span><span>3. 집의 빚</span></div>
+          <div class="reg-body">
+            <div class="reg-line"><span>1번 · 근저당권 (2019.04.12) · 가상저축은행</span><span class="reg-hl tnum">금360,000,000원</span></div>
+            <div class="reg-line"><span>2번 · 근저당권 (2022.08.19) · 새샘상호금융</span><span class="reg-hl tnum">금120,000,000원</span></div>
+            <div class="reg-line"><span>※ 붉은 가로 취소선(말소)이 그어진 등기는 빚 계산에서 뺍니다</span></div>
+          </div>
+        </button>
+
+        <div class="doc-foot">
+          <span class="b-deco" data-deco="1">가상 등기소 열람 예시 서식</span>
+          <span class="b-deco" data-deco="1">210mm×297mm(백상지 80g/㎡)</span>
+        </div>
+      </section>
+
+      <section class="s2-right" aria-label="선택 칸 확대 설명">
+        <div class="sec-tabs">
+          <div class="sec-tab-group">
+            <button type="button" class="b-btn sec-tab is-on" data-sec="1">1. 표제부</button>
+            <button type="button" class="b-btn sec-tab" data-sec="2">2. 갑구</button>
+            <button type="button" class="b-btn sec-tab" data-sec="3">3. 을구</button>
+          </div>
+          <span class="sec-pos" id="sec-pos">1 / 3</span>
+        </div>
+
+        <div class="zoom-box" id="zoom-excerpt" data-zoom>
+          <div class="zoom-head">
+            <span class="zoom-title" id="zoom-title">1. 표제부 확대 보기</span>
+            <span class="b-badge is-blue">눌러서 크게 확대</span>
+          </div>
+          <div class="zoom-quote-wrap">
+            <div class="zoom-quote" id="zoom-quote">철근콘크리트조 4층 단독주택(다가구)</div>
+            <svg width="100%" height="10" viewBox="0 0 460 10" preserveAspectRatio="none" aria-hidden="true">
+              <path id="zoom-line" class="rough-stroke" pathLength="1" d="M 2 6 Q 115 2 230 6 T 458 5" fill="none" stroke="#B91C1C" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="zoom-desc" id="zoom-desc">다가구(단독)인지 아파트·다세대(구분건물)인지 먼저 가립니다.</div>
+        </div>
+
+        <div class="b-sheet rule-box" id="rule-box">
+          <div>
+            <div class="rule-heading" id="rule-heading">표제부 확인 순서</div>
+            <ul class="rule-list" id="rule-list">
+              <li>① 주소·동·호수·면적이 계약서와 같은지 대조합니다.</li>
+              <li>② '다가구'라면 건물 전체에 걸린 다른 세입자를 따로 확인합니다.</li>
+            </ul>
+          </div>
+          <div class="forbid-box" id="forbid-box">계약 금지: 주소·호수가 다르거나, 다가구인데 선순위 보증금을 모르면 계약하지 않습니다.</div>
+        </div>
+
+        <div class="s2-ctrl">
+          <div class="s2-ctrl-left">
+            <button type="button" class="b-btn" id="prev-sec" disabled>이전 칸</button>
+            <button type="button" class="b-btn is-primary" id="next-sec">다음 칸</button>
+            <button type="button" class="b-btn" id="btn-pen">펜으로 짚기</button>
+          </div>
+          <span class="seen-count" id="seen-count">확인: 1 / 3</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var SECTIONS = {
+  1: {
+    title: "1. 표제부 확대 보기",
+    quote: "철근콘크리트조 4층 단독주택(다가구)",
+    desc: "다가구(단독)인지 아파트·다세대(구분건물)인지 먼저 가립니다.",
+    heading: "표제부 확인 순서",
+    steps: [
+      "① 주소·동·호수·면적이 계약서와 같은지 대조합니다.",
+      "② '다가구'라면 건물 전체의 선순위 세입자를 따로 확인합니다."
+    ],
+    forbid: "계약 금지: 주소·호수가 다르거나, 다가구인데 선순위 보증금을 모르면 계약하지 않습니다."
+  },
+  2: {
+    title: "2. 갑구 확대 보기",
+    quote: "1번 소유자 홍길동 · 신탁·압류 없음 확인",
+    desc: "계약서에 도장 찍을 사람과 갑구 마지막 소유자가 같아야 합니다.",
+    heading: "갑구 확인 순서",
+    steps: [
+      "① 마지막 소유자 이름과 임대인 신분증을 대조합니다.",
+      "② 신탁·압류·가압류·경매개시결정 줄이 없는지 끝까지 봅니다."
+    ],
+    forbid: "계약 금지: 갑구에 '신탁·압류·가압류'가 남아 있으면 집주인과 바로 계약하지 않습니다."
+  },
+  3: {
+    title: "3. 을구 확대 보기",
+    quote: "채권최고액 금360,000,000원 + 금120,000,000원",
+    desc: "접수일 순으로 채권최고액을 더하고 붉은 취소선(말소)은 뺍니다.",
+    heading: "을구 확인 순서",
+    steps: [
+      "① 붉은 취소선(말소)을 제외한 유효 채권최고액을 모두 더합니다.",
+      "② 선순위 합계에 우리 보증금을 더해 예상 낙찰가와 견줍니다."
+    ],
+    forbid: "계약 금지: 선순위 합계와 우리 보증금이 예상 낙찰가를 넘으면 계약하지 않습니다."
+  }
+};
+
+var initSec = Number(PH.kept("sec2", 1));
+if (initSec !== 1 && initSec !== 2 && initSec !== 3) { initSec = 1; }
+var initSeen = PH.kept("seen2", [initSec]);
+if (!Array.isArray(initSeen) || !initSeen.length) { initSeen = [initSec]; }
+
+var S = { sec: initSec, seen: initSeen };
+
+function addSeen(n) {
+  if (S.seen.indexOf(n) < 0) { S.seen.push(n); }
+}
+
+function render() {
+  var d = SECTIONS[S.sec];
+  document.getElementById("sec-pos").textContent = S.sec + " / 3";
+  document.getElementById("zoom-title").textContent = d.title;
+  document.getElementById("zoom-quote").textContent = d.quote;
+  document.getElementById("zoom-desc").textContent = d.desc;
+  document.getElementById("rule-heading").textContent = d.heading;
+  document.getElementById("rule-list").innerHTML = "<li>" + d.steps[0] + "</li><li>" + d.steps[1] + "</li>";
+  document.getElementById("forbid-box").textContent = d.forbid;
+  document.getElementById("seen-count").textContent = "확인: " + S.seen.length + " / 3";
+
+  var secs = document.querySelectorAll(".reg-sec");
+  for (var i = 0; i < secs.length; i++) {
+    secs[i].classList.toggle("is-on", Number(secs[i].getAttribute("data-sec")) === S.sec);
+  }
+  var tabs = document.querySelectorAll(".sec-tab");
+  for (var j = 0; j < tabs.length; j++) {
+    tabs[j].classList.toggle("is-on", Number(tabs[j].getAttribute("data-sec")) === S.sec);
+  }
+
+  document.getElementById("prev-sec").disabled = (S.sec === 1);
+  document.getElementById("next-sec").disabled = (S.sec === 3);
+
+  var line = document.getElementById("zoom-line");
+  if (line && !PH.still()) {
+    line.classList.remove("rough-stroke");
+    void line.getBoundingClientRect();
+    line.classList.add("rough-stroke");
+  }
+}
+
+function pickSec(n) {
+  S.sec = Math.max(1, Math.min(3, Number(n) || 1));
+  addSeen(S.sec);
+  PH.keep("sec2", S.sec);
+  PH.keep("seen2", S.seen);
+  render();
+}
+
+var secBtns = document.querySelectorAll(".reg-sec, .sec-tab");
+for (var k = 0; k < secBtns.length; k++) {
+  secBtns[k].addEventListener("click", function () {
+    pickSec(Number(this.getAttribute("data-sec")));
+  });
+}
+
+document.getElementById("prev-sec").addEventListener("click", function () {
+  if (S.sec > 1) { pickSec(S.sec - 1); }
+});
+document.getElementById("next-sec").addEventListener("click", function () {
+  if (S.sec < 3) { pickSec(S.sec + 1); }
+});
+document.getElementById("btn-pen").addEventListener("click", function () {
+  if (window.PH && PH.pen && PH.pen.on) { PH.pen.on(); }
+});
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.sec = 1; S.seen = [1];
+  PH.keep("sec2", null); PH.keep("seen2", null);
+  render();
+});
+
+PH.onShow(render);
+
+B86.probe = function () {
+  return "sec=" + S.sec + ";seen=" + S.seen.length + ";prevDis=" + String(S.sec === 1) + ";nextDis=" + String(S.sec === 3);
+};
+B86.zero = function () {
+  PH.keep("sec2", null); PH.keep("seen2", null);
+  S.sec = 1; S.seen = [1];
+  render();
+};
+B86.go = function (st) {
+  if (st.sec !== undefined) {
+    S.sec = Math.max(1, Math.min(3, Number(st.sec)));
+    addSeen(S.sec);
+  }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

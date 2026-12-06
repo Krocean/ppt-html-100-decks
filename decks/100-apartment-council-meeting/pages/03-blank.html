@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘의 안건과 일정</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-grid {
+    display: flex;
+    gap: 20px;
+    height: 564px;
+  }
+  .s3-col {
+    width: 312px;
+    height: 564px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .s3-col-hd {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--n-blue);
+    margin-bottom: 8px;
+  }
+  .s3-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+  .s3-seg {
+    border-radius: 4px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    border: 2px solid var(--n-line-b);
+    background: var(--n-tint);
+    color: var(--n-ink);
+  }
+  .s3-seg.is-ag { background: var(--n-yes-bg); border-color: var(--n-blue); color: var(--n-yes-ink); }
+  .s3-seg.is-sel { background: var(--n-blue); color: #FFFFFF; border-color: var(--n-line-b); }
+  .s3-focus {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--n-warn-bg);
+    border: 2px solid var(--n-warn);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--n-warn-ink);
+    line-height: 1.35;
+    min-height: 82px;
+  }
+
+  .s3-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s3-row {
+    height: 85px;
+    padding: 0 16px;
+    background: var(--n-sheet);
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .s3-row.is-sel { background: var(--n-yes-bg); border-color: var(--n-blue); }
+  .s3-no {
+    width: 96px;
+    height: 44px;
+    background: var(--n-blue);
+    color: #FFFFFF;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .s3-main-btn {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 0;
+  }
+  .s3-t { font-size: 20px; font-weight: 700; color: var(--n-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s3-sub { font-size: 18px; color: var(--n-muted); margin-top: 2px; }
+  .s3-goto {
+    height: 42px;
+    padding: 0 14px;
+    background: var(--n-sheet);
+    color: var(--n-blue);
+    border: 2px solid var(--n-blue);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .s3-goto:hover { background: var(--n-blue); color: #FFFFFF; }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div id="hdr-slot"></div>
+  <main class="stage">
+    <div class="s3-grid">
+      <aside class="sheet s3-col">
+        <div>
+          <div class="s3-col-hd tnum">총 85분 · 19:30~20:55</div>
+        </div>
+        <div class="s3-bars" id="time-bars"></div>
+        <div class="s3-focus" id="focus-box"></div>
+      </aside>
+
+      <section class="s3-list" id="sched-list"></section>
+    </div>
+  </main>
+  <footer class="ftr">
+    <div class="ftr-note">각 안건의 표결 상태는 5~8장에서 의결하는 대로 이 의사일정표에 실시간 반영됩니다.</div>
+    <button type="button" class="btn-reset-sm" id="btn-reset">처음으로</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D100.renderHeader({
+  tag: "3장 · 일정",
+  title: "오늘 안건 네 건을 85분 안에 의결하고 공고문까지 끝냅니다",
+  icon: "clock",
+  page: 3
+});
+
+var BAR_H = [42, 102, 62, 62, 42, 42];
+var S = {
+  sel: 1,
+  statuses: { v1: "idle", v2: "idle", v3: "idle", v4: "idle" }
+};
+
+function refreshStatuses() {
+  var att = shGet("att", { active: false, map: {} });
+  ["v1", "v2", "v3", "v4"].forEach(function (k) {
+    S.statuses[k] = D100.tally(shGet(k, {}), att).status;
+  });
+}
+
+function statusBadge(st) {
+  var map = {
+    idle: ["badge-idle", "미의결"],
+    voting: ["badge-voting", "표결 중"],
+    pass: ["badge-pass", "가결"],
+    fail: ["badge-fail", "부결"],
+    quorum: ["badge-quorum", "성원 미달"]
+  };
+  return map[st] || map.idle;
+}
+
+function render() {
+  var bHtml = "";
+  var lHtml = "";
+  var focusTxt = "";
+  for (var i = 0; i < D100.DATA.schedule.length; i++) {
+    var it = D100.DATA.schedule[i];
+    var isSel = it.no === S.sel;
+    if (isSel) { focusTxt = it.tag + " 쟁점: " + it.focus; }
+    bHtml +=
+      '<div class="s3-seg' + (it.key ? ' is-ag' : '') + (isSel ? ' is-sel' : '') + '" style="height:' + BAR_H[i] + 'px">' +
+        '<span>' + it.tag + '</span>' +
+        '<span class="tnum">' + it.min + '분</span>' +
+      '</div>';
+
+    var stHtml = "";
+    if (it.key) {
+      var sb = statusBadge(S.statuses[it.key]);
+      stHtml = '<span class="badge ' + sb[0] + '" id="st-' + it.key + '">' + sb[1] + '</span>';
+    } else {
+      stHtml = '<span class="badge badge-idle">진행</span>';
+    }
+    lHtml +=
+      '<div class="s3-row' + (isSel ? ' is-sel' : '') + '" data-no="' + it.no + '">' +
+        '<div class="s3-no">' + it.tag + '</div>' +
+        '<button type="button" class="s3-main-btn" data-no="' + it.no + '">' +
+          '<div class="s3-t">' + it.title + '</div>' +
+          '<div class="s3-sub tnum">' + it.time + ' (' + it.min + '분)</div>' +
+        '</button>' +
+        stHtml +
+        '<button type="button" class="s3-goto" data-goto="' + it.slide + '">' + it.slide + '장 이동</button>' +
+      '</div>';
+  }
+  document.getElementById("time-bars").innerHTML = bHtml;
+  document.getElementById("sched-list").innerHTML = lHtml;
+  document.getElementById("focus-box").textContent = focusTxt;
+}
+
+document.getElementById("sched-list").addEventListener("click", function (e) {
+  var btn = e.target.closest(".s3-main-btn");
+  if (!btn) { return; }
+  S.sel = Number(btn.dataset.no);
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.sel = 1;
+  refreshStatuses();
+  render();
+});
+
+PH.onShow(function () {
+  refreshStatuses();
+  render();
+});
+
+window.probe = function () {
+  return "totalMin=85;rows=6;v1=" + S.statuses.v1 + ";v2=" + S.statuses.v2 + ";v3=" + S.statuses.v3 + ";v4=" + S.statuses.v4;
+};
+
+window.zero = function () {
+  S.sel = 1;
+  D100.clearShared();
+  refreshStatuses();
+  render();
+};
+
+refreshStatuses();
+render();
+</script>
+</body>
+</html>

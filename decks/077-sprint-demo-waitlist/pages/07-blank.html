@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>스토리 5: 점주 화면에서 대기 순서 바꾸기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .reason-bar {
+    height: 86px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--t-surface);
+    border: 1.5px solid var(--t-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .reason-bar.is-err {
+    background: var(--t-fail-soft);
+    border-color: var(--t-fail);
+  }
+  .reason-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .reason-lbl { font-size: 18px; font-weight: 700; color: var(--t-ink); }
+  .reason-alert { font-size: 18px; font-weight: 700; color: var(--t-ink2); }
+  .reason-bar.is-err .reason-alert { color: var(--t-fail); }
+
+  .reason-chips {
+    display: flex;
+    gap: 8px;
+  }
+  .rsn-chip {
+    flex: 1;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--t-paper);
+    border: 1.5px solid var(--t-line);
+    color: var(--t-ink);
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .rsn-chip:hover { border-color: var(--t-accent); color: var(--t-accent-dark); }
+  .rsn-chip.is-on {
+    background: var(--t-accent);
+    border-color: var(--t-accent);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .board-wrap {
+    margin-top: 12px;
+    height: 282px;
+    position: relative;
+  }
+  .q-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 64px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: var(--t-surface);
+    border: 1.5px solid var(--t-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: transform 300ms cubic-bezier(0, 0, 0.32, 1);
+  }
+  .q-row.is-moved {
+    border-color: var(--t-accent);
+    background: var(--t-accent-soft);
+  }
+  .qr-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .qr-rank {
+    width: 46px;
+    height: 42px;
+    border-radius: 6px;
+    background: var(--t-desk);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .qr-name { font-size: 20px; font-weight: 700; color: var(--t-ink); white-space: nowrap; }
+  .qr-meta { font-size: 18px; color: var(--t-ink2); white-space: nowrap; }
+  .qr-acts { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-mv {
+    width: 96px;
+    height: 42px;
+    border-radius: 6px;
+    background: var(--t-paper);
+    border: 1.5px solid var(--t-line);
+    color: var(--t-ink);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .btn-mv:hover:not(:disabled) {
+    border-color: var(--t-accent);
+    background: var(--t-accent-soft);
+    color: var(--t-accent-dark);
+  }
+  .btn-mv:disabled {
+    background: var(--t-muted-bg);
+    border-color: var(--t-line);
+    color: var(--t-muted-ink);
+    cursor: default;
+  }
+
+  .log-panel {
+    margin-top: 12px;
+    height: 158px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--t-surface);
+    border: 1.5px solid var(--t-line);
+    display: flex;
+    flex-direction: column;
+  }
+  .log-head {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1.5px dashed var(--t-perf);
+  }
+  .log-head-l { display: flex; align-items: center; gap: 8px; }
+  .log-title { font-size: 18px; font-weight: 700; color: var(--t-ink); }
+  .btn-undo {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: var(--t-desk);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .btn-undo:disabled {
+    background: var(--t-muted-bg);
+    color: var(--t-muted-ink);
+    cursor: default;
+  }
+  .log-list {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    overflow: hidden;
+  }
+  .log-line {
+    height: 24px;
+    line-height: 24px;
+    font-size: 18px;
+    color: var(--t-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .log-line.is-muted { color: var(--t-ink2); }
+</style>
+</head>
+<body>
+<main id="stage-root">
+  <header class="top-bar">
+    <div class="top-left">
+      <button type="button" class="btn-desk" id="btnBack" data-goto="2">← 표 5장</button>
+      <span class="code-pill tnum">WL-105 · 3 SP</span>
+      <h1 class="top-title">스토리 5: 점주가 대기 순서를 바꾸면 이유와 함께 이력이 남아요</h1>
+    </div>
+    <div class="top-right">
+      <span class="owner-chip">시연: 오지훈</span>
+      <button type="button" class="btn-desk" id="btnReset">처음으로</button>
+    </div>
+  </header>
+
+  <section class="story-ticket">
+    <div class="ticket-main">
+      <div class="reason-bar" id="reasonBar">
+        <div class="reason-top">
+          <span class="reason-lbl">변경 사유 (필수 선택)</span>
+          <span class="reason-alert" id="reasonAlert">사유를 고른 뒤 ▲·▼ 단추를 눌러 보세요.</span>
+        </div>
+        <div class="reason-chips" id="reasonChips">
+          <button type="button" class="rsn-chip" id="rsn1" data-r="기존 예약 지연 보정">기존 예약 지연 보정</button>
+          <button type="button" class="rsn-chip" id="rsn2" data-r="단골 VIP 우선 배정">단골 VIP 우선 배정</button>
+          <button type="button" class="rsn-chip" id="rsn3" data-r="시술 시간 단축 조정">시술 시간 단축 조정</button>
+        </div>
+      </div>
+
+      <div class="board-wrap" id="board">
+        <div class="q-row" data-pid="p1">
+          <div class="qr-left">
+            <span class="qr-rank tnum">1번</span>
+            <span class="qr-name">김도현</span>
+            <span class="qr-meta tnum">커트 · 11:10 등록</span>
+          </div>
+          <div class="qr-acts">
+            <button type="button" class="btn-mv btn-up" data-pid="p1">▲ 위로</button>
+            <button type="button" class="btn-mv btn-dn" data-pid="p1">▼ 아래로</button>
+          </div>
+        </div>
+        <div class="q-row" data-pid="p2">
+          <div class="qr-left">
+            <span class="qr-rank tnum">2번</span>
+            <span class="qr-name">이서연</span>
+            <span class="qr-meta tnum">펌 · 11:25 등록</span>
+          </div>
+          <div class="qr-acts">
+            <button type="button" class="btn-mv btn-up" data-pid="p2">▲ 위로</button>
+            <button type="button" class="btn-mv btn-dn" data-pid="p2">▼ 아래로</button>
+          </div>
+        </div>
+        <div class="q-row" data-pid="p3">
+          <div class="qr-left">
+            <span class="qr-rank tnum">3번</span>
+            <span class="qr-name">박지민</span>
+            <span class="qr-meta tnum">커트 · 11:40 등록</span>
+          </div>
+          <div class="qr-acts">
+            <button type="button" class="btn-mv btn-up" id="up_p3" data-pid="p3">▲ 위로</button>
+            <button type="button" class="btn-mv btn-dn" id="dn_p3" data-pid="p3">▼ 아래로</button>
+          </div>
+        </div>
+        <div class="q-row" data-pid="p4">
+          <div class="qr-left">
+            <span class="qr-rank tnum">4번</span>
+            <span class="qr-name">최수현</span>
+            <span class="qr-meta tnum">염색 · 11:52 등록</span>
+          </div>
+          <div class="qr-acts">
+            <button type="button" class="btn-mv btn-up" data-pid="p4">▲ 위로</button>
+            <button type="button" class="btn-mv btn-dn" data-pid="p4">▼ 아래로</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="log-panel" id="logPanel">
+        <div class="log-head">
+          <div class="log-head-l">
+            <span class="log-title">순서 변경 이력</span>
+            <span class="pill pill-muted tnum" id="logCount">0건</span>
+          </div>
+          <button type="button" class="btn-undo" id="btnUndoMove" disabled>직전 변경 되돌리기</button>
+        </div>
+        <div class="log-list" id="logList">
+          <div class="log-line is-muted">아직 순서를 바꾼 기록이 없어요.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticket-perf" aria-hidden="true"></div>
+
+    <aside class="ticket-stub">
+      <div class="stub-head">
+        <span class="stub-head-title">인수 조건 (자동 판정)</span>
+        <span class="ac-counter tnum" id="acCount">0/3 미확인</span>
+      </div>
+      <div class="ac-list" id="acList"></div>
+      <hr class="stub-rule">
+      <div class="po-box">
+        <div class="po-top">
+          <div class="po-info">
+            <span class="po-who">PO 판정 · 정하늘</span>
+            <span class="po-msg" id="stampMsg">아직 판정 전</span>
+          </div>
+          <div class="stamp-slot" id="stampBox"></div>
+        </div>
+        <div class="po-btns">
+          <button type="button" class="btn-stamp btn-stamp-pass" id="btnPass">수락 도장</button>
+          <button type="button" class="btn-stamp btn-stamp-fail" id="btnFail">반려 도장</button>
+        </div>
+        <button type="button" class="btn-stamp-clear" id="btnClearStamp">판정 취소</button>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="deck-foot" data-deco-text>
+    <span>← 스토리 4(6장) · 다음 못 한 것(8장) →</span>
+    <span>7 / 9</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var NAMES = { p1: "김도현", p2: "이서연", p3: "박지민", p4: "최수현" };
+
+var S = {
+  order: ["p1", "p2", "p3", "p4"],
+  reason: "",
+  lastMoved: "",
+  reasonBlocked: 0,
+  moveCount: 0,
+  undoCount: 0,
+  history: [],
+  logs: [],
+  alert: "",
+  stamp: "none",
+  rev: 0
+};
+var prevAc = ["idle", "idle", "idle"];
+
+function getAcStates() {
+  return [
+    S.reasonBlocked >= 1 ? "pass" : "idle",
+    (S.moveCount >= 1 && S.logs.length >= 1) ? "pass" : "idle",
+    S.undoCount >= 1 ? "pass" : "idle"
+  ];
+}
+
+function getAcReasons() {
+  var ac = getAcStates();
+  return [
+    ac[0] === "pass" ? "사유 미선택 차단 " + S.reasonBlocked + "회 확인" : "사유 없이 ▲·▼ 눌러 차단 확인",
+    ac[1] === "pass" ? "순서 변경 " + S.moveCount + "건 · 이력 " + S.logs.length + "줄" : "사유 고른 뒤 ▲·▼ 이동해 확인",
+    ac[2] === "pass" ? "직전 변경 되돌리기 " + S.undoCount + "회 확인" : "아래 '직전 변경 되돌리기' 눌러 확인"
+  ];
+}
+
+function saveState() {
+  S.rev++;
+  D77.saveStoryBoth("s5", S.stamp, getAcStates(), S.rev);
+}
+
+function render() {
+  var rBar = document.getElementById("reasonBar");
+  var rAlert = document.getElementById("reasonAlert");
+  rBar.className = "reason-bar" + (S.alert ? " is-err" : "");
+  rAlert.textContent = S.alert
+    ? S.alert
+    : (S.reason ? "선택된 사유: " + S.reason : "사유를 고른 뒤 ▲·▼ 단추를 눌러 보세요.");
+
+  var chips = document.querySelectorAll("#reasonChips .rsn-chip");
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].classList.toggle("is-on", chips[i].getAttribute("data-r") === S.reason);
+  }
+
+  for (var idx = 0; idx < S.order.length; idx++) {
+    var pid = S.order[idx];
+    var row = document.querySelector('.q-row[data-pid="' + pid + '"]');
+    if (!row) { continue; }
+    row.style.transform = "translateY(" + (idx * 72) + "px)";
+    row.classList.toggle("is-moved", pid === S.lastMoved);
+    row.querySelector(".qr-rank").textContent = (idx + 1) + "번";
+    row.querySelector(".btn-up").disabled = (idx === 0);
+    row.querySelector(".btn-dn").disabled = (idx === S.order.length - 1);
+  }
+
+  var lc = document.getElementById("logCount");
+  lc.textContent = S.logs.length + "건";
+  lc.className = "pill tnum " + (S.logs.length > 0 ? "pill-accent" : "pill-muted");
+  document.getElementById("btnUndoMove").disabled = (S.history.length === 0);
+
+  var logList = document.getElementById("logList");
+  if (S.logs.length === 0) {
+    logList.innerHTML = '<div class="log-line is-muted">아직 순서를 바꾼 기록이 없어요.</div>';
+  } else {
+    var showN = Math.min(3, S.logs.length);
+    var html = "";
+    for (var k = 0; k < showN; k++) {
+      html += '<div class="log-line tnum">• ' + D77.esc(S.logs[k]) + '</div>';
+    }
+    if (S.logs.length > 3) {
+      html += '<div class="log-line is-muted tnum">외 ' + (S.logs.length - 3) + '건의 이전 변경 기록이 더 있어요.</div>';
+    }
+    logList.innerHTML = html;
+  }
+
+  var acNow = getAcStates();
+  D77.renderStub("s5", acNow, getAcReasons(), S.stamp, prevAc);
+  prevAc = acNow.slice();
+}
+
+function moveRow(pid, dir) {
+  var idx = S.order.indexOf(pid);
+  var nextIdx = idx + dir;
+  if (idx < 0 || nextIdx < 0 || nextIdx >= S.order.length) { return; }
+  if (!S.reason) {
+    S.reasonBlocked++;
+    S.alert = "변경 사유를 먼저 골라 주세요.";
+    saveState();
+    render();
+    return;
+  }
+  var prevOrder = S.order.slice();
+  var tmp = S.order[nextIdx];
+  S.order[nextIdx] = S.order[idx];
+  S.order[idx] = tmp;
+  S.lastMoved = pid;
+  S.alert = "";
+  S.moveCount++;
+  S.history.push({ prevOrder: prevOrder, pid: pid, from: idx + 1, to: nextIdx + 1 });
+  S.logs.unshift("14:12 · " + NAMES[pid] + " " + (idx + 1) + "번→" + (nextIdx + 1) + "번 (" + S.reason + ")");
+  saveState();
+  render();
+}
+
+function undoMove() {
+  if (S.history.length === 0) { return; }
+  var last = S.history.pop();
+  S.order = last.prevOrder;
+  S.lastMoved = last.pid;
+  S.undoCount++;
+  S.alert = "";
+  S.logs.unshift("14:13 · 되돌림: " + NAMES[last.pid] + " " + last.to + "번→" + last.from + "번");
+  saveState();
+  render();
+}
+
+document.getElementById("reasonChips").addEventListener("click", function (e) {
+  var b = e.target.closest(".rsn-chip");
+  if (!b) { return; }
+  S.reason = b.getAttribute("data-r");
+  S.alert = "";
+  render();
+});
+
+document.getElementById("board").addEventListener("click", function (e) {
+  var up = e.target.closest(".btn-up");
+  if (up) { moveRow(up.getAttribute("data-pid"), -1); return; }
+  var dn = e.target.closest(".btn-dn");
+  if (dn) { moveRow(dn.getAttribute("data-pid"), 1); }
+});
+
+document.getElementById("btnUndoMove").addEventListener("click", undoMove);
+
+function setStamp(v) { S.stamp = v; saveState(); render(); }
+
+function resetAll() {
+  S.order = ["p1", "p2", "p3", "p4"];
+  S.reason = ""; S.lastMoved = "";
+  S.reasonBlocked = 0; S.moveCount = 0; S.undoCount = 0;
+  S.history = []; S.logs = []; S.alert = ""; S.stamp = "none";
+  saveState();
+  render();
+}
+
+document.getElementById("btnPass").addEventListener("click", function () { setStamp("pass"); });
+document.getElementById("btnFail").addEventListener("click", function () { setStamp("fail"); });
+document.getElementById("btnClearStamp").addEventListener("click", function () { setStamp("none"); });
+document.getElementById("btnReset").addEventListener("click", resetAll);
+
+function syncFromStore() {
+  var loaded = D77.syncStoryLoad("s5", S.rev);
+  if (loaded.rev > S.rev) {
+    S.rev = loaded.rev;
+    S.stamp = loaded.stamp;
+    if (loaded.ac[0] === "pass") { S.reasonBlocked = Math.max(S.reasonBlocked, 1); }
+    if (loaded.ac[1] === "pass") {
+      S.moveCount = Math.max(S.moveCount, 1);
+      if (S.logs.length === 0) { S.logs.push("14:12 · 박지민 3번→2번 (시술 시간 단축 조정)"); }
+    }
+    if (loaded.ac[2] === "pass") { S.undoCount = Math.max(S.undoCount, 1); }
+    if (loaded.ac[0] === "idle" && loaded.ac[1] === "idle" && loaded.ac[2] === "idle") {
+      S.order = ["p1", "p2", "p3", "p4"]; S.reason = ""; S.lastMoved = "";
+      S.reasonBlocked = 0; S.moveCount = 0; S.undoCount = 0; S.history = []; S.logs = []; S.alert = "";
+    }
+  }
+}
+
+syncFromStore();
+render();
+PH.onShow(function () { syncFromStore(); render(); });
+
+window.P77 = {
+  probe: function () {
+    var names = S.order.map(function (id) { return NAMES[id]; }).join(",");
+    return "id=s5;order=" + names + ";logs=" + S.logs.length + ";ac=" + getAcStates().join(",") + ";stamp=" + S.stamp;
+  },
+  zero: function () {
+    S.order = ["p1", "p2", "p3", "p4"];
+    S.reason = ""; S.lastMoved = "";
+    S.reasonBlocked = 0; S.moveCount = 0; S.undoCount = 0;
+    S.history = []; S.logs = []; S.alert = ""; S.stamp = "none"; S.rev = 0;
+    if (typeof PH !== "undefined" && PH.keep) { PH.keep("s5", null); }
+    D77.store.setStory("s5", { rev: 0, stamp: "none", ac: ["idle", "idle", "idle"] });
+    prevAc = ["idle", "idle", "idle"];
+    render();
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>포스터의 점 하나를 가리키세요. 그 속으로 들어갑니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+:root {
+  --p-paper: #F4F2EC;
+  --p-card: #FFFFFF;
+  --p-line: #C5CCC8;
+  --p-grid: #E3E7E4;
+  --p-ink: #1C2A2E;
+  --p-ink2: #55636A;
+  --p-ref: #8A9299;
+  --p-green: #1F6B4F;
+  --p-hd: #17382E;
+  --p-ochre: #B7791F;
+  --p-hot: #C8452B;
+  --p-hot-ink: #A93622;
+  --p-hot-bg: #FBEDE8;
+  --p-green-bg: #E9F2EC;
+  --p-band: #FFF4CC;
+  --p-water: #DCEBF5;
+  --p-hover: #EEF1EE;
+}
+html, body { height: 100%; overflow: hidden; }
+body {
+  position: relative; width: 1280px; height: 720px;
+  background: var(--p-paper); color: var(--p-ink);
+  font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-weight: 400; font-size: 18px; line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all; user-select: none;
+}
+button {
+  font-family: inherit; font-variant-numeric: tabular-nums;
+  color: inherit; margin: 0; padding: 0; cursor: pointer;
+}
+button:focus-visible { outline: 2px solid var(--p-green); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Header */
+#hd {
+  position: absolute; left: 0; top: 0; width: 1280px; height: 84px;
+  background: var(--p-hd); color: #FFFFFF; z-index: 30;
+}
+#htitle { position: absolute; left: 24px; top: 12px; font-size: 30px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+#hsub { position: absolute; left: 24px; top: 52px; font-size: 18px; font-weight: 400; line-height: 1.25; color: #DCE7E2; white-space: nowrap; }
+#hmeta { position: absolute; right: 24px; top: 16px; font-size: 18px; font-weight: 500; line-height: 1.25; color: #E6EFEA; white-space: nowrap; }
+#hnotice { position: absolute; right: 24px; top: 54px; font-size: 16px; font-weight: 400; line-height: 1.25; color: #C9DCD4; white-space: nowrap; }
+
+/* Main poster body */
+#stage {
+  position: absolute; left: 0; top: 84px; width: 1280px; height: 580px;
+  overflow: hidden; z-index: 1;
+}
+#body {
+  position: absolute; left: 0; top: 0; width: 1280px; height: 580px;
+  will-change: transform, opacity;
+  transform: scale(1); opacity: 1;
+  transition: transform 260ms ease-in, opacity 260ms ease-in;
+}
+body.is-stop #body {
+  transform: scale(1.06); opacity: 0.16;
+  transition: transform 420ms cubic-bezier(.2, .8, .2, 1), opacity 420ms cubic-bezier(.2, .8, .2, 1);
+}
+.sec {
+  position: absolute; background: var(--p-card);
+  border: 1px solid var(--p-line); border-radius: 4px; padding: 14px;
+  transition: opacity 200ms ease;
+}
+#secGa { left: 24px; top: 12px; width: 306px; height: 250px; padding: 12px 14px 10px; }
+#secNa { left: 24px; top: 272px; width: 306px; height: 296px; padding: 10px 14px 10px; }
+#secDa { left: 346px; top: 12px; width: 588px; height: 556px; padding: 8px 14px 10px; }
+#secRa { left: 950px; top: 12px; width: 306px; height: 316px; }
+#secMa { left: 950px; top: 338px; width: 306px; height: 230px; padding-top: 15px; }
+
+#body.sp .sec { opacity: 0.38; }
+#body.sp .sec.cur { opacity: 1; outline: 3px solid var(--p-green); outline-offset: 4px; z-index: 4; }
+#guide {
+  position: absolute; top: -11px; right: 10px; height: 28px; line-height: 28px;
+  padding: 0 10px; border-radius: 4px; background: var(--p-green); color: #FFFFFF;
+  font-size: 18px; font-weight: 700; white-space: nowrap; z-index: 8;
+}
+#secMa #guide { top: -18px; }
+#guide[hidden] { display: none; }
+
+.sec-h {
+  font-size: 18px; font-weight: 700; color: var(--p-green); line-height: 1.2;
+  padding-bottom: 5px; border-bottom: 2px solid var(--p-green); margin-bottom: 8px;
+}
+#secDa .sec-h { margin-bottom: 2px; padding-bottom: 3px; border-bottom: 0; }
+#daLead { font-size: 22px; font-weight: 700; color: var(--p-ink); line-height: 1.2; white-space: nowrap; }
+
+/* Section Ga */
+#secGa .sec-h { margin-bottom: 6px; padding-bottom: 4px; }
+#headNum { font-size: 64px; font-weight: 700; color: var(--p-green); line-height: 1.02; margin: 0 0 3px; }
+#gaClaim { font-size: 19px; font-weight: 700; color: var(--p-ink); line-height: 1.28; margin-bottom: 6px; }
+#gaLines { font-size: 18px; font-weight: 400; color: var(--p-ink2); line-height: 1.32; }
+#gaLines div { white-space: nowrap; }
+
+/* Section Na & map */
+#secNa .sec-h { margin-bottom: 6px; padding-bottom: 4px; }
+#map { position: relative; width: 282px; height: 150px; margin: 0 auto 5px -2px; border: 1px solid var(--p-line); border-radius: 3px; background: #F8F7F3; overflow: hidden; }
+#mapSvg { display: block; width: 282px; height: 150px; }
+.mdot {
+  position: absolute; width: 20px; height: 20px; border-radius: 50%; border: 0; background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 120ms ease;
+}
+.mdot:hover { transform: scale(1.25); }
+.mdot .mmk { display: block; pointer-events: none; }
+.mdot .mmk-in { width: 10px; height: 10px; border-radius: 50%; background: var(--p-green); }
+.mdot .mmk-out { width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--p-ochre); }
+.mdot .mmk-ex { width: 9px; height: 9px; background: var(--p-hot); transform: rotate(45deg); }
+#naLines { font-size: 18px; line-height: 1.24; color: var(--p-ink); }
+#naLines div { white-space: nowrap; }
+
+/* Section Da scatter */
+#daPlot { position: absolute; left: -1px; top: -1px; width: 588px; height: 556px; pointer-events: none; }
+#scatterSvg { position: absolute; left: 0; top: 0; width: 588px; height: 556px; pointer-events: none; }
+.dot {
+  position: absolute; width: 24px; height: 24px; border-radius: 50%; border: 0; background: transparent;
+  display: flex; align-items: center; justify-content: center; pointer-events: auto;
+  transition: transform 120ms ease; z-index: 2;
+}
+.dot:hover { transform: scale(1.25); z-index: 4; }
+.dot.is-p30::after {
+  content: ""; position: absolute; left: 0; top: 0; width: 24px; height: 24px;
+  border-radius: 50%; border: 2px solid var(--p-ink); pointer-events: none;
+}
+.mk { display: block; pointer-events: none; }
+.mk-in { width: 14px; height: 14px; border-radius: 50%; background: var(--p-green); }
+.mk-out { width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; border: 2.5px solid var(--p-ochre); }
+.mk-ex { width: 13px; height: 13px; background: var(--p-hot); transform: rotate(45deg); }
+.badge {
+  position: absolute; width: 26px; height: 20px; border-radius: 10px;
+  background: #FFFFFF; color: var(--p-ink);
+  border: 1.5px solid var(--p-ink); box-sizing: border-box;
+  font-size: 15px; font-weight: 700; line-height: 17px; text-align: center;
+  pointer-events: none; z-index: 3;
+}
+.badge[hidden] { display: none; }
+#legend {
+  position: absolute; left: 70px; top: 64px; width: 220px;
+  padding: 2px 8px 3px 4px; background: #FFFFFF; border-radius: 3px;
+  font-size: 18px; line-height: 1.38; color: var(--p-ink); pointer-events: none;
+}
+.lg-row { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.lg-ic { width: 18px; display: inline-flex; align-items: center; justify-content: center; }
+.lg-in { width: 12px; height: 12px; border-radius: 50%; background: var(--p-green); display: inline-block; }
+.lg-out { width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF; border: 2.5px solid var(--p-ochre); display: inline-block; }
+.lg-ex { width: 11px; height: 11px; background: var(--p-hot); transform: rotate(45deg); display: inline-block; }
+.lg-ln { width: 18px; height: 0; border-top: 2px dashed var(--p-ink2); display: inline-block; }
+#figCap {
+  position: absolute; left: 14px; right: 14px; bottom: 8px;
+  font-family: "Noto Serif KR", "Malgun Gothic", serif;
+  font-weight: 400; font-size: 18px; line-height: 1.25; color: var(--p-ink);
+  text-align: center; white-space: nowrap;
+}
+#figCap strong { font-weight: 700; }
+
+/* Section Ra */
+#secRa { padding: 10px 13px 8px; }
+#secRa .sec-h { margin-bottom: 7px; padding-bottom: 4px; }
+.exlist { display: flex; flex-direction: column; gap: 6px; }
+.excard {
+  position: relative; width: 278px; height: 84px; padding: 10px 12px;
+  text-align: left; background: var(--p-card);
+  border: 1.5px solid var(--p-line); border-radius: 6px;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  transition: background-color 120ms ease;
+}
+.excard:hover { background: var(--p-hover); }
+.ex-t { font-size: 18px; font-weight: 700; color: var(--p-ink); line-height: 1.25; white-space: nowrap; padding-right: 30px; }
+.ex-t .dia { color: var(--p-hot); margin-right: 4px; }
+.ex-s { font-size: 18px; font-weight: 400; color: var(--p-ink2); line-height: 1.25; white-space: nowrap; }
+.ex-b {
+  position: absolute; right: 8px; top: 8px; width: 26px; height: 20px; border-radius: 10px;
+  background: #FFFFFF; color: var(--p-ink);
+  border: 1.5px solid var(--p-ink); box-sizing: border-box;
+  font-size: 15px; font-weight: 700; line-height: 17px; text-align: center;
+}
+.ex-b[hidden] { display: none; }
+
+/* Section Ma */
+#secMa { padding: 12px 14px 10px; }
+#secMa .sec-h { margin-bottom: 6px; padding-bottom: 4px; }
+#maBody { font-size: 18px; line-height: 1.3; color: var(--p-ink); }
+#maBody p { margin-bottom: 5px; }
+#maBody .ma-c { color: var(--p-ink2); margin-bottom: 0; font-weight: 500; }
+
+/* Bottom bar */
+#bar {
+  position: absolute; left: 0; top: 664px; width: 1280px; height: 56px;
+  background: var(--p-card); border-top: 1px solid var(--p-line); z-index: 30;
+}
+.btn {
+  position: absolute; top: 5px; height: 44px;
+  background: var(--p-card); color: var(--p-ink);
+  border: 1.5px solid var(--p-ink); border-radius: 6px;
+  font-size: 18px; font-weight: 500; line-height: 1.15;
+  display: inline-flex; align-items: center; justify-content: center;
+  white-space: nowrap; transition: background-color 120ms ease;
+}
+.btn:hover { background: var(--p-hover); }
+.btn.is-on { background: var(--p-green); color: #FFFFFF; border-color: var(--p-green); }
+.btn.is-on:hover { background: var(--p-hd); }
+#b30 { left: 24px; width: 500px; justify-content: flex-start; padding: 0 12px; }
+#b3 { left: 536px; width: 250px; padding: 0 10px; }
+#homeBtn { left: 798px; width: 120px; }
+#backBtn { left: 930px; width: 44px; font-weight: 700; }
+#fwdBtn { left: 982px; width: 44px; font-weight: 700; }
+#tally {
+  position: absolute; left: 1038px; top: 4px; width: 112px; height: 46px;
+  font-size: 18px; font-weight: 500; line-height: 1.25; color: var(--p-ink);
+  display: flex; flex-direction: column; justify-content: center; text-align: right;
+  white-space: nowrap;
+}
+#resetBtn {
+  left: 1158px; width: 98px; font-size: 15px; font-weight: 500;
+  line-height: 1.18; flex-direction: column; border-color: var(--p-ink2); color: var(--p-ink);
+}
+#resetBtn.is-arm { background: var(--p-hot); color: #FFFFFF; border-color: var(--p-hot); }
+
+/* Backdrop & Detail Panel */
+#backdrop {
+  position: absolute; left: 0; top: 84px; width: 1280px; height: 580px;
+  background: rgba(28, 42, 46, 0.28); z-index: 15;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 260ms ease-in, visibility 0s linear 260ms;
+}
+body.is-stop #backdrop {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity 420ms cubic-bezier(.2, .8, .2, 1), visibility 0s linear 0s;
+}
+#panel {
+  position: absolute; left: 120px; top: 92px; width: 1040px; height: 564px;
+  background: var(--p-card); border: 2px solid var(--p-green); border-radius: 6px;
+  z-index: 20; will-change: transform, opacity;
+  transform: scale(0.05); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform 260ms ease-in, opacity 260ms ease-in, visibility 0s linear 260ms;
+}
+body.is-stop #panel {
+  transform: scale(1); opacity: 1; visibility: visible; pointer-events: auto;
+  transition: transform 420ms cubic-bezier(.2, .8, .2, 1), opacity 420ms cubic-bezier(.2, .8, .2, 1), visibility 0s linear 0s;
+}
+html.ph-lite #panel, html.ph-lite #backdrop { transition-delay: 0s !important; }
+#panel.anim-pulse { animation: panelPulse 180ms ease both; }
+@keyframes panelPulse { 0% { opacity: 1; } 45% { opacity: 0.4; } 100% { opacity: 1; } }
+
+#panelInner { position: absolute; left: -2px; top: -2px; width: 1040px; height: 564px; }
+#phead {
+  position: absolute; left: 28px; top: 12px; height: 44px;
+  display: flex; align-items: center;
+}
+#pname { font-size: 26px; font-weight: 700; color: var(--p-ink); line-height: 1.2; white-space: nowrap; }
+#pname.is-tight { font-size: 24px; }
+#pchips { margin-left: 16px; display: flex; align-items: center; gap: 8px; }
+#pchips.is-tight { margin-left: 10px; gap: 4px; }
+.chip {
+  height: 34px; padding: 0 8px; border-radius: 17px;
+  background: var(--p-paper); border: 1px solid var(--p-line);
+  font-size: 18px; font-weight: 500; line-height: 32px; color: var(--p-ink); white-space: nowrap;
+}
+.chip.is-hot { background: var(--p-hot-bg); border-color: var(--p-hot); color: var(--p-hot-ink); }
+.chip.is-cool { background: var(--p-green-bg); border-color: var(--p-green); color: var(--p-green); }
+#closeBtn { position: absolute; left: 892px; top: 12px; width: 120px; height: 44px; }
+
+#curve { position: absolute; left: 28px; top: 72px; width: 620px; height: 392px; cursor: pointer; }
+#cStop { stroke-dasharray: 1; stroke-dashoffset: 0; }
+#cStop.anim-draw { animation: curveDraw 600ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes curveDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+#readrow {
+  position: absolute; left: 28px; top: 476px; width: 620px; height: 72px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--p-paper); border: 1px solid var(--p-line); border-radius: 6px; padding: 0 12px;
+}
+.tbtn {
+  position: static; width: 44px; height: 44px; flex: 0 0 44px;
+  background: var(--p-card); border: 1.5px solid var(--p-ink); border-radius: 6px;
+  font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+.tbtn:hover:not(:disabled) { background: var(--p-hover); }
+.tbtn:disabled { opacity: 0.35; cursor: default; }
+#readMid { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+#readTime { font-size: 26px; font-weight: 700; color: var(--p-ink); }
+#readVals { font-size: 20px; font-weight: 400; color: var(--p-ink); }
+
+#sketchBox {
+  position: absolute; left: 668px; top: 72px; width: 344px; height: 284px;
+  border-radius: 4px; overflow: hidden;
+}
+.empty-box {
+  width: 100%; height: 100%; border: 1.5px dashed var(--p-line); border-radius: 4px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 12px; font-size: 18px; font-weight: 500; color: var(--p-ink2); background: var(--p-paper);
+}
+#sketchWrap { width: 344px; height: 284px; }
+#sketchSvg { display: block; width: 344px; height: 236px; border: 1px solid var(--p-line); border-radius: 4px; background: #FAFAF7; }
+#sketchLeg {
+  height: 44px; display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 2px 0; font-size: 18px; color: var(--p-ink); white-space: nowrap;
+}
+.sl-g { color: var(--p-green); } .sl-h { color: var(--p-ink2); } .sl-x { color: var(--p-hot); font-weight: 700; }
+
+#causeBox {
+  position: absolute; left: 668px; top: 364px; width: 344px; height: 114px;
+  border-radius: 4px; overflow: hidden;
+}
+#causeInner {
+  width: 100%; height: 100%; padding: 6px 12px; border-radius: 4px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+#causeInner.is-hot { background: var(--p-hot-bg); border: 1.5px solid var(--p-hot); }
+#causeInner.is-ok { background: var(--p-green-bg); border: 1.5px solid var(--p-green); }
+#causeTag { font-size: 18px; font-weight: 700; line-height: 1.15; margin-bottom: 2px; }
+#causeInner.is-hot #causeTag { color: var(--p-hot-ink); }
+#causeInner.is-ok #causeTag { color: var(--p-green); }
+#causeText { font-size: 19px; font-weight: 400; line-height: 1.26; color: var(--p-ink); }
+
+.anim-rev { animation: stepReveal 240ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes stepReveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+#nextBtn {
+  position: absolute; left: 668px; top: 488px; width: 344px; height: 60px;
+  font-size: 20px; font-weight: 700;
+  background: var(--p-green); color: #FFFFFF; border-color: var(--p-green);
+}
+#nextBtn:hover { background: var(--p-hd); }
+</style>
+</head>
+<body>
+<header id="hd">
+  <h1 id="htitle">가로수 그늘 한 줄은 버스 정류장을 얼마나 식히나</h1>
+  <p id="hsub">미루시 정류장 24곳의 여름 한낮 측정 · 반가람(여울대 대학원 도시환경학과 석사과정)</p>
+  <p id="hmeta">2026 도시미기후 연구모임 · 전자 포스터 P2-17</p>
+  <p id="hnotice">이 포스터의 연구·정류장·수치는 모두 지어낸 예시입니다</p>
+</header>
+
+<div id="stage">
+<main id="body">
+  <section id="secGa" class="sec">
+    <h2 class="sec-h">가. 결론</h2>
+    <div id="headNum">3.3℃</div>
+    <p id="gaClaim">가로수 한 줄이 선 정류장은 한낮에 이만큼 더 식었습니다.</p>
+    <div id="gaLines">
+      <div id="gaL1">한 줄 있는 15곳 평균 5.0℃</div>
+      <div id="gaL2">없는 9곳 평균 1.7℃</div>
+      <div id="gaL3">그늘 10%p마다 0.6℃</div>
+    </div>
+  </section>
+
+  <section id="secNa" class="sec">
+    <h2 class="sec-h">나. 방법</h2>
+    <div id="map">
+      <svg id="mapSvg" viewBox="0 0 282 150" aria-label="미루시 정류장 24곳 지도">
+        <path d="M 0 98 C 68 86, 118 112, 178 96 C 224 84, 254 98, 282 90" fill="none" stroke="#DCEBF5" stroke-width="10" stroke-linecap="round"/>
+        <path d="M 0 98 C 68 86, 118 112, 178 96 C 224 84, 254 98, 282 90" fill="none" stroke="#9AC4DE" stroke-width="6" stroke-linecap="round"/>
+        <path d="M 10 48 L 272 48" fill="none" stroke="#D2D7D4" stroke-width="2"/>
+        <path d="M 16 122 L 266 120" fill="none" stroke="#D2D7D4" stroke-width="2"/>
+        <path d="M 156 8 L 158 142" fill="none" stroke="#D2D7D4" stroke-width="2"/>
+        <text x="112" y="108" font-size="15" font-weight="500" fill="#35627F" paint-order="stroke" stroke="#DCEBF5" stroke-width="3">미루천</text>
+      </svg>
+    </div>
+    <div id="naLines">
+      <div>대기 자리 1.5 m 흑구온도입니다.</div>
+      <div>8월 6일 6~20시 30분마다 쟀습니다.</div>
+      <div>기준점은 그늘 없는 둔치 빈터입니다.</div>
+      <div>지도의 점도 눌러 보세요.</div>
+    </div>
+  </section>
+
+  <section id="secDa" class="sec">
+    <h2 class="sec-h">다. 큰 그림</h2>
+    <p id="daLead">점 하나를 가리키세요. 그 속으로 들어갑니다</p>
+    <div id="daPlot">
+      <svg id="scatterSvg" viewBox="346 96 588 556" aria-label="그늘 덮임과 한낮 식힘 폭"></svg>
+      <div id="legend">
+        <div class="lg-row"><span class="lg-ic"><i class="lg-in"></i></span><span>가로수 한 줄 있음</span></div>
+        <div class="lg-row"><span class="lg-ic"><i class="lg-out"></i></span><span>없음</span></div>
+        <div class="lg-row"><span class="lg-ic"><i class="lg-ex"></i></span><span>예외 셋</span></div>
+        <div class="lg-row"><span class="lg-ic"><i class="lg-ln"></i></span><span>24곳의 직선 맞춤</span></div>
+      </div>
+    </div>
+    <p id="figCap"><strong>그림 1.</strong> 점 스물네 개마다 하루치 원자료가 들어 있습니다.</p>
+  </section>
+
+  <section id="secRa" class="sec">
+    <h2 class="sec-h">라. 예외 셋</h2>
+    <div class="exlist">
+      <button type="button" class="excard ph-hot" id="ex17" data-stop="16">
+        <span class="ex-t"><span class="dia">◆</span>S17 유리마루빌딩 앞</span>
+        <span class="ex-s">유리 벽의 되비침</span>
+        <span class="ex-b" id="eb17" hidden></span>
+      </button>
+      <button type="button" class="excard ph-hot" id="ex12" data-stop="11">
+        <span class="ex-t"><span class="dia">◆</span>S12 벚나무길 가운데</span>
+        <span class="ex-s">가지치기로 성긴 잎</span>
+        <span class="ex-b" id="eb12" hidden></span>
+      </button>
+      <button type="button" class="excard ph-hot" id="ex19" data-stop="18">
+        <span class="ex-t"><span class="dia">◆</span>S19 북부순환로 방음벽</span>
+        <span class="ex-s">금속 지붕과 방음벽</span>
+        <span class="ex-b" id="eb19" hidden></span>
+      </button>
+    </div>
+  </section>
+
+  <section id="secMa" class="sec">
+    <h2 class="sec-h">마. 시사점과 한계</h2>
+    <div id="maBody">
+      <p>시사점: 그늘 넓이만 보면 예외 셋을 놓칩니다. 벽과 잎, 지붕도 함께 봐야 합니다.</p>
+      <p>한계: 한 도시 24곳 하루 값입니다. 바람과 습도는 재지 않았습니다.</p>
+      <p class="ma-c">초록집 214쪽 · 포스터 P2-17</p>
+    </div>
+  </section>
+
+  <div id="guide" hidden></div>
+</main>
+</div>
+
+<div id="backdrop"></div>
+
+<div id="panel" inert>
+  <div id="panelInner">
+    <div id="phead">
+      <h2 id="pname"></h2>
+      <div id="pchips"></div>
+    </div>
+    <button type="button" class="btn ph-hot" id="closeBtn">0 · 전체로</button>
+    <svg id="curve" viewBox="148 164 620 392" aria-label="하루치 흑구온도 곡선"></svg>
+    <div id="readrow">
+      <button type="button" class="tbtn ph-hot" id="tm" aria-label="30분 앞">◀</button>
+      <div id="readMid">
+        <span id="readTime">14:00</span>
+        <span id="readVals"></span>
+      </div>
+      <button type="button" class="tbtn ph-hot" id="tp" aria-label="30분 뒤">▶</button>
+    </div>
+    <div id="sketchBox">
+      <div class="empty-box" id="sketchEmpty">현장 약도 · →를 눌러 펼치세요</div>
+      <div id="sketchWrap" hidden>
+        <svg id="sketchSvg" viewBox="0 0 344 236" aria-label="정류장 현장 약도">
+          <defs>
+            <pattern id="shadePat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="8" height="8" fill="#1C2A2E" fill-opacity="0.11"/>
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#1C2A2E" stroke-opacity="0.34" stroke-width="2"/>
+            </pattern>
+            <marker id="hotArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="#C8452B"/>
+            </marker>
+          </defs>
+          <g id="sketchG"></g>
+        </svg>
+        <div id="sketchLeg">
+          <span><span class="sl-g">●</span> 가로수</span>
+          <span><span class="sl-h">▨</span> 14시 그늘</span>
+          <span><span class="sl-x">✕</span> 온도계</span>
+        </div>
+      </div>
+    </div>
+    <div id="causeBox">
+      <div class="empty-box" id="causeEmpty">까닭 · 곡선을 보고 짐작해 보세요</div>
+      <div id="causeInner" hidden>
+        <div id="causeTag"></div>
+        <div id="causeText"></div>
+      </div>
+    </div>
+    <button type="button" class="btn ph-hot" id="nextBtn"></button>
+  </div>
+</div>
+
+<footer id="bar">
+  <button type="button" class="btn ph-hot" id="b30"></button>
+  <button type="button" class="btn ph-hot" id="b3">2 · 3분 길: 가 → 나 → 다 → 마</button>
+  <button type="button" class="btn ph-hot" id="homeBtn">0 · 전체로</button>
+  <button type="button" class="btn ph-hot" id="backBtn" aria-label="이전">←</button>
+  <button type="button" class="btn ph-hot" id="fwdBtn" aria-label="다음">→</button>
+  <div id="tally"></div>
+  <button type="button" class="btn ph-hot" id="resetBtn"></button>
+</footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+if (window.pptHtml && window.pptHtml.host === "web") { window.pptHtml.keepKeys = true; }
+
+(function () {
+  var q = function (id) { return document.getElementById(id); };
+  var MINUS = "\u2212";
+  var PLOT = { x0: 204, x1: 678, w: 474, y0: 180, y1: 516, h: 336 };
+  var BP_OFF = [[16, -15], [-16, -15], [16, 15], [-16, 15]];
+  var GUIDE_TXT = [
+    "1/4 결론부터 보세요",
+    "2/4 잰 방법을 보세요",
+    "3/4 점을 가리키세요",
+    "4/4 여기서 마칩니다"
+  ];
+  var CAUSE_FIXED = {
+    g: "서쪽 유리 벽이 오후 햇빛을 되비춥니다. 12시 반부터 치솟아 14시에 기준점을 따라잡습니다.",
+    s: "7월에 가지를 크게 쳐서 잎이 성깁니다. 그늘은 넓어도 빛이 샙니다.",
+    r: "짙은 금속 지붕과 방음벽이 열을 가둡니다. 저녁 8시에도 기준점보다 3.1℃ 높습니다.",
+    b: "가로수가 아니라 건물 그늘입니다. 해가 건물을 벗어나는 14시 30분에 5.4℃ 뜁니다."
+  };
+
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+  function fmt1(v) {
+    if (Math.abs(v) < 0.05) { return "0.0"; }
+    return (v < 0 ? MINUS : "") + Math.abs(v).toFixed(1);
+  }
+  function fmtSigned(v) {
+    if (Math.abs(v) < 0.05) { return "0.0"; }
+    return (v > 0 ? "+" : MINUS) + Math.abs(v).toFixed(1);
+  }
+  function cx(k) { return PLOT.x0 + (k / 28) * PLOT.w; }
+  function cy(t) { return PLOT.y1 - ((t - 24) / 22) * PLOT.h; }
+  function polyPts(arr) {
+    var out = [], k;
+    for (k = 0; k < arr.length; k++) { out.push(cx(k).toFixed(1) + "," + cy(arr[k]).toFixed(1)); }
+    return out.join(" ");
+  }
+  function centerOf(el) {
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  var dotEls = [], badgeEls = [], mdotEls = [];
+  var curveEls = {};
+
+  function buildScatter() {
+    var svg = q("scatterSvg"), host = q("daPlot"), f = D47.fit(), i, s, x, y, v;
+    for (v = 0; v <= 8; v += 2) {
+      y = D47.py(v);
+      PH.svg("line", { x1: 410, y1: y, x2: 918, y2: y, stroke: v === 0 ? "#C5CCC8" : "#E3E7E4", "stroke-width": 1 }, svg);
+      PH.svg("text", { x: 402, y: y + 5, "text-anchor": "end", "font-size": 15, fill: "#55636A" }, svg).textContent = String(v);
+    }
+    for (v = 0; v <= 100; v += 20) {
+      x = D47.px(v);
+      PH.svg("line", { x1: x, y1: 566, x2: x, y2: 572, stroke: "#55636A", "stroke-width": 1 }, svg);
+      PH.svg("text", { x: x, y: 586, "text-anchor": "middle", "font-size": 15, fill: "#55636A" }, svg).textContent = String(v);
+    }
+    PH.svg("line", { x1: 410, y1: 162, x2: 410, y2: 566, stroke: "#55636A", "stroke-width": 1.5 }, svg);
+    PH.svg("line", { x1: 410, y1: 566, x2: 918, y2: 566, stroke: "#55636A", "stroke-width": 1.5 }, svg);
+    PH.svg("line", {
+      x1: D47.px(0), y1: D47.py(f.a),
+      x2: D47.px(100), y2: D47.py(f.a + 100 * f.b),
+      stroke: "#55636A", "stroke-width": 2, "stroke-dasharray": "6 5"
+    }, svg);
+    PH.svg("text", { x: 664, y: 610, "text-anchor": "middle", "font-size": 18, "font-weight": 500, fill: "#1C2A2E" }, svg).textContent = "14시 가로수 그늘 덮임(%)";
+    PH.svg("text", { x: 364, y: 358, transform: "rotate(-90 364 358)", "text-anchor": "middle", "font-size": 18, "font-weight": 500, fill: "#1C2A2E" }, svg).textContent = "한낮 식힘 폭(℃)";
+
+    for (i = 0; i < DATA.stops.length; i++) {
+      s = DATA.stops[i];
+      x = D47.px(s.x);
+      y = D47.py(D47.y(i));
+      var isEx = (s.kind === "g" || s.kind === "s" || s.kind === "r");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dot ph-hot";
+      btn.id = "d" + pad2(i + 1);
+      btn.setAttribute("aria-label", s.id + " " + s.name);
+      btn.dataset.stop = String(i);
+      btn.style.left = (x - 346 - 12).toFixed(2) + "px";
+      btn.style.top = (y - 96 - 12).toFixed(2) + "px";
+      var mk = document.createElement("span");
+      mk.className = "mk " + (isEx ? "mk-ex" : (s.row ? "mk-in" : "mk-out"));
+      btn.appendChild(mk);
+      host.appendChild(btn);
+      dotEls.push(btn);
+
+      var off = BP_OFF[s.bp] || BP_OFF[0];
+      var bg = document.createElement("span");
+      bg.className = "badge";
+      bg.id = "g" + pad2(i + 1);
+      bg.hidden = true;
+      bg.style.left = (x + off[0] - 346 - 13).toFixed(2) + "px";
+      bg.style.top = (y + off[1] - 96 - 10).toFixed(2) + "px";
+      host.appendChild(bg);
+      badgeEls.push(bg);
+    }
+  }
+
+  function buildMap() {
+    var host = q("map"), i, s;
+    for (i = 0; i < DATA.stops.length; i++) {
+      s = DATA.stops[i];
+      var isEx = (s.kind === "g" || s.kind === "s" || s.kind === "r");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mdot ph-hot";
+      btn.id = "m" + pad2(i + 1);
+      btn.setAttribute("aria-label", s.id + " " + s.name);
+      btn.dataset.stop = String(i);
+      btn.style.left = (s.mx - 10) + "px";
+      btn.style.top = (s.my - 10) + "px";
+      var mk = document.createElement("span");
+      mk.className = "mmk " + (isEx ? "mmk-ex" : (s.row ? "mmk-in" : "mmk-out"));
+      btn.appendChild(mk);
+      host.appendChild(btn);
+      mdotEls.push(btn);
+    }
+  }
+
+  function buildCurve() {
+    var svg = q("curve"), t, k, x, y;
+    PH.svg("rect", {
+      x: cx(14), y: 186, width: cx(18) - cx(14), height: PLOT.y1 - 186, fill: "#FFF4CC"
+    }, svg);
+    for (t = 25; t <= 45; t += 5) {
+      y = cy(t);
+      PH.svg("line", { x1: PLOT.x0, y1: y, x2: PLOT.x1, y2: y, stroke: "#E3E7E4", "stroke-width": 1 }, svg);
+      PH.svg("text", { x: PLOT.x0 - 8, y: y + 5, "text-anchor": "end", "font-size": 15, fill: "#55636A" }, svg).textContent = String(t);
+    }
+    for (k = 0; k <= 28; k += 4) {
+      x = cx(k);
+      PH.svg("line", { x1: x, y1: PLOT.y1, x2: x, y2: PLOT.y1 + 6, stroke: "#55636A", "stroke-width": 1 }, svg);
+      PH.svg("text", { x: x, y: PLOT.y1 + 22, "text-anchor": "middle", "font-size": 15, fill: "#55636A" }, svg).textContent = (6 + k / 2) + "시";
+    }
+    PH.svg("line", { x1: PLOT.x0, y1: 186, x2: PLOT.x0, y2: PLOT.y1, stroke: "#55636A", "stroke-width": 1.5 }, svg);
+    PH.svg("line", { x1: PLOT.x0, y1: PLOT.y1, x2: PLOT.x1, y2: PLOT.y1, stroke: "#55636A", "stroke-width": 1.5 }, svg);
+    PH.svg("text", {
+      x: 164, y: 348, transform: "rotate(-90 164 348)",
+      "text-anchor": "middle", "font-size": 18, "font-weight": 500, fill: "#1C2A2E"
+    }, svg).textContent = "흑구온도(℃)";
+    PH.svg("text", {
+      x: (PLOT.x0 + PLOT.x1) / 2, y: 179,
+      "text-anchor": "middle", "font-size": 18, "font-weight": 500, fill: "#55636A"
+    }, svg).textContent = "이 두 시간의 평균 차가 점의 높이입니다";
+
+    curveEls.ref = PH.svg("polyline", { fill: "none", stroke: "#8A9299", "stroke-width": 2, points: polyPts(DATA.ref) }, svg);
+    curveEls.stop = PH.svg("polyline", { id: "cStop", fill: "none", stroke: "#1F6B4F", "stroke-width": 3, pathLength: "1", points: "" }, svg);
+    curveEls.vline = PH.svg("line", { x1: cx(16), y1: 186, x2: cx(16), y2: PLOT.y1, stroke: "#1C2A2E", "stroke-width": 1.5, "stroke-dasharray": "4 3" }, svg);
+    curveEls.dotR = PH.svg("circle", { cx: cx(16), cy: cy(DATA.ref[16]), r: 5, fill: "#8A9299", stroke: "#FFFFFF", "stroke-width": 1.5 }, svg);
+    curveEls.dotS = PH.svg("circle", { cx: cx(16), cy: cy(DATA.ref[16]), r: 5, fill: "#1F6B4F", stroke: "#FFFFFF", "stroke-width": 1.5 }, svg);
+    curveEls.lblR = PH.svg("text", { x: PLOT.x1 + 6, y: cy(DATA.ref[28]) + 6, "font-size": 18, "font-weight": 500, fill: "#55636A" }, svg);
+    curveEls.lblR.textContent = "기준점";
+    curveEls.lblS = PH.svg("text", { x: PLOT.x1 + 6, y: cy(DATA.ref[28]) + 6, "font-size": 18, "font-weight": 700, fill: "#1F6B4F" }, svg);
+    curveEls.lblS.textContent = "이 정류장";
+  }
+
+  function haloText(g, x, y, txt, extra) {
+    var a = { x: x, y: y, "font-size": 18, fill: "#1C2A2E", "paint-order": "stroke", stroke: "#FFFFFF", "stroke-width": 3.5, "stroke-linejoin": "round" };
+    if (extra) { for (var k in extra) { if (extra.hasOwnProperty(k)) { a[k] = extra[k]; } } }
+    var el = PH.svg("text", a, g);
+    el.textContent = txt;
+    return el;
+  }
+
+  function drawSketch(s) {
+    var g = q("sketchG"), k, cx0, r, ang, dx, dy;
+    g.textContent = "";
+    PH.svg("rect", { x: 0, y: 60, width: 344, height: 56, fill: "#F1EFE8" }, g);
+    PH.svg("rect", { x: 0, y: 176, width: 344, height: 60, fill: "#D2D7D5" }, g);
+    PH.svg("line", { x1: 0, y1: 206, x2: 344, y2: 206, stroke: "#FFFFFF", "stroke-width": 2, "stroke-dasharray": "10 8" }, g);
+    haloText(g, 172, 224, "차도", { "text-anchor": "middle", "font-weight": 500, stroke: "#D2D7D5" });
+    PH.svg("rect", { x: 72, y: 116, width: 200, height: 60, fill: "#FFFFFF", stroke: "#55636A", "stroke-width": 1.5 }, g);
+
+    if (s.bd === 2) {
+      PH.svg("rect", { x: 72, y: 116, width: 124, height: 60, fill: "url(#shadePat)" }, g);
+    } else if (s.tr > 0) {
+      ang = (s.na + 45) * Math.PI / 180;
+      dx = 34 * Math.sin(ang);
+      dy = -34 * Math.cos(ang);
+      r = 22 + 0.22 * s.x;
+      for (k = 0; k < s.tr; k++) {
+        cx0 = 72 + 200 * (k + 0.5) / s.tr;
+        PH.svg("circle", { cx: (cx0 + dx).toFixed(1), cy: (88 + dy).toFixed(1), r: r.toFixed(1), fill: "url(#shadePat)" }, g);
+      }
+    }
+    if (s.tr > 0) {
+      r = 22 + 0.22 * s.x;
+      for (k = 0; k < s.tr; k++) {
+        cx0 = 72 + 200 * (k + 0.5) / s.tr;
+        if (s.kind === "s") {
+          PH.svg("circle", { cx: cx0.toFixed(1), cy: 88, r: r.toFixed(1), fill: "none", stroke: "#1F6B4F", "stroke-width": 2.5, "stroke-dasharray": "6 5" }, g);
+        } else {
+          PH.svg("circle", { cx: cx0.toFixed(1), cy: 88, r: r.toFixed(1), fill: "#1F6B4F", "fill-opacity": 0.26, stroke: "#1F6B4F", "stroke-width": 1.5 }, g);
+        }
+        PH.svg("circle", { cx: cx0.toFixed(1), cy: 88, r: 3.5, fill: "#7A5230" }, g);
+      }
+    }
+    if (s.sh === 1) {
+      PH.svg("rect", { x: 132, y: 122, width: 80, height: 36, fill: "#FFFFFF", "fill-opacity": 0.55, stroke: "#55636A", "stroke-width": 1.5 }, g);
+    } else if (s.sh === 2) {
+      PH.svg("rect", { x: 132, y: 122, width: 80, height: 36, fill: "#55636A", "fill-opacity": 0.72, stroke: "#1C2A2E", "stroke-width": 1.5 }, g);
+      haloText(g, 218, 146, "금속 지붕", { "text-anchor": "start", "font-weight": 700 });
+    }
+    haloText(g, 76, 171, "대기 자리", { "text-anchor": "start", "font-weight": 500 });
+
+    if (s.bd === 1) {
+      PH.svg("rect", { x: 8, y: 40, width: 48, height: 136, fill: "#DCEBF5", stroke: "#1C2A2E", "stroke-width": 1.5 }, g);
+      haloText(g, 10, 32, "유리 벽", { "text-anchor": "start", "font-weight": 700 });
+      PH.svg("line", { x1: 56, y1: 120, x2: 118, y2: 124, stroke: "#C8452B", "stroke-width": 2.2, "marker-end": "url(#hotArr)" }, g);
+      PH.svg("line", { x1: 56, y1: 134, x2: 124, y2: 136, stroke: "#C8452B", "stroke-width": 2.2, "marker-end": "url(#hotArr)" }, g);
+      PH.svg("line", { x1: 56, y1: 148, x2: 118, y2: 148, stroke: "#C8452B", "stroke-width": 2.2, "marker-end": "url(#hotArr)" }, g);
+    } else if (s.bd === 2) {
+      PH.svg("rect", { x: 72, y: 4, width: 200, height: 48, fill: "#55636A", stroke: "#1C2A2E", "stroke-width": 1.5 }, g);
+      PH.svg("text", { x: 172, y: 34, "text-anchor": "middle", "font-size": 18, "font-weight": 700, fill: "#FFFFFF" }, g).textContent = "높은 건물";
+    } else if (s.bd === 3) {
+      PH.svg("line", { x1: 40, y1: 54, x2: 304, y2: 54, stroke: "#1C2A2E", "stroke-width": 6 }, g);
+      haloText(g, 172, 42, "방음벽", { "text-anchor": "middle", "font-weight": 700 });
+    }
+
+    PH.svg("line", { x1: 166, y1: 140, x2: 178, y2: 152, stroke: "#C8452B", "stroke-width": 2.5, "stroke-linecap": "round" }, g);
+    PH.svg("line", { x1: 178, y1: 140, x2: 166, y2: 152, stroke: "#C8452B", "stroke-width": 2.5, "stroke-linecap": "round" }, g);
+
+    var ng = PH.svg("g", { transform: "rotate(" + s.na + " 316 32)" }, g);
+    PH.svg("line", { x1: 316, y1: 44, x2: 316, y2: 20, stroke: "#1C2A2E", "stroke-width": 2 }, ng);
+    PH.svg("path", { d: "M 311 27 L 316 18 L 321 27", fill: "none", stroke: "#1C2A2E", "stroke-width": 2, "stroke-linejoin": "round" }, ng);
+    haloText(g, 320, 62, "북", { "text-anchor": "middle", "font-weight": 700 });
+  }
+
+  function causeSentence(idx) {
+    var s = DATA.stops[idx];
+    if (s.kind !== "n") { return CAUSE_FIXED[s.kind]; }
+    var rv = D47.res(idx), yv = D47.y(idx);
+    if (Math.abs(rv) < 0.5) {
+      return "추세선 위에 놓인 정류장입니다. 그늘 " + s.x + "%에서 " + fmt1(yv) + "℃ 식었습니다.";
+    }
+    if (rv >= 0.5) {
+      return "추세선보다 " + fmt1(rv) + "℃ 더 식었습니다. 따로 튄 까닭은 찾지 못했습니다.";
+    }
+    return "추세선보다 " + fmt1(Math.abs(rv)) + "℃ 덜 식었습니다. 따로 튄 까닭은 찾지 못했습니다.";
+  }
+
+  var lastSketched = -1;
+  var secEls = { ga: q("secGa"), na: q("secNa"), da: q("secDa"), ma: q("secMa") };
+  var exMap = [[16, q("eb17")], [11, q("eb12")], [18, q("eb19")]];
+
+  function render() {
+    var rs = D47.rowStats(), f = D47.fit(), p = D47.p30(), i, cnt, tot = 0;
+    q("headNum").textContent = fmt1(rs.diff) + "℃";
+    q("gaL1").textContent = "한 줄 있는 " + rs.n1 + "곳 평균 " + fmt1(rs.m1) + "℃";
+    q("gaL2").textContent = "없는 " + rs.n0 + "곳 평균 " + fmt1(rs.m0) + "℃";
+    q("gaL3").textContent = "그늘 10%p마다 " + fmt1(f.b * 10) + "℃";
+
+    for (i = 0; i < 24; i++) {
+      cnt = S.asked[i];
+      tot += cnt;
+      dotEls[i].classList.toggle("is-p30", p.path.indexOf(i) >= 0);
+      badgeEls[i].hidden = (cnt <= 0);
+      if (cnt > 0) { badgeEls[i].textContent = String(Math.min(cnt, 99)); }
+    }
+    for (i = 0; i < exMap.length; i++) {
+      cnt = S.asked[exMap[i][0]];
+      exMap[i][1].hidden = (cnt <= 0);
+      if (cnt > 0) { exMap[i][1].textContent = String(Math.min(cnt, 99)); }
+    }
+
+    var b30 = q("b30");
+    if (p.k === 3) {
+      b30.textContent = "1 · 30초만 있으세요? 앞사람들이 가장 많이 물은 곳부터";
+    } else if (p.k > 0) {
+      b30.textContent = "1 · 30초 길: 앞사람이 물은 " + p.k + "곳과 발표자가 고른 곳";
+    } else {
+      b30.textContent = "1 · 30초 길: 발표자가 고른 세 곳부터";
+    }
+    b30.classList.toggle("is-on", S.path === "p30");
+    q("b3").classList.toggle("is-on", S.path === "p3");
+
+    var tally = q("tally");
+    if (tot === 0 && S.visitor === 0) {
+      tally.innerHTML = "<span>아직 물음이</span><span>없습니다</span>";
+    } else {
+      tally.innerHTML = "<span>물음 " + tot + "번</span><span>방문자 " + S.visitor + "번째</span>";
+    }
+
+    var rb = q("resetBtn");
+    rb.classList.toggle("is-arm", S.arm);
+    rb.innerHTML = S.arm ? "<span>한 번 더</span><span>누르세요</span>" : "<span>물은 수</span><span>지우기</span>";
+
+    var secName = D47.sec(), bodyEl = q("body"), guide = q("guide"), k;
+    bodyEl.classList.toggle("sp", secName !== "");
+    for (k in secEls) {
+      if (secEls.hasOwnProperty(k)) { secEls[k].classList.toggle("cur", k === secName); }
+    }
+    if (secName && secEls[secName]) {
+      secEls[secName].appendChild(guide);
+      guide.textContent = GUIDE_TXT[S.pos] || "";
+      guide.hidden = false;
+    } else {
+      guide.hidden = true;
+    }
+
+    var isStop = (S.view === "stop" && S.stop >= 0);
+    var panel = q("panel");
+    var org = D47._fx.origin || D47.dotPos(isStop ? S.stop : 16);
+    bodyEl.style.transformOrigin = Math.round(org.x) + "px " + Math.round(org.y - 84) + "px";
+    panel.style.transformOrigin = Math.round(org.x - 120) + "px " + Math.round(org.y - 92) + "px";
+    if (isStop) { panel.removeAttribute("inert"); } else { panel.setAttribute("inert", ""); }
+    document.body.classList.toggle("is-stop", isStop);
+
+    if (isStop) {
+      var s = DATA.stops[S.stop], yv = D47.y(S.stop), rv = D47.res(S.stop);
+      var isHot = (s.kind !== "n"), lineCol = isHot ? "#C8452B" : "#1F6B4F";
+      var pname = q("pname"), pchips = q("pchips");
+      pname.textContent = s.id + " " + s.name;
+      pname.classList.remove("is-tight");
+      pchips.classList.remove("is-tight");
+      var resCls = rv <= -0.5 ? " is-hot" : (rv >= 0.5 ? " is-cool" : "");
+      pchips.innerHTML =
+        "<span class='chip'>그늘 " + s.x + "%</span>" +
+        "<span class='chip'>식힘 " + fmt1(yv) + "℃</span>" +
+        "<span class='chip" + resCls + "'>추세선보다 " + fmtSigned(rv) + "℃</span>" +
+        "<span class='chip'>물은 사람 " + S.asked[S.stop] + "명</span>";
+      if (148 + pchips.offsetLeft + pchips.offsetWidth > 998) {
+        pchips.classList.add("is-tight");
+      }
+      if (148 + pchips.offsetLeft + pchips.offsetWidth > 998) {
+        pname.classList.add("is-tight");
+      }
+
+      curveEls.stop.setAttribute("points", polyPts(s.c));
+      curveEls.stop.setAttribute("stroke", lineCol);
+      curveEls.dotS.setAttribute("fill", lineCol);
+      curveEls.lblS.setAttribute("fill", lineCol);
+
+      var yR = cy(DATA.ref[28]) + 6, yS = cy(s.c[28]) + 6;
+      if (Math.abs(yR - yS) < 24) {
+        var mid = (yR + yS) / 2;
+        if (yS <= yR) { yS = mid - 12; yR = mid + 12; } else { yR = mid - 12; yS = mid + 12; }
+      }
+      curveEls.lblR.setAttribute("y", yR.toFixed(1));
+      curveEls.lblS.setAttribute("y", yS.toFixed(1));
+
+      var tx = cx(S.ti), tr = DATA.ref[S.ti], tc = s.c[S.ti];
+      curveEls.vline.setAttribute("x1", tx.toFixed(1));
+      curveEls.vline.setAttribute("x2", tx.toFixed(1));
+      curveEls.dotR.setAttribute("cx", tx.toFixed(1));
+      curveEls.dotR.setAttribute("cy", cy(tr).toFixed(1));
+      curveEls.dotS.setAttribute("cx", tx.toFixed(1));
+      curveEls.dotS.setAttribute("cy", cy(tc).toFixed(1));
+
+      q("readTime").textContent = D47.timeStr(S.ti);
+      q("readVals").textContent = "기준점 " + fmt1(tr) + "℃ · 이 정류장 " + fmt1(tc) + "℃ · 차 " + fmt1(tr - tc) + "℃";
+      q("tm").disabled = (S.ti <= 0);
+      q("tp").disabled = (S.ti >= 28);
+
+      curveEls.stop.classList.remove("anim-draw");
+      if (D47._fx.drawCurve && !PH.still()) {
+        void curveEls.stop.getBoundingClientRect();
+        curveEls.stop.classList.add("anim-draw");
+      }
+      panel.classList.remove("anim-pulse");
+      if (D47._fx.pulsePanel && !PH.still()) {
+        void panel.getBoundingClientRect();
+        panel.classList.add("anim-pulse");
+      }
+
+      var sw = q("sketchWrap");
+      q("sketchEmpty").hidden = (S.step >= 2);
+      sw.hidden = (S.step < 2);
+      if (S.step >= 2) {
+        if (lastSketched !== S.stop) { drawSketch(s); lastSketched = S.stop; }
+        sw.classList.remove("anim-rev");
+        if (D47._fx.revealStep === 2 && !PH.still()) {
+          void sw.getBoundingClientRect();
+          sw.classList.add("anim-rev");
+        }
+      }
+
+      var ci = q("causeInner");
+      q("causeEmpty").hidden = (S.step >= 3);
+      ci.hidden = (S.step < 3);
+      if (S.step >= 3) {
+        ci.className = isHot ? "is-hot" : "is-ok";
+        q("causeTag").textContent = isHot ? "튄 까닭" : "읽는 법";
+        q("causeText").textContent = causeSentence(S.stop);
+        if (D47._fx.revealStep === 3 && !PH.still()) {
+          void ci.getBoundingClientRect();
+          ci.classList.add("anim-rev");
+        }
+      }
+
+      var nb = q("nextBtn");
+      if (S.step === 1) {
+        nb.textContent = "다음: 현장 약도 →";
+      } else if (S.step === 2) {
+        nb.textContent = isHot ? "다음: 튄 까닭 →" : "다음: 읽는 법 →";
+      } else if (S.path === "p30" && S.pos < 2) {
+        nb.textContent = "다음 곳 → (" + (S.pos + 1) + "/3)";
+      } else {
+        nb.textContent = "전체로 돌아가기 →";
+      }
+    }
+    D47._clearFx();
+  }
+
+  buildScatter();
+  buildMap();
+  buildCurve();
+  D47._bind(render);
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) { return; }
+    var btn = t.closest("button");
+    if (btn) {
+      if (btn.dataset.stop !== undefined) {
+        D47.ask(parseInt(btn.dataset.stop, 10), centerOf(btn));
+      } else if (btn.id === "b30") { D47.start30(); }
+      else if (btn.id === "b3") { D47.start3(); }
+      else if (btn.id === "homeBtn" || btn.id === "closeBtn") { D47.home(); }
+      else if (btn.id === "backBtn") { D47.back(); }
+      else if (btn.id === "fwdBtn" || btn.id === "nextBtn") { D47.fwd(); }
+      else if (btn.id === "resetBtn") { D47.wipe(); }
+      else if (btn.id === "tm") { D47.stepTi(-1); }
+      else if (btn.id === "tp") { D47.stepTi(1); }
+      try { btn.blur(); } catch (err) { }
+    }
+  });
+
+  q("backdrop").addEventListener("click", function () { D47.home(); });
+
+  q("curve").addEventListener("click", function (e) {
+    if (S.view !== "stop") { return; }
+    var r = q("curve").getBoundingClientRect();
+    if (!r.width) { return; }
+    var sx = 148 + ((e.clientX - r.left) / r.width) * 620;
+    if (sx < PLOT.x0 - 12 || sx > PLOT.x1 + 12) { return; }
+    var k = Math.round(((sx - PLOT.x0) / PLOT.w) * 28);
+    D47.setTi(k);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest("input, textarea, [contenteditable]")) { return; }
+    if (e.key === " " && t && t.closest && t.closest("button")) { return; }
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+      e.preventDefault(); D47.fwd();
+    } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+      e.preventDefault(); D47.back();
+    } else if (e.key === "0") {
+      e.preventDefault(); D47.home();
+    } else if (e.key === "1") {
+      e.preventDefault(); D47.start30();
+    } else if (e.key === "2") {
+      e.preventDefault(); D47.start3();
+    }
+  }, true);
+
+  document.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
+
+  var ds = document.documentElement.dataset;
+  if (ds && ds.asked) { D47.seed(ds.asked); }
+  if (ds && ds.start) { D47.go(ds.start); }
+  render();
+  PH.onShow(function () { render(); });
+}());
+</script>
+</body>
+</html>

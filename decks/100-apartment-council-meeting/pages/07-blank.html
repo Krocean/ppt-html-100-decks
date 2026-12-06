@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>제3호 경비 근무 조정</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s7-diag { padding: 12px 14px; }
+  .s7-diag-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-blue);
+  }
+  .s7-axis {
+    display: flex;
+    justify-content: space-between;
+    padding-left: 58px;
+    font-size: 18px;
+    color: var(--n-muted);
+    margin-bottom: 4px;
+  }
+  .s7-tracks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .s7-tr { display: flex; align-items: center; gap: 8px; }
+  .s7-lbl { width: 50px; font-size: 18px; font-weight: 700; color: var(--n-ink); flex-shrink: 0; }
+  .s7-bar {
+    flex: 1;
+    height: 30px;
+    display: flex;
+    border: 1.5px solid var(--n-line-b);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .seg-work { background: var(--n-blue); color: #FFFFFF; }
+  .seg-pat { background: var(--n-teal); color: #FFFFFF; }
+  .seg-rest { background: var(--n-yellow); color: var(--n-line-b); }
+  .seg-off { background: var(--n-dis-bg); color: var(--n-ink2); }
+  .s7-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .s7-seg + .s7-seg { border-left: 1px solid rgba(255, 255, 255, 0.45); }
+  .s7-leg { display: flex; gap: 14px; font-size: 18px; color: var(--n-ink2); }
+  .s7-dot { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: -2px; margin-right: 5px; }
+
+  .s7-tbl-wrap { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .s7-tbl { width: 100%; }
+  .s7-tbl th, .s7-tbl td {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--n-line);
+    font-size: 18px;
+    text-align: left;
+  }
+  .s7-tbl th { color: var(--n-muted); font-weight: 700; border-bottom: 2px solid var(--n-line-b); }
+  .s7-tbl tr:last-child td { border-bottom: none; }
+  .s7-hi { color: var(--n-blue); font-weight: 700; }
+
+  .s7-warn {
+    padding: 10px 14px;
+    background: var(--n-warn-bg);
+    border: 2px solid var(--n-warn);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-warn-ink);
+  }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div id="hdr-slot"></div>
+  <main class="stage">
+    <div class="split-vote">
+      <section class="split-left">
+        <div class="tab-row">
+          <button type="button" class="tab-btn shf-tab is-on" data-view="prop">조정안 · 순환 3조 2교대</button>
+          <button type="button" class="tab-btn shf-tab" data-view="curr">현행 · 24시간 격일제</button>
+        </div>
+
+        <div class="sheet s7-diag">
+          <div class="s7-diag-hd">
+            <span id="diag-title">순환 3조 2교대 (야간 4시간 분리 휴게)</span>
+            <span class="tnum">6명 유지</span>
+          </div>
+          <div class="s7-axis tnum"><span>00</span><span>06</span><span>12</span><span>18</span><span>24시</span></div>
+          <div class="s7-tracks" id="shift-tracks"></div>
+          <div class="s7-leg">
+            <span><i class="s7-dot" style="background:#14428C"></i>근무</span>
+            <span><i class="s7-dot" style="background:#0F766E"></i>순찰</span>
+            <span><i class="s7-dot" style="background:#FACC15"></i>휴게</span>
+            <span><i class="s7-dot" style="background:#E2E8F0;border:1px solid #94A3B8"></i>비번</span>
+          </div>
+        </div>
+
+        <div class="sheet s7-tbl-wrap">
+          <table class="s7-tbl">
+            <thead>
+              <tr><th>항목</th><th>현행 격일제</th><th>조정안(6개월 시범)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>배치 인원</td><td>6명 (주간 3)</td><td class="s7-hi">6명 (주간 2·순찰)</td></tr>
+              <tr><td>야간 휴게</td><td>3시간(대기 잦음)</td><td class="s7-hi">4시간 분리 보장</td></tr>
+              <tr><td>월 용역비</td><td class="tnum">2,203만 원</td><td class="s7-hi tnum">2,264만 원 (+61만)</td></tr>
+            </tbody>
+          </table>
+          <div class="s7-warn tnum">세대당 월 관리비 약 +1,000원 (61만 ÷ 612세대) · 6개월 후 재평가</div>
+        </div>
+      </section>
+
+      <section class="split-right">
+        <div class="sheet c-tally">
+          <div class="c-tally-mid">
+            <div class="q-wrap">
+              <div class="q-top">
+                <span id="v3-tally" class="tnum">찬성 0 · 반대 0 · 기권 0</span>
+                <span class="q-cut-lbl">가결 5표</span>
+              </div>
+              <div class="q-track">
+                <div class="q-bar-yes" id="bar-yes"></div>
+                <div class="q-bar-no" id="bar-no"></div>
+                <div class="q-ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="q-cut"></div>
+              </div>
+            </div>
+          </div>
+          <div class="stamp is-idle c-stamp" id="stamp-v3">표결 중</div>
+        </div>
+
+        <div class="sheet c-list">
+          <div class="c-list-hd">
+            <span>동대표 9명 기명 표결 (제3호)</span>
+            <span class="tnum" id="v3-el">재적 9 · 출석 9</span>
+          </div>
+          <div id="ballot-rows"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="ftr">
+    <div class="ftr-note">경비원 증원 없이 교대 방식을 바꾸는 6개월 시범 운영안입니다. 대표별 찬성·반대·기권을 선택합니다.</div>
+    <button type="button" class="btn-reset-sm" id="btn-reset">처음으로</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D100.renderHeader({
+  tag: "제3호 · 표결",
+  title: "경비원 증원 없이 순환 3조 2교대 6개월 시범안을 표결합니다",
+  icon: "shield",
+  page: 7
+});
+
+var SHIFTS = {
+  prop: {
+    title: "조정안 · 순환 3조 2교대 (야간 4시간 분리 휴게)",
+    rows: [
+      { lbl: "A조", segs: [{ c: "seg-work", w: 33, t: "근무" }, { c: "seg-pat", w: 17, t: "순찰" }, { c: "seg-off", w: 50, t: "비번" }] },
+      { lbl: "B조", segs: [{ c: "seg-off", w: 33, t: "비번" }, { c: "seg-work", w: 34, t: "근무" }, { c: "seg-rest", w: 17, t: "휴게" }, { c: "seg-pat", w: 16, t: "순찰" }] },
+      { lbl: "C조", segs: [{ c: "seg-rest", w: 17, t: "휴게" }, { c: "seg-off", w: 50, t: "비번" }, { c: "seg-work", w: 33, t: "야간 근무" }] }
+    ]
+  },
+  curr: {
+    title: "현행 · 24시간 격일제 (야간 대기 잦음)",
+    rows: [
+      { lbl: "1조", segs: [{ c: "seg-rest", w: 13, t: "휴게" }, { c: "seg-pat", w: 12, t: "순찰" }, { c: "seg-work", w: 50, t: "주간 근무" }, { c: "seg-work", w: 25, t: "야간 근무" }] },
+      { lbl: "2조", segs: [{ c: "seg-off", w: 100, t: "전일 비번 (익일 24시간 근무)" }] }
+    ]
+  }
+};
+
+var S = {
+  view: PH.kept("v3view", "prop"),
+  votes: PH.kept("v3", null) || shGet("v3", {}),
+  att: shGet("att", { active: false, map: {} }),
+  lastStatus: "idle"
+};
+shSet("v3", S.votes);
+
+var rowsEl = document.getElementById("ballot-rows");
+var stampEl = document.getElementById("stamp-v3");
+var barYes = document.getElementById("bar-yes");
+var barNo = document.getElementById("bar-no");
+
+function buildRows() {
+  var html = "";
+  for (var i = 0; i < D100.DATA.reps.length; i++) {
+    var r = D100.DATA.reps[i];
+    html +=
+      '<div class="c-row" data-id="' + r.id + '">' +
+        '<div class="c-who">' +
+          '<span class="c-dong">' + r.dong + '</span>' +
+          '<span class="c-name">' + r.name + '</span>' +
+        '</div>' +
+        '<div class="c-btns">' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="yes">찬성</button>' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="no">반대</button>' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="abs">기권</button>' +
+        '</div>' +
+      '</div>';
+  }
+  rowsEl.innerHTML = html;
+}
+
+function render(animateStamp) {
+  var sh = SHIFTS[S.view] || SHIFTS.prop;
+  document.getElementById("diag-title").textContent = sh.title;
+  var thtml = "";
+  for (var r = 0; r < sh.rows.length; r++) {
+    var row = sh.rows[r];
+    thtml += '<div class="s7-tr"><span class="s7-lbl">' + row.lbl + '</span><div class="s7-bar">';
+    for (var s = 0; s < row.segs.length; s++) {
+      var sg = row.segs[s];
+      thtml += '<div class="s7-seg ' + sg.c + '" style="width:' + sg.w + '%">' + sg.t + '</div>';
+    }
+    thtml += '</div></div>';
+  }
+  document.getElementById("shift-tracks").innerHTML = thtml;
+
+  var tabs = document.querySelectorAll(".shf-tab");
+  for (var k = 0; k < tabs.length; k++) {
+    tabs[k].className = "tab-btn shf-tab" + (tabs[k].dataset.view === S.view ? " is-on" : "");
+  }
+
+  var t = D100.tally(S.votes, S.att);
+  document.getElementById("v3-tally").textContent = "찬성 " + t.yes + " · 반대 " + t.no + " · 기권 " + t.abs;
+  document.getElementById("v3-el").textContent = "재적 9 · 출석 " + t.eligible;
+  barYes.style.transform = "scaleX(" + (t.yes / 9) + ")";
+  barNo.style.transform = "scaleX(" + (t.no / 9) + ")";
+
+  var hit = animateStamp && !PH.still() && (t.status === "pass" || t.status === "fail") && S.lastStatus !== t.status;
+  stampEl.className = "stamp c-stamp is-" + t.status + (hit ? " anim-hit" : "");
+  stampEl.textContent = t.stamp;
+  S.lastStatus = t.status;
+
+  for (var i = 0; i < D100.DATA.reps.length; i++) {
+    var rep = D100.DATA.reps[i];
+    var rowEl = rowsEl.querySelector('.c-row[data-id="' + rep.id + '"]');
+    var att = D100.isAttending(S.att, rep.id);
+    var v = att ? (S.votes[rep.id] || "") : "";
+    rowEl.className = "c-row" + (att ? "" : " is-absent");
+    var btns = rowEl.querySelectorAll(".vbtn");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].disabled = !att;
+      btns[j].className = "vbtn" + (att && btns[j].dataset.v === v ? " is-on" : "");
+    }
+  }
+}
+
+document.querySelector(".tab-row").addEventListener("click", function (e) {
+  var btn = e.target.closest(".shf-tab");
+  if (!btn) { return; }
+  S.view = btn.dataset.view;
+  PH.keep("v3view", S.view);
+  render(false);
+});
+
+rowsEl.addEventListener("click", function (e) {
+  var btn = e.target.closest("button.vbtn");
+  if (!btn || btn.disabled) { return; }
+  var id = btn.dataset.id, v = btn.dataset.v;
+  if (S.votes[id] === v) { delete S.votes[id]; }
+  else { S.votes[id] = v; }
+  PH.keep("v3", S.votes);
+  shSet("v3", S.votes);
+  render(true);
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.view = "prop";
+  S.votes = {};
+  PH.keep("v3view", null);
+  PH.keep("v3", null);
+  shSet("v3", {});
+  render(false);
+});
+
+PH.onShow(function () {
+  S.att = shGet("att", { active: false, map: {} });
+  render(false);
+});
+
+window.probe = function () {
+  var t = D100.tally(S.votes, S.att);
+  return "view=" + S.view + ";yes=" + t.yes + ";status=" + t.status;
+};
+
+window.zero = function () {
+  S.view = "prop";
+  S.votes = {};
+  S.att = { active: false, map: {} };
+  S.lastStatus = "idle";
+  PH.keep("v3view", null);
+  PH.keep("v3", null);
+  shDel("v3");
+  shDel("att");
+  render(false);
+};
+
+buildRows();
+render(false);
+</script>
+</body>
+</html>

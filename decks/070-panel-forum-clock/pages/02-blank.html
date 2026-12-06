@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>진행판</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-meta { width: 290px; }
+  .plan-box { position: absolute; left: 346px; top: 10px; width: 274px; }
+  .plan-track { position: relative; height: 16px; }
+  .plan-segs { position: relative; top: 3px; display: flex; gap: 2px; height: 10px; }
+  .plan-segs span { display: block; height: 10px; border-radius: 2px; background: var(--fb-chip); }
+  .plan-segs span.is-on { background: var(--fb-fill); }
+  #needle { position: absolute; left: 0; top: 0; width: 2px; height: 16px; background: var(--fb-ink); transform: translateX(0px); transition: transform 250ms linear; }
+  #planLbl { margin-top: 6px; font-size: 18px; font-weight: 400; line-height: 22px; color: var(--fb-ink2); white-space: nowrap; }
+  .fclock { position: absolute; left: 628px; top: 0; width: 224px; height: 64px; display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; padding-top: 8px; }
+  #leftL { font-size: 18px; font-weight: 400; color: var(--fb-ink2); white-space: nowrap; }
+  #left { font-size: 40px; font-weight: 800; line-height: 46px; color: var(--fb-ink); white-space: nowrap; }
+  #left.is-over { color: var(--fb-over); }
+  #go   { position: absolute; left: 862px; top: 12px; width: 104px; padding: 0 6px; }
+  #end  { position: absolute; left: 974px; top: 12px; width: 104px; padding: 0 6px; }
+  #wipe { position: absolute; left: 1086px; top: 12px; width: 64px; padding: 0 4px; }
+  #nx   { position: absolute; left: 1158px; top: 12px; width: 82px; padding: 0 6px; }
+  .is-hid { visibility: hidden; }
+  .tabs { position: absolute; left: 40px; top: 76px; width: 816px; display: flex; gap: 9px; }
+  .tab { position: relative; width: 156px; height: 48px; padding: 0 8px 6px 8px; border-radius: 8px; border: 1px solid var(--fb-line); background: var(--fb-panel); color: var(--fb-ink); display: flex; align-items: center; gap: 5px; text-align: left; }
+  .tab:not(:disabled):hover { border-color: var(--fb-ink2); }
+  .tab.is-on { background: var(--fb-ink); border-color: var(--fb-ink); color: var(--fb-bg); }
+  .tab:disabled { color: var(--fb-mute); }
+  .tab.is-on:disabled { background: var(--fb-fill); border-color: var(--fb-fill); color: var(--fb-bg); }
+  .tab-n { flex: 0 0 auto; font-size: 18px; font-weight: 800; line-height: 1; }
+  .tab-t { flex: 1 1 auto; min-width: 0; font-size: 18px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+  .tab-pips { position: absolute; left: 8px; right: 8px; bottom: 4px; height: 6px; display: flex; gap: 4px; }
+  .tab-pips i { flex: 1; height: 6px; border-radius: 3px; background: var(--fb-line); }
+  .tab-pips i.is-done { background: var(--fb-done); }
+  .tab.is-on .tab-pips { background: var(--fb-band); padding: 1px; border-radius: 3px; }
+  #tabA { padding-bottom: 0; }
+  #band { position: absolute; left: 40px; top: 132px; width: 816px; height: 84px; background: var(--fb-panel); border-left: 6px solid var(--fb-ink); border-radius: 0 8px 8px 0; }
+  #bandTag { position: absolute; left: 14px; top: 8px; width: 112px; font-size: 20px; font-weight: 800; line-height: 26px; color: var(--fb-ink); white-space: nowrap; }
+  #bandWho { position: absolute; left: 14px; top: 38px; width: 112px; font-size: 18px; font-weight: 400; line-height: 21px; color: var(--fb-ink2); }
+  #bandTxt { position: absolute; left: 132px; top: 4px; width: 670px; height: 76px; display: flex; align-items: center; font-size: 26px; font-weight: 700; line-height: 34px; color: var(--fb-ink); }
+  #bandTxtIn { display: block; }
+  .bhdr { position: absolute; left: 40px; top: 222px; width: 816px; height: 32px; }
+  #hdrT { position: absolute; left: 0; top: 0; height: 32px; line-height: 32px; font-size: 18px; font-weight: 700; color: var(--fb-ink2); white-space: nowrap; }
+  #avgLbl { position: absolute; top: 0; height: 32px; line-height: 32px; font-size: 18px; font-weight: 700; color: var(--fb-ink); white-space: nowrap; }
+  #barsSw { position: absolute; right: 0; top: 0; height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--fb-line); background: var(--fb-chip); color: var(--fb-ink); font-size: 18px; font-weight: 700; line-height: 1; white-space: nowrap; }
+  #barsSw:hover { border-color: var(--fb-ink2); }
+  .prow { position: absolute; left: 40px; width: 816px; height: 82px; background: var(--fb-row); border-radius: 8px; }
+  .prow.is-live { background: var(--fb-row-on); }
+  #r1 { top: 258px; } #r2 { top: 346px; } #r3 { top: 434px; } #r4 { top: 522px; }
+  .pbtn { position: absolute; left: 0; top: 0; width: 252px; height: 82px; border: 0; border-left: 6px solid var(--fb-line); border-radius: 8px 0 0 8px; background: transparent; text-align: left; padding: 10px 10px 10px 16px; }
+  .prow.is-live .pbtn { border-left-color: var(--fb-live); }
+  .pbtn:not(:disabled):hover { border-left-color: var(--fb-ink2); }
+  .prow.is-live .pbtn:not(:disabled):hover { border-left-color: var(--fb-live); }
+  .pname { display: block; font-size: 28px; font-weight: 800; line-height: 34px; color: var(--fb-ink); white-space: nowrap; }
+  .prole { display: block; margin-top: 4px; font-size: 18px; font-weight: 400; line-height: 22px; color: var(--fb-ink2); white-space: nowrap; }
+  .pbtn:disabled .pname, .pbtn:disabled .prole { color: var(--fb-mute); }
+  .pstat { position: absolute; left: 258px; top: 0; width: 100px; height: 82px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .cnt { font-size: 18px; font-weight: 400; line-height: 22px; color: var(--fb-ink2); white-space: nowrap; }
+  .bdg { height: 28px; padding: 0 8px; border-radius: 6px; font-size: 18px; font-weight: 700; line-height: 26px; white-space: nowrap; }
+  .bdg[hidden] { display: none; }
+  .bdg.is-live { background: var(--fb-live); color: var(--fb-live-ink); border: 1px solid var(--fb-live); }
+  .bdg.is-next { background: transparent; color: var(--fb-ink); border: 1px solid var(--fb-ink2); }
+  .track { position: absolute; left: 364px; top: 30px; width: 336px; height: 22px; background: var(--fb-chip); border-radius: 4px; overflow: hidden; }
+  .fill { width: 336px; height: 22px; background: var(--fb-fill); transform-origin: 0 50%; transform: scaleX(0); transition: transform 250ms linear; }
+  .prow.is-live .fill { background: var(--fb-live); }
+  .tot { position: absolute; left: 706px; top: 10px; width: 98px; text-align: right; font-size: 34px; font-weight: 800; line-height: 38px; color: var(--fb-ink); white-space: nowrap; }
+  .shr { position: absolute; left: 706px; top: 50px; width: 98px; text-align: right; font-size: 18px; font-weight: 400; line-height: 22px; color: var(--fb-ink2); white-space: nowrap; }
+  #avg { position: absolute; left: 404px; top: 254px; width: 2px; height: 352px; background: var(--fb-ink); pointer-events: none; transform: translateX(0px); transition: transform 250ms linear; }
+  body.is-bars-off .track, body.is-bars-off .tot, body.is-bars-off .shr, body.is-bars-off #avg, body.is-bars-off #avgLbl { visibility: hidden; }
+  #side { position: absolute; left: 880px; top: 76px; width: 360px; height: 522px; }
+  .shdr { height: 36px; display: flex; align-items: center; justify-content: space-between; }
+  .shdr-t { font-size: 22px; font-weight: 800; line-height: 1; color: var(--fb-ink); white-space: nowrap; }
+  .sgoal { display: flex; align-items: center; gap: 6px; font-size: 18px; color: var(--fb-ink2); white-space: nowrap; }
+  #ansN { font-weight: 800; color: var(--fb-ink); }
+  #goalPips { display: flex; gap: 3px; }
+  #goalPips i { display: block; width: 10px; height: 16px; border-radius: 2px; background: var(--fb-line); }
+  #goalPips i.is-done { background: var(--fb-done); }
+  #list { position: absolute; left: 0; top: 44px; width: 360px; display: flex; flex-direction: column; gap: 4px; }
+  .tk { width: 360px; height: 36px; padding: 0 6px; display: flex; align-items: center; gap: 6px; border-radius: 6px; border: 1px solid transparent; background: var(--fb-row); color: var(--fb-ink); font-size: 18px; font-weight: 600; text-align: left; }
+  .tk[hidden] { display: none; }
+  .tk:not(:disabled):hover { border-color: var(--fb-ink2); }
+  .tk.is-ans { background: var(--fb-panel); color: var(--fb-mute); }
+  .tk.is-cur { border-color: var(--fb-live); color: var(--fb-ink); }
+  .tk:disabled { color: var(--fb-mute); }
+  .tk-n { flex: 0 0 34px; height: 28px; border-radius: 4px; background: var(--fb-chip); color: var(--fb-ink); font-size: 18px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .tk.is-ans .tk-n { color: var(--fb-mute); }
+  .tk.is-cur .tk-n { color: var(--fb-ink); }
+  .tk:disabled .tk-n { color: var(--fb-mute); }
+  .tk-s { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .tk-st { flex: 0 0 auto; font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .tk-st.is-cur { padding: 0 6px; height: 26px; line-height: 26px; border-radius: 4px; background: var(--fb-live); color: var(--fb-live-ink); }
+  .tk-st.is-ans { color: var(--fb-done); }
+  #addBox { position: absolute; left: 0; top: 444px; width: 360px; height: 78px; }
+  .add-top { height: 34px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  #addT { font-size: 18px; font-weight: 700; color: var(--fb-ink2); white-space: nowrap; }
+  #memo { width: 170px; height: 32px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--fb-line); background: var(--fb-panel); color: var(--fb-ink); font-size: 18px; font-weight: 400; }
+  #memo::placeholder { color: var(--fb-mute); opacity: 1; }
+  #memo:disabled { background: var(--fb-panel); color: var(--fb-mute); }
+  .tchips { display: flex; justify-content: space-between; }
+  .tchip { width: 66px; height: 36px; padding: 0; border-radius: 6px; border: 1px solid var(--fb-line); background: var(--fb-chip); color: var(--fb-ink); font-size: 18px; font-weight: 700; line-height: 1; white-space: nowrap; }
+  .tchip:not(:disabled):hover { border-color: var(--fb-ink2); }
+  .tchip:disabled { color: var(--fb-mute); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-meta">
+      <div class="top-k">솔내문화재단 공개 포럼</div>
+      <div class="top-t">빈 상가를 무엇으로 채울까</div>
+    </div>
+    <div class="plan-box">
+      <div class="plan-track">
+        <div class="plan-segs" id="planSegs">
+          <span style="width:12px" class="is-on"></span>
+          <span style="width:163px"></span>
+          <span style="width:81px"></span>
+          <span style="width:12px"></span>
+        </div>
+        <div id="needle"></div>
+      </div>
+      <div id="planLbl">계획표 · 지금은 여는 말 3분</div>
+    </div>
+    <div class="fclock"><span id="leftL">남은 시간</span><span id="left" class="num">60:00</span></div>
+    <button type="button" class="btn is-main" id="go">시작</button>
+    <button type="button" class="btn" id="end">포럼 마침</button>
+    <button type="button" class="btn" id="wipe">새 판</button>
+    <button type="button" class="btn" id="nx" data-next>결산 ▸</button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button type="button" class="tab is-on" id="q1"><span class="tab-n num">1</span><span class="tab-t">왜 비었나</span><span class="tab-pips"><i></i><i></i><i></i><i></i></span></button>
+    <button type="button" class="tab" id="q2"><span class="tab-n num">2</span><span class="tab-t">누가 들어오나</span><span class="tab-pips"><i></i><i></i><i></i><i></i></span></button>
+    <button type="button" class="tab" id="q3"><span class="tab-n num">3</span><span class="tab-t">임대료와 조건</span><span class="tab-pips"><i></i><i></i><i></i><i></i></span></button>
+    <button type="button" class="tab" id="q4"><span class="tab-n num">4</span><span class="tab-t">내년 봄까지</span><span class="tab-pips"><i></i><i></i><i></i><i></i></span></button>
+    <button type="button" class="tab" id="tabA"><span class="tab-n num">Q</span><span class="tab-t">청중 질문</span></button>
+  </nav>
+
+  <section id="band">
+    <div id="bandTag">질문 1</div>
+    <div id="bandWho"></div>
+    <div id="bandTxt"><span id="bandTxtIn"></span></div>
+  </section>
+
+  <div class="bhdr">
+    <div id="hdrT">누적 발언 · 차이 0:00</div>
+    <div id="avgLbl">평균 0:00</div>
+    <button type="button" id="barsSw">누적 막대 켬</button>
+  </div>
+
+  <div id="rows"></div>
+  <div id="avg"></div>
+
+  <aside id="side">
+    <div class="shdr">
+      <div class="shdr-t">청중 질문</div>
+      <div class="sgoal">답 들음 <strong id="ansN" class="num">0</strong> / 목표 6 <span id="goalPips"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    </div>
+    <div id="list"></div>
+    <div id="addBox">
+      <div class="add-top">
+        <div id="addT">현장 질문 · 3장 남음</div>
+        <input id="memo" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="짧게 적기(선택)">
+      </div>
+      <div class="tchips">
+        <button type="button" class="tchip" id="tRent" data-tp="rent">임대료</button>
+        <button type="button" class="tchip" id="tPark" data-tp="park">주차</button>
+        <button type="button" class="tchip" id="tYouth" data-tp="youth">청년</button>
+        <button type="button" class="tchip" id="tSafe" data-tp="safe">안전</button>
+        <button type="button" class="tchip" id="tEtc" data-tp="etc">기타</button>
+      </div>
+    </div>
+  </aside>
+
+  <footer id="low" class="ph-idle">
+    <div id="lowK">다음 차례</div>
+    <div id="lowN">지영배 회장님</div>
+    <div id="lowR">장터길상인회 회장</div>
+    <div class="tbox" id="tbox">
+      <div class="trow"><span id="turn">0:00</span><span class="tmax">/ 2:00</span></div>
+      <div id="pips"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div id="cue"><span id="cueIn"></span></div>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var ARM = { v: "" };
+var S = (function () {
+  var ds = document.documentElement.getAttribute("data-start");
+  if (ds) { return FB.replay(ds, FB.fresh(), ARM); }
+  var kept = PH.kept("S", null);
+  var st = FB.ok(kept) ? FB.clone(kept) : FB.fresh();
+  st.on = ""; st.run = 0;
+  shSet("rec", FB.clone(st));
+  return st;
+}());
+
+(function () {
+  var isPreview = !!document.documentElement.getAttribute("data-start");
+  var armTimer = 0, awayAt = 0, lastBeat = 0, lastKeep10 = Math.floor(S.el / 10000);
+  var lastOn = S.on, lastCueKey = "", lastCueTxt = "";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var elPlanSegs = document.querySelectorAll("#planSegs span");
+  var elNeedle = $("needle"), elPlanLbl = $("planLbl"), elLeftL = $("leftL"), elLeft = $("left");
+  var elGo = $("go"), elEnd = $("end"), elWipe = $("wipe");
+  var elBandTag = $("bandTag"), elBandWho = $("bandWho"), elBandTxtIn = $("bandTxtIn");
+  var elHdrT = $("hdrT"), elAvgLbl = $("avgLbl"), elBarsSw = $("barsSw"), elAvg = $("avg");
+  var elAnsN = $("ansN"), elGoalPips = document.querySelectorAll("#goalPips i");
+  var elAddT = $("addT"), elMemo = $("memo"), elTchips = document.querySelectorAll(".tchip");
+  var elLow = $("low"), elLowK = $("lowK"), elLowN = $("lowN"), elLowR = $("lowR");
+  var elTbox = $("tbox"), elTurn = $("turn"), elPips = document.querySelectorAll("#pips i"), elCueIn = $("cueIn");
+  var elTabs = { q1: $("q1"), q2: $("q2"), q3: $("q3"), q4: $("q4"), qa: $("tabA") };
+
+  var rowEls = [], tkEls = [];
+  (function buildDom() {
+    var rowsBox = $("rows"), listBox = $("list"), i, p, r, b, st, tr, tk, tot, shr;
+    for (i = 0; i < 4; i++) {
+      p = FB.DATA.panel[i];
+      r = document.createElement("div"); r.className = "prow"; r.id = "r" + (i + 1);
+      b = document.createElement("button"); b.type = "button"; b.className = "pbtn"; b.id = p.id; b.setAttribute("data-tok", p.id);
+      b.innerHTML = '<span class="pname">' + p.name + '</span><span class="prole">' + p.role + '</span>';
+      st = document.createElement("div"); st.className = "pstat"; st.innerHTML = '<span class="cnt">0회</span><span class="bdg" hidden></span>';
+      tr = document.createElement("div"); tr.className = "track"; tr.innerHTML = '<div class="fill"></div>';
+      tot = document.createElement("div"); tot.className = "tot num"; tot.textContent = "0:00";
+      shr = document.createElement("div"); shr.className = "shr num"; shr.textContent = "0%";
+      r.appendChild(b); r.appendChild(st); r.appendChild(tr); r.appendChild(tot); r.appendChild(shr);
+      rowsBox.appendChild(r);
+      rowEls.push({ row: r, btn: b, cnt: st.querySelector(".cnt"), bdg: st.querySelector(".bdg"), fill: tr.querySelector(".fill"), tot: tot, shr: shr });
+    }
+    for (i = 1; i <= 10; i++) {
+      tk = document.createElement("button"); tk.type = "button"; tk.className = "tk"; tk.id = "a" + i; tk.setAttribute("data-tok", "a" + i);
+      tk.innerHTML = '<span class="tk-n num">' + i + '</span><span class="tk-s"></span><span class="tk-st"></span>';
+      if (i > FB.PRE) { tk.hidden = true; }
+      listBox.appendChild(tk);
+      tkEls.push({ btn: tk, sh: tk.querySelector(".tk-s"), st: tk.querySelector(".tk-st") });
+    }
+  }());
+
+  function setT(el, txt) { if (el.textContent !== txt) { el.textContent = txt; } }
+  function clearArmTimer() { if (armTimer) { PH.stop(armTimer); armTimer = 0; } }
+  function scheduleDisarm() {
+    clearArmTimer();
+    if (ARM.v && !PH.still()) {
+      armTimer = PH.wait(4000, function () { armTimer = 0; if (ARM.v) { ARM.v = ""; render(); } });
+    }
+  }
+  function saveState() {
+    if (isPreview) { return; }
+    var snap = FB.clone(S);
+    PH.keep("S", snap); shSet("rec", snap);
+    lastKeep10 = Math.floor(S.el / 10000);
+  }
+  function animateLow() {
+    if (PH.still()) { return; }
+    elLowN.classList.remove("fb-in-1"); elLowR.classList.remove("fb-in-2"); elCueIn.classList.remove("fb-in-3");
+    void elLowN.offsetWidth;
+    elLowN.classList.add("fb-in-1"); elLowR.classList.add("fb-in-2"); elCueIn.classList.add("fb-in-3");
+  }
+
+  function renderClockAndBars(d) {
+    var elSec = FB.sec(S.el), i, avgX, pMap = { open: 0, four: 1, aud: 2, close: 3 };
+    for (i = 0; i < 4; i++) { elPlanSegs[i].className = pMap[d.plan] === i ? "is-on" : ""; }
+    elNeedle.style.transform = "translateX(" + Math.round(Math.min(elSec, FB.FORUM) / FB.FORUM * 272) + "px)";
+    setT(elPlanLbl, FB.DATA.planLbl[d.plan]);
+    if (d.left < 0) { setT(elLeftL, "넘긴 시간"); setT(elLeft, "+" + FB.fmt(-d.left)); elLeft.className = "num is-over"; }
+    else { setT(elLeftL, "남은 시간"); setT(elLeft, FB.fmt(d.left)); elLeft.className = "num"; }
+    setT(elHdrT, S.bars ? ("누적 발언 · 차이 " + FB.fmt(FB.sec(d.gap))) : "누적 발언은 가려 두었습니다. 기록은 계속됩니다.");
+    avgX = Math.round(d.avg / d.scale * 336);
+    elAvg.style.transform = "translateX(" + avgX + "px)";
+    setT(elAvgLbl, "평균 " + FB.fmt(FB.sec(d.avg)));
+    if (avgX >= 168) {
+      var minR = (elBarsSw.offsetWidth || 128) + 8;
+      elAvgLbl.style.left = "auto";
+      elAvgLbl.style.right = Math.max(minR, 816 - (364 + avgX) + 8) + "px";
+    }
+    else { elAvgLbl.style.right = "auto"; elAvgLbl.style.left = (364 + avgX + 8) + "px"; }
+    for (i = 0; i < 4; i++) {
+      rowEls[i].fill.style.transform = "scaleX(" + Math.min(1, S.t[i] / d.scale).toFixed(4) + ")";
+      setT(rowEls[i].tot, FB.fmt(FB.sec(S.t[i]))); setT(rowEls[i].shr, d.share[i] + "%");
+    }
+    elLow.className = "ph-" + d.phase;
+    setT(elTurn, FB.fmt(FB.sec(S.turn)));
+    for (i = 0; i < 4; i++) {
+      if (d.phase === "over") { elPips[i].className = "is-over"; }
+      else if (S.on && S.turn > i * 30000) { elPips[i].className = i === 3 ? "is-warn" : "is-ok"; }
+      else { elPips[i].className = ""; }
+    }
+    var ck = ARM.v ? "arm-" + ARM.v : d.cue, ct = FB.cueText(S, ck, d);
+    if (ck !== lastCueKey || ct !== lastCueTxt) { lastCueKey = ck; lastCueTxt = ct; setT(elCueIn, ct); }
+  }
+
+  function render() {
+    var d = FB.derive(S), i, j, p, re, qk, pips, byQ, it, tk, id, isCur, isAns, rem, disAdd;
+    renderClockAndBars(d);
+    document.body.classList.toggle("is-bars-off", !S.bars);
+    setT(elBarsSw, S.bars ? "누적 막대 켬" : "누적 막대 끔");
+    elGo.className = S.closed ? "btn is-main is-hid" : "btn is-main"; elGo.disabled = !!S.closed;
+    setT(elGo, S.run ? "잠시 멈춤" : (S.el === 0 ? "시작" : "이어 가기"));
+    if (S.closed) { elEnd.className = "btn"; setT(elEnd, "다시 열기"); }
+    else if (ARM.v === "end") { elEnd.className = "btn is-arm"; setT(elEnd, "정말 마침"); }
+    else { elEnd.className = "btn"; setT(elEnd, "포럼 마침"); }
+    elWipe.className = ARM.v === "wipe" ? "btn is-arm" : "btn"; setT(elWipe, ARM.v === "wipe" ? "지움" : "새 판");
+
+    for (i = 1; i <= 4; i++) {
+      qk = "q" + i; elTabs[qk].className = "tab" + (S.cur === qk ? " is-on" : ""); elTabs[qk].disabled = !!S.closed;
+      byQ = S.by[qk] || []; pips = elTabs[qk].querySelectorAll(".tab-pips i");
+      for (j = 0; j < 4; j++) { pips[j].className = byQ.indexOf("p" + (j + 1)) >= 0 ? "is-done" : ""; }
+    }
+    elTabs.qa.className = "tab" + ((S.cur === "qa" || S.cur.charAt(0) === "a") ? " is-on" : ""); elTabs.qa.disabled = !!S.closed;
+
+    it = FB.item(S, S.cur); setT(elBandTag, it.tag); setT(elBandWho, it.who); setT(elBandTxtIn, it.full);
+    for (i = 0; i < 4; i++) {
+      p = FB.DATA.panel[i]; re = rowEls[i];
+      re.row.className = "prow" + (S.on === p.id ? " is-live" : ""); re.btn.disabled = !!S.closed;
+      setT(re.cnt, S.n[i] + "회");
+      if (S.closed) { re.bdg.hidden = true; re.bdg.className = "bdg"; setT(re.bdg, ""); }
+      else if (S.on === p.id) { re.bdg.hidden = false; re.bdg.className = "bdg is-live"; setT(re.bdg, "말하는 중"); }
+      else if (d.next === p.id) { re.bdg.hidden = false; re.bdg.className = "bdg is-next"; setT(re.bdg, "다음 차례"); }
+      else { re.bdg.hidden = true; re.bdg.className = "bdg"; setT(re.bdg, ""); }
+    }
+
+    setT(elAnsN, String(d.ans.length));
+    for (i = 0; i < 6; i++) { elGoalPips[i].className = i < d.ans.length ? "is-done" : ""; }
+    var totalTk = FB.PRE + S.ex.length;
+    for (i = 0; i < 10; i++) {
+      tk = tkEls[i];
+      if (i >= totalTk) { tk.btn.hidden = true; continue; }
+      tk.btn.hidden = false; id = "a" + (i + 1); it = FB.item(S, id);
+      isCur = !S.closed && S.cur === id; isAns = S.st[id] === "a";
+      tk.btn.disabled = !!S.closed; tk.btn.className = "tk" + (isAns ? " is-ans" : "") + (isCur ? " is-cur" : "");
+      setT(tk.sh, it.short);
+      if (isCur) { tk.st.className = "tk-st is-cur"; setT(tk.st, "지금"); }
+      else if (isAns) { tk.st.className = "tk-st is-ans"; setT(tk.st, "답 들음"); }
+      else { tk.st.className = "tk-st"; setT(tk.st, ""); }
+    }
+    rem = FB.MAXEX - S.ex.length; setT(elAddT, "현장 질문 · " + rem + "장 남음");
+    disAdd = !!S.closed || rem <= 0; elMemo.disabled = disAdd;
+    for (i = 0; i < elTchips.length; i++) { elTchips[i].disabled = disAdd; }
+
+    elTbox.className = S.closed ? "tbox is-hid" : "tbox";
+    if (S.closed) { setT(elLowK, "오늘의 포럼"); setT(elLowN, "마쳤습니다"); setT(elLowR, ""); }
+    else if (S.on) { p = FB.panelOf(S.on); setT(elLowK, "지금 말하는 분"); setT(elLowN, p.name + " " + p.call); setT(elLowR, p.role); }
+    else if (d.next) { p = FB.panelOf(d.next); setT(elLowK, "다음 차례"); setT(elLowN, p.name + " " + p.call); setT(elLowR, p.role); }
+    else { setT(elLowK, "이 질문"); setT(elLowN, "네 분 모두"); setT(elLowR, "말씀을 들었습니다"); }
+    if (S.on !== lastOn) { lastOn = S.on; animateLow(); }
+  }
+
+  function act(tok) { FB.step(S, tok, ARM); if (ARM.v) { scheduleDisarm(); } else { clearArmTimer(); } saveState(); render(); }
+  function addEx(topic) {
+    if (S.closed || S.ex.length >= FB.MAXEX) { return; }
+    ARM.v = ""; clearArmTimer(); FB.add(S, topic, elMemo.value); elMemo.value = ""; saveState(); render();
+  }
+  function beat() {
+    var now = performance.now(), d = Math.min(Math.round(now - lastBeat), 5000); lastBeat = now;
+    if (d <= 0 || S.closed || !S.run) { return; }
+    FB.tick(S, d); renderClockAndBars(FB.derive(S));
+    if (Math.floor(S.el / 10000) !== lastKeep10) { saveState(); }
+  }
+
+  elGo.addEventListener("click", function () { act("go"); });
+  elEnd.addEventListener("click", function () { act(S.closed ? "open" : "end"); });
+  elWipe.addEventListener("click", function () { act("wipe"); });
+  elBarsSw.addEventListener("click", function () { act("bars"); });
+  elTabs.q1.addEventListener("click", function () { act("q1"); });
+  elTabs.q2.addEventListener("click", function () { act("q2"); });
+  elTabs.q3.addEventListener("click", function () { act("q3"); });
+  elTabs.q4.addEventListener("click", function () { act("q4"); });
+  elTabs.qa.addEventListener("click", function () { act("qa"); });
+  $("rows").addEventListener("click", function (e) { var b = e.target.closest("button[data-tok]"); if (b) { act(b.getAttribute("data-tok")); } });
+  $("list").addEventListener("click", function (e) { var b = e.target.closest("button[data-tok]"); if (b) { act(b.getAttribute("data-tok")); } });
+  for (var ci = 0; ci < elTchips.length; ci++) { elTchips[ci].addEventListener("click", function () { addEx(this.getAttribute("data-tp")); }); }
+  elMemo.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addEx("etc"); } });
+  document.addEventListener("click", function (e) {
+    if (!ARM.v) { return; }
+    var t = e.target;
+    if (t && (t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide")) { return; }
+    if (t && t.closest && (t.closest("#end") || t.closest("#wipe"))) { return; }
+    ARM.v = ""; clearArmTimer(); render();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest("input, textarea, [contenteditable]")) { return; }
+    if (!e.ctrlKey && !e.altKey && !e.metaKey && (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4")) {
+      act("p" + e.key); e.preventDefault(); return;
+    }
+    if (S.run && !S.closed) {
+      if (e.key === "PageDown" || e.key === "PageUp" || e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); }
+      else if (e.key === " " && !(t && t.closest && t.closest("button, a"))) { e.preventDefault(); }
+    }
+  }, true);
+  document.addEventListener("wheel", function (e) { if (S.run && !S.closed) { e.preventDefault(); } }, { passive: false, capture: true });
+
+  FB.away = function (ms) { FB.tick(S, Math.min(Math.max(0, Math.round(ms)), 600000)); render(); };
+  PH.onHide(function () {
+    if (S.run && !S.closed) { awayAt = performance.now(); }
+    ARM.v = ""; clearArmTimer(); if (!isPreview) { shSet("rec", FB.clone(S)); } render();
+  });
+  PH.onShow(function () {
+    if (awayAt > 0) { var diff = performance.now() - awayAt; awayAt = 0; FB.away(diff); } else { render(); }
+    lastBeat = performance.now(); PH.every(250, beat);
+  });
+
+  FB.script = function (str) { FB.replay(str, S, ARM); if (ARM.v) { scheduleDisarm(); } else { clearArmTimer(); } saveState(); render(); return S; };
+  FB.sig = function () { return FB.sigOf(S); };
+  FB.more = function () { return FB.moreOf(S); };
+
+  FB.fit = function () {
+    var snapS = FB.clone(S), snapArm = ARM.v, bad = FB.fitCommon();
+    var panels = ["q1", "q2", "q3", "q4", "qa"].concat(FB.items(S)), i, k, h, rList, rAdd, el, rHdr, rAvg, rSw;
+    S.closed = 0;
+    for (i = 0; i < panels.length; i++) {
+      S.cur = panels[i]; render();
+      h = elBandTxtIn.getBoundingClientRect().height;
+      if (h > 76.5) { bad.push("band:" + panels[i] + " " + Math.round(h) + ">76"); }
+    }
+    rList = $("list").getBoundingClientRect(); rAdd = $("addBox").getBoundingClientRect();
+    if (rList.bottom > rAdd.top + 0.5) { bad.push("listBot " + Math.round(rList.bottom) + ">" + Math.round(rAdd.top)); }
+    var checks = document.querySelectorAll(".tk:not([hidden]) .tk-s, .tab-t, .tot, #lowN");
+    for (i = 0; i < checks.length; i++) {
+      el = checks[i];
+      if (el.scrollWidth > el.clientWidth + 1) { bad.push("ovf:" + (el.id || el.className) + " " + el.scrollWidth + ">" + el.clientWidth); }
+    }
+    if (S.bars) {
+      rHdr = elHdrT.getBoundingClientRect(); rAvg = elAvgLbl.getBoundingClientRect(); rSw = elBarsSw.getBoundingClientRect();
+      if (rAvg.left < rHdr.right + 2) { bad.push("avgHdr"); }
+      if (rAvg.right > rSw.left - 2) { bad.push("avgSw"); }
+    }
+    var cues = ["ready", "paused", "call", "ask", "heard", "closed", "arm-end", "arm-wipe"], pCues = ["speak", "warn", "over", "next"];
+    var fakeS = FB.clone(S), fakeD = FB.derive(fakeS);
+    for (i = 0; i < cues.length; i++) {
+      fakeS.cur = "a10"; elCueIn.textContent = FB.cueText(fakeS, cues[i], fakeD);
+      h = elCueIn.getBoundingClientRect().height; if (h > 88.5) { bad.push("cue:" + cues[i] + " " + Math.round(h) + ">88"); }
+    }
+    fakeS.cur = "q1"; elCueIn.textContent = FB.cueText(fakeS, "all", fakeD); if (elCueIn.getBoundingClientRect().height > 88.5) { bad.push("cue:all-q1"); }
+    fakeS.cur = "q4"; elCueIn.textContent = FB.cueText(fakeS, "all", fakeD); if (elCueIn.getBoundingClientRect().height > 88.5) { bad.push("cue:all-q4"); }
+    for (i = 0; i < pCues.length; i++) {
+      for (k = 0; k < 4; k++) {
+        fakeS.on = FB.DATA.panel[k].id; fakeD.next = FB.DATA.panel[k].id;
+        elCueIn.textContent = FB.cueText(fakeS, pCues[i], fakeD);
+        h = elCueIn.getBoundingClientRect().height; if (h > 88.5) { bad.push("cue:" + pCues[i] + "-" + fakeS.on + " " + Math.round(h) + ">88"); }
+      }
+    }
+    elTurn.textContent = "10:40";
+    var tmaxR = document.querySelector(".tmax").getBoundingClientRect().right;
+    if (tmaxR > 624.5) { bad.push("turnR " + Math.round(tmaxR) + ">624"); }
+    for (k in S) { if (S.hasOwnProperty(k)) { delete S[k]; } }
+    for (k in snapS) { if (snapS.hasOwnProperty(k)) { S[k] = snapS[k]; } }
+    ARM.v = snapArm; lastCueKey = ""; lastCueTxt = ""; render();
+    return bad.length ? "bad: " + bad.join("; ") : "ok";
+  };
+
+  render();
+}());
+</script>
+</body>
+</html>

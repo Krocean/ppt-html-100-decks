@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>제4호 놀이터 바닥 수정·표결</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s8-pre-row { display: flex; gap: 8px; }
+  .amd-pre {
+    flex: 1;
+    height: 48px;
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    background: var(--n-sheet);
+    color: var(--n-ink);
+    font-size: 18px;
+    font-weight: 700;
+    padding: 0 6px;
+  }
+  .amd-pre.is-on { background: var(--n-blue); color: #FFFFFF; border-color: var(--n-blue); }
+
+  .s8-edit { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .s8-lbl { font-size: 18px; font-weight: 700; color: var(--n-ink2); }
+  .s8-ta {
+    width: 100%;
+    height: 116px;
+    padding: 6px 10px;
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    background: var(--n-sheet);
+    color: var(--n-ink);
+    font-size: 18px;
+    line-height: 1.32;
+    resize: none;
+  }
+  .s8-act { display: flex; align-items: center; gap: 10px; }
+  .btn-apply {
+    height: 46px;
+    padding: 0 18px;
+    background: var(--n-blue);
+    color: #FFFFFF;
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .btn-apply:hover { background: var(--n-blue-d); }
+  .s8-save { font-size: 18px; font-weight: 700; color: var(--n-teal-ink); }
+
+  .s8-motion {
+    padding: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 2px solid var(--n-blue);
+  }
+  .s8-m-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .s8-m-text {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--n-ink);
+    line-height: 1.38;
+    word-break: keep-all;
+  }
+  .s8-m-note {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--n-tint);
+    border-radius: 4px;
+    font-size: 18px;
+    color: var(--n-ink2);
+  }
+  .s8-m-note.is-err { background: var(--n-red-bg); color: var(--n-red-ink); font-weight: 700; }
+  .s8-m-note.is-warn { background: var(--n-warn-bg); color: var(--n-warn-ink); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div id="hdr-slot"></div>
+  <main class="stage">
+    <div class="split-vote">
+      <section class="split-left">
+        <div class="s8-pre-row">
+          <button type="button" class="amd-pre is-on" data-p="orig">원안 3,200만</button>
+          <button type="button" class="amd-pre" data-p="A">수정 A 2,350만</button>
+          <button type="button" class="amd-pre" data-p="B">수정 B 1,680만</button>
+        </div>
+
+        <div class="sheet s8-edit">
+          <label class="s8-lbl" for="amend-input">표결 안건 문구 (위 단추 선택 또는 직접 고치기, 90자)</label>
+          <textarea id="amend-input" class="s8-ta" maxlength="90" autocomplete="off" spellcheck="false"></textarea>
+          <div class="s8-act">
+            <button type="button" class="btn-apply" id="btn-amend-apply">이 문구로 상정 확정</button>
+            <span class="s8-save tnum" id="amend-save">원안 기준</span>
+          </div>
+        </div>
+
+        <div class="sheet s8-motion" id="active-motion">
+          <div>
+            <div class="s8-m-hd">
+              <span class="badge badge-yes" id="motion-tag">원안 상정</span>
+              <span class="tnum" id="motion-budget" style="font-weight:700;color:#14428C;">예산 3,200만 원</span>
+            </div>
+            <div class="s8-m-text" id="motion-text"></div>
+          </div>
+          <div class="s8-m-note" id="amend-note">수정안을 확정하면 10장 공고문과 생성 슬라이드에도 그대로 반영됩니다.</div>
+        </div>
+      </section>
+
+      <section class="split-right">
+        <div class="sheet c-tally">
+          <div class="c-tally-mid">
+            <div class="q-wrap">
+              <div class="q-top">
+                <span id="v4-tally" class="tnum">찬성 0 · 반대 0 · 기권 0</span>
+                <span class="q-cut-lbl" id="v4-mode-lbl">[원안] 가결 5표</span>
+              </div>
+              <div class="q-track">
+                <div class="q-bar-yes" id="bar-yes"></div>
+                <div class="q-bar-no" id="bar-no"></div>
+                <div class="q-ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="q-cut"></div>
+              </div>
+            </div>
+          </div>
+          <div class="stamp is-idle c-stamp" id="stamp-v4">표결 중</div>
+        </div>
+
+        <div class="sheet c-list">
+          <div class="c-list-hd">
+            <span>동대표 9명 기명 표결 (제4호)</span>
+            <span class="tnum" id="v4-el">재적 9 · 출석 9</span>
+          </div>
+          <div id="ballot-rows"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="ftr">
+    <div class="ftr-note">수정안이 나오면 문구를 확정해 표결합니다. 확정 시 기존 제4호 표결은 초기화됩니다.</div>
+    <button type="button" class="btn-reset-sm" id="btn-reset">처음으로</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D100.renderHeader({
+  tag: "제4호 · 수정",
+  title: "수정안 문구를 이 자리에서 확정하고 바로 표결합니다",
+  icon: "edit",
+  page: 8
+});
+
+var origDef = {
+  preset: "orig",
+  amended: false,
+  text: D100.DATA.a4Presets.orig.text,
+  budget: 3200
+};
+
+var S = {
+  a4text: PH.kept("a4text", null) || shGet("a4text", null) || { preset: origDef.preset, amended: origDef.amended, text: origDef.text, budget: origDef.budget },
+  votes: PH.kept("v4", null) || shGet("v4", {}),
+  att: shGet("att", { active: false, map: {} }),
+  draftPreset: "orig",
+  draftText: "",
+  noteMsg: "수정안을 확정하면 10장 공고문과 생성 슬라이드에도 그대로 반영됩니다.",
+  noteKind: "",
+  lastStatus: "idle"
+};
+S.draftPreset = S.a4text.preset;
+S.draftText = S.a4text.text;
+shSet("a4text", S.a4text);
+shSet("v4", S.votes);
+
+var box = document.getElementById("amend-input");
+box.value = S.draftText;
+
+var rowsEl = document.getElementById("ballot-rows");
+var stampEl = document.getElementById("stamp-v4");
+var barYes = document.getElementById("bar-yes");
+var barNo = document.getElementById("bar-no");
+
+function buildRows() {
+  var html = "";
+  for (var i = 0; i < D100.DATA.reps.length; i++) {
+    var r = D100.DATA.reps[i];
+    html +=
+      '<div class="c-row" data-id="' + r.id + '">' +
+        '<div class="c-who">' +
+          '<span class="c-dong">' + r.dong + '</span>' +
+          '<span class="c-name">' + r.name + '</span>' +
+        '</div>' +
+        '<div class="c-btns">' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="yes">찬성</button>' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="no">반대</button>' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="abs">기권</button>' +
+        '</div>' +
+      '</div>';
+  }
+  rowsEl.innerHTML = html;
+}
+
+function matchPreset(txt) {
+  var keys = ["orig", "A", "B"];
+  for (var i = 0; i < keys.length; i++) {
+    if (D100.DATA.a4Presets[keys[i]].text === txt) { return keys[i]; }
+  }
+  return "custom";
+}
+
+function render(animateStamp) {
+  var pres = document.querySelectorAll(".amd-pre");
+  for (var k = 0; k < pres.length; k++) {
+    pres[k].className = "amd-pre" + (pres[k].dataset.p === S.draftPreset ? " is-on" : "");
+  }
+
+  var saveEl = document.getElementById("amend-save");
+  if (S.draftPreset === "orig") { saveEl.textContent = "원안 기준"; }
+  else if (S.draftPreset === "A") { saveEl.textContent = "원안 대비 850만 원 절감"; }
+  else if (S.draftPreset === "B") { saveEl.textContent = "원안 대비 1,520만 원 절감"; }
+  else { saveEl.textContent = "직접 수정안"; }
+
+  var tagEl = document.getElementById("motion-tag");
+  tagEl.className = "badge " + (S.a4text.amended ? "badge-warn" : "badge-yes");
+  tagEl.textContent = S.a4text.amended ? "수정안 확정" : "원안 상정";
+  document.getElementById("motion-budget").textContent = S.a4text.budget > 0 ? ("예산 " + D100.fmt(S.a4text.budget) + "만 원") : "직접 입력 문구";
+  document.getElementById("motion-text").textContent = S.a4text.text;
+
+  var noteEl = document.getElementById("amend-note");
+  noteEl.className = "s8-m-note" + (S.noteKind ? " is-" + S.noteKind : "");
+  noteEl.textContent = S.noteMsg;
+
+  var t = D100.tally(S.votes, S.att);
+  document.getElementById("v4-tally").textContent = "찬성 " + t.yes + " · 반대 " + t.no + " · 기권 " + t.abs;
+  document.getElementById("v4-mode-lbl").textContent = (S.a4text.amended ? "[수정안] " : "[원안] ") + "가결 5표";
+  document.getElementById("v4-el").textContent = "재적 9 · 출석 " + t.eligible;
+  barYes.style.transform = "scaleX(" + (t.yes / 9) + ")";
+  barNo.style.transform = "scaleX(" + (t.no / 9) + ")";
+
+  var hit = animateStamp && !PH.still() && (t.status === "pass" || t.status === "fail") && S.lastStatus !== t.status;
+  stampEl.className = "stamp c-stamp is-" + t.status + (hit ? " anim-hit" : "");
+  stampEl.textContent = t.stamp;
+  S.lastStatus = t.status;
+
+  for (var i = 0; i < D100.DATA.reps.length; i++) {
+    var rep = D100.DATA.reps[i];
+    var rowEl = rowsEl.querySelector('.c-row[data-id="' + rep.id + '"]');
+    var att = D100.isAttending(S.att, rep.id);
+    var v = att ? (S.votes[rep.id] || "") : "";
+    rowEl.className = "c-row" + (att ? "" : " is-absent");
+    var btns = rowEl.querySelectorAll(".vbtn");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].disabled = !att;
+      btns[j].className = "vbtn" + (att && btns[j].dataset.v === v ? " is-on" : "");
+    }
+  }
+}
+
+function syncDraft(val) {
+  S.draftText = String(val).slice(0, 90);
+  S.draftPreset = matchPreset(S.draftText.trim());
+  render(false);
+}
+
+box.addEventListener("input", function (e) {
+  if (!e.isComposing) { syncDraft(box.value); }
+});
+box.addEventListener("compositionend", function () {
+  syncDraft(box.value);
+});
+
+document.querySelector(".s8-pre-row").addEventListener("click", function (e) {
+  var btn = e.target.closest(".amd-pre");
+  if (!btn) { return; }
+  box.blur();
+  var p = D100.DATA.a4Presets[btn.dataset.p];
+  S.draftPreset = p.preset;
+  S.draftText = p.text;
+  box.value = p.text;
+  S.noteKind = "";
+  S.noteMsg = "아래 '이 문구로 상정 확정' 단추를 누르면 표결 문구가 바뀝니다.";
+  render(false);
+});
+
+document.getElementById("btn-amend-apply").addEventListener("click", function () {
+  box.blur();
+  var trimmed = String(box.value || S.draftText || "").trim().slice(0, 90);
+  if (!trimmed) {
+    S.noteKind = "err";
+    S.noteMsg = "안건 문구를 1자 이상 입력해 주십시오. 기존 확정 문구를 유지합니다.";
+    render(false);
+    return;
+  }
+  var pr = matchPreset(trimmed);
+  var bgt = pr === "custom" ? 0 : D100.DATA.a4Presets[pr].budget;
+  var hadVotes = Object.keys(S.votes).length > 0;
+  S.draftPreset = pr;
+  S.draftText = trimmed;
+  S.a4text = {
+    preset: pr,
+    amended: pr !== "orig",
+    text: trimmed,
+    budget: bgt
+  };
+  PH.keep("a4text", S.a4text);
+  shSet("a4text", S.a4text);
+  if (hadVotes) {
+    S.votes = {};
+    PH.keep("v4", {});
+    shSet("v4", {});
+    S.noteKind = "warn";
+    S.noteMsg = "문구 확정 완료 · 기존 제4호 표결을 초기화했습니다. 새로 표결합니다.";
+  } else {
+    S.noteKind = "";
+    S.noteMsg = S.a4text.amended
+      ? "수정안 문구가 확정되었습니다. 오른쪽 명단에서 표결을 진행합니다."
+      : "원안 문구가 확정되었습니다. 오른쪽 명단에서 표결을 진행합니다.";
+  }
+  render(false);
+});
+
+rowsEl.addEventListener("click", function (e) {
+  var btn = e.target.closest("button.vbtn");
+  if (!btn || btn.disabled) { return; }
+  var id = btn.dataset.id, v = btn.dataset.v;
+  if (S.votes[id] === v) { delete S.votes[id]; }
+  else { S.votes[id] = v; }
+  PH.keep("v4", S.votes);
+  shSet("v4", S.votes);
+  render(true);
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.a4text = { preset: origDef.preset, amended: origDef.amended, text: origDef.text, budget: origDef.budget };
+  S.draftPreset = "orig";
+  S.draftText = origDef.text;
+  box.value = origDef.text;
+  S.votes = {};
+  S.noteKind = "";
+  S.noteMsg = "수정안을 확정하면 10장 공고문과 생성 슬라이드에도 그대로 반영됩니다.";
+  PH.keep("a4text", null);
+  PH.keep("v4", null);
+  shSet("a4text", S.a4text);
+  shSet("v4", {});
+  render(false);
+});
+
+PH.onShow(function () {
+  S.att = shGet("att", { active: false, map: {} });
+  render(false);
+});
+
+window.probe = function () {
+  var t = D100.tally(S.votes, S.att);
+  return "preset=" + S.a4text.preset + ";amended=" + Boolean(S.a4text.amended) + ";budget=" + S.a4text.budget + ";yes=" + t.yes + ";status=" + t.status;
+};
+
+window.zero = function () {
+  S.a4text = { preset: origDef.preset, amended: origDef.amended, text: origDef.text, budget: origDef.budget };
+  S.draftPreset = "orig";
+  S.draftText = origDef.text;
+  box.value = origDef.text;
+  S.votes = {};
+  S.att = { active: false, map: {} };
+  S.noteKind = "";
+  S.noteMsg = "수정안을 확정하면 10장 공고문과 생성 슬라이드에도 그대로 반영됩니다.";
+  S.lastStatus = "idle";
+  PH.keep("a4text", null);
+  PH.keep("v4", null);
+  shDel("a4text");
+  shDel("v4");
+  shDel("att");
+  render(false);
+};
+
+buildRows();
+render(false);
+</script>
+</body>
+</html>

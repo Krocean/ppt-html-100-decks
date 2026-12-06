@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>승인 조건 확정과 슬라이드 생성</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-layout {
+    height: 556px;
+    display: flex;
+    gap: 20px;
+  }
+
+  .s5-left {
+    width: 760px;
+    height: 556px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cond-head {
+    height: 56px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--doc-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .cond-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cond-head h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--doc-ink);
+  }
+
+  #cond-src {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--doc-bg2);
+    border: 1px solid var(--doc-line);
+    color: var(--doc-ink2);
+  }
+
+  #cond-src.is-local {
+    background: var(--doc-accent-soft);
+    border-color: var(--doc-accent-line);
+    color: var(--doc-accent-ink);
+  }
+
+  #cond-list {
+    flex: 1;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .cond-empty {
+    margin: 48px 24px;
+    padding: 24px;
+    border-radius: 8px;
+    border: 1px dashed var(--doc-line-strong);
+    background: var(--doc-bg);
+    color: var(--doc-ink2);
+    font-size: 19px;
+    line-height: 1.55;
+  }
+
+  .cond-row {
+    height: 84px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--doc-line);
+    border-left: 5px solid var(--doc-accent);
+    background: var(--doc-surface);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .cond-row.is-excluded {
+    border-left-color: var(--doc-line-strong);
+    background: var(--doc-bg2);
+  }
+
+  .cond-toggle {
+    width: 78px;
+    height: 44px;
+    flex-shrink: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .cond-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .cond-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .cond-who {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-accent-ink);
+    white-space: nowrap;
+  }
+
+  .cond-row.is-excluded .cond-who {
+    color: var(--doc-ink2);
+  }
+
+  .cond-params {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .cond-row.is-excluded .cond-params {
+    color: var(--doc-ink2);
+  }
+
+  .cond-rule {
+    font-size: 18px;
+    color: var(--doc-ink2);
+    line-height: 1.25;
+  }
+
+  /* 오른쪽 승인·생성 패널 */
+  .s5-right {
+    width: 436px;
+    height: 556px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .status-card {
+    height: 150px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .status-card-label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink2);
+  }
+
+  #approval-state {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    border-radius: 8px;
+    font-size: 26px;
+    font-weight: 700;
+    border: 2px solid var(--doc-warn-line);
+    background: var(--doc-warn-soft);
+    color: var(--doc-warn);
+  }
+
+  #approval-state.is-approved {
+    border-color: var(--doc-ok-line);
+    background: var(--doc-ok-soft);
+    color: var(--doc-ok);
+  }
+
+  #adopted-summary {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--doc-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .action-card {
+    height: 392px;
+    padding: 16px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .action-card h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--doc-ink);
+  }
+
+  .action-bullets {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 18px;
+    color: var(--doc-ink2);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+
+  #btn-approve {
+    width: 100%;
+    height: 56px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  #shape-result {
+    height: 118px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--doc-line);
+    background: var(--doc-bg);
+    color: var(--doc-ink);
+    font-size: 18px;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+  }
+
+  #shape-result.is-ok {
+    background: var(--doc-ok-soft);
+    border-color: var(--doc-ok-line);
+    color: var(--doc-ok);
+    font-weight: 700;
+  }
+
+  #shape-result.is-warn {
+    background: var(--doc-warn-soft);
+    border-color: var(--doc-warn-line);
+    color: var(--doc-warn);
+    font-weight: 700;
+  }
+
+  #shape-result.is-bad {
+    background: var(--doc-bad-soft);
+    border-color: var(--doc-bad-line);
+    color: var(--doc-bad);
+    font-weight: 700;
+  }
+
+  #btn-reset-approve {
+    width: 100%;
+    height: 44px;
+  }
+</style>
+</head>
+<body>
+  <header class="doc-header" id="doc-header"></header>
+
+  <div class="doc-title-row">
+    <h1>여백 댓글을 승인 조건 슬라이드로 확정하고 문서를 조건부 승인합니다</h1>
+  </div>
+
+  <main class="doc-main">
+    <div class="s5-layout">
+      <section class="card s5-left">
+        <div class="cond-head">
+          <div class="cond-head-left">
+            <h2>확정할 승인 조건</h2>
+            <span id="cond-src">대기 중</span>
+          </div>
+          <button type="button" class="btn" id="btn-load-defaults">기본 초안 5건 채우기</button>
+        </div>
+        <div id="cond-list"></div>
+      </section>
+
+      <aside class="s5-right">
+        <section class="card status-card">
+          <span class="status-card-label">RFC-042 문서 승인 상태</span>
+          <span id="approval-state">검토 중</span>
+          <span id="adopted-summary">채택 조건 0건 / 전체 0건</span>
+        </section>
+
+        <section class="card action-card">
+          <h2>승인 조건 슬라이드 생성 (6번 장)</h2>
+          <ul class="action-bullets">
+            <li>• 채택 조건을 편집 가능한 PowerPoint 도형으로 생성</li>
+            <li>• 글꼴: Malgun Gothic · 위치: 5장 바로 뒤(6번)</li>
+          </ul>
+          <button type="button" class="btn btn-primary" id="btn-approve" disabled>채택된 조건을 1건 이상 선택</button>
+          <div id="shape-result">버튼을 누르면 문서 상태가 '조건부 승인'으로 바뀌고 6번 슬라이드에 도형이 생성됩니다.</div>
+          <button type="button" class="btn" id="btn-reset-approve" disabled>승인 초기화</button>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="doc-footer" id="doc-footer"></footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D72.renderChrome(5, "이 덱의 회사·인물·수치는 지어낸 예시입니다.");
+
+function cloneList(arr) {
+  return (arr || []).map(function (c) {
+    return Object.assign({}, c, { adopted: (c.adopted !== false) });
+  });
+}
+
+var keptItems = PH.kept("comments", null);
+var keptSrc = PH.kept("src", "none");
+var S = {
+  items: Array.isArray(keptItems) ? cloneList(keptItems) : [],
+  src: Array.isArray(keptItems) && keptItems.length > 0 ? keptSrc : "none",
+  approved: !!PH.kept("approved", false),
+  shapeState: PH.kept("shapeState", "idle"),
+  armed: ""
+};
+
+function getAdopted() {
+  return S.items.filter(function (c) { return c.adopted !== false; });
+}
+
+function refreshFromStore() {
+  if (S.approved) { return; }
+  var shared = shGet("comments", null);
+  if (Array.isArray(shared) && shared.length > 0) {
+    var prevMap = {};
+    for (var i = 0; i < S.items.length; i++) {
+      prevMap[S.items[i].q] = S.items[i];
+    }
+    S.items = cloneList(shared).map(function (c) {
+      var prev = prevMap[c.q];
+      if (prev && prev.shortParams === c.shortParams) {
+        c.adopted = (prev.adopted !== false);
+      }
+      return c;
+    });
+    S.src = "local";
+  }
+}
+
+function render() {
+  var adopted = getAdopted();
+  var srcEl = document.getElementById("cond-src");
+  if (S.src === "local") {
+    srcEl.textContent = "3장 댓글 수신";
+    srcEl.className = "is-local";
+  } else if (S.src === "default") {
+    srcEl.textContent = "기본 초안";
+    srcEl.className = "";
+  } else {
+    srcEl.textContent = "대기 중";
+    srcEl.className = "";
+  }
+
+  var listEl = document.getElementById("cond-list");
+  if (S.items.length === 0) {
+    listEl.innerHTML = '<div class="cond-empty" id="cond-empty">3장에서 등록된 댓글이 아직 없습니다. 3장에서 숫자를 등록하거나 위 [기본 초안 5건 채우기]를 눌러 조건을 불러오십시오.</div>';
+  } else {
+    listEl.innerHTML = S.items.map(function (c) {
+      var on = (c.adopted !== false);
+      return (
+        '<div class="cond-row' + (on ? "" : " is-excluded") + '">' +
+          '<button type="button" class="btn cond-toggle ' + (on ? "is-ok" : "") + '" id="toggle-' + c.q + '" data-q="' + c.q + '"' + (S.approved ? " disabled" : "") + '>' + (on ? "채택" : "제외") + "</button>" +
+          '<div class="cond-body">' +
+            '<div class="cond-top">' +
+              '<span class="cond-who">' + c.tag + " · " + c.reviewer + " (" + c.role + ")</span>" +
+              '<span class="cond-params">' + c.shortParams + "</span>" +
+            "</div>" +
+            '<div class="cond-rule">' + c.ruleText + "</div>" +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  var stEl = document.getElementById("approval-state");
+  if (S.approved) {
+    stEl.textContent = "조건부 승인";
+    stEl.className = "is-approved";
+  } else {
+    stEl.textContent = "검토 중";
+    stEl.className = "";
+  }
+  document.getElementById("adopted-summary").textContent = "채택 조건 " + adopted.length + "건 / 전체 " + S.items.length + "건";
+  D72.updateStatusBadge(S.approved);
+
+  var appBtn = document.getElementById("btn-approve");
+  var resEl = document.getElementById("shape-result");
+  document.getElementById("btn-load-defaults").disabled = S.approved;
+
+  if (S.shapeState === "done") {
+    appBtn.textContent = "승인 조건 슬라이드 생성 완료";
+    appBtn.className = "btn is-ok";
+    appBtn.disabled = true;
+    resEl.textContent = "6번 슬라이드에 편집 가능한 승인 조건 도형을 생성했습니다. 쇼 종료 후 파일을 저장하면 남습니다.";
+    resEl.className = "is-ok";
+  } else if (S.shapeState === "sent") {
+    appBtn.textContent = "슬라이드 생성 요청 중";
+    appBtn.className = "btn is-warn";
+    appBtn.disabled = true;
+    resEl.textContent = "PowerPoint에 도형 생성을 요청했습니다. 완료 응답을 기다립니다.";
+    resEl.className = "is-warn";
+  } else if (S.shapeState === "fallback") {
+    appBtn.textContent = "조건부 승인 확정 완료 (HTML 보관)";
+    appBtn.className = "btn is-ok";
+    appBtn.disabled = true;
+    resEl.textContent = "조건부 승인 확정 및 파일 기록(PH.keep) 완료. 현재 환경은 도형 추가 미지원으로 왼쪽 목록이 확정본입니다.";
+    resEl.className = "is-ok";
+  } else if (S.shapeState === "fail") {
+    appBtn.textContent = "조건부 승인 확정 완료 (도형 오류)";
+    appBtn.className = "btn is-warn";
+    appBtn.disabled = true;
+    resEl.textContent = "도형 생성 응답에 오류가 발생했습니다. 확정 조건은 왼쪽 목록과 파일 기록에 보관했습니다.";
+    resEl.className = "is-bad";
+  } else if (adopted.length === 0) {
+    appBtn.textContent = "채택된 조건을 1건 이상 선택";
+    appBtn.className = "btn";
+    appBtn.disabled = true;
+    resEl.textContent = "버튼을 누르면 문서 상태가 '조건부 승인'으로 바뀌고 6번 슬라이드에 도형이 생성됩니다.";
+    resEl.className = "";
+  } else {
+    appBtn.textContent = "승인 조건 슬라이드 만들기";
+    appBtn.className = "btn btn-primary";
+    appBtn.disabled = false;
+    resEl.textContent = "버튼을 누르면 채택된 " + adopted.length + "건이 6번 슬라이드의 편집 가능한 PowerPoint 도형으로 생성됩니다.";
+    resEl.className = "";
+  }
+
+  var rstBtn = document.getElementById("btn-reset-approve");
+  if (S.armed === "reset") {
+    rstBtn.textContent = "한 번 더 누르면 초기화";
+    rstBtn.className = "btn is-bad";
+    rstBtn.disabled = false;
+  } else {
+    rstBtn.textContent = "승인 초기화";
+    rstBtn.className = "btn";
+    rstBtn.disabled = !S.approved;
+  }
+}
+
+function disarmReset() {
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+document.getElementById("btn-load-defaults").addEventListener("click", function () {
+  if (S.approved) { return; }
+  S.items = cloneList(D72.DEFAULT_COMMENTS);
+  S.src = "default";
+  S.armed = "";
+  PH.keep("comments", S.items);
+  PH.keep("src", S.src);
+  render();
+});
+
+document.getElementById("cond-list").addEventListener("click", function (e) {
+  if (S.approved) { return; }
+  var btn = e.target.closest ? e.target.closest(".cond-toggle") : null;
+  if (!btn) { return; }
+  var q = btn.getAttribute("data-q");
+  for (var i = 0; i < S.items.length; i++) {
+    if (S.items[i].q === q) {
+      S.items[i].adopted = (S.items[i].adopted === false);
+      break;
+    }
+  }
+  S.armed = "";
+  PH.keep("comments", S.items);
+  render();
+});
+
+document.getElementById("btn-approve").addEventListener("click", function () {
+  var adopted = getAdopted();
+  if (adopted.length === 0) { return; }
+  if (S.shapeState === "sent" || S.shapeState === "done" || S.shapeState === "fallback") { return; }
+  S.approved = true;
+  S.armed = "";
+  PH.keep("approved", true);
+  PH.keep("comments", S.items);
+  shSet("approved", true);
+
+  var spec = D72.buildApprovalSpec(adopted);
+  var sent = false;
+  try {
+    if (window.pptHtml && typeof pptHtml.addShapes === "function") {
+      sent = !!pptHtml.addShapes(spec, "new");
+    }
+  } catch (e) { sent = false; }
+
+  S.shapeState = sent ? "sent" : "fallback";
+  PH.keep("shapeState", S.shapeState);
+  render();
+});
+
+window.addEventListener("pptshapes", function (e) {
+  S.shapeState = (e && e.detail && e.detail.ok) ? "done" : "fail";
+  PH.keep("shapeState", S.shapeState);
+  render();
+});
+
+document.getElementById("btn-reset-approve").addEventListener("click", function () {
+  if (!S.approved) { return; }
+  if (S.armed === "reset") {
+    S.approved = false;
+    S.shapeState = "idle";
+    S.armed = "";
+    PH.keep("approved", false);
+    PH.keep("shapeState", "idle");
+    shSet("approved", false);
+    render();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarmReset); }
+  }
+});
+
+PH.onShow(function () {
+  refreshFromStore();
+  render();
+});
+
+PH.onHide(function () {
+  S.armed = "";
+});
+
+/* 확인 식 & 사본 도우미 */
+D72.getAdopted = getAdopted;
+
+D72.loadComments = function (arr) {
+  S.items = cloneList(arr);
+  S.src = (S.items.length > 0) ? "local" : "none";
+  S.approved = false;
+  S.shapeState = "idle";
+  S.armed = "";
+  PH.keep("comments", S.items);
+  PH.keep("src", S.src);
+  render();
+};
+
+D72.probe = function () {
+  return "total=" + S.items.length + ";adopted=" + getAdopted().length +
+    ";approved=" + (S.approved ? 1 : 0) + ";shape=" + S.shapeState +
+    ";src=" + S.src + " err=" + window.__ihErr.length;
+};
+
+D72.zero = function () {
+  S.items = [];
+  S.src = "none";
+  S.approved = false;
+  S.shapeState = "idle";
+  S.armed = "";
+  PH.keep("comments", null);
+  PH.keep("src", null);
+  PH.keep("approved", null);
+  PH.keep("shapeState", null);
+  shSet("comments", []);
+  shSet("approved", false);
+  render();
+};
+
+D72.go = function (preset) {
+  D72.zero();
+  if (preset === "loaded5-ex1") {
+    D72.loadComments(D72.DEFAULT_COMMENTS);
+    document.getElementById("toggle-q5").click();
+  } else if (preset === "approved5") {
+    document.getElementById("btn-load-defaults").click();
+    document.getElementById("btn-approve").click();
+  } else if (preset === "shape-done") {
+    D72.loadComments(D72.DEFAULT_COMMENTS);
+    S.approved = true;
+    S.shapeState = "done";
+    shSet("approved", true);
+    render();
+  }
+};
+
+refreshFromStore();
+render();
+</script>
+</body>
+</html>

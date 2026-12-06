@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>최종 변론: 꼬리부터 먹는 게 예의다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s12-wrap {
+    position: absolute; left: 72px; top: 82px; width: 1136px; height: 548px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s12-kicker-row { display: flex; align-items: center; justify-content: space-between; }
+  .s12-kicker {
+    background: var(--b96-tail); color: #0B1020; font-size: 19px; font-weight: 900;
+    padding: 6px 16px; border-radius: 4px;
+  }
+  .s12-rows { display: flex; flex-direction: column; gap: 16px; }
+  .plea-row {
+    width: 100%; height: 122px; background: var(--b96-panel);
+    border: 2px solid var(--b96-line); border-left: 8px solid var(--b96-line-hi);
+    border-radius: 6px; padding: 0 28px; text-align: left;
+    display: flex; align-items: center; gap: 24px;
+    transition: border-color 180ms ease-out, background-color 180ms ease-out;
+  }
+  .plea-no {
+    font-size: 32px; font-weight: 900; color: var(--b96-muted); font-variant-numeric: tabular-nums;
+    min-width: 56px;
+  }
+  .plea-txt { font-size: 36px; font-weight: 900; color: var(--b96-muted); letter-spacing: -0.02em; }
+  .plea-row.is-lit {
+    background: #16223E; border-color: var(--b96-line-hi); border-left-color: var(--b96-cyan);
+  }
+  .plea-row.is-lit .plea-no { color: var(--b96-cyan); }
+  .plea-row.is-lit .plea-txt { color: var(--b96-ink); }
+  .plea-row.is-climax.is-lit {
+    background: #231E12; border-color: var(--b96-tail); border-left-color: var(--b96-tail);
+  }
+  .plea-row.is-climax.is-lit .plea-no { color: var(--b96-tail); }
+  .plea-row.is-climax.is-lit .plea-txt { font-size: 42px; color: var(--b96-tail); }
+
+  .s12-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .s12-cta {
+    min-width: 340px; height: 58px; font-size: 22px; font-weight: 900;
+  }
+</style>
+</head>
+<body>
+  <div id="b96-bug"></div>
+
+  <main class="s12-wrap">
+    <div class="s12-kicker-row">
+      <span class="s12-kicker">최종 변론 · 10분 승부 마지막 컷</span>
+      <button type="button" id="plea-all" class="b96-btn">세 줄 다 강조</button>
+    </div>
+
+    <div id="plea-rows" class="s12-rows">
+      <button type="button" class="plea-row" data-k="1">
+        <span class="plea-no">01</span>
+        <span class="plea-txt">꼬리의 바삭함은 2분이면 죽는다</span>
+      </button>
+      <button type="button" class="plea-row" data-k="2">
+        <span class="plea-no">02</span>
+        <span class="plea-txt">팥의 감동은 마지막 한 입까지 남아야 한다</span>
+      </button>
+      <button type="button" class="plea-row is-climax" data-k="3">
+        <span class="plea-no">03</span>
+        <span class="plea-txt">꼬리부터 먹는 게 팥에 대한 예의다</span>
+      </button>
+    </div>
+
+    <div class="s12-foot">
+      <span style="font-size:20px;font-weight:700;color:#B8C4DC;">줄을 눌러 하나씩 짚고, 바로 13장 줄다리기 재투표로 들어가자.</span>
+      <button type="button" class="b96-btn is-gold s12-cta" data-next>13장 최종 재투표 시작 →</button>
+    </div>
+  </main>
+
+  <div id="b96-chyron"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+B96.mountChrome({
+  slide: 12, round: "R12", label: "최종 변론",
+  chyronTag: "최종 변론",
+  chyronText: "바삭함은 1분, 팥은 끝까지. 이제 13장에서 마음 바뀐 사람만 줄 넘어와!"
+});
+
+var S = { step: 3 };
+
+function render() {
+  var rows = document.querySelectorAll(".plea-row");
+  for (var i = 0; i < rows.length; i++) {
+    var k = Number(rows[i].getAttribute("data-k"));
+    var lit = (S.step === 3) ? true : (k === S.step);
+    rows[i].classList.toggle("is-lit", lit);
+  }
+  var lines = [
+    "",
+    "1단계 강조: 꼬리는 2분 만에 식고 3분이면 바삭함이 반토막 난다.",
+    "2단계 강조: 꼬리부터 먹어야 마지막 두 입에 팥 45%가 남는다.",
+    "바삭함은 1분, 팥은 끝까지. 이제 13장에서 마음 바뀐 사람만 줄 넘어와!"
+  ];
+  B96.setChyron(lines[S.step]);
+}
+
+document.getElementById("plea-rows").addEventListener("click", function (e) {
+  var r = e.target.closest(".plea-row");
+  if (!r) { return; }
+  S.step = Number(r.getAttribute("data-k"));
+  render();
+});
+
+document.getElementById("plea-all").addEventListener("click", function () {
+  S.step = 3;
+  render();
+});
+
+B96.probe = function () {
+  return "step=" + S.step;
+};
+
+B96.zero = function () {
+  S.step = 3;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

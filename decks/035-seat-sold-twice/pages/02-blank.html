@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>시간순 기록</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+#rows {
+  position: absolute;
+  left: 40px;
+  top: 108px;
+  width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.row {
+  display: block;
+  width: 600px;
+  height: 72px;
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  text-align: left;
+}
+.row[aria-current="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.rt {
+  font-weight: 700;
+  line-height: 26px;
+  height: 26px;
+  white-space: nowrap;
+}
+.rm {
+  font-weight: 400;
+  line-height: 26px;
+  height: 26px;
+  white-space: nowrap;
+}
+
+#prev {
+  position: absolute;
+  left: 40px;
+  top: 600px;
+  width: 140px;
+  height: 48px;
+  line-height: 44px;
+  white-space: nowrap;
+}
+#next {
+  position: absolute;
+  left: 196px;
+  top: 600px;
+  width: 220px;
+  height: 48px;
+  line-height: 44px;
+  white-space: nowrap;
+}
+#pos {
+  position: absolute;
+  left: 440px;
+  top: 600px;
+  height: 48px;
+  line-height: 48px;
+  font-size: 24px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#foot {
+  position: absolute;
+  left: 40px;
+  top: 668px;
+  height: 26px;
+  line-height: 26px;
+  color: var(--grey);
+  white-space: nowrap;
+}
+
+#ev {
+  position: absolute;
+  left: 680px;
+  top: 108px;
+  width: 560px;
+  height: 236px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+}
+.ev-h {
+  height: 36px;
+  line-height: 36px;
+  padding: 0 12px;
+  background: var(--ink);
+  color: var(--bg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  white-space: nowrap;
+}
+#evTitle {
+  font-weight: 700;
+}
+.ev-z {
+  font-weight: 400;
+}
+#evBody {
+  padding: 12px;
+}
+.ev-ln {
+  height: 28px;
+  line-height: 28px;
+  white-space: pre;
+}
+
+#read {
+  position: absolute;
+  left: 680px;
+  top: 364px;
+  width: 560px;
+  height: 28px;
+  line-height: 28px;
+  white-space: nowrap;
+}
+#fact {
+  position: absolute;
+  left: 680px;
+  top: 420px;
+  width: 560px;
+  height: 80px;
+  line-height: 80px;
+  font-size: 64px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#factCap {
+  position: absolute;
+  left: 680px;
+  top: 504px;
+  width: 560px;
+  height: 26px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<nav id="nav" data-box></nav>
+<button type="button" id="reset" data-box data-fit>처음으로</button>
+<h1 class="title" data-box data-fit>두 요청은 14ms 차이로 들어와 둘 다 '빈 좌석'을 읽었습니다</h1>
+
+<div id="rows" data-box>
+  <button type="button" class="row" id="r1"><div class="rt" data-fit>9/4 금 20:00:00</div><div class="rm" data-fit>예매 오픈. 첫 0.4초에 요청 38건.</div></button>
+  <button type="button" class="row" id="r2"><div class="rt" data-fit>20:00:00.125 · .139</div><div class="rm" data-fit>14열 7번 요청 2건. 간격 14ms. 둘 다 '빈 좌석'으로 읽음.</div></button>
+  <button type="button" class="row" id="r3"><div class="rt" data-fit>20:01:00 · 20:01:27</div><div class="rm" data-fit>결제 2건 승인. 14열 7번에 표 2장.</div></button>
+  <button type="button" class="row" id="r4"><div class="rt" data-fit>20:06:41</div><div class="rm" data-fit>매진. 표 169장, 좌석 168석. 알림 없음.</div></button>
+  <button type="button" class="row" id="r5"><div class="rt" data-fit>9/5 토 10:20</div><div class="rm" data-fit>극장 매니저가 입장 명단에서 한 좌석에 예매 2건 발견.</div></button>
+  <button type="button" class="row" id="r6"><div class="rt" data-fit>9/5 토 14:10 ~ 16:40</div><div class="rm" data-fit>원인 확인. 잠금 한 줄 배포. 나중 결제 건은 좌석 변경.</div></button>
+</div>
+
+<button type="button" id="prev" data-box data-fit>◀ 이전 기록</button>
+<button type="button" id="next" class="pri" data-box data-fit>다음 기록 ▶</button>
+<div id="pos" data-box data-fit>1 / 6</div>
+<div id="foot" data-box data-fit>시각은 서버 기록 기준. 구매자는 user 번호로만 적음.</div>
+
+<div id="ev" data-zoom data-box>
+  <div class="ev-h" data-fit><span id="evTitle"></span><span class="ev-z">눌러서 확대</span></div>
+  <div id="evBody"></div>
+</div>
+
+<div id="read" data-box data-fit></div>
+<div id="fact" data-box data-fit></div>
+<div id="factCap" data-box data-fit></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D35.nav(2);
+
+var DATA = [
+  {
+    evTitle: "증거 1/6 · 접수 서버 기록",
+    evLines: [
+      "20:00:00.000  예매 오픈  좌석 168",
+      "20:00:00.400  누적 요청 38건",
+      "DB 연결 5개 · 대기열 없음",
+      "잠금 없음 · 결제 제한 시간 없음"
+    ],
+    read: "오픈 직후 0.4초가 이 사고의 전부다.",
+    fact: "38건",
+    factCap: "첫 0.4초에 들어온 요청"
+  },
+  {
+    evTitle: "증거 2/6 · 접수 서버 기록",
+    evLines: [
+      ".125  user 7   요청  14열 7번",
+      ".135  user 7   읽음  holder = null",
+      ".139  user 15  요청  14열 7번",
+      ".147  user 15  읽음  holder = null",
+      ".155  user 7   선점  200",
+      ".159  user 15  선점  200  (덮어씀)"
+    ],
+    read: "먼저 요청한 user 7의 기록을 user 15가 4ms 뒤에 덮어썼다.",
+    fact: "14ms",
+    factCap: "두 요청 사이의 간격"
+  },
+  {
+    evTitle: "증거 3/6 · 결제 기록",
+    evLines: [
+      "20:01:00  user 15  결제 승인  14열 7번",
+      "20:01:27  user 7   결제 승인  14열 7번",
+      "14열 7번  표 2장 · 오류 기록 0건"
+    ],
+    read: "서버는 두 결제를 모두 정상으로 처리했다. 오류 기록 0건.",
+    fact: "표 2장",
+    factCap: "14열 7번 한 좌석에"
+  },
+  {
+    evTitle: "증거 4/6 · 판매 집계",
+    evLines: [
+      "20:06:41  매진 표시",
+      "표    169장",
+      "좌석  168석",
+      "차이  1  → 확인한 사람 없음"
+    ],
+    read: "표 수와 좌석 수를 맞춰 보는 절차가 없었다.",
+    fact: "169장 / 168석",
+    factCap: "판 표와 있는 좌석"
+  },
+  {
+    evTitle: "증거 5/6 · 입장 명단 (극장 출력본)",
+    evLines: [
+      "14열 6번  예매 1건",
+      "14열 7번  예매 2건  ←",
+      "14열 8번  예매 1건"
+    ],
+    read: "찾은 것은 시스템이 아니라 사람이었다. 오픈 14시간 20분 뒤.",
+    fact: "14시간 20분",
+    factCap: "오픈에서 발견까지"
+  },
+  {
+    evTitle: "증거 6/6 · 조치 기록",
+    evLines: [
+      "14:10  원인: 05 읽기와 07 쓰기 사이 잠금 없음",
+      "16:40  배포: 04  await tx.lock(no);",
+      "17:05  user 7 좌석 변경(극단 보유석), 사과",
+      "9/11  대기열 · 9/18  결제 제한 시간 배포"
+    ],
+    read: "먼저 결제한 user 15가 좌석을 유지했다.",
+    fact: "한 줄",
+    factCap: "고친 코드의 양"
+  }
+];
+
+var S = { i: 0 };
+var elRows = [1, 2, 3, 4, 5, 6].map(function (n) { return document.getElementById("r" + n); });
+var elPrev = document.getElementById("prev");
+var elNext = document.getElementById("next");
+var elPos = document.getElementById("pos");
+var elEvTitle = document.getElementById("evTitle");
+var elEvBody = document.getElementById("evBody");
+var elRead = document.getElementById("read");
+var elFact = document.getElementById("fact");
+var elFactCap = document.getElementById("factCap");
+
+function render() {
+  var d = DATA[S.i], k, lineEl;
+  for (k = 0; k < 6; k++) {
+    if (k === S.i) { elRows[k].setAttribute("aria-current", "true"); }
+    else { elRows[k].removeAttribute("aria-current"); }
+  }
+  elPrev.disabled = S.i <= 0;
+  elNext.disabled = S.i >= 5;
+  elPos.textContent = (S.i + 1) + " / 6";
+  elEvTitle.textContent = d.evTitle;
+  elEvBody.textContent = "";
+  for (k = 0; k < d.evLines.length; k++) {
+    lineEl = document.createElement("div");
+    lineEl.className = "ev-ln";
+    lineEl.setAttribute("data-fit", "");
+    lineEl.textContent = d.evLines[k];
+    elEvBody.appendChild(lineEl);
+  }
+  elRead.textContent = "→ " + d.read;
+  elFact.textContent = d.fact;
+  elFactCap.textContent = d.factCap;
+}
+
+function setIdx(idx) {
+  S.i = Math.max(0, Math.min(5, idx));
+  PH.keep("i", S.i);
+  render();
+}
+
+function applyParams(o) {
+  var v = parseInt(o.i, 10);
+  S.i = (!isNaN(v) && v >= 0 && v <= 5) ? v : 0;
+  render();
+}
+
+elRows.forEach(function (btn, idx) {
+  btn.addEventListener("click", function () { setIdx(idx); });
+});
+elPrev.addEventListener("click", function () { if (S.i > 0) { setIdx(S.i - 1); } });
+elNext.addEventListener("click", function () { if (S.i < 5) { setIdx(S.i + 1); } });
+document.getElementById("reset").addEventListener("click", function () {
+  S.i = 0;
+  PH.keep("i", null);
+  render();
+});
+
+D35.go = function (str) {
+  applyParams(D35.parse(str));
+};
+
+D35.sweep = function () {
+  var total = 0, bad = 0, k;
+  for (k = 0; k < 6; k++) {
+    D35.go("i=" + k);
+    total++;
+    if (D35.lay() !== "fit=0 over=0 out=0 small=0 sw=1280") { bad++; }
+  }
+  return "states=" + total + " bad=" + bad;
+};
+
+PH.onShow(function () { render(); });
+
+var initStart = D35.start();
+if (initStart) {
+  applyParams(initStart);
+} else {
+  var kept = PH.kept("i", 0);
+  S.i = (typeof kept === "number" && isFinite(kept) && kept >= 0 && kept <= 5) ? Math.round(kept) : 0;
+  render();
+}
+</script>
+</body>
+</html>

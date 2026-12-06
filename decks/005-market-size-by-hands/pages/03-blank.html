@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>왜 갈리는가</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-h1 {
+    top: 34px;
+    width: 1120px;
+    font-size: 38px;
+    line-height: 1.28;
+  }
+
+  /* 요약 줄 (y 152~200) */
+  .s3-sum {
+    position: absolute;
+    left: 104px;
+    top: 152px;
+    width: 1120px;
+    height: 48px;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    padding-bottom: 4px;
+  }
+
+  .s3-sum-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    padding-bottom: 5px;
+    white-space: nowrap;
+  }
+
+  .s3-sum-dot {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--n-pencil2);
+    padding: 0 6px 4px;
+    line-height: 1;
+  }
+
+  .s3-sv-wrap {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  #sum-empty {
+    position: absolute;
+    left: 104px;
+    top: 162px;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--n-pencil2);
+    line-height: 1.35;
+  }
+
+  /* 왼쪽 여백 표 (x 46~82) */
+  .s3-cue {
+    position: absolute;
+    left: 46px;
+    width: 36px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--n-ghost);
+    pointer-events: none;
+  }
+
+  .s3-cue.is-lit-1 { color: var(--n-pencil); }
+  .s3-cue.is-lit-2 { color: var(--n-blue); }
+  .s3-cue.is-lit-3 { color: var(--n-red); }
+
+  /* 세 조각 (y 220 / 342 / 464, x 104~1140) */
+  .s3-frag {
+    position: absolute;
+    left: 104px;
+    width: 1040px;
+    padding-left: 16px;
+  }
+
+  #why-room {
+    top: 218px;
+    border-left: 3px solid var(--n-pencil);
+  }
+
+  #why-survey {
+    top: 340px;
+    border-left: 3px solid var(--n-blue);
+  }
+
+  #why-hand {
+    top: 462px;
+    border-left: 3px solid var(--n-red);
+  }
+
+  .s3-tag {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+
+  .s3-body {
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.46;
+    letter-spacing: -0.015em;
+  }
+
+  .s3-red-num {
+    font-weight: 700;
+    color: var(--n-red-ink);
+  }
+
+  /* 아래 칸 출처 */
+  #src3 {
+    position: absolute;
+    left: 104px;
+    top: 616px;
+    width: 870px;
+  }
+</style>
+</head>
+<body>
+<div class="nb-page">
+  <h1 id="verdict3" class="nb-h1 s3-h1" data-kind="none" data-box>방에서 센 숫자와 조사의 숫자는 왜 갈리는가</h1>
+
+  <!-- 요약 줄 (y 152~200) -->
+  <div id="sum-counted" class="s3-sum" hidden>
+    <span class="s3-sum-lbl nb-pencil" data-box>이 방</span>
+    <span id="r-won" data-box></span>
+    <span id="r-sv-wrap" class="s3-sv-wrap">
+      <span class="s3-sum-dot" aria-hidden="true">·</span>
+      <span class="s3-sum-lbl nb-blue" data-box>조사</span>
+      <span id="r-sv" data-box></span>
+    </span>
+  </div>
+  <p id="sum-empty" data-box>2장에서 손을 세면 이 방의 숫자가 여기에 옵니다.</p>
+
+  <!-- 왼쪽 여백 표 -->
+  <div id="cue3-1" class="s3-cue is-lit-1" style="top:218px" aria-hidden="true">1</div>
+  <div id="cue3-2" class="s3-cue is-lit-2" style="top:340px" aria-hidden="true">2</div>
+  <div id="cue3-3" class="s3-cue is-lit-3" style="top:462px" aria-hidden="true">3</div>
+
+  <!-- 세 조각 (.ph-frag) -->
+  <section id="why-room" class="s3-frag ph-frag is-on" data-box>
+    <div class="s3-tag nb-pencil">이 방의 치우침</div>
+    <p id="why-room-body" class="s3-body nb-pencil"></p>
+  </section>
+
+  <section id="why-survey" class="s3-frag ph-frag is-on" data-box>
+    <div class="s3-tag nb-blue">조사의 치우침</div>
+    <p id="why-survey-body" class="s3-body nb-blue"></p>
+  </section>
+
+  <section id="why-hand" class="s3-frag ph-frag is-on" data-box>
+    <div class="s3-tag nb-red-ink">손 하나의 값</div>
+    <p id="why-hand-body" class="s3-body nb-print">손 하나가 <strong id="hand3" class="s3-red-num"></strong>입니다.<span id="wh-delta"> <span id="wh-lo-wrap">③에서 한 분이 덜 들었다면 <strong id="lo" class="s3-red-num"></strong></span><span id="wh-sep">, </span><span id="wh-hi-wrap"><span id="wh-hi-pre"></span><strong id="hi" class="s3-red-num"></strong></span>.</span> <span id="wh-n"></span>명은 표본이 아닙니다. 조사의 숫자를 의심해 보는 자리입니다.</p>
+  </section>
+
+  <!-- 아래 칸 -->
+  <div class="nb-foot"></div>
+  <p id="src3" class="nb-footnote" data-box></p>
+  <button type="button" id="b-prev" class="n-btn" data-prev data-box>이전</button>
+  <button type="button" id="b-next" class="n-btn" data-next data-box>다음</button>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {};
+
+function countFrags() {
+  var list = PH.$$(".ph-frag"), i, on = 0;
+  for (i = 0; i < list.length; i++) {
+    if (PH.has(list[i], "is-on")) { on++; }
+  }
+  return on;
+}
+
+function syncFrags() {
+  var on = countFrags();
+  var nextEl = document.getElementById("b-next");
+  nextEl.textContent = on >= 3 ? "그래서" : "다음";
+  PH.toggle(document.getElementById("cue3-1"), "is-lit-1", PH.has(document.getElementById("why-room"), "is-on"));
+  PH.toggle(document.getElementById("cue3-2"), "is-lit-2", PH.has(document.getElementById("why-survey"), "is-on"));
+  PH.toggle(document.getElementById("cue3-3"), "is-lit-3", PH.has(document.getElementById("why-hand"), "is-on"));
+}
+
+function compute() {
+  var rm = D5.readRoom();
+  var f = D5.F;
+  var P = typeof f.P === "number" ? f.P : D5.FIX.P;
+  var res = D5.calc({ n: rm.n, h: rm.h, c: rm.c, d: rm.d }, f);
+  var h3 = rm.h[2];
+  var lo = (rm.counted && h3 > 0) ? Math.round(P * (h3 - 1) / rm.n) * rm.c * rm.d : null;
+  var hi = (rm.counted && h3 < rm.n) ? Math.round(P * (h3 + 1) / rm.n) * rm.c * rm.d : null;
+  return { rm: rm, f: f, res: res, lo: lo, hi: hi };
+}
+
+function headlineText(rm, res) {
+  if (!rm.counted) {
+    return "방에서 센 숫자와 조사의 숫자는 왜 갈리는가";
+  }
+  var xStr = res.factor ? D5.times(res.factor) : "";
+  if (res.kind === "nosurvey") {
+    return "조사 숫자를 확인하지 못했습니다. 이 방의 치우침만 말합니다";
+  }
+  if (res.kind === "zero") {
+    return "이 방에서는 시장이 0원이었습니다. 0원도 " + rm.n + "명의 숫자입니다";
+  }
+  if (res.kind === "same") {
+    return "이 방과 조사가 거의 같았습니다. 가깝다고 맞는 것은 아닙니다";
+  }
+  if (res.kind === "near") {
+    return "이 방과 조사가 " + xStr + " 차이였습니다. 가깝다고 맞는 것은 아닙니다";
+  }
+  var lead = res.dir === "survey"
+    ? ("조사가 이 방보다 " + xStr + " 컸습니다")
+    : ("이 방이 조사보다 " + xStr + " 컸습니다");
+  if (res.kind === "far") {
+    return lead + ". 어느 한쪽이 크게 치우쳤습니다";
+  }
+  return lead;
+}
+
+function render() {
+  var st = compute();
+  var rm = st.rm, f = st.f, res = st.res;
+  var has1 = typeof f.s1 === "number";
+  var has2 = typeof f.s2 === "number";
+
+  /* 결론 문장 */
+  var v3 = document.getElementById("verdict3");
+  v3.textContent = headlineText(rm, res);
+  v3.setAttribute("data-kind", rm.counted ? res.kind : "none");
+
+  /* 요약 줄 */
+  var sumC = document.getElementById("sum-counted");
+  var sumE = document.getElementById("sum-empty");
+  var svWrap = document.getElementById("r-sv-wrap");
+  sumC.hidden = !rm.counted;
+  sumE.hidden = rm.counted;
+  if (rm.counted) {
+    D5.ink(document.getElementById("r-won"), D5.won(res.won), 32, "var(--n-pencil)");
+    var showSv = res.kind !== "nosurvey";
+    svWrap.hidden = !showSv;
+    if (showSv) {
+      D5.ink(document.getElementById("r-sv"), D5.won(res.sWon), 32, "var(--n-blue)");
+    } else {
+      D5.ink(document.getElementById("r-sv"), "", 32, "var(--n-blue)");
+    }
+  } else {
+    D5.ink(document.getElementById("r-won"), "", 32, "var(--n-pencil)");
+    D5.ink(document.getElementById("r-sv"), "", 32, "var(--n-blue)");
+  }
+
+  /* 1. 이 방의 치우침 */
+  var roomTxt = "창업 보육 프로그램에 모인 " + rm.n + "명입니다. 사무실에서 일하고 새것을 먼저 써 보는 사람들입니다.";
+  if (rm.counted && res.kind !== "zero" && res.kind !== "nosurvey") {
+    if (res.cancel) {
+      roomTxt += " ①과 ②가 반대로 어긋나 서로 지웠습니다. 가까운 것은 우연입니다.";
+    } else if (res.where === 1 && has1) {
+      roomTxt += " ①에서 갈렸습니다. 이 방 " + D5.pct(res.r[0]) + ", 조사 " + D5.pct(f.s1) + ".";
+    } else if (res.where === 2 && has2) {
+      roomTxt += " ②에서 갈렸습니다. 이 방 " + D5.pct(res.r[1]) + ", 조사 " + D5.pct(f.s2) + ".";
+    } else {
+      roomTxt += " ①과 ②는 조사와 비슷했습니다.";
+    }
+  }
+  document.getElementById("why-room-body").textContent = roomTxt;
+
+  /* 2. 조사의 치우침 */
+  var svTxt;
+  if (has1 && has2) {
+    svTxt = "①은 " + D5.FACTS.meta.s1.gap + "입니다. 사무직만 센 것이 아닙니다. ②는 " + D5.FACTS.meta.s2.gap + "입니다. ③은 어느 조사에도 없어 이 방의 숫자를 빌렸습니다.";
+  } else if (!has1 && has2) {
+    svTxt = "①은 확인하지 못했습니다. ②는 " + D5.FACTS.meta.s2.gap + "입니다. ③은 어느 조사에도 없어 이 방의 숫자를 빌렸습니다.";
+  } else if (has1 && !has2) {
+    svTxt = "①은 " + D5.FACTS.meta.s1.gap + "입니다. 사무직만 센 것이 아닙니다. ②는 확인하지 못했습니다. ③은 어느 조사에도 없어 이 방의 숫자를 빌렸습니다.";
+  } else {
+    svTxt = "①과 ②의 조사 숫자를 확인하지 못했습니다. ③도 어느 조사에도 없어 이 방의 숫자만 남습니다.";
+  }
+  document.getElementById("why-survey-body").textContent = svTxt;
+
+  /* 3. 손 하나의 값 */
+  var handStr = D5.won(res.hand);
+  var handEl = document.getElementById("hand3");
+  handEl.textContent = handStr;
+  handEl.setAttribute("data-v", handStr);
+  document.getElementById("wh-n").textContent = String(rm.n);
+
+  var hasLo = st.lo !== null;
+  var hasHi = st.hi !== null;
+  var deltaWrap = document.getElementById("wh-delta");
+  var loWrap = document.getElementById("wh-lo-wrap");
+  var sepWrap = document.getElementById("wh-sep");
+  var hiWrap = document.getElementById("wh-hi-wrap");
+  var hiPre = document.getElementById("wh-hi-pre");
+  var loEl = document.getElementById("lo");
+  var hiEl = document.getElementById("hi");
+
+  deltaWrap.hidden = !(rm.counted && (hasLo || hasHi));
+  loWrap.hidden = !hasLo;
+  sepWrap.hidden = !(hasLo && hasHi);
+  hiWrap.hidden = !hasHi;
+
+  if (hasLo) {
+    var loStr = D5.won(st.lo);
+    loEl.textContent = loStr;
+    loEl.setAttribute("data-v", loStr);
+  } else {
+    loEl.textContent = "";
+    loEl.setAttribute("data-v", "");
+  }
+
+  if (hasHi) {
+    var hiStr = D5.won(st.hi);
+    hiPre.textContent = hasLo ? "한 분 더 들었다면 " : "③에서 한 분 더 들었다면 ";
+    hiEl.textContent = hiStr;
+    hiEl.setAttribute("data-v", hiStr);
+  } else {
+    hiPre.textContent = "";
+    hiEl.textContent = "";
+    hiEl.setAttribute("data-v", "");
+  }
+
+  /* 아래 칸 출처 */
+  var parts = [];
+  if (typeof f.P === "number") { parts.push(D5.FACTS.meta.P.label); }
+  if (has1) { parts.push(D5.FACTS.meta.s1.label); }
+  if (has2) { parts.push(D5.FACTS.meta.s2.label); }
+  var srcEl = document.getElementById("src3");
+  srcEl.hidden = parts.length === 0;
+  srcEl.textContent = parts.length ? ("출처: " + parts.join(" / ")) : "";
+
+  syncFrags();
+}
+
+var origBeforeNext = PH.beforeNext;
+PH.beforeNext = function () {
+  var used = origBeforeNext ? origBeforeNext() : false;
+  if (used) { syncFrags(); }
+  return used;
+};
+
+PH.onShow(function () {
+  render();
+});
+
+D5.attach({
+  render: render,
+  onFeed: render,
+  zero: function () {
+    shDel("room");
+    PH.$$(".ph-frag").forEach(function (el) { PH.add(el, "is-on"); });
+    render();
+  },
+  probe: function () {
+    var st = compute();
+    var rm = st.rm, res = st.res;
+    var on = countFrags();
+    if (!rm.counted) {
+      return "counted=0;kind=none;x=;where=;cancel=0;room=;sv=;hand=" + D5.won(res.hand) + ";lo=;hi=;frag=" + on + "/3";
+    }
+    var kindStr = res.kind + (res.dir ? ":" + res.dir : "");
+    var xStr = res.factor ? D5.times(res.factor) : "";
+    var svStr = res.kind !== "nosurvey" ? D5.won(res.sWon) : "";
+    var loStr = st.lo !== null ? D5.won(st.lo) : "";
+    var hiStr = st.hi !== null ? D5.won(st.hi) : "";
+    return "counted=1;kind=" + kindStr + ";x=" + xStr + ";where=" + res.where +
+      ";cancel=" + (res.cancel ? 1 : 0) + ";room=" + D5.won(res.won) + ";sv=" + svStr +
+      ";hand=" + D5.won(res.hand) + ";lo=" + loStr + ";hi=" + hiStr + ";frag=" + on + "/3";
+  }
+});
+
+render();
+</script>
+</body>
+</html>

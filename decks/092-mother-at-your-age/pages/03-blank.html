@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>일흔</title>
+<link rel="stylesheet" href="../kit/theme-paper.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Slide 3 layout (1280 x 720 fixed canvas) */
+  h1 {
+    position: absolute;
+    left: 40px;
+    top: 24px;
+    width: 1200px;
+    height: 52px;
+    line-height: 52px;
+    font-family: var(--a-serif);
+    font-weight: 600;
+    font-size: 30px;
+    color: var(--a-chalk);
+    white-space: nowrap;
+  }
+
+  /* 10 x 7 grid: 82 x 70 cells, 2px gap -> 838 x 502 (x 40..878, y 100..602) */
+  #grid {
+    position: absolute;
+    left: 40px;
+    top: 100px;
+    width: 838px;
+    height: 502px;
+    display: grid;
+    grid-template-columns: repeat(10, 82px);
+    grid-template-rows: repeat(7, 70px);
+    gap: 2px;
+  }
+  .y {
+    position: relative;
+    width: 82px;
+    height: 70px;
+    padding: 3px 3px;
+    border-radius: 3px;
+    border: 1px solid var(--a-slot-bd);
+    background: var(--a-slot);
+    color: var(--a-dim);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    text-align: left;
+    overflow: hidden;
+  }
+  .y:hover {
+    border-color: var(--a-mount);
+  }
+  .y.is-open {
+    background: var(--paper);
+    border-color: rgba(42, 36, 29, 0.22);
+    color: var(--a-ink);
+  }
+  .y.is-sel {
+    box-shadow: inset 0 0 0 2px var(--a-mount);
+    border-color: var(--a-mount);
+  }
+  .y.is-wish {
+    box-shadow: inset 0 0 0 2px var(--a-pin);
+    border-color: var(--a-pin);
+  }
+  .y-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    height: 19px;
+    line-height: 19px;
+    flex: 0 0 auto;
+  }
+  .y-age {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 19px;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+  }
+  .y-say {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 19px;
+    letter-spacing: -0.08em;
+    word-spacing: -0.18em;
+    color: var(--a-ink2);
+    white-space: nowrap;
+  }
+  .y:not(.is-open) .y-say {
+    color: var(--a-dim);
+  }
+  .y-names {
+    margin-top: 2px;
+    display: flex;
+    flex-direction: column;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 21px;
+    letter-spacing: -0.03em;
+    color: var(--a-ink);
+  }
+  .y-names span {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .y-names .y-more {
+    color: var(--a-ink2);
+  }
+  .y .ear {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 14px;
+    height: 14px;
+    background: var(--a-pin);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    pointer-events: none;
+  }
+
+  /* Beyond 70 row (x 40..878, y 612..650) */
+  #beyondRow {
+    position: absolute;
+    left: 40px;
+    top: 612px;
+    width: 838px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .beyond-lbl {
+    font-size: 18px;
+    color: var(--a-dim);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  #beyondRow .b {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 3px;
+    background: var(--a-tag);
+    color: var(--a-ink);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  /* Counts row (x 40..878, y 660..690) */
+  #counts {
+    position: absolute;
+    left: 40px;
+    top: 660px;
+    width: 838px;
+    height: 30px;
+    line-height: 30px;
+    font-size: 18px;
+    color: var(--a-chalk);
+    white-space: nowrap;
+  }
+
+  /* Right panel (#panel: x 904..1240, y 100..664, no overflow:hidden for data-zoom) */
+  #panel {
+    position: absolute;
+    left: 904px;
+    top: 100px;
+    width: 336px;
+    padding: 6px 9px;
+    border-radius: 4px;
+    border: 1px solid var(--a-slot-bd);
+    background: #332C27;
+  }
+  #pAsk {
+    padding: 96px 14px 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .ask-q {
+    font-family: var(--a-serif);
+    font-weight: 600;
+    font-size: 26px;
+    line-height: 1.5;
+    color: var(--a-chalk);
+  }
+  .ask-sub {
+    font-size: 18px;
+    color: var(--a-dim);
+  }
+
+  #pDetail {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  #pphoto {
+    width: 316px;
+    height: 241px;
+    cursor: zoom-in;
+    flex: 0 0 auto;
+  }
+  .p-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 40px;
+  }
+  #pyr {
+    --yr-h: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--a-chalk);
+  }
+  #pageW {
+    font-family: var(--a-serif);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.1;
+    color: var(--a-chalk);
+    white-space: nowrap;
+  }
+  #pcap {
+    font-family: var(--a-serif);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.26;
+    color: var(--a-chalk);
+    word-break: keep-all;
+  }
+  #ptags {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow: hidden;
+  }
+  #ptags .tag {
+    height: 26px;
+    padding: 0 7px 0 6px;
+    gap: 4px;
+    font-size: 18px;
+    letter-spacing: -0.04em;
+    cursor: default;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #ptags .tag-t {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #ptags .more {
+    flex: 0 0 auto;
+  }
+  #psays {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  #psays .say {
+    height: 26px;
+    padding: 0 8px;
+    gap: 6px;
+    font-size: 18px;
+  }
+  #psays .more {
+    font-size: 18px;
+    line-height: 20px;
+  }
+
+  .p-act {
+    margin-top: 2px;
+  }
+  #choose {
+    width: 100%;
+    height: 44px;
+    font-size: 20px;
+  }
+  #closing {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 7px;
+    border-radius: 3px;
+    background: var(--paper);
+    color: var(--a-ink);
+    font-family: var(--a-serif);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.18;
+    letter-spacing: -0.05em;
+  }
+  #again {
+    margin-top: 3px;
+    height: 28px;
+    padding: 0 12px;
+    font-size: 18px;
+  }
+
+  /* Notice footnote */
+  #notice {
+    position: absolute;
+    left: 904px;
+    top: 672px;
+    width: 336px;
+    line-height: 1.3;
+  }
+</style>
+</head>
+<body>
+  <h1>엄마, 다시 가 보고 싶은 나이를 하나만 골라 주세요</h1>
+
+  <div id="grid" class="ph-noedit"></div>
+  <div id="beyondRow" class="ph-noedit"></div>
+  <div id="counts" class="ph-noedit"></div>
+
+  <aside id="panel" class="ph-noedit" data-view="ask">
+    <div id="pAsk">
+      <p class="ask-q">엄마, 일흔 해 가운데 한 해만 다시 갈 수 있다면 몇 살로 가고 싶으세요?</p>
+      <p class="ask-sub">칸을 누르면 그해가 다시 보여요.</p>
+    </div>
+    <div id="pDetail" hidden>
+      <div id="pphoto" class="photo photo-sm" data-zoom>
+        <span class="mt tl"></span>
+        <span class="mt tr"></span>
+        <span class="mt bl"></span>
+        <span class="mt br"></span>
+        <div class="pic" id="ppic"></div>
+        <span class="stamp" id="pstamp" hidden></span>
+      </div>
+      <div class="p-meta">
+        <div id="pyr"></div>
+        <div id="pageW"></div>
+      </div>
+      <p id="pcap"></p>
+      <div id="ptags" hidden></div>
+      <div id="psays" hidden></div>
+      <div class="p-act">
+        <button type="button" id="choose" class="btn btn-primary">이 나이로 남기기</button>
+        <div id="closing" hidden>
+          <div id="closing1"></div>
+          <div id="closing2"></div>
+        </div>
+        <button type="button" id="again" class="btn btn-ghost" hidden>다시 고르기</button>
+      </div>
+    </div>
+  </aside>
+
+  <p id="notice" class="note-foot">이 덱의 가족과 사람, 가게, 해마다의 일은 지어낸 예시입니다.</p>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var guestById = {};
+(function () {
+  for (var i = 0; i < DATA.guests.length; i++) {
+    guestById[DATA.guests[i].id] = DATA.guests[i];
+  }
+})();
+
+var START_MODE = document.documentElement.getAttribute("data-start") || "";
+var IS_START = START_MODE !== "";
+
+var S = {
+  pins: {},
+  says: [],
+  src: "none",
+  sel: 0,
+  wish: 0
+};
+
+var elGrid = document.getElementById("grid");
+var elBeyondRow = document.getElementById("beyondRow");
+var elCounts = document.getElementById("counts");
+var elPanel = document.getElementById("panel");
+var elPAsk = document.getElementById("pAsk");
+var elPDetail = document.getElementById("pDetail");
+var elPPhoto = document.getElementById("pphoto");
+var elPPic = document.getElementById("ppic");
+var elPStamp = document.getElementById("pstamp");
+var elPYr = document.getElementById("pyr");
+var elPAgeW = document.getElementById("pageW");
+var elPCap = document.getElementById("pcap");
+var elPTags = document.getElementById("ptags");
+var elPSays = document.getElementById("psays");
+var elChoose = document.getElementById("choose");
+var elClosing = document.getElementById("closing");
+var elClosing1 = document.getElementById("closing1");
+var elClosing2 = document.getElementById("closing2");
+var elAgain = document.getElementById("again");
+
+/* Build 70 cells once */
+var yCells = {};
+(function buildGrid() {
+  var frag = document.createDocumentFragment(), n, b;
+  for (n = 1; n <= 70; n++) {
+    b = document.createElement("button");
+    b.type = "button";
+    b.className = "y";
+    b.setAttribute("data-age", String(n));
+    b.setAttribute("data-era", String(D92.era(n)));
+    b.setAttribute("aria-label", n + "살, " + D92.year(n) + "년");
+    frag.appendChild(b);
+    yCells[n] = b;
+  }
+  elGrid.appendChild(frag);
+})();
+
+function loadShared() {
+  var lp = shGet("pins", null);
+  var ls = shGet("says", null);
+  if (lp !== null && ls !== null) {
+    S.pins = D92.cleanPins(lp);
+    S.says = D92.cleanSays(ls);
+    S.src = "local";
+    return;
+  }
+  var kp = PH.kept("pins", null);
+  var ks = PH.kept("says", null);
+  if (kp !== null || ks !== null) {
+    S.pins = D92.cleanPins(kp || {});
+    S.says = D92.cleanSays(ks || []);
+    S.src = "kept";
+    return;
+  }
+  S.pins = {};
+  S.says = [];
+  S.src = "none";
+}
+
+function keepCopies() {
+  if (IS_START) { return; }
+  if (S.src === "local" || S.src === "kept") {
+    PH.keep("pins", S.pins);
+    PH.keep("says", S.says);
+  }
+}
+
+function render(fx) {
+  var i, n, g, pinsByAge = {}, saysByAge = {}, beyondList = [], pinTotal = 0, k;
+  fx = fx || {};
+
+  for (i = 0; i < DATA.guests.length; i++) {
+    g = DATA.guests[i];
+    if (S.pins[g.id]) {
+      pinTotal++;
+      var a = S.pins[g.id];
+      if (a > 70) {
+        beyondList.push({ age: a, short: g.short, order: i });
+      } else {
+        if (!pinsByAge[a]) { pinsByAge[a] = []; }
+        pinsByAge[a].push(g);
+      }
+    }
+  }
+  for (i = 0; i < S.says.length; i++) {
+    var sa = S.says[i].a;
+    if (sa <= 70) {
+      saysByAge[sa] = (saysByAge[sa] || 0) + 1;
+    }
+  }
+
+  /* Render 70 cells */
+  for (n = 1; n <= 70; n++) {
+    var cell = yCells[n];
+    var pList = pinsByAge[n] || [];
+    var sCnt = saysByAge[n] || 0;
+    var isOpen = pList.length > 0 || sCnt > 0;
+    var isSel = S.sel === n;
+    var isWish = S.wish === n;
+
+    cell.classList.toggle("is-open", isOpen);
+    cell.classList.toggle("is-sel", isSel);
+    cell.classList.toggle("is-wish", isWish);
+
+    var html = '<span class="y-top"><span class="y-age">' + (n === 70 ? '오늘' : n) + '</span>';
+    if (sCnt > 0) {
+      html += '<span class="y-say">말 ' + sCnt + '</span>';
+    }
+    html += '</span>';
+
+    if (pList.length > 0) {
+      html += '<span class="y-names"><span>' + pList[0].short + '</span>';
+      if (pList.length === 2) {
+        html += '<span>' + pList[1].short + '</span>';
+      } else if (pList.length > 2) {
+        html += '<span class="y-more">외 ' + (pList.length - 1) + '</span>';
+      }
+      html += '</span>';
+    }
+
+    if (isWish) {
+      html += '<i class="ear' + (fx.newWish && !PH.still() ? ' anim-wish' : '') + '"></i>';
+    }
+    cell.innerHTML = html;
+  }
+
+  /* Render beyond row */
+  beyondList.sort(function (x, y) {
+    return x.age !== y.age ? x.age - y.age : x.order - y.order;
+  });
+  elBeyondRow.textContent = "";
+  var lbl = document.createElement("span");
+  lbl.className = "beyond-lbl";
+  lbl.textContent = "일흔 너머";
+  elBeyondRow.appendChild(lbl);
+  if (beyondList.length === 0) {
+    var none = document.createElement("span");
+    none.className = "dim";
+    none.textContent = "아직 없음";
+    elBeyondRow.appendChild(none);
+  } else {
+    for (i = 0; i < beyondList.length && i < 6; i++) {
+      var sp = document.createElement("span");
+      sp.className = "b";
+      sp.textContent = beyondList[i].age + " " + beyondList[i].short;
+      elBeyondRow.appendChild(sp);
+    }
+    if (beyondList.length > 6) {
+      var mr = document.createElement("span");
+      mr.className = "more";
+      mr.textContent = "외 " + (beyondList.length - 6);
+      elBeyondRow.appendChild(mr);
+    }
+  }
+
+  /* Render counts */
+  var op = D92.opened(S.pins, S.says);
+  var op70 = 0;
+  for (i = 0; i < op.length; i++) {
+    if (op[i] <= 70) { op70++; }
+  }
+  elCounts.textContent = "오늘 열어 본 해 " + op70 + "칸 · 꽂은 이름표 " + pinTotal + "개 · 보탠 말 " + S.says.length + "마디";
+
+  /* Render right panel */
+  var view = S.sel === 0 ? "ask" : (S.wish === S.sel ? "done" : "peek");
+  elPanel.setAttribute("data-view", view);
+
+  if (view === "ask") {
+    elPAsk.hidden = false;
+    elPDetail.hidden = true;
+    return;
+  }
+
+  elPAsk.hidden = true;
+  elPDetail.hidden = false;
+
+  var selAge = S.sel;
+  var era = D92.era(selAge);
+  elPPhoto.setAttribute("data-era", String(era));
+  elPPic.innerHTML = ART.photo(D92.art(selAge));
+  if (era === 3 || era === 4) {
+    elPStamp.hidden = false;
+    elPStamp.textContent = "'" + String(D92.year(selAge)).slice(2);
+  } else {
+    elPStamp.hidden = true;
+  }
+
+  ART.year(elPYr, String(D92.year(selAge)), !!fx.playYr && !PH.still(), 0);
+  elPAgeW.textContent = D92.words(selAge);
+  elPCap.textContent = DATA.scenes[selAge] ? DATA.scenes[selAge].cap : "";
+
+  /* Tags in panel (max 2 + 외 N명) */
+  var herePins = pinsByAge[selAge] || [];
+  elPTags.textContent = "";
+  if (herePins.length === 0) {
+    elPTags.hidden = true;
+  } else {
+    elPTags.hidden = false;
+    for (i = 0; i < herePins.length && i < 2; i++) {
+      var tg = document.createElement("span");
+      tg.className = "tag";
+      var tt = document.createElement("span");
+      tt.className = "tag-t";
+      tt.textContent = herePins[i].tag;
+      tg.appendChild(tt);
+      elPTags.appendChild(tg);
+    }
+    if (herePins.length > 2) {
+      var tm = document.createElement("span");
+      tm.className = "more";
+      tm.textContent = "외 " + (herePins.length - 2) + "명";
+      elPTags.appendChild(tm);
+    }
+  }
+
+  /* Says in panel (newest 2 + 외 N마디) */
+  var hereSays = [];
+  for (i = S.says.length - 1; i >= 0; i--) {
+    if (S.says[i].a === selAge) { hereSays.push(S.says[i]); }
+  }
+  elPSays.textContent = "";
+  if (hereSays.length === 0 || view === "done") {
+    elPSays.hidden = true;
+  } else {
+    elPSays.hidden = false;
+    for (i = 0; i < hereSays.length && i < 2; i++) {
+      var row = hereSays[i];
+      var sdiv = document.createElement("div");
+      sdiv.className = "say";
+      var sw = document.createElement("span");
+      sw.className = "say-who";
+      sw.textContent = row.g && guestById[row.g] ? guestById[row.g].tag : "이 방의 누군가";
+      var st = document.createElement("span");
+      st.className = "say-txt";
+      st.textContent = row.k < 4 ? DATA.words4[row.k] : row.t;
+      sdiv.appendChild(sw);
+      sdiv.appendChild(st);
+      elPSays.appendChild(sdiv);
+    }
+    if (hereSays.length > 2) {
+      var sm = document.createElement("span");
+      sm.className = "more";
+      sm.textContent = "외 " + (hereSays.length - 2) + "마디";
+      elPSays.appendChild(sm);
+    }
+  }
+
+  /* Choose vs closing */
+  if (view === "done") {
+    elChoose.hidden = true;
+    elClosing.hidden = false;
+    elAgain.hidden = false;
+    elClosing.setAttribute("data-era", String(era));
+    elClosing1.textContent = "엄마가 다시 가 보고 싶은 나이, " + D92.words(selAge) + ".";
+    elClosing2.textContent = DATA.text.closing;
+  } else {
+    elChoose.hidden = false;
+    elClosing.hidden = true;
+    elAgain.hidden = true;
+  }
+}
+
+/* Public top-level functions */
+function take(obj) {
+  obj = obj || {};
+  S.pins = D92.cleanPins(obj.pins);
+  S.says = D92.cleanSays(obj.says);
+  S.src = "local";
+  render();
+}
+
+function demo() {
+  take({
+    pins: { g08: 9, g03: 44, g17: 80 },
+    says: [
+      { a: 44, g: "g17", k: 0, t: "" },
+      { a: 32, g: "", k: 4, t: "그때 새벽마다 같이 나갔지" }
+    ]
+  });
+}
+
+function probe() {
+  var op = D92.opened(S.pins, S.says), op70 = 0, beyond = 0, pinTotal = 0, i, k;
+  for (i = 0; i < op.length; i++) {
+    if (op[i] <= 70) { op70++; } else { beyond++; }
+  }
+  for (k in S.pins) {
+    if (Object.prototype.hasOwnProperty.call(S.pins, k)) { pinTotal++; }
+  }
+  return "opened=" + op70 +
+    ";beyond=" + beyond +
+    ";pins=" + pinTotal +
+    ";says=" + S.says.length +
+    ";sel=" + (S.sel ? String(S.sel) : "") +
+    ";wish=" + (S.wish ? String(S.wish) : "") +
+    ";src=" + S.src;
+}
+
+function zero() {
+  S.sel = 0;
+  S.wish = 0;
+  PH.keep("wish", null);
+  PH.keep("pins", null);
+  PH.keep("says", null);
+  loadShared();
+  render();
+}
+
+/* Event listeners */
+elGrid.addEventListener("click", function (e) {
+  var b = e.target.closest("button.y[data-age]");
+  if (!b) { return; }
+  S.sel = Number(b.getAttribute("data-age"));
+  keepCopies();
+  render({ playYr: true });
+});
+
+elChoose.addEventListener("click", function () {
+  if (!S.sel) { return; }
+  S.wish = S.sel;
+  if (!IS_START) {
+    PH.keep("wish", S.wish);
+    keepCopies();
+  }
+  render({ newWish: true });
+});
+
+elAgain.addEventListener("click", function () {
+  S.wish = 0;
+  if (!IS_START) {
+    PH.keep("wish", null);
+  }
+  render();
+});
+
+PH.onShow(function () {
+  if (IS_START) { return; }
+  loadShared();
+  if (S.src === "local") {
+    PH.keep("pins", S.pins);
+    PH.keep("says", S.says);
+  }
+  if (S.sel === 0 && S.wish > 0) {
+    S.sel = S.wish;
+  }
+  render();
+});
+
+/* Init */
+(function init() {
+  var i, kw;
+  if (IS_START) {
+    if (START_MODE === "demo") {
+      demo();
+      S.sel = 44;
+      render();
+    } else if (START_MODE === "wish") {
+      demo();
+      S.sel = 44;
+      S.wish = 44;
+      render();
+    } else if (START_MODE === "worst") {
+      var wp = {}, ws = [];
+      for (i = 0; i < DATA.guests.length; i++) {
+        wp[DATA.guests[i].id] = 9;
+      }
+      for (i = 0; i < 80; i++) {
+        ws.push({
+          a: 9,
+          g: DATA.guests[i % DATA.guests.length].id,
+          k: 4,
+          t: "그날 밤늦도록 온 식구가 모여 앉아 지난 이야기를 정말 오래도록 나누었지"
+        });
+      }
+      S.pins = wp;
+      S.says = ws;
+      S.src = "local";
+      S.sel = 9;
+      render();
+    } else {
+      render();
+    }
+  } else {
+    kw = PH.kept("wish", 0);
+    S.wish = (D92.valid(kw) && kw <= 70) ? kw : 0;
+    loadShared();
+    if (S.wish > 0) { S.sel = S.wish; }
+    render();
+  }
+})();
+</script>
+</body>
+</html>

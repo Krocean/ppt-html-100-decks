@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>안되는 점포는 왜 안됩니까</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .head h1 { font-size: 26px; }
+  .s6-left {
+    position: absolute; left: 28px; top: 118px; width: 424px; height: 544px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .s6-cause {
+    width: 100%; height: 150px; padding: 16px 18px; text-align: left;
+    background: var(--k-panel); border: 1px solid var(--k-line); border-radius: 8px;
+    border-left: 6px solid var(--k-line-strong);
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .s6-cause:hover { border-color: var(--k-low); }
+  .s6-cause.is-on {
+    background: var(--k-low-soft); border-color: var(--k-low);
+    border-left: 6px solid var(--k-low);
+  }
+  .s6-ct { font-size: 20px; font-weight: 700; color: var(--k-ink); line-height: 1.3; }
+  .s6-cause.is-on .s6-ct { color: var(--k-low-txt); }
+  .s6-cs { font-size: 18px; color: var(--k-ink2); font-variant-numeric: tabular-nums; line-height: 1.4; }
+  .s6-sum-bar {
+    height: 58px; padding: 0 16px; border-radius: 8px;
+    background: var(--k-well); border: 1px solid var(--k-line);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 18px; font-weight: 700; color: var(--k-amber-txt);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s6-right {
+    position: absolute; left: 476px; top: 118px; width: 776px; height: 544px;
+    padding: 18px 22px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s6-comp {
+    padding: 14px 16px; border-radius: 8px;
+    background: var(--k-bg); border: 1px solid var(--k-line);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .s6-crow-hd { display: flex; justify-content: space-between; font-size: 18px; margin-bottom: 6px; }
+  .s6-tbl-wrap { margin-top: 4px; }
+  .s6-tbl-hd { font-size: 18px; font-weight: 700; color: var(--k-ink2); margin-bottom: 6px; }
+  .s6-tbl th, .s6-tbl td { padding: 10px 8px; }
+  .s6-advice {
+    padding: 16px 18px; border-radius: 8px;
+    background: var(--k-amber-soft); border: 1px solid var(--k-amber);
+    font-size: 19px; color: var(--k-ink); line-height: 1.48;
+  }
+</style>
+</head>
+<body>
+  <header id="pos-bar" class="pos-bar"></header>
+  <div class="head">
+    <h1>하위 25%(22곳) 가운데 21곳이 세 가지 위험 신호 중 둘 이상에 걸렸습니다</h1>
+    <div class="pill pill-low">87곳 자료 실측 집계</div>
+  </div>
+
+  <aside class="s6-left">
+    <button type="button" class="s6-cause" data-v="1">
+      <div class="s6-ct">원인 1 · 매출 대비 임대료 40% 이상</div>
+      <div id="s6-tab-1" class="s6-cs"></div>
+    </button>
+    <button type="button" class="s6-cause" data-v="2">
+      <div class="s6-ct">원인 2 · 3층 이상 · 간판 시인성 부족</div>
+      <div id="s6-tab-2" class="s6-cs"></div>
+    </button>
+    <button type="button" class="s6-cause" data-v="3">
+      <div class="s6-ct">원인 3 · 월 현장 점검 4회 미만 방치</div>
+      <div id="s6-tab-3" class="s6-cs"></div>
+    </button>
+    <div id="s6-overlap" class="s6-sum-bar"></div>
+  </aside>
+
+  <main class="panel s6-right">
+    <div class="s6-comp">
+      <div>
+        <div class="s6-crow-hd">
+          <span style="color:var(--k-low-txt); font-weight:700;">하위 25% (22곳) 해당 비율</span>
+          <b id="s6-low-stat" class="num" style="color:var(--k-low-txt);"></b>
+        </div>
+        <div class="meter-track"><div id="s6-low-bar" class="meter-fill" style="background:var(--k-low);"></div></div>
+      </div>
+      <div>
+        <div class="s6-crow-hd">
+          <span style="color:var(--k-top-txt); font-weight:700;">상위 25% (22곳) 해당 비율</span>
+          <b id="s6-top-stat" class="num" style="color:var(--k-top-txt);"></b>
+        </div>
+        <div class="meter-track"><div id="s6-top-bar" class="meter-fill" style="background:var(--k-top);"></div></div>
+      </div>
+    </div>
+
+    <div class="s6-tbl-wrap">
+      <div id="s6-tbl-hd" class="s6-tbl-hd"></div>
+      <table class="pos-tbl s6-tbl">
+        <thead>
+          <tr>
+            <th style="width:90px;">코드</th>
+            <th style="width:220px;">위치 · 층수</th>
+            <th style="width:170px;">위험 지표</th>
+            <th class="r" style="width:120px;">월 매출</th>
+            <th class="r" style="width:130px;">월 실수령</th>
+          </tr>
+        </thead>
+        <tbody id="s6-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="s6-advice" class="s6-advice"></div>
+  </main>
+
+  <footer class="foot">
+    <span>※ 87곳 지어낸 예시 자료에서 직접 집계한 수치입니다. 모든 하위 점포의 원인이 이 셋에 한정되지는 않습니다.</span>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+HK.renderPosBar(6);
+
+var allList = HK.all();
+var low22 = allList.filter(function (s) { return s.tier === "low"; });
+var top22 = allList.filter(function (s) { return s.tier === "top"; });
+var byCode = {};
+allList.forEach(function (s) { byCode[s.code] = s; });
+
+var stats = HK.DATA.CAUSES.map(function (c) {
+  var lc = low22.filter(c.test).length;
+  var tc = top22.filter(c.test).length;
+  return {
+    c: c, lc: lc, tc: tc,
+    lp: (lc / low22.length * 100).toFixed(1),
+    tp: (tc / top22.length * 100).toFixed(1)
+  };
+});
+
+var twoPlus = 0, allThree = 0;
+low22.forEach(function (s) {
+  var hit = 0;
+  HK.DATA.CAUSES.forEach(function (c) { if (c.test(s)) { hit++; } });
+  if (hit >= 2) { twoPlus++; }
+  if (hit === 3) { allThree++; }
+});
+
+document.getElementById("s6-tab-1").textContent = "하위 " + stats[0].lc + "/22곳 (" + stats[0].lp + "%) · 상위 " + stats[0].tc + "곳";
+document.getElementById("s6-tab-2").textContent = "하위 " + stats[1].lc + "/22곳 (" + stats[1].lp + "%) · 상위 " + stats[1].tc + "곳";
+document.getElementById("s6-tab-3").textContent = "하위 " + stats[2].lc + "/22곳 (" + stats[2].lp + "%) · 상위 " + stats[2].tc + "곳";
+document.getElementById("s6-overlap").innerHTML =
+  '<span>3개 모두 해당 ' + allThree + '곳</span><span>2개 이상 ' + twoPlus + ' / 22곳</span>';
+
+var S = { cause: 1 };
+
+function render() {
+  var st = stats[S.cause - 1];
+  document.querySelectorAll(".s6-cause").forEach(function (b) {
+    b.classList.toggle("is-on", Number(b.getAttribute("data-v")) === S.cause);
+  });
+  document.getElementById("s6-low-stat").textContent = st.lc + " / " + low22.length + "곳 (" + st.lp + "%)";
+  document.getElementById("s6-top-stat").textContent = st.tc + " / " + top22.length + "곳 (" + st.tp + "%)";
+  document.getElementById("s6-low-bar").style.transform = "scaleX(" + (st.lc / low22.length).toFixed(4) + ")";
+  document.getElementById("s6-top-bar").style.transform = "scaleX(" + (st.tc / top22.length).toFixed(4) + ")";
+  document.getElementById("s6-tbl-hd").textContent = st.c.short + " 대표 하위 점포 3곳 (예시)";
+
+  var html = "";
+  st.c.picks.forEach(function (code) {
+    var r = byCode[code];
+    html += '<tr>' +
+      '<td style="font-weight:700;">' + r.code + '</td>' +
+      '<td>' + r.tag + '</td>' +
+      '<td style="color:var(--k-low-txt); font-weight:700;">' + st.c.metric(r) + '</td>' +
+      '<td class="r">' + HK.fmt(r.rev) + '만</td>' +
+      '<td class="r" style="color:var(--k-low-txt); font-weight:700;">' + HK.fmt(r.net) + '만 원</td></tr>';
+  });
+  document.getElementById("s6-tbody").innerHTML = html;
+  document.getElementById("s6-advice").textContent = st.c.advice;
+}
+
+window.go = function (n) {
+  if (n >= 1 && n <= 3) { S.cause = n; render(); }
+};
+document.querySelectorAll(".s6-cause").forEach(function (b) {
+  b.addEventListener("click", function () { S.cause = Number(b.getAttribute("data-v")); render(); });
+});
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

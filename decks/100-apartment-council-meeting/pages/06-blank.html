@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>제2호 주차 차단기 교체</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s6-intro { padding: 14px 16px; }
+  .s6-intro-hd { font-size: 20px; font-weight: 700; color: var(--n-blue); margin-bottom: 6px; }
+  .s6-intro-p { font-size: 18px; color: var(--n-ink); line-height: 1.4; margin: 0; }
+
+  .s6-card { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .s6-vendor { font-size: 21px; font-weight: 700; color: var(--n-ink); margin-bottom: 4px; }
+  .s6-price { font-size: 38px; font-weight: 700; color: var(--n-blue); line-height: 1.15; margin-bottom: 10px; }
+  .s6-specs { display: flex; flex-direction: column; gap: 8px; }
+  .s6-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--n-tint);
+    border-radius: 4px;
+    font-size: 18px;
+  }
+  .s6-row strong { color: var(--n-ink); }
+
+  .s6-motion {
+    padding: 12px 14px;
+    background: var(--n-yes-bg);
+    border: 2px solid var(--n-blue);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-yes-ink);
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div id="hdr-slot"></div>
+  <main class="stage">
+    <div class="split-vote">
+      <section class="split-left">
+        <div class="sheet s6-intro">
+          <div class="s6-intro-hd">정문 2대 · 후문 2대 (총 4대) 통합 교체</div>
+          <p class="s6-intro-p">노후 RF 카드식 차단기의 잦은 오작동을 개선해 차량번호인식(LPR) 통합 장비로 교체합니다. 수선유지비 집행으로 별도 추가 부과는 없습니다.</p>
+        </div>
+
+        <div class="tab-row">
+          <button type="button" class="tab-btn bid-tab is-on" data-bid="A">A안 · 가람시큐어</button>
+          <button type="button" class="tab-btn bid-tab" data-bid="B">B안 · 한빛게이트</button>
+        </div>
+
+        <div class="sheet s6-card">
+          <div>
+            <div class="s6-vendor" id="bid-name">가람시큐어 (상정 원안)</div>
+            <div class="s6-price tnum" id="bid-price">2,880만 원</div>
+            <div class="s6-specs">
+              <div class="s6-row"><span>무상 보증 기간</span><strong id="bid-warr">무상보증 3년</strong></div>
+              <div class="s6-row"><span>야간 인식 성능</span><strong id="bid-night">야간 인식률 99.2%</strong></div>
+              <div class="s6-row"><span>공사 소요 · 세대 환산</span><strong class="tnum" id="bid-etc">공사 2일 · 47,100원</strong></div>
+            </div>
+          </div>
+          <div class="s6-motion">상정 원안: A안 가람시큐어(2,880만 원 · 보증 3년) 선정 및 계약 체결</div>
+        </div>
+      </section>
+
+      <section class="split-right">
+        <div class="sheet c-tally">
+          <div class="c-tally-mid">
+            <div class="q-wrap">
+              <div class="q-top">
+                <span id="v2-tally" class="tnum">찬성 0 · 반대 0 · 기권 0</span>
+                <span class="q-cut-lbl">가결 5표</span>
+              </div>
+              <div class="q-track">
+                <div class="q-bar-yes" id="bar-yes"></div>
+                <div class="q-bar-no" id="bar-no"></div>
+                <div class="q-ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="q-cut"></div>
+              </div>
+            </div>
+          </div>
+          <div class="stamp is-idle c-stamp" id="stamp-v2">표결 중</div>
+        </div>
+
+        <div class="sheet c-list">
+          <div class="c-list-hd">
+            <span>동대표 9명 기명 표결 (제2호)</span>
+            <span class="tnum" id="v2-el">재적 9 · 출석 9</span>
+          </div>
+          <div id="ballot-rows"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="ftr">
+    <div class="ftr-note">왼쪽 견적 비교 후 오른쪽 명단에서 대표별 찬성·반대·기권을 누르면 즉시 집계됩니다.</div>
+    <button type="button" class="btn-reset-sm" id="btn-reset">처음으로</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D100.renderHeader({
+  tag: "제2호 · 표결",
+  title: "정문·후문 차량번호인식 차단기 4대 교체를 표결합니다",
+  icon: "gate",
+  page: 6
+});
+
+var S = {
+  bid: PH.kept("v2bid", "A"),
+  votes: PH.kept("v2", null) || shGet("v2", {}),
+  att: shGet("att", { active: false, map: {} }),
+  lastStatus: "idle"
+};
+shSet("v2", S.votes);
+
+var rowsEl = document.getElementById("ballot-rows");
+var stampEl = document.getElementById("stamp-v2");
+var barYes = document.getElementById("bar-yes");
+var barNo = document.getElementById("bar-no");
+
+function buildRows() {
+  var html = "";
+  for (var i = 0; i < D100.DATA.reps.length; i++) {
+    var r = D100.DATA.reps[i];
+    html +=
+      '<div class="c-row" data-id="' + r.id + '">' +
+        '<div class="c-who">' +
+          '<span class="c-dong">' + r.dong + '</span>' +
+          '<span class="c-name">' + r.name + '</span>' +
+        '</div>' +
+        '<div class="c-btns">' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="yes">찬성</button>' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="no">반대</button>' +
+          '<button type="button" class="vbtn" data-id="' + r.id + '" data-v="abs">기권</button>' +
+        '</div>' +
+      '</div>';
+  }
+  rowsEl.innerHTML = html;
+}
+
+function render(animateStamp) {
+  var b = D100.DATA.bids[S.bid] || D100.DATA.bids.A;
+  document.getElementById("bid-name").textContent = b.name;
+  document.getElementById("bid-price").textContent = D100.fmt(b.price) + "만 원";
+  document.getElementById("bid-warr").textContent = b.warranty;
+  document.getElementById("bid-night").textContent = b.night;
+  document.getElementById("bid-etc").textContent = b.days + " · 세대당 " + b.perUnit;
+
+  var tabs = document.querySelectorAll(".bid-tab");
+  for (var k = 0; k < tabs.length; k++) {
+    tabs[k].className = "tab-btn bid-tab" + (tabs[k].dataset.bid === S.bid ? " is-on" : "");
+  }
+
+  var t = D100.tally(S.votes, S.att);
+  document.getElementById("v2-tally").textContent = "찬성 " + t.yes + " · 반대 " + t.no + " · 기권 " + t.abs;
+  document.getElementById("v2-el").textContent = "재적 9 · 출석 " + t.eligible;
+  barYes.style.transform = "scaleX(" + (t.yes / 9) + ")";
+  barNo.style.transform = "scaleX(" + (t.no / 9) + ")";
+
+  var hit = animateStamp && !PH.still() && (t.status === "pass" || t.status === "fail") && S.lastStatus !== t.status;
+  stampEl.className = "stamp c-stamp is-" + t.status + (hit ? " anim-hit" : "");
+  stampEl.textContent = t.stamp;
+  S.lastStatus = t.status;
+
+  for (var i = 0; i < D100.DATA.reps.length; i++) {
+    var r = D100.DATA.reps[i];
+    var row = rowsEl.querySelector('.c-row[data-id="' + r.id + '"]');
+    var att = D100.isAttending(S.att, r.id);
+    var v = att ? (S.votes[r.id] || "") : "";
+    row.className = "c-row" + (att ? "" : " is-absent");
+    var btns = row.querySelectorAll(".vbtn");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].disabled = !att;
+      btns[j].className = "vbtn" + (att && btns[j].dataset.v === v ? " is-on" : "");
+    }
+  }
+}
+
+document.querySelector(".tab-row").addEventListener("click", function (e) {
+  var btn = e.target.closest(".bid-tab");
+  if (!btn) { return; }
+  S.bid = btn.dataset.bid;
+  PH.keep("v2bid", S.bid);
+  render(false);
+});
+
+rowsEl.addEventListener("click", function (e) {
+  var btn = e.target.closest("button.vbtn");
+  if (!btn || btn.disabled) { return; }
+  var id = btn.dataset.id, v = btn.dataset.v;
+  if (S.votes[id] === v) { delete S.votes[id]; }
+  else { S.votes[id] = v; }
+  PH.keep("v2", S.votes);
+  shSet("v2", S.votes);
+  render(true);
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.bid = "A";
+  S.votes = {};
+  PH.keep("v2bid", null);
+  PH.keep("v2", null);
+  shSet("v2", {});
+  render(false);
+});
+
+PH.onShow(function () {
+  S.att = shGet("att", { active: false, map: {} });
+  render(false);
+});
+
+window.probe = function () {
+  var b = D100.DATA.bids[S.bid] || D100.DATA.bids.A;
+  var t = D100.tally(S.votes, S.att);
+  return "bid=" + S.bid + ";price=" + b.price + ";yes=" + t.yes + ";status=" + t.status;
+};
+
+window.zero = function () {
+  S.bid = "A";
+  S.votes = {};
+  S.att = { active: false, map: {} };
+  S.lastStatus = "idle";
+  PH.keep("v2bid", null);
+  PH.keep("v2", null);
+  shDel("v2");
+  shDel("att");
+  render(false);
+};
+
+buildRows();
+render(false);
+</script>
+</body>
+</html>

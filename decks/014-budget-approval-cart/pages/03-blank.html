@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>장바구니와 한도선</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #cart { left: 40px; top: 116px; width: 584px; height: 428px; display: flex; flex-direction: column; }
+  .chead { height: 32px; flex: 0 0 32px; display: flex; align-items: center; background: var(--c-shade); border-bottom: 1.5px solid var(--c-ink); font-weight: 500; }
+  .row { flex: 1; display: flex; align-items: center; position: relative; border-bottom: 1px solid var(--c-hair); }
+  .row:last-child { border-bottom: 0; }
+  .c-no { width: 40px; flex: none; text-align: center; }
+  .c-nm { width: 306px; flex: none; padding-left: 6px; white-space: nowrap; overflow: hidden; }
+  .c-won { width: 116px; flex: none; text-align: right; padding-right: 10px; white-space: nowrap; }
+  .c-act { width: 119px; flex: none; display: flex; justify-content: center; align-items: center; }
+  .row .btn { width: 112px; height: 34px; padding: 0; }
+  .strike { position: absolute; left: 40px; top: 19px; width: 410px; height: 6px; border-top: 2px solid var(--c-red); border-bottom: 2px solid var(--c-red); transform: scaleX(0); transform-origin: left center; pointer-events: none; }
+  .row.just .strike { transition: transform .26s ease-out; }
+  .row[data-why="cut"] .c-no, .row[data-why="cut"] .c-nm, .row[data-why="cut"] .c-won { color: var(--c-red); }
+  .row[data-why="dep"] .c-no, .row[data-why="dep"] .c-nm, .row[data-why="dep"] .c-won { color: var(--c-ink3); }
+  .row[data-why="cut"] .strike, .row[data-why="dep"] .strike { transform: scaleX(1); }
+
+  #capbox { position: absolute; left: 40px; top: 554px; width: 584px; height: 122px; }
+  #capbtns { display: flex; align-items: center; gap: 8px; height: 38px; }
+  #capm, #capp { width: 42px; padding: 0; text-align: center; }
+  #capline { margin-top: 8px; height: 30px; line-height: 30px; font-size: 20px; white-space: nowrap; }
+  #capline strong { font-weight: 700; }
+  #cdiff.red { font-weight: 700; }
+  #bar { position: relative; margin-top: 8px; height: 18px; border: 1.5px solid var(--c-ink); background: var(--c-paper); }
+  #fill, #overfill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: left center; }
+  #fill { background: var(--c-ink); }
+  #overfill { background: var(--c-red); }
+  #capmark { position: absolute; left: 0; top: -7px; width: 3px; height: 29px; background: var(--c-red); }
+
+  #slip { left: 648px; top: 116px; width: 592px; height: 560px; padding: 16px 18px; }
+  #slip h2 { font-size: 20px; font-weight: 700; height: 28px; line-height: 28px; }
+  #reset { position: absolute; right: 18px; top: 11px; }
+  #count { display: flex; align-items: center; height: 44px; padding-top: 4px; border-bottom: 1.5px solid var(--c-ink); margin-bottom: 8px; }
+  #dots { display: flex; align-items: center; gap: 6px; flex: none; }
+  .cc { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; line-height: 1; }
+  .cc[data-s="stop"] { background: var(--c-ink); color: #FFFFFF; }
+  .cc[data-s="left"] { background: var(--c-paper); color: var(--c-red); border: 2px solid var(--c-red); }
+  .cc[data-s="out"] { background: var(--c-paper); color: var(--c-ink3); border: 2px dashed var(--c-ink3); }
+  #counttxt { margin-left: 8px; font-size: 20px; white-space: nowrap; letter-spacing: -0.02em; }
+  #leftN { font-size: 24px; font-weight: 700; }
+
+  #loss { height: 388px; overflow: hidden; }
+  #none { color: var(--c-ink2); padding-top: 4px; }
+  .zrow { display: none; color: var(--c-red); }
+  .zrow.on { display: block; }
+  .zrow.on.just { animation: writeIn .28s ease-out backwards; }
+  @keyframes writeIn { from { opacity: 0; transform: translateY(6px); } }
+  .zrow .l1 { display: flex; justify-content: space-between; align-items: baseline; height: 24px; line-height: 24px; font-weight: 700; white-space: nowrap; }
+  .zrow[data-why="dep"] .l1 { font-weight: 400; }
+  .zrow .l2 { height: 24px; line-height: 24px; padding-left: 22px; white-space: nowrap; overflow: hidden; }
+  .zrow[data-why="dep"] .l2 { display: none; }
+
+  #slipfoot { position: absolute; left: 18px; right: 18px; bottom: 14px; height: 38px; display: flex; align-items: center; gap: 14px; }
+  #legend { display: flex; align-items: center; gap: 12px; color: var(--c-ink2); white-space: nowrap; }
+  .lg { display: inline-flex; align-items: center; gap: 5px; }
+  .cc.sm { width: 18px; height: 18px; display: inline-block; }
+</style>
+</head>
+<body>
+<header class="doc-head">
+  <span>(주)솥마루식품 품질관리팀 · 2027년도 이물 관리 예산 품의</span>
+  <span class="num">품질관리팀-2026-118</span>
+</header>
+<h1>한도를 부르시면, 빠지는 항목마다 잃는 것이 적힙니다</h1>
+
+<section id="cart" class="box">
+  <div class="chead">
+    <span class="c-no">번호</span>
+    <span class="c-nm">항목</span>
+    <span class="c-won">금액</span>
+    <span class="c-act">장바구니</span>
+  </div>
+</section>
+
+<section id="capbox">
+  <div id="capbtns">
+    <button type="button" id="cap12000" class="btn">원안 1억 2,000만</button>
+    <button type="button" id="cap10000" class="btn">1억</button>
+    <button type="button" id="cap9000" class="btn">9,000만</button>
+    <button type="button" id="cap8000" class="btn">8,000만</button>
+    <button type="button" id="capm" class="btn" aria-label="한도 100만 원 내리기">−</button>
+    <button type="button" id="capp" class="btn" aria-label="한도 100만 원 올리기">+</button>
+  </div>
+  <div id="capline">합계 <strong id="csum" class="num"></strong> · 한도 <strong id="ccap" class="num"></strong> · <span id="cdiff" class="num"></span></div>
+  <div id="bar">
+    <div id="fill"></div>
+    <div id="overfill"></div>
+    <div id="capmark"></div>
+  </div>
+</section>
+
+<section id="slip" class="box">
+  <h2>붙임(안) 빠지는 항목과 잃는 것</h2>
+  <button type="button" id="reset" class="btn">원안으로</button>
+  <div id="count">
+    <div id="dots"></div>
+    <span id="counttxt">2026년 클레임 7건 중 남는 원인 <strong id="leftN" class="num">2</strong>건</span>
+  </div>
+  <div id="loss">
+    <p id="none">빠지는 항목이 없습니다(원안). 항목을 빼면 잃는 것이 여기에 붉은 글씨로 적힙니다.</p>
+  </div>
+  <div id="slipfoot">
+    <button type="button" id="to4" class="btn go" data-next>이 조합으로 품의서 쓰기</button>
+    <div id="legend">
+      <span class="lg"><i class="cc sm" data-s="stop"></i>막음</span>
+      <span class="lg"><i class="cc sm" data-s="left"></i>남음</span>
+      <span class="lg"><i class="cc sm" data-s="out"></i>예산 밖</span>
+    </div>
+  </div>
+</section>
+
+<footer class="doc-foot">
+  <span>품질관리팀 서식 제7호(예산 품의)</span>
+  <span>- 3 -</span>
+  <span>210㎜×297㎜</span>
+</footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var cartEl = document.getElementById("cart");
+var dotsEl = document.getElementById("dots");
+var lossEl = document.getElementById("loss");
+
+D14.ITEMS.forEach(function (it) {
+  var r = document.createElement("div");
+  r.className = "row";
+  r.id = "r" + it.no;
+  r.innerHTML =
+    '<span class="c-no num">' + it.no + '</span>' +
+    '<span class="c-nm">' + (it.dep ? "└ " : "") + it.name + '</span>' +
+    '<span class="c-won num">' + D14.won(it.man) + '</span>' +
+    '<span class="c-act"><button type="button" id="t' + it.no + '" class="btn"></button></span>' +
+    '<i class="strike"></i>';
+  cartEl.appendChild(r);
+
+  var z = document.createElement("div");
+  z.className = "zrow";
+  z.id = "z" + it.no;
+  z.innerHTML = '<div class="l1"><span class="zn"></span><span class="zw num"></span></div><div class="l2"></div>';
+  lossEl.appendChild(z);
+});
+
+D14.CLAIMS.forEach(function (cl) {
+  var d = document.createElement("span");
+  d.className = "cc num";
+  d.id = "c" + cl.no;
+  d.textContent = String(cl.no);
+  dotsEl.appendChild(d);
+});
+
+var S = { w: D14.FULL, cap: D14.CAPMAX, just: 0 };
+
+function loadKept() {
+  var d = D14.clean(PH.kept("st", null));
+  S.w = d ? d.w : D14.FULL;
+  S.cap = d ? d.cap : D14.CAPMAX;
+  S.just = 0;
+}
+
+function save() {
+  var v = { v: 1, w: S.w, cap: S.cap };
+  PH.keep("st", v);
+  D14.shSet("cart", v);
+}
+
+function render() {
+  var c = D14.calc(S.w, S.cap);
+  document.documentElement.setAttribute("data-fit", c.fit ? "1" : "0");
+
+  D14.ITEMS.forEach(function (it) {
+    var why = D14.why(it.no, c);
+    var r = document.getElementById("r" + it.no);
+    var t = document.getElementById("t" + it.no);
+    var isJ = S.just > 0 && (it.no === S.just || it.dep === S.just);
+    r.setAttribute("data-why", why);
+    r.className = isJ ? "row just" : "row";
+    if (why === "") {
+      t.textContent = "빼기";
+      t.disabled = false;
+      t.setAttribute("aria-pressed", "false");
+    } else if (why === "cut") {
+      t.textContent = "다시 담기";
+      t.disabled = false;
+      t.setAttribute("aria-pressed", "true");
+    } else {
+      t.textContent = "함께 빠짐";
+      t.disabled = true;
+      t.setAttribute("aria-pressed", "false");
+    }
+
+    var z = document.getElementById("z" + it.no);
+    z.setAttribute("data-why", why);
+    if (why === "") {
+      z.className = "zrow";
+    } else {
+      z.className = isJ ? "zrow on just" : "zrow on";
+      var zn = z.querySelector(".zn");
+      var zw = z.querySelector(".zw");
+      var l2 = z.querySelector(".l2");
+      zn.textContent = why === "dep" ? (it.no + ". " + it.name + " · 함께 빠짐") : (it.no + ". " + it.name);
+      zw.textContent = "−" + D14.won(it.man);
+      l2.textContent = why === "cut" ? D14.lose(it.no, c) : "";
+    }
+  });
+
+  [12000, 10000, 9000, 8000].forEach(function (v) {
+    document.getElementById("cap" + v).setAttribute("aria-pressed", S.cap === v ? "true" : "false");
+  });
+  document.getElementById("capm").disabled = S.cap <= D14.CAPMIN;
+  document.getElementById("capp").disabled = S.cap >= D14.CAPMAX;
+  document.getElementById("reset").disabled = (S.w === D14.FULL && S.cap === D14.CAPMAX);
+
+  document.getElementById("csum").textContent = D14.won(c.sum);
+  document.getElementById("ccap").textContent = D14.won(c.cap);
+  var cdiff = document.getElementById("cdiff");
+  if (c.over > 0) {
+    cdiff.textContent = D14.won(c.over) + " 넘음";
+    cdiff.className = "num red";
+  } else if (c.room === 0) {
+    cdiff.textContent = "한도에 꼭 맞음";
+    cdiff.className = "num";
+  } else {
+    cdiff.textContent = "여유 " + D14.won(c.room);
+    cdiff.className = "num";
+  }
+
+  var fillRatio = Math.min(c.sum, c.cap) / D14.TOTAL;
+  var capPct = (c.cap / D14.TOTAL) * 100;
+  var overRatio = c.over / D14.TOTAL;
+  document.getElementById("fill").style.transform = "scaleX(" + fillRatio + ")";
+  document.getElementById("overfill").style.transform = "translateX(" + capPct + "%) scaleX(" + overRatio + ")";
+  document.getElementById("capmark").style.transform = "translateX(" + Math.round((c.cap / D14.TOTAL) * 581 - 1) + "px)";
+
+  D14.CLAIMS.forEach(function (cl) {
+    var dot = document.getElementById("c" + cl.no);
+    var st = cl.by === 0 ? "out" : (c.left.indexOf(cl.no) === -1 ? "stop" : "left");
+    dot.setAttribute("data-s", st);
+  });
+  document.getElementById("leftN").textContent = String(c.left.length);
+  document.getElementById("none").hidden = c.out.length > 0;
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target && e.target.closest ? e.target.closest("button") : null;
+  if (!b || b.disabled) { return; }
+  var id = b.id || "";
+  var m = /^t([1-9])$/.exec(id);
+  if (m) {
+    var idx = Number(m[1]) - 1;
+    var ch = S.w.charAt(idx) === "1" ? "0" : "1";
+    S.w = S.w.slice(0, idx) + ch + S.w.slice(idx + 1);
+    S.just = idx + 1;
+    save();
+    render();
+    b.blur();
+    return;
+  }
+  m = /^cap(\d+)$/.exec(id);
+  if (m) {
+    S.cap = Number(m[1]);
+    S.just = 0;
+    save();
+    render();
+    b.blur();
+    return;
+  }
+  if (id === "capm") {
+    S.cap = Math.max(D14.CAPMIN, S.cap - D14.CAPSTEP);
+    S.just = 0;
+    save();
+    render();
+    b.blur();
+    return;
+  }
+  if (id === "capp") {
+    S.cap = Math.min(D14.CAPMAX, S.cap + D14.CAPSTEP);
+    S.just = 0;
+    save();
+    render();
+    b.blur();
+    return;
+  }
+  if (id === "reset") {
+    S.w = D14.FULL;
+    S.cap = D14.CAPMAX;
+    S.just = 0;
+    PH.keep("st", null);
+    D14.shSet("cart", { v: 1, w: S.w, cap: S.cap });
+    render();
+    b.blur();
+  }
+});
+
+D14.probe = function () {
+  var c = D14.calc(S.w, S.cap);
+  return D14.key(c) + ";lines=" + document.querySelectorAll("#loss .zrow.on").length;
+};
+
+D14.go = function (spec) {
+  var o = D14.spec(spec);
+  if (o.w && D14.okW(o.w)) { S.w = o.w; }
+  if (o.cap && D14.okCap(Number(o.cap))) { S.cap = Number(o.cap); }
+  S.just = 0;
+  render();
+  return D14.probe();
+};
+
+D14.again = function () {
+  loadKept();
+  render();
+  return D14.probe();
+};
+
+D14.zero = function () {
+  S.w = D14.FULL;
+  S.cap = D14.CAPMAX;
+  S.just = 0;
+  PH.keep("st", null);
+  D14.shSet("cart", { v: 1, w: S.w, cap: S.cap });
+  render();
+  return D14.probe();
+};
+
+D14.fit = function () {
+  var sels = "h1, .doc-head span, .chead > span, .row .c-nm, .row .c-won, .row .btn, #capbtns .btn, #capline, #counttxt, #loss .zrow.on .l1, #loss .zrow.on .l2, #to4, #legend";
+  var ov = [].filter.call(document.querySelectorAll(sels), function (e) {
+    return e.getClientRects().length > 0 && e.scrollWidth > e.clientWidth + 1;
+  }).length;
+  var onRows = document.querySelectorAll("#loss .zrow.on");
+  var gap = "-";
+  if (onRows.length > 0) {
+    var last = onRows[onRows.length - 1];
+    gap = Math.round(document.getElementById("slipfoot").getBoundingClientRect().top - last.getBoundingClientRect().bottom);
+  }
+  return ov + "/" + gap;
+};
+
+loadKept();
+D14.shSet("cart", { v: 1, w: S.w, cap: S.cap });
+render();
+PH.onShow(function () { S.just = 0; render(); });
+if (document.documentElement.getAttribute("data-start")) {
+  D14.go(document.documentElement.getAttribute("data-start"));
+}
+</script>
+</body>
+</html>

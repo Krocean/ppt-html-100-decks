@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>조 편성: 열네 명을 네 조로</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .topbar {
+    position: absolute;
+    left: 36px;
+    top: 22px;
+    width: 1208px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .top-pill {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--w-surface2);
+  }
+
+  .ctrl-bar {
+    position: absolute;
+    left: 36px;
+    top: 82px;
+    width: 1208px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ctrl-guide {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--w-ink2);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .ctrl-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  #shuffle-status {
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--w-ink);
+    padding: 0 12px;
+    border-radius: 4px;
+    background: var(--w-surface);
+    border: 1.5px solid var(--w-line);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #shuffle-status.is-done {
+    color: var(--w-ok);
+    border-color: var(--w-ok);
+    background: var(--w-ok-soft);
+  }
+  #reshuffle-btn, #reset-btn {
+    height: 46px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #reshuffle-btn {
+    min-width: 214px;
+    padding: 0 16px;
+  }
+  #reset-btn {
+    padding: 0 14px;
+  }
+
+  #team-board {
+    position: absolute;
+    left: 36px;
+    top: 152px;
+    width: 1208px;
+    height: 480px;
+  }
+  .team-cols {
+    display: grid;
+    grid-template-columns: repeat(4, 290px);
+    column-gap: 16px;
+    height: 480px;
+  }
+  .team-col {
+    width: 290px;
+    height: 480px;
+    background: var(--w-surface);
+    border: 1.5px solid var(--w-line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .team-head {
+    height: 60px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom-width: 1.5px;
+    border-bottom-style: solid;
+  }
+  .team-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--w-ink);
+  }
+  .team-size {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  #tag-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1208px;
+    height: 480px;
+    pointer-events: none;
+  }
+  .person-tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 258px;
+    height: 84px;
+    padding: 12px 16px;
+    border-radius: 4px;
+    border-width: 1.5px;
+    border-style: solid;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    pointer-events: auto;
+    transition: transform 360ms cubic-bezier(.2, .8, .2, 1), background-color 140ms ease, border-color 140ms ease;
+  }
+  .person-tag.is-dept {
+    border-color: var(--w-ink);
+    box-shadow: inset 0 0 0 1.5px var(--w-ink);
+  }
+  .person-tag.is-dim {
+    background: var(--w-bg);
+    border-color: var(--w-line);
+  }
+  .p-name {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--w-ink);
+  }
+  .p-dept {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--w-ink2);
+    line-height: 1.2;
+  }
+
+  .botbar {
+    position: absolute;
+    left: 36px;
+    top: 648px;
+    width: 1208px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #dept-hint {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-ink2);
+  }
+  #next-btn {
+    height: 46px;
+    padding: 0 20px;
+  }
+</style>
+</head>
+<body>
+<div class="w-stage">
+  <header class="topbar">
+    <h1>사서 열네 명이 네 조로 나뉩니다. 다시 섞기는 한 번까지</h1>
+    <span class="top-pill is-meta">2 / 5 · 조 편성 (10분)</span>
+  </header>
+
+  <div class="ctrl-bar">
+    <div class="ctrl-guide">자기 조 색을 확인하고 앉으세요. 이름표를 누르면 같은 팀을 표시합니다.</div>
+    <div class="ctrl-right">
+      <span id="shuffle-status">처음 편성 · 다시 섞기 1회 남음</span>
+      <button type="button" id="reshuffle-btn" class="w-btn-primary">다시 섞기 (1회 남음)</button>
+      <button type="button" id="reset-btn">처음으로</button>
+    </div>
+  </div>
+
+  <main id="team-board">
+    <div class="team-cols">
+      <div class="team-col" data-g="g1">
+        <div class="team-head w-g1">
+          <span class="team-title">가조 · 노랑</span>
+          <span class="team-size w-g1-ink w-num">4명</span>
+        </div>
+      </div>
+      <div class="team-col" data-g="g2">
+        <div class="team-head w-g2">
+          <span class="team-title">나조 · 연두</span>
+          <span class="team-size w-g2-ink w-num">4명</span>
+        </div>
+      </div>
+      <div class="team-col" data-g="g3">
+        <div class="team-head w-g3">
+          <span class="team-title">다조 · 하늘</span>
+          <span class="team-size w-g3-ink w-num">3명</span>
+        </div>
+      </div>
+      <div class="team-col" data-g="g4">
+        <div class="team-head w-g4">
+          <span class="team-title">라조 · 살구</span>
+          <span class="team-size w-g4-ink w-num">3명</span>
+        </div>
+      </div>
+    </div>
+    <div id="tag-layer"></div>
+  </main>
+
+  <footer class="botbar">
+    <div id="dept-hint">같은 팀이 한 조에 몰렸는지 이름표를 눌러 확인할 수 있습니다.</div>
+    <button type="button" id="next-btn" class="w-btn-primary" data-next>3장 혼자 쓰기 5분으로 →</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var BASE_SEED = 20261211;
+var S = (function init() {
+  var kept = PH.kept("teams", null);
+  var seed = (kept && typeof kept.seed === "number") ? kept.seed : BASE_SEED;
+  var reshuffles = (kept && kept.reshuffles === 1) ? 1 : 0;
+  return { seed: seed, reshuffles: reshuffles, focusDept: "" };
+}());
+
+var tagLayer = document.getElementById("tag-layer");
+var statusEl = document.getElementById("shuffle-status");
+var reshuffleBtn = document.getElementById("reshuffle-btn");
+var resetBtn = document.getElementById("reset-btn");
+var deptHint = document.getElementById("dept-hint");
+
+var tagEls = {};
+(function buildTags() {
+  W65.DATA.PEOPLE.forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "person-tag";
+    b.setAttribute("data-pid", p.id);
+    b.setAttribute("data-dept", p.dept);
+
+    var nm = document.createElement("span");
+    nm.className = "p-name";
+    nm.textContent = p.name;
+
+    var dp = document.createElement("span");
+    dp.className = "p-dept";
+    dp.textContent = p.dept + " · " + p.yr;
+
+    b.appendChild(nm);
+    b.appendChild(dp);
+    tagLayer.appendChild(b);
+    tagEls[p.id] = b;
+  });
+}());
+
+function currentGroups() {
+  return W65.shufflePeople(S.seed);
+}
+
+function render() {
+  var groups = currentGroups();
+  var gIds = ["g1", "g2", "g3", "g4"];
+  var col, row, gid, list, p, el, x, y, matchDept, hasFocus;
+  hasFocus = !!S.focusDept;
+
+  for (col = 0; col < gIds.length; col++) {
+    gid = gIds[col];
+    list = groups[gid];
+    for (row = 0; row < list.length; row++) {
+      p = list[row];
+      el = tagEls[p.id];
+      x = col * 306 + 16;
+      y = 74 + row * 98;
+      matchDept = hasFocus && p.dept === S.focusDept;
+
+      el.className = "person-tag w-" + gid + (matchDept ? " is-dept" : "") + (hasFocus && !matchDept ? " is-dim" : "");
+      el.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+    }
+  }
+
+  var locked = S.reshuffles >= 1;
+  reshuffleBtn.disabled = locked;
+  reshuffleBtn.textContent = locked ? "다시 섞기 완료 (0회 남음)" : "다시 섞기 (1회 남음)";
+  statusEl.textContent = locked ? "최종 편성 확정 · 다시 섞기 완료" : "처음 편성 · 다시 섞기 1회 남음";
+  statusEl.classList.toggle("is-done", locked);
+
+  if (hasFocus) {
+    var cnt = W65.DATA.PEOPLE.filter(function (item) { return item.dept === S.focusDept; }).length;
+    deptHint.textContent = S.focusDept + " " + cnt + "명 표시 중 (이름표를 다시 누르면 해제)";
+  } else {
+    deptHint.textContent = "같은 팀이 한 조에 몰렸는지 이름표를 눌러 확인할 수 있습니다.";
+  }
+}
+
+reshuffleBtn.addEventListener("click", function () {
+  if (S.reshuffles >= 1) { return; }
+  S.seed = BASE_SEED + 1;
+  S.reshuffles = 1;
+  PH.keep("teams", { seed: S.seed, reshuffles: S.reshuffles });
+  W65.shSet("teams", { seed: S.seed, reshuffles: S.reshuffles });
+  render();
+});
+
+resetBtn.addEventListener("click", function () {
+  S.seed = BASE_SEED;
+  S.reshuffles = 0;
+  S.focusDept = "";
+  PH.keep("teams", null);
+  W65.shDel("teams");
+  render();
+});
+
+tagLayer.addEventListener("click", function (e) {
+  var b = e.target.closest(".person-tag");
+  if (!b) { return; }
+  var d = b.getAttribute("data-dept");
+  S.focusDept = (S.focusDept === d) ? "" : d;
+  render();
+});
+
+PH.onShow(render);
+
+W65.orderKey = function () {
+  var g = currentGroups();
+  return ["g1", "g2", "g3", "g4"].map(function (k) {
+    return g[k].map(function (p) { return p.id; }).join(",");
+  }).join("|");
+};
+
+W65.probe = function () {
+  var g = currentGroups();
+  var sizes = ["g1", "g2", "g3", "g4"].map(function (k) { return g[k].length; }).join(",");
+  var seen = {};
+  ["g1", "g2", "g3", "g4"].forEach(function (k) {
+    g[k].forEach(function (p) { seen[p.id] = 1; });
+  });
+  return "sizes=" + sizes + ";uniq=" + Object.keys(seen).length + ";reshuffles=" + S.reshuffles + ";dis=" + reshuffleBtn.disabled;
+};
+
+W65.zero = function () {
+  S.seed = BASE_SEED;
+  S.reshuffles = 0;
+  S.focusDept = "";
+  PH.keep("teams", null);
+  W65.shDel("teams");
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

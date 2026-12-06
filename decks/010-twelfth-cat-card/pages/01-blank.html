@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>빈 칸</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .grid-card {
+    position: absolute;
+  }
+
+  .card-empty {
+    background-color: var(--c-paper);
+    background-image: none;
+    border: 3px dashed var(--c-ink);
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .card-empty .q-mark {
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 54px;
+    color: var(--c-ink);
+  }
+
+  .card-empty .q-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+    color: var(--c-ink);
+  }
+
+  #info {
+    position: absolute;
+    left: 898px;
+    top: 156px;
+    width: 326px;
+    height: 390px;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #infoArt {
+    width: 132px;
+    height: 132px;
+    flex: 0 0 132px;
+  }
+
+  #infoName {
+    margin-top: 6px;
+    width: 100%;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 30px;
+    color: var(--c-ink);
+    white-space: nowrap;
+  }
+
+  #infoMeta {
+    margin-top: 6px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 23px;
+    color: var(--c-ink);
+  }
+
+  #infoMeta .meta-row {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px dashed var(--c-ink-soft);
+    padding-bottom: 1px;
+  }
+
+  #infoMeta .meta-k {
+    font-weight: 500;
+    color: var(--c-ink-soft);
+  }
+
+  #infoDesc {
+    margin-top: 6px;
+    width: 100%;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 25px;
+    color: var(--c-ink);
+  }
+
+  .grid-note {
+    position: absolute;
+    left: 56px;
+    top: 540px;
+    width: 814px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 30px;
+    color: var(--c-cream);
+  }
+</style>
+</head>
+<body>
+<main id="s1">
+  <h1 class="hd" data-box>이 보드게임에는 아직 카드 한 장이 비어 있습니다</h1>
+  <p class="sub" data-box>「골목 고양이 지도」 · 담벼락 공방 · 체험회 2027년 5월 13일</p>
+
+  <div id="grid"></div>
+
+  <section id="info" class="paper" data-box aria-live="polite">
+    <div id="infoArt" class="art-box"></div>
+    <h2 id="infoName">열두 번째 고양이</h2>
+    <div id="infoMeta"></div>
+    <p id="infoDesc"></p>
+  </section>
+
+  <div class="grid-note" data-box>
+    <p>열두 장이어야 네 명이 석 장씩 받습니다.</p>
+    <p>지금은 열한 장. 마지막 한 장은 오늘 이 방에서 정합니다.</p>
+  </div>
+
+  <p class="foot" data-box>이 덱의 게임과 사람, 가게, 숫자와 날짜는 지어낸 예시입니다.</p>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script src="cats.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { sel: "c12" };
+
+CAT.state = function () {
+  return "sel=" + S.sel;
+};
+
+var gridEl = document.getElementById("grid");
+var infoEl = document.getElementById("info");
+var infoArtEl = document.getElementById("infoArt");
+var infoNameEl = document.getElementById("infoName");
+var infoMetaEl = document.getElementById("infoMeta");
+var infoDescEl = document.getElementById("infoDesc");
+
+var cardEls = {};
+(function buildGrid() {
+  var i, c, btn, x, y, num;
+  for (i = 0; i < CAT.CATS.length; i++) {
+    c = CAT.CATS[i];
+    num = (i + 1 < 10 ? "0" : "") + (i + 1);
+    x = 56 + (i % 6) * 138;
+    y = 156 + Math.floor(i / 6) * 188;
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "k" + num;
+    btn.className = "card card-mini grid-card";
+    btn.setAttribute("data-box", "");
+    btn.setAttribute("data-id", c.id);
+    btn.style.left = x + "px";
+    btn.style.top = y + "px";
+    btn.innerHTML = CAT.card("mini", c);
+    gridEl.appendChild(btn);
+    cardEls[c.id] = btn;
+  }
+  btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "k12";
+  btn.className = "card card-mini card-empty grid-card";
+  btn.setAttribute("data-box", "");
+  btn.setAttribute("data-id", "c12");
+  btn.style.left = (56 + 5 * 138) + "px";
+  btn.style.top = (156 + 188) + "px";
+  btn.innerHTML = '<span class="sel-tape" aria-hidden="true"></span>' +
+    '<span class="q-mark">?</span><span class="q-lbl">빈 칸</span>';
+  gridEl.appendChild(btn);
+  cardEls.c12 = btn;
+}());
+
+function metaRow(k, v) {
+  return '<div class="meta-row"><span class="meta-k">' + k + "</span><span>" + v + "</span></div>";
+}
+
+function render() {
+  var id;
+  for (id in cardEls) {
+    if (cardEls.hasOwnProperty(id)) {
+      var on = (id === S.sel);
+      cardEls[id].classList.toggle("is-sel", on);
+      cardEls[id].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  if (S.sel === "c12") {
+    infoArtEl.innerHTML = CAT.art.base();
+    infoNameEl.textContent = "열두 번째 고양이";
+    infoMetaEl.innerHTML =
+      metaRow("무늬", "?") +
+      metaRow("버릇", "?") +
+      metaRow("재주", "?") +
+      metaRow("걸음", "2");
+    infoDescEl.textContent = "오늘 이 방에서 손을 들어 정합니다. 마지막 장에서 만듭니다.";
+  } else {
+    var c = CAT.CAT_MAP[S.sel];
+    var tal = c.talent ? CAT.talentByKey(c.talent).name : "없음";
+    infoArtEl.innerHTML = CAT.art.cat({ pKey: c.pattern, hKey: "", tKey: c.talent });
+    infoNameEl.textContent = c.name;
+    infoMetaEl.innerHTML =
+      metaRow("무늬", c.patternName) +
+      metaRow("걸음", String(c.steps)) +
+      metaRow("재주", tal);
+    infoDescEl.textContent = c.intro;
+  }
+}
+
+gridEl.addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest("button[data-id]") : null;
+  if (!btn) { return; }
+  S.sel = btn.getAttribute("data-id");
+  render();
+});
+
+CAT.fit = function () {
+  var saved = S.sel, over = 0, i, c, el, topEl, botEl;
+  for (i = 0; i < CAT.CATS.length; i++) {
+    c = CAT.CATS[i];
+    S.sel = c.id;
+    render();
+    if (infoNameEl.scrollWidth > infoNameEl.clientWidth + 1) { over++; }
+    if (infoEl.scrollHeight > infoEl.clientHeight + 1 || infoEl.scrollWidth > infoEl.clientWidth + 1) { over++; }
+    el = cardEls[c.id];
+    topEl = el.querySelector(".mc-top");
+    botEl = el.querySelector(".mc-bot");
+    if (topEl && topEl.scrollWidth > topEl.clientWidth + 1) { over++; }
+    if (botEl && botEl.scrollWidth > botEl.clientWidth + 1) { over++; }
+    if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) { over++; }
+  }
+  S.sel = "c12";
+  render();
+  if (infoNameEl.scrollWidth > infoNameEl.clientWidth + 1) { over++; }
+  if (infoEl.scrollHeight > infoEl.clientHeight + 1 || infoEl.scrollWidth > infoEl.clientWidth + 1) { over++; }
+  if (cardEls.c12.scrollHeight > cardEls.c12.clientHeight + 1 || cardEls.c12.scrollWidth > cardEls.c12.clientWidth + 1) { over++; }
+  S.sel = saved;
+  render();
+  return "cats=11;over=" + over;
+};
+
+render();
+PH.onShow(render);
+CAT.bootStart();
+</script>
+</body>
+</html>

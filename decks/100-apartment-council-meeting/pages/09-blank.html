@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>방청 입주민 발언</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s9-grid { display: flex; gap: 20px; height: 564px; }
+  .s9-left { width: 504px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+  .s9-lhd {
+    height: 42px;
+    padding: 0 14px;
+    background: var(--n-blue);
+    color: #FFFFFF;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .sp-card {
+    height: 120px;
+    padding: 12px 14px;
+    background: var(--n-sheet);
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+  }
+  .sp-card:hover { background: var(--n-tint); }
+  .sp-card.is-cur { background: var(--n-yes-bg); border-color: var(--n-blue); }
+  .sp-no {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--n-blue);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sp-card.is-done .sp-no { background: var(--n-teal); }
+  .sp-info { flex: 1; min-width: 0; }
+  .sp-who { font-size: 20px; font-weight: 700; color: var(--n-ink); margin-bottom: 4px; }
+  .sp-topic { font-size: 18px; color: var(--n-ink2); line-height: 1.3; }
+
+  .s9-right {
+    flex: 1;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s9-cur-who { font-size: 24px; font-weight: 700; color: var(--n-blue); margin-bottom: 4px; }
+  .s9-cur-topic { font-size: 19px; font-weight: 600; color: var(--n-ink); }
+
+  .tm-box {
+    padding: 18px 22px;
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    background: var(--n-tint);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .tm-box[data-phase="warn"] { background: var(--n-warn-bg); border-color: var(--n-warn); }
+  .tm-box[data-phase="over"] { background: var(--n-red-bg); border-color: var(--n-red); }
+
+  .tm-clock {
+    font-size: 88px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--n-ink);
+  }
+  .tm-box[data-phase="warn"] .tm-clock { color: var(--n-warn-ink); }
+  .tm-box[data-phase="over"] .tm-clock { color: var(--n-red-ink); }
+
+  .tm-track {
+    width: 100%;
+    height: 20px;
+    background: var(--n-sheet);
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .tm-bar {
+    width: 100%;
+    height: 100%;
+    background: var(--n-blue);
+    transform-origin: left center;
+    transform: scaleX(1);
+  }
+  .tm-box[data-phase="warn"] .tm-bar { background: var(--n-warn); }
+  .tm-box[data-phase="over"] .tm-bar { background: var(--n-red); }
+
+  .s9-ctrls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tm-btn {
+    height: 54px;
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    background: var(--n-sheet);
+    color: var(--n-ink);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .tm-btn:hover:not(:disabled) { background: var(--n-tint); }
+  .tm-btn-pri { background: var(--n-blue); color: #FFFFFF; border-color: var(--n-blue); }
+  .tm-btn-done { background: var(--n-teal); color: #FFFFFF; border-color: var(--n-teal); }
+  .tm-btn:disabled { background: var(--n-dis-bg); color: var(--n-dis-ink); border-color: #CBD5E1; }
+
+  .s9-note-row {
+    padding: 14px 16px;
+    background: var(--n-tint);
+    border: 1.5px solid var(--n-line);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .btn-note {
+    height: 46px;
+    padding: 0 18px;
+    border: 2px solid var(--n-line-b);
+    border-radius: 4px;
+    background: var(--n-sheet);
+    color: var(--n-ink);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .btn-note.is-on { background: var(--n-teal); color: #FFFFFF; border-color: var(--n-teal); }
+  .s9-note-desc { font-size: 18px; color: var(--n-ink2); }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div id="hdr-slot"></div>
+  <main class="stage">
+    <div class="s9-grid">
+      <section class="s9-left">
+        <div class="s9-lhd">
+          <span>방청 발언 신청 순서 (총 4명)</span>
+          <span class="tnum" id="sp-done-hdr">완료 <b id="sp-done-cnt">0</b> / 4</span>
+        </div>
+        <div id="sp-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </section>
+
+      <section class="sheet s9-right">
+        <div>
+          <div class="s9-cur-who" id="sp-cur-who">1번 · 103동 802호 김현숙 님</div>
+          <div class="s9-cur-topic" id="sp-cur-topic"></div>
+        </div>
+
+        <div class="tm-box" id="tm-box" data-phase="normal">
+          <span class="badge badge-yes" id="tm-phase">발언 진행</span>
+          <div class="tm-clock tnum" id="tm-clock">03:00</div>
+          <div class="tm-track"><div class="tm-bar" id="tm-bar"></div></div>
+        </div>
+
+        <div class="s9-ctrls">
+          <button type="button" class="tm-btn tm-btn-pri" id="btn-tm-toggle">발언 시작</button>
+          <button type="button" class="tm-btn" id="btn-tm-plus">+1분 연장</button>
+          <button type="button" class="tm-btn" id="btn-tm-reset">3분 초기화</button>
+          <button type="button" class="tm-btn tm-btn-done" id="btn-sp-done">발언 완료</button>
+        </div>
+
+        <div class="s9-note-row">
+          <button type="button" class="btn-note" id="btn-sp-note">회의록 요지 채택</button>
+          <div class="s9-note-desc">완료된 발언 건수는 10장 공고문에 자동 표기됩니다.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="ftr">
+    <div class="ftr-note">예시 규약: 방청 입주민 1인당 3분 발언을 보장하며, 다른 장으로 넘어가면 타이머가 자동 일시정지됩니다.</div>
+    <button type="button" class="btn-reset-sm" id="btn-reset">처음으로</button>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D100.renderHeader({
+  tag: "9장 · 방청",
+  title: "방청 입주민 네 분께 각 3분씩 발언 시간을 드립니다",
+  icon: "mic",
+  page: 9
+});
+
+var keptSp = PH.kept("speakers", null) || shGet("speakers", null) || { done: [], noted: [] };
+var S = {
+  cur: PH.kept("curSp", "sp1"),
+  leftMs: 180000,
+  totalMs: 180000,
+  running: false,
+  done: Array.isArray(keptSp.done) ? keptSp.done.slice() : [],
+  noted: Array.isArray(keptSp.noted) ? keptSp.noted.slice() : []
+};
+shSet("speakers", { done: S.done, noted: S.noted });
+
+function getSpeaker(id) {
+  for (var i = 0; i < D100.DATA.speakers.length; i++) {
+    if (D100.DATA.speakers[i].id === id) { return D100.DATA.speakers[i]; }
+  }
+  return D100.DATA.speakers[0];
+}
+
+function getPhase() {
+  var sec = Math.ceil(S.leftMs / 1000);
+  if (sec <= 0) { return "over"; }
+  if (sec <= 30) { return "warn"; }
+  return "normal";
+}
+
+function fmtClock(ms) {
+  var sec = Math.ceil(ms / 1000);
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+}
+
+function saveSpeakers() {
+  var obj = { done: S.done, noted: S.noted };
+  PH.keep("speakers", obj);
+  PH.keep("curSp", S.cur);
+  shSet("speakers", obj);
+}
+
+function render() {
+  var sp = getSpeaker(S.cur);
+  var phase = getPhase();
+
+  document.getElementById("sp-done-hdr").innerHTML =
+    S.done.length === 4 ? '완료 <b id="sp-done-cnt">4</b> / 4 · 종료' : '완료 <b id="sp-done-cnt">' + S.done.length + '</b> / 4';
+
+  var html = "";
+  for (var i = 0; i < D100.DATA.speakers.length; i++) {
+    var it = D100.DATA.speakers[i];
+    var isCur = it.id === S.cur;
+    var isDone = S.done.indexOf(it.id) >= 0;
+    var bCls = isDone ? "badge-teal" : isCur ? "badge-yes" : "badge-idle";
+    var bTxt = isDone ? "완료" : isCur ? ((S.running || S.leftMs < S.totalMs) ? "발언 중" : "순서") : "대기";
+    html +=
+      '<button type="button" class="sp-card' + (isCur ? ' is-cur' : '') + (isDone ? ' is-done' : '') + '" data-id="' + it.id + '">' +
+        '<div class="sp-no tnum">' + it.no + '</div>' +
+        '<div class="sp-info">' +
+          '<div class="sp-who">' + it.unit + ' ' + it.name + ' 님</div>' +
+          '<div class="sp-topic">' + it.topic + '</div>' +
+        '</div>' +
+        '<span class="badge ' + bCls + '">' + bTxt + '</span>' +
+      '</button>';
+  }
+  document.getElementById("sp-list").innerHTML = html;
+
+  document.getElementById("sp-cur-who").textContent = sp.no + "번 · " + sp.unit + " " + sp.name + " 님";
+  document.getElementById("sp-cur-topic").textContent = "발언 주제: " + sp.topic;
+
+  var box = document.getElementById("tm-box");
+  box.setAttribute("data-phase", phase);
+  var phEl = document.getElementById("tm-phase");
+  if (phase === "over") { phEl.className = "badge badge-no"; phEl.textContent = "발언 시간 종료"; }
+  else if (phase === "warn") { phEl.className = "badge badge-warn"; phEl.textContent = "마감 30초 전"; }
+  else { phEl.className = "badge badge-yes"; phEl.textContent = S.running ? "발언 진행 중" : "발언 대기"; }
+
+  document.getElementById("tm-clock").textContent = fmtClock(S.leftMs);
+  var ratio = S.totalMs > 0 ? Math.max(0, Math.min(1, S.leftMs / S.totalMs)) : 0;
+  document.getElementById("tm-bar").style.transform = "scaleX(" + ratio + ")";
+
+  document.getElementById("btn-tm-toggle").textContent = S.running ? "일시정지" : "발언 시작";
+
+  var isCurDone = S.done.indexOf(S.cur) >= 0;
+  var db = document.getElementById("btn-sp-done");
+  db.disabled = isCurDone;
+  db.textContent = isCurDone ? "발언 완료됨" : "발언 완료";
+
+  var isNoted = S.noted.indexOf(S.cur) >= 0;
+  var nb = document.getElementById("btn-sp-note");
+  nb.className = "btn-note" + (isNoted ? " is-on" : "");
+  nb.textContent = isNoted ? "요지 채택됨 ✓" : "회의록 요지 채택";
+}
+
+PH.loop(function (t, dt) {
+  if (!S.running) { return; }
+  S.leftMs = Math.max(0, S.leftMs - dt);
+  if (S.leftMs <= 0) {
+    S.leftMs = 0;
+    S.running = false;
+  }
+  render();
+});
+
+document.getElementById("sp-list").addEventListener("click", function (e) {
+  var c = e.target.closest(".sp-card");
+  if (!c) { return; }
+  S.cur = c.dataset.id;
+  S.running = false;
+  S.leftMs = 180000;
+  S.totalMs = 180000;
+  saveSpeakers();
+  render();
+});
+
+document.getElementById("btn-tm-toggle").addEventListener("click", function () {
+  if (S.leftMs <= 0) { S.leftMs = 180000; S.totalMs = 180000; }
+  S.running = !S.running;
+  render();
+});
+
+document.getElementById("btn-tm-plus").addEventListener("click", function () {
+  S.leftMs = Math.min(600000, S.leftMs + 60000);
+  if (S.leftMs > S.totalMs) { S.totalMs = S.leftMs; }
+  render();
+});
+
+document.getElementById("btn-tm-reset").addEventListener("click", function () {
+  S.running = false;
+  S.leftMs = 180000;
+  S.totalMs = 180000;
+  render();
+});
+
+document.getElementById("btn-sp-done").addEventListener("click", function () {
+  if (S.done.indexOf(S.cur) < 0) { S.done.push(S.cur); }
+  S.running = false;
+  var nextId = S.cur;
+  for (var i = 0; i < D100.DATA.speakers.length; i++) {
+    if (S.done.indexOf(D100.DATA.speakers[i].id) < 0) {
+      nextId = D100.DATA.speakers[i].id;
+      break;
+    }
+  }
+  S.cur = nextId;
+  S.leftMs = 180000;
+  S.totalMs = 180000;
+  saveSpeakers();
+  render();
+});
+
+document.getElementById("btn-sp-note").addEventListener("click", function () {
+  var idx = S.noted.indexOf(S.cur);
+  if (idx >= 0) { S.noted.splice(idx, 1); }
+  else { S.noted.push(S.cur); }
+  saveSpeakers();
+  render();
+});
+
+function resetSlide() {
+  S.cur = "sp1";
+  S.leftMs = 180000;
+  S.totalMs = 180000;
+  S.running = false;
+  S.done = [];
+  S.noted = [];
+  PH.keep("speakers", null);
+  PH.keep("curSp", null);
+  shDel("speakers");
+  render();
+}
+
+document.getElementById("btn-reset").addEventListener("click", resetSlide);
+
+PH.onHide(function () {
+  if (S.running) { S.running = false; render(); }
+});
+
+window.setTimerSec = function (sec) {
+  var v = Math.max(0, Math.min(600, Number(sec) || 0));
+  S.leftMs = v * 1000;
+  if (S.leftMs > S.totalMs) { S.totalMs = S.leftMs; }
+  if (S.leftMs === 0) { S.running = false; }
+  render();
+};
+
+window.probe = function () {
+  return "cur=" + S.cur + ";sec=" + Math.ceil(S.leftMs / 1000) + ";phase=" + getPhase() + ";done=" + S.done.length + ";noted=" + S.noted.length;
+};
+
+window.zero = resetSlide;
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다섯 판 대결</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.slide-2 {
+  gap: 12px;
+}
+
+/* 1. Top Scoreboard (64px) */
+.sb {
+  height: 64px;
+  flex: 0 0 64px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-radius: 16px;
+}
+
+.sb-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.round-tab {
+  height: 42px;
+  min-width: 96px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--d-dark2);
+  color: var(--d-dk-ink2);
+  border: 2px solid transparent;
+  font-size: 18px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: transform 140ms var(--d-ease), background-color 140ms ease, border-color 140ms ease;
+}
+
+.round-tab:hover {
+  transform: translateY(-1px);
+}
+
+.round-tab.is-active {
+  border-color: var(--d-dk-a);
+  color: #FFFFFF;
+}
+
+.round-tab.st-hit {
+  background: var(--d-dk-win);
+  color: var(--d-ink);
+}
+
+.round-tab.st-miss {
+  background: var(--d-dk-miss);
+  color: var(--d-ink);
+}
+
+.round-tab.st-pass {
+  background: #E2E8F0;
+  color: var(--d-ink);
+}
+
+.round-tab.st-hit.is-active,
+.round-tab.st-miss.is-active,
+.round-tab.st-pass.is-active {
+  border-color: #FFFFFF;
+}
+
+.sb-scores {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--d-dk-ink);
+  white-space: nowrap;
+}
+
+.sb-score-user b {
+  color: var(--d-dk-a);
+  font-weight: 900;
+}
+
+.sb-score-me {
+  color: var(--d-dk-ink2);
+  font-weight: 500;
+}
+
+.sb-score-me b {
+  color: var(--d-dk-b);
+  font-weight: 900;
+}
+
+.sb-sep {
+  color: var(--d-dark3);
+}
+
+.reset-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--d-dark3);
+  color: var(--d-dk-ink);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 140ms ease;
+}
+
+.reset-btn:hover {
+  background: #4B5563;
+}
+
+.reset-btn.is-armed {
+  background: var(--d-miss);
+  color: #FFFFFF;
+}
+
+/* 2. Round Context Bar (54px) */
+.rbar {
+  height: 54px;
+  flex: 0 0 54px;
+  padding: 0 18px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.r-title {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--d-ink);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.rbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.r-metric {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--d-ink2);
+  white-space: nowrap;
+}
+
+.pass-btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--d-surface);
+  color: var(--d-ink2);
+  border: 1px solid var(--d-line2);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pass-btn:hover {
+  background: var(--d-surface2);
+  color: var(--d-ink);
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* 3. Side-by-Side Arena (356px) */
+.arena {
+  height: 356px;
+  flex: 0 0 356px;
+  display: flex;
+  gap: 16px;
+}
+
+.vcard {
+  width: 596px;
+  height: 356px;
+  flex: 0 0 596px;
+  padding: 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-width: 2px;
+  border-style: solid;
+  border-color: var(--d-line);
+  transition: border-color 180ms ease;
+}
+
+.vcard.side-a {
+  border-color: var(--d-a-bd);
+}
+
+.vcard.side-b {
+  border-color: var(--d-b-bd);
+}
+
+.vcard.is-winner {
+  border-color: var(--d-win);
+}
+
+.vcard.is-loser {
+  border-color: var(--d-line);
+}
+
+.vcard-hd {
+  height: 36px;
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vcard-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vcard-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--d-ink);
+  white-space: nowrap;
+}
+
+.vcard-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+/* Interactive Live Mockup Stage (202px) */
+.mock-box {
+  height: 202px;
+  flex: 0 0 202px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--d-surface3);
+  border: 1px solid var(--d-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mock-top {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--d-ink2);
+  white-space: nowrap;
+}
+
+.mock-diff {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.side-a .mock-diff {
+  background: var(--d-a-soft);
+  color: var(--d-a);
+  border: 1px solid var(--d-a-bd);
+}
+
+.side-b .mock-diff {
+  background: var(--d-b-soft);
+  color: var(--d-b-ink);
+  border: 1px solid var(--d-b-bd);
+}
+
+.mock-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mock-act {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--d-surface);
+  color: var(--d-ink);
+  border: 1px solid var(--d-line2);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.mock-act:hover {
+  background: var(--d-surface2);
+}
+
+.mock-act.is-on {
+  background: var(--d-dark);
+  color: #FFFFFF;
+  border-color: var(--d-dark);
+}
+
+.mock-hint {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--d-muted);
+  white-space: nowrap;
+}
+
+.mock-status {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--d-surface2);
+  color: var(--d-ink2);
+  font-size: 18px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.mock-status.is-live {
+  background: var(--d-win-soft);
+  color: var(--d-win-ink);
+  font-weight: 700;
+}
+
+/* Card Footer: Bet Button OR Revealed Result Bar (60px) */
+.vcard-foot {
+  height: 60px;
+  flex: 0 0 60px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.bet-btn {
+  width: 100%;
+  height: 54px;
+  margin-top: 3px;
+  border-radius: 12px;
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: transform 160ms var(--d-ease), background-color 160ms ease;
+}
+
+.bet-btn:hover {
+  transform: translateY(-1px);
+}
+
+.bet-a {
+  background: var(--d-a);
+}
+
+.bet-a:hover {
+  background: #1E40AF;
+}
+
+.bet-b {
+  background: var(--d-b);
+}
+
+.bet-b:hover {
+  background: #9A3412;
+}
+
+.res-box {
+  height: 60px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: var(--d-surface3);
+  border: 1px solid var(--d-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.vcard.is-winner .res-box {
+  background: var(--d-win-soft);
+  border-color: var(--d-win-bd);
+}
+
+.res-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.res-rate {
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--d-ink);
+  line-height: 1.1;
+}
+
+.vcard.is-winner .res-rate {
+  color: var(--d-win-ink);
+}
+
+.res-cnt {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--d-ink2);
+  white-space: nowrap;
+}
+
+.res-track {
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--d-surface2);
+  overflow: hidden;
+}
+
+.res-bar-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--d-muted);
+  transform-origin: left center;
+  transition: transform 440ms var(--d-ease);
+}
+
+.vcard.is-winner .res-bar-fill {
+  background: var(--d-win);
+}
+
+/* Decorative Block Revealer Strip (W0, rests offscreen so ph-lite always shows data) */
+.reveal-wipe {
+  position: absolute;
+  inset: 0;
+  background: var(--d-dark);
+  pointer-events: none;
+  transform: translateX(104%);
+}
+
+@keyframes d31-wipe {
+  0% { transform: translateX(-102%); }
+  45% { transform: translateX(0%); }
+  55% { transform: translateX(0%); }
+  100% { transform: translateX(104%); }
+}
+
+.reveal-wipe.is-go {
+  animation: d31-wipe 420ms var(--d-ease);
+}
+
+/* 4. Bottom Insight / Lock Drawer (162px) */
+.drawer {
+  height: 162px;
+  flex: 0 0 162px;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.drawer-locked,
+.drawer-open {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.drawer-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lock-lead {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--d-ink);
+  white-space: nowrap;
+}
+
+.lock-meta {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--d-ink2);
+  white-space: nowrap;
+}
+
+.lock-sub {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--d-muted);
+  white-space: nowrap;
+}
+
+.insight-copy {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--d-ink);
+  line-height: 1.35;
+}
+
+.gap-summary {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-win-ink);
+  white-space: nowrap;
+}
+
+.done-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.done-tag {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-win-ink);
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<div class="slide slide-2">
+  <!-- 1. Top Fixed Scoreboard -->
+  <div id="scoreboard" class="bento-dark sb" data-check-fit>
+    <div class="sb-tabs" id="sb-tabs">
+      <button type="button" class="round-tab" data-round="1">1판</button>
+      <button type="button" class="round-tab" data-round="2">2판</button>
+      <button type="button" class="round-tab" data-round="3">3판</button>
+      <button type="button" class="round-tab" data-round="4">4판</button>
+      <button type="button" class="round-tab" data-round="5">5판</button>
+    </div>
+    <div class="sb-scores num">
+      <span class="sb-score-user">면접관 <b id="sc-user">0</b>/<span id="sc-guessed">0</span></span>
+      <span class="sb-sep">|</span>
+      <span class="sb-score-me">내 예측 <b id="sc-me">0</b>/<span id="sc-opened">0</span></span>
+    </div>
+    <button type="button" id="reset-btn" class="reset-btn">처음부터</button>
+  </div>
+
+  <!-- 2. Round Context Bar -->
+  <div id="round-bar" class="bento rbar" data-check-fit>
+    <div class="rbar-left">
+      <span id="r-badge" class="pill pill-neutral num">1 / 5판</span>
+      <h1 id="r-title" class="r-title">'무료 배송'과 '오늘 출발', 어느 쪽이 더 결제했을까요?</h1>
+    </div>
+    <div class="rbar-right">
+      <span id="r-metric" class="r-metric">지표: 결제 완료율</span>
+      <button type="button" id="pass-btn" class="pass-btn">발표자가 대신 열기</button>
+    </div>
+  </div>
+
+  <!-- 3. Side-by-Side Interactive Variant Cards -->
+  <div class="arena">
+    <div id="card-a" class="bento vcard side-a" data-check-fit>
+      <div class="vcard-hd">
+        <div class="vcard-id">
+          <span class="pill pill-a-solid">시안 A</span>
+          <span id="name-a" class="vcard-name">무료 배송</span>
+        </div>
+        <div id="tags-a" class="vcard-tags"></div>
+      </div>
+      <div id="mock-a" class="mock-box">
+        <div id="mock-a-top" class="mock-top"></div>
+        <div id="mock-a-diff" class="mock-diff"></div>
+        <div class="mock-ctrl">
+          <button type="button" class="mock-act" data-side="A" id="mock-a-btn">주문 미리보기</button>
+          <span id="mock-a-hint" class="mock-hint">직접 눌러 시연</span>
+        </div>
+        <div id="mock-a-status" class="mock-status"></div>
+      </div>
+      <div class="vcard-foot">
+        <button type="button" id="bet-a" class="bet-btn bet-a" data-pick="A">시안 A에 걸기 — 무료 배송</button>
+        <div id="res-a" class="res-box is-hidden">
+          <div class="res-top">
+            <span id="rate-a" class="res-rate num">6.40%</span>
+            <span id="cnt-a" class="res-cnt num">269 / 4,200명</span>
+          </div>
+          <div class="res-track"><div id="bar-a" class="res-bar-fill"></div></div>
+        </div>
+        <div id="wipe-a" class="reveal-wipe"></div>
+      </div>
+    </div>
+
+    <div id="card-b" class="bento vcard side-b" data-check-fit>
+      <div class="vcard-hd">
+        <div class="vcard-id">
+          <span class="pill pill-b-solid">시안 B</span>
+          <span id="name-b" class="vcard-name">오늘 출발</span>
+        </div>
+        <div id="tags-b" class="vcard-tags"></div>
+      </div>
+      <div id="mock-b" class="mock-box">
+        <div id="mock-b-top" class="mock-top"></div>
+        <div id="mock-b-diff" class="mock-diff"></div>
+        <div class="mock-ctrl">
+          <button type="button" class="mock-act" data-side="B" id="mock-b-btn">주문 미리보기</button>
+          <span id="mock-b-hint" class="mock-hint">직접 눌러 시연</span>
+        </div>
+        <div id="mock-b-status" class="mock-status"></div>
+      </div>
+      <div class="vcard-foot">
+        <button type="button" id="bet-b" class="bet-btn bet-b" data-pick="B">시안 B에 걸기 — 오늘 출발</button>
+        <div id="res-b" class="res-box is-hidden">
+          <div class="res-top">
+            <span id="rate-b" class="res-rate num">8.00%</span>
+            <span id="cnt-b" class="res-cnt num">336 / 4,200명</span>
+          </div>
+          <div class="res-track"><div id="bar-b" class="res-bar-fill"></div></div>
+        </div>
+        <div id="wipe-b" class="reveal-wipe"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Bottom Insight / Lock Drawer -->
+  <div id="insight-box" class="bento drawer" data-check-fit>
+    <div id="drawer-locked" class="drawer-locked">
+      <div class="drawer-row">
+        <div class="drawer-row-left">
+          <span class="pill pill-neutral">결과 잠김</span>
+          <span class="lock-lead">두 시안을 눌러 보신 뒤, 이겼을 쪽에 걸어 주세요.</span>
+        </div>
+        <span class="pill pill-muted">내 실험 전 예측: 비공개</span>
+      </div>
+      <div id="lock-meta" class="lock-meta num"></div>
+      <div class="lock-sub">고르기 부담스러우시면 오른쪽 위 '발표자가 대신 열기'로 결과를 바로 엽니다.</div>
+    </div>
+
+    <div id="drawer-open" class="drawer-open is-hidden">
+      <div class="drawer-row">
+        <div class="drawer-row-left">
+          <span id="verdict-pill" class="pill pill-win">면접관님 적중!</span>
+          <span id="my-pred-pill" class="pill pill-b">내 예측: A (틀림)</span>
+        </div>
+        <span id="open-meta" class="lock-meta num"></span>
+      </div>
+      <p id="insight-copy" class="insight-copy"></p>
+      <div class="drawer-row">
+        <span id="gap-summary" class="gap-summary num"></span>
+        <div id="nav-slot" class="done-wrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var initialSync = D31.pickNewest(PH.kept("picks", null), D31.shGet("picks", null));
+var S = {
+  round: 1,
+  picks: initialSync.picks,
+  mockA: 0,
+  mockB: 0,
+  armed: "",
+  armTimer: null
+};
+
+if (Object.keys(S.picks.r).length > 0) {
+  D31.shSet("picks", S.picks);
+  var firstUnopened = 0;
+  for (var ri = 1; ri <= 5; ri++) {
+    if (!S.picks.r[String(ri)]) { firstUnopened = ri; break; }
+  }
+  S.round = firstUnopened || 5;
+}
+
+function getRound(n) {
+  var idx = Math.max(1, Math.min(5, Number(n) || 1)) - 1;
+  return D31.DATA.rounds[idx];
+}
+
+function disarm() {
+  if (S.armTimer) { PH.stop(S.armTimer); S.armTimer = null; }
+  if (S.armed) {
+    S.armed = "";
+    renderResetBtn();
+  }
+}
+
+function renderResetBtn() {
+  var btn = document.getElementById("reset-btn");
+  if (S.armed === "reset") {
+    btn.textContent = "한 번 더";
+    btn.classList.add("is-armed");
+  } else {
+    btn.textContent = "처음부터";
+    btn.classList.remove("is-armed");
+  }
+}
+
+function triggerRevealMotion() {
+  if (PH.still()) { return; }
+  var rd = getRound(S.round);
+  ["wipe-a", "wipe-b"].forEach(function (id) {
+    var w = document.getElementById(id);
+    w.classList.remove("is-go");
+    void w.offsetWidth;
+    w.classList.add("is-go");
+  });
+  var barA = document.getElementById("bar-a");
+  var barB = document.getElementById("bar-b");
+  barA.style.transition = "none";
+  barB.style.transition = "none";
+  barA.style.transform = "scaleX(0)";
+  barB.style.transform = "scaleX(0)";
+  void barA.offsetWidth;
+  barA.style.transition = "";
+  barB.style.transition = "";
+  barA.style.transform = "scaleX(" + rd.a.bar + ")";
+  barB.style.transform = "scaleX(" + rd.b.bar + ")";
+  var ic = document.getElementById("insight-copy");
+  ic.classList.remove("anim-rise");
+  void ic.offsetWidth;
+  ic.classList.add("anim-rise");
+}
+
+function renderSide(sideKey, rd, pick, isOpen) {
+  var d = sideKey === "A" ? rd.a : rd.b;
+  var low = sideKey.toLowerCase();
+  var card = document.getElementById("card-" + low);
+  var isWin = isOpen && rd.winner === sideKey;
+  var isLose = isOpen && rd.winner !== sideKey;
+  var mockOn = sideKey === "A" ? S.mockA : S.mockB;
+
+  card.classList.toggle("is-winner", isWin);
+  card.classList.toggle("is-loser", isLose);
+
+  document.getElementById("name-" + low).textContent = d.label;
+
+  var tagsEl = document.getElementById("tags-" + low);
+  tagsEl.innerHTML = "";
+  if (isOpen) {
+    if (pick === sideKey) {
+      var uTag = document.createElement("span");
+      uTag.className = "pill pill-a";
+      uTag.textContent = "면접관";
+      tagsEl.appendChild(uTag);
+    }
+    if (rd.myPred === sideKey) {
+      var mTag = document.createElement("span");
+      mTag.className = "pill pill-b";
+      mTag.textContent = "내 예측";
+      tagsEl.appendChild(mTag);
+    }
+    var wTag = document.createElement("span");
+    wTag.className = isWin ? "pill pill-win num" : "pill pill-muted";
+    wTag.textContent = isWin ? ("승리 " + rd.lift) : "패배";
+    tagsEl.appendChild(wTag);
+  }
+
+  document.getElementById("mock-" + low + "-top").textContent = d.topLine;
+  document.getElementById("mock-" + low + "-diff").textContent = d.diffCopy;
+
+  var mBtn = document.getElementById("mock-" + low + "-btn");
+  mBtn.textContent = mockOn ? (d.actLabelOn || "원래대로") : d.actLabel;
+  mBtn.classList.toggle("is-on", !!mockOn);
+
+  var mHint = document.getElementById("mock-" + low + "-hint");
+  mHint.textContent = mockOn ? "반응 확인됨" : "직접 눌러 시연";
+
+  var mSt = document.getElementById("mock-" + low + "-status");
+  mSt.textContent = mockOn ? d.actAfter : d.actBefore;
+  mSt.classList.toggle("is-live", !!mockOn);
+
+  var betBtn = document.getElementById("bet-" + low);
+  var resBox = document.getElementById("res-" + low);
+  betBtn.textContent = "시안 " + sideKey + "에 걸기 — " + d.label;
+  betBtn.classList.toggle("is-hidden", isOpen);
+  resBox.classList.toggle("is-hidden", !isOpen);
+
+  document.getElementById("rate-" + low).textContent = d.rate;
+  document.getElementById("cnt-" + low).textContent = D31.fmtNum(d.conv) + " / " + D31.fmtNum(rd.nEach) + "명";
+  document.getElementById("bar-" + low).style.transform = "scaleX(" + (isOpen ? d.bar : 0) + ")";
+}
+
+function render() {
+  var rd = getRound(S.round);
+  var pick = S.picks.r[String(rd.id)] || "";
+  var isOpen = pick === "A" || pick === "B" || pick === "pass";
+  var sc = D31.calcScore(S.picks.r);
+
+  // 1. Scoreboard tabs
+  var tabs = document.querySelectorAll(".round-tab");
+  for (var i = 0; i < tabs.length; i++) {
+    var t = tabs[i];
+    var rId = Number(t.getAttribute("data-round"));
+    var rObj = getRound(rId);
+    var rv = S.picks.r[String(rId)] || "";
+    t.className = "round-tab";
+    if (rId === rd.id) { t.classList.add("is-active"); }
+    if (rv === "pass") {
+      t.classList.add("st-pass");
+      t.textContent = rId + "판 –";
+    } else if (rv === "A" || rv === "B") {
+      if (rv === rObj.winner) {
+        t.classList.add("st-hit");
+        t.textContent = rId + "판 O";
+      } else {
+        t.classList.add("st-miss");
+        t.textContent = rId + "판 X";
+      }
+    } else {
+      t.textContent = rId + "판";
+    }
+  }
+
+  document.getElementById("sc-user").textContent = String(sc.userHits);
+  document.getElementById("sc-guessed").textContent = String(sc.guessed);
+  document.getElementById("sc-me").textContent = String(sc.myHits);
+  document.getElementById("sc-opened").textContent = String(sc.opened);
+  renderResetBtn();
+
+  // 2. Context Bar
+  document.getElementById("r-badge").textContent = rd.id + " / 5판";
+  document.getElementById("r-title").textContent = rd.question;
+  document.getElementById("r-metric").textContent = "지표: " + rd.metric;
+  document.getElementById("pass-btn").classList.toggle("is-hidden", isOpen);
+
+  // 3. Variant Cards
+  renderSide("A", rd, pick, isOpen);
+  renderSide("B", rd, pick, isOpen);
+
+  // 4. Insight Drawer
+  document.getElementById("drawer-locked").classList.toggle("is-hidden", isOpen);
+  document.getElementById("drawer-open").classList.toggle("is-hidden", !isOpen);
+
+  document.getElementById("lock-meta").textContent =
+    "표본 " + D31.fmtNum(rd.nTotal) + "명 (각 군 " + D31.fmtNum(rd.nEach) + "명) · 기간 " + rd.period + " · 지표 " + rd.metric;
+
+  if (isOpen) {
+    var winLabel = rd.winner === "A" ? ("시안 A (" + rd.a.label + ")") : ("시안 B (" + rd.b.label + ")");
+    var vp = document.getElementById("verdict-pill");
+    if (pick === "pass") {
+      vp.className = "pill pill-neutral";
+      vp.textContent = "대신 열었습니다 · 승자 " + winLabel;
+    } else if (pick === rd.winner) {
+      vp.className = "pill pill-win";
+      vp.textContent = "면접관님 적중! · 승자 " + winLabel;
+    } else {
+      vp.className = "pill pill-miss";
+      vp.textContent = "감과 반대! · 승자 " + winLabel;
+    }
+
+    var mp = document.getElementById("my-pred-pill");
+    var myRight = rd.myPred === rd.winner;
+    mp.className = myRight ? "pill pill-win" : "pill pill-b";
+    mp.textContent = "내 예측: " + rd.myPred + " (" + (myRight ? "맞힘" : "틀림") + ")";
+
+    document.getElementById("open-meta").textContent =
+      "표본 " + D31.fmtNum(rd.nTotal) + "명 · " + rd.days;
+    document.getElementById("insight-copy").textContent = "30초 해설: " + rd.insight;
+    document.getElementById("gap-summary").textContent =
+      "격차 " + rd.diffPp + " · 상대 상승 " + rd.lift;
+
+    var navSlot = document.getElementById("nav-slot");
+    navSlot.innerHTML = "";
+    if (sc.opened >= 5) {
+      var dt = document.createElement("span");
+      dt.className = "done-tag";
+      dt.textContent = "다섯 판 모두 완료!";
+      navSlot.appendChild(dt);
+
+      var go3 = document.createElement("button");
+      go3.type = "button";
+      go3.id = "go-summary-btn";
+      go3.className = "btn btn-primary";
+      go3.setAttribute("data-goto", "3");
+      go3.textContent = "점수 정리 보러 가기 →";
+      navSlot.appendChild(go3);
+    } else {
+      var nextR = 0;
+      for (var k = 1; k <= 5; k++) {
+        var cand = ((rd.id - 1 + k) % 5) + 1;
+        if (!S.picks.r[String(cand)]) { nextR = cand; break; }
+      }
+      var nb = document.createElement("button");
+      nb.type = "button";
+      nb.id = "next-round-btn";
+      nb.className = "btn btn-dark";
+      nb.textContent = "다음 판(" + nextR + "판)으로 →";
+      nb.addEventListener("click", function () {
+        selectRound(nextR);
+      });
+      navSlot.appendChild(nb);
+    }
+  }
+}
+
+function selectRound(n) {
+  disarm();
+  S.round = Math.max(1, Math.min(5, Number(n) || 1));
+  S.mockA = 0;
+  S.mockB = 0;
+  render();
+}
+
+function makePick(choice) {
+  disarm();
+  var k = String(S.round);
+  if (S.picks.r[k]) { return; }
+  S.picks.r[k] = choice;
+  S.picks.t = Date.now();
+  PH.keep("picks", S.picks);
+  D31.shSet("picks", S.picks);
+  render();
+  triggerRevealMotion();
+}
+
+function wipeAll() {
+  disarm();
+  S.picks = { v: 1, t: Date.now(), r: {} };
+  S.round = 1;
+  S.mockA = 0;
+  S.mockB = 0;
+  PH.keep("picks", null);
+  D31.shSet("picks", S.picks);
+  render();
+}
+
+document.getElementById("sb-tabs").addEventListener("click", function (e) {
+  var b = e.target.closest(".round-tab[data-round]");
+  if (b) { selectRound(b.getAttribute("data-round")); }
+});
+
+document.getElementById("bet-a").addEventListener("click", function () { makePick("A"); });
+document.getElementById("bet-b").addEventListener("click", function () { makePick("B"); });
+document.getElementById("pass-btn").addEventListener("click", function () { makePick("pass"); });
+
+document.getElementById("mock-a-btn").addEventListener("click", function () {
+  disarm();
+  S.mockA = S.mockA ? 0 : 1;
+  render();
+});
+
+document.getElementById("mock-b-btn").addEventListener("click", function () {
+  disarm();
+  S.mockB = S.mockB ? 0 : 1;
+  render();
+});
+
+document.getElementById("reset-btn").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "reset") {
+    wipeAll();
+  } else {
+    S.armed = "reset";
+    renderResetBtn();
+    if (!PH.still()) {
+      S.armTimer = PH.wait(4000, disarm);
+    }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (t && t.id && (t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide")) { return; }
+  if (S.armed && !(t && t.closest && t.closest("#reset-btn"))) { disarm(); }
+});
+
+PH.onShow(function () {
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+/* Probe & View Helpers */
+D31.probe = function () {
+  var rd = getRound(S.round);
+  var isOpen = !!S.picks.r[String(rd.id)];
+  var sc = D31.calcScore(S.picks.r);
+  return "r=" + rd.id +
+    ";open=" + sc.opened +
+    ";u=" + sc.userHits + "/" + sc.guessed +
+    ";p=" + sc.passed +
+    ";me=" + sc.myHits + "/" + sc.opened +
+    ";win=" + (isOpen ? rd.winner : "");
+};
+
+D31.zero = function () {
+  disarm();
+  S.round = 1;
+  S.picks = { v: 1, t: 0, r: {} };
+  S.mockA = 0;
+  S.mockB = 0;
+  PH.keep("picks", null);
+  D31.shDel("picks");
+  render();
+};
+
+D31.go = function (opts) {
+  disarm();
+  opts = opts || {};
+  if (opts.picks) {
+    S.picks = D31.sanitizePicks({ v: 1, t: Date.now(), r: opts.picks });
+    PH.keep("picks", S.picks);
+    D31.shSet("picks", S.picks);
+  }
+  if (opts.round) { S.round = Math.max(1, Math.min(5, Number(opts.round))); }
+  S.mockA = opts.mockA ? 1 : 0;
+  S.mockB = opts.mockB ? 1 : 0;
+  render();
+  if (opts.armReset) {
+    S.armed = "reset";
+    renderResetBtn();
+  }
+};
+
+D31.checkAllRounds = function () {
+  var snap = { round: S.round, picks: JSON.parse(JSON.stringify(S.picks)), mockA: S.mockA, mockB: S.mockB };
+  var ok = true, maxSmall = 0, maxOv = 0;
+  var sels = ["#scoreboard", "#round-bar", "#card-a", "#card-b", "#insight-box"];
+  for (var r = 1; r <= 5; r++) {
+    S.round = r;
+    S.picks = { v: 1, t: 0, r: {} };
+    S.mockA = 0; S.mockB = 0;
+    render();
+    if (!D31.checkOverflow()) { ok = false; }
+    maxSmall = Math.max(maxSmall, D31.countSmallText());
+    maxOv = Math.max(maxOv, D31.checkOverlap(sels));
+
+    S.mockA = 1; S.mockB = 1;
+    render();
+    if (!D31.checkOverflow()) { ok = false; }
+    maxSmall = Math.max(maxSmall, D31.countSmallText());
+    maxOv = Math.max(maxOv, D31.checkOverlap(sels));
+
+    S.picks = { v: 1, t: 100, r: {} };
+    S.picks.r[String(r)] = "A";
+    render();
+    if (!D31.checkOverflow()) { ok = false; }
+    maxSmall = Math.max(maxSmall, D31.countSmallText());
+    maxOv = Math.max(maxOv, D31.checkOverlap(sels));
+  }
+  S.picks = { v: 1, t: 200, r: { "1": "B", "2": "A", "3": "A", "4": "A", "5": "B" } };
+  S.round = 5;
+  render();
+  if (!D31.checkOverflow()) { ok = false; }
+  maxSmall = Math.max(maxSmall, D31.countSmallText());
+  maxOv = Math.max(maxOv, D31.checkOverlap(sels));
+
+  S.round = snap.round; S.picks = snap.picks; S.mockA = snap.mockA; S.mockB = snap.mockB;
+  render();
+  return "ok=" + ok + ";small=" + maxSmall + ";overlap=" + maxOv;
+};
+
+render();
+</script>
+</body>
+</html>

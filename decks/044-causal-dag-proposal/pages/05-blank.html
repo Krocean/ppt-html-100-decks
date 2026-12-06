@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>기간 안에 되는가, 오늘 정할 것</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-wrap {
+    width: 1256px;
+    height: 604px;
+    padding: 18px 24px;
+    display: flex;
+    gap: 24px;
+  }
+
+  .s5-left {
+    flex: 0 0 688px;
+    width: 688px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .s5-sec-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--wb-ink);
+    margin-bottom: 8px;
+  }
+
+  .s5-tl-box {
+    height: 300px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s5-tl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .s5-tl-row {
+    height: 48px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1.5px solid var(--wb-line);
+    background: var(--wb-surface);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .s5-tl-per {
+    flex: 0 0 112px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: var(--wb-blue-bg);
+    color: var(--wb-blue);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .s5-tl-step {
+    flex: 0 0 190px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--wb-ink);
+    white-space: nowrap;
+  }
+
+  .s5-tl-det {
+    flex: 1 1 auto;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    color: var(--wb-ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* IRB 점검 */
+  .s5-irb-box {
+    height: 254px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s5-irb-cnt {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--wb-teal);
+  }
+
+  .s5-irb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .irb-btn {
+    width: 100%;
+    height: 64px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1.5px solid #94A3B8;
+    background: var(--wb-surface);
+    color: var(--wb-ink);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .irb-btn.is-on {
+    background: var(--wb-teal-bg);
+    border: 2px solid var(--wb-teal);
+  }
+
+  .irb-chk {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    border: 2px solid #64748B;
+    background: #FFFFFF;
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .irb-btn.is-on .irb-chk {
+    background: var(--wb-teal);
+    border-color: var(--wb-teal);
+  }
+
+  .irb-txt {
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--wb-ink);
+  }
+
+  /* 오른쪽 합의 요약 카드 */
+  .s5-right {
+    flex: 0 0 496px;
+    width: 496px;
+    height: 568px;
+    padding: 18px 20px;
+    border-radius: 6px;
+    border: 2.5px solid var(--wb-teal);
+    background: var(--wb-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+  }
+
+  .s5-sum-hd {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--wb-teal);
+  }
+
+  .s5-verdict {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--wb-line);
+    background: var(--wb-bg);
+    color: var(--wb-ink2);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+  }
+
+  .s5-verdict.is-ok {
+    background: var(--wb-teal-bg);
+    border-color: var(--wb-teal-bd);
+    color: var(--wb-teal);
+  }
+
+  .s5-verdict.is-confounder,
+  .s5-verdict.is-collider {
+    background: var(--wb-red-bg);
+    border-color: var(--wb-red-bd);
+    color: var(--wb-red);
+  }
+
+  .s5-verdict.is-mediator {
+    background: var(--wb-amber-bg);
+    border-color: var(--wb-amber-bd);
+    color: var(--wb-amber);
+  }
+
+  .s5-blk-lb {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--wb-ink);
+    margin-bottom: 6px;
+  }
+
+  .s5-chips {
+    min-height: 82px;
+    max-height: 112px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+  }
+
+  .s5-chip {
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1.5px solid var(--wb-note-y-bd);
+    background: var(--wb-note-y);
+    color: var(--wb-ink);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .s5-chip.is-violet {
+    background: var(--wb-note-v);
+    border-color: var(--wb-note-v-bd);
+    color: var(--wb-ink);
+  }
+
+  .s5-chip.is-warn {
+    background: var(--wb-red-bg);
+    border-color: var(--wb-red-bd);
+    color: var(--wb-red);
+  }
+
+  .s5-chip.is-empty {
+    background: var(--wb-bg);
+    border: 1.5px dashed #94A3B8;
+    color: var(--wb-muted);
+    font-weight: 500;
+  }
+
+  .s5-excl {
+    font-size: 18px;
+    line-height: 1.35;
+    color: var(--wb-ink2);
+    white-space: normal;
+  }
+
+  .s5-scale {
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: var(--wb-bg);
+    border: 1.5px solid var(--wb-line);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--wb-ink);
+  }
+
+  .s5-dec-wrap {
+    margin-top: auto;
+  }
+
+  .s5-dec-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .s5-dec-btns .wb-btn {
+    flex: 1 1 0;
+    height: 48px;
+    padding: 0 8px;
+  }
+
+  .s5-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--wb-line);
+  }
+
+  .s5-saved {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--wb-muted);
+  }
+
+  .s5-saved.is-on {
+    color: var(--wb-teal);
+    font-weight: 700;
+  }
+
+  #btn-reset-s5 {
+    height: 40px;
+    padding: 0 14px;
+  }
+</style>
+</head>
+<body>
+<div class="wb-shell">
+  <div class="wb-board">
+    <header class="wb-head">
+      <div class="wb-head-left">
+        <p class="wb-meta">한별대학교 보건사회학과 연구 계획서 심사 · 윤도현 · 5 / 5</p>
+        <h1 class="wb-title">14개월 두 학기 패널로 검증하고 오늘 통제 모형을 확정합니다</h1>
+      </div>
+      <div class="wb-qpill">Q5. 기간 안에 되는가</div>
+    </header>
+
+    <main class="wb-main">
+      <div class="s5-wrap">
+        <section class="s5-left">
+          <div class="s5-tl-box">
+            <div class="s5-sec-hd">
+              <span>연구 일정 (2027.05 ~ 2028.06 · 14개월)</span>
+            </div>
+            <div class="s5-tl-list" id="s5-tl"></div>
+          </div>
+
+          <div class="s5-irb-box">
+            <div class="s5-sec-hd">
+              <span>연구 윤리(IRB) 핵심 확인</span>
+              <span class="s5-irb-cnt wb-num" id="s5-irb-count">0 / 3 확인</span>
+            </div>
+            <div class="s5-irb-list" id="s5-irb-list"></div>
+          </div>
+        </section>
+
+        <aside class="s5-right" id="summary-card">
+          <div class="s5-sum-hd">오늘 심사 합의 요약</div>
+          <div class="s5-verdict" id="s5-verdict">기본 모형 (3장 미확정)</div>
+
+          <div>
+            <div class="s5-blk-lb">통제 합의 변수</div>
+            <div class="s5-chips" id="s5-ctrl-chips"></div>
+          </div>
+
+          <div class="s5-excl" id="s5-excl">배치 후 비통제(보존): 없음</div>
+          <div class="s5-scale wb-num" id="s5-scale">10문항 · 유효 240명 · 모집 300명 (탈락 20%)</div>
+
+          <div class="s5-dec-wrap">
+            <div class="s5-blk-lb">심사 위원회 결정 (파일에 기록)</div>
+            <div class="s5-dec-btns">
+              <button type="button" class="wb-btn" id="dec-approve" data-dec="approve">원안 승인</button>
+              <button type="button" class="wb-btn" id="dec-cond" data-dec="conditional">조건부 승인</button>
+              <button type="button" class="wb-btn" id="dec-revise" data-dec="revise">수정 후 재심</button>
+            </div>
+          </div>
+
+          <div class="s5-foot">
+            <span class="s5-saved" id="s5-saved">결정을 누르면 파일에 남습니다</span>
+            <button type="button" class="wb-btn" id="btn-reset-s5">초기화</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="wb-tray">
+    <p class="wb-disclaimer">이 덱의 대학·인물·예비 조사 수치는 연구 계획서 예시를 위해 지어낸 값입니다.</p>
+    <div class="wb-markers" aria-hidden="true">
+      <span class="wb-marker mk-ink"><i></i></span>
+      <span class="wb-marker mk-red"><i></i></span>
+      <span class="wb-marker mk-teal"><i></i></span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+(function () {
+  var keptIrb = PH.kept("irb", []);
+  if (!Array.isArray(keptIrb)) { keptIrb = []; }
+  var keptDec = PH.kept("decision", "");
+  if (keptDec !== "approve" && keptDec !== "conditional" && keptDec !== "revise") { keptDec = ""; }
+
+  var S = {
+    model: D44.syncModel(PH.kept("model", null)),
+    att: D44.syncAtt(PH.kept("att", null)),
+    irb: keptIrb.slice(),
+    decision: keptDec,
+    armed: ""
+  };
+
+  var DEC_LABELS = { approve: "원안 승인", conditional: "조건부 승인", revise: "수정 후 재심" };
+  var tlEl = document.getElementById("s5-tl");
+  var irbListEl = document.getElementById("s5-irb-list");
+  var irbCntEl = document.getElementById("s5-irb-count");
+  var verdictEl = document.getElementById("s5-verdict");
+  var chipsEl = document.getElementById("s5-ctrl-chips");
+  var exclEl = document.getElementById("s5-excl");
+  var scaleEl = document.getElementById("s5-scale");
+  var savedEl = document.getElementById("s5-saved");
+  var resetBtn = document.getElementById("btn-reset-s5");
+
+  function disarm() {
+    if (S.armed) {
+      S.armed = "";
+      resetBtn.textContent = "초기화";
+      resetBtn.classList.remove("is-warn");
+    }
+  }
+
+  function render() {
+    var calc = D44.calcStudy(S.model.controlled, S.att);
+    var dag = D44.evalDAG(S.model.placed, S.model.controlled, S.model.customRole);
+    var i;
+
+    /* 1. 일정 */
+    var tlHtml = "";
+    var tl = D44.DATA.TIMELINE;
+    for (i = 0; i < tl.length; i++) {
+      var det = tl[i].detail.replace("{target}", String(calc.target));
+      tlHtml +=
+        '<div class="s5-tl-row">' +
+          '<span class="s5-tl-per wb-num">' + tl[i].period + '</span>' +
+          '<span class="s5-tl-step">' + tl[i].step + '</span>' +
+          '<span class="s5-tl-det">' + det + '</span>' +
+        '</div>';
+    }
+    tlEl.innerHTML = tlHtml;
+
+    /* 2. IRB */
+    var irb = D44.DATA.IRB;
+    var irbHtml = "";
+    for (i = 0; i < irb.length; i++) {
+      var on = S.irb.indexOf(irb[i].id) >= 0;
+      irbHtml +=
+        '<button type="button" class="irb-btn' + (on ? " is-on" : "") + '" data-irb="' + irb[i].id + '" aria-pressed="' + String(on) + '">' +
+          '<span class="irb-chk">' + (on ? "✓" : "") + '</span>' +
+          '<span class="irb-txt"><strong>' + irb[i].title + '</strong> — ' + irb[i].desc + '</span>' +
+        '</button>';
+    }
+    irbListEl.innerHTML = irbHtml;
+    irbCntEl.textContent = S.irb.length + " / 3 확인";
+
+    /* 3. 합의 모형 요약 */
+    verdictEl.className = "s5-verdict is-" + dag.verdict;
+    if (dag.verdict === "base") {
+      verdictEl.textContent = "기본 모형 · 3장 통제 변수 미확정";
+    } else if (dag.verdict === "ok") {
+      verdictEl.textContent = "식별 가능 · 열린 샛길 0개 (승인 가능)";
+    } else if (dag.verdict === "collider") {
+      verdictEl.textContent = "충돌 편향 경고 · 통제 변수 수정 필요";
+    } else if (dag.verdict === "confounder") {
+      verdictEl.textContent = "교란 편향 경고 · 열린 샛길 " + dag.openB + "개 잔존";
+    } else {
+      verdictEl.textContent = "과잉 통제 주의 · 매개 경로 " + dag.blkM + "개 차단";
+    }
+
+    chipsEl.innerHTML = "";
+    if (S.model.controlled.length === 0) {
+      var emp = document.createElement("span");
+      emp.className = "s5-chip is-empty";
+      emp.textContent = "통제 변수 없음 (3장에서 선택)";
+      chipsEl.appendChild(emp);
+    } else {
+      for (i = 0; i < S.model.controlled.length; i++) {
+        var cid = S.model.controlled[i];
+        var r = D44.getVarRole(cid, S.model.customRole);
+        var sp = document.createElement("span");
+        var chipCls = "s5-chip";
+        if (r === "collider" || r === "mediator") { chipCls += " is-warn"; }
+        else if (cid === "custom") { chipCls += " is-violet"; }
+        sp.className = chipCls;
+        sp.textContent = D44.getVarName(cid, S.model.customName);
+        chipsEl.appendChild(sp);
+      }
+    }
+
+    var exclNames = [];
+    for (i = 0; i < S.model.placed.length; i++) {
+      var pid = S.model.placed[i];
+      if (S.model.controlled.indexOf(pid) < 0) {
+        exclNames.push(D44.getVarName(pid, S.model.customName));
+      }
+    }
+    exclEl.textContent = "배치 후 비통제(보존): " + (exclNames.length ? exclNames.join(", ") : "없음");
+    scaleEl.textContent = calc.items + "문항 · 유효 " + calc.valid + "명 · 모집 " + calc.target + "명 (탈락 " + S.att + "%)";
+
+    var decBtns = document.querySelectorAll("[data-dec]");
+    for (i = 0; i < decBtns.length; i++) {
+      decBtns[i].classList.toggle("is-teal", decBtns[i].getAttribute("data-dec") === S.decision);
+    }
+
+    if (S.decision) {
+      savedEl.className = "s5-saved is-on";
+      savedEl.textContent = "기록됨: " + DEC_LABELS[S.decision] + " (저장 시 유지)";
+    } else {
+      savedEl.className = "s5-saved";
+      savedEl.textContent = "결정을 누르면 파일에 남습니다";
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var ib = e.target.closest ? e.target.closest("[data-irb]") : null;
+    if (ib) {
+      disarm();
+      var iid = ib.getAttribute("data-irb");
+      var idx = S.irb.indexOf(iid);
+      if (idx >= 0) { S.irb.splice(idx, 1); }
+      else { S.irb.push(iid); }
+      PH.keep("irb", S.irb.slice());
+      render();
+      return;
+    }
+    var db = e.target.closest ? e.target.closest("[data-dec]") : null;
+    if (db) {
+      disarm();
+      S.decision = db.getAttribute("data-dec");
+      PH.keep("decision", S.decision);
+      render();
+      return;
+    }
+    if (S.armed && e.target !== resetBtn && !(resetBtn.contains && resetBtn.contains(e.target))) {
+      disarm();
+    }
+  });
+
+  resetBtn.addEventListener("click", function () {
+    if (S.armed === "reset") {
+      disarm();
+      S.irb = [];
+      S.decision = "";
+      PH.keep("irb", null);
+      PH.keep("decision", null);
+      render();
+    } else {
+      S.armed = "reset";
+      resetBtn.textContent = "한 번 더 누름";
+      resetBtn.classList.add("is-warn");
+      if (!PH.still()) { PH.wait(4000, disarm); }
+    }
+  });
+
+  PH.onShow(function () {
+    S.model = D44.syncModel(PH.kept("model", null));
+    S.att = D44.syncAtt(PH.kept("att", null));
+    render();
+  });
+
+  PH.onHide(function () { disarm(); });
+
+  D44.probe = function () {
+    var dag = D44.evalDAG(S.model.placed, S.model.controlled, S.model.customRole);
+    return "ctrl=" + S.model.controlled.length + ";verdict=" + dag.verdict + ";irb=" + S.irb.length + ";dec=" + S.decision + " err=" + window.__ihErr.length;
+  };
+
+  D44.zero = function () {
+    disarm();
+    S.model = D44.defaultModel();
+    S.att = 20;
+    S.irb = [];
+    S.decision = "";
+    PH.keep("model", null);
+    PH.keep("att", null);
+    PH.keep("irb", null);
+    PH.keep("decision", null);
+    D44.shDel("model");
+    D44.shDel("att");
+    render();
+  };
+
+  D44.inject = function (mObj, attVal) {
+    S.model = D44.cleanModel(mObj);
+    if (attVal === 15 || attVal === 20 || attVal === 25) { S.att = attVal; }
+    render();
+  };
+
+  D44.checkTimelineClip = function () {
+    var els = document.querySelectorAll(".s5-tl-per, .s5-tl-step, .s5-tl-det");
+    var bad = 0;
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].scrollWidth > els[i].clientWidth + 1) { bad++; }
+    }
+    return bad;
+  };
+
+  window.S = S;
+  render();
+})();
+</script>
+</body>
+</html>

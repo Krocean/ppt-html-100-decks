@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>엔진은 끝까지 먹었다가 한 칸씩 되돌아가며 다시 시도합니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .tape-bar {
+    flex: 0 0 116px;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .tok-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sub-lbl {
+    font-size: 18px;
+    color: var(--ed-ink2);
+    font-weight: 600;
+  }
+  .tok-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tok-pill {
+    font-family: var(--ed-mono);
+    font-size: 24px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 5px;
+    border: 1.5px solid var(--ed-border);
+    background: var(--ed-bg);
+    color: var(--ed-ink2);
+  }
+  .tok-pill.is-cur {
+    border-color: var(--ed-amber);
+    background: var(--ed-amber-bg);
+    color: var(--ed-amber);
+  }
+  .tape-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tape-cell {
+    width: 84px;
+    height: 76px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ed-border);
+    background: var(--ed-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: border-color 140ms ease-out, background-color 140ms ease-out, transform 140ms ease-out;
+  }
+  .tape-idx {
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    color: var(--ed-ink-muted);
+    line-height: 1;
+  }
+  .tape-ch {
+    font-family: var(--ed-mono);
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--ed-ink);
+    line-height: 1.1;
+  }
+  .tape-cell.is-bang .tape-ch { color: var(--ed-red); }
+  .tape-cell.is-ok {
+    border-color: var(--ed-green);
+    background: var(--ed-green-bg);
+    transform: translateY(-2px);
+  }
+  .tape-cell.is-fail {
+    border-color: var(--ed-red);
+    background: var(--ed-red-bg);
+    transform: translateY(-2px);
+  }
+  .tape-cell.is-start {
+    border-color: var(--ed-amber);
+    background: var(--ed-amber-bg);
+  }
+  .mid-row {
+    flex: 1 1 auto;
+    display: flex;
+    gap: 20px;
+    min-height: 0;
+  }
+  .stack-pane {
+    flex: 0 0 468px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .pane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stack-list {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow: hidden;
+  }
+  .stack-item {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 4px;
+    border: 1px solid var(--ed-border);
+    background: var(--ed-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    color: var(--ed-ink);
+  }
+  .stack-item.is-top {
+    border-color: var(--ed-amber);
+    background: var(--ed-amber-bg);
+    color: var(--ed-amber);
+  }
+  .stack-empty {
+    padding: 18px 14px;
+    border-radius: 5px;
+    border: 1px dashed var(--ed-border-hi);
+    font-size: 18px;
+    color: var(--ed-ink2);
+  }
+  .info-pane {
+    flex: 1 1 auto;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+  .badge-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .dbg-msg {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ed-ink);
+    line-height: 1.45;
+    min-height: 64px;
+  }
+  .part-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ed-border);
+  }
+  .part-grid {
+    display: flex;
+    gap: 10px;
+  }
+  .part-chip {
+    flex: 1 1 0;
+    height: 44px;
+    border-radius: 5px;
+    border: 1px solid var(--ed-border);
+    background: var(--ed-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--ed-mono);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ed-ink-muted);
+  }
+  .part-chip.is-tried {
+    border-color: var(--ed-red);
+    background: var(--ed-red-bg);
+    color: var(--ed-red);
+  }
+  .play-bar {
+    flex: 0 0 96px;
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ticks {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+  }
+  .tick {
+    flex: 1 1 0;
+    height: 20px;
+    border: 1px solid var(--ed-border);
+    border-radius: 3px;
+    background: var(--ed-bg);
+    cursor: pointer;
+    padding: 0;
+  }
+  .tick.t-ok { background: #1A3A28; border-color: #2E6E49; }
+  .tick.t-bt { background: #3D1D22; border-color: #8C3B44; }
+  .tick.is-now {
+    background: var(--ed-amber);
+    border-color: var(--ed-amber);
+    transform: scaleY(1.25);
+  }
+  .play-btns {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .play-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">06-step-debugger.trace</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 06 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title">엔진은 끝까지 먹었다가 <em>한 칸씩 되돌아가며</em> 다시 시도합니다</h1>
+    <button type="button" class="btn btn-sm" id="btn-reset">처음으로</button>
+  </div>
+
+  <div class="ed-stage">
+    <div class="panel tape-bar">
+      <div class="tok-box">
+        <span class="sub-lbl">정규식 명령어 위치</span>
+        <div class="tok-row" id="tok-row">
+          <span class="tok-pill" data-tg="0">^</span>
+          <span class="tok-pill" data-tg="1">(a+</span>
+          <span class="tok-pill" data-tg="2">)+</span>
+          <span class="tok-pill" data-tg="3">$</span>
+        </div>
+      </div>
+
+      <div class="tok-box">
+        <span class="sub-lbl">입력 문자열 "aaa!" 읽기 커서</span>
+        <div class="tape-row" id="tape-row">
+          <div class="tape-cell" data-pos="0"><span class="tape-idx">0</span><span class="tape-ch">a</span></div>
+          <div class="tape-cell" data-pos="1"><span class="tape-idx">1</span><span class="tape-ch">a</span></div>
+          <div class="tape-cell" data-pos="2"><span class="tape-idx">2</span><span class="tape-ch">a</span></div>
+          <div class="tape-cell is-bang" data-pos="3"><span class="tape-idx">3</span><span class="tape-ch">!</span></div>
+          <div class="tape-cell" data-pos="4"><span class="tape-idx">4</span><span class="tape-ch">끝</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mid-row">
+      <div class="panel stack-pane">
+        <div class="pane-head">
+          <span class="sub-lbl">되돌아가기 스택 (저장된 갈림길)</span>
+          <span class="badge badge-cyan mono" id="st-len">0개</span>
+        </div>
+        <div class="stack-list" id="stack-list"></div>
+      </div>
+
+      <div class="panel info-pane">
+        <div class="badge-strip">
+          <span class="badge badge-amber mono" id="b-step">단계 0 / 23</span>
+          <span class="badge badge-red mono" id="b-bt">되돌아가기 0회</span>
+          <span class="badge" id="b-kind">시작</span>
+        </div>
+        <div class="dbg-msg" id="dbg-msg"></div>
+        <div class="part-box">
+          <span class="sub-lbl">끝('!') 앞에서 실패한 묶음 조합 (4가지 모두 시도)</span>
+          <div class="part-grid" id="part-grid">
+            <div class="part-chip" data-p="1">aaa</div>
+            <div class="part-chip" data-p="2">aa | a</div>
+            <div class="part-chip" data-p="3">a | aa</div>
+            <div class="part-chip" data-p="4">a | a | a</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel play-bar">
+      <div class="ticks" id="ticks"></div>
+      <div class="play-btns">
+        <div class="play-left">
+          <button type="button" class="btn btn-sm" id="d-first">처음</button>
+          <button type="button" class="btn btn-sm" id="d-prev">◀ 1단계 되감기</button>
+          <button type="button" class="btn btn-primary btn-sm" id="d-play">▶ 자동 재생</button>
+          <button type="button" class="btn btn-sm" id="d-next">1단계 전진 ▶</button>
+          <button type="button" class="btn btn-sm" id="d-nextbt">다음 되돌아가기 ▶▶</button>
+          <button type="button" class="btn btn-sm" id="d-last">끝(23)</button>
+        </div>
+        <span class="mono c-ink2" id="play-hint">눈금 칸을 눌러 바로 되감기</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>Pattern: ^(a+)+$</span>
+      <span>Input: "aaa!"</span>
+      <span>23 steps · 14 backtracks</span>
+    </div>
+    <div class="ed-status-right">
+      <span>서도현 · 마루예약</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var RESULT = R71.runBacktrack(R71.DATA.SIMPLE_RE, "aaa!", { trace: true, traceLimit: 100 });
+var TRACE = RESULT.trace; /* length 24: step 0 .. 23 */
+var MAX_STEP = TRACE.length - 1;
+
+function clampStep(v) {
+  var n = parseInt(v, 10);
+  if (isNaN(n) || n < 0) { return 0; }
+  if (n > MAX_STEP) { return MAX_STEP; }
+  return n;
+}
+
+var S = {
+  step: clampStep(PH.kept("step", 0)),
+  playing: false
+};
+
+/* Build 24 clickable tick buttons once */
+var ticksBox = document.getElementById("ticks");
+var TICK_ELS = [];
+for (var t = 0; t <= MAX_STEP; t++) {
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "tick";
+  btn.setAttribute("data-s", String(t));
+  btn.setAttribute("aria-label", t + "단계");
+  if (TRACE[t].kind === "fail-bt" || TRACE[t].kind === "fail-end") {
+    btn.className += " t-bt";
+  } else if (TRACE[t].kind === "ok") {
+    btn.className += " t-ok";
+  }
+  ticksBox.appendChild(btn);
+  TICK_ELS.push(btn);
+}
+
+function tokenGroupOf(frame) {
+  if (frame.kind === "start") { return 0; }
+  if (frame.pc === 0) { return 0; }
+  if (frame.pc === 1) { return 1; }
+  if (frame.pc === 4) { return 3; }
+  return 2;
+}
+
+function render() {
+  var f = TRACE[S.step];
+  document.getElementById("b-step").textContent = "단계 " + S.step + " / " + MAX_STEP;
+  document.getElementById("b-bt").textContent = "되돌아가기 " + f.backtracks + "회";
+
+  var kindEl = document.getElementById("b-kind");
+  if (f.kind === "start") { kindEl.textContent = "시작"; kindEl.className = "badge badge-amber"; }
+  else if (f.kind === "ok") { kindEl.textContent = "전진"; kindEl.className = "badge badge-green"; }
+  else if (f.kind === "fail-bt") { kindEl.textContent = "실패 · 되돌아감"; kindEl.className = "badge badge-red"; }
+  else if (f.kind === "fail-end") { kindEl.textContent = "불일치 종료"; kindEl.className = "badge badge-red"; }
+  else { kindEl.textContent = "일치"; kindEl.className = "badge badge-green"; }
+
+  document.getElementById("dbg-msg").textContent = f.msg;
+  document.getElementById("st-len").textContent = f.stackLen + "개";
+
+  /* Token highlight */
+  var tg = tokenGroupOf(f);
+  var toks = document.querySelectorAll("#tok-row .tok-pill");
+  for (var i = 0; i < toks.length; i++) {
+    toks[i].className = i === tg ? "tok-pill is-cur" : "tok-pill";
+  }
+
+  /* Tape cells */
+  var cells = document.querySelectorAll("#tape-row .tape-cell");
+  for (var c = 0; c < cells.length; c++) {
+    var base = c === 3 ? "tape-cell is-bang" : "tape-cell";
+    if (c === f.pos) {
+      if (f.kind === "start") { base += " is-start"; }
+      else if (f.ok) { base += " is-ok"; }
+      else { base += " is-fail"; }
+    }
+    cells[c].className = base;
+  }
+
+  /* Stack frames */
+  var stList = document.getElementById("stack-list");
+  if (f.stack.length === 0) {
+    stList.innerHTML = '<div class="stack-empty">' +
+      (f.kind === "fail-end"
+        ? "스택 비어 있음 — 더 돌아갈 곳이 없어 종료"
+        : (S.step === 0 ? "아직 저장된 갈림길이 없습니다." : "현재 스택이 비어 있음 (다음 분기에서 다시 쌓임)")) +
+      '</div>';
+  } else {
+    var html = "";
+    for (var k = 0; k < f.stack.length; k++) {
+      var fr = f.stack[k];
+      html += '<div class="stack-item' + (k === 0 ? ' is-top' : '') + '">' +
+        '<span>위치 ' + fr.pos + '</span><span>' + fr.desc + '</span></div>';
+    }
+    stList.innerHTML = html;
+  }
+
+  /* Partition chips */
+  var chips = document.querySelectorAll("#part-grid .part-chip");
+  for (var p = 0; p < chips.length; p++) {
+    chips[p].className = (p + 1 <= f.eolHits) ? "part-chip is-tried" : "part-chip";
+  }
+
+  /* Ticks */
+  for (var x = 0; x < TICK_ELS.length; x++) {
+    var cls = "tick";
+    if (TRACE[x].kind === "fail-bt" || TRACE[x].kind === "fail-end") { cls += " t-bt"; }
+    else if (TRACE[x].kind === "ok") { cls += " t-ok"; }
+    if (x === S.step) { cls += " is-now"; }
+    TICK_ELS[x].className = cls;
+  }
+
+  document.getElementById("d-first").disabled = (S.step <= 0);
+  document.getElementById("d-prev").disabled = (S.step <= 0);
+  document.getElementById("d-next").disabled = (S.step >= MAX_STEP);
+  document.getElementById("d-nextbt").disabled = (S.step >= MAX_STEP);
+  document.getElementById("d-last").disabled = (S.step >= MAX_STEP);
+
+  var playBtn = document.getElementById("d-play");
+  playBtn.textContent = S.playing ? "❚❚ 정지" : "▶ 자동 재생";
+  playBtn.className = S.playing ? "btn btn-danger btn-sm" : "btn btn-primary btn-sm";
+}
+
+function goStep(n) {
+  S.step = clampStep(n);
+  if (S.step >= MAX_STEP) { S.playing = false; }
+  PH.keep("step", S.step);
+  render();
+}
+
+ticksBox.addEventListener("click", function (e) {
+  var b = e.target.closest("button.tick");
+  if (b) { S.playing = false; goStep(b.getAttribute("data-s")); }
+});
+
+document.getElementById("d-first").addEventListener("click", function () { S.playing = false; goStep(0); });
+document.getElementById("d-prev").addEventListener("click", function () { S.playing = false; goStep(S.step - 1); });
+document.getElementById("d-next").addEventListener("click", function () { S.playing = false; goStep(S.step + 1); });
+document.getElementById("d-last").addEventListener("click", function () { S.playing = false; goStep(MAX_STEP); });
+
+document.getElementById("d-nextbt").addEventListener("click", function () {
+  S.playing = false;
+  for (var i = S.step + 1; i <= MAX_STEP; i++) {
+    if (TRACE[i].kind === "fail-bt" || TRACE[i].kind === "fail-end") {
+      goStep(i);
+      return;
+    }
+  }
+  goStep(MAX_STEP);
+});
+
+document.getElementById("d-play").addEventListener("click", function () {
+  if (S.step >= MAX_STEP) { S.step = 0; }
+  S.playing = !S.playing;
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.playing = false;
+  S.step = 0;
+  PH.keep("step", null);
+  render();
+});
+
+var accMs = 0;
+PH.loop(function (t, dt) {
+  if (!S.playing || PH.still()) { return; }
+  accMs += dt;
+  if (accMs >= 450) {
+    accMs = 0;
+    if (S.step < MAX_STEP) {
+      S.step++;
+      render();
+    } else {
+      S.playing = false;
+      render();
+    }
+  }
+});
+
+PH.onHide(function () {
+  S.playing = false;
+  accMs = 0;
+});
+
+PH.onShow(function () {
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

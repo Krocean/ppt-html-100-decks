@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>전체 되감기: 1안에서 14안까지 6주의 흐름</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p4-phone-col { position: absolute; left: 64px; top: 106px; width: 380px; height: 564px; }
+
+  .p4-cap {
+    position: absolute; left: 480px; top: 106px; width: 736px; height: 288px;
+    padding: 18px 24px 16px; display: flex; flex-direction: column;
+  }
+  .p4-cap-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .p4-ver-left { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+  .p4-ver-num { font-family: var(--d-serif); font-weight: 600; font-size: 38px; line-height: 1.05; color: var(--d-ink); white-space: nowrap; }
+  .p4-ver-date { font-size: 18px; color: var(--d-ink2); line-height: 1.25; white-space: nowrap; }
+  .p4-note { font-family: var(--d-serif); font-weight: 600; font-size: 21px; line-height: 1.38; color: var(--d-ink); margin-top: 10px; min-height: 58px; }
+  .p4-warn-row { min-height: 26px; margin-top: 4px; font-size: 18px; font-weight: 700; color: var(--d-accent-deep); }
+  .p4-kpis {
+    margin-top: auto; border-top: 1px solid var(--d-line); padding-top: 10px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  .p4-kpi-lbl { font-size: 18px; color: var(--d-ink2); line-height: 1.25; }
+  .p4-kpi-val { font-family: var(--d-serif); font-weight: 600; font-size: 28px; line-height: 1.2; color: var(--d-ink); margin-top: 2px; }
+  .p4-kpi-val.is-clinic { color: var(--d-clinic); }
+  .p4-kpi-val.is-accent { color: var(--d-accent); }
+
+  .p4-tl {
+    position: absolute; left: 480px; top: 414px; width: 736px; height: 256px;
+    padding: 16px 24px 18px; background: var(--d-bg2); border: 1px solid var(--d-line); border-radius: 2px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .p4-chart-head { display: flex; justify-content: space-between; align-items: center; font-size: 18px; color: var(--d-ink2); }
+  .p4-chart-box { position: relative; width: 688px; height: 68px; margin-top: 4px; }
+  .p4-cursor {
+    position: absolute; top: 4px; left: 0; width: 2px; height: 60px; background: var(--d-accent);
+    pointer-events: none; transition: transform 180ms cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .tl-track {
+    position: relative; width: 688px; height: 54px; margin-top: 4px;
+    display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; align-items: center;
+    touch-action: none; user-select: none;
+  }
+  .ver-dot {
+    position: relative; height: 44px; border-radius: 4px;
+    border: 1px solid var(--d-line); background: var(--d-surface); color: var(--d-ink);
+    font-size: 18px; font-weight: 500; display: flex; align-items: center; justify-content: center;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .ver-dot:hover { border-color: var(--d-ink); }
+  .ver-dot.is-cur { background: var(--d-ink); border-color: var(--d-ink); color: #FFFFFF; font-weight: 700; }
+  .ver-dot.is-v8::after {
+    content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--d-accent);
+  }
+  .ver-dot.is-cur.is-v8::after { background: #F7B3AA; }
+
+  .p4-ctrl-row { display: flex; gap: 8px; margin-top: 8px; }
+  .p4-ctrl-row .d-btn { padding: 0 14px; }
+  .p4-ctrl-row .is-grow { flex: 1; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <header class="slide-head">
+    <div class="head-titles">
+      <div class="plate-code ex-mini">PLATE 03 · FULL REVISION TIMELINE (v01 — v14)</div>
+      <h1 class="slide-h1 is-30">6주 동안 화면 전체가 1안에서 14안까지 바뀐 흐름</h1>
+    </div>
+  </header>
+
+  <section id="phone-host" class="p4-phone-col" aria-label="버전별 전체 예약 화면"></section>
+
+  <section class="p4-cap cap-panel" aria-label="현재 시안 도판 캡션">
+    <div class="p4-cap-top">
+      <div class="p4-ver-left">
+        <span id="ver-num" class="p4-ver-num num">v14 / 14</span>
+        <span id="ver-date" class="p4-ver-date"></span>
+      </div>
+      <span id="ver-changed" class="d-badge is-clinic"></span>
+    </div>
+    <p id="ver-note" class="p4-note"></p>
+    <div id="ver-warn" class="p4-warn-row"></div>
+    <div class="p4-kpis">
+      <div>
+        <div class="p4-kpi-lbl">60세 이상 완료율</div>
+        <div id="ver-rate" class="p4-kpi-val num">88%</div>
+      </div>
+      <div>
+        <div class="p4-kpi-lbl">평균 소요 시간</div>
+        <div id="ver-sec" class="p4-kpi-val num">54초</div>
+      </div>
+      <div>
+        <div class="p4-kpi-lbl">1안 대비 바뀐 구역</div>
+        <div id="ver-diff" class="p4-kpi-val num">7 / 7</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="p4-tl" aria-label="1안에서 14안 타임라인 손잡이">
+    <div class="p4-chart-head">
+      <span>6주 완료율 흐름 (60% → 3주 차 v08 58% → 88%)</span>
+      <span>번호를 누르거나 끌어 돌리세요</span>
+    </div>
+    <div class="p4-chart-box">
+      <svg id="tl-svg" width="688" height="68" viewBox="0 0 688 68" aria-hidden="true"></svg>
+      <div id="tl-cursor" class="p4-cursor"></div>
+    </div>
+    <div id="tl-track" class="tl-track"></div>
+    <div class="p4-ctrl-row">
+      <button type="button" id="ver-first" class="d-btn">1안</button>
+      <button type="button" id="ver-prev" class="d-btn">◀ 이전 안</button>
+      <button type="button" id="ver-next" class="d-btn">다음 안 ▶</button>
+      <button type="button" id="ver-v08" class="d-btn is-grow">3주 차 문제안(v08)</button>
+      <button type="button" id="ver-last" class="d-btn is-primary">14안(최종)</button>
+    </div>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+function clampVer(v) {
+  var n = Number(v);
+  if (!isFinite(n)) { return null; }
+  return Math.max(1, Math.min(14, Math.round(n)));
+}
+
+var savedVer = clampVer(PH.kept("ver", 14));
+var S = { ver: savedVer !== null ? savedVer : 14 };
+
+/* Build static SVG trendline + 14 buttons once */
+(function initTimeline() {
+  var svg = document.getElementById("tl-svg");
+  var pts = [];
+  var circles = "";
+  for (var i = 0; i < D34.VERSIONS.length; i++) {
+    var item = D34.VERSIONS[i];
+    var x = 23 + i * (642 / 13);
+    var y = 60 - ((item.rate - 52) / 40) * 50;
+    pts.push(x.toFixed(1) + "," + y.toFixed(1));
+    var fill = item.ver === 8 ? "#B33A2B" : (item.ver === 14 ? "#1A6355" : "#4A4D52");
+    circles += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (item.ver === 8 || item.ver === 14 ? 4.5 : 3) + '" fill="' + fill + '"/>';
+  }
+  svg.innerHTML =
+    '<line x1="0" y1="60" x2="688" y2="60" stroke="#D2D0C8" stroke-width="1"/>' +
+    '<polyline fill="none" stroke="#18191B" stroke-width="2" points="' + pts.join(" ") + '"/>' +
+    circles;
+
+  var trHtml = "";
+  for (var v = 1; v <= 14; v++) {
+    trHtml += '<button type="button" class="ver-dot num' + (v === 8 ? ' is-v8' : '') + '" data-ver="' + v + '">' + v + '</button>';
+  }
+  document.getElementById("tl-track").innerHTML = trHtml;
+}());
+
+function render() {
+  var vObj = D34.VERSIONS[S.ver - 1];
+  D34.renderPhone(document.getElementById("phone-host"), vObj.steps, {
+    highlightZones: vObj.changed,
+    showPin: true
+  });
+
+  var vStr = "v" + (vObj.ver < 10 ? "0" : "") + vObj.ver;
+  document.getElementById("ver-num").textContent = vStr + " / 14";
+  document.getElementById("ver-date").textContent = vObj.date;
+
+  var chEl = document.getElementById("ver-changed");
+  if (!vObj.changed.length) {
+    chEl.textContent = "첫 시안 기준점";
+    chEl.className = "d-badge is-neutral";
+  } else {
+    var names = vObj.changed.map(function (id) { return D34.ZONE_MAP[id].num + " " + D34.ZONE_MAP[id].name; });
+    chEl.textContent = "바뀐 곳: " + names.join(" · ");
+    chEl.className = "d-badge " + (vObj.ver === 8 ? "is-accent" : "is-clinic");
+  }
+
+  document.getElementById("ver-note").textContent = vObj.note;
+  document.getElementById("ver-warn").textContent = vObj.ver === 8
+    ? "※ 가장 예쁘다는 평을 받았지만 60세 이상 완료율이 58%로 떨어졌습니다."
+    : "";
+
+  var rateEl = document.getElementById("ver-rate");
+  rateEl.textContent = vObj.rate + "%";
+  rateEl.className = "p4-kpi-val num" + (vObj.ver === 8 ? " is-accent" : (vObj.ver >= 12 ? " is-clinic" : ""));
+  document.getElementById("ver-sec").textContent = vObj.sec + "초";
+  document.getElementById("ver-diff").textContent = vObj.diff + " / 7";
+
+  var cx = 23 + (S.ver - 1) * (642 / 13);
+  document.getElementById("tl-cursor").style.transform = "translateX(" + cx.toFixed(1) + "px)";
+
+  var dots = document.querySelectorAll("#tl-track .ver-dot");
+  for (var i = 0; i < dots.length; i++) {
+    var isCur = Number(dots[i].getAttribute("data-ver")) === S.ver;
+    dots[i].classList.toggle("is-cur", isCur);
+  }
+
+  document.getElementById("ver-first").disabled = S.ver <= 1;
+  document.getElementById("ver-prev").disabled = S.ver <= 1;
+  document.getElementById("ver-next").disabled = S.ver >= 14;
+  document.getElementById("ver-last").disabled = S.ver >= 14;
+}
+
+function setVer(v, persist) {
+  var c = clampVer(v);
+  if (c === null) { return; }
+  S.ver = c;
+  if (persist) { PH.keep("ver", S.ver); }
+  render();
+}
+
+/* Drag + Click coexistence (deck-rules.md sec 5: capture only after >4px move) */
+var track = document.getElementById("tl-track");
+var drag = { active: false, moved: false, id: 0, startX: 0, target: null };
+
+function xToVer(clientX) {
+  var r = track.getBoundingClientRect();
+  var ratio = (clientX - r.left) / Math.max(1, r.width);
+  return Math.max(1, Math.min(14, Math.floor(ratio * 14) + 1));
+}
+
+track.addEventListener("pointerdown", function (e) {
+  drag.active = true;
+  drag.moved = false;
+  drag.id = e.pointerId;
+  drag.startX = e.clientX;
+  drag.target = e.target;
+});
+
+window.addEventListener("pointermove", function (e) {
+  if (!drag.active) { return; }
+  if (!drag.moved && Math.abs(e.clientX - drag.startX) > 4) {
+    drag.moved = true;
+    try { track.setPointerCapture(drag.id); } catch (err) { }
+  }
+  if (drag.moved) {
+    setVer(xToVer(e.clientX), false);
+  }
+});
+
+window.addEventListener("pointerup", function (e) {
+  if (!drag.active) { return; }
+  var wasMoved = drag.moved;
+  var downTarget = drag.target;
+  drag.active = false;
+  drag.moved = false;
+  if (wasMoved) {
+    PH.keep("ver", S.ver);
+    return;
+  }
+  var hit = document.elementFromPoint ? document.elementFromPoint(e.clientX, e.clientY) : null;
+  var dot = (hit && hit.closest && hit.closest(".ver-dot")) || (downTarget && downTarget.closest && downTarget.closest(".ver-dot"));
+  if (dot) {
+    setVer(dot.getAttribute("data-ver"), true);
+  }
+});
+
+window.addEventListener("pointercancel", function () {
+  drag.active = false;
+  drag.moved = false;
+});
+
+track.addEventListener("click", function (e) {
+  var dot = e.target.closest(".ver-dot");
+  if (dot) { setVer(dot.getAttribute("data-ver"), true); return; }
+  if (e.target === track && e.clientX) { setVer(xToVer(e.clientX), true); }
+});
+
+document.getElementById("ver-first").addEventListener("click", function () { setVer(1, true); });
+document.getElementById("ver-prev").addEventListener("click", function () { setVer(S.ver - 1, true); });
+document.getElementById("ver-next").addEventListener("click", function () { setVer(S.ver + 1, true); });
+document.getElementById("ver-v08").addEventListener("click", function () { setVer(8, true); });
+document.getElementById("ver-last").addEventListener("click", function () { setVer(14, true); });
+
+PH.onShow(function () { render(); });
+
+var P = {
+  probe: function () {
+    var v = D34.VERSIONS[S.ver - 1];
+    return "ver=" + v.ver + ";rate=" + v.rate + ";sec=" + v.sec + ";diff=" + v.diff + ";changed=" + v.changed.join(",");
+  },
+  zero: function () {
+    S.ver = 14;
+    PH.keep("ver", null);
+    render();
+  },
+  go: function (v) {
+    setVer(v, false);
+  }
+};
+
+render();
+</script>
+</body>
+</html>

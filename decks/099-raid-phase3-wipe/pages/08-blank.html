@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>역할 카드</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .tabs-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; height: 68px; margin-bottom: 14px; }
+  .mem-tab {
+    padding: 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    position: relative;
+  }
+  .mem-tab .mt-top { display: flex; align-items: center; gap: 6px; }
+  .mem-tab .mt-dot { width: 14px; height: 14px; border: 2px solid #080b14; display: inline-block; }
+  .mem-tab .mt-chk { font-weight: 900; color: var(--r-safe); }
+  .mem-tab.btn-on .mt-chk { color: #0d111d; }
+
+  .card-main { height: 416px; margin-bottom: 14px; padding: 20px; display: flex; gap: 22px; }
+  .prof-col {
+    width: 332px; flex-shrink: 0; background: #0e1424; border: 2px solid var(--r-border);
+    padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  }
+  .icon-box { border: 3px solid var(--r-border-hi); background: #080b14; padding: 6px; line-height: 0; }
+  .m-name { font-size: 32px; font-weight: 900; color: var(--r-gold); }
+  .m-role { font-size: 20px; font-weight: 700; color: var(--r-ink-sub); text-align: center; }
+  .ack-btn { width: 100%; padding: 12px; font-size: 20px; }
+
+  .todo-col { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .todo-card {
+    height: 114px; background: #0e1424; border: 2px solid var(--r-border-hi);
+    padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  }
+  .todo-card.is-warn { border-color: var(--r-danger); background: #261019; }
+  .todo-k { font-weight: 900; color: var(--r-cyan); }
+  .todo-v { font-size: 21px; font-weight: 700; color: var(--r-ink); line-height: 1.35; }
+
+  .foot-bar { height: 82px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="hdr" data-box>
+    <div class="hdr-left">
+      <div class="stage-tag">STAGE 08 · 8인 개인 역할 카드</div>
+      <h1 data-clip>자기 이름을 누르면 이번 주 할 일 세 줄만 남는다</h1>
+    </div>
+    <div class="stage-idx" data-decor="micro">08 / 09</div>
+  </header>
+
+  <div id="tabs-row" class="tabs-row" data-box></div>
+
+  <div class="card-main px-box" data-box>
+    <div class="prof-col">
+      <div class="icon-box">
+        <canvas id="p-icon" class="arena-canvas" width="24" height="24" style="width:120px;height:120px;"></canvas>
+      </div>
+      <div id="m-name" class="m-name">도윤</div>
+      <div id="m-role" class="m-role">수호 · 공대장 · 주 방패</div>
+      <div id="m-ack-cnt" class="badge badge-cyan num" data-clip>확인 완료 0 / 8</div>
+      <button type="button" id="btn-ack" class="ack-btn btn-gold" data-clip>내 할 일 확인 완료</button>
+    </div>
+
+    <div class="todo-col">
+      <div id="tc-1" class="todo-card">
+        <div class="todo-k">할 일 1 · 기술과 시각</div>
+        <div id="todo-1" class="todo-v num" data-clip>—</div>
+      </div>
+      <div id="tc-2" class="todo-card">
+        <div class="todo-k">할 일 2 · 3:58 · 4:28 산개 자리</div>
+        <div id="todo-2" class="todo-v num" data-clip>—</div>
+      </div>
+      <div id="tc-3" class="todo-card">
+        <div class="todo-k">할 일 3 · 생존 확인</div>
+        <div id="todo-3" class="todo-v num" data-clip>—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-bar px-box" data-box>
+    <div id="plan-src" class="num" style="font-weight:700;" data-clip>작전 기준 불러오는 중</div>
+    <button type="button" id="btn-wipe8" data-clip>전원 확인 초기화</button>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var R = window.R99;
+var defaultChecks = { p1: false, p2: false, p3: false, p4: false, p5: false, p6: false, p7: false, p8: false };
+var keptC = PH.kept("checks", null);
+var S = {
+  sel: "p1",
+  checks: keptC ? R.clone(keptC) : R.clone(defaultChecks),
+  armed: "",
+  planOverride: null
+};
+
+var tabEls = {};
+(function buildTabs() {
+  var row = document.getElementById("tabs-row");
+  for (var i = 0; i < 8; i++) {
+    (function (idx) {
+      var m = R.MEMBERS[idx];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mem-tab";
+      b.setAttribute("data-id", m.id);
+      b.innerHTML =
+        '<span class="mt-top"><span class="mt-dot" style="background:' + m.color + '"></span><strong>' + m.name + '</strong><span class="mt-chk"></span></span>';
+      b.addEventListener("click", function () { S.sel = m.id; S.armed = ""; render(); });
+      row.appendChild(b);
+      tabEls[m.id] = { btn: b, dot: b.querySelector(".mt-dot"), chk: b.querySelector(".mt-chk") };
+    })(i);
+  }
+})();
+
+function drawClassIcon(roleKey, col) {
+  var c = document.getElementById("p-icon");
+  var g = c.getContext("2d");
+  g.fillStyle = "#0b0f1b";
+  g.fillRect(0, 0, 24, 24);
+  g.fillStyle = col;
+  if (roleKey === "tank") {
+    /* Pixel Shield */
+    g.fillRect(5, 3, 14, 4);
+    g.fillRect(4, 7, 16, 7);
+    g.fillRect(6, 14, 12, 4);
+    g.fillRect(9, 18, 6, 3);
+    g.fillStyle = "#0d111d";
+    g.fillRect(10, 6, 4, 10);
+    g.fillRect(7, 9, 10, 3);
+  } else if (roleKey === "heal") {
+    /* Pixel Plus Cross */
+    g.fillRect(9, 3, 6, 18);
+    g.fillRect(3, 9, 18, 6);
+    g.fillStyle = "#ffffff";
+    g.fillRect(11, 5, 2, 14);
+    g.fillRect(5, 11, 14, 2);
+  } else if (roleKey === "sup") {
+    /* Pixel Bell Aura */
+    g.fillRect(9, 3, 6, 3);
+    g.fillRect(6, 6, 12, 8);
+    g.fillRect(4, 14, 16, 3);
+    g.fillRect(10, 18, 4, 3);
+    g.fillStyle = "#ffd147";
+    g.fillRect(2, 6, 2, 6);
+    g.fillRect(20, 6, 2, 6);
+  } else {
+    /* Pixel Sword */
+    g.fillRect(15, 3, 5, 5);
+    g.fillRect(12, 6, 5, 5);
+    g.fillRect(9, 9, 5, 5);
+    g.fillRect(6, 12, 5, 5);
+    g.fillStyle = "#ffd147";
+    g.fillRect(4, 13, 7, 3);
+    g.fillRect(4, 16, 4, 4);
+  }
+}
+
+function activePlan() {
+  if (S.planOverride) { return S.planOverride; }
+  var p = R.getPlan();
+  if (!p.touched) {
+    /* Show recommended safe preview when unconfigured, clearly labeled */
+    return {
+      s1: 10, s2: 38, s3: 68, pos: R.clone(R.SAFE_POS), comp: "4dps",
+      confirmed: false, preview: true
+    };
+  }
+  return p;
+}
+
+function buildTodos(m, idx, plan, simRes) {
+  var isSup = (plan.comp === "3dps1sup" && m.id === "p8");
+  var t1 = "";
+  if (m.id === "p1") {
+    t1 = R.fmtT(plan.s1) + "에 철벽 장막(-40%)을 올려 제1 종소리를 막는다.";
+  } else if (m.id === "p2") {
+    t1 = R.fmtT(plan.s2) + "에 수호 결계(-35%)를 올리고 1종에는 아낀다.";
+  } else if (m.id === "p3") {
+    t1 = "3:50·4:05·4:20·4:35 성수 파동으로 전원 +1,500을 채운다.";
+  } else if (m.id === "p4") {
+    t1 = R.fmtT(plan.s3) + "에 빛의 방벽(-30%)을 올리고 주기 회복을 이어 간다.";
+  } else if (isSup) {
+    t1 = "시작 즉시 진혼의 오라 유지 — 피해 -15%, 회복 +1,500을 담당한다.";
+  } else {
+    t1 = "초당 " + R.fmtNum(m.dps) + " 화력을 유지하고 방어기는 수호·치유에 맡긴다.";
+  }
+
+  var pt = plan.pos[m.id] || R.SAFE_POS[m.id];
+  var bad = R.isInCross(pt);
+  var t2 = bad
+    ? ("주의: 현재 (" + pt[0] + ", " + pt[1] + ")는 십자 장판 위험 구역. 5·7장에서 이동 필요.")
+    : (R.quadName(pt) + " (" + pt[0] + ", " + pt[1] + ") 이동. 3:54·4:24 예고 즉시 산개.");
+
+  var hp412 = simRes.frames[42].hp[idx];
+  var endStr = simRes.status === "clear" ? (R.fmtT(simRes.endT) + " 처치 완료") : (R.fmtT(simRes.endT) + " 전멸 위험");
+  var t3 = "4:12 제2 종소리 직후 잔여 체력 " + R.fmtNum(hp412) + " HP 확인 · " + endStr;
+
+  return { t1: t1, t2: t2, t3: t3, badPos: bad };
+}
+
+function saveChecks() {
+  PH.keep("checks", R.clone(S.checks));
+  R.shSet("checks", R.clone(S.checks));
+}
+
+function disarm() { S.armed = ""; render(); }
+
+function render() {
+  var plan = activePlan();
+  var simRes = R.sim(plan);
+  var ackCount = 0;
+  var selIdx = 0;
+
+  for (var i = 0; i < 8; i++) {
+    var m = R.MEMBERS[i];
+    if (S.checks[m.id]) { ackCount++; }
+    if (m.id === S.sel) { selIdx = i; }
+    var te = tabEls[m.id];
+    var isSup = (plan.comp === "3dps1sup" && m.id === "p8");
+    te.dot.style.background = isSup ? "#c084fc" : m.color;
+    te.chk.textContent = S.checks[m.id] ? "✓" : "";
+    te.btn.className = "mem-tab" + (m.id === S.sel ? " btn-on" : "");
+  }
+
+  var curM = R.MEMBERS[selIdx];
+  var isCurSup = (plan.comp === "3dps1sup" && curM.id === "p8");
+  drawClassIcon(isCurSup ? "sup" : curM.roleKey, isCurSup ? "#c084fc" : curM.color);
+
+  document.getElementById("m-name").textContent = curM.name;
+  document.getElementById("m-role").textContent = isCurSup ? "지원 역할 전환 · 진혼의 오라" : (curM.role + " · " + curM.title);
+
+  var cntEl = document.getElementById("m-ack-cnt");
+  cntEl.className = "badge num " + (ackCount === 8 ? "badge-safe" : "badge-cyan");
+  cntEl.textContent = ackCount === 8 ? "8 / 8 전원 숙지 완료" : ("확인 완료 " + ackCount + " / 8");
+
+  var ab = document.getElementById("btn-ack");
+  if (S.checks[curM.id]) {
+    ab.className = "ack-btn btn-safe";
+    ab.textContent = "확인 완료됨 (취소 가능)";
+  } else {
+    ab.className = "ack-btn btn-gold";
+    ab.textContent = "내 할 일 확인 완료";
+  }
+
+  var td = buildTodos(curM, selIdx, plan, simRes);
+  document.getElementById("todo-1").textContent = td.t1;
+  document.getElementById("todo-2").textContent = td.t2;
+  document.getElementById("todo-3").textContent = td.t3;
+  document.getElementById("tc-2").className = "todo-card" + (td.badPos ? " is-warn" : "");
+
+  var ps = document.getElementById("plan-src");
+  var compTxt = plan.comp === "3dps1sup" ? "3공격 1지원" : "4공격";
+  if (plan.confirmed) {
+    ps.style.color = "var(--r-safe)";
+    ps.textContent = "7장 확정 작전 기준 · " + compTxt + " · " + (simRes.status === "clear" ? (R.fmtT(simRes.endT) + " 처치") : (R.fmtT(simRes.endT) + " 전멸"));
+  } else if (plan.preview) {
+    ps.style.color = "var(--r-gold)";
+    ps.textContent = "7장 확정 전 · 권장 안전 배치 미리보기(" + compTxt + " · " + R.fmtT(simRes.endT) + " 처치)";
+  } else {
+    ps.style.color = "var(--r-cyan)";
+    ps.textContent = "수정 중인 작전 반영 · " + compTxt + " · " + (simRes.status === "clear" ? (R.fmtT(simRes.endT) + " 처치") : (R.fmtT(simRes.endT) + " 전멸"));
+  }
+
+  var wb = document.getElementById("btn-wipe8");
+  wb.className = S.armed === "wipe" ? "btn-danger" : "";
+  wb.textContent = S.armed === "wipe" ? "한 번 더 누르면 초기화" : "전원 확인 초기화";
+}
+
+document.getElementById("btn-ack").addEventListener("click", function () {
+  S.checks[S.sel] = !S.checks[S.sel];
+  S.armed = "";
+  saveChecks();
+  render();
+});
+
+document.getElementById("btn-wipe8").addEventListener("click", function () {
+  if (S.armed === "wipe") {
+    S.checks = R.clone(defaultChecks);
+    S.armed = "";
+    PH.keep("checks", null);
+    R.shSet("checks", R.clone(defaultChecks));
+    render();
+  } else {
+    S.armed = "wipe";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target.closest || !e.target.closest("#btn-wipe8"))) {
+    S.armed = "";
+    render();
+  }
+});
+
+PH.onShow(function () { render(); });
+PH.onHide(function () { S.armed = ""; });
+
+R.checkAll8 = function () {
+  var okCount = 0;
+  for (var i = 0; i < 8; i++) {
+    S.sel = R.MEMBERS[i].id;
+    render();
+    var a = document.getElementById("todo-1").textContent.trim();
+    var b = document.getElementById("todo-2").textContent.trim();
+    var c = document.getElementById("todo-3").textContent.trim();
+    if (a.length > 5 && b.length > 5 && c.length > 5) { okCount++; }
+  }
+  S.sel = "p1";
+  render();
+  return okCount;
+};
+
+render();
+</script>
+</body>
+</html>

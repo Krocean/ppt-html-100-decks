@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>달이 채워지면 돌아오는 것</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-top {
+    position: absolute;
+    left: 48px;
+    top: 76px;
+    width: 1184px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s4-h1 {
+    font-family: var(--mc-serif);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.24;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s4-sub {
+    margin-top: 6px;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+  }
+  .s4-sync {
+    width: 416px;
+    height: 68px;
+    padding: 10px 16px;
+    background: var(--mc-paper-deep);
+    border: 1.5px solid var(--mc-line);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .s4-sync.is-lit {
+    background: var(--mc-sage-soft);
+    border-color: var(--mc-sage-line);
+  }
+  .s4-sync-main {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s4-sync.is-lit .s4-sync-main {
+    color: var(--mc-sage-ink);
+  }
+  .s4-sync-sub {
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+  }
+
+  /* 4달 색종이 탭 (x: 48..1232, y: 170..262) */
+  .s4-tabs {
+    position: absolute;
+    left: 48px;
+    top: 170px;
+    width: 1184px;
+    height: 92px;
+    display: flex;
+    gap: 16px;
+  }
+  .s4-tab {
+    position: relative;
+    width: 284px;
+    height: 92px;
+    padding: 12px 14px 12px 18px;
+    background: var(--mc-card);
+    border: 2px solid var(--mc-line);
+    border-radius: 6px;
+    box-shadow: var(--mc-shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    transition: transform 0.16s ease-out, border-color 0.15s ease;
+  }
+  .s4-tab::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    border-radius: 4px 0 0 4px;
+    background: var(--m-color);
+  }
+  .s4-tab:hover {
+    transform: translateY(-2px);
+  }
+  .s4-tab.is-on {
+    border: 3px solid var(--mc-ink);
+    background: var(--m-soft);
+    transform: translateY(-3px);
+  }
+  .s4-tab-win {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+  }
+  .s4-tab-txt {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .s4-tab-m {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s4-tab-st {
+    font-size: 18px;
+    line-height: 24px;
+    color: var(--mc-ink-sub);
+    white-space: nowrap;
+  }
+  .s4-tab.is-lit .s4-tab-st {
+    color: var(--m-ink);
+    font-weight: 700;
+  }
+
+  /* 상세 2열 무대 (x: 48..1232, y: 284..640) */
+  .s4-stage {
+    position: absolute;
+    left: 48px;
+    top: 284px;
+    width: 1184px;
+    height: 356px;
+    display: flex;
+    gap: 28px;
+  }
+  .s4-left {
+    width: 460px;
+    height: 356px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s4-lhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s4-ltitle {
+    font-family: var(--mc-serif);
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+  .s4-lbadge {
+    height: 30px;
+    line-height: 30px;
+    padding: 0 12px;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .s4-art {
+    width: 408px;
+    height: 158px;
+    border-radius: 5px;
+    border: 1.5px dashed var(--mc-line);
+    background: var(--mc-paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s4-quote-box {
+    padding-top: 8px;
+    border-top: 1.5px dashed var(--mc-line);
+  }
+  .s4-quote {
+    font-family: var(--mc-serif);
+    font-size: 18px;
+    line-height: 27px;
+    color: var(--mc-ink);
+  }
+  .s4-speaker {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-ink-sub);
+    text-align: right;
+  }
+
+  .s4-right {
+    width: 696px;
+    height: 356px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .s4-item {
+    position: relative;
+    width: 696px;
+    height: 108px;
+    padding: 16px 24px 16px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .s4-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    border-radius: 4px 0 0 4px;
+    background: var(--cur-color);
+  }
+  .s4-item-k {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+    color: var(--cur-ink);
+    white-space: nowrap;
+  }
+  .s4-item-v {
+    margin-top: 6px;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 30px;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+
+  .s4-foot {
+    position: absolute;
+    left: 48px;
+    top: 658px;
+    width: 940px;
+    height: 34px;
+    line-height: 34px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mc-ink);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+  <header class="mc-head" id="mcHeader" data-box></header>
+
+  <section class="s4-top" data-box>
+    <div>
+      <h1 class="s4-h1">불이 켜진 달마다 교실과 저녁이 돌아옵니다</h1>
+      <p class="s4-sub">달을 누르면 그달에 열리는 수업과 저녁밥, 작은 잔치를 볼 수 있습니다.</p>
+    </div>
+    <div class="s4-sync" id="syncBox">
+      <div class="s4-sync-main mc-num" id="syncSummary">지금 열린 달: 0 / 4달</div>
+      <div class="s4-sync-sub mc-num" id="syncDetail">3장에서 달을 채우면 여기에 불이 켜집니다</div>
+    </div>
+  </section>
+
+  <section class="s4-tabs" id="monthTabs" data-box></section>
+
+  <main class="s4-stage" data-box>
+    <div class="mc-card s4-left">
+      <span class="mc-tape" aria-hidden="true"></span>
+      <div class="s4-lhead">
+        <h2 class="s4-ltitle" id="detMonthTitle">9월의 공부방</h2>
+        <span class="s4-lbadge" id="detMonthBadge">열림 대기</span>
+      </div>
+      <div class="s4-art" id="detArt"></div>
+      <div class="s4-quote-box">
+        <p class="s4-quote" id="detQuote"></p>
+        <div class="s4-speaker" id="detSpeaker"></div>
+      </div>
+    </div>
+
+    <div class="s4-right" id="detCards" style="--cur-color:#D96B38;--cur-ink:#923A12;">
+      <div class="mc-card s4-item">
+        <span class="s4-item-k">방과후 수업 · 평일 20일</span>
+        <span class="s4-item-v" id="detLesson"></span>
+      </div>
+      <div class="mc-card s4-item">
+        <span class="s4-item-k">따뜻한 저녁밥 · 400끼</span>
+        <span class="s4-item-v" id="detMeal"></span>
+      </div>
+      <div class="mc-card s4-item">
+        <span class="s4-item-k">이달의 작은 잔치</span>
+        <span class="s4-item-v" id="detEvent"></span>
+      </div>
+    </div>
+  </main>
+
+  <div class="s4-foot mc-num" data-box>넉 달이 모두 열리면 아이 20명의 평일 80일, 따뜻한 저녁 1,600끼가 지켜집니다.</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+MC.renderHeader(4);
+
+var S = {
+  month: 9,
+  pledges: MC.sanitize(MC.shGet("pledges", []))
+};
+
+function monthArt(m, lit) {
+  var winBg = lit ? "#F4C44E" : "#36312C";
+  var winBar = lit ? "#7A4E05" : "#5A5248";
+  if (m === 9) {
+    return '<svg width="388" height="142" viewBox="0 0 388 142" aria-hidden="true">'
+      + '<rect x="0" y="106" width="388" height="36" fill="#FAE6D9"/>'
+      + '<rect x="34" y="24" width="124" height="82" rx="4" fill="#FFFDF8" stroke="#923A12" stroke-width="2"/>'
+      + '<rect x="52" y="38" width="88" height="10" rx="2" fill="#D96B38"/>'
+      + '<rect x="52" y="56" width="72" height="7" rx="2" fill="#C8B9A2"/>'
+      + '<rect x="52" y="70" width="82" height="7" rx="2" fill="#C8B9A2"/>'
+      + '<rect x="52" y="84" width="58" height="7" rx="2" fill="#C8B9A2"/>'
+      + '<rect x="192" y="22" width="76" height="84" rx="4" fill="#923A12"/>'
+      + '<rect x="200" y="30" width="60" height="68" rx="2" fill="' + winBg + '"/>'
+      + '<rect x="228" y="30" width="4" height="68" fill="' + winBar + '"/>'
+      + '<rect x="200" y="62" width="60" height="4" fill="' + winBar + '"/>'
+      + '<circle cx="318" cy="54" r="22" fill="#D96B38"/>'
+      + '<polygon points="318,32 328,22 336,30" fill="#346E4B"/>'
+      + '<circle cx="348" cy="84" r="16" fill="#D96B38"/>'
+      + '</svg>';
+  }
+  if (m === 10) {
+    return '<svg width="388" height="142" viewBox="0 0 388 142" aria-hidden="true">'
+      + '<rect x="0" y="106" width="388" height="36" fill="#FBF1D4"/>'
+      + '<path d="M72,96 Q44,50 78,24 Q112,50 84,96 Z" fill="#D99B26" stroke="#754E04" stroke-width="2"/>'
+      + '<line x1="78" y1="96" x2="78" y2="112" stroke="#754E04" stroke-width="3"/>'
+      + '<rect x="150" y="42" width="112" height="64" rx="6" fill="#FFFDF8" stroke="#754E04" stroke-width="2"/>'
+      + '<circle cx="182" cy="74" r="15" fill="#26211C"/><circle cx="182" cy="74" r="10" fill="#FFFDF8"/><circle cx="182" cy="74" r="4" fill="#D96B38"/>'
+      + '<circle cx="228" cy="74" r="15" fill="#26211C"/><circle cx="228" cy="74" r="10" fill="#FFFDF8"/><circle cx="228" cy="74" r="4" fill="#346E4B"/>'
+      + '<rect x="292" y="24" width="68" height="82" rx="4" fill="#754E04"/>'
+      + '<rect x="300" y="32" width="52" height="66" rx="2" fill="' + winBg + '"/>'
+      + '<rect x="324" y="32" width="4" height="66" fill="' + winBar + '"/>'
+      + '<rect x="300" y="63" width="52" height="4" fill="' + winBar + '"/>'
+      + '</svg>';
+  }
+  if (m === 11) {
+    return '<svg width="388" height="142" viewBox="0 0 388 142" aria-hidden="true">'
+      + '<rect x="0" y="106" width="388" height="36" fill="#E1EFE6"/>'
+      + '<ellipse cx="86" cy="78" rx="44" ry="30" fill="#346E4B" stroke="#245437" stroke-width="2"/>'
+      + '<ellipse cx="86" cy="80" rx="28" ry="18" fill="#E1EFE6"/>'
+      + '<rect x="160" y="30" width="96" height="76" rx="5" fill="#FFFDF8" stroke="#245437" stroke-width="2"/>'
+      + '<rect x="174" y="44" width="68" height="48" rx="3" fill="' + winBg + '"/>'
+      + '<rect x="206" y="44" width="4" height="48" fill="' + winBar + '"/>'
+      + '<rect x="174" y="66" width="68" height="4" fill="' + winBar + '"/>'
+      + '<path d="M294,106 L294,64 C294,48 318,48 318,64 L318,74 L334,62 C346,56 354,70 342,78 L322,94 L322,106 Z" fill="#B8381E"/>'
+      + '</svg>';
+  }
+  return '<svg width="388" height="142" viewBox="0 0 388 142" aria-hidden="true">'
+    + '<rect x="0" y="0" width="388" height="106" fill="#2F557F"/>'
+    + '<rect x="0" y="106" width="388" height="36" fill="#E1EAF4"/>'
+    + '<polygon points="94,20 128,62 60,62" fill="#346E4B"/>'
+    + '<polygon points="94,46 138,94 50,94" fill="#346E4B"/>'
+    + '<rect x="86" y="94" width="16" height="14" fill="#754E04"/>'
+    + '<polygon points="94,10 98,20 88,20" fill="#F4C44E"/>'
+    + '<rect x="186" y="24" width="88" height="82" rx="4" fill="#FFFDF8"/>'
+    + '<rect x="196" y="34" width="68" height="62" rx="2" fill="' + winBg + '"/>'
+    + '<rect x="228" y="34" width="4" height="62" fill="' + winBar + '"/>'
+    + '<rect x="196" y="63" width="68" height="4" fill="' + winBar + '"/>'
+    + '<circle cx="322" cy="34" r="6" fill="#FFFDF8"/><circle cx="348" cy="56" r="5" fill="#FFFDF8"/><circle cx="312" cy="72" r="4" fill="#FFFDF8"/>'
+    + '</svg>';
+}
+
+function render() {
+  var r = MC.calc(S.pledges);
+  var syncBox = document.getElementById("syncBox");
+  syncBox.classList.toggle("is-lit", r.litCount > 0);
+  if (r.litCount > 0) {
+    document.getElementById("syncSummary").textContent = "오늘 밤 열린 달: " + r.litCount + " / 4달";
+    document.getElementById("syncDetail").textContent = "평일 " + r.days + "일 · 저녁 " + MC.fmt(r.meals) + "끼 확보";
+  } else {
+    document.getElementById("syncSummary").textContent = "지금 열린 달: 0 / 4달";
+    document.getElementById("syncDetail").textContent = "3장에서 달을 채우면 여기에 불이 켜집니다";
+  }
+
+  var tabsEl = document.getElementById("monthTabs");
+  var tabShort = { 9: "가을 학기", 10: "가을 소풍", 11: "공부방 김장", 12: "작은 발표회" };
+  var tHtml = "";
+  for (var i = 0; i < 4; i++) {
+    var mCalc = r.months[i];
+    var mo = MC.DATA.monthsInfo[mCalc.month];
+    var isOn = (S.month === mo.m);
+    var stTxt = mCalc.lit
+      ? "오늘 밤 불 켜짐"
+      : (mCalc.filled > 0 ? MC.fmt(mCalc.remain) + "만 남음" : "640만 원 필요");
+    tHtml += '<button type="button" class="s4-tab' + (isOn ? ' is-on' : '') + (mCalc.lit ? ' is-lit' : '') + '" data-month="' + mo.m + '" style="--m-color:' + mo.color + ';--m-ink:' + mo.ink + ';--m-soft:' + mo.soft + ';">'
+      + '<span class="s4-tab-win">' + MC.windowSvg(mCalc.lit, 42, mo.ink) + '</span>'
+      + '<span class="s4-tab-txt">'
+      + '<div class="s4-tab-m">' + mo.short + ' · ' + tabShort[mo.m] + '</div>'
+      + '<div class="s4-tab-st mc-num">' + stTxt + '</div>'
+      + '</span></button>';
+  }
+  tabsEl.innerHTML = tHtml;
+
+  var idx = S.month - 9;
+  var curCalc = r.months[idx] || r.months[0];
+  var curMo = MC.DATA.monthsInfo[curCalc.month];
+
+  document.getElementById("detMonthTitle").textContent = curMo.short + "의 공부방";
+  var badge = document.getElementById("detMonthBadge");
+  if (curCalc.lit) {
+    badge.textContent = "오늘 밤 불 켜짐";
+    badge.style.background = curMo.badgeBg || curMo.color;
+    badge.style.color = curMo.onFill;
+  } else if (curCalc.filled > 0) {
+    badge.textContent = curCalc.pct + "% 채워짐";
+    badge.style.background = curMo.soft;
+    badge.style.color = curMo.ink;
+  } else {
+    badge.textContent = "열림 대기";
+    badge.style.background = "var(--mc-paper-deep)";
+    badge.style.color = "var(--mc-ink-sub)";
+  }
+
+  document.getElementById("detArt").innerHTML = monthArt(curMo.m, curCalc.lit);
+  document.getElementById("detQuote").textContent = "“" + curMo.quote + "”";
+  document.getElementById("detSpeaker").textContent = "— " + curMo.speaker;
+
+  var cards = document.getElementById("detCards");
+  cards.style.setProperty("--cur-color", curMo.color);
+  cards.style.setProperty("--cur-ink", curMo.ink);
+  document.getElementById("detLesson").textContent = curMo.lesson;
+  document.getElementById("detMeal").textContent = curMo.meal;
+  document.getElementById("detEvent").textContent = curMo.event;
+}
+
+function go(month, mockPledges) {
+  if (month >= 9 && month <= 12) { S.month = month; }
+  if (Array.isArray(mockPledges)) { S.pledges = MC.sanitize(mockPledges); }
+  render();
+}
+
+document.getElementById("monthTabs").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-month]");
+  if (!b) { return; }
+  S.month = Number(b.getAttribute("data-month"));
+  render();
+});
+
+PH.onShow(function () {
+  S.pledges = MC.sanitize(MC.shGet("pledges", S.pledges));
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

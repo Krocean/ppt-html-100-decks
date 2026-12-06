@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>피드의 눈: 엄지 속도 1.7초 시험</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-grid {
+    width: 1280px;
+    height: 628px;
+    display: flex;
+  }
+
+  /* 왼쪽 제어·시계 열 (420px) */
+  .s3-ctrl {
+    flex: 0 0 420px;
+    width: 420px;
+    height: 628px;
+    background: var(--b-ink);
+    color: var(--b-white);
+    border-right: 3px solid var(--b-ink);
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s3-kicker {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-yellow);
+  }
+
+  .s3-title {
+    margin-top: 6px;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.24;
+    color: var(--b-white);
+  }
+
+  .s3-clock-box {
+    margin-top: 14px;
+    border: 2px solid var(--b-white);
+    padding: 12px 16px;
+    background: #141414;
+  }
+
+  .s3-clock-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .s3-clock {
+    font-size: 44px;
+    font-weight: 900;
+    color: var(--b-yellow);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s3-total {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--b-dark-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s3-meta-row {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .s3-state {
+    color: var(--b-yellow);
+    font-weight: 900;
+  }
+
+  .s3-track {
+    margin-top: 10px;
+    height: 12px;
+    border: 2px solid var(--b-white);
+    background: var(--b-ink);
+    overflow: hidden;
+  }
+
+  .s3-bar {
+    width: 100%;
+    height: 100%;
+    background: var(--b-yellow);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  .s3-spd-wrap {
+    margin-top: 14px;
+  }
+
+  .s3-spd-label {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--b-dark-muted);
+  }
+
+  .s3-spd-row {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .spd {
+    flex: 1;
+    height: 44px;
+    background: #1A1A1A;
+    color: var(--b-white);
+    border: 2px solid var(--b-white);
+    font-size: 18px;
+    font-weight: 700;
+    padding: 0 6px;
+  }
+
+  .spd.is-on {
+    background: var(--b-yellow);
+    color: var(--b-ink);
+    border-color: var(--b-yellow);
+    font-weight: 900;
+  }
+
+  .s3-play-wrap {
+    margin-top: 14px;
+  }
+
+  .s3-play-btn {
+    width: 100%;
+    height: 58px;
+    background: var(--b-yellow);
+    color: var(--b-ink);
+    border: 3px solid var(--b-white);
+    font-size: 22px;
+    font-weight: 900;
+  }
+
+  .s3-sub-btns {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .s3-sub-btn {
+    flex: 1;
+    height: 44px;
+    background: #1A1A1A;
+    color: var(--b-white);
+    border: 2px solid var(--b-white);
+    font-size: 18px;
+    font-weight: 700;
+    padding: 0 8px;
+  }
+
+  .s3-note {
+    margin-top: auto;
+    padding-top: 12px;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.42;
+    color: var(--b-dark-muted);
+  }
+
+  /* 가운데 휴대폰 무대 (436px) */
+  .s3-phone-stage {
+    flex: 0 0 436px;
+    width: 436px;
+    height: 628px;
+    background: var(--b-concrete);
+    border-right: 3px solid var(--b-ink);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image:
+      linear-gradient(to right, rgba(11,11,11,0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11,11,11,0.08) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .phone {
+    width: 364px;
+    height: 596px;
+    background: var(--b-ink);
+    border-radius: 22px;
+    padding: 12px;
+    box-shadow: 8px 8px 0 var(--b-ink);
+  }
+
+  .phone-screen {
+    width: 340px;
+    height: 572px;
+    background: var(--b-white);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .phone-top {
+    flex: 0 0 52px;
+    height: 52px;
+    background: var(--b-white);
+    border-bottom: 2px solid var(--b-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+  }
+
+  .phone-time {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--b-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .phone-app {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--b-ink);
+  }
+
+  .phone-badge {
+    font-size: 14px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border: 2px solid var(--b-ink);
+    background: var(--b-concrete);
+    color: var(--b-ink);
+  }
+
+  .phone-badge.is-live {
+    background: var(--b-yellow);
+  }
+
+  .phone-badge.is-end {
+    background: var(--b-ink);
+    color: var(--b-yellow);
+  }
+
+  .feed-viewport {
+    flex: 0 0 480px;
+    width: 340px;
+    height: 480px;
+    position: relative;
+    overflow: hidden;
+    background: var(--b-soft);
+  }
+
+  .post {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 340px;
+    height: 480px;
+    background: var(--b-white);
+    display: none;
+    overflow: hidden;
+  }
+
+  .post.is-vis {
+    display: block;
+  }
+
+  .post-head {
+    height: 48px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #DCDCD6;
+    background: var(--b-white);
+  }
+
+  .post-author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .post-av {
+    width: 28px;
+    height: 28px;
+    color: var(--b-white);
+    font-size: 14px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--b-ink);
+  }
+
+  .post-handle {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-ink);
+  }
+
+  .post-meta {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--b-muted);
+  }
+
+  .post-meta.is-ad {
+    border: 2px solid var(--b-ink);
+    padding: 1px 6px;
+    color: var(--b-ink);
+    background: var(--b-concrete);
+  }
+
+  .post-art {
+    width: 340px;
+    height: 316px;
+    overflow: hidden;
+    background: var(--b-soft);
+  }
+
+  .post-body {
+    height: 100px;
+    padding: 10px 14px 8px;
+    background: var(--b-white);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .post-cap {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.32;
+    color: var(--b-ink);
+  }
+
+  .post-react {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--b-muted);
+  }
+
+  .post-gap {
+    height: 16px;
+    background: #DFDFD8;
+    border-top: 2px solid var(--b-ink);
+  }
+
+  .ready-strip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 44px;
+    background: var(--b-yellow);
+    color: var(--b-ink);
+    border-top: 3px solid var(--b-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 900;
+    z-index: 4;
+  }
+
+  .ready-strip.is-hide {
+    display: none;
+  }
+
+  .blackout {
+    position: absolute;
+    inset: 0;
+    background: var(--b-ink);
+    color: var(--b-white);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    z-index: 6;
+  }
+
+  .blackout.is-on {
+    display: flex;
+  }
+
+  .blk-badge {
+    background: var(--b-yellow);
+    color: var(--b-ink);
+    font-size: 18px;
+    font-weight: 900;
+    padding: 6px 14px;
+  }
+
+  .blk-title {
+    margin-top: 22px;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.35;
+    color: var(--b-white);
+  }
+
+  .blk-sub {
+    margin-top: 18px;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--b-dark-muted);
+  }
+
+  .phone-bot {
+    flex: 0 0 40px;
+    height: 40px;
+    background: var(--b-white);
+    border-top: 2px solid var(--b-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+  }
+
+  /* 오른쪽 2차 투표 집계판 (424px) */
+  .s3-vote {
+    flex: 0 0 424px;
+    width: 424px;
+    height: 628px;
+    background: var(--b-white);
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s3-v-head {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--b-ink);
+  }
+
+  .s3-v-hint {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--b-muted);
+  }
+
+  .s3-v1-ref {
+    margin-top: 10px;
+    height: 44px;
+    background: var(--b-concrete);
+    border: 2px solid var(--b-ink);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-ink);
+  }
+
+  .v2-row {
+    margin-top: 12px;
+    height: 98px;
+    border: 3px solid var(--b-ink);
+    background: var(--b-white);
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .v2-row.is-a { border-left: 12px solid var(--b-blue); }
+  .v2-row.is-b { border-left: 12px solid var(--b-red); }
+  .v2-row.is-n { border-left: 12px solid var(--b-ink); }
+
+  .v2-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .v2-name {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--b-ink);
+  }
+
+  .v2-pct {
+    font-size: 20px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v2-row.is-a .v2-pct { color: var(--b-blue); }
+  .v2-row.is-b .v2-pct { color: var(--b-red); }
+  .v2-row.is-n .v2-pct { color: var(--b-ink); }
+
+  .v2-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .v2-step {
+    width: 46px;
+    height: 42px;
+    font-size: 24px;
+    font-weight: 900;
+    padding: 0;
+  }
+
+  .v2-val {
+    min-width: 52px;
+    text-align: center;
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s3-v-foot {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+
+  .s3-v-sum {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--b-ink);
+    min-height: 50px;
+    line-height: 1.38;
+  }
+
+  .s3-v-actions {
+    margin-top: 8px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .s3-lock-btn {
+    flex: 1.4;
+    height: 48px;
+    font-size: 18px;
+  }
+
+  .s3-reset-btn {
+    flex: 1;
+    height: 48px;
+    font-size: 18px;
+    padding: 0 8px;
+  }
+</style>
+</head>
+<body>
+<div id="deck-root" class="d-wrap">
+  <header id="d-top" class="d-top"></header>
+  <main class="d-stage">
+    <div class="s3-grid">
+      <section class="s3-ctrl" aria-label="피드 시험 제어">
+        <div class="s3-kicker">03 · 소비자의 눈 시험</div>
+        <h1 class="s3-title">이번에는 소비자처럼<br>스쳐 지나가 보십시오</h1>
+
+        <div class="s3-clock-box">
+          <div class="s3-clock-row">
+            <span id="feed-clock" class="s3-clock">00.0s</span>
+            <span id="feed-total" class="s3-total">/ 20.4s</span>
+          </div>
+          <div class="s3-meta-row">
+            <span>게시물 <strong id="feed-idx" class="b-num">0 / 12</strong></span>
+            <span id="feed-state" class="s3-state">대기 중</span>
+          </div>
+          <div class="s3-track"><div id="feed-bar" class="s3-bar"></div></div>
+        </div>
+
+        <div class="s3-spd-wrap">
+          <div class="s3-spd-label">게시물당 시험 시간 (저희가 정한 기준)</div>
+          <div class="s3-spd-row">
+            <button type="button" class="spd" data-sec="1.2">1.2초</button>
+            <button type="button" class="spd is-on" data-sec="1.7">1.7초</button>
+            <button type="button" class="spd" data-sec="2.5">2.5초</button>
+          </div>
+        </div>
+
+        <div class="s3-play-wrap">
+          <button type="button" id="feed-play" class="s3-play-btn">피드 재생 시작</button>
+          <div class="s3-sub-btns">
+            <button type="button" id="feed-end" class="s3-sub-btn">바로 화면 끄기</button>
+            <button type="button" id="feed-reset" class="s3-sub-btn">처음으로</button>
+          </div>
+        </div>
+
+        <p class="s3-note">게시물 12개 중 4번과 9번에 두 시안이 섞여 있습니다. 끝나면 화면이 꺼집니다.</p>
+      </section>
+
+      <section class="s3-phone-stage" aria-label="모바일 피드 시연">
+        <div id="phone" class="phone">
+          <div class="phone-screen">
+            <div class="phone-top">
+              <span class="phone-time is-deco">9:41</span>
+              <span class="phone-app">오늘의 피드</span>
+              <span id="phone-badge" class="phone-badge is-deco">대기</span>
+            </div>
+            <div id="feed-viewport" class="feed-viewport">
+              <div id="feed-posts"></div>
+              <div id="ready-strip" class="ready-strip">왼쪽 [피드 재생 시작]을 누르십시오</div>
+              <div id="blackout" class="blackout">
+                <div id="blk-badge" class="blk-badge">피드 종료 · 20.4초 경과</div>
+                <div class="blk-title">방금 스쳐 간 탄산수,<br>어느 쪽이 기억나십니까?</div>
+                <div class="blk-sub">시안을 다시 보지 않고<br>오른쪽에서 2차 투표를 합니다.</div>
+              </div>
+            </div>
+            <div class="phone-bot is-deco" aria-hidden="true">
+              <svg width="240" height="22" viewBox="0 0 240 22">
+                <rect x="14" y="4" width="14" height="14" fill="none" stroke="#0B0B0B" stroke-width="2.5"/>
+                <circle cx="88" cy="11" r="7" fill="none" stroke="#0B0B0B" stroke-width="2.5"/>
+                <polygon points="152,18 160,4 168,18" fill="none" stroke="#0B0B0B" stroke-width="2.5"/>
+                <line x1="210" y1="6" x2="228" y2="6" stroke="#0B0B0B" stroke-width="2.5"/>
+                <line x1="210" y1="11" x2="228" y2="11" stroke="#0B0B0B" stroke-width="2.5"/>
+                <line x1="210" y1="16" x2="228" y2="16" stroke="#0B0B0B" stroke-width="2.5"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="s3-vote" aria-label="2차 투표 집계">
+        <div class="s3-v-head">2차 투표 · 피드의 눈</div>
+        <div id="v2-hint" class="s3-v-hint">화면이 꺼진 뒤 손을 세어 넣습니다</div>
+        <div id="v1-ref" class="s3-v1-ref">1차 투표 아직 없음 (2장에서 입력)</div>
+
+        <div class="v2-row is-a">
+          <div class="v2-row-top">
+            <span class="v2-name">A안 · 무색의 품격</span>
+            <span id="v2-a-pct" class="v2-pct">0%</span>
+          </div>
+          <div class="v2-ctrl">
+            <button type="button" id="v2-a-minus" class="v2-step" aria-label="A안 1표 빼기">−</button>
+            <span id="v2-a-val" class="v2-val">0</span>
+            <button type="button" id="v2-a-plus" class="v2-step" aria-label="A안 1표 더하기">+</button>
+          </div>
+        </div>
+
+        <div class="v2-row is-b">
+          <div class="v2-row-top">
+            <span class="v2-name">B안 · 입안의 번개</span>
+            <span id="v2-b-pct" class="v2-pct">0%</span>
+          </div>
+          <div class="v2-ctrl">
+            <button type="button" id="v2-b-minus" class="v2-step" aria-label="B안 1표 빼기">−</button>
+            <span id="v2-b-val" class="v2-val">0</span>
+            <button type="button" id="v2-b-plus" class="v2-step" aria-label="B안 1표 더하기">+</button>
+          </div>
+        </div>
+
+        <div class="v2-row is-n">
+          <div class="v2-row-top">
+            <span class="v2-name">둘 다 기억 안 남</span>
+            <span id="v2-n-pct" class="v2-pct">0%</span>
+          </div>
+          <div class="v2-ctrl">
+            <button type="button" id="v2-n-minus" class="v2-step" aria-label="미기억 1표 빼기">−</button>
+            <span id="v2-n-val" class="v2-val">0</span>
+            <button type="button" id="v2-n-plus" class="v2-step" aria-label="미기억 1표 더하기">+</button>
+          </div>
+        </div>
+
+        <div class="s3-v-foot">
+          <div id="v2-summary" class="s3-v-sum">총 0표 · 손을 세어 + 단추로 넣으십시오</div>
+          <div class="s3-v-actions">
+            <button type="button" id="v2-lock" class="b-btn-main s3-lock-btn">2차 투표 확정</button>
+            <button type="button" id="v2-reset" class="b-btn-ghost s3-reset-btn">초기화</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="d-foot">
+    <span>이 덱의 브랜드·대행사·시안·숫자·게시물은 지어낸 예시입니다.</span>
+    <span class="d-page-num">03 / 05</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D29.renderHeader(3);
+
+var savedV2 = D29.normV2(PH.kept("v2", null));
+var S = {
+  phase: "ready",
+  secPerPost: savedV2.secPerPost,
+  elapsed: 0,
+  a: savedV2.a,
+  b: savedV2.b,
+  none: savedV2.none,
+  locked: savedV2.locked,
+  armed: "",
+  t: savedV2.t
+};
+D29.shSet("v2", { a: S.a, b: S.b, none: S.none, locked: S.locked, secPerPost: S.secPerPost, t: S.t });
+
+var postEls = [];
+(function buildPosts() {
+  var box = document.getElementById("feed-posts");
+  var html = "";
+  for (var i = 0; i < D29.DATA.posts.length; i++) {
+    var p = D29.DATA.posts[i];
+    html += '<article class="post" data-idx="' + i + '" data-id="' + p.id + '">' +
+      '<div class="post-head">' +
+        '<div class="post-author">' +
+          '<span class="post-av is-deco" style="background:' + p.avBg + '">' + p.av + '</span>' +
+          '<span class="post-handle">' + p.handle + '</span>' +
+        '</div>' +
+        '<span class="post-meta is-deco' + (p.ad ? ' is-ad' : '') + '">' + p.meta + '</span>' +
+      '</div>' +
+      '<div class="post-art">' + D29.postVisual(p.id) + '</div>' +
+      '<div class="post-body">' +
+        '<div class="post-cap">' + p.caption + '</div>' +
+        '<div class="post-react is-deco">' + p.react + '</div>' +
+      '</div>' +
+      '<div class="post-gap"></div>' +
+    '</article>';
+  }
+  box.innerHTML = html;
+  postEls = box.querySelectorAll(".post");
+})();
+
+function persistV2() {
+  S.t = Date.now();
+  var obj = { a: S.a, b: S.b, none: S.none, locked: S.locked, secPerPost: S.secPerPost, t: S.t };
+  PH.keep("v2", obj);
+  D29.shSet("v2", obj);
+}
+
+function fmtSec(n) {
+  var s = n.toFixed(1);
+  return (n < 10 ? "0" : "") + s + "s";
+}
+
+function renderV1Ref() {
+  var v1 = D29.calcV1(D29.shGet("v1", null));
+  var el = document.getElementById("v1-ref");
+  if (v1.total > 0) {
+    el.textContent = "1차 기록됨 (총 " + v1.total + "표 · 4장에서 공개)";
+  } else {
+    el.textContent = "1차 투표 아직 없음 (2장에서 입력)";
+  }
+}
+
+function renderFeedOnly() {
+  var pos = D29.feedPos(S.elapsed, S.secPerPost);
+  var totalSec = pos.totalSec;
+  var ratio = totalSec > 0 ? Math.min(1, S.elapsed / totalSec) : 0;
+
+  document.getElementById("feed-clock").textContent = fmtSec(Math.min(S.elapsed, totalSec));
+  document.getElementById("feed-total").textContent = "/ " + totalSec.toFixed(1) + "s";
+  document.getElementById("feed-idx").textContent = (S.phase === "blackout" ? 12 : (S.phase === "ready" ? 0 : pos.idx + 1)) + " / 12";
+  document.getElementById("feed-bar").style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+
+  var stEl = document.getElementById("feed-state");
+  var pbEl = document.getElementById("phone-badge");
+  var playEl = document.getElementById("feed-play");
+  if (S.phase === "running") {
+    stEl.textContent = "재생 중";
+    pbEl.textContent = "진행";
+    pbEl.className = "phone-badge is-deco is-live";
+    playEl.textContent = "일시정지";
+  } else if (S.phase === "paused") {
+    stEl.textContent = "일시정지";
+    pbEl.textContent = "정지";
+    pbEl.className = "phone-badge is-deco";
+    playEl.textContent = "이어서 재생";
+  } else if (S.phase === "blackout") {
+    stEl.textContent = "화면 꺼짐";
+    pbEl.textContent = "종료";
+    pbEl.className = "phone-badge is-deco is-end";
+    playEl.textContent = "피드 다시 보기";
+  } else {
+    stEl.textContent = "대기 중";
+    pbEl.textContent = "대기";
+    pbEl.className = "phone-badge is-deco";
+    playEl.textContent = "피드 재생 시작";
+  }
+
+  document.getElementById("ready-strip").className = S.phase === "ready" ? "ready-strip" : "ready-strip is-hide";
+  var blk = document.getElementById("blackout");
+  blk.className = S.phase === "blackout" ? "blackout is-on" : "blackout";
+  document.getElementById("blk-badge").textContent = "피드 종료 · " + totalSec.toFixed(1) + "초 경과";
+
+  for (var i = 0; i < postEls.length; i++) {
+    var localY = i * 480 - pos.offset;
+    if (S.phase !== "blackout" && localY > -480 && localY < 480) {
+      postEls[i].className = "post is-vis";
+      postEls[i].style.transform = "translate3d(0," + localY.toFixed(1) + "px,0)";
+    } else {
+      postEls[i].className = "post";
+    }
+  }
+}
+
+function render() {
+  renderFeedOnly();
+  renderV1Ref();
+
+  var spds = document.querySelectorAll(".spd");
+  for (var i = 0; i < spds.length; i++) {
+    var on = Number(spds[i].getAttribute("data-sec")) === S.secPerPost;
+    spds[i].className = on ? "spd is-on" : "spd";
+  }
+
+  document.getElementById("v2-hint").textContent =
+    S.phase === "blackout" ? "지금 기억나는 쪽에 손을 들어 주십시오" : "화면이 꺼진 뒤 손을 세어 넣습니다";
+
+  var c = D29.calcV2(S);
+  document.getElementById("v2-a-val").textContent = String(c.a);
+  document.getElementById("v2-b-val").textContent = String(c.b);
+  document.getElementById("v2-n-val").textContent = String(c.none);
+  document.getElementById("v2-a-pct").textContent = c.pctA + "%";
+  document.getElementById("v2-b-pct").textContent = c.pctB + "%";
+  document.getElementById("v2-n-pct").textContent = c.pctN + "%";
+
+  document.getElementById("v2-a-minus").disabled = S.locked || c.a <= 0;
+  document.getElementById("v2-a-plus").disabled = S.locked || c.a >= 20;
+  document.getElementById("v2-b-minus").disabled = S.locked || c.b <= 0;
+  document.getElementById("v2-b-plus").disabled = S.locked || c.b >= 20;
+  document.getElementById("v2-n-minus").disabled = S.locked || c.none <= 0;
+  document.getElementById("v2-n-plus").disabled = S.locked || c.none >= 20;
+
+  var lockBtn = document.getElementById("v2-lock");
+  lockBtn.disabled = !S.locked && c.total === 0;
+  lockBtn.textContent = S.locked ? "투표 수정" : "2차 투표 확정";
+  lockBtn.className = S.locked ? "b-btn-dark s3-lock-btn" : "b-btn-main s3-lock-btn";
+
+  var sum = document.getElementById("v2-summary");
+  var pre = S.locked ? "[확정] " : "";
+  if (c.total === 0) {
+    sum.textContent = "총 0표 · 손을 세어 + 단추로 넣으십시오";
+  } else if (c.win === "none") {
+    sum.textContent = pre + "총 " + c.total + "표 · 둘 다 기억 안 남 최다 (" + c.pctN + "%)";
+  } else if (c.win === "A") {
+    sum.textContent = pre + "총 " + c.total + "표 · 피드 우세: A안 (" + c.pctA + "%)";
+  } else if (c.win === "B") {
+    sum.textContent = pre + "총 " + c.total + "표 · 피드 우세: B안 (" + c.pctB + "%)";
+  } else {
+    sum.textContent = pre + "총 " + c.total + "표 · 피드 투표 동률 (" + c.pctA + "% : " + c.pctB + "%)";
+  }
+
+  var rst = document.getElementById("v2-reset");
+  rst.textContent = S.armed === "reset" ? "한 번 더 초기화" : "초기화";
+  rst.className = S.armed === "reset" ? "b-btn-armed s3-reset-btn" : "b-btn-ghost s3-reset-btn";
+}
+
+function disarm() {
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+document.getElementById("feed-play").addEventListener("click", function () {
+  disarm();
+  if (S.phase === "running") {
+    S.phase = "paused";
+  } else if (S.phase === "blackout") {
+    S.elapsed = 0;
+    S.phase = "running";
+  } else {
+    S.phase = "running";
+  }
+  render();
+});
+
+document.getElementById("feed-end").addEventListener("click", function () {
+  disarm();
+  D29.finishFeed();
+});
+
+document.getElementById("feed-reset").addEventListener("click", function () {
+  disarm();
+  S.elapsed = 0;
+  S.phase = "ready";
+  render();
+});
+
+var spdBtns = document.querySelectorAll(".spd");
+for (var si = 0; si < spdBtns.length; si++) {
+  spdBtns[si].addEventListener("click", function () {
+    disarm();
+    S.secPerPost = Number(this.getAttribute("data-sec"));
+    S.elapsed = 0;
+    S.phase = "ready";
+    persistV2();
+    render();
+  });
+}
+
+function bump(field, delta) {
+  if (S.locked) { return; }
+  disarm();
+  S[field] = Math.max(0, Math.min(20, S[field] + delta));
+  persistV2();
+  render();
+}
+
+document.getElementById("v2-a-minus").addEventListener("click", function () { bump("a", -1); });
+document.getElementById("v2-a-plus").addEventListener("click", function () { bump("a", 1); });
+document.getElementById("v2-b-minus").addEventListener("click", function () { bump("b", -1); });
+document.getElementById("v2-b-plus").addEventListener("click", function () { bump("b", 1); });
+document.getElementById("v2-n-minus").addEventListener("click", function () { bump("none", -1); });
+document.getElementById("v2-n-plus").addEventListener("click", function () { bump("none", 1); });
+
+document.getElementById("v2-lock").addEventListener("click", function () {
+  disarm();
+  if (!S.locked && S.a + S.b + S.none === 0) { return; }
+  S.locked = !S.locked;
+  persistV2();
+  render();
+});
+
+document.getElementById("v2-reset").addEventListener("click", function () {
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+    return;
+  }
+  S.a = 0; S.b = 0; S.none = 0; S.locked = false; S.armed = "";
+  S.elapsed = 0; S.phase = "ready";
+  PH.keep("v2", null);
+  D29.shSet("v2", D29.emptyV2());
+  render();
+});
+
+PH.loop(function (t, dt) {
+  if (S.phase !== "running") { return; }
+  S.elapsed += dt / 1000;
+  var pos = D29.feedPos(S.elapsed, S.secPerPost);
+  if (pos.done) {
+    S.elapsed = pos.totalSec;
+    S.phase = "blackout";
+    render();
+  } else {
+    renderFeedOnly();
+  }
+});
+
+PH.onShow(function () {
+  renderV1Ref();
+  render();
+});
+
+PH.onHide(function () {
+  if (S.phase === "running") { S.phase = "paused"; }
+  S.armed = "";
+  render();
+});
+
+D29.seekFeed = function (sec) {
+  var totalSec = D29.feedPos(0, S.secPerPost).totalSec;
+  S.elapsed = Math.max(0, Math.min(totalSec, Number(sec) || 0));
+  var pos = D29.feedPos(S.elapsed, S.secPerPost);
+  S.phase = pos.done ? "blackout" : (S.elapsed > 0 ? "paused" : "ready");
+  render();
+};
+
+D29.finishFeed = function () {
+  S.elapsed = D29.feedPos(0, S.secPerPost).totalSec;
+  S.phase = "blackout";
+  render();
+};
+
+D29.curPostId = function () {
+  var pos = D29.feedPos(S.elapsed, S.secPerPost);
+  return pos.done ? "" : D29.DATA.posts[pos.idx].id;
+};
+
+D29.zero = function () {
+  S.phase = "ready";
+  S.secPerPost = 1.7;
+  S.elapsed = 0;
+  S.a = 0; S.b = 0; S.none = 0; S.locked = false; S.armed = ""; S.t = 0;
+  PH.keep("v2", null);
+  D29.shDel("v2");
+  render();
+};
+
+D29.probe = function () {
+  var pos = D29.feedPos(S.elapsed, S.secPerPost);
+  return "phase=" + S.phase + ";sec=" + S.secPerPost + ";t=" + S.elapsed.toFixed(1) +
+    ";idx=" + pos.idx + ";a=" + S.a + ";b=" + S.b + ";n=" + S.none + ";lock=" + (S.locked ? 1 : 0);
+};
+
+render();
+</script>
+</body>
+</html>

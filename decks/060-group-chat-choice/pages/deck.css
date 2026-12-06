@@ -1,0 +1,399 @@
+/* Deck 060 — Messenger Chatroom UI (D33)
+   All custom variables use --m-* (never redefine kit --ph-*).
+   All audience-readable text >= 18px; declared micro exceptions use .m-micro (14-15px).
+   No backdrop-filter, no filter:blur, no mix-blend-mode, no transition:all. */
+
+:root {
+  --m-chat-bg: #BACEE0;
+  --m-bar: #1F242B;
+  --m-bar-soft: #2A313C;
+  --m-map-bg: #161A20;
+  --m-map-card: #1E2430;
+  --m-map-taken: #292514;
+  --m-dock: #F4F6F9;
+  --m-guide-bg: #EEF3F8;
+  --m-white: #FFFFFF;
+  --m-yellow: #FEE500;
+  --m-yellow-pale: #FFFDF0;
+  --m-ink: #191B1F;
+  --m-ink2: #2D3748;
+  --m-muted: #475569;
+  --m-on-dark-muted: #CBD5E1;
+  --m-danger: #C81E1E;
+  --m-danger-ink: #B91C1C;
+  --m-danger-soft: #FEE2E2;
+  --m-safe-ink: #155E3B;
+  --m-safe-soft: #E6F6EE;
+  --m-warn-ink: #854D0E;
+  --m-warn-soft: #FEF3C7;
+  --m-line: #CBD5E1;
+  --m-line-dark: #334155;
+  --m-disabled-bg: #E5E9F0;
+  --m-disabled-ink: #526071;
+  --m-font: "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+html, body {
+  width: 1280px;
+  height: 720px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--m-bar);
+  color: var(--m-ink);
+  font-family: var(--m-font);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+table { font: inherit; color: inherit; border-collapse: collapse; }
+button, input { font-family: var(--m-font); font-size: 18px; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--m-yellow); outline-offset: 2px; }
+
+.m-app {
+  width: 1280px;
+  height: 720px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Top Messenger App Bar (58px) */
+.m-topbar {
+  height: 58px;
+  flex: 0 0 58px;
+  background: var(--m-bar);
+  color: var(--m-white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  border-bottom: 1px solid #303846;
+}
+
+.m-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.m-room-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--m-yellow);
+  flex: 0 0 12px;
+}
+
+.m-room-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--m-white);
+  white-space: nowrap;
+}
+
+.m-room-meta {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--m-on-dark-muted);
+  white-space: nowrap;
+}
+
+.m-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.m-page-pill {
+  background: var(--m-bar-soft);
+  color: var(--m-on-dark-muted);
+  border: 1px solid #404A5A;
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.m-main {
+  width: 1280px;
+  height: 662px;
+  flex: 1 1 662px;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Shared Messenger Bubbles (chatscope asymmetric radius + Kakao colors) */
+.m-date-pill {
+  align-self: center;
+  background: var(--m-ink2);
+  color: var(--m-white);
+  border-radius: 999px;
+  padding: 5px 18px;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 4px 0 8px;
+  text-align: center;
+}
+
+.m-sys-line {
+  align-self: center;
+  background: var(--m-ink2);
+  color: var(--m-white);
+  border-radius: 10px;
+  padding: 7px 16px;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 4px 0;
+  max-width: 640px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.m-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 100%;
+  margin: 4px 0;
+}
+
+.m-msg.is-anim {
+  animation: mBubbleIn 220ms cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+@keyframes mBubbleIn {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.m-msg--out {
+  flex-direction: row-reverse;
+}
+
+.m-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--m-white);
+  flex: 0 0 38px;
+  margin-top: 2px;
+}
+
+.m-av-doyun { background: #3B4963; }
+.m-av-siwoo { background: #5A4366; }
+.m-av-seoyeon { background: #2F5D50; }
+.m-av-junho { background: #475569; }
+.m-av-harin { background: #8C3B4A; }
+.m-av-teacher { background: #1F242B; color: var(--m-yellow); }
+
+.m-msg-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 660px;
+}
+
+.m-msg--out .m-msg-col {
+  align-items: flex-end;
+}
+
+.m-sender {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--m-ink2);
+  margin: 0 0 4px 2px;
+  line-height: 1.25;
+}
+
+.m-bubble-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.m-msg--out .m-bubble-row {
+  flex-direction: row-reverse;
+}
+
+.m-bubble {
+  padding: 11px 16px;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.42;
+  color: var(--m-ink);
+  max-width: 510px;
+  word-break: keep-all;
+}
+
+.m-bubble--in {
+  background: var(--m-white);
+  border-radius: 4px 16px 16px 16px;
+  border: 1px solid #C6D5E4;
+}
+
+.m-bubble--out {
+  background: var(--m-yellow);
+  border-radius: 16px 4px 16px 16px;
+  border: 1px solid #DFC600;
+  font-weight: 500;
+}
+
+.m-bubble--dm {
+  background: #FFF6A8;
+  border-radius: 16px 4px 16px 16px;
+  border: 1px solid #D4B800;
+  font-weight: 500;
+}
+
+.m-time {
+  color: var(--m-ink2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  padding-bottom: 2px;
+}
+
+/* Declared micro text exceptions (14-15px ONLY for timestamps, map node codes, fiction footers) */
+.m-micro {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.m-micro-footer {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+/* Redacted Photo Placeholder (CSS stripe pattern, no blur filter) */
+.m-photo-mask {
+  width: 340px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #D6DFEA,
+    #D6DFEA 10px,
+    #C7D3E1 10px,
+    #C7D3E1 20px
+  );
+  border: 2px solid #7C8FA6;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--m-ink);
+}
+
+.m-photo-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--m-ink);
+}
+
+.m-photo-sub {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--m-ink2);
+  word-break: keep-all;
+}
+
+/* Common Buttons & Badges */
+.m-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-size: 19px;
+  font-weight: 700;
+  border: 2px solid transparent;
+  transition: transform 120ms ease-out, background-color 120ms ease-out;
+}
+
+.m-btn:active {
+  transform: translateY(1px);
+}
+
+.m-btn-yellow {
+  background: var(--m-yellow);
+  color: var(--m-ink);
+  border-color: #D4BD00;
+}
+
+.m-btn-yellow:hover {
+  background: #F5DC00;
+}
+
+.m-btn-dark {
+  background: var(--m-bar);
+  color: var(--m-yellow);
+  border-color: var(--m-bar);
+}
+
+.m-btn-dark:hover {
+  background: #2C333D;
+}
+
+.m-btn-ghost {
+  background: var(--m-white);
+  color: var(--m-ink);
+  border-color: #94A3B8;
+}
+
+.m-btn-ghost:hover {
+  background: #E8EEF5;
+}
+
+.m-btn-topbar {
+  background: var(--m-bar-soft);
+  color: var(--m-white);
+  border: 1px solid #525E70;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.m-btn-topbar.is-armed {
+  background: var(--m-danger);
+  border-color: #F87171;
+  color: var(--m-white);
+  font-weight: 700;
+}
+
+.m-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  padding: 3px 10px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.m-badge-A, .m-badge-stop { background: var(--m-safe-soft); color: var(--m-safe-ink); }
+.m-badge-B, .m-badge-neutral { background: var(--m-warn-soft); color: var(--m-warn-ink); }
+.m-badge-C, .m-badge-join { background: var(--m-danger-soft); color: var(--m-danger-ink); }
+.m-badge-dark { background: var(--m-bar); color: var(--m-yellow); }
+
+.m-tabnum { font-variant-numeric: tabular-nums; }

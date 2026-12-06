@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>어디서 오는지 눌러 주면 등굣길의 위험한 곳을 세어 드려요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    gap: 20px;
+  }
+  .s4-left {
+    width: 740px;
+    flex: 0 0 740px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s4-map {
+    width: 740px;
+    height: 522px;
+    flex: 0 0 522px;
+  }
+  .s4-legend {
+    height: 58px;
+    flex: 0 0 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink);
+  }
+  .leg-line { width: 26px; height: 6px; border-radius: 3px; display: inline-block; }
+  .leg-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; background: var(--m-hot); border: 2px solid #FFFFFF; box-shadow: 0 0 0 1.5px var(--m-hot); }
+
+  .s4-right {
+    width: 448px;
+    flex: 0 0 448px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .route-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    height: 154px;
+    flex: 0 0 154px;
+  }
+  .route-btn {
+    width: 220px;
+    height: 46px;
+    justify-content: flex-start;
+    padding: 0 12px;
+    gap: 8px;
+    font-size: 18px;
+  }
+  .route-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--m-navy-soft);
+    color: var(--m-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    flex: 0 0 26px;
+  }
+  .route-btn.is-on .route-num {
+    background: #FFFFFF;
+    color: var(--m-hot);
+  }
+  .route-btn.is-on {
+    background: var(--m-hot);
+    border-color: var(--m-hot);
+    color: #FFFFFF;
+  }
+
+  #route-card {
+    height: 424px;
+    flex: 0 0 424px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .idle-q {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--m-navy);
+    margin-bottom: 4px;
+  }
+  .idle-sub {
+    font-size: 18px;
+    color: var(--m-ink2);
+    margin-bottom: 12px;
+  }
+  .idle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .idle-row {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    background: var(--m-bg);
+    border: 1px solid var(--m-line);
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
+  }
+  .idle-row:hover { background: var(--m-bg2); }
+  .idle-cnt { color: var(--m-hot); font-variant-numeric: tabular-nums; }
+
+  .sel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+    flex: 0 0 36px;
+  }
+  .sel-name { font-size: 18px; font-weight: 800; color: var(--m-navy); }
+  #route-clear { height: 34px; padding: 0 10px; font-size: 18px; }
+
+  #route-headline {
+    margin-top: 6px;
+    padding: 8px 12px;
+    background: var(--m-hot-soft);
+    border: 1.5px solid var(--m-hot);
+    border-radius: 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--m-ink);
+    display: flex;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    gap: 0;
+    line-height: 1.2;
+  }
+  #route-count {
+    margin-left: 6px;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--m-hot);
+    font-variant-numeric: tabular-nums;
+  }
+  #route-types {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink2);
+    line-height: 1.35;
+    min-height: 48px;
+  }
+  #route-spots {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 6px;
+    align-content: flex-start;
+  }
+  .spot-pill {
+    width: 203px;
+    height: 32px;
+    padding: 0 5px;
+    border-radius: 6px;
+    background: var(--m-bg);
+    border: 1px solid var(--m-line-strong);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+  }
+  .spot-pill.is-shared {
+    background: var(--m-hot-soft);
+    border-color: var(--m-hot);
+    font-weight: 700;
+  }
+  .spot-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: 0 0 10px;
+  }
+  #route-gate-note {
+    margin-top: auto;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--m-navy-soft);
+    color: var(--m-navy);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: -0.02em;
+  }
+  .is-hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-kicker">04 · 친구의 등굣길 확인하기</div>
+      <h1>어디서 오는지 눌러 주면 등굣길의 위험한 곳을 세어 드려요</h1>
+    </div>
+    <div class="hdr-right">
+      <span class="page-num deco-meta">4 / 8</span>
+    </div>
+  </header>
+
+  <main class="body">
+    <div class="s4-main">
+      <div class="s4-left">
+        <div class="map-frame s4-map">
+          <svg id="map4" viewBox="0 0 760 520" aria-label="샛강중학교 통학로 답사 지도"></svg>
+        </div>
+        <div class="card-soft s4-legend">
+          <span class="leg-item"><i class="leg-line" style="background:#D94E28;"></i>후문 진입 4길 (1~4)</span>
+          <span class="leg-item"><i class="leg-line" style="background:#1A5485;"></i>정문 진입 2길 (5~6)</span>
+          <span class="leg-item"><i class="leg-dot"></i>길 위 위험 핀</span>
+        </div>
+      </div>
+
+      <div class="s4-right">
+        <div class="route-grid" id="route-btns"></div>
+        <div class="card" id="route-card">
+          <div id="view-idle">
+            <div class="idle-q">“민서는 어디서 와요?”</div>
+            <div class="idle-sub">지도나 위 단추에서 출발점을 눌러 보세요.</div>
+            <div class="idle-list" id="idle-list"></div>
+          </div>
+          <div id="view-sel" class="is-hidden" style="display:flex;flex-direction:column;flex:1 1 auto;min-height:0;">
+            <div class="sel-top">
+              <span class="sel-name" id="sel-name"></span>
+              <button type="button" class="btn" id="route-clear">전체 보기</button>
+            </div>
+            <div id="route-headline">
+              <span>이 길은 매일 아침</span>
+              <strong id="route-count">0군데</strong>
+              <span>를 지나요</span>
+            </div>
+            <div id="route-types"></div>
+            <div id="route-spots"></div>
+            <div id="route-gate-note"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { route: "" };
+var mapSvg = document.getElementById("map4");
+var layers = M59.drawBaseMap(mapSvg, { hideParkLabel: true });
+var routeEls = {}, pinEls = {}, startEls = {};
+
+/* Build static route paths, pins, and start flags once */
+M59.ROUTES.forEach(function (r) {
+  var g = M59.elSvg("g", { "data-route-path": r.id }, layers.routes);
+  var base = M59.elSvg("path", {
+    d: r.fullPath, fill: "none",
+    stroke: r.gate === "back" ? "#DFC3B8" : "#BDD1E0",
+    "stroke-width": 4.5, "stroke-linecap": "round", "stroke-linejoin": "round",
+    "stroke-dasharray": "7 5"
+  }, g);
+  var active1 = M59.elSvg("path", {
+    d: r.fullPath, fill: "none",
+    stroke: r.gate === "back" ? "#D94E28" : "#1A5485",
+    "stroke-width": 9, "stroke-linecap": "round", "stroke-linejoin": "round",
+    pathLength: "1", style: "display:none;"
+  }, g);
+  var active2 = M59.elSvg("path", {
+    d: r.fullPath, fill: "none",
+    stroke: r.gate === "back" ? "#F28A68" : "#5D95C4",
+    "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round",
+    "stroke-dasharray": "10 6",
+    pathLength: "1", style: "display:none;"
+  }, g);
+  routeEls[r.id] = { base: base, a1: active1, a2: active2 };
+});
+
+M59.PINS.forEach(function (p) {
+  var t = M59.TYPE_MAP[p.type];
+  var g = M59.elSvg("g", { "class": "pin", "data-pin": p.id }, layers.pins);
+  var halo = M59.elSvg("circle", { cx: p.x, cy: p.y, r: 17, "class": "pin-halo", style: "display:none;" }, g);
+  var sh = M59.pinShapeAttrs(p.type, p.x, p.y, 10);
+  sh.attrs["class"] = "pin-shape";
+  sh.attrs.fill = t.color;
+  sh.attrs.stroke = "#FFFFFF";
+  sh.attrs["stroke-width"] = 2;
+  M59.elSvg(sh.tag, sh.attrs, g);
+  var num = M59.elSvg("text", { x: p.x, y: p.y + (p.type === "blind" ? 4 : 0), fill: "#FFFFFF", "class": "map-pin-num pin-num" }, g);
+  num.textContent = String(p.n);
+  pinEls[p.id] = { g: g, halo: halo };
+});
+
+M59.ROUTES.forEach(function (r) {
+  var g = M59.elSvg("g", { "class": "start-node", "data-route": r.id }, layers.top);
+  M59.elSvg("circle", { cx: r.sx, cy: r.sy, r: 21, fill: "transparent" }, g);
+  M59.elSvg("circle", { cx: r.sx, cy: r.sy, r: 16, "class": "sn-bg" }, g);
+  var tx = M59.elSvg("text", { x: r.sx, y: r.sy, "class": "sn-txt map-deco" }, g);
+  tx.textContent = String(r.n);
+  var lb = M59.elSvg("text", {
+    x: r.lx, y: r.ly, "class": "map-deco",
+    fill: "#1E2421", "text-anchor": r.id === "R2" ? "start" : "middle"
+  }, layers.top);
+  lb.textContent = r.short;
+  g.addEventListener("click", function () { pickRoute(r.id); });
+  startEls[r.id] = g;
+});
+
+/* Build right-side route buttons and idle summary rows */
+var btnBox = document.getElementById("route-btns");
+var idleList = document.getElementById("idle-list");
+M59.ROUTES.forEach(function (r) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn route-btn";
+  b.setAttribute("data-route", r.id);
+  b.innerHTML = '<span class="route-num">' + r.n + '</span><span>' + r.short + '</span>';
+  b.addEventListener("click", function () { pickRoute(r.id); });
+  btnBox.appendChild(b);
+
+  var row = document.createElement("button");
+  row.type = "button";
+  row.className = "idle-row";
+  row.setAttribute("data-route", r.id);
+  row.innerHTML = '<span>' + r.n + '. ' + r.short + ' (' + (r.gate === "back" ? "후문" : "정문") + ')</span><span class="idle-cnt">' + r.pins.length + '군데</span>';
+  row.addEventListener("click", function () { pickRoute(r.id); });
+  idleList.appendChild(row);
+});
+
+document.getElementById("route-clear").addEventListener("click", function () { pickRoute(""); });
+
+function pickRoute(id) {
+  S.route = M59.ROUTE_MAP[id] ? id : "";
+  render(true);
+}
+
+function render(animate) {
+  var r = M59.ROUTE_MAP[S.route] || null;
+  var pinIdx = {};
+  if (r) {
+    r.pins.forEach(function (pid, idx) { pinIdx[pid] = idx; });
+  }
+  var still = PH.still();
+
+  /* Update route buttons & map flags */
+  var btns = btnBox.querySelectorAll(".route-btn"), i, rid;
+  for (i = 0; i < btns.length; i++) {
+    rid = btns[i].getAttribute("data-route");
+    btns[i].classList.toggle("is-on", rid === S.route);
+    startEls[rid].classList.toggle("is-on", rid === S.route);
+  }
+
+  /* Update map paths */
+  M59.ROUTES.forEach(function (rt) {
+    var o = routeEls[rt.id];
+    var on = rt.id === S.route;
+    o.base.setAttribute("stroke", !r ? (rt.gate === "back" ? "#DFC3B8" : "#BDD1E0") : "#DFD9CC");
+    o.a1.style.display = on ? "" : "none";
+    o.a2.style.display = on ? "" : "none";
+    o.a1.classList.remove("route-draw");
+    o.a2.classList.remove("route-draw");
+    if (on && animate && !still) {
+      void o.a1.getBoundingClientRect();
+      o.a1.classList.add("route-draw");
+      o.a2.classList.add("route-draw");
+    }
+  });
+
+  /* Update 32 pins */
+  M59.PINS.forEach(function (p) {
+    var pe = pinEls[p.id];
+    var on = r ? pinIdx.hasOwnProperty(p.id) : true;
+    pe.g.classList.toggle("is-dim", !!r && !on);
+    pe.halo.style.display = (r && on) ? "" : "none";
+    pe.halo.classList.remove("pin-pop");
+    pe.halo.style.animationDelay = "";
+    if (r && on && animate && !still) {
+      void pe.halo.getBoundingClientRect();
+      pe.halo.style.animationDelay = (120 + pinIdx[p.id] * 90) + "ms";
+      pe.halo.classList.add("pin-pop");
+    }
+  });
+
+  /* Update right card */
+  var vIdle = document.getElementById("view-idle");
+  var vSel = document.getElementById("view-sel");
+  if (!r) {
+    vIdle.classList.remove("is-hidden");
+    vSel.classList.add("is-hidden");
+    return;
+  }
+  vIdle.classList.add("is-hidden");
+  vSel.classList.remove("is-hidden");
+
+  document.getElementById("sel-name").textContent = r.n + ". " + r.short + " (" + r.dist.replace(" · ", "·") + ")";
+  document.getElementById("route-count").textContent = r.pins.length + "군데";
+
+  /* Type breakdown */
+  var tc = { blind: 0, park: 0, cross: 0, sidewalk: 0, dark: 0 };
+  r.pins.forEach(function (pid) { tc[M59.PIN_MAP[pid].type]++; });
+  var parts = [];
+  M59.TYPES.forEach(function (t) {
+    if (tc[t.id] > 0) { parts.push('<span style="white-space:nowrap;">' + t.label + " " + tc[t.id] + "</span>"); }
+  });
+  document.getElementById("route-types").innerHTML = parts.join(" · ");
+
+  /* Ordered spots list */
+  var spotsEl = document.getElementById("route-spots");
+  spotsEl.innerHTML = "";
+  r.pins.forEach(function (pid) {
+    var p = M59.PIN_MAP[pid];
+    var t = M59.TYPE_MAP[p.type];
+    var d = document.createElement("div");
+    d.className = "spot-pill" + (p.seg === "후문 공통" ? " is-shared" : "");
+    var nStr = p.n < 10 ? "0" + p.n : String(p.n);
+    d.innerHTML = '<i class="spot-dot" style="background:' + t.color + ';"></i><span>' + nStr + " " + p.place + '</span>';
+    spotsEl.appendChild(d);
+  });
+
+  document.getElementById("route-gate-note").textContent = r.gate === "back"
+    ? "이 중 후문 골목 4군데를 지나서 학교에 들어가요"
+    : "이 길은 정문 앞 2군데를 지나서 학교에 들어가요";
+}
+
+M59.probe = function () {
+  var r = M59.ROUTE_MAP[S.route];
+  var spots = document.querySelectorAll("#route-spots .spot-pill").length;
+  return "route=" + S.route + ";count=" + (r ? r.pins.length : 0) + ";gate=" + (r ? r.gate : "") + ";spots=" + (r ? spots : 0);
+};
+
+M59.checkAllRoutes4 = function () {
+  var prev = S.route, ok = 0, bad = 0;
+  M59.ROUTES.forEach(function (r) {
+    pickRoute(r.id);
+    if (M59.overflowOk() && M59.cardFits("#route-card")) { ok++; } else { bad++; }
+  });
+  pickRoute(prev);
+  return "ok=" + ok + ";overflow=" + bad;
+};
+
+render(false);
+PH.onShow(function () { if (S.route) { render(true); } });
+</script>
+</body>
+</html>

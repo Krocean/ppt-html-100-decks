@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>근로계약서: 휴대폰 서명과 보관</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .contract-grid {
+    display: grid;
+    grid-template-columns: 1fr 312px;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .doc-card {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line2);
+    border-radius: 16px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .doc-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--c-line);
+    color: var(--c-ink2);
+  }
+
+  .doc-row strong { color: var(--c-ink); }
+  .doc-row:last-child { border-bottom: none; }
+
+  .sig-box {
+    background: var(--c-tile);
+    border: 1px dashed var(--c-line2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sig-box.is-signed {
+    border-style: solid;
+    border-color: var(--c-teal);
+    background: var(--c-done);
+  }
+
+  .sig-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink2);
+  }
+
+  .sig-box.is-signed .sig-lbl {
+    color: var(--c-teal);
+  }
+
+  .flow-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .flow-btn {
+    padding: 16px 18px;
+    border-radius: 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+  }
+
+  .flow-t {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--c-ink3);
+  }
+
+  .flow-d {
+    font-size: 18px;
+    color: var(--c-ink3);
+  }
+
+  .flow-btn.is-next {
+    background: var(--c-picked);
+    border: 2px solid var(--c-accent);
+  }
+
+  .flow-btn.is-next .flow-t { color: var(--c-accent-tx); }
+  .flow-btn.is-next .flow-d { color: var(--c-ink); }
+
+  .flow-btn.is-done,
+  .flow-btn.is-done:disabled {
+    background: var(--c-done);
+    border: 2px solid var(--c-teal);
+  }
+
+  .flow-btn.is-done .flow-t { color: var(--c-teal); }
+  .flow-btn.is-done .flow-d { color: var(--c-ink); }
+
+  .vault-bar {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .vault-bar.is-full {
+    background: var(--c-done);
+    border-color: var(--c-teal);
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 11 · 계약서</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 11</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">다음 고민 (14장) →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“근로계약서를 종이로 받는다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">휴대폰으로 보내고 서명하면 날짜별로 보관함에 쌓입니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">종이 분실 → 30/30 보관</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stage-head">
+        <h2 class="stage-title">모바일 근로계약서 발송·서명·보관 (예시 양식)</h2>
+        <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+      </div>
+
+      <div class="contract-grid">
+        <div class="doc-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span class="stage-title">근로계약서 초안 · 한소영</span>
+              <span id="s13-badge" class="pill">작성 완료</span>
+            </div>
+            <div class="tnum">
+              <div class="doc-row"><span>근무지</span><strong id="s13-store">성수 본점</strong></div>
+              <div class="doc-row"><span>근무 일정</span><strong>주 3일 · 1일 6시간</strong></div>
+              <div class="doc-row"><span>시급 (예시)</span><strong>11,000원</strong></div>
+              <div class="doc-row"><span>적용 서식</span><strong>사업장 표준 양식</strong></div>
+            </div>
+          </div>
+
+          <div id="sig-box" class="sig-box">
+            <div>
+              <div id="sig-lbl" class="sig-lbl">직원 서명란</div>
+              <div id="sig-ts" class="stage-note tnum">발송 후 직원 서명이 기록됩니다</div>
+            </div>
+            <svg width="140" height="60" viewBox="0 0 160 64" aria-hidden="true" style="flex-shrink:0;">
+              <path id="sig-path" class="sig-path" pathLength="1"
+                d="M14 44 C26 16, 44 16, 42 42 C41 52, 56 26, 70 28 C82 30, 74 48, 92 40 C106 34, 114 20, 128 36 C136 44, 144 30, 150 26"
+                fill="none" stroke="#34D399" stroke-width="3.5" stroke-linecap="round" style="display:none;"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="flow-col">
+          <button type="button" id="act-s1" class="flow-btn is-next">
+            <span id="s1-t" class="flow-t">1단계 · 휴대폰 발송</span>
+            <span class="flow-d">한소영님 휴대폰으로 전송</span>
+          </button>
+          <button type="button" id="act-s2" class="flow-btn" disabled>
+            <span id="s2-t" class="flow-t">2단계 · 직원 서명 완료</span>
+            <span class="flow-d">서명 시각·원본 사본 확인</span>
+          </button>
+          <button type="button" id="act-s3" class="flow-btn" disabled>
+            <span id="s3-t" class="flow-t">3단계 · 보관함 저장</span>
+            <span class="flow-d">날짜별 계약서 보관함 등록</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="vault-bar" class="vault-bar tnum">
+        <span id="vault-txt" style="font-size:19px;font-weight:700;">전체 계약서 보관함: 29 / 30명 보관 중</span>
+        <span id="vault-pill" class="pill pill-amber">미보관 1명</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { stage: 0, stored: 29 };
+var ansFrame = D21.mountAnswerChrome("t11", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && typeof k.stage === "number") { S.stage = k.stage; }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { stage: S.stage }); } catch (e) {}
+}
+
+function render() {
+  var ctx = ansFrame.sync();
+  S.stored = S.stage >= 3 ? 30 : 29;
+  document.getElementById("s13-store").textContent = ctx.ind.stores[0].name;
+
+  var badge = document.getElementById("s13-badge");
+  var sigBox = document.getElementById("sig-box");
+  var sigLbl = document.getElementById("sig-lbl");
+  var sigTs = document.getElementById("sig-ts");
+  var sigPath = document.getElementById("sig-path");
+
+  if (S.stage === 0) {
+    badge.className = "pill"; badge.textContent = "작성 완료";
+    sigBox.className = "sig-box";
+    sigLbl.textContent = "직원 서명란";
+    sigTs.textContent = "발송 후 직원 서명이 기록됩니다";
+    sigPath.style.display = "none";
+    sigPath.setAttribute("class", "sig-path");
+  } else if (S.stage === 1) {
+    badge.className = "pill pill-accent"; badge.textContent = "휴대폰 발송됨";
+    sigBox.className = "sig-box";
+    sigLbl.textContent = "열람·서명 대기 중";
+    sigTs.textContent = "2027-05-18 14:10 발송";
+    sigPath.style.display = "none";
+    sigPath.setAttribute("class", "sig-path");
+  } else {
+    badge.className = "pill pill-teal";
+    badge.textContent = S.stage >= 3 ? "보관함 저장 ✓" : "서명 완료 ✓";
+    sigBox.className = "sig-box is-signed";
+    sigLbl.textContent = "한소영 서명 완료";
+    sigTs.textContent = "2027-05-18 14:15 서명";
+    sigPath.style.display = "block";
+    sigPath.setAttribute("class", PH.still() ? "sig-path" : "sig-path is-anim");
+  }
+
+  var b1 = document.getElementById("act-s1");
+  var b2 = document.getElementById("act-s2");
+  var b3 = document.getElementById("act-s3");
+  b1.disabled = S.stage >= 1;
+  b2.disabled = S.stage < 1 || S.stage >= 2;
+  b3.disabled = S.stage < 2 || S.stage >= 3;
+
+  b1.className = "flow-btn" + (S.stage >= 1 ? " is-done" : " is-next");
+  b2.className = "flow-btn" + (S.stage >= 2 ? " is-done" : (S.stage === 1 ? " is-next" : ""));
+  b3.className = "flow-btn" + (S.stage >= 3 ? " is-done" : (S.stage === 2 ? " is-next" : ""));
+  document.getElementById("s1-t").textContent = "1단계 · 휴대폰 발송" + (S.stage >= 1 ? " ✓" : "");
+  document.getElementById("s2-t").textContent = "2단계 · 직원 서명 완료" + (S.stage >= 2 ? " ✓" : "");
+  document.getElementById("s3-t").textContent = "3단계 · 보관함 저장" + (S.stage >= 3 ? " ✓" : "");
+
+  var vb = document.getElementById("vault-bar");
+  var vt = document.getElementById("vault-txt");
+  var vp = document.getElementById("vault-pill");
+  if (S.stage >= 3) {
+    vb.className = "vault-bar tnum is-full";
+    vt.textContent = "전체 계약서 보관함: 30 / 30명 전원 보관 완료 ✓";
+    vp.className = "pill pill-teal";
+    vp.textContent = "누락 0명";
+  } else {
+    vb.className = "vault-bar tnum";
+    vt.textContent = "전체 계약서 보관함: 29 / 30명 보관 중";
+    vp.className = "pill pill-amber";
+    vp.textContent = "미보관 1명";
+  }
+}
+
+document.getElementById("act-s1").addEventListener("click", function () { S.stage = 1; saveDemo(); render(); });
+document.getElementById("act-s2").addEventListener("click", function () { if (S.stage >= 1) { S.stage = 2; saveDemo(); render(); } });
+document.getElementById("act-s3").addEventListener("click", function () { if (S.stage >= 2) { S.stage = 3; saveDemo(); render(); } });
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.stage = 0; try { PH.keep("demo", null); } catch (e) {} render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.probe = function () {
+  return "stage=" + S.stage + ";stored=" + S.stored + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.stage = 0;
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

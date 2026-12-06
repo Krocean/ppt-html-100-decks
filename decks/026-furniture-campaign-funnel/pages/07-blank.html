@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>처분 확정</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .sum-bar {
+    height: 56px;
+    padding: 0 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sum-txt { font-size: 19px; font-weight: 700; color: var(--d-ink); }
+  .sum-acts { display: flex; gap: 10px; }
+
+  .act-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .act-row {
+    height: 104px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .act-row.is-done {
+    border-left: 4px solid var(--d-green);
+    background: #FAFDFB;
+  }
+  .act-left {
+    width: 454px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .act-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .act-code { font-size: 18px; font-weight: 700; color: var(--d-navy); white-space: nowrap; }
+  .act-title { font-size: 18px; font-weight: 700; color: var(--d-ink); white-space: nowrap; }
+  .act-eff { font-size: 18px; color: var(--d-ink2); white-space: nowrap; }
+
+  .act-mid {
+    width: 572px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pick-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pick-lbl {
+    width: 46px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink2);
+    white-space: nowrap;
+  }
+  .pick-btn {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 18px;
+  }
+
+  .act-right {
+    width: 116px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .s7-tog {
+    width: 112px;
+    height: 44px;
+  }
+
+  .bot-card {
+    height: 132px;
+    padding: 10px 16px;
+    display: flex;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .bot-left {
+    width: 614px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .rev-row, .memo-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bot-lbl {
+    width: 68px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    white-space: nowrap;
+  }
+  .memo-in {
+    width: 248px;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 18px;
+    border: 1px solid var(--d-line);
+    border-radius: 3px;
+    background: #FFFFFF;
+    color: var(--d-ink);
+  }
+  .s7-chip {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 18px;
+  }
+
+  .bot-right {
+    width: 534px;
+    background: var(--d-paper);
+    border: 1px solid var(--d-line);
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .rec-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rec-top .badge {
+    padding: 1px 8px;
+    line-height: 1.25;
+  }
+  .rec-head { font-size: 18px; font-weight: 700; color: var(--d-navy); line-height: 1.25; }
+  .rec-line {
+    font-size: 18px;
+    line-height: 1.25;
+    color: var(--d-ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .rec-save {
+    font-size: 18px;
+    line-height: 1.28;
+    color: var(--d-ink2);
+    white-space: normal;
+  }
+</style>
+</head>
+<body>
+<div class="sheet-frame">
+  <div class="doc-meta">
+    <div class="doc-case">사건번호 2026-마-0400 · 마루결 가구 봄 이사철 캠페인 (2026.03.02~03.29)</div>
+    <div class="doc-tab">기록 07 · 처분 확정</div>
+  </div>
+  <div class="doc-head">
+    <h1>다음 달 예산 1,000만 원을 광고 증액이 아니라 구매 화면 수정에 씁니다</h1>
+  </div>
+
+  <div class="doc-body">
+    <div class="card card-navy sum-bar" data-box>
+      <div class="sum-txt tnum">
+        확정 처분 <strong id="s7-done-cnt">0</strong> / 3건 · 확정 수정 예산 <strong id="s7-budget">0만 원</strong> (광고 증액 1,500만 원 보류)
+      </div>
+      <div class="sum-acts">
+        <button type="button" class="btn btn-primary" id="s7-approve-all">전건 확정</button>
+        <button type="button" class="btn" id="s7-reset">처음으로</button>
+      </div>
+    </div>
+
+    <div class="act-list" id="s7-list" data-box></div>
+
+    <div class="card bot-card" data-box>
+      <div class="bot-left">
+        <div class="rev-row" id="s7-rev-btns">
+          <span class="bot-lbl">재검토</span>
+          <button type="button" class="btn pick-btn" id="s7-rev-0" data-rev="2026-04-24 (금) 14:00">4/24(금) 14:00</button>
+          <button type="button" class="btn pick-btn" id="s7-rev-1" data-rev="2026-04-27 (월) 10:00">4/27(월) 10:00</button>
+          <button type="button" class="btn pick-btn" id="s7-rev-2" data-rev="2026-05-01 (금) 14:00">5/1(금) 14:00</button>
+        </div>
+        <div class="memo-row">
+          <span class="bot-lbl">메모</span>
+          <input id="s7-memo" class="memo-in" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="추가 지시 사항 입력">
+          <button type="button" class="btn s7-chip" data-v="3단 이탈 75% 이하 확인">3단 75% 이하</button>
+          <button type="button" class="btn s7-chip" data-v="PC 간편결제 오류 0% 점검">PC 오류 0%</button>
+        </div>
+      </div>
+
+      <div class="bot-right" id="s7-record">
+        <div class="rec-top">
+          <span class="rec-head">사건 처분 기록부</span>
+          <span class="badge badge-amber" id="s7-seal">검토 중</span>
+        </div>
+        <div class="rec-line tnum" id="s7-rec-rev">재검토 회의: 2026-04-24 (금) 14:00</div>
+        <div class="rec-save" id="s7-rec-memo">메모: 없음 · PowerPoint 저장 시 파일에 보관</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-foot">
+    <div class="doc-footnote">이 덱의 회사, 인물, 캠페인 수치는 지어낸 예시입니다.</div>
+    <div class="doc-folio">철 07 / 07</div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var KEEP_KEY = "d026_plan";
+var ACTIONS = D26.DATA.actions;
+var REVIEWS = D26.DATA.reviews;
+
+function defaultPlan() {
+  return {
+    items: ACTIONS.map(function (a) {
+      return { owner: a.defOwner, due: a.defDue, status: "pending" };
+    }),
+    review: REVIEWS[0],
+    memo: ""
+  };
+}
+
+function sanitizePlan(raw) {
+  var def = defaultPlan();
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.items) || raw.items.length !== 3) {
+    return def;
+  }
+  var out = { items: [], review: def.review, memo: "" };
+  for (var i = 0; i < 3; i++) {
+    var r = raw.items[i] || {};
+    var a = ACTIONS[i];
+    out.items.push({
+      owner: a.owners.indexOf(r.owner) >= 0 ? r.owner : a.defOwner,
+      due: a.dues.indexOf(r.due) >= 0 ? r.due : a.defDue,
+      status: r.status === "done" ? "done" : "pending"
+    });
+  }
+  if (REVIEWS.indexOf(raw.review) >= 0) { out.review = raw.review; }
+  if (typeof raw.memo === "string") { out.memo = raw.memo.trim().slice(0, 40); }
+  return out;
+}
+
+var loaded = sanitizePlan(PH.kept(KEEP_KEY, null));
+var S = {
+  items: loaded.items,
+  review: loaded.review,
+  memo: loaded.memo,
+  armed: ""
+};
+var disarmTimer = 0;
+
+function persist() {
+  PH.keep(KEEP_KEY, { items: S.items, review: S.review, memo: S.memo });
+}
+
+function disarm() {
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function buildRows() {
+  var list = document.getElementById("s7-list");
+  var html = "", i, j, a;
+  for (i = 0; i < ACTIONS.length; i++) {
+    a = ACTIONS[i];
+    var ownBtns = "", dueBtns = "";
+    for (j = 0; j < a.owners.length; j++) {
+      ownBtns += '<button type="button" class="btn pick-btn s7-own" data-idx="' + i + '" data-v="' + a.owners[j] + '">' + a.owners[j] + '</button>';
+    }
+    for (j = 0; j < a.dues.length; j++) {
+      dueBtns += '<button type="button" class="btn pick-btn s7-due tnum" data-idx="' + i + '" data-v="' + a.dues[j] + '">' + a.dues[j] + '</button>';
+    }
+    html += '<div class="card act-row" id="s7-row-' + i + '">' +
+      '<div class="act-left">' +
+        '<div class="act-top"><span class="act-code">' + a.code + '</span><span class="badge badge-navy tnum">' + a.budgetLabel + '</span></div>' +
+        '<div class="act-title">' + a.title + '</div>' +
+        '<div class="act-eff">' + a.effect + '</div>' +
+      '</div>' +
+      '<div class="act-mid">' +
+        '<div class="pick-row"><span class="pick-lbl">담당</span>' + ownBtns + '</div>' +
+        '<div class="pick-row"><span class="pick-lbl">기한</span>' + dueBtns + '</div>' +
+      '</div>' +
+      '<div class="act-right">' +
+        '<button type="button" class="btn s7-tog" data-idx="' + i + '">검토 중</button>' +
+      '</div>' +
+    '</div>';
+  }
+  list.innerHTML = html;
+}
+
+function render() {
+  var done = 0, budget = 0, i;
+  for (i = 0; i < 3; i++) {
+    var it = S.items[i];
+    var isDone = it.status === "done";
+    if (isDone) { done++; budget += ACTIONS[i].budget; }
+    var row = document.getElementById("s7-row-" + i);
+    row.classList.toggle("is-done", isDone);
+
+    var ows = row.querySelectorAll(".s7-own");
+    for (var j = 0; j < ows.length; j++) {
+      ows[j].classList.toggle("is-on", ows[j].getAttribute("data-v") === it.owner);
+    }
+    var dus = row.querySelectorAll(".s7-due");
+    for (j = 0; j < dus.length; j++) {
+      dus[j].classList.toggle("is-on", dus[j].getAttribute("data-v") === it.due);
+    }
+    var tog = row.querySelector(".s7-tog");
+    tog.textContent = isDone ? "확정됨" : "검토 중";
+    tog.className = "btn s7-tog " + (isDone ? "btn-good" : "btn-warn");
+  }
+
+  document.getElementById("s7-done-cnt").textContent = String(done);
+  document.getElementById("s7-budget").textContent = D26.fmtMoney(budget);
+
+  var appAll = document.getElementById("s7-approve-all");
+  appAll.disabled = (done === 3);
+  appAll.textContent = done === 3 ? "전체 확정됨" : "전건 확정";
+
+  var rst = document.getElementById("s7-reset");
+  if (S.armed === "reset") {
+    rst.textContent = "한 번 더 누르면 초기화";
+    rst.className = "btn btn-danger";
+  } else {
+    rst.textContent = "처음으로";
+    rst.className = "btn";
+  }
+
+  var rbs = document.querySelectorAll("#s7-rev-btns button[data-rev]");
+  for (i = 0; i < rbs.length; i++) {
+    rbs[i].classList.toggle("is-on", rbs[i].getAttribute("data-rev") === S.review);
+  }
+
+  var seal = document.getElementById("s7-seal");
+  if (done === 3) {
+    seal.className = "badge badge-green";
+    seal.textContent = "전건 처분 확정";
+  } else {
+    seal.className = "badge badge-amber";
+    seal.textContent = "확정 " + done + " / 3건";
+  }
+  document.getElementById("s7-rec-rev").textContent = "재검토 회의: " + S.review;
+  document.getElementById("s7-rec-memo").textContent = S.memo
+    ? ("메모: " + S.memo)
+    : "메모: 없음 · PowerPoint 저장 시 파일에 보관";
+}
+
+buildRows();
+var memoBox = document.getElementById("s7-memo");
+memoBox.value = S.memo;
+
+document.getElementById("s7-list").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b) { return; }
+  disarm();
+  var idx = Number(b.getAttribute("data-idx"));
+  if (b.classList.contains("s7-own")) {
+    S.items[idx].owner = b.getAttribute("data-v");
+    persist(); render();
+  } else if (b.classList.contains("s7-due")) {
+    S.items[idx].due = b.getAttribute("data-v");
+    persist(); render();
+  } else if (b.classList.contains("s7-tog")) {
+    S.items[idx].status = (S.items[idx].status === "done") ? "pending" : "done";
+    persist(); render();
+  }
+});
+
+document.getElementById("s7-approve-all").addEventListener("click", function () {
+  disarm();
+  for (var i = 0; i < 3; i++) { S.items[i].status = "done"; }
+  persist(); render();
+});
+
+document.getElementById("s7-reset").addEventListener("click", function () {
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) {
+      disarmTimer = PH.wait(4000, disarm);
+    }
+    return;
+  }
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = 0; }
+  var def = defaultPlan();
+  S.items = def.items;
+  S.review = def.review;
+  S.memo = "";
+  S.armed = "";
+  memoBox.value = "";
+  PH.keep(KEEP_KEY, null);
+  render();
+});
+
+document.getElementById("s7-rev-btns").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-rev]");
+  if (!b) { return; }
+  disarm();
+  S.review = b.getAttribute("data-rev");
+  persist(); render();
+});
+
+function setMemo(v) {
+  if (S.armed) { disarm(); }
+  S.memo = String(v).trim().slice(0, 40);
+  persist();
+  render();
+}
+memoBox.addEventListener("focus", disarm);
+memoBox.addEventListener("input", function (e) {
+  if (!e.isComposing) { setMemo(memoBox.value); }
+});
+memoBox.addEventListener("compositionend", function () {
+  setMemo(memoBox.value);
+});
+
+document.querySelector(".memo-row").addEventListener("click", function (e) {
+  var b = e.target.closest(".s7-chip");
+  if (!b) { return; }
+  disarm();
+  var v = b.getAttribute("data-v");
+  memoBox.value = v;
+  setMemo(v);
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

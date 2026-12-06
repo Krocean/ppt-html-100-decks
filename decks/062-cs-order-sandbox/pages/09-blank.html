@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>혼자 해 보기: 3분 실전 미션</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s9-top {
+    height: 76px;
+    flex: 0 0 76px;
+    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: 708px 206px 294px;
+    gap: 12px;
+  }
+  .s9-mission {
+    background: var(--o-navy);
+    color: #F8FAFC;
+    border-radius: 6px;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .s9-mission-k {
+    font-size: 18px;
+    font-weight: 700;
+    color: #FCD34D;
+  }
+  .s9-mission-v {
+    font-size: 18px;
+    color: #F8FAFC;
+    white-space: nowrap;
+  }
+  .s9-timer-box {
+    background: var(--o-surface);
+    border: 2px solid var(--o-navy);
+    border-radius: 6px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s9-timer-btn {
+    border: 0;
+    background: transparent;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--o-navy);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+  }
+  .s9-timer-btn.is-over {
+    color: var(--o-red);
+  }
+  .s9-timer-lbl {
+    font-size: 18px;
+    color: var(--o-ink2);
+    font-weight: 700;
+  }
+  .s9-err-box {
+    background: var(--o-red-soft);
+    border: 2px solid var(--o-red-line);
+    border-radius: 6px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--o-red-ink);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .s9-err-num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--o-red);
+  }
+
+  .s9-grid {
+    display: grid;
+    grid-template-columns: 444px 772px;
+    gap: 16px;
+    height: 492px;
+  }
+  .s9-pane {
+    height: 492px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .s9-pane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--o-line);
+  }
+  .s9-pane-head h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .s9-chk {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 2px solid var(--o-line-strong);
+    background: #FFFFFF;
+    color: var(--o-ink);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .s9-chk.is-on {
+    background: var(--o-green-soft);
+    border-color: var(--o-green-line);
+    color: var(--o-green-ink);
+  }
+  .s9-box {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border-radius: 4px;
+    border: 2px solid var(--o-line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .s9-chk.is-on .s9-box {
+    background: var(--o-green);
+    border-color: var(--o-green);
+    color: #FFFFFF;
+  }
+
+  .s9-lock-msg {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--o-bg);
+    border: 2px dashed var(--o-line-strong);
+    border-radius: 6px;
+    padding: 24px;
+    text-align: center;
+    color: var(--o-ink2);
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .s9-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 auto;
+  }
+  .s9-row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .s9-opt {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 2px solid var(--o-line-strong);
+    background: #FFFFFF;
+    color: var(--o-ink);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .s9-opt.is-on {
+    background: var(--o-blue-soft);
+    border-color: var(--o-blue);
+    color: var(--o-blue-ink);
+  }
+  .s9-opt.is-dark-on {
+    background: var(--o-navy);
+    border-color: var(--o-navy);
+    color: #FCD34D;
+  }
+  .s9-calc {
+    background: var(--o-bg);
+    border: 1px solid var(--o-line);
+    border-radius: 6px;
+    padding: 8px 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .s9-calc-k { font-size: 18px; color: var(--o-ink2); }
+  .s9-calc-v { font-size: 22px; font-weight: 700; color: var(--o-ink); }
+  .s9-calc-v.is-blue { color: var(--o-blue); }
+  .s9-act {
+    margin-top: auto;
+    display: flex;
+    gap: 10px;
+  }
+  .is-hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="oms-shell">
+  <header class="oms-topbar">
+    <div class="oms-brand-wrap">
+      <span class="oms-brand"><i class="oms-brand-sq"></i>살림OMS</span>
+      <span class="oms-sandbox-pill">연습 환경 · 실고객 미연동</span>
+    </div>
+    <nav class="oms-nav-tabs" aria-label="화면 구분">
+      <span class="oms-nav-tab">주문 목록</span>
+      <span class="oms-nav-tab">주문 상세</span>
+      <span class="oms-nav-tab is-on">혼자 해 보기</span>
+    </nav>
+    <span class="oms-chrome-meta">09 / 11</span>
+  </header>
+
+  <div class="oms-titlebar">
+    <h1>3분 안에 강도현 고객의 단순 변심 부분 환불을 끝냅니다</h1>
+    <div class="oms-title-actions">
+      <button type="button" class="o-btn o-btn-sm o-btn-ghost ph-hot" id="resetBtn">미션 다시 시작</button>
+    </div>
+  </div>
+
+  <main class="oms-main">
+    <div class="s9-top">
+      <div class="s9-mission">
+        <span class="s9-mission-k">실전 미션 · 강도현 고객 (010-****-3378 · SL-261206-091)</span>
+        <span class="s9-mission-v">"옷걸이 20개(10,000원)만 단순 변심으로 부분 환불해 주세요."</span>
+      </div>
+
+      <div class="s9-timer-box">
+        <button type="button" class="s9-timer-btn ph-hot" id="soloTimer">3:00</button>
+        <span class="s9-timer-lbl">눌러 시작</span>
+      </div>
+
+      <div class="s9-err-box">
+        <span>틀린 횟수 <strong class="s9-err-num oms-num" id="errCnt">0</strong>회</span>
+        <button type="button" class="o-btn o-btn-sm o-btn-danger ph-hot" id="btnPeerErr">+1 틀림</button>
+      </div>
+    </div>
+
+    <div class="s9-grid">
+      <section class="o-panel s9-pane">
+        <div class="s9-pane-head">
+          <h2>1단계 · 본인 확인</h2>
+          <span class="o-badge o-badge-amber oms-num" id="s9ChkBadge">0 / 3</span>
+        </div>
+
+        <button type="button" class="s9-chk s9-chk-btn ph-hot" id="s9ChkName" data-c="name">
+          <span class="s9-box" id="sbName"></span><span>성함 확인: 강도현</span>
+        </button>
+        <button type="button" class="s9-chk s9-chk-btn ph-hot" id="s9ChkPhone" data-c="phone">
+          <span class="s9-box" id="sbPhone"></span><span>연락처 끝 4자리: 3378</span>
+        </button>
+        <button type="button" class="s9-chk s9-chk-btn ph-hot" id="s9ChkItem" data-c="item">
+          <span class="s9-box" id="sbItem"></span><span>주문 상품: 옷걸이 20개</span>
+        </button>
+
+        <button type="button" class="o-btn o-btn-lg o-btn-primary ph-hot" id="btnS9Open">주문 상세 열기</button>
+
+        <div id="s9LeftMsg" style="margin-top:auto;"></div>
+      </section>
+
+      <section class="o-panel s9-pane">
+        <div class="s9-pane-head">
+          <h2>2~3단계 · 부분 환불 실행 (결제 38,000원)</h2>
+          <span class="o-badge o-badge-gray" id="s9PhaseBadge">확인 대기</span>
+        </div>
+
+        <div class="s9-lock-msg" id="s9LockPanel">
+          왼쪽에서 본인 확인 3가지를 마친 뒤 [주문 상세 열기]를 누르면 환불 창이 열립니다.
+        </div>
+
+        <div class="s9-form is-hidden" id="s9FormPanel">
+          <div>
+            <div style="font-weight:700;margin-bottom:6px;">환불 품목 선택</div>
+            <div class="s9-row2">
+              <button type="button" class="s9-opt s9-item ph-hot" id="s9ItemI1" data-i="i1">
+                <span>접이식 수납함 2개</span><span class="oms-num">28,000원</span>
+              </button>
+              <button type="button" class="s9-opt s9-item ph-hot" id="s9ItemI2" data-i="i2">
+                <span>옷걸이 20개</span><span class="oms-num">10,000원</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-weight:700;margin-bottom:6px;">귀책 사유 선택</div>
+            <div class="s9-row2">
+              <button type="button" class="s9-opt s9-reason ph-hot" id="s9ReasonDamage" data-r="damage">
+                <span>상품 파손 (0원)</span>
+              </button>
+              <button type="button" class="s9-opt s9-reason ph-hot" id="s9ReasonChange" data-r="change">
+                <span>단순 변심 (-3,000원)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="s9-calc">
+            <div><div class="s9-calc-k">선택 상품 합계</div><div class="s9-calc-v oms-num" id="s9Sum">0원</div></div>
+            <div><div class="s9-calc-k">배송비 차감</div><div class="s9-calc-v oms-num" id="s9Fee">0원</div></div>
+            <div><div class="s9-calc-k">실 환불 예정액</div><div class="s9-calc-v is-blue oms-num" id="s9Ref">0원</div></div>
+          </div>
+
+          <div id="s9RightMsg"></div>
+
+          <div class="s9-act">
+            <button type="button" class="o-btn o-btn-lg o-btn-primary ph-hot" id="btnS9Exec" style="flex:1 1 auto;">부분 환불 실행</button>
+            <button type="button" class="o-btn o-btn-lg o-btn-green ph-hot is-hidden" id="btnS9Check" style="flex:1 1 auto;">기다리고 이력 확인</button>
+            <button type="button" class="o-btn o-btn-lg o-btn-amber ph-hot is-hidden" id="btnS9Next" data-goto="10" style="flex:1 1 auto;">10장 오류 집계 보기 →</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var timerApi = PH.timer(document.getElementById("soloTimer"), 180);
+var ORD = O62.getOrder("SL-261206-091");
+
+var VALID_PH9 = ["lock", "form", "pending", "pass"];
+var keptS9 = PH.kept("s9", null);
+function normItems9(arr) {
+  var out = [], i;
+  if (arr && arr.length) {
+    for (i = 0; i < arr.length; i++) {
+      if ((arr[i] === "i1" || arr[i] === "i2") && out.indexOf(arr[i]) < 0) { out.push(arr[i]); }
+    }
+  }
+  return out;
+}
+var S = {
+  chk: {
+    name: !!(keptS9 && keptS9.chk && keptS9.chk.name),
+    phone: !!(keptS9 && keptS9.chk && keptS9.chk.phone),
+    item: !!(keptS9 && keptS9.chk && keptS9.chk.item)
+  },
+  opened: !!(keptS9 && keptS9.opened),
+  items: keptS9 ? normItems9(keptS9.items) : [],
+  reason: (keptS9 && keptS9.reason === "change") ? "change" : "damage",
+  phase: (keptS9 && VALID_PH9.indexOf(keptS9.phase) >= 0) ? keptS9.phase : "lock",
+  errs: (keptS9 && typeof keptS9.errs === "number") ? Math.max(0, Math.floor(keptS9.errs)) : 0,
+  leftMsg: (keptS9 && typeof keptS9.leftMsg === "string") ? keptS9.leftMsg : "",
+  rightMsg: (keptS9 && typeof keptS9.rightMsg === "string") ? keptS9.rightMsg : "",
+  rightKind: (keptS9 && (keptS9.rightKind === "blue" || keptS9.rightKind === "amber" || keptS9.rightKind === "red" || keptS9.rightKind === "green")) ? keptS9.rightKind : "blue"
+};
+
+function saveS9() {
+  PH.keep("s9", {
+    chk: { name: S.chk.name, phone: S.chk.phone, item: S.chk.item },
+    opened: S.opened,
+    items: S.items.slice(),
+    reason: S.reason,
+    phase: S.phase,
+    errs: S.errs,
+    leftMsg: S.leftMsg,
+    rightMsg: S.rightMsg,
+    rightKind: S.rightKind
+  });
+}
+
+function calc() {
+  return O62.calcRefund(ORD, S.items, S.reason);
+}
+
+function chkCnt() {
+  return (S.chk.name ? 1 : 0) + (S.chk.phone ? 1 : 0) + (S.chk.item ? 1 : 0);
+}
+
+function render() {
+  var c = calc();
+  var cnt = chkCnt();
+  document.getElementById("errCnt").textContent = String(S.errs);
+  document.getElementById("s9ChkBadge").textContent = cnt + " / 3";
+  document.getElementById("s9ChkBadge").className = "o-badge oms-num " + (cnt === 3 ? "o-badge-green" : "o-badge-amber");
+
+  var cmap = [
+    ["s9ChkName", "sbName", S.chk.name],
+    ["s9ChkPhone", "sbPhone", S.chk.phone],
+    ["s9ChkItem", "sbItem", S.chk.item]
+  ], i;
+  for (i = 0; i < 3; i++) {
+    document.getElementById(cmap[i][0]).className = "s9-chk s9-chk-btn ph-hot" + (cmap[i][2] ? " is-on" : "");
+    document.getElementById(cmap[i][1]).textContent = cmap[i][2] ? "✓" : "";
+  }
+
+  var leftBox = document.getElementById("s9LeftMsg");
+  if (S.leftMsg) {
+    leftBox.innerHTML = "<div class='o-alert o-alert-red o-pop'>" + S.leftMsg + "</div>";
+  } else if (S.opened) {
+    leftBox.innerHTML = "<div class='o-alert o-alert-green'>본인 확인 완료 · 오른쪽 환불 창이 열렸습니다.</div>";
+  } else {
+    leftBox.innerHTML = "<div class='o-alert o-alert-blue'>3가지를 모두 확인한 뒤 [주문 상세 열기]를 누르세요.</div>";
+  }
+
+  var locked = (S.phase === "lock");
+  document.getElementById("s9LockPanel").className = "s9-lock-msg" + (locked ? "" : " is-hidden");
+  document.getElementById("s9FormPanel").className = "s9-form" + (locked ? " is-hidden" : "");
+
+  var pb = document.getElementById("s9PhaseBadge");
+  if (S.phase === "lock") { pb.className = "o-badge o-badge-gray"; pb.textContent = "확인 대기"; }
+  else if (S.phase === "form") { pb.className = "o-badge o-badge-blue"; pb.textContent = "품목·사유 선택"; }
+  else if (S.phase === "pending") { pb.className = "o-badge o-badge-amber"; pb.textContent = "응답 지연 중"; }
+  else { pb.className = "o-badge o-badge-green"; pb.textContent = "미션 통과"; }
+
+  document.getElementById("s9ItemI1").className = "s9-opt s9-item ph-hot" + (S.items.indexOf("i1") >= 0 ? " is-on" : "");
+  document.getElementById("s9ItemI2").className = "s9-opt s9-item ph-hot" + (S.items.indexOf("i2") >= 0 ? " is-on" : "");
+  document.getElementById("s9ReasonDamage").className = "s9-opt s9-reason ph-hot" + (S.reason === "damage" ? " is-dark-on" : "");
+  document.getElementById("s9ReasonChange").className = "s9-opt s9-reason ph-hot" + (S.reason === "change" ? " is-dark-on" : "");
+
+  document.getElementById("s9Sum").textContent = O62.fmtWon(c.itemSum);
+  document.getElementById("s9Fee").textContent = c.fee > 0 ? "-" + O62.fmtWon(c.fee) : "0원";
+  document.getElementById("s9Ref").textContent = O62.fmtWon(c.refund);
+
+  var rBox = document.getElementById("s9RightMsg");
+  if (S.rightMsg) {
+    rBox.innerHTML = "<div class='o-alert o-alert-" + S.rightKind + " o-pop'>" + S.rightMsg + "</div>";
+  } else {
+    rBox.innerHTML = "<div class='o-alert o-alert-blue'>요청 품목과 귀책 사유를 고른 뒤 [부분 환불 실행]을 누르세요.</div>";
+  }
+
+  var btnExec = document.getElementById("btnS9Exec");
+  var btnChk = document.getElementById("btnS9Check");
+  var btnNext = document.getElementById("btnS9Next");
+
+  if (S.phase === "form") {
+    btnExec.className = "o-btn o-btn-lg o-btn-primary ph-hot";
+    btnExec.textContent = "부분 환불 실행";
+    btnChk.className = "o-btn o-btn-lg o-btn-green ph-hot is-hidden";
+    btnNext.className = "o-btn o-btn-lg o-btn-amber ph-hot is-hidden";
+  } else if (S.phase === "pending") {
+    btnExec.className = "o-btn o-btn-lg o-btn-amber ph-hot";
+    btnExec.textContent = "처리 중… (한 번 더 누르기)";
+    btnChk.className = "o-btn o-btn-lg o-btn-green ph-hot";
+    btnNext.className = "o-btn o-btn-lg o-btn-amber ph-hot is-hidden";
+  } else if (S.phase === "pass") {
+    btnExec.className = "o-btn o-btn-lg o-btn-primary is-hidden";
+    btnChk.className = "o-btn o-btn-lg o-btn-green is-hidden";
+    btnNext.className = "o-btn o-btn-lg o-btn-amber ph-hot";
+  }
+}
+
+function addErr(code) {
+  S.errs += 1;
+  if (code) { O62.store.addMistake(code); }
+  saveS9();
+}
+
+document.getElementById("s9ChkName").addEventListener("click", function () { S.chk.name = !S.chk.name; S.leftMsg = ""; saveS9(); render(); });
+document.getElementById("s9ChkPhone").addEventListener("click", function () { S.chk.phone = !S.chk.phone; S.leftMsg = ""; saveS9(); render(); });
+document.getElementById("s9ChkItem").addEventListener("click", function () { S.chk.item = !S.chk.item; S.leftMsg = ""; saveS9(); render(); });
+
+document.getElementById("btnS9Open").addEventListener("click", function () {
+  if (chkCnt() < 3) {
+    addErr("M6");
+    S.leftMsg = "본인 확인 3가지를 먼저 마치세요! (실수 +1 · M6 기록)";
+    saveS9();
+    render();
+    return;
+  }
+  S.opened = true;
+  S.leftMsg = "";
+  if (S.phase === "lock") { S.phase = "form"; }
+  saveS9();
+  render();
+});
+
+function toggleS9Item(id) {
+  if (S.phase !== "form") { return; }
+  var idx = S.items.indexOf(id);
+  if (idx >= 0) { S.items.splice(idx, 1); } else { S.items.push(id); }
+  S.rightMsg = "";
+  saveS9();
+  render();
+}
+
+document.getElementById("s9ItemI1").addEventListener("click", function () { toggleS9Item("i1"); });
+document.getElementById("s9ItemI2").addEventListener("click", function () { toggleS9Item("i2"); });
+document.getElementById("s9ReasonDamage").addEventListener("click", function () { if (S.phase === "form") { S.reason = "damage"; S.rightMsg = ""; saveS9(); render(); } });
+document.getElementById("s9ReasonChange").addEventListener("click", function () { if (S.phase === "form") { S.reason = "change"; S.rightMsg = ""; saveS9(); render(); } });
+
+document.getElementById("btnS9Exec").addEventListener("click", function () {
+  if (S.phase === "pending") {
+    addErr("M5");
+    S.rightKind = "red";
+    S.rightMsg = "지연 중 재클릭! 7,000원이 두 번(14,000원) 나갔습니다. [기다리고 이력 확인]으로 바르게 마무리하세요.";
+    saveS9();
+    render();
+    return;
+  }
+  if (S.items.length !== 1 || S.items[0] !== "i2") {
+    addErr("M6");
+    S.rightKind = "red";
+    S.rightMsg = "품목 오선택! 고객은 옷걸이 20개(10,000원)만 환불을 요청했습니다. (실수 +1)";
+    saveS9();
+    render();
+    return;
+  }
+  if (S.reason !== "change") {
+    addErr("M6");
+    S.rightKind = "red";
+    S.rightMsg = "귀책 사유 오선택! 단순 변심은 고객 귀책(-3,000원)으로 실 환불액이 7,000원입니다. (실수 +1)";
+    saveS9();
+    render();
+    return;
+  }
+  S.phase = "pending";
+  S.rightKind = "amber";
+  S.rightMsg = "응답이 3초째 안 옵니다! 첫 요청(7,000원)이 전송 중입니다. 다음 행동을 고르세요.";
+  saveS9();
+  render();
+});
+
+document.getElementById("btnS9Check").addEventListener("click", function () {
+  if (S.phase !== "pending") { return; }
+  S.phase = "pass";
+  S.rightKind = "green";
+  S.rightMsg = "미션 통과! 실 환불액 7,000원 · 잔여 31,000원 · 정산 차액 0원 (틀린 횟수 " + S.errs + "회)";
+  saveS9();
+  render();
+});
+
+document.getElementById("btnPeerErr").addEventListener("click", function () {
+  addErr("M6");
+  render();
+});
+
+document.getElementById("resetBtn").addEventListener("click", function () { window.zero(); });
+
+window.go = function (mode) {
+  window.zero();
+  if (mode === "fail-double" || mode === "pass") {
+    S.chk = { name: true, phone: true, item: true };
+    S.opened = true;
+    S.items = ["i2"];
+    S.reason = "change";
+    if (mode === "fail-double") {
+      S.phase = "pending";
+      S.errs = 1;
+      S.rightKind = "red";
+      S.rightMsg = "지연 중 재클릭! 7,000원이 두 번(14,000원) 나갔습니다. [기다리고 이력 확인]으로 바르게 마무리하세요.";
+    } else {
+      S.phase = "pass";
+      S.errs = 0;
+      S.rightKind = "green";
+      S.rightMsg = "미션 통과! 실 환불액 7,000원 · 잔여 31,000원 · 정산 차액 0원 (틀린 횟수 0회)";
+    }
+  }
+  render();
+};
+window.zero = function () {
+  S.chk = { name: false, phone: false, item: false };
+  S.opened = false;
+  S.items = [];
+  S.reason = "damage";
+  S.phase = "lock";
+  S.errs = 0;
+  S.leftMsg = "";
+  S.rightMsg = "";
+  S.rightKind = "blue";
+  PH.keep("s9", null);
+  timerApi.reset();
+  render();
+};
+window.probe = function () {
+  return "phase=" + S.phase + ";errs=" + S.errs + ";refund=" + calc().refund;
+};
+
+render();
+</script>
+</body>
+</html>

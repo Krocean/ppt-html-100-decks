@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>멈춘 2년: 회담과 고지전</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-title {
+    position: absolute;
+    left: 64px;
+    top: 12px;
+    width: 1152px;
+    font-size: 30px;
+    margin: 0;
+  }
+  .s4-map-wrap {
+    position: absolute;
+    left: 64px;
+    top: 64px;
+    width: 580px;
+    height: 390px;
+  }
+  .s4-right {
+    position: absolute;
+    left: 672px;
+    top: 64px;
+    width: 544px;
+    height: 390px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s4-stats {
+    display: flex;
+    gap: 14px;
+    height: 70px;
+  }
+  .stat-box {
+    flex: 1;
+    background: var(--d53-surface);
+    border: 1px solid var(--d53-line);
+    border-radius: 4px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .stat-lbl {
+    font-size: 18px;
+    color: var(--d53-ink2);
+  }
+  .stat-val {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .stat-val.amber { color: var(--d53-amber); }
+  .stat-val.red { color: var(--d53-red); }
+
+  .phase-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .phase-row {
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    background: var(--d53-surface);
+    border: 1px solid var(--d53-border-bar);
+    border-left: 4px solid var(--d53-line);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+  }
+  .phase-row.is-past {
+    border-left-color: var(--d53-ink2);
+  }
+  .phase-row.is-cur {
+    background: var(--d53-surface2);
+    border-color: var(--d53-line);
+    border-left-color: var(--d53-amber);
+  }
+  .pr-when {
+    width: 76px;
+    flex-shrink: 0;
+    font-size: 18px;
+    color: var(--d53-ink3);
+  }
+  .pr-name {
+    width: 142px;
+    flex-shrink: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d53-ink3);
+  }
+  .pr-desc {
+    flex: 1;
+    font-size: 18px;
+    color: var(--d53-ink3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .phase-row.is-past .pr-when,
+  .phase-row.is-past .pr-name,
+  .phase-row.is-past .pr-desc { color: var(--d53-ink2); }
+  .phase-row.is-cur .pr-when { color: var(--d53-amber); font-weight: 700; }
+  .phase-row.is-cur .pr-name { color: var(--d53-ink); }
+  .phase-row.is-cur .pr-desc { color: var(--d53-ink); }
+
+  .s4-ctrl {
+    position: absolute;
+    left: 64px;
+    top: 474px;
+    width: 1152px;
+    height: 82px;
+  }
+  .s4-ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 44px;
+  }
+  #s4-play { width: 152px; height: 44px; flex-shrink: 0; }
+  .s4-step { width: 88px; height: 44px; padding: 0; white-space: nowrap; flex-shrink: 0; }
+  .s4-scrub {
+    position: relative;
+    flex: 1;
+    height: 44px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+  .s4-rail {
+    position: absolute;
+    left: 0;
+    top: 17px;
+    width: 100%;
+    height: 10px;
+    background: #222831;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .s4-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 10px;
+    width: 0;
+    background: var(--d53-red);
+  }
+  .s4-knob {
+    position: absolute;
+    left: 0;
+    top: 11px;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    border-radius: 50%;
+    background: var(--d53-ink);
+    border: 3px solid var(--d53-bg);
+    pointer-events: none;
+  }
+  .s4-ticks {
+    position: relative;
+    margin-left: 268px;
+    width: 782px;
+    height: 26px;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--d53-ink2);
+  }
+
+  /* Zoomed SVG text styles (exact 1:1 CSS px in 580x390 viewBox) */
+  .z-lbl { font-family: var(--d53-sans); font-size: 18px; font-weight: 500; fill: var(--d53-ink2); }
+  .z-talk { font-family: var(--d53-sans); font-size: 18px; font-weight: 700; fill: var(--d53-amber); paint-order: stroke; stroke: #111418; stroke-width: 4px; stroke-linejoin: round; }
+  .z-note { font-family: var(--d53-sans); font-size: 18px; fill: var(--d53-ink2); }
+  .ridge-g { display: none; }
+  .ridge-g.is-shown { display: block; }
+  .ridge-pill-bg { fill: #111418; stroke: var(--d53-red); stroke-width: 1.5; rx: 3; }
+  .ridge-lbl-txt { font-family: var(--d53-sans); font-size: 18px; font-weight: 700; fill: var(--d53-ink); }
+</style>
+</head>
+<body>
+<div class="cinema-shell">
+  <header class="bar-top">
+    <div class="bar-top-left">
+      <span class="chap-code">04 / 05</span>
+      <span class="chap-name">멈춘 2년 확대</span>
+    </div>
+    <span class="chap-meta tnum">1951. 07. 10 — 1953. 07. 27 · 748일</span>
+  </header>
+
+  <main class="stage">
+    <h2 class="serif-title s4-title">전선은 멈춘 채, 748일 동안 회담과 고지전이 이어졌습니다</h2>
+
+    <div class="map-box s4-map-wrap">
+      <svg id="s4-map" class="map-svg" viewBox="0 0 580 390" aria-label="중부·동부 전선 고지전 확대 지도">
+        <defs>
+          <clipPath id="s4clip">
+            <path d="M 52 0 L 456 0 L 502 88 L 538 196 L 566 312 L 580 390 L 96 390 L 106 314 L 78 242 L 42 184 L 22 100 Z"></path>
+          </clipPath>
+        </defs>
+        <g class="map-grid">
+          <line x1="0" y1="100" x2="580" y2="100"></line>
+          <line x1="0" y1="200" x2="580" y2="200"></line>
+          <line x1="0" y1="300" x2="580" y2="300"></line>
+          <line x1="145" y1="0" x2="145" y2="390"></line>
+          <line x1="290" y1="0" x2="290" y2="390"></line>
+          <line x1="435" y1="0" x2="435" y2="390"></line>
+        </g>
+        <path class="map-land" d="M 52 0 L 456 0 L 502 88 L 538 196 L 566 312 L 580 390 L 96 390 L 106 314 L 78 242 L 42 184 L 22 100 Z"></path>
+        <g clip-path="url(#s4clip)">
+          <path id="s4-north" class="map-north"></path>
+          <path id="s4-south" class="map-south"></path>
+          <path id="s4-line-glow" class="map-front-glow"></path>
+          <path id="s4-line" class="map-front"></path>
+          <path id="s4-line-core" class="map-front-core"></path>
+        </g>
+        <path class="map-coast" d="M 52 0 L 456 0 L 502 88 L 538 196 L 566 312 L 580 390 L 96 390 L 106 314 L 78 242 L 42 184 L 22 100 Z"></path>
+
+        <line x1="16" y1="200" x2="564" y2="200" class="map-38"></line>
+        <text x="516" y="192" class="z-lbl">38°N</text>
+
+        <rect x="102" y="200" width="12" height="12" fill="#E8B84B" stroke="#090B0E" stroke-width="1.5"></rect>
+        <text x="58" y="238" class="z-talk">개성</text>
+
+        <rect x="142" y="218" width="12" height="12" fill="#E8B84B" stroke="#090B0E" stroke-width="1.5"></rect>
+        <text x="118" y="256" class="z-talk">판문점</text>
+
+        <circle cx="156" cy="326" r="6" fill="#5FA8D3" stroke="#090B0E" stroke-width="1.5"></circle>
+        <text x="172" y="333" class="z-lbl">서울</text>
+
+        <g id="s4-ridges-layer"></g>
+
+        <rect x="10" y="352" width="220" height="28" rx="3" fill="rgba(17,20,24,0.88)" stroke="#262C36" stroke-width="1"></rect>
+        <text x="18" y="372" class="z-note">위치: 중부·동부 전선 개략</text>
+      </svg>
+    </div>
+
+    <section class="s4-right">
+      <div class="s4-stats">
+        <div class="stat-box">
+          <span class="stat-lbl">회담 경과</span>
+          <span id="s4-days" class="stat-val amber tnum">0일</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-lbl">쌓인 고지</span>
+          <span id="s4-ridges" class="stat-val red tnum">0 / 5곳</span>
+        </div>
+      </div>
+
+      <div id="phase-list" class="phase-list"></div>
+    </section>
+
+    <section class="s4-ctrl">
+      <div class="s4-ctrl-row">
+        <button type="button" id="s4-play" class="btn-primary">▶ 2년 재생</button>
+        <button type="button" id="s4-back" class="s4-step">◀ 60일</button>
+        <div id="s4-scrubber" class="s4-scrub" role="slider" aria-label="고착 748일 연표" aria-valuemin="0" aria-valuemax="748" aria-valuenow="0">
+          <div class="s4-rail"><div id="s4-fill" class="s4-fill"></div></div>
+          <div id="s4-knob" class="s4-knob"></div>
+        </div>
+        <button type="button" id="s4-fwd" class="s4-step">60일 ▶</button>
+      </div>
+      <div class="s4-ticks tnum">
+        <span>1951.07</span>
+        <span>1952.01</span>
+        <span>1952.07</span>
+        <span>1953.01</span>
+        <span>1953.07</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bar-sub">
+    <div id="s4-sub" class="sub-text">1951년 7월 10일, 개성에서 휴전 회담이 열렸습니다. 하지만 전쟁은 멈추지 않았습니다.</div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { sd: 0, playing: false };
+var MAX_SD = D53.DATA.staleDays; // 748
+
+// Build 6 negotiation phase buttons
+var phaseList = document.getElementById("phase-list");
+var phaseBtns = [];
+D53.DATA.phases.forEach(function (p) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "phase-row";
+  b.setAttribute("data-sd", String(p.sd));
+  b.innerHTML =
+    '<span class="pr-when tnum">' + p.when + '</span>' +
+    '<span class="pr-name">' + p.name + '</span>' +
+    '<span class="pr-desc">' + p.desc + '</span>';
+  b.addEventListener("click", function () {
+    S.playing = false;
+    S.sd = p.sd;
+    render();
+  });
+  phaseList.appendChild(b);
+  phaseBtns.push(b);
+});
+
+// Build 5 ridge markers on zoomed SVG
+var ridgeLayer = document.getElementById("s4-ridges-layer");
+var ridgeEls = [];
+D53.DATA.ridges.forEach(function (r) {
+  var g = D53.svgEl("g", { class: "ridge-g", "data-rid": r.id }, ridgeLayer);
+  var cx = r.lx + r.lw / 2;
+  var cy = r.ly + 14;
+  D53.svgEl("line", { x1: r.x, y1: r.y, x2: cx, y2: cy, stroke: "#F26B52", "stroke-width": 1.5 }, g);
+  D53.svgEl("circle", { cx: r.x, cy: r.y, r: 7, fill: "#F26B52", stroke: "#F3F1EB", "stroke-width": 2 }, g);
+  D53.svgEl("rect", { class: "ridge-pill-bg ridge-box", x: r.lx, y: r.ly, width: r.lw, height: 28, rx: 3 }, g);
+  var txt = D53.svgEl("text", { class: "ridge-lbl-txt", x: cx, y: r.ly + 20, "text-anchor": "middle" }, g);
+  txt.textContent = r.name;
+  ridgeEls.push(g);
+});
+
+var elNorth = document.getElementById("s4-north");
+var elSouth = document.getElementById("s4-south");
+var elGlow = document.getElementById("s4-line-glow");
+var elLine = document.getElementById("s4-line");
+var elCore = document.getElementById("s4-line-core");
+var elDays = document.getElementById("s4-days");
+var elRidges = document.getElementById("s4-ridges");
+var elSub = document.getElementById("s4-sub");
+var btnPlay = document.getElementById("s4-play");
+var scrub = document.getElementById("s4-scrubber");
+var fill = document.getElementById("s4-fill");
+var knob = document.getElementById("s4-knob");
+
+function getCurrentPhase(sd) {
+  var idx = 0;
+  for (var i = 0; i < D53.DATA.phases.length; i++) {
+    if (sd >= D53.DATA.phases[i].sd) { idx = i; }
+  }
+  return idx;
+}
+
+function render() {
+  var sd = Math.max(0, Math.min(MAX_SD, Math.round(S.sd)));
+  var t = sd / MAX_SD;
+  // Front line barely moves (1~4px micro-shift around central ridge)
+  var dip = sd >= 720 ? 5 : (sd >= 450 ? -2 : 0);
+  var pts = [
+    [60, 214], [148, 224], [236, 174 + dip * 0.4],
+    [312, 164 + dip], [404, 152], [516, 114]
+  ];
+  var lineD = pts.map(function (p, i) { return (i === 0 ? "M " : "L ") + p[0] + " " + p[1]; }).join(" ");
+  elGlow.setAttribute("d", lineD);
+  elLine.setAttribute("d", lineD);
+  elCore.setAttribute("d", lineD);
+  elNorth.setAttribute("d", "M 0 0 L 580 0 L 580 114 " + pts.slice().reverse().map(function (p) { return "L " + p[0] + " " + p[1]; }).join(" ") + " L 0 214 Z");
+  elSouth.setAttribute("d", "M 0 390 L 0 214 " + pts.map(function (p) { return "L " + p[0] + " " + p[1]; }).join(" ") + " L 580 114 L 580 390 Z");
+
+  var ridgeCount = 0;
+  for (var i = 0; i < D53.DATA.ridges.length; i++) {
+    var shown = sd >= D53.DATA.ridges[i].sd;
+    if (shown) { ridgeCount++; }
+    ridgeEls[i].classList.toggle("is-shown", shown);
+  }
+
+  var pIdx = getCurrentPhase(sd);
+  for (var j = 0; j < phaseBtns.length; j++) {
+    phaseBtns[j].classList.toggle("is-cur", j === pIdx);
+    phaseBtns[j].classList.toggle("is-past", j < pIdx);
+  }
+
+  elDays.textContent = sd + "일";
+  elRidges.textContent = ridgeCount + " / 5곳";
+  elSub.textContent = D53.DATA.phases[pIdx].sub;
+  fill.style.width = (t * 100) + "%";
+  knob.style.left = (t * 100) + "%";
+  scrub.setAttribute("aria-valuenow", String(sd));
+  btnPlay.textContent = S.playing ? "⏸ 일시정지" : "▶ 2년 재생";
+}
+
+function togglePlay() {
+  if (!S.playing && S.sd >= MAX_SD) { S.sd = 0; }
+  S.playing = !S.playing;
+  render();
+}
+
+btnPlay.addEventListener("click", togglePlay);
+document.getElementById("s4-back").addEventListener("click", function () {
+  S.playing = false;
+  S.sd = Math.max(0, Math.round(S.sd) - 60);
+  render();
+});
+document.getElementById("s4-fwd").addEventListener("click", function () {
+  S.playing = false;
+  S.sd = Math.min(MAX_SD, Math.round(S.sd) + 60);
+  render();
+});
+
+var dragOn = false, dragMoved = false, dragX0 = 0;
+function seekX(clientX) {
+  var r = scrub.getBoundingClientRect();
+  var ratio = Math.max(0, Math.min(1, (clientX - r.left) / (r.width || 782)));
+  S.sd = Math.round(ratio * MAX_SD);
+  render();
+}
+scrub.addEventListener("pointerdown", function (e) {
+  dragOn = true;
+  dragMoved = false;
+  dragX0 = e.clientX;
+  S.playing = false;
+  seekX(e.clientX);
+});
+scrub.addEventListener("pointermove", function (e) {
+  if (!dragOn) { return; }
+  if (!dragMoved && Math.abs(e.clientX - dragX0) > 4) {
+    dragMoved = true;
+    try { scrub.setPointerCapture(e.pointerId); } catch (err) { }
+  }
+  seekX(e.clientX);
+});
+function stopDrag(e) {
+  if (!dragOn) { return; }
+  dragOn = false;
+  if (dragMoved) { try { scrub.releasePointerCapture(e.pointerId); } catch (err) { } }
+}
+scrub.addEventListener("pointerup", stopDrag);
+scrub.addEventListener("pointercancel", stopDrag);
+
+document.addEventListener("keydown", function (e) {
+  var t = e.target;
+  if (t && t.closest && t.closest("input, textarea, [contenteditable]")) { return; }
+  if (e.key === "p" || e.key === "P") { togglePlay(); e.preventDefault(); }
+}, true);
+
+PH.loop(function (t, dt) {
+  if (!S.playing) { return; }
+  S.sd += (dt / 1000) * 75;
+  if (S.sd >= MAX_SD) { S.sd = MAX_SD; S.playing = false; }
+  render();
+});
+
+PH.onShow(function () { render(); });
+PH.onHide(function () { if (S.playing) { S.playing = false; render(); } });
+
+D53.go = function (sd) { S.playing = false; S.sd = Math.max(0, Math.min(MAX_SD, Number(sd) || 0)); render(); };
+D53.zero = function () { S.playing = false; S.sd = 0; render(); };
+D53.probe = function () {
+  var sd = Math.max(0, Math.min(MAX_SD, Math.round(S.sd)));
+  var rc = 0;
+  for (var i = 0; i < D53.DATA.ridges.length; i++) {
+    if (sd >= D53.DATA.ridges[i].sd) { rc++; }
+  }
+  return "sd=" + sd + ";phase=" + getCurrentPhase(sd) + ";ridges=" + rc;
+};
+D53.checkRidgeOverlap = function () {
+  var boxes = [];
+  for (var i = 0; i < ridgeEls.length; i++) {
+    if (ridgeEls[i].classList.contains("is-shown")) {
+      boxes.push(ridgeEls[i].querySelector(".ridge-box").getBoundingClientRect());
+    }
+  }
+  var count = 0;
+  for (var a = 0; a < boxes.length; a++) {
+    for (var b = a + 1; b < boxes.length; b++) {
+      if (D53.rectsOverlap(boxes[a], boxes[b])) { count++; }
+    }
+  }
+  return count;
+};
+D53.checkRidgeMinDist = function () {
+  var pts = D53.DATA.ridges;
+  var minD = 9999;
+  for (var a = 0; a < pts.length; a++) {
+    for (var b = a + 1; b < pts.length; b++) {
+      var dx = pts[a].x - pts[b].x;
+      var dy = pts[a].y - pts[b].y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < minD) { minD = dist; }
+    }
+  }
+  return Math.round(minD);
+};
+
+render();
+</script>
+</body>
+</html>

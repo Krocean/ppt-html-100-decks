@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>낱말을 가르는 줄바꿈과 넓은 행간을 고치면 제목이 한 덩어리로 읽힙니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-wrap {
+    position: absolute;
+    top: 132px;
+    left: 48px;
+    width: 1184px;
+    height: 522px;
+    display: flex;
+    gap: 28px;
+  }
+  .s5-left {
+    width: 448px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s5-sec-title {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--d-ink);
+    margin-bottom: 10px;
+  }
+  .s5-brks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .brk-btn {
+    width: 100%;
+    height: 54px;
+    padding: 0 14px;
+    border: 1px solid var(--d-line);
+    border-left: 4px solid var(--d-line);
+    background: var(--d-bg);
+    color: var(--d-ink);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+  }
+  .brk-btn:hover {
+    border-color: var(--d-ink);
+  }
+  .brk-btn.is-on {
+    background: var(--d-ink);
+    border-color: var(--d-ink);
+    border-left-color: var(--d-red);
+    color: var(--d-bg);
+  }
+  .s5-lh-box {
+    padding: 16px 18px;
+    background: var(--d-bg2);
+    border: 1px solid var(--d-line);
+    border-top: 3px solid var(--d-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .s5-lh-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .s5-lh-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--d-red-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .s5-range {
+    width: 100%;
+    height: 28px;
+    accent-color: var(--d-red);
+    cursor: pointer;
+  }
+  .s5-lh-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .s5-lh-btns .d-btn {
+    flex: 1;
+    height: 42px;
+  }
+  .s5-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s5-stage {
+    position: relative;
+    height: 332px;
+    border: 1px solid var(--d-ink);
+    background-color: var(--d-bg);
+    padding: 16px 28px 20px 58px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .s5-vruler {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 42px;
+    height: 332px;
+    background: var(--d-bg2);
+    border-right: 1px solid var(--d-line);
+  }
+  .s5-vtick {
+    position: absolute;
+    left: 0;
+    width: 42px;
+    border-top: 1px solid var(--d-line);
+    padding: 2px 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--d-ink2);
+    font-variant-numeric: tabular-nums;
+  }
+  .s5-stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s5-gap-read {
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .s5-lines-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .s5-line {
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--d-ink);
+    white-space: nowrap;
+  }
+  .s5-gap-band {
+    width: 100%;
+    background: var(--d-red-soft);
+    border-top: 1px solid var(--d-red);
+    border-bottom: 1px solid var(--d-red);
+  }
+  .s5-gap-band.is-good {
+    background: var(--d-bg2);
+    border-color: var(--d-ink);
+  }
+  .s5-diag {
+    height: 174px;
+    padding: 18px 22px;
+    background: var(--d-bg2);
+    border: 1px solid var(--d-line);
+    border-left: 4px solid var(--d-red);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s5-diag.is-pass {
+    border-left-color: var(--d-ink);
+  }
+  .s5-badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .s5-comment {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-ink);
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="d-slide">
+  <div class="d-top-bar"></div>
+  <div id="head-slot"></div>
+  <h1 class="d-title">낱말을 가르는 줄바꿈과 넓은 행간을 고치면 제목이 한 덩어리로 읽힙니다</h1>
+
+  <div class="s5-wrap">
+    <div class="s5-left">
+      <div>
+        <div class="s5-sec-title">1. 줄을 어디서 바꿀까요?</div>
+        <div class="s5-brks" id="s5-brks">
+          <button type="button" class="brk-btn" data-brk="auto">자동 줄바꿈 그대로 (유지 / 율)</button>
+          <button type="button" class="brk-btn" data-brk="orphan">끝 낱말만 내리기 (… 개선 / 프로젝트)</button>
+          <button type="button" class="brk-btn" data-brk="early">앞 두 낱말만 두기 (하반기 신규 / …)</button>
+          <button type="button" class="brk-btn" data-brk="meaning">뜻 덩어리로 나누기 (… 구독자 / 유지율 …)</button>
+        </div>
+      </div>
+
+      <div class="s5-lh-box">
+        <div class="s5-lh-head">
+          <span class="s5-sec-title" style="margin:0;">2. 줄 사이(행간)</span>
+          <span class="s5-lh-val" id="lh-val">1.65 · 줄 틈 33px</span>
+        </div>
+        <input type="range" class="s5-range" id="lh-range" min="1.05" max="1.80" step="0.05" value="1.65" aria-label="행간 조절">
+        <div class="s5-lh-btns">
+          <button type="button" class="d-btn" id="lh-minus">−0.05</button>
+          <button type="button" class="d-btn" id="lh-plus">+0.05</button>
+          <button type="button" class="d-btn is-solid" id="lh-rec">권장 1.20</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="s5-right">
+      <div class="s5-stage d-grid-bg">
+        <div class="s5-vruler" data-deco="1">
+          <span class="s5-vtick" style="top:0;">0</span>
+          <span class="s5-vtick" style="top:100px;">100</span>
+          <span class="s5-vtick" style="top:200px;">200</span>
+          <span class="s5-vtick" style="top:300px;">300</span>
+        </div>
+        <div class="s5-stage-top">
+          <span class="d-badge is-muted" id="s5-len-info">윗줄 13자 · 아랫줄 9자</span>
+          <span class="d-badge is-err s5-gap-read" id="s5-gap-pill">줄 틈 33px (권장 8~15px)</span>
+        </div>
+        <div class="s5-lines-box">
+          <div class="s5-line" id="s5-line1">하반기 신규 구독자 유지</div>
+          <div class="s5-gap-band" id="s5-gap-band" style="height:33px;"></div>
+          <div class="s5-line" id="s5-line2">율 개선 프로젝트</div>
+        </div>
+      </div>
+
+      <div class="s5-diag" id="s5-diag">
+        <div class="s5-badges">
+          <span class="d-badge is-err" id="s5-brk-badge">낱말 갈라짐</span>
+          <span class="d-badge is-err" id="s5-lh-badge">행간 넓음 (1.65)</span>
+          <span class="d-badge is-muted" id="s5-pass-badge">조정 필요</span>
+        </div>
+        <div class="s5-comment" id="s5-comment"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-foot">
+    <div class="d-foot-msg" id="s5-foot">권장 조건: 뜻 덩어리 줄바꿈 + 행간 1.15 ~ 1.30</div>
+    <div class="d-foot-actions">
+      <button type="button" class="d-btn is-sub" id="btn-reset">처음으로</button>
+      <button type="button" class="d-btn is-solid" data-goto="6">6장 숫자·괄호로 →</button>
+      <span class="d-page-idx" data-deco="1">05 / 09</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+document.getElementById("head-slot").innerHTML = D66.buildHeader(5);
+
+var BRKS = D66.DATA.s5Breaks;
+
+function loadInitial() {
+  var k = PH.kept("s5", null);
+  if (k && BRKS[k.brk] && typeof k.lh === "number") {
+    var obj = { brk: k.brk, lh: D66.clamp(Math.round(k.lh * 20) / 20, 1.05, 1.80), touched: !!k.touched };
+    D66.shSet("s5", obj);
+    return obj;
+  }
+  return { brk: "auto", lh: 1.65, touched: false };
+}
+
+var S = loadInitial();
+var rangeEl = document.getElementById("lh-range");
+
+function saveState() {
+  var payload = { brk: S.brk, lh: S.lh, touched: S.touched };
+  PH.keep("s5", payload);
+  D66.shSet("s5", payload);
+}
+
+function calcGapPx(lh) {
+  return Math.round((Math.round(lh * 100) - 100) * 50 / 100);
+}
+
+function render() {
+  var info = BRKS[S.brk] || BRKS.auto;
+  var gapPx = calcGapPx(S.lh);
+  var lhOk = S.lh >= 1.15 && S.lh <= 1.30;
+  var pass = info.ok && lhOk;
+
+  var btns = document.querySelectorAll(".brk-btn");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("is-on", btns[i].getAttribute("data-brk") === S.brk);
+  }
+
+  rangeEl.value = S.lh.toFixed(2);
+  document.getElementById("lh-val").textContent = S.lh.toFixed(2) + " · 줄 틈 " + gapPx + "px";
+  document.getElementById("lh-minus").disabled = S.lh <= 1.05;
+  document.getElementById("lh-plus").disabled = S.lh >= 1.80;
+
+  document.getElementById("s5-line1").textContent = info.lines[0];
+  document.getElementById("s5-line2").textContent = info.lines[1];
+  document.getElementById("s5-len-info").textContent =
+    "윗줄 " + info.lines[0].length + "자 · 아랫줄 " + info.lines[1].length + "자";
+
+  var band = document.getElementById("s5-gap-band");
+  band.style.height = gapPx + "px";
+  band.classList.toggle("is-good", lhOk);
+
+  var gp = document.getElementById("s5-gap-pill");
+  gp.textContent = "줄 틈 " + gapPx + "px (권장 8~15px)";
+  gp.className = lhOk ? "d-badge is-ok s5-gap-read" : "d-badge is-err s5-gap-read";
+
+  var bBrk = document.getElementById("s5-brk-badge");
+  bBrk.textContent = info.badge;
+  bBrk.className = info.ok ? "d-badge is-ok" : "d-badge is-err";
+
+  var bLh = document.getElementById("s5-lh-badge");
+  var lhText = lhOk ? ("행간 권장 (" + S.lh.toFixed(2) + ")") : (S.lh < 1.15 ? ("행간 좁음 (" + S.lh.toFixed(2) + ")") : ("행간 넓음 (" + S.lh.toFixed(2) + ")"));
+  bLh.textContent = lhText;
+  bLh.className = lhOk ? "d-badge is-ok" : "d-badge is-err";
+
+  var bPass = document.getElementById("s5-pass-badge");
+  bPass.textContent = pass ? "권장 범위 통과" : "조정 필요";
+  bPass.className = pass ? "d-badge is-ok" : "d-badge is-muted";
+
+  document.getElementById("s5-diag").classList.toggle("is-pass", pass);
+
+  var lhNote = lhOk
+    ? (info.ok
+      ? " 두 줄이 한 제목 덩어리로 단단히 묶여 보입니다."
+      : " 줄 사이는 적당하지만 줄바꿈을 고치시면 더 또렷해집니다.")
+    : (S.lh < 1.15
+      ? (info.ok
+        ? " 다만 줄 사이가 좁아 받침과 초성이 붙어 보입니다. 1.15~1.30 사이로 조금 열어 보세요."
+        : " 줄 사이도 좁아 받침과 초성이 붙어 보입니다. 1.15~1.30 사이로 열어 두시면 한결 편해집니다.")
+      : (info.ok
+        ? " 다만 줄 사이가 넓어 두 문장처럼 떨어져 보입니다. 1.20 안팎으로 좁혀 보시면 어떨까요?"
+        : " 줄 사이도 넓어 두 문장처럼 떨어져 보입니다. 1.20 안팎으로 함께 줄여 두시면 한 덩어리로 묶입니다."));
+  document.getElementById("s5-comment").textContent = info.note + lhNote;
+}
+
+document.getElementById("s5-brks").addEventListener("click", function (e) {
+  var b = e.target.closest(".brk-btn");
+  if (!b) { return; }
+  S.brk = b.getAttribute("data-brk");
+  S.touched = true;
+  saveState();
+  render();
+});
+
+rangeEl.addEventListener("input", function () {
+  S.lh = D66.clamp(Math.round(parseFloat(rangeEl.value) * 20) / 20, 1.05, 1.80);
+  S.touched = true;
+  render();
+});
+
+rangeEl.addEventListener("change", function () {
+  saveState();
+});
+
+document.getElementById("lh-minus").addEventListener("click", function () {
+  S.lh = D66.clamp(Math.round((S.lh - 0.05) * 20) / 20, 1.05, 1.80);
+  S.touched = true;
+  saveState();
+  render();
+});
+
+document.getElementById("lh-plus").addEventListener("click", function () {
+  S.lh = D66.clamp(Math.round((S.lh + 0.05) * 20) / 20, 1.05, 1.80);
+  S.touched = true;
+  saveState();
+  render();
+});
+
+document.getElementById("lh-rec").addEventListener("click", function () {
+  S.lh = 1.20;
+  S.touched = true;
+  saveState();
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S = { brk: "auto", lh: 1.65, touched: false };
+  PH.keep("s5", null);
+  D66.shDel("s5");
+  render();
+});
+
+PH.onShow(function () {
+  if (S.touched) { D66.shSet("s5", { brk: S.brk, lh: S.lh, touched: true }); }
+  render();
+});
+
+D66.probe = function () {
+  var gapPx = calcGapPx(S.lh);
+  var pass = (S.brk === "meaning" && S.lh >= 1.15 && S.lh <= 1.30) ? 1 : 0;
+  return "brk=" + S.brk + ";lh=" + S.lh.toFixed(2) + ";gap=" + gapPx + ";pass=" + pass;
+};
+
+D66.zero = function () {
+  S = { brk: "auto", lh: 1.65, touched: false };
+  PH.keep("s5", null);
+  D66.shDel("s5");
+  render();
+};
+
+D66.go = function (st) {
+  if (!st) { return; }
+  if (st.brk && BRKS[st.brk]) { S.brk = st.brk; S.touched = true; }
+  if (typeof st.lh === "number") { S.lh = D66.clamp(Math.round(st.lh * 20) / 20, 1.05, 1.80); S.touched = true; }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>폭발을 부르는 모양은 세 가지로 압축됩니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .tab-bar {
+    flex: 0 0 60px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .pat-tab {
+    height: 60px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ed-border-hi);
+    background: var(--ed-panel);
+    color: var(--ed-ink2);
+    font-family: var(--ed-sans);
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 140ms ease-out, background-color 140ms ease-out;
+  }
+  .pat-tab:hover { background: var(--ed-elev); color: var(--ed-ink); }
+  .pat-tab.is-on {
+    background: var(--ed-amber-bg);
+    border-color: var(--ed-amber);
+    color: var(--ed-amber);
+  }
+  .stage-card {
+    flex: 1 1 auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 0;
+  }
+  .pat-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ed-ink);
+  }
+  .code-hero {
+    padding: 18px 24px;
+    border-radius: 6px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border-hi);
+    font-family: var(--ed-mono);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--ed-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .code-hero .bad-tok {
+    background: var(--ed-red-bg);
+    border: 1.5px solid var(--ed-red);
+    color: var(--ed-red);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .mode-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .res-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 18px;
+  }
+  .res-box {
+    padding: 16px 20px;
+    border-radius: 6px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 118px;
+  }
+  .res-box.is-bad {
+    border-color: var(--ed-red);
+    background: var(--ed-red-bg);
+  }
+  .res-box.is-good {
+    border-color: var(--ed-green);
+    background: var(--ed-green-bg);
+  }
+  .res-lbl {
+    font-size: 18px;
+    color: var(--ed-ink2);
+    font-weight: 600;
+  }
+  .res-in {
+    font-family: var(--ed-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ed-ink);
+    word-break: break-all;
+  }
+  .res-num-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .res-num {
+    font-family: var(--ed-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .res-unit {
+    font-size: 20px;
+    color: var(--ed-ink2);
+    font-weight: 600;
+  }
+  .lesson-bar {
+    padding: 14px 20px;
+    border-radius: 5px;
+    background: var(--ed-amber-bg);
+    border-left: 4px solid var(--ed-amber);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ed-amber);
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">09-three-anti-patterns.js</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 09 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title">폭발을 부르는 모양은 <em>세 가지</em>로 압축됩니다</h1>
+    <button type="button" class="btn btn-sm" id="btn-reset">처음으로</button>
+  </div>
+
+  <div class="ed-stage">
+    <div class="tab-bar" id="tab-bar">
+      <button type="button" class="pat-tab" data-t="0">1 · 겹친 반복</button>
+      <button type="button" class="pat-tab" data-t="1">2 · 겹치는 선택지</button>
+      <button type="button" class="pat-tab" data-t="2">3 · 끝이 안 맞을 때</button>
+    </div>
+
+    <div class="panel stage-card">
+      <div class="pat-title" id="pat-title"></div>
+
+      <div class="code-hero">
+        <span id="pat-code"></span>
+        <span class="badge" id="pat-verdict">불일치</span>
+      </div>
+
+      <div class="mode-row">
+        <button type="button" class="btn" id="p-bad">끝이 안 맞는 입력으로 실행</button>
+        <button type="button" class="btn" id="p-good">맞는 입력으로 실행</button>
+      </div>
+
+      <div class="res-grid">
+        <div class="res-box">
+          <span class="res-lbl">테스트 입력 문자열</span>
+          <div class="res-in" id="pat-input"></div>
+        </div>
+        <div class="res-box" id="box-steps">
+          <span class="res-lbl">실제 검사 단계</span>
+          <div class="res-num-wrap">
+            <span class="res-num" id="pat-steps">767</span>
+            <span class="res-unit">단계</span>
+          </div>
+        </div>
+        <div class="res-box" id="box-bt">
+          <span class="res-lbl">되돌아가기 횟수</span>
+          <div class="res-num-wrap">
+            <span class="res-num" id="pat-bt">510</span>
+            <span class="res-unit">회</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lesson-bar" id="pat-lesson"></div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>3 Catastrophic Shapes</span>
+      <span>Live Engine Output</span>
+    </div>
+    <div class="ed-status-right">
+      <span>서도현 · 마루예약</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var PATS = R71.DATA.DANGER_PATTERNS;
+
+function clampT(v) {
+  var n = parseInt(v, 10);
+  if (isNaN(n) || n < 0 || n >= PATS.length) { return 0; }
+  return n;
+}
+
+var S = {
+  tab: clampT(PH.kept("tab", 0)),
+  bad: PH.kept("bad", true) !== false
+};
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function render() {
+  var p = PATS[S.tab];
+  var input = S.bad ? p.badInput : p.goodInput;
+  var res = R71.runBacktrack(p.pattern, input, { maxSteps: 50000 });
+
+  var tabs = document.querySelectorAll(".pat-tab");
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].className = i === S.tab ? "pat-tab is-on" : "pat-tab";
+  }
+
+  document.getElementById("pat-title").textContent = p.title;
+
+  var idx = p.pattern.indexOf(p.highlight);
+  var codeHtml = "/";
+  if (idx >= 0) {
+    codeHtml += esc(p.pattern.slice(0, idx)) +
+      '<span class="bad-tok">' + esc(p.highlight) + '</span>' +
+      esc(p.pattern.slice(idx + p.highlight.length));
+  } else {
+    codeHtml += esc(p.pattern);
+  }
+  codeHtml += "/";
+  document.getElementById("pat-code").innerHTML = codeHtml;
+
+  var vEl = document.getElementById("pat-verdict");
+  vEl.textContent = res.matched ? "일치 · 빠름" : "불일치 · 폭발";
+  vEl.className = res.matched ? "badge badge-green" : "badge badge-red";
+
+  document.getElementById("p-bad").className = S.bad ? "btn btn-danger" : "btn";
+  document.getElementById("p-good").className = !S.bad ? "btn btn-ok" : "btn";
+
+  document.getElementById("pat-input").textContent = '"' + input + '" (' + input.length + '자)';
+
+  var stEl = document.getElementById("pat-steps");
+  var btEl = document.getElementById("pat-bt");
+  stEl.textContent = R71.fmt(res.checks);
+  btEl.textContent = R71.fmt(res.backtracks);
+
+  var isDanger = !res.matched && res.checks >= 200;
+  stEl.className = "res-num " + (isDanger ? "c-red" : "c-green");
+  btEl.className = "res-num " + (isDanger ? "c-red" : "c-green");
+  document.getElementById("box-steps").className = "res-box " + (isDanger ? "is-bad" : "is-good");
+  document.getElementById("box-bt").className = "res-box " + (isDanger ? "is-bad" : "is-good");
+
+  document.getElementById("pat-lesson").textContent = p.lesson;
+}
+
+document.getElementById("tab-bar").addEventListener("click", function (e) {
+  var b = e.target.closest("button.pat-tab");
+  if (!b) { return; }
+  S.tab = clampT(b.getAttribute("data-t"));
+  PH.keep("tab", S.tab);
+  render();
+});
+
+document.getElementById("p-bad").addEventListener("click", function () {
+  S.bad = true;
+  PH.keep("bad", true);
+  render();
+});
+
+document.getElementById("p-good").addEventListener("click", function () {
+  S.bad = false;
+  PH.keep("bad", false);
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.tab = 0;
+  S.bad = true;
+  PH.keep("tab", null);
+  PH.keep("bad", null);
+  render();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

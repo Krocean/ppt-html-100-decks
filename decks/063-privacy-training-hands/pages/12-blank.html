@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>내 자리에서 오늘 지울 것 셋</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .cl-grid {
+    position: absolute; left: 36px; top: 86px; width: 1208px; height: 488px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px;
+  }
+  .clean-card {
+    background: var(--s-plate); border: 3px solid var(--s-dark); border-radius: 6px;
+    box-shadow: 4px 4px 0 var(--s-dark); padding: 22px;
+    display: flex; flex-direction: column; justify-content: space-between; text-align: left;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .clean-card.is-done {
+    background: var(--s-green-bg); border-color: var(--s-green);
+    box-shadow: 4px 4px 0 var(--s-green);
+  }
+  .cl-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .cl-num { font-size: 62px; font-weight: 800; line-height: 0.95; color: var(--s-blue); font-variant-numeric: tabular-nums; }
+  .clean-card.is-done .cl-num { color: var(--s-green); }
+  .cl-ico {
+    width: 74px; height: 74px; border-radius: 8px; background: var(--s-bg);
+    border: 3px solid var(--s-dark); display: flex; align-items: center; justify-content: center;
+  }
+  .clean-card.is-done .cl-ico { background: #FFFFFF; border-color: var(--s-green); }
+  .cl-title { font-size: 26px; font-weight: 800; color: var(--s-dark); margin: 0; }
+  .cl-desc { font-size: 19px; font-weight: 600; color: var(--s-ink2); line-height: 1.52; margin: 0; }
+  .cl-stamp {
+    height: 54px; border-radius: 6px; border: 2px solid var(--s-dark);
+    background: var(--s-off-bg); color: var(--s-ink2);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 19px; font-weight: 800;
+  }
+  .clean-card.is-done .cl-stamp {
+    background: var(--s-green); color: #FFFFFF; border-color: var(--s-dark);
+  }
+
+  .cl-bar {
+    position: absolute; left: 36px; top: 594px; width: 1208px; height: 88px;
+    padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .cl-prog { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .cl-track {
+    width: 100%; height: 16px; border-radius: 4px; background: var(--s-off-bg);
+    border: 2px solid var(--s-dark); overflow: hidden;
+  }
+  .cl-fill { height: 100%; background: var(--s-green); width: 0%; }
+  .cl-cnt { font-size: 20px; font-weight: 800; color: var(--s-dark); }
+  .cl-btns { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+  <div id="app" class="s-app">
+    <header class="s-top" data-box="top">
+      <div class="s-top-left">
+        <span class="s-code">ACTION · M-12</span>
+        <h1 class="s-title">교육이 끝나면 내 자리에서 이 세 가지를 오늘 지웁니다</h1>
+      </div>
+      <div class="s-top-right"><span class="s-top-meta">오늘의 실천 약속</span></div>
+    </header>
+
+    <section id="clean-grid" class="cl-grid" data-box="posters"></section>
+
+    <section class="s-plate cl-bar" data-box="bar">
+      <div class="cl-prog">
+        <div id="clean-count" class="cl-cnt s-num">오늘 실천 약속 0 / 3</div>
+        <div class="cl-track"><div id="clean-fill" class="cl-fill"></div></div>
+      </div>
+      <div class="cl-btns">
+        <button type="button" id="btn-clean-all" class="s-btn is-green">세 가지 모두 체크</button>
+        <button type="button" id="btn-reset" class="s-btn is-ghost">처음으로</button>
+      </div>
+    </section>
+  </div>
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+(function () {
+  function readInit() {
+    var kp = PH.kept("clean", null);
+    var sh = D63.shGet("clean", null);
+    var arr = null;
+    if (sh && Array.isArray(sh.v) && sh.v.length === 3) {
+      arr = sh.v;
+    } else if (Array.isArray(kp) && kp.length === 3) {
+      arr = kp;
+      D63.shSet("clean", { t: 1, v: [!!kp[0], !!kp[1], !!kp[2]] });
+    } else {
+      arr = [false, false, false];
+    }
+    return [!!arr[0], !!arr[1], !!arr[2]];
+  }
+  var S = { checks: readInit(), armed: false };
+  window.S = S;
+
+  var grid = document.getElementById("clean-grid");
+  var html = "";
+  for (var i = 0; i < D63.CLEANS.length; i++) {
+    var it = D63.CLEANS[i];
+    html += '<button type="button" class="clean-card" data-idx="' + i + '">' +
+      '<div class="cl-top">' +
+        '<span class="cl-num">' + it.num + '</span>' +
+        '<span class="cl-ico">' + D63.iconSvg(it.icon, 42) + '</span>' +
+      '</div>' +
+      '<div class="s-pill v-blue" style="align-self:flex-start">' + it.ref + ' 연결</div>' +
+      '<h2 class="cl-title">' + it.title + '</h2>' +
+      '<p class="cl-desc">' + it.desc + '</p>' +
+      '<div class="cl-stamp">누르면 오늘 실천에 체크</div>' +
+    '</button>';
+  }
+  grid.innerHTML = html;
+
+  var cards = grid.querySelectorAll(".clean-card");
+  var elCnt = document.getElementById("clean-count");
+  var elFill = document.getElementById("clean-fill");
+  var btnAll = document.getElementById("btn-clean-all");
+  var btnReset = document.getElementById("btn-reset");
+  var armTimer = null;
+
+  function disarm() {
+    if (armTimer && PH.stop) { PH.stop(armTimer); }
+    armTimer = null;
+    if (S.armed) { S.armed = false; render(); }
+  }
+
+  function persist() {
+    PH.keep("clean", S.checks.slice());
+    D63.shSet("clean", { t: Date.now(), v: S.checks.slice() });
+  }
+
+  function render() {
+    var done = 0;
+    for (var i = 0; i < 3; i++) {
+      var on = !!S.checks[i];
+      if (on) { done++; }
+      cards[i].classList.toggle("is-done", on);
+      cards[i].querySelector(".cl-stamp").textContent = on ? "✓ 오늘 지우기 약속 완료" : "누르면 오늘 실천에 체크";
+    }
+    elFill.style.width = (done * 100 / 3) + "%";
+    elCnt.textContent = done === 3
+      ? "세 가지 모두 약속했습니다 · 13장 기록에 반영됩니다"
+      : ("오늘 실천 약속 " + done + " / 3");
+    btnAll.disabled = done === 3;
+    btnReset.textContent = S.armed ? "한 번 더 눌러 초기화" : "처음으로";
+    btnReset.classList.toggle("is-armed", S.armed);
+  }
+
+  grid.addEventListener("click", function (e) {
+    var b = e.target.closest(".clean-card");
+    if (!b) { return; }
+    disarm();
+    var idx = Number(b.getAttribute("data-idx"));
+    S.checks[idx] = !S.checks[idx];
+    persist();
+    render();
+  });
+
+  btnAll.addEventListener("click", function () {
+    disarm();
+    S.checks = [true, true, true];
+    persist();
+    render();
+  });
+
+  btnReset.addEventListener("click", function () {
+    if (!S.armed) { S.armed = true; render(); if (!PH.still()) { armTimer = PH.wait(4000, disarm); } return; }
+    disarm();
+    S.checks = [false, false, false];
+    PH.keep("clean", null);
+    D63.shSet("clean", { t: Date.now(), v: [false, false, false] });
+    render();
+  });
+
+  D63._zero = function () {
+    disarm();
+    S.checks = [false, false, false];
+    PH.keep("clean", null);
+    render();
+  };
+  D63._probe = function () {
+    var d = S.checks.filter(Boolean).length;
+    return "page=12;done=" + d + ";checks=" + S.checks.map(function (v) { return v ? 1 : 0; }).join(",");
+  };
+
+  PH.onShow(function () {
+    var sh = D63.shGet("clean", null);
+    if (sh && Array.isArray(sh.v) && sh.v.length === 3) {
+      S.checks = [!!sh.v[0], !!sh.v[1], !!sh.v[2]];
+    }
+    render();
+  });
+  PH.onHide(disarm);
+  render();
+}());
+</script>
+</body>
+</html>

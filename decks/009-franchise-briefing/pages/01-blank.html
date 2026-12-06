@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>평균 매출은 보여 드리지 않겠습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s1-left {
+    position: absolute; left: 28px; top: 54px; width: 472px; height: 610px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s1-kicker { align-self: flex-start; }
+  .s1-title {
+    font-size: 36px; font-weight: 700; line-height: 1.24;
+    letter-spacing: -0.025em; color: var(--k-ink); margin-top: 12px;
+  }
+  .s1-lead {
+    font-size: 19px; color: var(--k-ink2); line-height: 1.5; margin-top: 12px;
+  }
+  .s1-modes {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px;
+  }
+  .s1-mode-btn { height: 58px; font-size: 19px; font-weight: 700; }
+  #s1-detail {
+    margin-top: 16px; padding: 14px 16px;
+    background: var(--k-panel); border: 1px solid var(--k-line); border-radius: 8px;
+    height: 184px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s1-det-top { display: flex; align-items: center; justify-content: space-between; }
+  .s1-det-name { font-size: 20px; font-weight: 700; color: var(--k-ink); }
+  .s1-det-spec { font-size: 18px; color: var(--k-ink2); margin-top: 4px; }
+  .s1-det-nums {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    border-top: 1px solid var(--k-line); padding-top: 10px;
+  }
+  .s1-dn-l { font-size: 18px; color: var(--k-ink2); }
+  .s1-dn-v { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .s1-cta { height: 52px; width: 100%; margin-top: 14px; font-size: 19px; }
+
+  .s1-right {
+    position: absolute; left: 520px; top: 54px; width: 732px; height: 610px;
+    padding: 14px 16px; display: flex; flex-direction: column;
+  }
+  .s1-legend {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 36px; border-bottom: 1px solid var(--k-line); padding-bottom: 8px;
+    margin-bottom: 10px; font-size: 18px;
+  }
+  .s1-leg-grp { display: flex; align-items: center; gap: 14px; }
+  .s1-leg-item { display: inline-flex; align-items: center; gap: 6px; color: var(--k-ink2); }
+  .s1-sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .sw-low { background: var(--k-low); }
+  .sw-mid { background: var(--k-mid); }
+  .sw-top { background: var(--k-top); }
+  #s1-grid {
+    display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px;
+    flex: 1; align-content: start;
+  }
+  .led-cell {
+    height: 46px; border-radius: 5px; border: 1px solid var(--k-line);
+    background: var(--k-well); font-size: 18px; font-weight: 700;
+    font-variant-numeric: tabular-nums; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.14s ease, transform 0.12s ease;
+  }
+  .led-cell.t-low { background: var(--k-low-soft); border-color: var(--k-low); color: var(--k-low-txt); }
+  .led-cell.t-mid { background: var(--k-mid-soft); border-color: var(--k-mid); color: var(--k-mid-txt); }
+  .led-cell.t-top { background: var(--k-top-soft); border-color: var(--k-top); color: var(--k-top-txt); }
+  .led-cell.is-sel { border: 2px solid #FFFFFF; background: var(--k-amber); color: var(--k-amber-ink); }
+
+  #avg-card {
+    display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 32px; gap: 18px;
+  }
+  .avg-lbl { font-size: 22px; color: var(--k-ink2); font-weight: 500; }
+  .avg-big { font-size: 52px; font-weight: 700; color: var(--k-amber-txt); font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .avg-sub { font-size: 24px; font-weight: 700; color: var(--k-ink); font-variant-numeric: tabular-nums; }
+  .avg-warn {
+    margin-top: 12px; padding: 20px 26px; border-radius: 8px;
+    background: var(--k-low-soft); border: 1px solid var(--k-low);
+    color: var(--k-low-txt); font-size: 20px; line-height: 1.5; max-width: 580px;
+  }
+</style>
+</head>
+<body>
+  <header id="pos-bar" class="pos-bar"></header>
+
+  <section class="s1-left">
+    <div>
+      <div class="pill pill-amber s1-kicker">무인 스터디카페 한칸 · 가맹 설명회</div>
+      <h1 class="s1-title">평균 매출은<br>보여 드리지 않겠습니다</h1>
+      <p class="s1-lead">대신 운영 중인 가맹점 87곳의 월 손익을<br>가장 안되는 점포부터 그대로 열어 드립니다.</p>
+      <div class="s1-modes">
+        <button type="button" id="mode-avg" class="k-btn s1-mode-btn">평균 1줄로 보면</button>
+        <button type="button" id="mode-all" class="k-btn s1-mode-btn is-on">87곳 전부 펼치면</button>
+      </div>
+    </div>
+    <div>
+      <div id="s1-detail"></div>
+      <button type="button" class="k-btn is-primary s1-cta" data-goto="2">질문 일곱 개 보기 →</button>
+    </div>
+  </section>
+
+  <main class="panel s1-right">
+    <div id="s1-legend" class="s1-legend">
+      <div class="s1-leg-grp">
+        <span class="s1-leg-item"><i class="s1-sw sw-low"></i>하위 22곳</span>
+        <span class="s1-leg-item"><i class="s1-sw sw-mid"></i>중간 43곳</span>
+        <span class="s1-leg-item"><i class="s1-sw sw-top"></i>상위 22곳</span>
+      </div>
+      <span style="color: var(--k-ink2);">월 실수령액(만 원 · 누르면 상세)</span>
+    </div>
+    <div id="s1-grid"></div>
+    <div id="avg-card">
+      <div class="avg-lbl">흔한 가맹 설명회의 한 줄 요약</div>
+      <div class="avg-big">평균 월 매출 1,036만 원</div>
+      <div class="avg-sub">87곳 평균 월 실수령 406만 원 (세전)</div>
+      <div id="avg-warn" class="avg-warn"></div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>이 덱의 브랜드·점포·인물·숫자는 지어낸 예시이며, 실제 수익을 보장하지 않습니다.</span>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+HK.renderPosBar(1);
+
+var sortedAll = HK.sortByNet(HK.all());
+var storeMap = {};
+var negCount = 0, under100Count = 0, sumRev = 0, sumNet = 0;
+sortedAll.forEach(function (st) {
+  storeMap[st.code] = st;
+  sumRev += st.rev;
+  sumNet += st.net;
+  if (st.net < 0) { negCount++; }
+  if (st.net < 100) { under100Count++; }
+});
+document.getElementById("avg-warn").innerHTML =
+  "이 한 줄 안에는 적자 점포 " + negCount + "곳(최저 " + HK.fmt(sortedAll[0].net) + "만 원)과<br>" +
+  "월 100만 원 미만 점포 " + under100Count + "곳이 숨어 있습니다.";
+
+var S = { mode: "all", sel: "S42" };
+
+var gridEl = document.getElementById("s1-grid");
+var cellMap = {};
+sortedAll.forEach(function (st) {
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "led-cell t-" + st.tier;
+  btn.setAttribute("data-code", st.code);
+  btn.textContent = String(st.net);
+  btn.addEventListener("click", function () {
+    S.sel = st.code;
+    render();
+  });
+  gridEl.appendChild(btn);
+  cellMap[st.code] = btn;
+});
+
+function render() {
+  document.getElementById("mode-avg").classList.toggle("is-on", S.mode === "avg");
+  document.getElementById("mode-all").classList.toggle("is-on", S.mode === "all");
+  document.getElementById("s1-legend").style.display = S.mode === "all" ? "flex" : "none";
+  gridEl.style.display = S.mode === "all" ? "grid" : "none";
+  document.getElementById("avg-card").style.display = S.mode === "avg" ? "flex" : "none";
+
+  sortedAll.forEach(function (st) {
+    cellMap[st.code].classList.toggle("is-sel", st.code === S.sel);
+  });
+
+  var st = storeMap[S.sel] || sortedAll[0];
+  var tierName = st.tier === "top" ? "상위 25%" : (st.tier === "mid" ? "중간 50%" : "하위 25%");
+  var pillCls = st.tier === "top" ? "pill-top" : (st.tier === "mid" ? "pill-amber" : "pill-low");
+  var netColor = st.tier === "top" ? "var(--k-top-txt)" : (st.tier === "mid" ? "var(--k-mid-txt)" : "var(--k-low-txt)");
+
+  document.getElementById("s1-detail").innerHTML =
+    '<div>' +
+      '<div class="s1-det-top">' +
+        '<span class="s1-det-name">' + st.code + ' · ' + st.tag + '</span>' +
+        '<span class="pill ' + pillCls + '" style="padding:2px 10px;">' + tierName + '</span>' +
+      '</div>' +
+      '<div class="s1-det-spec">' + st.size + '평 · ' + st.seats + '석 · 보증금 ' + HK.fmt(st.deposit) + '만 원 · 월 점검 ' + st.checks + '회</div>' +
+    '</div>' +
+    '<div class="s1-det-nums">' +
+      '<div><div class="s1-dn-l">월 매출</div><div class="s1-dn-v">' + HK.fmt(st.rev) + '만</div></div>' +
+      '<div><div class="s1-dn-l">월 지출</div><div class="s1-dn-v">' + HK.fmt(st.exp) + '만</div></div>' +
+      '<div><div class="s1-dn-l">월 실수령</div><div class="s1-dn-v" style="color:' + netColor + ';">' + HK.fmt(st.net) + '만 원</div></div>' +
+    '</div>';
+}
+
+window.go = function (m, code) {
+  if (m === "avg" || m === "all") { S.mode = m; }
+  if (code && storeMap[code]) { S.sel = code; }
+  render();
+};
+
+document.getElementById("mode-avg").addEventListener("click", function () { S.mode = "avg"; render(); });
+document.getElementById("mode-all").addEventListener("click", function () { S.mode = "all"; render(); });
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

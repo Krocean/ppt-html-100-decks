@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>상세에서 주문까지: 눌러서 끝까지 가기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .ord-left {
+    position: absolute;
+    left: 52px; top: 108px; width: 524px; height: 588px;
+    padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .step-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .step-pill {
+    height: 48px; border-radius: 10px;
+    border: 1px solid var(--dk-line);
+    background: #10141B;
+    color: var(--dk-ink2);
+    font-size: 18px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-pill.is-on {
+    background: var(--dk-accent-soft);
+    border-color: var(--dk-accent);
+    color: var(--dk-accent);
+  }
+  .step-pill.is-done {
+    background: var(--dk-ok-bg);
+    border-color: var(--dk-ok-line);
+    color: var(--dk-ok);
+  }
+  .bread-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .bread-picks .chip { height: 44px; font-size: 18px; padding: 0 6px; }
+
+  .calc-card {
+    flex: 1;
+    background: #10141B;
+    border: 1px solid var(--dk-line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .calc-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    font-size: 18px; color: var(--dk-ink2);
+  }
+  .calc-row strong { color: var(--dk-ink); font-weight: 700; }
+  .calc-hr { border: 0; border-top: 1px solid var(--dk-line); margin: 4px 0; }
+  .calc-total-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .calc-total-lbl { font-size: 20px; font-weight: 700; color: var(--dk-ink); }
+  .calc-total-val { font-size: 32px; font-weight: 800; color: var(--dk-accent); }
+  .calc-formula { font-size: 18px; color: var(--dk-muted); text-align: right; }
+
+  .ord-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .click-stat { font-size: 18px; color: var(--dk-ink2); }
+  .click-stat strong { color: var(--dk-accent); }
+
+  .ord-phone {
+    position: absolute;
+    left: 608px; top: 100px; width: 376px; height: 598px;
+  }
+  .ord-right {
+    position: absolute;
+    left: 1012px; top: 108px; width: 216px; height: 588px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .pt-card {
+    flex: 1;
+    border-radius: 14px;
+    border: 1px solid var(--dk-line);
+    background: var(--dk-surface);
+    padding: 16px;
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  }
+  .pt-card.is-on {
+    border-color: var(--dk-accent);
+    background: #1B1712;
+  }
+  .pt-num { font-size: 18px; font-weight: 800; color: var(--dk-accent); }
+  .pt-t { font-size: 19px; font-weight: 700; color: var(--dk-ink); line-height: 1.28; word-break: keep-all; }
+  .pt-d { font-size: 18px; color: var(--dk-ink2); line-height: 1.38; word-break: keep-all; }
+
+  /* Phone detail internal styles */
+  .dt-wrap {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+    background: var(--app-bg); color: var(--app-ink);
+    overflow: hidden;
+  }
+  .dt-hero {
+    height: 78px; flex-shrink: 0;
+    background: #F6F0E6;
+    border-bottom: 1px solid var(--app-line);
+    padding: 8px 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .dt-name { font-size: 16px; font-weight: 800; color: var(--app-ink); line-height: 1.25; }
+  .dt-meta { font-size: 12.5px; color: var(--app-ink2); margin-top: 2px; }
+  .dt-body {
+    flex: 1; min-height: 0;
+    padding: 10px 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    overflow-y: auto;
+  }
+  .dt-sec-t { font-size: 13px; font-weight: 800; color: var(--app-ink); margin-bottom: 5px; }
+  .dt-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dt-chip {
+    border: 1px solid var(--app-line);
+    background: #FFFFFF; color: var(--app-ink);
+    border-radius: 8px; padding: 6px 10px;
+    font-size: 12.5px; font-weight: 500; cursor: pointer;
+  }
+  .dt-chip.is-on {
+    background: var(--app-brand-soft);
+    border-color: var(--app-brand);
+    color: var(--app-brand);
+    font-weight: 800;
+  }
+  .dt-qty-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-radius: 10px;
+    background: var(--app-card); border: 1px solid var(--app-line);
+  }
+  .dt-qty-ctrls { display: flex; align-items: center; gap: 10px; }
+  .dt-qbtn {
+    width: 34px; height: 34px; border-radius: 8px;
+    border: 1px solid var(--app-line); background: #FFFFFF;
+    color: var(--app-ink); font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .dt-qbtn:disabled { background: #EFECE7; color: #9C968E; cursor: not-allowed; }
+  .dt-stock-warn { font-size: 12px; font-weight: 700; color: var(--app-brand); margin-top: 3px; }
+  .dt-foot {
+    flex-shrink: 0; padding: 10px 14px;
+    border-top: 1px solid var(--app-line); background: #FFFFFF;
+    display: flex; gap: 8px;
+  }
+  .dt-cta {
+    flex: 1; height: 46px; border: 0; border-radius: 10px;
+    background: var(--app-brand); color: #FFFFFF;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .dt-back {
+    width: 84px; height: 46px; border-radius: 10px;
+    border: 1px solid var(--app-line); background: var(--app-card);
+    color: var(--app-ink); font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .dt-summary-card {
+    background: var(--app-card); border: 1px solid var(--app-line);
+    border-radius: 12px; padding: 12px;
+    display: flex; flex-direction: column; gap: 7px;
+    font-size: 13.5px;
+  }
+  .dt-srow { display: flex; justify-content: space-between; gap: 8px; }
+  .dt-notice {
+    padding: 9px 11px; border-radius: 10px;
+    background: var(--app-brand-soft); color: var(--app-brand);
+    font-size: 12.5px; font-weight: 700;
+  }
+  .dt-done {
+    flex: 1; padding: 20px 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 10px;
+  }
+  .dt-code {
+    padding: 6px 14px; border-radius: 8px;
+    background: var(--app-ok-bg); color: var(--app-ok);
+    font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+<main class="slide">
+  <div class="spotlight" style="left:510px;top:40px;width:570px;height:640px;"></div>
+  <header class="topbar">
+    <span class="fig-meta">FIG 07 · 오븐종 리디자인 시안</span>
+    <span class="fig-meta">07 / 10</span>
+  </header>
+  <h1 class="slide-title stage-in">상품 상세에서 예약 완료까지 네 번 누르면 끝납니다</h1>
+
+  <section class="panel ord-left stage-in">
+    <div class="step-bar" id="flow-steps">
+      <div class="step-pill is-on" id="st-p1">1 상세·옵션</div>
+      <div class="step-pill" id="st-p2">2 주문 확인</div>
+      <div class="step-pill" id="st-p3">3 예약 완료</div>
+    </div>
+
+    <div class="bread-picks">
+      <button type="button" class="chip is-on" data-pick-bread="p2">통밀 깜빠뉴</button>
+      <button type="button" class="chip" data-pick-bread="p1">소금버터롤</button>
+      <button type="button" class="chip" data-pick-bread="p3">밤식빵</button>
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-row"><span>선택 상품</span><strong id="c-bread">통밀 깜빠뉴 (7,200원)</strong></div>
+      <div class="calc-row"><span>컷팅 · 곁들임</span><strong id="c-opt">통째로 · 없음</strong></div>
+      <div class="calc-row"><span>수량 · 픽업 시각</span><strong class="tnum" id="c-qty">1개 · 11:00</strong></div>
+      <div class="calc-row"><span>예약 가게</span><strong id="c-store">밀밭아래</strong></div>
+      <hr class="calc-hr">
+      <div class="calc-total-row">
+        <span class="calc-total-lbl">결제 예정 금액</span>
+        <span class="calc-total-val tnum" id="c-total">7,200원</span>
+      </div>
+      <div class="calc-formula tnum" id="c-formula">7,200 × 1 = 7,200원</div>
+    </div>
+
+    <div class="ord-foot">
+      <span class="click-stat tnum">지금까지 누른 횟수 <strong id="click-n">0회</strong></span>
+      <button type="button" class="btn btn-ghost" id="reset-order">처음부터 다시</button>
+    </div>
+  </section>
+
+  <div class="phone ord-phone stage-in">
+    <div class="phone-screen" id="phone-screen"></div>
+  </div>
+
+  <aside class="ord-right stage-in">
+    <div class="pt-card is-on" id="pt-1">
+      <span class="pt-num">01 옵션 한 화면</span>
+      <span class="pt-t">팝업 없이 한 번에 고릅니다</span>
+      <span class="pt-d">컷팅·곁들임·픽업 시각을 스크롤 없이 선택합니다.</span>
+    </div>
+    <div class="pt-card" id="pt-2">
+      <span class="pt-num">02 확인 영수증</span>
+      <span class="pt-t">취소 규정을 결제 전에 밝힙니다</span>
+      <span class="pt-d">수량·시각·총액을 한 장에 모아 오주문을 막습니다.</span>
+    </div>
+    <div class="pt-card" id="pt-3">
+      <span class="pt-num">03 예약 번호</span>
+      <span class="pt-t">현장에서 바로 부르는 번호</span>
+      <span class="pt-d">픽업 시각과 주문 번호를 큰 글자로 고정합니다.</span>
+    </div>
+  </aside>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function defaultState() {
+  return {
+    step: 1,
+    breadId: "p2",
+    cut: "통째로",
+    extras: [],
+    qty: 1,
+    pickup: "11:00",
+    clicks: 0,
+    storeName: D79.DATA.stores.short.name
+  };
+}
+
+var S = defaultState();
+
+function curBread() {
+  for (var i = 0; i < D79.DATA.breads.length; i++) {
+    if (D79.DATA.breads[i].id === S.breadId) { return D79.DATA.breads[i]; }
+  }
+  return D79.DATA.breads[1];
+}
+
+function extrasSum() {
+  var sum = 0;
+  for (var i = 0; i < D79.DATA.extras.length; i++) {
+    if (S.extras.indexOf(D79.DATA.extras[i].id) >= 0) { sum += D79.DATA.extras[i].price; }
+  }
+  return sum;
+}
+
+function calcTotal() {
+  return curBread().price * S.qty + extrasSum();
+}
+
+function extrasNames() {
+  var arr = [];
+  for (var i = 0; i < D79.DATA.extras.length; i++) {
+    if (S.extras.indexOf(D79.DATA.extras[i].id) >= 0) { arr.push(D79.DATA.extras[i].name); }
+  }
+  return arr.length ? arr.join(", ") : "없음";
+}
+
+function render() {
+  var b = curBread();
+  var exSum = extrasSum();
+  var total = calcTotal();
+
+  // Left board
+  for (var s = 1; s <= 3; s++) {
+    var pill = document.getElementById("st-p" + s);
+    pill.classList.toggle("is-on", S.step === s);
+    pill.classList.toggle("is-done", S.step > s);
+    document.getElementById("pt-" + s).classList.toggle("is-on", S.step === s);
+  }
+  var picks = document.querySelectorAll("[data-pick-bread]");
+  for (var p = 0; p < picks.length; p++) {
+    picks[p].classList.toggle("is-on", picks[p].getAttribute("data-pick-bread") === S.breadId);
+  }
+  document.getElementById("c-bread").textContent = b.name + " (" + D79.fmt(b.price) + ")";
+  document.getElementById("c-opt").textContent = S.cut + " · " + (S.extras.length ? S.extras.length + "종 (+" + D79.fmt(exSum) + ")" : "없음");
+  document.getElementById("c-qty").textContent = S.qty + "개 · " + S.pickup;
+  document.getElementById("c-store").textContent = S.storeName;
+  document.getElementById("c-total").textContent = D79.fmt(total);
+  var fStr = b.price.toLocaleString("en-US") + " × " + S.qty + (exSum > 0 ? " + " + exSum.toLocaleString("en-US") : "") + " = " + D79.fmt(total);
+  document.getElementById("c-formula").textContent = fStr;
+  document.getElementById("click-n").textContent = S.clicks + "회";
+
+  // Phone UI
+  var h = '<div class="app-new dt-wrap">';
+  if (S.step === 1) {
+    h += '<div class="dt-hero">';
+    h += '<div class="app-thumb">' + D79.breadSvg(b) + '</div>';
+    h += '<div><div class="dt-name">' + D79.esc(b.name) + ' · ' + D79.fmt(b.price) + '</div>';
+    h += '<div class="dt-meta">' + D79.esc(b.time) + ' 출고 · 남은 수량 ' + b.stock + '개</div></div>';
+    h += '</div>';
+
+    h += '<div class="dt-body">';
+    h += '<div><div class="dt-sec-t">컷팅 선택 (무료)</div><div class="dt-chips">';
+    for (var ci = 0; ci < D79.DATA.cuts.length; ci++) {
+      var cut = D79.DATA.cuts[ci];
+      h += '<button type="button" class="dt-chip' + (S.cut === cut ? " is-on" : "") + '" data-cut="' + D79.esc(cut) + '">' + D79.esc(cut) + '</button>';
+    }
+    h += '</div></div>';
+
+    h += '<div><div class="dt-sec-t">곁들임 추가 (선택)</div><div class="dt-chips">';
+    for (var ei = 0; ei < D79.DATA.extras.length; ei++) {
+      var ex = D79.DATA.extras[ei];
+      var on = S.extras.indexOf(ex.id) >= 0;
+      h += '<button type="button" class="dt-chip' + (on ? " is-on" : "") + '" data-extra="' + ex.id + '">' + D79.esc(ex.name) + ' +' + D79.fmt(ex.price) + '</button>';
+    }
+    h += '</div></div>';
+
+    h += '<div><div class="dt-sec-t">수량</div><div class="dt-qty-row">';
+    h += '<span style="font-size:13.5px;font-weight:700;">주문 개수</span>';
+    h += '<div class="dt-qty-ctrls">';
+    h += '<button type="button" class="dt-qbtn" id="qty-minus"' + (S.qty <= 1 ? " disabled" : "") + '>−</button>';
+    h += '<strong class="tnum" id="qty-val" style="font-size:16px;min-width:22px;text-align:center;">' + S.qty + '</strong>';
+    h += '<button type="button" class="dt-qbtn" id="qty-plus"' + (S.qty >= b.stock ? " disabled" : "") + '>+</button>';
+    h += '</div></div>';
+    if (S.qty >= b.stock) {
+      h += '<div class="dt-stock-warn">오늘 남은 수량은 ' + b.stock + '개입니다</div>';
+    }
+    h += '</div>';
+
+    h += '<div><div class="dt-sec-t">픽업 시각</div><div class="dt-chips">';
+    for (var pi = 0; pi < D79.DATA.pickups.length; pi++) {
+      var pk = D79.DATA.pickups[pi];
+      h += '<button type="button" class="dt-chip tnum' + (S.pickup === pk ? " is-on" : "") + '" data-pickup="' + pk + '">' + pk + '</button>';
+    }
+    h += '</div></div>';
+    h += '</div>';
+
+    h += '<div class="dt-foot"><button type="button" class="dt-cta" id="order-next">' + S.qty + '개 · ' + D79.fmt(total) + ' 예약하기</button></div>';
+  } else if (S.step === 2) {
+    h += '<div class="app-header"><div class="app-store-name">예약 내용 확인</div><div class="app-store-meta"><span class="app-area">' + D79.esc(S.storeName) + '</span></div></div>';
+    h += '<div class="dt-body">';
+    h += '<div class="dt-summary-card">';
+    h += '<div class="dt-srow"><span>상품</span><strong>' + D79.esc(b.name) + ' × ' + S.qty + '개</strong></div>';
+    h += '<div class="dt-srow"><span>컷팅</span><strong>' + D79.esc(S.cut) + '</strong></div>';
+    h += '<div class="dt-srow"><span>곁들임</span><strong>' + D79.esc(extrasNames()) + '</strong></div>';
+    h += '<div class="dt-srow"><span>픽업 시각</span><strong class="tnum">오늘 ' + S.pickup + '</strong></div>';
+    h += '<div class="dt-srow" style="border-top:1px solid var(--app-line);padding-top:8px;margin-top:4px;font-size:15px;"><span>총 결제 금액</span><strong style="color:var(--app-brand);">' + D79.fmt(total) + '</strong></div>';
+    h += '</div>';
+    h += '<div class="dt-notice">픽업 2시간 전까지 무료 취소돼요.</div>';
+    h += '</div>';
+    h += '<div class="dt-foot"><button type="button" class="dt-back" id="order-back">수정</button><button type="button" class="dt-cta" id="order-confirm">이대로 예약 확정</button></div>';
+  } else {
+    h += '<div class="dt-done">';
+    h += '<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="#F0FDF4" stroke="#166534" stroke-width="2.6"/><path d="M18 28 L25 35 L39 21" fill="none" stroke="#166534" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    h += '<div class="app-state-title">예약 접수됨 · 갓 구워 기다릴게요</div>';
+    h += '<div class="dt-code" id="order-code">#OV-0318-14</div>';
+    h += '<div class="dt-summary-card" style="width:100%;text-align:left;">';
+    h += '<div class="dt-srow"><span>가게</span><strong>' + D79.esc(S.storeName) + '</strong></div>';
+    h += '<div class="dt-srow"><span>주문</span><strong>' + D79.esc(b.name) + ' ' + S.qty + '개</strong></div>';
+    h += '<div class="dt-srow"><span>픽업</span><strong class="tnum">오늘 ' + S.pickup + '</strong></div>';
+    h += '<div class="dt-srow"><span>결제액</span><strong class="tnum">' + D79.fmt(total) + '</strong></div>';
+    h += '</div>';
+    h += '<button type="button" class="app-state-btn" id="order-again" style="width:100%;">다른 빵 더 보기</button>';
+    h += '</div>';
+  }
+  h += '</div>';
+
+  document.getElementById("phone-screen").innerHTML = D79.statusbarHtml() + h + '<div class="phone-homebar" data-decor="1"><i></i></div>';
+}
+
+document.querySelector(".bread-picks").addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-pick-bread]");
+  if (!btn) { return; }
+  S.breadId = btn.getAttribute("data-pick-bread");
+  S.qty = 1;
+  S.step = 1;
+  render();
+});
+
+document.getElementById("reset-order").addEventListener("click", function () {
+  D79.zero();
+});
+
+document.getElementById("phone-screen").addEventListener("click", function (e) {
+  var b = curBread();
+  var cutBtn = e.target.closest("[data-cut]");
+  if (cutBtn) { S.cut = cutBtn.getAttribute("data-cut"); S.clicks++; render(); return; }
+
+  var exBtn = e.target.closest("[data-extra]");
+  if (exBtn) {
+    var id = exBtn.getAttribute("data-extra");
+    var idx = S.extras.indexOf(id);
+    if (idx >= 0) { S.extras.splice(idx, 1); } else { S.extras.push(id); }
+    S.clicks++;
+    render();
+    return;
+  }
+
+  var pkBtn = e.target.closest("[data-pickup]");
+  if (pkBtn) { S.pickup = pkBtn.getAttribute("data-pickup"); S.clicks++; render(); return; }
+
+  if (e.target.closest("#qty-minus")) {
+    if (S.qty > 1) { S.qty--; S.clicks++; render(); }
+    return;
+  }
+  if (e.target.closest("#qty-plus")) {
+    if (S.qty < b.stock) { S.qty++; S.clicks++; render(); }
+    return;
+  }
+  if (e.target.closest("#order-next")) { S.step = 2; S.clicks++; render(); return; }
+  if (e.target.closest("#order-back")) { S.step = 1; S.clicks++; render(); return; }
+  if (e.target.closest("#order-confirm")) { S.step = 3; S.clicks++; render(); return; }
+  if (e.target.closest("#order-again")) { D79.zero(); return; }
+});
+
+D79.probe = function () {
+  return "step=" + S.step + ";bread=" + S.breadId + ";qty=" + S.qty + ";extras=" + S.extras.length + ";total=" + calcTotal() + ";pickup=" + S.pickup;
+};
+
+D79.zero = function () {
+  S = defaultState();
+  render();
+};
+
+PH.onShow(function () {
+  var sh = D79.shGet("stress", null);
+  if (sh && sh.customName && String(sh.customName).trim()) {
+    S.storeName = String(sh.customName).trim().slice(0, 30);
+  }
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

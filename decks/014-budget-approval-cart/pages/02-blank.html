@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>항목 진열대</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #shelf { position: absolute; left: 40px; top: 116px; width: 1200px; display: grid; grid-template-columns: repeat(3, 389px); column-gap: 16.5px; row-gap: 12px; }
+  .card { width: 389px; height: 162px; border: 1.5px solid var(--c-ink); background: var(--c-paper); padding: 10px 14px; line-height: 28px; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; }
+  .card .nm { font-size: 20px; font-weight: 700; white-space: nowrap; max-width: 100%; overflow: hidden; }
+  .card .at { color: var(--c-ink2); white-space: nowrap; }
+  .card .st { color: var(--c-ink); }
+  .card .chip { position: absolute; left: 14px; bottom: 12px; height: 30px; line-height: 27px; padding: 0 10px; border: 1.5px solid var(--c-ink); font-weight: 500; white-space: nowrap; background: var(--c-paper); }
+  .card .chip.dep { border-style: dashed; }
+  .card .chip.out { border-color: var(--c-hair); color: var(--c-ink2); }
+  .card .won { position: absolute; right: 14px; bottom: 10px; font-family: "Noto Serif KR", "Batang", serif; font-weight: 700; font-size: 26px; line-height: 1; white-space: nowrap; }
+
+  #foot2 { position: absolute; left: 40px; top: 638px; height: 38px; display: flex; align-items: center; gap: 16px; }
+  #sumline { font-weight: 500; white-space: nowrap; }
+
+  dialog#dlg { width: 780px; padding: 0; border: 2px solid var(--c-ink); background: var(--c-paper); color: var(--c-ink); }
+  dialog#dlg::backdrop { background: rgba(26, 25, 23, .55); }
+  #dhead { height: 52px; padding: 0 20px; background: var(--c-shade); border-bottom: 1.5px solid var(--c-ink); display: flex; justify-content: space-between; align-items: center; }
+  #dname { font-size: 22px; font-weight: 700; white-space: nowrap; }
+  #dwon { font-family: "Noto Serif KR", "Batang", serif; font-weight: 700; font-size: 24px; white-space: nowrap; }
+  #dbody { height: 356px; padding: 14px 20px 0; }
+  #dqh { font-size: 18px; font-weight: 700; height: 24px; line-height: 24px; margin-bottom: 6px; }
+  #dq { width: 100%; margin-bottom: 10px; }
+  #dq tr { height: 30px; }
+  #dq td { border-bottom: 1px solid var(--c-hair); padding: 0 4px; }
+  #dq td.num { text-align: right; width: 140px; }
+  #dq tr.tot td { font-weight: 700; border-top: 1.5px solid var(--c-ink); border-bottom: 1.5px solid var(--c-ink); }
+  #dstop { line-height: 28px; }
+  #ddep { line-height: 28px; color: var(--c-ink2); }
+  #dlose { margin-top: 10px; padding: 8px 12px; background: var(--c-pink); border-left: 4px solid var(--c-red); color: var(--c-red); line-height: 26px; }
+  #dfoot { padding: 12px 20px 16px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--c-hair); }
+  #dnav { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+<header class="doc-head">
+  <span>(주)솥마루식품 품질관리팀 · 2027년도 이물 관리 예산 품의</span>
+  <span class="num">품질관리팀-2026-118</span>
+</header>
+<h1>아홉 항목입니다. 누르면 견적과, 빼면 잃는 것이 나옵니다</h1>
+
+<section id="shelf"></section>
+
+<div id="foot2">
+  <button type="button" id="to3" class="btn go" data-next>장바구니로</button>
+  <span id="sumline" class="num"></span>
+</div>
+
+<dialog id="dlg">
+  <div id="dhead">
+    <span id="dname"></span>
+    <span id="dwon" class="num"></span>
+  </div>
+  <div id="dbody">
+    <h3 id="dqh" class="num"></h3>
+    <table id="dq"></table>
+    <div id="dstop"></div>
+    <div id="ddep" hidden></div>
+    <div id="dlose"></div>
+  </div>
+  <div id="dfoot">
+    <div id="dnav">
+      <button type="button" id="dprev" class="btn">앞 항목</button>
+      <button type="button" id="dnext" class="btn">다음 항목</button>
+    </div>
+    <button type="button" id="dclose" class="btn go">닫기</button>
+  </div>
+</dialog>
+
+<footer class="doc-foot">
+  <span>품질관리팀 서식 제7호(예산 품의)</span>
+  <span>- 2 -</span>
+  <span>210㎜×297㎜</span>
+</footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var shelfEl = document.getElementById("shelf");
+var dlg = document.getElementById("dlg");
+
+document.getElementById("sumline").textContent = "아홉 항목 합계 " + D14.gum(D14.TOTAL);
+
+D14.ITEMS.forEach(function (it) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "card";
+  b.id = "i" + it.no;
+  var chipCls = "chip";
+  var chipTxt = "";
+  var tip = "";
+  if (it.blocks.length > 0) {
+    chipTxt = "막는 클레임 " + it.blocks.map(function (n) { return D14.CIRC.charAt(n - 1); }).join("");
+    tip = it.blocks.map(function (n) {
+      var cl = D14.CLAIMS[n - 1];
+      return D14.CIRC.charAt(n - 1) + " " + cl.mon + "월 " + cl.item + " " + cl.what;
+    }).join(" · ");
+  } else if (it.dep > 0) {
+    chipCls = "chip dep";
+    chipTxt = it.dep + "번에 딸림";
+    tip = it.dep + "번(" + D14.short(it.dep) + ")을 빼면 이 항목도 함께 빠집니다";
+  } else {
+    chipCls = "chip out";
+    chipTxt = "클레임 밖의 원인";
+  }
+  b.innerHTML =
+    '<span class="nm">' + it.no + '. ' + it.name + '</span>' +
+    '<span class="at">' + it.at + '</span>' +
+    '<span class="st">' + it.stop + '</span>' +
+    '<span class="' + chipCls + '"' + (tip ? ' data-tip="' + tip + '"' : '') + '>' + chipTxt + '</span>' +
+    '<span class="won num">' + D14.won(it.man) + '</span>';
+  shelfEl.appendChild(b);
+});
+
+var S = { open: 0 };
+
+function childOf(no) {
+  for (var i = 0; i < D14.ITEMS.length; i++) {
+    if (D14.ITEMS[i].dep === no) { return D14.ITEMS[i]; }
+  }
+  return null;
+}
+
+function render() {
+  if (S.open === 0) {
+    if (dlg.open) { dlg.close(); }
+    return;
+  }
+  var it = D14.ITEMS[S.open - 1];
+  document.getElementById("dname").textContent = it.no + ". " + it.name;
+  document.getElementById("dwon").textContent = D14.won(it.man);
+  document.getElementById("dqh").textContent = "견적 " + it.q.by + " · " + it.q.on;
+
+  var rows = it.q.parts.map(function (p) {
+    return '<tr><td>' + p[0] + '</td><td class="num">' + D14.won(p[1]) + '</td></tr>';
+  }).join("") + '<tr class="tot"><td>계</td><td class="num">' + D14.won(it.man) + '</td></tr>';
+  document.getElementById("dq").innerHTML = rows;
+
+  var stopTxt = "막는 것: " + it.stop;
+  if (it.blocks.length > 0) {
+    stopTxt += " (2026년 사례 " + it.blocks.map(function (n) {
+      var cl = D14.CLAIMS[n - 1];
+      return D14.CIRC.charAt(n - 1) + " " + cl.mon + "월 " + cl.item + " " + cl.what;
+    }).join(", ") + ")";
+  }
+  document.getElementById("dstop").textContent = stopTxt;
+
+  var ddep = document.getElementById("ddep");
+  var ch = childOf(it.no);
+  if (it.dep > 0) {
+    ddep.hidden = false;
+    ddep.textContent = it.dep + "번(" + D14.short(it.dep) + ")에 딸린 항목입니다. " + it.dep + "번을 빼면 함께 빠집니다.";
+  } else if (ch) {
+    ddep.hidden = false;
+    ddep.textContent = "이 항목을 빼면 " + ch.no + "번(" + D14.short(ch.no) + ")도 함께 빠집니다.";
+  } else {
+    ddep.hidden = true;
+    ddep.textContent = "";
+  }
+
+  var idx = it.no - 1;
+  var wOne = D14.FULL.slice(0, idx) + "0" + D14.FULL.slice(idx + 1);
+  var cOne = D14.calc(wOne, D14.CAPMAX);
+  var loseTxt = "빼면 잃는 것: " + it.lose;
+  if (cOne.left.length > 2) {
+    loseTxt += " (남는 원인 2건 → " + cOne.left.length + "건)";
+  }
+  document.getElementById("dlose").textContent = loseTxt;
+
+  document.getElementById("dprev").disabled = S.open <= 1;
+  document.getElementById("dnext").disabled = S.open >= 9;
+
+  if (!dlg.open) { dlg.showModal(); }
+}
+
+function closeDlg() {
+  if (S.open !== 0 || dlg.open) {
+    S.open = 0;
+    if (dlg.open) { dlg.close(); }
+  }
+}
+
+dlg.addEventListener("close", function () { S.open = 0; });
+dlg.addEventListener("click", function (e) { if (e.target === dlg) { closeDlg(); } });
+
+document.addEventListener("click", function (e) {
+  var b = e.target && e.target.closest ? e.target.closest("button") : null;
+  if (!b || b.disabled) { return; }
+  var id = b.id || "";
+  var m = /^i([1-9])$/.exec(id);
+  if (m) {
+    S.open = Number(m[1]);
+    render();
+    b.blur();
+    return;
+  }
+  if (id === "dprev" && S.open > 1) { S.open--; render(); b.blur(); return; }
+  if (id === "dnext" && S.open < 9) { S.open++; render(); b.blur(); return; }
+  if (id === "dclose") { closeDlg(); b.blur(); }
+});
+
+D14.probe = function () {
+  return "open=" + S.open + ";dlg=" + (dlg.open ? 1 : 0) + ";cards=" + document.querySelectorAll(".card").length + ";tips=" + document.querySelectorAll("[data-tip]").length;
+};
+
+D14.go = function (spec) {
+  var o = D14.spec(spec);
+  var n = o.open !== undefined ? Number(o.open) : 0;
+  S.open = (n >= 1 && n <= 9) ? n : 0;
+  render();
+  return D14.probe();
+};
+
+D14.fit = function () {
+  var sels = "h1, .doc-head span, .card .nm, .card .at, .card .chip, .card .won, #to3, #sumline, #dname, #dwon, #dqh, #dfoot .btn";
+  var ov = [].filter.call(document.querySelectorAll(sels), function (e) {
+    return e.getClientRects().length > 0 && e.scrollWidth > e.clientWidth + 1;
+  }).length;
+  var minGap = 999;
+  [].forEach.call(document.querySelectorAll(".card"), function (card) {
+    var st = card.querySelector(".st").getBoundingClientRect();
+    var ch = card.querySelector(".chip").getBoundingClientRect();
+    var g = Math.round(ch.top - st.bottom);
+    if (g < minGap) { minGap = g; }
+  });
+  var dlgRem = "-";
+  if (dlg.open) {
+    var db = document.getElementById("dbody").getBoundingClientRect();
+    var dl = document.getElementById("dlose").getBoundingClientRect();
+    dlgRem = Math.round(db.bottom - dl.bottom);
+  }
+  return ov + "/" + minGap + "/" + dlgRem;
+};
+
+render();
+PH.onShow(render);
+PH.onHide(closeDlg);
+if (document.documentElement.getAttribute("data-start")) {
+  D14.go(document.documentElement.getAttribute("data-start"));
+}
+</script>
+</body>
+</html>

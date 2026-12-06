@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>내 제목 한 줄을 직접 맞춰 이 파일에 담아 강사에게 보냅니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s8-row1 {
+    position: absolute;
+    top: 126px;
+    left: 48px;
+    width: 1184px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .s8-inputs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s8-inp {
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--d-ink);
+    background: var(--d-bg);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-ink);
+  }
+  .s8-inp:focus {
+    outline: 2px solid var(--d-red);
+    outline-offset: -2px;
+  }
+  .s8-stamp {
+    padding: 8px 16px;
+    font-size: 18px;
+    font-weight: 900;
+    background: var(--d-bg2);
+    border: 1px solid var(--d-line);
+    color: var(--d-ink2);
+    white-space: nowrap;
+  }
+  .s8-stamp.is-done {
+    background: var(--d-red);
+    border-color: var(--d-red);
+    color: var(--d-bg);
+  }
+  .s8-row2 {
+    position: absolute;
+    top: 182px;
+    left: 48px;
+    width: 1184px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .s8-preset-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink2);
+    margin-right: 6px;
+    white-space: nowrap;
+  }
+  .preset-btn {
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--d-line);
+    background: var(--d-bg);
+    color: var(--d-ink);
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+  }
+  .preset-btn:hover {
+    border-color: var(--d-ink);
+  }
+  .preset-btn.is-on {
+    background: var(--d-ink);
+    border-color: var(--d-ink);
+    color: var(--d-bg);
+    font-weight: 700;
+  }
+  .s8-stage {
+    position: absolute;
+    top: 238px;
+    left: 48px;
+    width: 1184px;
+    height: 214px;
+    border-top: 2px solid var(--d-ink);
+    border-bottom: 2px solid var(--d-ink);
+    background-color: var(--d-bg);
+    overflow: hidden;
+  }
+  .s8-rail {
+    position: absolute;
+    top: 26px;
+    left: 32px;
+    width: 1120px;
+    height: 186px;
+  }
+  .s8-ghost-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1120px;
+    height: 186px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .s8-ghost-layer.is-on {
+    opacity: 1;
+  }
+  .s8-ghost-g {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--d-ghost);
+  }
+  .s8-glyph {
+    top: 38px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--d-ink);
+  }
+  .s8-glyph.is-move {
+    cursor: ew-resize;
+  }
+  .s8-glyph.is-move:hover, .s8-glyph.is-sel {
+    color: var(--d-red);
+  }
+  .s8-gap-bar {
+    position: absolute;
+    top: 138px;
+    height: 8px;
+    background: var(--d-grid);
+    pointer-events: none;
+  }
+  .s8-gap-bar.is-sel {
+    background: var(--d-red);
+    height: 10px;
+    top: 137px;
+  }
+  .s8-anchor {
+    position: absolute;
+    top: 146px;
+    width: 84px;
+    white-space: nowrap;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink2);
+    text-align: center;
+  }
+  .s8-empty {
+    position: absolute;
+    inset: 26px 0 0 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--d-ink2);
+  }
+  .s8-ctrl1 {
+    position: absolute;
+    top: 466px;
+    left: 48px;
+    width: 1184px;
+    height: 58px;
+    padding: 0 18px;
+    background: var(--d-bg2);
+    border: 1px solid var(--d-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .s8-sel-info {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 260px;
+  }
+  .s8-nudge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .s8-nudge .d-btn {
+    height: 40px;
+    min-width: 64px;
+    padding: 0 10px;
+  }
+  .s8-ctrl2 {
+    position: absolute;
+    top: 538px;
+    left: 48px;
+    width: 1184px;
+    height: 114px;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .s8-note-col {
+    width: 716px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s8-note-chips {
+    display: flex;
+    gap: 8px;
+  }
+  .note-chip {
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--d-line);
+    background: var(--d-bg);
+    color: var(--d-ink2);
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .note-chip:hover {
+    border-color: var(--d-ink);
+    color: var(--d-ink);
+  }
+  .s8-submit-col {
+    width: 444px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s8-submit-row {
+    display: flex;
+    gap: 10px;
+  }
+  .s8-submit-row .d-btn {
+    height: 52px;
+  }
+  .s8-due {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-ink2);
+  }
+  .d-foot-msg.is-saved {
+    color: var(--d-red-ink);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="d-slide">
+  <div class="d-top-bar"></div>
+  <div id="head-slot"></div>
+  <h1 class="d-title">내 제목 한 줄을 직접 맞춰 이 파일에 담아 강사에게 보냅니다</h1>
+
+  <div class="s8-row1">
+    <div class="s8-inputs">
+      <input type="text" id="hw-student" class="s8-inp" style="width:154px;" maxlength="8" placeholder="수강생 이름" autocomplete="off" spellcheck="false" aria-label="수강생 이름">
+      <button type="button" class="d-btn is-sub stu-chip" data-stu="김서연">김서연</button>
+      <button type="button" class="d-btn is-sub stu-chip" data-stu="박도현">박도현</button>
+      <button type="button" class="d-btn is-sub stu-chip" data-stu="이민재">이민재</button>
+      <input type="text" id="hw-title" class="s8-inp" style="width:316px;margin-left:8px;" maxlength="14" placeholder="내 제목 입력 (2~10글자)" autocomplete="off" spellcheck="false" aria-label="내 제목 입력">
+    </div>
+    <div class="s8-stamp" id="hw-stamp">작성 중</div>
+  </div>
+
+  <div class="s8-row2" id="hw-presets">
+    <span class="s8-preset-lbl">준비 제목 6종</span>
+  </div>
+
+  <div class="s8-stage d-grid-bg">
+    <div class="d-ruler" id="s8-ruler" data-deco="1"></div>
+    <div class="s8-rail" id="s8-rail">
+      <div class="s8-ghost-layer" id="hw-ghost-layer"></div>
+      <div id="hw-bars"></div>
+      <div id="hw-glyph-layer"></div>
+      <div class="s8-anchor" id="hw-anchor">▲ 기준</div>
+    </div>
+    <div class="s8-empty" id="hw-empty">2글자 이상 넣으시면 글자 사이를 끌어 맞출 수 있습니다.</div>
+  </div>
+
+  <div class="s8-ctrl1">
+    <div class="s8-sel-info" id="hw-sel-info">선택 칸: 1번 · 신—제 · 10px</div>
+    <div class="s8-nudge">
+      <button type="button" class="d-btn" id="hw-prev-gap">이전 칸</button>
+      <button type="button" class="d-btn" id="hw-m5">−5px</button>
+      <button type="button" class="d-btn" id="hw-m1">−1px</button>
+      <button type="button" class="d-btn" id="hw-p1">+1px</button>
+      <button type="button" class="d-btn" id="hw-p5">+5px</button>
+      <button type="button" class="d-btn" id="hw-next-gap">다음 칸</button>
+    </div>
+    <button type="button" class="d-btn" id="hw-ghost">원본 겹쳐 보기</button>
+    <div class="s8-sel-info" style="min-width:128px;text-align:right;" id="hw-moved">조정 0 / 6칸</div>
+  </div>
+
+  <div class="s8-ctrl2">
+    <div class="s8-note-col">
+      <input type="text" id="hw-note" class="s8-inp" style="width:100%;" maxlength="28" placeholder="어느 간격을 고쳤는지 한 줄로 적어 보세요" autocomplete="off" spellcheck="false" aria-label="한 줄 메모">
+      <div class="s8-note-chips" id="hw-note-chips"></div>
+    </div>
+    <div class="s8-submit-col">
+      <div class="s8-submit-row">
+        <button type="button" class="d-btn is-solid" id="hw-submit" style="flex:1;">숙제 봉인 · 제출 준비</button>
+        <button type="button" class="d-btn" id="hw-reset">처음으로</button>
+      </div>
+      <div class="s8-due">마감 2026년 11월 17일 밤 11시 · 봉인 뒤 Ctrl+S로 저장</div>
+    </div>
+  </div>
+
+  <div class="d-foot">
+    <div class="d-foot-msg" id="hw-foot">글자를 좌우로 끌어 맞춘 뒤 ‘숙제 봉인’을 누르시면 파일에 기록됩니다</div>
+    <div class="d-foot-actions">
+      <button type="button" class="d-btn is-solid" data-goto="9">9장 진도표로 →</button>
+      <span class="d-page-idx" data-deco="1">08 / 09</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+document.getElementById("head-slot").innerHTML = D66.buildHeader(8);
+
+var DATA = D66.DATA;
+var DEFAULT_TITLE = DATA.hwPresets[0];
+
+(function buildStaticUI() {
+  var r = document.getElementById("s8-ruler");
+  var html = "";
+  for (var x = 0; x <= 1100; x += 100) {
+    html += '<span class="d-tick" style="left:' + (x + 32) + 'px">' + x + 'px</span>';
+  }
+  r.innerHTML = html;
+
+  var pr = document.getElementById("hw-presets");
+  for (var i = 0; i < DATA.hwPresets.length; i++) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "preset-btn";
+    b.setAttribute("data-p", String(i));
+    b.textContent = DATA.hwPresets[i];
+    pr.appendChild(b);
+  }
+
+  var nc = document.getElementById("hw-note-chips");
+  for (var j = 0; j < DATA.hwNotes.length; j++) {
+    var nb = document.createElement("button");
+    nb.type = "button";
+    nb.className = "note-chip";
+    nb.setAttribute("data-note", DATA.hwNotes[j]);
+    nb.textContent = DATA.hwNotes[j];
+    nc.appendChild(nb);
+  }
+})();
+
+function makeDefaultState() {
+  var p = D66.parseTitle(DEFAULT_TITLE);
+  return {
+    student: "",
+    title: DEFAULT_TITLE,
+    gaps: D66.cloneArr(p.rawGaps),
+    sel: 0,
+    note: "",
+    ghost: false,
+    submitted: false,
+    armed: ""
+  };
+}
+
+function loadInitial() {
+  var k = PH.kept("hw", null);
+  if (k && typeof k === "object" && typeof k.title === "string") {
+    var p = D66.parseTitle(k.title);
+    var gaps = (k.gaps && k.gaps.length === p.rawGaps.length) ? D66.cloneArr(k.gaps) : D66.cloneArr(p.rawGaps);
+    var st = {
+      student: String(k.student || "").slice(0, 8),
+      title: k.title,
+      gaps: gaps,
+      sel: 0,
+      note: String(k.note || "").slice(0, 28),
+      ghost: !!k.ghost,
+      submitted: !!k.submitted,
+      armed: ""
+    };
+    D66.shSet("hw", { student: st.student, title: st.title, gaps: st.gaps, note: st.note, submitted: st.submitted });
+    return st;
+  }
+  return makeDefaultState();
+}
+
+var S = loadInitial();
+var drag = null;
+var disarmTimer = null;
+
+var stuInput = document.getElementById("hw-student");
+var titleInput = document.getElementById("hw-title");
+var noteInput = document.getElementById("hw-note");
+stuInput.value = S.student;
+titleInput.value = S.title;
+noteInput.value = S.note;
+
+var glyphLayer = document.getElementById("hw-glyph-layer");
+var ghostLayer = document.getElementById("hw-ghost-layer");
+var barsLayer = document.getElementById("hw-bars");
+
+var lastTitleKey = "";
+var tileEls = [];
+var ghostEls = [];
+var barEls = [];
+
+function saveState() {
+  var payload = {
+    student: S.student,
+    title: S.title,
+    gaps: D66.cloneArr(S.gaps),
+    note: S.note,
+    ghost: S.ghost,
+    submitted: S.submitted
+  };
+  PH.keep("hw", payload);
+  D66.shSet("hw", payload);
+}
+
+function rebuildTilesIfNeeded(parsed) {
+  var key = parsed.glyphs.join("|");
+  if (key === lastTitleKey) { return; }
+  lastTitleKey = key;
+  glyphLayer.innerHTML = "";
+  ghostLayer.innerHTML = "";
+  barsLayer.innerHTML = "";
+  tileEls = [];
+  ghostEls = [];
+  barEls = [];
+
+  for (var i = 0; i < parsed.glyphs.length; i++) {
+    var g = document.createElement("div");
+    g.className = "glyph-tile s8-glyph " + (i === 0 ? "is-anchor" : "is-move");
+    g.setAttribute("data-idx", String(i));
+    g.style.width = parsed.cellW + "px";
+    g.style.height = (parsed.fontSize + 18) + "px";
+    g.style.fontSize = parsed.fontSize + "px";
+    g.textContent = parsed.glyphs[i];
+    glyphLayer.appendChild(g);
+    tileEls.push(g);
+
+    var gh = document.createElement("div");
+    gh.className = "s8-ghost-g";
+    gh.style.width = parsed.cellW + "px";
+    gh.style.height = (parsed.fontSize + 18) + "px";
+    gh.style.fontSize = parsed.fontSize + "px";
+    gh.textContent = parsed.glyphs[i];
+    ghostLayer.appendChild(gh);
+    ghostEls.push(gh);
+  }
+  for (var k = 0; k < parsed.rawGaps.length; k++) {
+    var b = document.createElement("div");
+    b.className = "s8-gap-bar";
+    barsLayer.appendChild(b);
+    barEls.push(b);
+  }
+}
+
+function gapLimits(isSpace) {
+  return isSpace ? { min: 4, max: 40 } : { min: -10, max: 22 };
+}
+
+function render() {
+  var p = D66.parseTitle(S.title);
+  if (S.gaps.length !== p.rawGaps.length) {
+    S.gaps = D66.cloneArr(p.rawGaps);
+    S.sel = 0;
+  }
+  if (p.rawGaps.length > 0) {
+    S.sel = D66.clamp(S.sel, 0, p.rawGaps.length - 1);
+  } else {
+    S.sel = 0;
+  }
+
+  rebuildTilesIfNeeded(p);
+
+  var valid = p.glyphs.length >= 2;
+  document.getElementById("s8-rail").style.display = valid ? "block" : "none";
+  document.getElementById("hw-empty").style.display = valid ? "none" : "flex";
+
+  var baseX = p.glyphs.length <= 7 ? 180 : 120;
+  if (valid) {
+    var xs = D66.calcPositions(p.glyphs.length, p.cellW, S.gaps);
+    var xr = D66.calcPositions(p.glyphs.length, p.cellW, p.rawGaps);
+    for (var i = 0; i < tileEls.length; i++) {
+      tileEls[i].style.transform = "translate3d(" + (baseX + xs[i]) + "px, 0, 0)";
+      tileEls[i].classList.toggle("is-sel", i === S.sel + 1);
+      ghostEls[i].style.transform = "translate3d(" + (baseX + xr[i]) + "px, 0, 0)";
+    }
+    for (var k = 0; k < barEls.length; k++) {
+      var l = baseX + xs[k] + p.cellW;
+      var r = baseX + xs[k + 1];
+      barEls[k].style.left = Math.min(l, r) + "px";
+      barEls[k].style.width = Math.max(4, Math.abs(r - l)) + "px";
+      barEls[k].classList.toggle("is-sel", k === S.sel);
+    }
+    var anc = document.getElementById("hw-anchor");
+    anc.style.left = Math.round(baseX + p.cellW / 2 - 42) + "px";
+  }
+
+  ghostLayer.classList.toggle("is-on", S.ghost);
+  var gBtn = document.getElementById("hw-ghost");
+  gBtn.textContent = S.ghost ? "원본 겹침 끄기" : "원본 겹쳐 보기";
+  gBtn.classList.toggle("is-on", S.ghost);
+  gBtn.disabled = !valid;
+
+  var moved = valid ? D66.countMoved(S.gaps, p.rawGaps) : 0;
+  document.getElementById("hw-moved").textContent = "조정 " + moved + " / " + p.rawGaps.length + "칸";
+
+  if (valid) {
+    var pair = p.glyphs[S.sel] + "—" + p.glyphs[S.sel + 1];
+    var lim = gapLimits(p.spaces[S.sel]);
+    var cur = S.gaps[S.sel];
+    document.getElementById("hw-sel-info").textContent = "선택 칸: " + (S.sel + 1) + "번 · " + pair + " · " + cur + "px";
+    document.getElementById("hw-m5").disabled = cur <= lim.min;
+    document.getElementById("hw-m1").disabled = cur <= lim.min;
+    document.getElementById("hw-p1").disabled = cur >= lim.max;
+    document.getElementById("hw-p5").disabled = cur >= lim.max;
+    document.getElementById("hw-prev-gap").disabled = p.rawGaps.length <= 1;
+    document.getElementById("hw-next-gap").disabled = p.rawGaps.length <= 1;
+  } else {
+    document.getElementById("hw-sel-info").textContent = "선택 칸 없음 (2글자 이상 필요)";
+    document.getElementById("hw-m5").disabled = true;
+    document.getElementById("hw-m1").disabled = true;
+    document.getElementById("hw-p1").disabled = true;
+    document.getElementById("hw-p5").disabled = true;
+    document.getElementById("hw-prev-gap").disabled = true;
+    document.getElementById("hw-next-gap").disabled = true;
+  }
+
+  var pBtns = document.querySelectorAll(".preset-btn");
+  for (var pi = 0; pi < pBtns.length; pi++) {
+    pBtns[pi].classList.toggle("is-on", pBtns[pi].textContent === p.cleaned);
+  }
+  var sChips = document.querySelectorAll(".stu-chip");
+  for (var si = 0; si < sChips.length; si++) {
+    sChips[si].classList.toggle("is-on", sChips[si].getAttribute("data-stu") === S.student);
+  }
+
+  var subBtn = document.getElementById("hw-submit");
+  subBtn.disabled = !valid;
+  subBtn.textContent = S.submitted ? "제출 준비 완료 (다시 봉인)" : "숙제 봉인 · 제출 준비";
+
+  var stamp = document.getElementById("hw-stamp");
+  stamp.textContent = S.submitted ? "제출 준비 완료" : "작성 중";
+  stamp.classList.toggle("is-done", S.submitted);
+
+  var foot = document.getElementById("hw-foot");
+  if (S.submitted) {
+    var who = S.student ? (S.student + " 수강생 · ") : "";
+    foot.textContent = who + "제출 준비 완료 · PowerPoint를 저장(Ctrl+S)한 뒤 이 .pptm 파일을 강사에게 보내 주세요.";
+    foot.classList.add("is-saved");
+  } else {
+    foot.textContent = "글자를 좌우로 끌어 맞춘 뒤 ‘숙제 봉인’을 누르시면 파일에 기록됩니다";
+    foot.classList.remove("is-saved");
+  }
+
+  var rBtn = document.getElementById("hw-reset");
+  rBtn.textContent = S.armed === "reset" ? "한 번 더 누르면 초기화" : "처음으로";
+  rBtn.className = S.armed === "reset" ? "d-btn is-red" : "d-btn";
+}
+
+function disarm() {
+  if (disarmTimer) { PH.stop(disarmTimer); disarmTimer = null; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function applyTitle(raw, resetGaps) {
+  var nextTitle = String(raw || "");
+  if (resetGaps && nextTitle === S.title) { return; }
+  S.title = nextTitle;
+  if (resetGaps) {
+    var p = D66.parseTitle(S.title);
+    S.gaps = D66.cloneArr(p.rawGaps);
+    S.sel = 0;
+    S.submitted = false;
+  }
+  saveState();
+  render();
+}
+
+function nudge(delta) {
+  var p = D66.parseTitle(S.title);
+  if (p.rawGaps.length === 0) { return; }
+  var lim = gapLimits(p.spaces[S.sel]);
+  S.gaps[S.sel] = D66.clamp(S.gaps[S.sel] + delta, lim.min, lim.max);
+  saveState();
+  render();
+}
+
+stuInput.addEventListener("input", function (e) {
+  if (!e.isComposing) { S.student = stuInput.value.trim().slice(0, 8); saveState(); render(); }
+});
+stuInput.addEventListener("compositionend", function () {
+  S.student = stuInput.value.trim().slice(0, 8); saveState(); render();
+});
+
+titleInput.addEventListener("input", function (e) {
+  if (!e.isComposing) { applyTitle(titleInput.value, true); }
+});
+titleInput.addEventListener("compositionend", function () {
+  applyTitle(titleInput.value, true);
+});
+
+noteInput.addEventListener("input", function (e) {
+  if (!e.isComposing) { S.note = noteInput.value.trim().slice(0, 28); saveState(); }
+});
+noteInput.addEventListener("compositionend", function () {
+  S.note = noteInput.value.trim().slice(0, 28); saveState();
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed === "reset" && (!e.target || !e.target.closest || !e.target.closest("#hw-reset"))) { disarm(); }
+});
+
+document.querySelectorAll(".stu-chip").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    S.student = btn.getAttribute("data-stu");
+    stuInput.value = S.student;
+    saveState();
+    render();
+  });
+});
+
+document.getElementById("hw-presets").addEventListener("click", function (e) {
+  var b = e.target.closest(".preset-btn");
+  if (!b) { return; }
+  var txt = DATA.hwPresets[Number(b.getAttribute("data-p"))];
+  titleInput.value = txt;
+  applyTitle(txt, true);
+});
+
+document.getElementById("hw-note-chips").addEventListener("click", function (e) {
+  var b = e.target.closest(".note-chip");
+  if (!b) { return; }
+  S.note = b.getAttribute("data-note");
+  noteInput.value = S.note;
+  saveState();
+});
+
+document.getElementById("hw-m5").addEventListener("click", function () { nudge(-5); });
+document.getElementById("hw-m1").addEventListener("click", function () { nudge(-1); });
+document.getElementById("hw-p1").addEventListener("click", function () { nudge(1); });
+document.getElementById("hw-p5").addEventListener("click", function () { nudge(5); });
+document.getElementById("hw-prev-gap").addEventListener("click", function () {
+  var p = D66.parseTitle(S.title);
+  if (p.rawGaps.length > 0) { S.sel = S.sel <= 0 ? p.rawGaps.length - 1 : S.sel - 1; render(); }
+});
+document.getElementById("hw-next-gap").addEventListener("click", function () {
+  var p = D66.parseTitle(S.title);
+  if (p.rawGaps.length > 0) { S.sel = (S.sel + 1) % p.rawGaps.length; render(); }
+});
+
+document.getElementById("hw-ghost").addEventListener("click", function () {
+  S.ghost = !S.ghost;
+  saveState();
+  render();
+});
+
+document.getElementById("hw-submit").addEventListener("click", function () {
+  var p = D66.parseTitle(S.title);
+  if (p.glyphs.length < 2) { return; }
+  S.submitted = true;
+  saveState();
+  render();
+});
+
+document.getElementById("hw-reset").addEventListener("click", function () {
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { disarmTimer = PH.wait(4000, disarm); }
+    return;
+  }
+  disarm();
+  S = makeDefaultState();
+  stuInput.value = S.student;
+  titleInput.value = S.title;
+  noteInput.value = S.note;
+  PH.keep("hw", null);
+  D66.shDel("hw");
+  render();
+});
+
+/* 안전한 끌기+누르기: pointerdown 에서 setPointerCapture 하지 않음 */
+glyphLayer.addEventListener("pointerdown", function (e) {
+  var tile = e.target.closest(".s8-glyph.is-move");
+  if (!tile) { return; }
+  var idx = Number(tile.getAttribute("data-idx"));
+  drag = {
+    gapIdx: idx - 1,
+    startX: e.clientX,
+    startVal: S.gaps[idx - 1],
+    dragging: false,
+    pointerId: e.pointerId,
+    el: tile
+  };
+});
+
+document.addEventListener("pointermove", function (e) {
+  if (!drag) { return; }
+  var dx = e.clientX - drag.startX;
+  if (!drag.dragging && Math.abs(dx) > 4) {
+    drag.dragging = true;
+    for (var i = 0; i < tileEls.length; i++) { tileEls[i].classList.add("is-dragging"); }
+    try { drag.el.setPointerCapture(drag.pointerId); } catch (_) { }
+  }
+  if (drag.dragging) {
+    var p = D66.parseTitle(S.title);
+    var lim = gapLimits(p.spaces[drag.gapIdx]);
+    S.gaps[drag.gapIdx] = D66.clamp(Math.round(drag.startVal + dx), lim.min, lim.max);
+    S.sel = drag.gapIdx;
+    render();
+  }
+});
+
+function endDrag() {
+  if (!drag) { return; }
+  var wasDrag = drag.dragging;
+  var gIdx = drag.gapIdx;
+  drag = null;
+  for (var i = 0; i < tileEls.length; i++) { tileEls[i].classList.remove("is-dragging"); }
+  if (wasDrag) {
+    saveState();
+    render();
+  } else {
+    S.sel = gIdx;
+    render();
+  }
+}
+
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+
+glyphLayer.addEventListener("click", function (e) {
+  var tile = e.target && e.target.closest && e.target.closest(".s8-glyph.is-move");
+  if (!tile) { return; }
+  S.sel = Number(tile.getAttribute("data-idx")) - 1;
+  render();
+});
+
+PH.onShow(function () {
+  if (S.submitted || S.student) {
+    D66.shSet("hw", { student: S.student, title: S.title, gaps: S.gaps, note: S.note, submitted: S.submitted });
+  }
+  render();
+});
+
+PH.onHide(disarm);
+
+D66.probe = function () {
+  var p = D66.parseTitle(S.title);
+  var moved = p.glyphs.length >= 2 ? D66.countMoved(S.gaps, p.rawGaps) : 0;
+  return "len=" + p.glyphs.length + ";moved=" + moved + ";submitted=" + (S.submitted ? 1 : 0) + ";ghost=" + (S.ghost ? 1 : 0);
+};
+
+D66.zero = function () {
+  disarm();
+  S = makeDefaultState();
+  stuInput.value = S.student;
+  titleInput.value = S.title;
+  noteInput.value = S.note;
+  PH.keep("hw", null);
+  D66.shDel("hw");
+  render();
+};
+
+D66.setInput = function (str) {
+  titleInput.value = str;
+  applyTitle(str, true);
+};
+
+D66.go = function (st) {
+  if (!st) { return; }
+  if (typeof st.student === "string") { S.student = st.student; stuInput.value = st.student; }
+  if (typeof st.title === "string") {
+    titleInput.value = st.title;
+    S.title = st.title;
+    var p = D66.parseTitle(st.title);
+    S.gaps = D66.cloneArr(p.rawGaps);
+  }
+  if (st.gaps) { S.gaps = D66.cloneArr(st.gaps); }
+  if (typeof st.note === "string") { S.note = st.note; noteInput.value = st.note; }
+  if (typeof st.ghost === "boolean") { S.ghost = st.ghost; }
+  if (typeof st.submitted === "boolean") { S.submitted = st.submitted; }
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

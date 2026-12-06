@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>대표님이 짚어 두신 항목에서 내년에 해 보실 셋을 정합니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s6-grid {
+    display: flex;
+    gap: 20px;
+    height: 562px;
+  }
+  .s6-left {
+    width: 684px;
+    height: 562px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s6-right {
+    width: 496px;
+    height: 562px;
+    padding: 12px 14px;
+    border-bottom: 4px double var(--d-navy);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .s6-bar {
+    height: 38px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s6-bar strong { font-size: 19px; color: var(--d-navy); }
+  .view-tabs { display: flex; gap: 8px; }
+
+  .empty-note {
+    background: var(--d-band);
+    border: 1px solid var(--d-line);
+    border-left: 3px solid var(--d-navy);
+    padding: 6px 12px;
+    margin-bottom: 8px;
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--d-ink2);
+  }
+
+  .act-grid {
+    display: grid;
+    grid-template-columns: 336px 336px;
+    gap: 10px 12px;
+  }
+  .act-card {
+    height: 102px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--d-line-strong);
+    border-radius: 2px;
+    background: var(--d-bg);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+  .act-card:hover { background: var(--d-band); border-color: var(--d-navy); }
+  .act-card.is-flagged { border-left: 4px solid var(--d-red); }
+  .act-card.is-picked {
+    border: 2px solid var(--d-navy);
+    background: var(--d-blue-soft);
+  }
+  .act-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .act-tags { display: flex; align-items: center; gap: 6px; }
+  .rank-pill {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-navy);
+  }
+  .flag-mark {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-red-ink);
+  }
+  .act-amt { font-size: 18px; font-weight: 700; color: var(--d-navy); }
+  .act-title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--d-ink);
+  }
+
+  .agree-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.5px solid var(--d-navy);
+    padding-bottom: 6px;
+  }
+  .agree-head h2 { font-size: 20px; font-weight: 700; color: var(--d-navy); }
+  .pick-cnt { font-size: 18px; font-weight: 700; color: var(--d-navy); }
+
+  .slots { display: flex; flex-direction: column; gap: 8px; }
+  .slot-box {
+    height: 96px;
+    background: var(--d-bg);
+    border: 1px solid var(--d-line);
+    padding: 7px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .slot-box.is-filled { border-left: 3px solid var(--d-navy); }
+  .slot-box.is-done { border-color: var(--d-navy); background: var(--d-blue-soft); }
+  .slot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .slot-title { font-size: 18px; font-weight: 700; color: var(--d-navy); line-height: 1.25; }
+  .slot-rm {
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--d-line-strong);
+    border-radius: 2px;
+    background: var(--d-bg);
+    color: var(--d-ink);
+    font-size: 18px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .slot-rm:hover { border-color: var(--d-red); color: var(--d-red-ink); }
+  .slot-adv { font-size: 18px; line-height: 1.3; color: var(--d-ink); }
+  .slot-empty { font-size: 18px; color: var(--d-muted); margin: auto 0; }
+
+  .sum-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    margin-bottom: 6px;
+    border-top: 1px solid var(--d-line);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-navy);
+  }
+  .msg-row {
+    min-height: 48px;
+    margin-bottom: 8px;
+    font-size: 18px;
+    line-height: 1.32;
+    color: var(--d-red-ink);
+    display: flex;
+    align-items: center;
+  }
+  .msg-row.is-ok { color: var(--d-navy); font-weight: 700; }
+
+  .foot-btns { display: flex; gap: 10px; }
+  .foot-btns #btn-confirm { flex: 1 1 auto; height: 44px; }
+  .foot-btns #btn-clear { height: 44px; padding: 0 14px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead">
+    <div class="mast-left">
+      <span class="is-meta">제8기 결산 설명서 · (주)한성정밀가공 · (단위: 천 원)</span>
+    </div>
+    <div class="mast-right">
+      <button type="button" class="hdr-btn" data-goto="2">← 2장 계단</button>
+      <span class="is-meta">6 / 6</span>
+    </div>
+  </header>
+
+  <div class="titlebar">
+    <h1>대표님이 짚어 두신 항목에서 내년에 해 보실 셋을 정합니다</h1>
+  </div>
+
+  <main class="body">
+    <div class="s6-grid">
+      <section class="s6-left">
+        <div class="s6-bar">
+          <strong id="flag-count-label">앞 장에서 꽂은 깃발 0건</strong>
+          <div class="view-tabs">
+            <button type="button" class="chip" id="view-flagged">깃발 모음</button>
+            <button type="button" class="chip is-on" id="view-all">전체 8건</button>
+          </div>
+        </div>
+        <div class="empty-note" id="empty-flag-note">앞 장에서 꽂은 깃발이 아직 없습니다. 아래 8건에서 바로 고르시거나, 2~5장에서 깃발을 꽂고 오시면 여기에 모입니다.</div>
+        <div class="act-grid" id="action-grid"></div>
+      </section>
+
+      <aside class="panel s6-right">
+        <div class="agree-head">
+          <h2>제9기(2026년) 자금·세무 개선 합의안</h2>
+          <span class="pick-cnt num" id="pick-count">선택 0 / 3</span>
+        </div>
+
+        <div class="slots" id="slots"></div>
+
+        <div>
+          <div class="sum-row">
+            <span>고른 과제 연결 규모 합계</span>
+            <span class="num" id="pick-sum">0천 원</span>
+          </div>
+          <div class="msg-row" id="pick-msg"></div>
+          <div class="foot-btns">
+            <button type="button" class="btn btn-primary" id="btn-confirm">이대로 확정하기</button>
+            <button type="button" class="btn btn-danger" id="btn-clear">선택 지우기</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footbar">
+    <span class="is-meta">이 덱의 회사·인물·숫자와 세율 가정은 결산 설명을 위해 지어낸 예시입니다. 연필 도구로 문구를 현장 수정하실 수 있습니다.</span>
+    <span class="is-meta">박동철 대표이사 · 서정훈 세무사</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function validPicks(arr) {
+  var out = [], seen = {}, i, a;
+  if (!arr || !arr.length) { return out; }
+  for (i = 0; i < arr.length && out.length < 3; i++) {
+    a = D85.findAction(arr[i]);
+    if (a && !seen[a.id]) { seen[a.id] = true; out.push(a.id); }
+  }
+  return out;
+}
+
+var S = {
+  view: "auto",
+  picks: validPicks(PH.kept("picks", [])),
+  confirmed: !!PH.kept("confirmed", false),
+  armed: 0,
+  msg: ""
+};
+var armTimer = 0;
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  if (S.armed) { S.armed = 0; render(); }
+}
+
+function effectiveView() {
+  var flags = D85.getFlags();
+  if (S.view === "all") { return "all"; }
+  if (S.view === "flagged" && flags.length > 0) { return "flagged"; }
+  return flags.length > 0 ? "flagged" : "all";
+}
+
+function pickSum() {
+  var s = 0, i, a;
+  for (i = 0; i < S.picks.length; i++) {
+    a = D85.findAction(S.picks[i]);
+    if (a) { s += a.amount; }
+  }
+  return s;
+}
+
+function render() {
+  var flags = D85.getFlags();
+  var v = effectiveView();
+  var list = (v === "flagged") ? D85.DATA.actions.filter(function (a) { return flags.indexOf(a.id) >= 0; }) : D85.DATA.actions;
+  var i, a, isFlag, pIdx, html = "", sHtml = "";
+
+  document.getElementById("flag-count-label").textContent = "앞 장에서 꽂은 깃발 " + flags.length + "건";
+  var vfBtn = document.getElementById("view-flagged");
+  var vaBtn = document.getElementById("view-all");
+  vfBtn.disabled = (flags.length === 0);
+  vfBtn.classList.toggle("is-on", v === "flagged");
+  vaBtn.classList.toggle("is-on", v === "all");
+  document.getElementById("empty-flag-note").style.display = (flags.length === 0) ? "block" : "none";
+
+  for (i = 0; i < list.length; i++) {
+    a = list[i];
+    isFlag = (flags.indexOf(a.id) >= 0);
+    pIdx = S.picks.indexOf(a.id);
+    html += '<button type="button" class="act-card' + (isFlag ? " is-flagged" : "") + (pIdx >= 0 ? " is-picked" : "") + '" data-action="' + a.id + '">';
+    html += '<div class="act-top"><div class="act-tags"><span class="is-meta">' + D85.esc(a.src) + '</span>';
+    if (pIdx >= 0) { html += '<span class="rank-pill">' + (pIdx + 1) + '순위</span>'; }
+    else if (isFlag) { html += '<span class="flag-mark">깃발</span>'; }
+    html += '</div><span class="act-amt num">' + D85.fmt(a.amount) + '</span></div>';
+    html += '<div class="act-title">' + D85.esc(a.title) + '</div>';
+    html += '</button>';
+  }
+  document.getElementById("action-grid").innerHTML = html;
+
+  for (i = 0; i < 3; i++) {
+    if (i < S.picks.length) {
+      a = D85.findAction(S.picks[i]);
+      sHtml += '<div class="slot-box is-filled' + (S.confirmed ? " is-done" : "") + '" id="slot-' + (i + 1) + '">';
+      sHtml += '<div class="slot-top"><div class="slot-title">' + (i + 1) + '. ' + D85.esc(a.title) + '</div>';
+      sHtml += '<button type="button" class="slot-rm" data-remove="' + a.id + '">빼기</button></div>';
+      sHtml += '<div class="slot-adv">' + D85.esc(a.advice) + '</div></div>';
+    } else {
+      sHtml += '<div class="slot-box" id="slot-' + (i + 1) + '"><div class="slot-empty">왼쪽에서 ' + (i + 1) + '번째 과제를 눌러 채워 주세요.</div></div>';
+    }
+  }
+  document.getElementById("slots").innerHTML = sHtml;
+
+  document.getElementById("pick-count").textContent = (S.confirmed ? "확정됨 · " : "선택 ") + S.picks.length + " / 3";
+  document.getElementById("pick-sum").textContent = D85.fmt(pickSum()) + "천 원";
+
+  var msgEl = document.getElementById("pick-msg");
+  if (S.confirmed) {
+    msgEl.className = "msg-row is-ok";
+    msgEl.textContent = "2026.03.18 합의안이 기록되었습니다. PowerPoint를 저장하면 파일에 남습니다.";
+  } else {
+    msgEl.className = "msg-row";
+    msgEl.textContent = S.msg || "";
+  }
+
+  var btnC = document.getElementById("btn-confirm");
+  btnC.disabled = (S.picks.length === 0);
+  btnC.textContent = S.confirmed ? "확정됨 · 다시 고치기" : "이대로 확정하기";
+
+  var btnCl = document.getElementById("btn-clear");
+  btnCl.disabled = (S.picks.length === 0);
+  btnCl.classList.toggle("is-armed", !!S.armed);
+  btnCl.textContent = S.armed ? "한 번 더 누르면 지웁니다" : "선택 지우기";
+}
+
+function togglePick(id) {
+  if (S.armed) { disarm(); }
+  S.msg = "";
+  var idx = S.picks.indexOf(id);
+  if (idx >= 0) {
+    S.picks.splice(idx, 1);
+  } else {
+    if (S.picks.length >= 3) {
+      S.msg = "세 가지를 이미 고르셨습니다. 하나를 빼고 새로 고르실 수 있습니다.";
+      render();
+      return;
+    }
+    S.picks.push(id);
+  }
+  S.confirmed = false;
+  PH.keep("picks", S.picks);
+  PH.keep("confirmed", false);
+  render();
+}
+
+document.getElementById("view-flagged").addEventListener("click", function () {
+  if (D85.getFlags().length > 0) { S.view = "flagged"; disarm(); render(); }
+});
+document.getElementById("view-all").addEventListener("click", function () {
+  S.view = "all"; disarm(); render();
+});
+document.getElementById("action-grid").addEventListener("click", function (e) {
+  var c = e.target.closest("[data-action]");
+  if (c) { togglePick(c.getAttribute("data-action")); }
+});
+document.getElementById("slots").addEventListener("click", function (e) {
+  var rm = e.target.closest("[data-remove]");
+  if (rm) { togglePick(rm.getAttribute("data-remove")); }
+});
+document.getElementById("btn-confirm").addEventListener("click", function () {
+  if (S.picks.length === 0) { return; }
+  disarm();
+  S.msg = "";
+  S.confirmed = !S.confirmed;
+  PH.keep("picks", S.picks);
+  PH.keep("confirmed", S.confirmed);
+  D85.keepFlags();
+  render();
+});
+document.getElementById("btn-clear").addEventListener("click", function () {
+  if (S.picks.length === 0) { return; }
+  if (!S.armed) {
+    S.armed = 1;
+    S.msg = "";
+    render();
+    if (!PH.still()) { armTimer = PH.wait(4000, disarm); }
+    return;
+  }
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  S.armed = 0;
+  S.picks = [];
+  S.confirmed = false;
+  S.msg = "";
+  PH.keep("picks", null);
+  PH.keep("confirmed", null);
+  render();
+});
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (t && /^(ihCmd|ihShow|ihHide)$/.test(t.id || "")) { return; }
+  if (S.armed && (!t || !t.closest || !t.closest("#btn-clear"))) {
+    disarm();
+  }
+});
+
+D85.refreshFlags = function (obj) {
+  D85.syncFlags(obj);
+  S.view = "auto";
+  render();
+};
+
+D85.probe = function () {
+  return "flags=" + D85.getFlags().length + ";view=" + effectiveView() + ";picks=" + S.picks.length + ";pickSum=" + pickSum() + ";confirmed=" + (S.confirmed ? 1 : 0) + ";armed=" + (S.armed ? 1 : 0);
+};
+
+D85.zero = function () {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  D85.clearFlags();
+  PH.keep("picks", null);
+  PH.keep("confirmed", null);
+  S.view = "auto";
+  S.picks = [];
+  S.confirmed = false;
+  S.armed = 0;
+  S.msg = "";
+  render();
+};
+
+D85.syncFlags();
+render();
+PH.onShow(function () { D85.syncFlags(); render(); });
+PH.onHide(function () { disarm(); });
+</script>
+</body>
+</html>

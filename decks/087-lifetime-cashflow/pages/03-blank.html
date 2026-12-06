@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>뒤로 미는 것</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Left column (x 64~600) */
+  .s3-head {
+    position: absolute;
+    left: 64px;
+    top: 52px;
+    width: 536px;
+    height: 38px;
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .s3-levers {
+    position: absolute;
+    left: 64px;
+    top: 104px;
+    width: 536px;
+    height: 436px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .lev-row {
+    position: relative;
+    width: 536px;
+    height: 140px;
+    border-top: 1px solid var(--rule);
+    padding: 10px 0 8px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .lev-row:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* Toggle switch (84 x 44, circle slides via transform) */
+  .sw {
+    position: relative;
+    flex: 0 0 84px;
+    width: 84px;
+    height: 44px;
+    margin-top: 2px;
+    padding: 0;
+    border-radius: 22px;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .sw.is-on {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .sw:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  .sw-thumb {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ink);
+    transform: translateX(0);
+    transition: transform 160ms cubic-bezier(0, 0, .32, 1), background-color 140ms ease;
+  }
+
+  .sw.is-on .sw-thumb {
+    background: var(--paper);
+    transform: translateX(41px);
+  }
+
+  .sw-txt {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .sw.is-on .sw-txt {
+    right: auto;
+    left: 14px;
+  }
+
+  .lev-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .lev-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .lev-title {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.07em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .lev-eff {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: 32px;
+    line-height: 1;
+    letter-spacing: -0.07em;
+    text-align: right;
+    white-space: nowrap;
+    color: var(--ink2);
+  }
+
+  .lev-eff.is-good { color: var(--green); }
+  .lev-eff.is-bad { color: var(--red); }
+  .lev-eff.is-flat { color: var(--ink2); }
+
+  .lev-desc {
+    margin: 0;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    color: var(--ink2);
+  }
+
+  .lev-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+  }
+
+  .lev-val {
+    display: inline-block;
+    min-width: 72px;
+    text-align: center;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .ins-note {
+    margin-left: 8px;
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+    color: var(--red);
+  }
+
+  /* Received events line (x 64~600, y 552~580) */
+  .s3-evline {
+    position: absolute;
+    left: 64px;
+    top: 552px;
+    width: 536px;
+    height: 28px;
+    margin: 0;
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* Back button (x 64~300, y 588~628) */
+  .s3-back {
+    position: absolute;
+    left: 64px;
+    top: 588px;
+    width: 236px;
+    height: 40px;
+  }
+
+  /* Disclaimer (x 64~600, y 636~708) */
+  .s3-notice {
+    position: absolute;
+    left: 64px;
+    top: 636px;
+    width: 536px;
+    margin: 0;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.28;
+    letter-spacing: -0.035em;
+    color: var(--ink2);
+  }
+
+  /* Right column (x 640~1240) */
+  .s3-numrow {
+    position: absolute;
+    left: 640px;
+    top: 96px;
+    width: 600px;
+    height: 112px;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .s3-old {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1;
+    color: var(--faint);
+    text-decoration: line-through;
+    white-space: nowrap;
+  }
+
+  .s3-age {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: 112px;
+    line-height: 0.96;
+    letter-spacing: -0.03em;
+    color: var(--red);
+    white-space: nowrap;
+  }
+
+  .s3-age.is-green {
+    color: var(--green);
+  }
+
+  .s3-unit {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 36px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .s3-sub {
+    position: absolute;
+    left: 640px;
+    top: 212px;
+    width: 600px;
+    height: 28px;
+    margin: 0;
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* Small SVG chart (x 640~1240, y 252~492) */
+  .s3-chart {
+    position: absolute;
+    left: 640px;
+    top: 252px;
+    width: 600px;
+    height: 240px;
+    display: block;
+    overflow: visible;
+  }
+
+  .s3-chart .ax-lbl {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 18px;
+    fill: var(--ink2);
+  }
+
+  .s3-chart .dep-lbl {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 18px;
+    fill: var(--red);
+  }
+
+  .s3-chart .before-lbl {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 18px;
+    fill: var(--ink2);
+  }
+
+  /* "오늘 정한 것" box (x 640~1240, y 500~704) */
+  .s3-box {
+    position: absolute;
+    left: 640px;
+    top: 500px;
+    width: 600px;
+    height: 204px;
+    border-top: 2px solid var(--ink);
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .s3-box-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .s3-box-title {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .s3-saved-note {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.15;
+    color: var(--red);
+    white-space: nowrap;
+  }
+
+  .s3-saved {
+    margin: 2px 0 0;
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    min-height: 46px;
+  }
+
+  .nw {
+    white-space: nowrap;
+  }
+
+  .s3-memos {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .s3-memo {
+    margin: 0;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+
+  .s3-box-btns {
+    position: relative;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #save {
+    height: 44px;
+    padding: 0 18px;
+  }
+
+  #reset {
+    height: 44px;
+    min-width: 100px;
+    margin-left: auto;
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <span>열두 달 재무설계 사무소 · 상담 노트 · 탁은재</span>
+  <span class="tnum">3 / 3</span>
+</header>
+
+<h1 class="s3-head" data-clear>그 나이를 뒤로 미는 것</h1>
+
+<section class="s3-levers" aria-label="나이를 뒤로 미는 방법">
+  <div class="lev-row" id="row-cut">
+    <button type="button" class="sw" id="sw-cut" aria-pressed="false" aria-label="덜 쓴다 켜기/끄기">
+      <span class="sw-thumb"></span>
+      <span class="sw-txt">끔</span>
+    </button>
+    <div class="lev-body">
+      <div class="lev-top">
+        <span class="lev-title" data-clear>덜 쓴다</span>
+        <span id="eff-cut" class="lev-eff tnum is-good ph-noedit" data-clear>+11년</span>
+      </div>
+      <p class="lev-desc">한 달 생활비를 <span id="desc-cut" class="tnum ph-noedit">30</span>만 원 줄입니다.</p>
+      <div class="lev-ctrl">
+        <button type="button" class="btn btn-sec btn-sq" id="cut-minus" aria-label="덜 쓰는 금액 줄이기">−</button>
+        <span id="cut-val" class="lev-val tnum ph-noedit" data-clear>30만 원</span>
+        <button type="button" class="btn btn-sec btn-sq" id="cut-plus" aria-label="덜 쓰는 금액 늘리기">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lev-row" id="row-home">
+    <button type="button" class="sw" id="sw-home" aria-pressed="false" aria-label="집을 연금으로 바꾼다 켜기/끄기">
+      <span class="sw-thumb"></span>
+      <span class="sw-txt">끔</span>
+    </button>
+    <div class="lev-body">
+      <div class="lev-top">
+        <span class="lev-title" data-clear>집을 연금으로 바꾼다</span>
+        <span id="eff-home" class="lev-eff tnum is-good ph-noedit" data-clear>100세 너머로</span>
+      </div>
+      <p class="lev-desc">65세부터 한 달 <span id="desc-home" class="tnum ph-noedit">100</span>만 원을 받습니다. 집은 물려주지 못합니다.</p>
+      <div class="lev-ctrl">
+        <button type="button" class="btn btn-sec btn-sq" id="home-minus" aria-label="집 연금 금액 줄이기">−</button>
+        <span id="home-val" class="lev-val tnum ph-noedit" data-clear>100만 원</span>
+        <button type="button" class="btn btn-sec btn-sq" id="home-plus" aria-label="집 연금 금액 늘리기">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lev-row" id="row-ins">
+    <button type="button" class="sw" id="sw-ins" aria-pressed="false" aria-label="간병에 대비한 보험을 든다 켜기/끄기">
+      <span class="sw-thumb"></span>
+      <span class="sw-txt">끔</span>
+    </button>
+    <div class="lev-body">
+      <div class="lev-top">
+        <span class="lev-title" data-clear>간병에 대비한 보험을 든다</span>
+        <span id="eff-ins" class="lev-eff tnum is-bad ph-noedit" data-clear>−1년</span>
+      </div>
+      <p class="lev-desc">56세까지 한 달 <span id="desc-ins" class="tnum ph-noedit">8</span>만 원을 내고, 간병비의 70%를 받습니다.</p>
+      <div class="lev-ctrl">
+        <button type="button" class="btn btn-sec btn-sq" id="ins-minus" aria-label="보험료 줄이기">−</button>
+        <span id="ins-val" class="lev-val tnum ph-noedit" data-clear>8만 원</span>
+        <button type="button" class="btn btn-sec btn-sq" id="ins-plus" aria-label="보험료 늘리기">+</button>
+        <span id="insNote" class="ins-note ph-noedit" data-clear></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p id="evLine" class="s3-evline ph-noedit" data-clear data-fit>놓인 사건이 없습니다. 2장에서 놓습니다.</p>
+
+<button type="button" class="btn btn-sec s3-back" data-goto="2">2장에서 사건 고치기</button>
+
+<p class="s3-notice" data-clear>이 그림은 가정으로 그린 것이며 수익이나 보장을 약속하지 않습니다. 가입하기 전에 약관과 상품설명서를 확인합니다. 주택연금은 만 55세 이상, 공시가 12억 원 이하 주택 기준입니다(한국주택금융공사).</p>
+
+<div class="s3-numrow ph-noedit">
+  <span id="old" class="s3-old tnum" data-clear style="display:none"></span>
+  <span id="age" class="s3-age tnum" data-clear>87</span>
+  <span id="unit" class="s3-unit" data-clear>세</span>
+</div>
+
+<p id="sub" class="s3-sub ph-noedit" data-clear data-fit>아직 아무것도 켜지 않았습니다. 100세까지 14년이 빕니다.</p>
+
+<svg id="chart" class="s3-chart ph-noedit" viewBox="640 252 600 240" width="600" height="240" aria-label="지렛대 적용 전후 통장 잔고 곡선">
+  <g id="gridG">
+    <line x1="704" y1="412.0" x2="1184" y2="412.0" stroke="var(--rule)" stroke-width="1"></line>
+    <line x1="704" y1="362.0" x2="1184" y2="362.0" stroke="var(--rule)" stroke-width="1"></line>
+    <line x1="704" y1="312.0" x2="1184" y2="312.0" stroke="var(--rule)" stroke-width="1"></line>
+    <text id="gt1" class="ax-lbl tnum" x="696" y="418.0" text-anchor="end" data-clear>2.5억</text>
+    <text id="gt2" class="ax-lbl tnum" x="696" y="368.0" text-anchor="end" data-clear>5억</text>
+    <text id="gt3" class="ax-lbl tnum" x="696" y="318.0" text-anchor="end" data-clear>7.5억</text>
+  </g>
+
+  <line x1="704" y1="462" x2="1184" y2="462" stroke="var(--ink)" stroke-width="1.5"></line>
+  <g id="xticksG">
+    <text class="ax-lbl tnum" x="704.0" y="486" text-anchor="middle" data-clear>36세</text>
+    <text class="ax-lbl tnum" x="809.0" y="486" text-anchor="middle" data-clear>50</text>
+    <text class="ax-lbl tnum" x="884.0" y="486" text-anchor="middle" data-clear>60</text>
+    <text class="ax-lbl tnum" x="959.0" y="486" text-anchor="middle" data-clear>70</text>
+    <text class="ax-lbl tnum" x="1034.0" y="486" text-anchor="middle" data-clear>80</text>
+    <text class="ax-lbl tnum" x="1109.0" y="486" text-anchor="middle" data-clear>90</text>
+    <text class="ax-lbl tnum" x="1184.0" y="486" text-anchor="middle" data-clear>100세</text>
+  </g>
+
+  <path id="before" d="" fill="none" stroke="var(--faint)" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round" style="display:none"></path>
+  <path id="after" class="curve-draw" pathLength="1" d="" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+  <line id="gap" x1="1084.9" y1="462" x2="1184.0" y2="462" stroke="var(--red)" stroke-width="4"></line>
+  <circle id="depDot" cx="1084.9" cy="462" r="6" fill="var(--red)"></circle>
+
+  <text id="beforeLab" class="before-lbl tnum" x="1092.9" y="453" text-anchor="start" data-clear style="display:none"></text>
+  <text id="depLab" class="dep-lbl tnum" x="1092.9" y="453" text-anchor="start" data-clear>87세</text>
+</svg>
+
+<section class="s3-box" aria-label="오늘 정한 것">
+  <div class="s3-box-head">
+    <h2 class="s3-box-title" data-clear>오늘 정한 것</h2>
+    <span id="savedNote" class="s3-saved-note ph-noedit" data-clear></span>
+  </div>
+  <p id="saved" class="s3-saved ph-noedit" data-clear>아직 남기지 않았습니다.</p>
+  <div class="s3-memos">
+    <p class="s3-memo" data-clear>상담한 날: 2026년 12월 12일 토요일 · 다음 만남: 2027년 1월 9일 토요일</p>
+    <p class="s3-memo" data-clear>다음에 가져오실 것: 연금 가입 내역, 대출 상환 계획표</p>
+  </div>
+  <div class="s3-box-btns">
+    <button type="button" class="btn btn-pri" id="save">오늘 정한 것으로 남기기</button>
+    <button type="button" class="btn btn-sec" id="reset">처음으로</button>
+  </div>
+</section>
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var NOLV = D87.fixLv(null);
+var LV_IDS = ["cut", "home", "ins"];
+var SHORT_EV = { kid2: "둘째", retire: "퇴직", care: "간병" };
+
+var seenInit = PH.kept("seen", null);
+var kd = PH.kept("done", null);
+var S = {
+  now: D87.fixNow(shGet("now", null) || (seenInit && seenInit.now) || null),
+  ev: D87.fixEv(shGet("ev", null) || (seenInit && seenInit.ev) || null),
+  as: D87.fixAs(shGet("as", null) || (seenInit && seenInit.as) || null),
+  lv: D87.fixLv(PH.kept("lv", null)),
+  done: (kd && typeof kd === "object" && typeof kd.key === "string" && typeof kd.text === "string") ? kd : null,
+  armed: ""
+};
+
+var lastState = { dep: -1, any: false, old: "" };
+
+function el(id) { return document.getElementById(id); }
+function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+function X3(a) { return 704 + (a - 36) * 7.5; }
+function Y3(v, topV) { return 462 - 200 * Math.max(v, 0) / topV; }
+
+function zeroX3(res) {
+  if (!res.dep) { return 1184; }
+  var p = res.bal[res.dep - 1], q = res.bal[res.dep];
+  if (p <= 0) { return X3(res.dep - 1); }
+  return X3(res.dep - 1) + 7.5 * p / (p - q);
+}
+
+function buildPath3(res, topV) {
+  var pts = [], a, endA = res.dep ? res.dep - 1 : 100;
+  for (a = 36; a <= endA; a++) {
+    pts.push((pts.length ? "L" : "M") + X3(a).toFixed(1) + "," + Y3(res.bal[a], topV).toFixed(1));
+  }
+  if (res.dep) {
+    pts.push((pts.length ? "L" : "M") + zeroX3(res).toFixed(1) + ",462.0");
+  }
+  return pts.join(" ");
+}
+
+function cloneLvWith(id, onVal) {
+  var out = {
+    cut: { on: S.lv.cut.on, amt: S.lv.cut.amt },
+    home: { on: S.lv.home.on, amt: S.lv.home.amt },
+    ins: { on: S.lv.ins.on, amt: S.lv.ins.amt }
+  };
+  out[id].on = onVal;
+  return out;
+}
+
+function compute() {
+  var a = D87.run(S.now, S.as, S.ev, NOLV);
+  var b = D87.run(S.now, S.as, S.ev, S.lv);
+  var rCH = D87.run(S.now, S.as, S.ev, {
+    cut: { on: 1, amt: S.lv.cut.amt },
+    home: { on: 1, amt: S.lv.home.amt },
+    ins: { on: 0, amt: S.lv.ins.amt }
+  });
+  var rAll = D87.run(S.now, S.as, S.ev, {
+    cut: { on: 1, amt: S.lv.cut.amt },
+    home: { on: 1, amt: S.lv.home.amt },
+    ins: { on: 1, amt: S.lv.ins.amt }
+  });
+  var top3 = D87.top(Math.max(a.peak, rCH.peak, rAll.peak), 0.9);
+  var effs = {}, i, id, rOff, rOn;
+  for (i = 0; i < LV_IDS.length; i++) {
+    id = LV_IDS[i];
+    rOff = D87.run(S.now, S.as, S.ev, cloneLvWith(id, 0));
+    rOn = D87.run(S.now, S.as, S.ev, cloneLvWith(id, 1));
+    effs[id] = D87.eff(rOff.dep, rOn.dep);
+  }
+  return { a: a, b: b, top3: top3, effs: effs };
+}
+
+function curKey(a, b) {
+  return D87.evKey(S.ev) + " ; " + D87.lvKey(S.lv) + " ; " + a.dep + ">" + b.dep;
+}
+
+function buildSavedText(a, b) {
+  var aStr = a.dep ? (a.dep + "세") : "100세까지";
+  var bStr = b.dep ? (b.dep + "세") : "100세까지";
+  var items = [];
+  if (S.lv.cut.on) { items.push("생활비 월 " + S.lv.cut.amt + "만 원"); }
+  if (S.lv.home.on) { items.push("집 연금 월 " + S.lv.home.amt + "만 원"); }
+  if (S.lv.ins.on) { items.push("간병 보장 월 " + S.lv.ins.amt + "만 원"); }
+  return aStr + " \u2192 " + bStr + " \u00B7 " + (items.length ? items.join(", ") : "켠 것 없음");
+}
+
+function setSavedText(node, text) {
+  node.textContent = "";
+  var parts = text.split(", "), i, sp;
+  for (i = 0; i < parts.length; i++) {
+    if (i > 0) { node.appendChild(document.createTextNode(", ")); }
+    sp = document.createElement("span");
+    sp.className = "nw";
+    sp.textContent = parts[i];
+    node.appendChild(sp);
+  }
+}
+
+function saveLv() {
+  PH.keep("lv", S.lv);
+  PH.keep("seen", { now: S.now, ev: S.ev, as: S.as });
+}
+
+function disarm() {
+  if (!S.armed) { return; }
+  S.armed = "";
+  var b = el("reset");
+  b.textContent = "처음으로";
+  b.classList.remove("is-armed");
+}
+
+function effClass(txt) {
+  if (txt.charAt(0) === "+" || txt === "100세 너머로") { return "is-good"; }
+  if (txt.charAt(0) === "\u2212" || txt === "100세 안으로") { return "is-bad"; }
+  return "is-flat";
+}
+
+function render(anim) {
+  var c = compute(), a = c.a, b = c.b, top3 = c.top3, effs = c.effs;
+  var any = !!(S.lv.cut.on || S.lv.home.on || S.lv.ins.on);
+  var tail = D87.tail(b);
+  var oldText = "", subText = "";
+
+  if (!any) {
+    oldText = "";
+    subText = "아직 아무것도 켜지 않았습니다. " + tail;
+  } else if (a.dep === b.dep) {
+    oldText = "";
+    subText = (b.dep === 0 ? "켜기 전에도 100세까지 남았습니다. " : "켰지만 나이는 그대로입니다. ") + tail;
+  } else if (b.dep === 0 && a.dep > 0) {
+    oldText = a.dep + "세";
+    subText = "켠 것만으로 100세를 넘깁니다. " + tail;
+  } else if (a.dep === 0 && b.dep > 0) {
+    oldText = "100세까지";
+    subText = "켜기 전에는 100세까지 남았습니다. " + tail;
+  } else if (b.dep > a.dep) {
+    oldText = a.dep + "세";
+    subText = "켠 것만으로 " + (b.dep - a.dep) + "년 뒤로 밀렸습니다. " + tail;
+  } else {
+    oldText = a.dep + "세";
+    subText = "켰더니 " + (a.dep - b.dep) + "년 당겨졌습니다. " + tail;
+  }
+
+  var oldEl = el("old"), ageEl = el("age"), unitEl = el("unit"), subEl = el("sub");
+  oldEl.textContent = oldText;
+  oldEl.style.display = oldText ? "" : "none";
+  ageEl.textContent = b.dep ? String(b.dep) : "100";
+  ageEl.classList.toggle("is-green", !b.dep);
+  unitEl.textContent = b.dep ? "세" : "세까지 남습니다";
+  subEl.textContent = subText;
+
+  /* Lever rows */
+  var i, id, lv, rng, swEl, effEl;
+  for (i = 0; i < LV_IDS.length; i++) {
+    id = LV_IDS[i];
+    lv = S.lv[id];
+    rng = D87.RNG.lv[id];
+    swEl = el("sw-" + id);
+    swEl.setAttribute("aria-pressed", lv.on ? "true" : "false");
+    swEl.classList.toggle("is-on", !!lv.on);
+    swEl.querySelector(".sw-txt").textContent = lv.on ? "켬" : "끔";
+
+    el("desc-" + id).textContent = String(lv.amt);
+    el(id + "-val").textContent = lv.amt + "만 원";
+    el(id + "-minus").disabled = (lv.amt <= rng.min);
+    el(id + "-plus").disabled = (lv.amt >= rng.max);
+
+    effEl = el("eff-" + id);
+    effEl.textContent = effs[id];
+    effEl.classList.remove("is-good", "is-bad", "is-flat");
+    effEl.classList.add(effClass(effs[id]));
+  }
+
+  /* Insurance note */
+  var insNote = el("insNote");
+  insNote.textContent = (S.lv.ins.on && !S.ev.care.on) ? "간병 카드가 놓여 있지 않아 보험료만 나갑니다." : "";
+
+  /* Received events line */
+  var evParts = [];
+  for (i = 0; i < D87.ORDER.length; i++) {
+    id = D87.ORDER[i];
+    if (S.ev[id].on) {
+      evParts.push(SHORT_EV[id] + " " + S.ev[id].age + "세");
+    }
+  }
+  el("evLine").textContent = evParts.length
+    ? ("놓인 사건: " + evParts.join(" \u00B7 "))
+    : "놓인 사건이 없습니다. 2장에서 놓습니다.";
+
+  /* Small SVG chart */
+  el("gt1").textContent = D87.axis(top3 * 1 / 4);
+  el("gt2").textContent = D87.axis(top3 * 2 / 4);
+  el("gt3").textContent = D87.axis(top3 * 3 / 4);
+
+  var befEl = el("before"), aftEl = el("after");
+  if (any) {
+    befEl.setAttribute("d", buildPath3(a, top3));
+    befEl.style.display = "";
+  } else {
+    befEl.setAttribute("d", "");
+    befEl.style.display = "none";
+  }
+  aftEl.setAttribute("d", buildPath3(b, top3));
+
+  var zx = zeroX3(b), azx = zeroX3(a);
+  var gapEl = el("gap"), dotEl = el("depDot"), depLab = el("depLab"), befLab = el("beforeLab");
+  if (b.dep) {
+    gapEl.setAttribute("x1", zx.toFixed(1));
+    gapEl.setAttribute("x2", "1184.0");
+    gapEl.style.display = "";
+    dotEl.setAttribute("cx", zx.toFixed(1));
+    dotEl.style.display = "";
+    depLab.setAttribute("x", (zx + 8).toFixed(1));
+    depLab.textContent = b.dep + "세";
+    depLab.style.display = "";
+  } else {
+    gapEl.style.display = "none";
+    dotEl.style.display = "none";
+    depLab.textContent = "";
+    depLab.style.display = "none";
+  }
+  if (any && a.dep && b.dep && Math.abs(a.dep - b.dep) >= 7) {
+    befLab.setAttribute("x", (azx + 8).toFixed(1));
+    befLab.textContent = a.dep + "세";
+    befLab.style.display = "";
+  } else {
+    befLab.textContent = "";
+    befLab.style.display = "none";
+  }
+
+  /* "오늘 정한 것" box */
+  var keyNow = curKey(a, b);
+  var savedEl = el("saved"), noteEl = el("savedNote"), saveBtn = el("save");
+  if (!S.done) {
+    savedEl.textContent = "아직 남기지 않았습니다.";
+    noteEl.textContent = "";
+    saveBtn.textContent = "오늘 정한 것으로 남기기";
+    saveBtn.disabled = false;
+  } else if (S.done.key === keyNow) {
+    setSavedText(savedEl, S.done.text);
+    noteEl.textContent = "";
+    saveBtn.textContent = "남겼습니다";
+    saveBtn.disabled = true;
+  } else {
+    setSavedText(savedEl, S.done.text);
+    noteEl.textContent = "지금 화면은 남긴 것과 다릅니다.";
+    saveBtn.textContent = "지금 것으로 다시 남기기";
+    saveBtn.disabled = false;
+  }
+
+  var resetBtn = el("reset");
+  resetBtn.textContent = S.armed === "reset" ? "한 번 더 누르면 되돌립니다" : "처음으로";
+  resetBtn.classList.toggle("is-armed", S.armed === "reset");
+
+  /* One-shot animations */
+  if (anim && !PH.still()) {
+    D87.replay(aftEl, "anim-draw");
+    if (b.dep !== lastState.dep) { D87.replay(ageEl, "anim-rise"); }
+    if (oldText && oldText !== lastState.old) { D87.replay(oldEl, "anim-fade"); }
+    if (any && !lastState.any) { D87.replay(befEl, "anim-fade"); }
+  }
+  lastState.dep = b.dep;
+  lastState.any = any;
+  lastState.old = oldText;
+}
+
+/* Actions */
+function toggleLever(id) {
+  disarm();
+  S.lv[id].on = S.lv[id].on ? 0 : 1;
+  saveLv();
+  render(true);
+}
+
+function setAmt(id, val) {
+  if (!S.lv[id]) { return; }
+  disarm();
+  var rng = D87.RNG.lv[id];
+  var next = clamp(Math.round(Number(val)), rng.min, rng.max);
+  if (S.lv[id].amt === next) { return; }
+  S.lv[id].amt = next;
+  saveLv();
+  render(!!S.lv[id].on);
+}
+
+function doSave() {
+  disarm();
+  var c = compute();
+  S.done = { key: curKey(c.a, c.b), text: buildSavedText(c.a, c.b) };
+  PH.keep("done", S.done);
+  PH.keep("seen", { now: S.now, ev: S.ev, as: S.as });
+  render(false);
+}
+
+function doReset() {
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render(false);
+    if (!PH.still()) { PH.wait(4000, disarm); }
+    return;
+  }
+  S.armed = "";
+  S.lv = D87.fixLv(null);
+  S.done = null;
+  PH.keep("lv", null);
+  PH.keep("done", null);
+  render(false);
+}
+
+/* Wire controls */
+(function () {
+  var i, id;
+  function bindLv(lvId) {
+    var step = D87.RNG.lv[lvId].step;
+    el("sw-" + lvId).addEventListener("click", function () { toggleLever(lvId); });
+    el(lvId + "-minus").addEventListener("click", function () { setAmt(lvId, S.lv[lvId].amt - step); });
+    el(lvId + "-plus").addEventListener("click", function () { setAmt(lvId, S.lv[lvId].amt + step); });
+  }
+  for (i = 0; i < LV_IDS.length; i++) {
+    id = LV_IDS[i];
+    bindLv(id);
+  }
+  el("save").addEventListener("click", doSave);
+  el("reset").addEventListener("click", function (e) {
+    e.stopPropagation();
+    doReset();
+  });
+  document.addEventListener("click", function (e) {
+    if (S.armed && e.target !== el("reset") && !el("reset").contains(e.target)) {
+      disarm();
+    }
+  });
+}());
+
+/* Slide-3 D87 API */
+D87.probe = function () {
+  var c = compute();
+  return "a=" + c.a.dep + " b=" + c.b.dep + " lv=" + D87.lvKey(S.lv) + " eff=" + c.effs.cut + "/" + c.effs.home + "/" + c.effs.ins;
+};
+
+D87.scale = function () {
+  var c = compute();
+  return "ev=" + D87.evKey(S.ev) + " end=" + c.b.end + " top=" + c.top3;
+};
+
+D87.say = function () {
+  return D87.t("old") + ">" + D87.t("age") + D87.t("unit") + " / " + D87.t("sub");
+};
+
+D87.amt = function (id, v) { setAmt(id, v); };
+
+D87.feed = function (o) {
+  o = o || {};
+  if (o.now) { shSet("now", D87.fixNow(Object.assign({}, D87.DEF.now, o.now))); }
+  if (o.ev) { shSet("ev", D87.fixEv(o.ev)); }
+  if (o.as) { shSet("as", D87.fixAs(Object.assign({}, D87.DEF.as, o.as))); }
+  reloadShared();
+  render(false);
+};
+
+function reloadShared() {
+  var vNow = shGet("now", null);
+  var vEv = shGet("ev", null);
+  var vAs = shGet("as", null);
+  if (vNow) { S.now = D87.fixNow(vNow); }
+  if (vEv) { S.ev = D87.fixEv(vEv); }
+  if (vAs) { S.as = D87.fixAs(vAs); }
+}
+
+PH.onShow(function () {
+  reloadShared();
+  render(false);
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+render(false);
+</script>
+</body>
+</html>

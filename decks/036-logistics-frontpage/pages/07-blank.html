@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>제가 묻고 싶은 것 셋</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .q7-bar {
+    margin-top: 10px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .q7-hint {
+    font-size: 18px;
+    color: var(--n-ink2);
+  }
+
+  .q7-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #q7-count {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-navy);
+  }
+
+  #q7-list {
+    margin-top: 12px;
+    height: 482px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .q-card {
+    flex: 1;
+    padding: 0 20px;
+    background: var(--n-sheet);
+    border: 1px solid var(--n-rule);
+    border-left: 5px solid var(--n-ink);
+    border-radius: 2px;
+    display: grid;
+    grid-template-columns: 112px 1fr 196px;
+    align-items: center;
+    gap: 16px;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .q-card.is-active {
+    border-color: var(--n-crimson);
+    border-left-color: var(--n-crimson);
+  }
+
+  .q-card.is-done {
+    background: var(--n-navy-soft);
+    border-color: var(--n-navy);
+    border-left-color: var(--n-navy);
+  }
+
+  .q-card.is-done.is-active {
+    border-color: var(--n-crimson);
+    border-left-color: var(--n-crimson);
+  }
+
+  .q-num-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    border-right: 1px solid var(--n-rule);
+    padding-right: 14px;
+  }
+
+  .q-no {
+    font-family: var(--n-serif);
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--n-ink);
+    line-height: 1.1;
+  }
+
+  .q-tag {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-crimson);
+  }
+
+  .q-card.is-done .q-tag { color: var(--n-navy); }
+
+  .q-body-btn {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 0;
+  }
+
+  .q-text {
+    font-family: var(--n-serif);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.34;
+    color: var(--n-ink);
+  }
+
+  .q-why {
+    font-size: 18px;
+    color: var(--n-ink2);
+    line-height: 1.35;
+  }
+
+  .q-card.is-active .q-why { color: var(--n-crimson-deep); font-weight: 500; }
+
+  .q-done {
+    width: 100%;
+    height: 48px;
+  }
+
+  .q7-foot {
+    margin-top: 16px;
+    height: 58px;
+    flex-shrink: 0;
+    border-top: 2px solid var(--n-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .q7-sign {
+    font-family: var(--n-serif);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--n-ink);
+  }
+
+  .q7-notice {
+    font-size: 18px;
+    color: var(--n-ink2);
+  }
+</style>
+</head>
+<body>
+<main class="np-page">
+  <header class="np-head">
+    <div class="np-head-left">
+      <span class="np-sec-tag">제7면 · 질의</span>
+      <h1 class="np-h1">면접을 마치기 전, 제가 꼭 여쭙고 싶은 세 가지입니다</h1>
+    </div>
+    <div class="np-head-right">
+      <span class="np-folio-orn">현장일보 · 2026.12.14</span>
+    </div>
+  </header>
+
+  <div class="q7-bar">
+    <span class="q7-hint">질문을 눌러 초점을 맞추고, 답변을 들은 항목은 표시해 파일에 남깁니다.</span>
+    <div class="q7-right">
+      <span id="q7-count" class="num">확인한 질문 0 / 3</span>
+      <button type="button" class="np-btn" id="s7-reset">처음으로</button>
+    </div>
+  </div>
+
+  <section id="q7-list"></section>
+
+  <footer class="q7-foot">
+    <span class="q7-sign">지원자 강도윤 · 물류센터 운영 9년 차 · 귀한 시간 내어 주셔서 감사합니다.</span>
+    <span class="q7-notice">이 덱의 인물, 회사, 운영 수치는 지어낸 예시입니다.</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function sanitizeDone(raw) {
+  if (Array.isArray(raw) && raw.length === 3) {
+    return [!!raw[0], !!raw[1], !!raw[2]];
+  }
+  return [false, false, false];
+}
+
+var S = { active: 0, done: sanitizeDone(PH.kept("s7", null)) };
+var listEl = document.getElementById("q7-list");
+var countEl = document.getElementById("q7-count");
+
+(function buildList() {
+  var qs = D36.DATA.questions;
+  var html = "";
+  for (var i = 0; i < qs.length; i++) {
+    var q = qs[i];
+    html += '<div class="q-card" data-q="' + q.id + '">' +
+      '<div class="q-num-col">' +
+        '<span class="q-no num">0' + q.id + '</span>' +
+        '<span class="q-tag">' + q.tag + '</span>' +
+      '</div>' +
+      '<button type="button" class="q-body-btn" data-focus="' + q.id + '">' +
+        '<span class="q-text">' + q.q + '</span>' +
+        '<span class="q-why">묻는 까닭: ' + q.why + '</span>' +
+      '</button>' +
+      '<button type="button" class="np-btn q-done" data-q="' + q.id + '">답변 들음</button>' +
+    '</div>';
+  }
+  listEl.innerHTML = html;
+})();
+
+var cardEls = listEl.querySelectorAll(".q-card");
+
+function render() {
+  var cnt = 0;
+  for (var i = 0; i < cardEls.length; i++) {
+    var id = i + 1;
+    var isDone = S.done[i];
+    var isAct = S.active === id;
+    if (isDone) cnt++;
+    cardEls[i].className = "q-card" + (isDone ? " is-done" : "") + (isAct ? " is-active" : "");
+    var btn = cardEls[i].querySelector(".q-done");
+    btn.className = "np-btn q-done" + (isDone ? " is-on" : "");
+    btn.textContent = isDone ? "확인 완료 ✓" : "답변 들음";
+  }
+  countEl.textContent = cnt === 3
+    ? "확인한 질문 3 / 3 · 모두 여쭈었습니다"
+    : ("확인한 질문 " + cnt + " / 3");
+}
+
+listEl.addEventListener("click", function (e) {
+  var doneBtn = D36.closest(e.target, ".q-done");
+  if (doneBtn) {
+    var id = parseInt(doneBtn.getAttribute("data-q"), 10);
+    S.done[id - 1] = !S.done[id - 1];
+    PH.keep("s7", S.done.slice());
+    render();
+    return;
+  }
+  var focusBtn = D36.closest(e.target, ".q-body-btn");
+  if (focusBtn) {
+    var fid = parseInt(focusBtn.getAttribute("data-focus"), 10);
+    S.active = (S.active === fid) ? 0 : fid;
+    render();
+  }
+});
+
+document.getElementById("s7-reset").addEventListener("click", function () {
+  S.active = 0;
+  S.done = [false, false, false];
+  PH.keep("s7", null);
+  render();
+});
+
+D36.probe = function () {
+  var cnt = (S.done[0] ? 1 : 0) + (S.done[1] ? 1 : 0) + (S.done[2] ? 1 : 0);
+  var mask = (S.done[0] ? "1" : "0") + (S.done[1] ? "1" : "0") + (S.done[2] ? "1" : "0");
+  return "done=" + cnt + ";mask=" + mask;
+};
+
+D36.zero = function () {
+  S.active = 0;
+  S.done = [false, false, false];
+  PH.keep("s7", null);
+  render();
+};
+
+D36.go = function (active, doneArr) {
+  S.active = (active >= 1 && active <= 3) ? (active | 0) : 0;
+  S.done = sanitizeDone(doneArr);
+  render();
+};
+
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

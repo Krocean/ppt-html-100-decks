@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>실행: 나란히 돌리기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../sim/bp.css">
+<style>
+  #stage {
+    position: absolute;
+    left: 40px;
+    top: 112px;
+    width: 1200px;
+    height: 372px;
+  }
+  .room-tag {
+    position: absolute;
+    top: 8px;
+    height: 28px;
+    padding: 0 12px;
+    display: block;
+    background: #0b2f57;
+    border: 1px solid rgba(234, 242, 255, .42);
+    border-radius: 2px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 26px;
+    color: var(--bp-ink);
+    pointer-events: none;
+    z-index: 4;
+    white-space: nowrap;
+  }
+  #tagA { left: 52px; }
+  #tagB { left: 632px; border-color: rgba(255, 210, 74, .78); }
+  #tagB em { font-style: normal; color: var(--bp-accent); }
+
+  .readout {
+    position: absolute;
+    top: 492px;
+    width: 520px;
+    height: 68px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #readA { left: 90px; }
+  #readB { left: 670px; border-left: 3px solid var(--bp-accent); }
+
+  .clock-wrap {
+    display: flex;
+    align-items: baseline;
+  }
+  .clock-tag {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-muted);
+    margin-right: 10px;
+    letter-spacing: 0.04em;
+  }
+  #readB .clock-tag { color: var(--bp-accent); }
+
+  .clock {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--bp-ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 96px;
+  }
+
+  .metrics {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1 1 auto;
+    padding: 0 14px;
+    font-size: 18px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-out {
+    font-weight: 700;
+    color: var(--bp-ink);
+  }
+  .m-gap {
+    font-weight: 400;
+    color: var(--bp-muted);
+  }
+
+  .state-pill {
+    min-width: 70px;
+    height: 34px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    border: 1px solid var(--bp-line-strong);
+    border-radius: 2px;
+    color: var(--bp-muted);
+    background: rgba(15, 61, 110, .6);
+    white-space: nowrap;
+  }
+  .state-pill.is-run {
+    color: var(--bp-accent);
+    border-color: var(--bp-accent);
+  }
+  .state-pill.is-done {
+    color: var(--bp-good);
+    border-color: var(--bp-good);
+  }
+  .state-pill.is-stuck {
+    color: var(--bp-stuck);
+    border-color: var(--bp-stuck);
+  }
+
+  .controls {
+    position: absolute;
+    left: 40px;
+    top: 576px;
+    width: 584px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+  }
+  #run {
+    width: 200px;
+    height: 48px;
+  }
+  #reset {
+    height: 48px;
+    margin-left: 10px;
+    padding: 0 18px;
+    font-size: 18px;
+  }
+  .spd-group {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+  }
+  .spd-lbl {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-muted);
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+  .spd-btn {
+    height: 40px;
+    min-width: 60px;
+    padding: 0 12px;
+    margin-left: 4px;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+  .spd-btn:first-of-type { margin-left: 0; }
+
+  .seed-line {
+    position: absolute;
+    left: 40px;
+    top: 632px;
+    width: 584px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--bp-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .seed-line strong {
+    color: var(--bp-ink);
+    font-weight: 700;
+    margin: 0 2px;
+  }
+
+  #verdict {
+    position: absolute;
+    left: 640px;
+    top: 576px;
+    width: 600px;
+    height: 80px;
+    padding: 10px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .v-line {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.48;
+    color: var(--bp-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .v-line.is-ok { color: var(--bp-good); font-weight: 700; }
+  .v-line.is-fail { color: var(--bp-stuck); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="bp-frame">
+  <header class="bp-head">
+    <div class="bp-sec">C3-4 · 피난과 군중</div>
+    <nav class="bp-chips" aria-label="발표 단계">
+      <button type="button" class="bp-chip" data-goto="2">통념</button>
+      <button type="button" class="bp-chip" data-goto="3">가설</button>
+      <button type="button" class="bp-chip" data-goto="4">방법</button>
+      <button type="button" class="bp-chip" data-goto="5">예측</button>
+      <button type="button" class="bp-chip is-on" data-goto="6" aria-current="page">실험</button>
+      <button type="button" class="bp-chip" data-goto="7">결과</button>
+      <button type="button" class="bp-chip" data-goto="8">한계</button>
+      <button type="button" class="bp-chip" data-goto="9">질의</button>
+    </nav>
+  </header>
+
+  <h1 class="bp-h1">같은 300명을 두 방에 넣고 나란히 돌린다</h1>
+
+  <div id="stage" class="bp-stage">
+    <svg id="draw" viewBox="0 0 1200 372" width="1200" height="372" aria-label="방 A와 방 B의 대피 평면도"></svg>
+    <canvas id="dots" width="1200" height="372"></canvas>
+    <div id="tagA" class="room-tag">A · 기둥 없음</div>
+    <div id="tagB" class="room-tag">B · <em>기둥 C1</em> (<span id="tagBSpec">Ø1,000 · 문에서 1,250</span>)</div>
+  </div>
+
+  <div id="readA" class="bp-panel readout">
+    <div class="clock-wrap">
+      <span class="clock-tag">A</span>
+      <span id="clockA" class="clock">0:00</span>
+    </div>
+    <div class="metrics">
+      <div id="outA" class="m-out">0 / 300 명</div>
+      <div id="gapA" class="m-gap">1초 넘는 막힘 0회</div>
+    </div>
+    <span id="stateA" class="state-pill">대기</span>
+  </div>
+
+  <div id="readB" class="bp-panel readout">
+    <div class="clock-wrap">
+      <span class="clock-tag">B</span>
+      <span id="clockB" class="clock">0:00</span>
+    </div>
+    <div class="metrics">
+      <div id="outB" class="m-out">0 / 300 명</div>
+      <div id="gapB" class="m-gap">1초 넘는 막힘 0회</div>
+    </div>
+    <span id="stateB" class="state-pill">대기</span>
+  </div>
+
+  <div class="controls">
+    <button type="button" id="run" class="bp-btn is-primary">▶ 나란히 돌리기</button>
+    <button type="button" id="reset" class="bp-btn">처음으로</button>
+    <div class="spd-group" role="group" aria-label="보여 주는 빠르기">
+      <span class="spd-lbl">빠르기</span>
+      <button type="button" id="spd8" class="bp-btn spd-btn" data-spd="8">8×</button>
+      <button type="button" id="spd16" class="bp-btn spd-btn is-on" data-spd="16" aria-pressed="true">16×</button>
+      <button type="button" id="spd32" class="bp-btn spd-btn" data-spd="32">32×</button>
+    </div>
+  </div>
+
+  <div id="seedLine" class="seed-line">씨앗 <strong id="seedNum">46</strong> (정해 둠) · 두 방의 300명은 자리와 몸 크기가 같다</div>
+
+  <div id="verdict" class="bp-panel" data-ok="">
+    <div id="vP1" class="v-line">P1 탈출 완료 시간 · 아직</div>
+    <div id="vP2" class="v-line">P2 1초 넘는 막힘 · 아직</div>
+  </div>
+
+  <footer class="bp-foot">점의 움직임은 지금 이 파일이 계산하는 값 · 시간은 모형의 시간(실제 시간 아님) · 빠르기는 보여 주는 속도</footer>
+  <div class="bp-tblock"><span>도면 046-06</span><span>단위 m</span><span>6 / 9</span></div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../sim/engine.js"></script>
+<script src="../sim/data.js"></script>
+<script src="../sim/stage.js"></script>
+<script src="../sim/audit.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.lite(false);
+
+var SEED = (EVAC_DATA && EVAC_DATA.seed46 && EVAC_DATA.seed46.seed) ? EVAC_DATA.seed46.seed : 46;
+var PILLAR = EVAC.FEATURED_PILLAR;
+var CFG_A = EVAC.cfg({ pillar: null });
+var CFG_B = EVAC.cfg({ pillar: PILLAR });
+
+function blankRoomState() {
+  return { t: 0, out: 0, gaps1: 0, T: null, stuck: false, left: EVAC.BASE.N, done: false };
+}
+
+var S = {
+  phase: 'idle',
+  speed: 16,
+  seed: SEED,
+  A: blankRoomState(),
+  B: blankRoomState()
+};
+
+var SIMS = {
+  A: EVAC.create(CFG_A, S.seed),
+  B: EVAC.create(CFG_B, S.seed)
+};
+
+var acc = { v: 0 };
+
+var svgEl = document.getElementById('draw');
+var canvasEl = document.getElementById('dots');
+var roomA = STAGE.buildRoom(svgEl, {
+  ox: 50, oy: 318, scale: 26, W: 20, H: 12, door: EVAC.BASE.door,
+  pillar: null,
+  showRibbon: true, ribbonY: 350, ribbonH: 18, ribbonMaxT: 400
+});
+var roomB = STAGE.buildRoom(svgEl, {
+  ox: 630, oy: 318, scale: 26, W: 20, H: 12, door: EVAC.BASE.door,
+  pillar: PILLAR,
+  showRibbon: true, ribbonY: 350, ribbonH: 18, ribbonMaxT: 400
+});
+document.getElementById('tagBSpec').textContent = 'Ø' + STAGE.fmtMM(PILLAR.D) + ' · 문에서 ' + STAGE.fmtMM(PILLAR.d);
+var canvasMgr = STAGE.createCanvas(canvasEl);
+
+var dom = {
+  clockA: document.getElementById('clockA'),
+  outA: document.getElementById('outA'),
+  gapA: document.getElementById('gapA'),
+  stateA: document.getElementById('stateA'),
+  clockB: document.getElementById('clockB'),
+  outB: document.getElementById('outB'),
+  gapB: document.getElementById('gapB'),
+  stateB: document.getElementById('stateB'),
+  run: document.getElementById('run'),
+  reset: document.getElementById('reset'),
+  spd8: document.getElementById('spd8'),
+  spd16: document.getElementById('spd16'),
+  spd32: document.getElementById('spd32'),
+  seedNum: document.getElementById('seedNum'),
+  verdict: document.getElementById('verdict'),
+  vP1: document.getElementById('vP1'),
+  vP2: document.getElementById('vP2')
+};
+dom.seedNum.textContent = String(S.seed);
+
+var cache = {};
+function setText(key, node, val) {
+  if (cache[key] !== val) {
+    cache[key] = val;
+    node.textContent = val;
+  }
+}
+function setClass(key, node, val) {
+  if (cache[key] !== val) {
+    cache[key] = val;
+    node.className = val;
+  }
+}
+
+function syncFromSim(sim, target) {
+  var r = EVAC.result(sim);
+  target.t = sim.t;
+  target.out = r.out;
+  target.gaps1 = r.gaps1;
+  target.T = r.T;
+  target.stuck = r.stuck;
+  target.left = r.left;
+  target.done = sim.done;
+}
+
+function renderRoomReadout(tag, st) {
+  var clk = st.done && st.T !== null ? STAGE.fmtClock(st.T, true) : STAGE.fmtClock(st.t, false);
+  setText('clk' + tag, dom['clock' + tag], clk);
+  setText('out' + tag, dom['out' + tag], st.out + ' / ' + EVAC.BASE.N + ' 명');
+  setText('gap' + tag, dom['gap' + tag], '1초 넘는 막힘 ' + st.gaps1 + '회');
+
+  var sTxt = '대기';
+  var sCls = 'state-pill';
+  if (st.done) {
+    if (st.stuck) { sTxt = '막힘'; sCls = 'state-pill is-stuck'; }
+    else { sTxt = '완료'; sCls = 'state-pill is-done'; }
+  } else if (S.phase === 'running') {
+    sTxt = '진행';
+    sCls = 'state-pill is-run';
+  }
+  setText('stTxt' + tag, dom['state' + tag], sTxt);
+  setClass('stCls' + tag, dom['state' + tag], sCls);
+}
+
+function renderVerdict() {
+  if (S.phase !== 'done') {
+    if (cache.vOk !== '') {
+      cache.vOk = '';
+      dom.verdict.setAttribute('data-ok', '');
+    }
+    setText('vP1t', dom.vP1, 'P1 탈출 완료 시간 · 아직');
+    setClass('vP1c', dom.vP1, 'v-line');
+    setText('vP2t', dom.vP2, 'P2 1초 넘는 막힘 · 아직');
+    setClass('vP2c', dom.vP2, 'v-line');
+    return;
+  }
+
+  var A = S.A;
+  var B = S.B;
+  var ok = 0;
+  var p1Text, p1Cls, p2Text, p2Cls;
+
+  if (A.T === null && B.T === null) {
+    p1Text = 'P1 판정할 수 없음 · A 막힘(' + A.left + '명 남음), B 막힘(' + B.left + '명 남음)';
+    p1Cls = 'v-line is-fail';
+  } else if (B.T !== null && (A.T === null || B.T < A.T)) {
+    ok++;
+    if (A.T === null) {
+      p1Text = 'P1 맞음 · B 완료 (' + STAGE.fmtClock(B.T, true) + '), A 막힘(' + A.left + '명 남음)';
+    } else {
+      p1Text = 'P1 맞음 · B 가 ' + (A.T - B.T).toFixed(1) + ' s 빨랐다 (' + STAGE.fmtClock(B.T, true) + ' < ' + STAGE.fmtClock(A.T, true) + ')';
+    }
+    p1Cls = 'v-line is-ok';
+  } else {
+    if (B.T === null) {
+      p1Text = 'P1 틀림 · B 막힘(' + B.left + '명 남음), A 완료 (' + STAGE.fmtClock(A.T, true) + ')';
+    } else {
+      p1Text = 'P1 틀림 · B 가 ' + (B.T - A.T).toFixed(1) + ' s 느렸다 (' + STAGE.fmtClock(B.T, true) + ' ≥ ' + STAGE.fmtClock(A.T, true) + ')';
+    }
+    p1Cls = 'v-line is-fail';
+  }
+
+  if (A.T !== null && B.T !== null && B.gaps1 < A.gaps1) {
+    ok++;
+    p2Text = 'P2 맞음 · 막힘 ' + A.gaps1 + '회 → ' + B.gaps1 + '회';
+    p2Cls = 'v-line is-ok';
+  } else {
+    p2Text = 'P2 틀림 · 막힘 ' + A.gaps1 + '회 → ' + B.gaps1 + '회';
+    p2Cls = 'v-line is-fail';
+  }
+
+  var okStr = ok + '/2';
+  if (cache.vOk !== okStr) {
+    cache.vOk = okStr;
+    dom.verdict.setAttribute('data-ok', okStr);
+  }
+  setText('vP1t', dom.vP1, p1Text);
+  setClass('vP1c', dom.vP1, p1Cls);
+  setText('vP2t', dom.vP2, p2Text);
+  setClass('vP2c', dom.vP2, p2Cls);
+}
+
+function render() {
+  renderRoomReadout('A', S.A);
+  renderRoomReadout('B', S.B);
+  renderVerdict();
+
+  var runTxt = S.phase === 'running' ? '진행 중…' : (S.phase === 'done' ? '▶ 다시 돌리기' : '▶ 나란히 돌리기');
+  setText('runTxt', dom.run, runTxt);
+  dom.run.disabled = (S.phase === 'running');
+
+  var speeds = [8, 16, 32];
+  var i, sp, btn, on;
+  for (i = 0; i < speeds.length; i++) {
+    sp = speeds[i];
+    btn = dom['spd' + sp];
+    on = (S.speed === sp);
+    setClass('spdCls' + sp, btn, on ? 'bp-btn spd-btn is-on' : 'bp-btn spd-btn');
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+
+function draw() {
+  canvasMgr.clear();
+  canvasMgr.drawDots(SIMS.A, roomA, '#eaf2ff', -1.0);
+  canvasMgr.drawDots(SIMS.B, roomB, '#eaf2ff', -1.0);
+  canvasMgr.drawRibbon(SIMS.A, roomA);
+  canvasMgr.drawRibbon(SIMS.B, roomB);
+}
+
+function reset() {
+  SIMS.A = EVAC.create(CFG_A, S.seed);
+  SIMS.B = EVAC.create(CFG_B, S.seed);
+  S.phase = 'idle';
+  S.A = blankRoomState();
+  S.B = blankRoomState();
+  acc.v = 0;
+  render();
+  draw();
+}
+
+function start() {
+  if (S.phase === 'running') { return; }
+  if (S.phase === 'done') {
+    SIMS.A = EVAC.create(CFG_A, S.seed);
+    SIMS.B = EVAC.create(CFG_B, S.seed);
+    S.A = blankRoomState();
+    S.B = blankRoomState();
+  }
+  S.phase = 'running';
+  acc.v = 0;
+  render();
+}
+
+function tick(dtMs) {
+  if (S.phase !== 'running') { return; }
+  STAGE.stepBudget([SIMS.A, SIMS.B], acc, dtMs, S.speed, EVAC.BASE.dt, 7);
+  syncFromSim(SIMS.A, S.A);
+  syncFromSim(SIMS.B, S.B);
+  if (SIMS.A.done && SIMS.B.done) {
+    S.phase = 'done';
+  }
+  render();
+  draw();
+}
+
+function fastForward() {
+  while (!SIMS.A.done || !SIMS.B.done) {
+    if (!SIMS.A.done) { EVAC.step(SIMS.A); }
+    if (!SIMS.B.done) { EVAC.step(SIMS.B); }
+  }
+  syncFromSim(SIMS.A, S.A);
+  syncFromSim(SIMS.B, S.B);
+  S.phase = 'done';
+  acc.v = 0;
+  render();
+  draw();
+}
+
+function sameCrowd() {
+  var a = SIMS.A;
+  var b = SIMS.B;
+  var n = a.x.length;
+  var i;
+  if (b.x.length !== n) { return 'diff len'; }
+  for (i = 0; i < n; i++) {
+    if (a.x[i] !== b.x[i] || a.y[i] !== b.y[i] || a.r[i] !== b.r[i]) {
+      return 'diff ' + i;
+    }
+  }
+  return 'same';
+}
+
+dom.run.addEventListener('click', function () { start(); });
+dom.reset.addEventListener('click', function () { reset(); });
+dom.spd8.addEventListener('click', function () { S.speed = 8; render(); });
+dom.spd16.addEventListener('click', function () { S.speed = 16; render(); });
+dom.spd32.addEventListener('click', function () { S.speed = 32; render(); });
+
+canvasMgr.size();
+render();
+draw();
+
+PH.onShow(function () {
+  canvasMgr.size();
+  render();
+  draw();
+});
+PH.onResize(function () {
+  canvasMgr.size();
+  draw();
+});
+PH.onHide(function () {
+  if (S.phase === 'running') {
+    reset();
+  }
+});
+PH.loop(function (t, dt) {
+  tick(dt);
+});
+</script>
+</body>
+</html>

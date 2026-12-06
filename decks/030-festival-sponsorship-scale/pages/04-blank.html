@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>저희가 부탁드리는 것: 추 네 개</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .page-title { font-size: 26px; }
+  .grid-s4 {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 24px;
+    height: 594px;
+  }
+  .req-col {
+    width: 696px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #req-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .rcard {
+    appearance: none;
+    position: relative;
+    text-align: left;
+    height: 204px;
+    padding: 18px 20px 16px 24px;
+    background: var(--p-paper);
+    border: 2px solid var(--p-line-dark);
+    border-left: 8px solid var(--p-req);
+    border-radius: 4px;
+    box-shadow: 3px 3px 0 var(--p-shadow);
+    cursor: pointer;
+    font-family: var(--p-sans);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 180ms cubic-bezier(0, 0, 0.32, 1), background-color 150ms ease;
+  }
+  .rcard:hover { transform: translateY(-2px); }
+  .rcard.is-on {
+    background: var(--p-req-soft);
+    box-shadow: 4px 4px 0 #7A2811;
+    transform: translateY(-2px);
+  }
+  .rcard-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rcard-name {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  .eyelet {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--p-bg);
+    border: 2px solid var(--p-line-dark);
+  }
+  .rcard-qty {
+    font-size: 18px;
+    color: var(--p-ink2);
+  }
+  .rcard-bot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-top: 1.5px dashed var(--p-line);
+    padding-top: 10px;
+  }
+  .rcard-val {
+    font-family: var(--p-serif);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--p-req);
+  }
+  .rcard-share {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink2);
+  }
+
+  .ratio-card {
+    height: 152px;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ratio-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  .ratio-bar {
+    display: flex;
+    height: 32px;
+    border: 2px solid var(--p-line-dark);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .rb-cash {
+    width: 52.6%;
+    background: var(--p-req);
+    color: var(--p-paper);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rb-kind {
+    width: 47.4%;
+    background: var(--p-paper);
+    color: var(--p-ink);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-left: 2px solid var(--p-line-dark);
+  }
+  .ratio-note {
+    font-size: 18px;
+    color: var(--p-ink);
+    font-weight: 700;
+  }
+  .ratio-note span { color: var(--p-fest); }
+
+  #req-card {
+    width: 488px;
+    height: 594px;
+    padding: 26px 28px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-image: linear-gradient(to bottom, transparent 31px, #EFE7D6 31px, #EFE7D6 32px);
+    background-size: 100% 32px;
+  }
+  .req-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #req-idx { font-size: 18px; font-weight: 700; color: var(--p-ink2); }
+  .req-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--p-line-dark);
+  }
+  #req-name {
+    font-family: var(--p-serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  #req-val {
+    font-family: var(--p-serif);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--p-req);
+  }
+  #req-kind {
+    background: var(--p-kraft);
+    border: 2px solid var(--p-line-dark);
+    border-radius: 4px;
+    padding: 14px 16px;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--p-ink);
+    margin: 14px 0;
+  }
+  #req-basis {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+  #req-basis li {
+    font-size: 18px;
+    line-height: 1.54;
+    color: var(--p-ink);
+    padding-left: 28px;
+    position: relative;
+    word-break: keep-all;
+  }
+  #req-basis li .bno {
+    position: absolute;
+    left: 0;
+    top: 1px;
+    font-weight: 700;
+    color: var(--p-req-ink);
+  }
+  .req-foot {
+    border-top: 1.5px dashed var(--p-line);
+    padding-top: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-req-ink);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="hdr">
+    <div>
+      <span class="eyebrow" data-deco-small>4 / 6 · 회사 쪽 접시 (추 네 개)</span>
+      <h1 class="page-title">저희가 부탁드리는 네 가지 추는 570만원, 첫 안은 과장님 쪽이 30만원 더 무겁습니다</h1>
+    </div>
+  </header>
+
+  <main class="grid-s4">
+    <section class="req-col">
+      <div id="req-grid"></div>
+      <div class="kraft-card ratio-card">
+        <div class="ratio-top">
+          <span>현금과 현물을 거의 반씩 나눴습니다</span>
+          <span class="num">총 570만원</span>
+        </div>
+        <div class="ratio-bar num">
+          <div class="rb-cash">현금 300만원 (52.6%)</div>
+          <div class="rb-kind">현물 270만원 (47.4%)</div>
+        </div>
+        <div class="ratio-note num">첫 안 비교: <span>과장님 600만원</span> vs 부탁 570만원 → <span>과장님 쪽 +30만원</span></div>
+      </div>
+    </section>
+
+    <aside id="req-card" class="paper-card">
+      <div class="tape" style="left:176px;top:-9px;width:128px;transform:rotate(-1deg);"></div>
+      <div>
+        <div class="req-head">
+          <span class="tag-req">쓰임새 · 정산</span>
+          <span id="req-idx" class="num">1 / 4</span>
+        </div>
+        <div class="req-title-row">
+          <span id="req-name">현금 협찬</span>
+          <span id="req-val" class="num">300만원</span>
+        </div>
+        <div id="req-kind" class="num"></div>
+      </div>
+      <ul id="req-basis"></ul>
+      <div id="req-range" class="req-foot"></div>
+    </aside>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var rightWeights = D30.DATA.weights.filter(function (w) { return w.side === "right"; });
+var keptSel = PH.kept("sel", "c1");
+var validSel = false;
+for (var vi = 0; vi < rightWeights.length; vi++) {
+  if (rightWeights[vi].id === keptSel) { validSel = true; break; }
+}
+var S = { sel: validSel ? keptSel : "c1" };
+
+function buildCards() {
+  var grid = document.getElementById("req-grid");
+  grid.innerHTML = "";
+  for (var i = 0; i < rightWeights.length; i++) {
+    var w = rightWeights[i];
+    var man = D30.calcWeight(w, w.initVal);
+    var qty = w.id === "c1" ? "무대 음향·조명 분담" : (w.editable ? (D30.fmtNum(w.initVal) + w.unit + " 요청") : "등신대·배너 2조 실비");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "rc-" + w.id;
+    btn.className = "rcard";
+    btn.setAttribute("data-id", w.id);
+    btn.innerHTML =
+      '<div class="rcard-top"><span class="rcard-name">' + w.name + '</span><span class="eyelet" aria-hidden="true"></span></div>' +
+      '<div class="rcard-qty num">' + qty + '</div>' +
+      '<div class="rcard-bot"><span class="rcard-val num">' + D30.fmtNum(man) + '만원</span><span class="rcard-share num">비중 ' + w.share + '</span></div>';
+    grid.appendChild(btn);
+  }
+}
+
+function render() {
+  var idx = 0;
+  for (var i = 0; i < rightWeights.length; i++) {
+    var w = rightWeights[i];
+    var btn = document.getElementById("rc-" + w.id);
+    if (btn) { btn.classList.toggle("is-on", w.id === S.sel); }
+    if (w.id === S.sel) { idx = i; }
+  }
+  var cur = rightWeights[idx];
+  var man = D30.calcWeight(cur, cur.initVal);
+  document.getElementById("req-idx").textContent = (idx + 1) + " / " + rightWeights.length;
+  document.getElementById("req-name").textContent = cur.name;
+  document.getElementById("req-val").textContent = D30.fmtNum(man) + "만원";
+  document.getElementById("req-kind").textContent = cur.kind;
+
+  var ul = document.getElementById("req-basis");
+  ul.innerHTML = "";
+  var nums = ["①", "②", "③"];
+  for (var k = 0; k < cur.basis.length; k++) {
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="bno">' + nums[k] + '</span>' + cur.basis[k];
+    ul.appendChild(li);
+  }
+  document.getElementById("req-range").textContent = cur.rangeText;
+}
+
+document.getElementById("req-grid").addEventListener("click", function (e) {
+  var btn = e.target.closest && e.target.closest(".rcard");
+  if (!btn) { return; }
+  S.sel = btn.getAttribute("data-id");
+  PH.keep("sel", S.sel);
+  render();
+});
+
+D30.probe = function () {
+  var cur = D30.getWeightById(S.sel) || rightWeights[0];
+  var sum = 0;
+  for (var i = 0; i < rightWeights.length; i++) { sum += D30.calcWeight(rightWeights[i], rightWeights[i].initVal); }
+  return "sel=" + cur.id + ";val=" + D30.calcWeight(cur, cur.initVal) + ";sum=" + sum + ";cnt=" + rightWeights.length;
+};
+
+D30.zero = function () {
+  S.sel = "c1";
+  PH.keep("sel", null);
+  render();
+};
+
+buildCards();
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

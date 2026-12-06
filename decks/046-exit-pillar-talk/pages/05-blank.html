@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>예측</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../sim/bp.css">
+<style>
+  .pred-card {
+    position: absolute;
+    top: 130px;
+    width: 580px;
+    height: 270px;
+    padding: 26px 30px;
+    display: flex;
+    flex-direction: column;
+    border-top: 3px solid var(--bp-line-strong);
+    transition: border-color .2s ease;
+  }
+
+  #p1 { left: 40px; }
+  #p2 { left: 660px; }
+
+  .pred-card.is-locked {
+    border-top-color: var(--bp-accent);
+  }
+
+  .pred-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .lock-badge {
+    display: none;
+    align-items: center;
+    padding: 2px 10px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-accent);
+    border: 1px solid var(--bp-accent);
+    border-radius: 2px;
+  }
+
+  .pred-card.is-locked .lock-badge {
+    display: inline-flex;
+  }
+
+  .lock-badge svg {
+    margin-right: 6px;
+  }
+
+  .pred-title {
+    margin: 0 0 18px 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--bp-ink);
+  }
+
+  .pred-eq {
+    margin: 0 0 22px 0;
+    padding: 14px 18px;
+    background: rgba(15, 61, 110, .65);
+    border: 1px solid var(--bp-line);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--bp-good);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pred-eq .op {
+    color: var(--bp-accent);
+    padding: 0 6px;
+  }
+
+  .pred-def {
+    margin-top: auto;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--bp-ink);
+  }
+
+  .pred-def strong {
+    font-weight: 500;
+    color: var(--bp-muted);
+    margin-right: 8px;
+  }
+
+  #falsify {
+    position: absolute;
+    left: 40px;
+    top: 426px;
+    width: 1200px;
+    height: 72px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    border-left: 4px solid var(--bp-stuck);
+  }
+
+  #falsify .bp-tag {
+    margin-right: 16px;
+  }
+
+  #falsify p {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--bp-ink);
+  }
+
+  #cond {
+    position: absolute;
+    left: 40px;
+    top: 516px;
+    width: 1200px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--bp-ink);
+    border-bottom: 1px solid var(--bp-line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #cond .cond-k {
+    font-weight: 700;
+    color: var(--bp-accent);
+    margin-right: 12px;
+  }
+
+  #lock {
+    position: absolute;
+    left: 40px;
+    top: 586px;
+    min-width: 196px;
+    height: 48px;
+  }
+
+  #lock.is-locked {
+    background: var(--bp-accent);
+    color: var(--bp-deep);
+    border-color: var(--bp-accent);
+    cursor: default;
+  }
+
+  #stamp {
+    position: absolute;
+    left: 280px;
+    top: 576px;
+    display: none;
+    align-items: center;
+    padding: 8px 22px;
+    border: 2px solid var(--bp-accent);
+    outline: 1px solid rgba(255, 210, 74, .55);
+    outline-offset: 4px;
+    background: rgba(11, 47, 87, .92);
+    color: var(--bp-accent);
+    transform: rotate(-3deg) scale(1);
+    opacity: 1;
+  }
+
+  #stamp.is-on {
+    display: inline-flex;
+    animation: stampSlam .25s cubic-bezier(.2, .85, .25, 1) both;
+  }
+
+  @keyframes stampSlam {
+    from {
+      opacity: 0;
+      transform: rotate(-6deg) scale(1.4);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-3deg) scale(1);
+    }
+  }
+
+  .stamp-main {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+  }
+
+  .stamp-sub {
+    margin-left: 14px;
+    padding-left: 14px;
+    border-left: 1px solid rgba(255, 210, 74, .55);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--bp-ink);
+  }
+
+  .bp-foot {
+    width: 820px;
+  }
+
+  #unlock {
+    position: absolute;
+    left: 882px;
+    top: 672px;
+    width: 106px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 18px;
+    font-weight: 500;
+    z-index: 5;
+  }
+</style>
+</head>
+<body>
+<div class="bp-frame">
+  <header class="bp-head">
+    <div class="bp-sec">C3-4 · 피난과 군중</div>
+    <nav class="bp-chips" aria-label="발표 단계">
+      <button type="button" class="bp-chip" data-goto="2">통념</button>
+      <button type="button" class="bp-chip" data-goto="3">가설</button>
+      <button type="button" class="bp-chip" data-goto="4">방법</button>
+      <button type="button" class="bp-chip is-on" data-goto="5" aria-current="page">예측</button>
+      <button type="button" class="bp-chip" data-goto="6">실험</button>
+      <button type="button" class="bp-chip" data-goto="7">결과</button>
+      <button type="button" class="bp-chip" data-goto="8">한계</button>
+      <button type="button" class="bp-chip" data-goto="9">질의</button>
+    </nav>
+  </header>
+
+  <h1 class="bp-h1">예측: 가설이 맞다면 문 앞의 막힘이 줄어야 한다</h1>
+
+  <section id="p1" class="bp-panel pred-card">
+    <div class="pred-top">
+      <span class="bp-tag is-accent">P1</span>
+      <span class="lock-badge">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="7" width="10" height="7" rx="1" fill="none" stroke="#ffd24a" stroke-width="1.6"/>
+          <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="#ffd24a" stroke-width="1.6"/>
+        </svg>
+        잠금
+      </span>
+    </div>
+    <h2 class="pred-title">탈출 완료 시간</h2>
+    <div class="pred-eq">기둥 있음 <span class="op">&lt;</span> 기둥 없음</div>
+    <p class="pred-def"><strong>재는 법</strong>마지막 사람이 문 선을 지난 시각</p>
+  </section>
+
+  <section id="p2" class="bp-panel pred-card">
+    <div class="pred-top">
+      <span class="bp-tag is-accent">P2</span>
+      <span class="lock-badge">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="7" width="10" height="7" rx="1" fill="none" stroke="#ffd24a" stroke-width="1.6"/>
+          <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="#ffd24a" stroke-width="1.6"/>
+        </svg>
+        잠금
+      </span>
+    </div>
+    <h2 class="pred-title">1초 넘는 막힘의 횟수</h2>
+    <div class="pred-eq">기둥 있음 <span class="op">&lt;</span> 기둥 없음</div>
+    <p class="pred-def"><strong>재는 법</strong>잇따라 나간 두 사람 사이가 1.0 s 이상 벌어진 횟수</p>
+  </section>
+
+  <div id="falsify" class="bp-panel">
+    <span class="bp-tag is-stuck">반증 기준</span>
+    <p>둘 가운데 하나라도 반대로 나오면, 이 조건에서 가설은 틀린 것입니다.</p>
+  </div>
+
+  <div id="cond">
+    <span class="cond-k">조건</span>
+    <span id="condText">300명 · 문 1.0 m · 기둥 Ø1.0 m 를 문에서 1.25 m · 같은 씨앗, 같은 처음 자리</span>
+  </div>
+
+  <button type="button" id="lock" class="bp-btn is-primary">예측 잠그기</button>
+
+  <div id="stamp" aria-live="polite">
+    <span class="stamp-main">잠금 · 실행 전</span>
+    <span class="stamp-sub" data-deco="1">PRE-RUN LOCK</span>
+  </div>
+
+  <div class="bp-foot">다음 장에서 같은 300명을 두 방에 넣고 이 예측을 그대로 판정합니다</div>
+  <button type="button" id="unlock" class="bp-btn is-subtle">처음으로</button>
+  <div class="bp-tblock">
+    <span>도면 046-05</span>
+    <span>단위 m</span>
+    <span>5 / 9</span>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../sim/audit.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { locked: PH.kept('lock', 0) === 1 };
+
+function render() {
+  var locked = !!S.locked;
+  var p1 = document.getElementById('p1');
+  var p2 = document.getElementById('p2');
+  var lockBtn = document.getElementById('lock');
+  var stamp = document.getElementById('stamp');
+
+  p1.classList.toggle('is-locked', locked);
+  p2.classList.toggle('is-locked', locked);
+
+  lockBtn.textContent = locked ? '잠겼습니다' : '예측 잠그기';
+  lockBtn.classList.toggle('is-locked', locked);
+  lockBtn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+
+  stamp.classList.toggle('is-on', locked);
+}
+
+document.getElementById('lock').addEventListener('click', function () {
+  if (S.locked) { return; }
+  S.locked = true;
+  PH.keep('lock', 1);
+  render();
+});
+
+document.getElementById('unlock').addEventListener('click', function () {
+  S.locked = false;
+  PH.keep('lock', null);
+  render();
+});
+
+render();
+PH.onShow(function () {
+  render();
+});
+</script>
+</body>
+</html>

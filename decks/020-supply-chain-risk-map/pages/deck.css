@@ -1,0 +1,336 @@
+/* Deck 020 — D19 지형도·공급망 위험 보고 공통 스타일 */
+/* --ph-* 변수는 테마 파일의 것을 건드리지 않고, 덱 전용 --m-* 토큰만 정의한다. */
+:root {
+  --m-bg: #F3F1EB;
+  --m-surface: #FBFAF7;
+  --m-surface2: #ECE9E0;
+  --m-water: #DDE8EE;
+  --m-mid: #E6ECE2;
+  --m-east: #EAE7DF;
+  --m-contour: #C9C5B9;
+  --m-line: #B8B4A7;
+  --m-line-soft: #D2CFC5;
+  --m-ink: #1B2329;
+  --m-ink2: #47525A;
+  --m-muted: #5A656E;
+  --m-route: #1E5C78;
+  --m-route-soft: #E1EFF5;
+  --m-alert: #B42318;
+  --m-alert-ink: #991B1B;
+  --m-alert-soft: #FCEAE8;
+  --m-warn: #9A4D08;
+  --m-warn-soft: #FDF2E4;
+  --m-safe: #1B6B44;
+  --m-safe-ink: #145334;
+  --m-safe-soft: #E3F3EA;
+  --m-faint: #8B9298;
+  --m-font: "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+html, body {
+  width: 1280px;
+  height: 720px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--m-bg);
+  color: var(--m-ink);
+  font-family: var(--m-font);
+  font-size: 18px;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+table { font: inherit; color: inherit; border-collapse: collapse; }
+button { font: inherit; color: inherit; }
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* 도엽 외곽 프레임 (1280 x 720 안쪽 16px) */
+.sheet {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  padding: 22px 36px 22px;
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  border: 1px solid var(--m-line);
+  pointer-events: none;
+}
+
+/* 상단 머리 띠 (y 22..108) */
+.hdr {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 82px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--m-line);
+}
+.hdr-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.map-eyebrow {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--m-ink2);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+.hdr h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--m-ink);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 본문 무대 (y 116..668 = 552px) */
+.stage {
+  position: relative;
+  margin-top: 12px;
+  height: 552px;
+}
+
+/* 바닥 띠 (y 676..698) */
+.ftr {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  bottom: 20px;
+  height: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.map-footnote {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--m-ink2);
+  line-height: 1.2;
+}
+
+/* 공통 패널·카드 */
+.panel {
+  background: var(--m-surface);
+  border: 1px solid var(--m-line);
+  border-radius: 4px;
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--m-line-soft);
+  background: var(--m-surface2);
+}
+.panel-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--m-ink);
+  line-height: 1.25;
+}
+
+/* 공통 단추 (명도 대비 >= 5.2:1, opacity 흐림 금지) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--m-line);
+  border-radius: 4px;
+  background: var(--m-surface);
+  color: var(--m-ink);
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.btn:hover { background: var(--m-surface2); border-color: var(--m-ink2); }
+.btn.is-on {
+  background: var(--m-route);
+  border-color: var(--m-route);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.btn.is-alert {
+  background: var(--m-alert);
+  border-color: var(--m-alert);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.btn.is-safe {
+  background: var(--m-safe);
+  border-color: var(--m-safe);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.btn:disabled {
+  background: var(--m-surface2);
+  border-color: var(--m-line-soft);
+  color: var(--m-muted);
+  cursor: not-allowed;
+}
+
+/* 배지 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 3px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.badge-route { background: var(--m-route-soft); color: var(--m-route); border: 1px solid #B5D2DF; }
+.badge-alert { background: var(--m-alert-soft); color: var(--m-alert-ink); border: 1px solid #EABCB8; }
+.badge-warn  { background: var(--m-warn-soft); color: var(--m-warn); border: 1px solid #E5C7A3; }
+.badge-safe  { background: var(--m-safe-soft); color: var(--m-safe-ink); border: 1px solid #A8D6BE; }
+.badge-muted { background: var(--m-surface2); color: var(--m-muted); border: 1px solid var(--m-line-soft); }
+
+/* 정지 지형도 SVG & 길·거점 공통 */
+.map-frame {
+  position: relative;
+  background: var(--m-bg);
+  border: 1px solid var(--m-line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.grid-tick {
+  font-size: 13px;
+  font-weight: 500;
+  fill: var(--m-ink2);
+  font-variant-numeric: tabular-nums;
+}
+.axis-tick {
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--m-ink2);
+  font-variant-numeric: tabular-nums;
+}
+.edge {
+  fill: none;
+  stroke: #9AA7AE;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  transition: stroke 160ms ease, stroke-width 160ms ease;
+}
+.edge.is-dim {
+  stroke: #D0CDC2;
+  stroke-width: 1.1;
+}
+.edge.is-on {
+  stroke: var(--m-route);
+  stroke-width: 2.8;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: drawEdge 420ms cubic-bezier(.2, .7, .2, 1) backwards;
+}
+.edge.is-broken {
+  stroke: var(--m-alert);
+  stroke-width: 3.1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: drawEdge 380ms cubic-bezier(.2, .7, .2, 1) backwards;
+}
+.edge.is-bypass {
+  stroke: var(--m-safe);
+  stroke-width: 2.8;
+  stroke-dasharray: 7 4;
+}
+.edge.w2 { animation-delay: 200ms; }
+.edge.w3 { animation-delay: 400ms; }
+.edge.w4 { animation-delay: 580ms; }
+
+@keyframes drawEdge {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.mnode { cursor: pointer; }
+.mnode-shape {
+  fill: var(--m-surface);
+  stroke: var(--m-route);
+  stroke-width: 2.2;
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+.mnode-lbl {
+  font-size: 18px;
+  font-weight: 500;
+  fill: var(--m-ink);
+  letter-spacing: -0.04em;
+  text-anchor: middle;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(243, 241, 235, 0.92);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.mnode.is-dim .mnode-shape { fill: var(--m-surface2); stroke: #9DA4A9; stroke-width: 1.5; }
+.mnode.is-dim .mnode-lbl { fill: var(--m-muted); font-weight: 400; }
+.mnode.is-on .mnode-shape { fill: var(--m-route); stroke: #123D52; stroke-width: 2.6; }
+.mnode.is-on .mnode-lbl { fill: var(--m-route); font-weight: 700; }
+.mnode.is-off .mnode-shape { fill: var(--m-alert); stroke: #7A140D; stroke-width: 3; }
+.mnode.is-off .mnode-lbl { fill: var(--m-alert); font-weight: 700; }
+.mnode.is-hit .mnode-shape { fill: var(--m-alert-soft); stroke: var(--m-alert); stroke-width: 2.6; }
+.mnode.is-hit .mnode-lbl { fill: var(--m-alert-ink); font-weight: 700; }
+.mnode.is-safe .mnode-shape { fill: var(--m-safe-soft); stroke: var(--m-safe); stroke-width: 2.8; }
+.mnode.is-safe .mnode-lbl { fill: var(--m-safe-ink); font-weight: 700; }
+.mnode-inner { stroke: var(--m-route); transition: stroke 160ms ease; }
+.mnode.is-dim .mnode-inner { stroke: #9DA4A9; }
+.mnode.is-on .mnode-inner { stroke: #FFFFFF; }
+.mnode.is-off .mnode-inner { display: none; }
+.mnode.is-hit .mnode-inner { stroke: var(--m-alert); }
+.mnode.is-safe .mnode-inner { stroke: var(--m-safe); }
+.mnode-x { display: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }
+.mnode.is-off .mnode-x { display: block; }
+.mnode-ring { display: none; fill: none; stroke: var(--m-safe); stroke-width: 2.2; pointer-events: none; }
+.mnode.has-shield .mnode-ring { display: block; }
+.mnode-hit-area { fill: transparent; }
+
+/* 표 공통 */
+.tbl {
+  width: 100%;
+  font-size: 18px;
+}
+.tbl th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--m-ink2);
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--m-line);
+  background: var(--m-surface2);
+  white-space: nowrap;
+}
+.tbl td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--m-line-soft);
+  white-space: nowrap;
+}
+.tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl tr.is-row-on td { background: var(--m-route-soft); font-weight: 700; }
+.tbl tr.is-row-alert td { background: var(--m-alert-soft); font-weight: 700; }
+.tbl tr.is-row-safe td { background: var(--m-safe-soft); }
+.tbl tr.is-row-dim td { color: var(--m-muted); }
+
+/* 툴팁 글자 크기 보정 */
+.ph-hint { font-size: 18px !important; line-height: 1.35 !important; }

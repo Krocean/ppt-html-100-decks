@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>축제 사흘: 13,500명과 도보 4분 약도</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .grid-s2 {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 24px;
+    height: 594px;
+  }
+  .col-left {
+    width: 540px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .col-right {
+    width: 644px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .btn-row-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .btn-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .day-btn, .spot-btn {
+    height: 44px;
+    padding: 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .day-btn.is-on {
+    background: var(--p-fest);
+    color: var(--p-paper);
+    border-color: #133B2E;
+    box-shadow: 3px 3px 0 #133B2E;
+  }
+  .spot-btn.is-on {
+    background: var(--p-req);
+    color: var(--p-paper);
+    border-color: #7A2811;
+    box-shadow: 3px 3px 0 #7A2811;
+  }
+
+  #day-summary {
+    height: 172px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sum-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #day-count {
+    font-family: var(--p-serif);
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--p-fest);
+    line-height: 1.1;
+  }
+  #day-date {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink2);
+  }
+  #day-event {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  #day-peak {
+    font-size: 18px;
+    color: var(--p-ink2);
+  }
+
+  #day-bars {
+    height: 214px;
+    padding: 16px 22px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .bars-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  .bars-plot {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    align-items: end;
+    height: 146px;
+    padding-top: 8px;
+  }
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    cursor: pointer;
+  }
+  .bar-num {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink);
+    margin-bottom: 4px;
+  }
+  .bar-stick {
+    width: 78px;
+    background: var(--p-fest);
+    border: 2px solid var(--p-line-dark);
+    border-radius: 3px 3px 0 0;
+    transition: background-color 180ms ease, transform 200ms cubic-bezier(0, 0, 0.32, 1);
+  }
+  .bar-col.is-dim .bar-stick {
+    background: var(--p-kraft);
+    border-color: var(--p-line);
+  }
+  .bar-col.is-hi .bar-stick {
+    background: var(--p-req);
+    transform: translateY(-3px);
+  }
+  .bar-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--p-ink2);
+    margin-top: 6px;
+  }
+
+  .mix-card {
+    height: 128px;
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .mix-bar {
+    display: flex;
+    height: 26px;
+    border: 2px solid var(--p-line-dark);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .mix-seg-1 { width: 68%; background: var(--p-fest); }
+  .mix-seg-2 { width: 22%; background: var(--p-tape); }
+  .mix-seg-3 { width: 10%; background: var(--p-req); }
+  .mix-leg {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--p-ink);
+  }
+  .dot-sw {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    border: 1px solid var(--p-line-dark);
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .map-box {
+    height: 378px;
+    padding: 0;
+    overflow: hidden;
+  }
+  #campus-map {
+    display: block;
+    width: 640px;
+    height: 374px;
+  }
+  .map-route {
+    fill: none;
+    stroke: #A89A82;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 6;
+    transition: stroke 180ms ease;
+  }
+  .map-route.is-on {
+    stroke: #B54223;
+    stroke-width: 5;
+    stroke-dasharray: 10 6;
+  }
+  .map-pin { cursor: pointer; }
+
+  #spot-detail {
+    height: 148px;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .spot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #sp-name {
+    font-family: var(--p-serif);
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--p-ink);
+  }
+  #sp-metrics {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--p-req-ink);
+  }
+  #sp-note {
+    font-size: 18px;
+    color: var(--p-ink);
+    line-height: 1.48;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="hdr">
+    <div>
+      <span class="eyebrow" data-deco-small>2 / 6 · 축제 사흘과 상권 약도</span>
+      <h1 class="page-title">사흘간 13,500명이 모이고, 주무대에서 정문점까지 걸어서 4분입니다</h1>
+    </div>
+  </header>
+
+  <main class="grid-s2">
+    <section class="col-left">
+      <div class="btn-row-4" id="day-btns">
+        <button type="button" id="day-all" class="pbtn day-btn" data-day="all">전체 사흘</button>
+        <button type="button" id="day-d1" class="pbtn day-btn" data-day="d1">5/19 수</button>
+        <button type="button" id="day-d2" class="pbtn day-btn" data-day="d2">5/20 목</button>
+        <button type="button" id="day-d3" class="pbtn day-btn" data-day="d3">5/21 금</button>
+      </div>
+
+      <div id="day-summary" class="paper-card">
+        <div class="tape" style="left:24px;top:-9px;width:82px;transform:rotate(-2deg);"></div>
+        <div class="sum-top">
+          <span id="day-count" class="num">13,500명</span>
+          <span id="day-date" class="num">5.19(수)~21(금)</span>
+        </div>
+        <div id="day-event">제42회 대동제 전체 사흘</div>
+        <div id="day-peak" class="num">피크 18:00~23:00 · 매일 21:30~22:30 정문 귀가 집중</div>
+      </div>
+
+      <div id="day-bars" class="paper-card">
+        <div class="bars-title">날짜별 예상 방문객 (전년 12,100명 대비 +11.6%)</div>
+        <div class="bars-plot">
+          <div class="bar-col" data-bar="d1">
+            <span class="bar-num num">3,800명</span>
+            <div class="bar-stick" style="height:64px;"></div>
+            <span class="bar-lbl">5/19 수</span>
+          </div>
+          <div class="bar-col" data-bar="d2">
+            <span class="bar-num num">5,200명</span>
+            <div class="bar-stick" style="height:88px;"></div>
+            <span class="bar-lbl">5/20 목</span>
+          </div>
+          <div class="bar-col" data-bar="d3">
+            <span class="bar-num num">4,500명</span>
+            <div class="bar-stick" style="height:76px;"></div>
+            <span class="bar-lbl">5/21 금</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kraft-card mix-card">
+        <div class="bars-title">예상 방문객 구성 (13,500명 기준)</div>
+        <div class="mix-bar">
+          <div class="mix-seg-1"></div>
+          <div class="mix-seg-2"></div>
+          <div class="mix-seg-3"></div>
+        </div>
+        <div class="mix-leg num">
+          <span><i class="dot-sw" style="background:#1F5B48;"></i>재학생 68%</span>
+          <span><i class="dot-sw" style="background:#E9C46A;"></i>외부 지인 22%</span>
+          <span><i class="dot-sw" style="background:#B54223;"></i>주민 10%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="col-right">
+      <div class="btn-row-3" id="spot-btns">
+        <button type="button" id="spot-stage" class="pbtn spot-btn" data-spot="stage">주무대 · 4분</button>
+        <button type="button" id="spot-booth" class="pbtn spot-btn" data-spot="booth">시식 부스 · 3분</button>
+        <button type="button" id="spot-dorm" class="pbtn spot-btn" data-spot="dorm">기숙사 · 6분</button>
+      </div>
+
+      <div class="paper-card map-box">
+        <svg id="campus-map" viewBox="0 0 644 376" role="img" aria-label="솔마루대학교와 버들집 치킨 솔마루정문점 약도">
+          <rect x="0" y="0" width="644" height="376" fill="#F5EFE2"/>
+          <!-- 캠퍼스 오려 붙인 초록 종이 -->
+          <polygon points="22,22 374,26 378,348 18,344" fill="#E7F2EC" stroke="#2B241E" stroke-width="2"/>
+          <!-- 정문 앞 도로 크라프트 띠 -->
+          <polygon points="384,12 440,12 444,364 388,364" fill="#E5D4B7" stroke="#BFB097" stroke-width="1.5"/>
+          <!-- 정문 앞 상권 백상지 -->
+          <polygon points="452,24 624,20 626,348 454,344" fill="#FFFDF8" stroke="#2B241E" stroke-width="2"/>
+
+          <!-- 구역 이름 -->
+          <text x="42" y="54" font-size="18" font-weight="700" fill="#1F5B48">솔마루대 캠퍼스</text>
+
+          <!-- 세 도보 경로 -->
+          <path id="rt-stage" class="map-route" d="M 146 122 L 266 122 L 352 208 L 414 208 L 538 250"/>
+          <path id="rt-booth" class="map-route" d="M 272 208 L 414 208 L 538 250"/>
+          <path id="rt-dorm" class="map-route" d="M 134 286 L 340 286 L 414 222 L 538 250"/>
+
+          <!-- 정문 표지 (경로 위층에 배치해 선이 글자를 가리지 않음) -->
+          <g id="map-gate">
+            <rect x="386" y="192" width="56" height="32" rx="4" fill="#FFFDF8" stroke="#2B241E" stroke-width="2"/>
+            <text x="414" y="214" text-anchor="middle" font-size="18" font-weight="700" fill="#1F1B18">정문</text>
+          </g>
+
+          <!-- 출발 핀 3개 -->
+          <g class="map-pin" data-spot="stage">
+            <circle id="pin-stage" cx="146" cy="122" r="14" fill="#1F5B48" stroke="#2B241E" stroke-width="2.5"/>
+            <text x="146" y="96" text-anchor="middle" font-size="18" font-weight="700" fill="#1F1B18">중앙광장 주무대</text>
+          </g>
+          <g class="map-pin" data-spot="booth">
+            <circle id="pin-booth" cx="272" cy="208" r="14" fill="#1F5B48" stroke="#2B241E" stroke-width="2.5"/>
+            <text x="272" y="182" text-anchor="middle" font-size="18" font-weight="700" fill="#1F1B18">시식 부스</text>
+          </g>
+          <g class="map-pin" data-spot="dorm">
+            <circle id="pin-dorm" cx="134" cy="286" r="14" fill="#1F5B48" stroke="#2B241E" stroke-width="2.5"/>
+            <text x="134" y="324" text-anchor="middle" font-size="18" font-weight="700" fill="#1F1B18">느티나무 기숙사</text>
+          </g>
+
+          <!-- 도착 핀: 버들집 치킨 솔마루정문점 -->
+          <g>
+            <rect x="466" y="218" width="144" height="106" rx="4" fill="#FBECE6" stroke="#B54223" stroke-width="2"/>
+            <circle cx="538" cy="248" r="14" fill="#B54223" stroke="#2B241E" stroke-width="2.5"/>
+            <circle cx="538" cy="248" r="5" fill="#FFFDF8"/>
+            <text x="538" y="286" text-anchor="middle" font-size="18" font-weight="700" fill="#993318">버들집 치킨</text>
+            <text x="538" y="310" text-anchor="middle" font-size="18" font-weight="700" fill="#1F1B18">솔마루정문점</text>
+          </g>
+
+          <!-- 우상단 경로 수치 말풍선 (핀과 겹치지 않는 고정 안전 구역) -->
+          <g id="map-callout">
+            <rect x="464" y="42" width="148" height="72" rx="4" fill="#E9C46A" stroke="#2B241E" stroke-width="2"/>
+            <text id="mc-time" x="538" y="72" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1B18">도보 4분</text>
+            <text id="mc-dist" x="538" y="100" text-anchor="middle" font-size="18" font-weight="700" fill="#4E453D">320m · 유입 62%</text>
+          </g>
+
+          <!-- 축척 (장식 14px) -->
+          <g data-deco-small>
+            <line x1="34" y1="360" x2="114" y2="360" stroke="#4E453D" stroke-width="2"/>
+            <line x1="34" y1="355" x2="34" y2="365" stroke="#4E453D" stroke-width="2"/>
+            <line x1="114" y1="355" x2="114" y2="365" stroke="#4E453D" stroke-width="2"/>
+            <text x="122" y="365" font-size="14" font-weight="700" fill="#4E453D">100m</text>
+          </g>
+        </svg>
+      </div>
+
+      <div id="spot-detail" class="paper-card">
+        <div class="spot-top">
+          <span id="sp-name">중앙광장 주무대</span>
+          <span id="sp-metrics" class="num">320m · 걸어서 4분 · 유입 62%</span>
+        </div>
+        <p id="sp-note">공연 종료 뒤 정문 직진 동선으로, 솔마루정문점 바로 앞을 지납니다.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var kDay = PH.kept("day", "all");
+var kSpot = PH.kept("spot", "stage");
+var S = {
+  day: D30.DATA.days[kDay] ? kDay : "all",
+  spot: D30.DATA.spots[kSpot] ? kSpot : "stage"
+};
+
+function render() {
+  var d = D30.DATA.days[S.day] || D30.DATA.days.all;
+  var sp = D30.DATA.spots[S.spot] || D30.DATA.spots.stage;
+
+  var dKeys = ["all", "d1", "d2", "d3"];
+  for (var i = 0; i < dKeys.length; i++) {
+    var db = document.getElementById("day-" + dKeys[i]);
+    if (db) { db.classList.toggle("is-on", dKeys[i] === S.day); }
+  }
+
+  document.getElementById("day-count").textContent = D30.fmtNum(d.visitors) + "명";
+  document.getElementById("day-date").textContent = d.date;
+  document.getElementById("day-event").textContent = d.event;
+  document.getElementById("day-peak").textContent = "피크 " + d.peak + " · " + d.exit;
+
+  var bars = document.querySelectorAll(".bar-col");
+  for (var b = 0; b < bars.length; b++) {
+    var bk = bars[b].getAttribute("data-bar");
+    bars[b].classList.remove("is-dim", "is-hi");
+    if (S.day !== "all") {
+      if (bk === S.day) { bars[b].classList.add("is-hi"); }
+      else { bars[b].classList.add("is-dim"); }
+    }
+  }
+
+  var sKeys = ["stage", "booth", "dorm"];
+  for (var j = 0; j < sKeys.length; j++) {
+    var sk = sKeys[j];
+    var sb = document.getElementById("spot-" + sk);
+    if (sb) { sb.classList.toggle("is-on", sk === S.spot); }
+    var rt = document.getElementById("rt-" + sk);
+    if (rt) { rt.classList.toggle("is-on", sk === S.spot); }
+    var pin = document.getElementById("pin-" + sk);
+    if (pin) { pin.setAttribute("fill", sk === S.spot ? "#B54223" : "#1F5B48"); }
+  }
+
+  document.getElementById("mc-time").textContent = "도보 " + sp.minutes + "분";
+  document.getElementById("mc-dist").textContent = sp.dist + " · 유입 " + sp.share;
+  document.getElementById("sp-name").textContent = sp.name;
+  document.getElementById("sp-metrics").textContent = sp.dist + " · 걸어서 " + sp.minutes + "분 · 유입 " + sp.share;
+  document.getElementById("sp-note").textContent = sp.note;
+}
+
+document.getElementById("day-btns").addEventListener("click", function (e) {
+  var btn = e.target.closest && e.target.closest(".day-btn");
+  if (!btn) { return; }
+  var dk = btn.getAttribute("data-day");
+  if (!D30.DATA.days[dk]) { return; }
+  S.day = dk;
+  PH.keep("day", S.day);
+  render();
+});
+
+document.getElementById("day-bars").addEventListener("click", function (e) {
+  var col = e.target.closest && e.target.closest(".bar-col");
+  if (!col) { return; }
+  var dk = col.getAttribute("data-bar");
+  if (!D30.DATA.days[dk]) { return; }
+  S.day = (S.day === dk) ? "all" : dk;
+  PH.keep("day", S.day);
+  render();
+});
+
+document.getElementById("spot-btns").addEventListener("click", function (e) {
+  var btn = e.target.closest && e.target.closest(".spot-btn");
+  if (!btn) { return; }
+  var sk = btn.getAttribute("data-spot");
+  if (!D30.DATA.spots[sk]) { return; }
+  S.spot = sk;
+  PH.keep("spot", S.spot);
+  render();
+});
+
+document.getElementById("campus-map").addEventListener("click", function (e) {
+  var pin = e.target.closest && e.target.closest(".map-pin");
+  if (!pin) { return; }
+  var sk = pin.getAttribute("data-spot");
+  if (!D30.DATA.spots[sk]) { return; }
+  S.spot = sk;
+  PH.keep("spot", S.spot);
+  render();
+});
+
+D30.probe = function () {
+  var d = D30.DATA.days[S.day];
+  var sp = D30.DATA.spots[S.spot];
+  return "day=" + S.day + ";visitors=" + d.visitors + ";spot=" + S.spot + ";min=" + sp.minutes;
+};
+
+D30.zero = function () {
+  S.day = "all";
+  S.spot = "stage";
+  PH.keep("day", null);
+  PH.keep("spot", null);
+  render();
+};
+
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

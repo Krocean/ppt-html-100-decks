@@ -1,0 +1,278 @@
+/* 덱 085 공통 스타일 — D04 금융 문서 (결산서·회계장부)
+   미색·녹색 배제: 순백 결산서 용지 + 감청(#0F2342) + 회계 적색(#B42318) + 1px 가로 괘선 + 3px 이중 합계선 */
+
+:root {
+  --d-bg: #FFFFFF;
+  --d-band: #F4F6F9;
+  --d-th: #E6ECF4;
+  --d-navy: #0F2342;
+  --d-navy-hover: #1B365D;
+  --d-ink: #0F172A;
+  --d-ink2: #475569;
+  --d-muted: #5B677A;
+  --d-red: #B42318;
+  --d-red-ink: #991B1B;
+  --d-red-soft: #FEF2F2;
+  --d-blue: #1D4ED8;
+  --d-blue-ink: #1E40AF;
+  --d-blue-soft: #EFF6FF;
+  --d-amber: #92400E;
+  --d-amber-soft: #FFFBEB;
+  --d-line: #CBD5E1;
+  --d-line-strong: #94A3B8;
+  --d-dis-bg: #E2E8F0;
+}
+
+html, body {
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  background: var(--d-bg);
+  color: var(--d-ink);
+  font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 18px;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+table { font: inherit; color: inherit; border-collapse: collapse; width: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--d-navy); outline-offset: 2px; }
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  white-space: nowrap;
+}
+.neg { color: var(--d-red); }
+.pos { color: var(--d-blue); }
+.c-amber { color: var(--d-amber); }
+.is-meta { font-size: 14px; line-height: 1.35; color: var(--d-ink2); }
+
+/* ---------- 공통 1280x720 결산서 틀 ---------- */
+.sheet {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  background: var(--d-bg);
+  overflow: hidden;
+}
+
+.masthead {
+  position: absolute;
+  left: 0; top: 0; width: 1280px; height: 44px;
+  background: var(--d-band);
+  border-top: 4px solid var(--d-navy);
+  border-bottom: 1px solid var(--d-line);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mast-left { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.mast-right { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+
+.hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--d-navy);
+  border-radius: 2px;
+  background: var(--d-bg);
+  color: var(--d-navy);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease;
+}
+.hdr-btn:hover { background: var(--d-navy); color: #FFFFFF; }
+.hdr-btn.has-flag {
+  border-color: var(--d-red);
+  background: var(--d-red-soft);
+  color: var(--d-red-ink);
+  font-weight: 700;
+}
+.hdr-btn.has-flag:hover { background: var(--d-red); color: #FFFFFF; }
+
+.titlebar {
+  position: absolute;
+  left: 40px; top: 52px; width: 1200px; height: 48px;
+  border-bottom: 2px solid var(--d-navy);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.titlebar h1 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+  color: var(--d-navy);
+  white-space: nowrap;
+}
+
+.body {
+  position: absolute;
+  left: 40px; top: 112px; width: 1200px; height: 562px;
+}
+
+.footbar {
+  position: absolute;
+  left: 40px; top: 682px; width: 1200px; height: 32px;
+  border-top: 1px solid var(--d-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ---------- D04 결산 표 (GOV.UK + DART 조판) ---------- */
+.ledger { table-layout: fixed; }
+.ledger thead th {
+  background: var(--d-th);
+  color: var(--d-navy);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: left;
+  padding: 7px 10px;
+  border-top: 2px solid var(--d-navy);
+  border-bottom: 1px solid var(--d-navy);
+  white-space: nowrap;
+}
+.ledger thead th.num { text-align: right; }
+.ledger tbody td {
+  font-size: 18px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--d-line);
+  vertical-align: middle;
+}
+.ledger tbody tr.is-click { cursor: pointer; transition: background-color .15s ease; }
+.ledger tbody tr.is-click:hover td { background: var(--d-band); }
+.ledger tbody tr.is-sel td { background: var(--d-blue-soft); color: var(--d-navy); font-weight: 700; }
+.ledger tbody tr.is-sel td.neg { color: var(--d-red-ink); }
+.ledger tbody tr.is-sub td {
+  border-top: 1.5px solid var(--d-navy);
+  border-bottom: 1.5px solid var(--d-navy);
+  background: var(--d-band);
+  font-weight: 700;
+}
+.ledger tbody tr.is-total td,
+.ledger tfoot td {
+  font-size: 18px;
+  font-weight: 700;
+  padding: 8px 10px;
+  color: var(--d-navy);
+  background: var(--d-band);
+  border-top: 2px solid var(--d-navy);
+  border-bottom: 4px double var(--d-navy);
+}
+.ledger tfoot td.neg,
+.ledger tbody tr.is-total td.neg { color: var(--d-red-ink); }
+
+/* ---------- 단추 · 칩 · 깃발 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 2px;
+  border: 1px solid var(--d-navy);
+  background: var(--d-bg);
+  color: var(--d-navy);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.btn:hover { background: var(--d-band); }
+.btn-primary { background: var(--d-navy); color: #FFFFFF; border-color: var(--d-navy); font-weight: 700; }
+.btn-primary:hover { background: var(--d-navy-hover); border-color: var(--d-navy-hover); }
+.btn-danger { border-color: var(--d-red); color: var(--d-red-ink); background: var(--d-bg); }
+.btn-danger:hover { background: var(--d-red-soft); }
+.btn-danger.is-armed { background: var(--d-red); color: #FFFFFF; font-weight: 700; }
+.btn:disabled {
+  background: var(--d-dis-bg);
+  border-color: var(--d-line);
+  color: var(--d-muted);
+  cursor: default;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 2px;
+  border: 1px solid var(--d-line-strong);
+  background: var(--d-bg);
+  color: var(--d-ink);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.chip:hover { background: var(--d-band); border-color: var(--d-navy); }
+.chip.is-on { background: var(--d-navy); border-color: var(--d-navy); color: #FFFFFF; font-weight: 700; }
+.chip.is-red { border-color: var(--d-red); color: var(--d-red-ink); }
+.chip.is-red.is-on { background: var(--d-red); border-color: var(--d-red); color: #FFFFFF; }
+.chip:disabled {
+  background: var(--d-dis-bg);
+  border-color: var(--d-line);
+  color: var(--d-muted);
+  cursor: default;
+}
+
+.flag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 14px;
+  border-radius: 2px;
+  border: 1.5px solid var(--d-navy);
+  background: var(--d-bg);
+  color: var(--d-navy);
+  font-size: 18px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.flag-btn:hover { background: var(--d-blue-soft); }
+.flag-btn.is-flagged {
+  border-color: var(--d-red);
+  background: var(--d-red-soft);
+  color: var(--d-red-ink);
+  font-weight: 700;
+}
+
+/* 상담가 패널 & 강조 상자 */
+.panel {
+  background: var(--d-band);
+  border: 1px solid var(--d-line);
+  border-top: 3px solid var(--d-navy);
+  padding: 14px 16px;
+}
+.ask-box {
+  background: var(--d-bg);
+  border: 1px solid var(--d-line);
+  border-left: 3px solid var(--d-red);
+  padding: 10px 12px;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--d-ink);
+}
+.zoom-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--d-line-strong);
+  background: var(--d-bg);
+  color: var(--d-ink2);
+}

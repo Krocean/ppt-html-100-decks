@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>근무표 짜기: 지난주 표에서 빈칸만</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .sched-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    flex: 1;
+  }
+
+  .sched-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sched-day {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-ink2);
+    background: var(--c-raised);
+    border-radius: 10px;
+    padding: 8px 0;
+  }
+
+  .slot-card {
+    flex: 1;
+    border-radius: 14px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+  }
+
+  .slot-card.is-empty-init {
+    border-style: dashed;
+    border-color: var(--c-line2);
+  }
+
+  .slot-card.is-gap {
+    background: var(--c-picked);
+    border: 2px dashed var(--c-accent);
+  }
+
+  .slot-card.is-filled {
+    background: var(--c-raised);
+    border: 1px solid var(--c-line2);
+  }
+
+  .slot-card.is-new {
+    background: var(--c-done);
+    border: 2px solid var(--c-teal);
+  }
+
+  .slot-shift {
+    font-size: 18px;
+    color: var(--c-ink3);
+    font-weight: 500;
+  }
+
+  .slot-card.is-gap .slot-shift { color: var(--c-accent-tx); }
+  .slot-card.is-new .slot-shift { color: var(--c-teal); }
+
+  .slot-who {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c-ink);
+  }
+
+  .slot-sub {
+    font-size: 18px;
+    color: var(--c-ink2);
+  }
+
+  .slot-card.is-gap .slot-sub { color: var(--c-accent-tx); font-weight: 700; }
+  .slot-card.is-new .slot-sub { color: var(--c-teal); font-weight: 700; }
+
+  .sched-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 18px;
+  }
+
+  .stage-head .stage-title {
+    white-space: nowrap;
+  }
+
+  .stage-actions button {
+    padding: 8px 12px;
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 01 · 근무표</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 01</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">다음 고민 (4장) →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“근무표 짜는 데 일요일 밤이 다 간다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">지난주 표를 끌어와 빈칸 3개만 채우면 끝납니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">작성 90분 → 8분</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stage-head">
+        <h2 id="s3-status" class="stage-title tnum">이번 주 근무표 · 빈칸 10개</h2>
+        <div class="stage-actions">
+          <button type="button" id="act-copy" class="btn-accent">지난주 표 끌어오기</button>
+          <button type="button" id="act-fill" class="btn-ghost" disabled>추천 인원 채우기</button>
+          <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+        </div>
+      </div>
+
+      <div id="sched-grid" class="sched-grid"></div>
+
+      <div class="sched-foot">
+        <span id="s3-foot-msg">‘지난주 표 끌어오기’를 누르면 기존 배정 7칸이 바로 채워집니다.</span>
+        <span id="s3-time" class="pill pill-accent tnum">예시 90분 → 8분</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var DAYS = ["월", "화", "수", "목", "금"];
+var BASE_SLOTS = [
+  { key: "d0s0", day: 0, shift: 0, base: "김도윤", rec: "" },
+  { key: "d0s1", day: 0, shift: 1, base: "이준호", rec: "" },
+  { key: "d1s0", day: 1, shift: 0, base: "박서연", rec: "" },
+  { key: "d1s1", day: 1, shift: 1, base: "이준호", rec: "" },
+  { key: "d2s0", day: 2, shift: 0, base: "김도윤", rec: "" },
+  { key: "d2s1", day: 2, shift: 1, base: "", rec: "최하은" },
+  { key: "d3s0", day: 3, shift: 0, base: "", rec: "정민우" },
+  { key: "d3s1", day: 3, shift: 1, base: "이준호", rec: "" },
+  { key: "d4s0", day: 4, shift: 0, base: "박서연", rec: "" },
+  { key: "d4s1", day: 4, shift: 1, base: "", rec: "송채린" }
+];
+
+var S = { copied: false, filledGaps: {} };
+var ansFrame = D21.mountAnswerChrome("t01", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && typeof k === "object") {
+      S.copied = !!k.copied;
+      S.filledGaps = k.filledGaps || {};
+    }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { copied: S.copied, filledGaps: S.filledGaps }); } catch (e) {}
+}
+
+function getCounts() {
+  if (!S.copied) { return { empty: 10, filled: 0 }; }
+  var filled = 0;
+  for (var i = 0; i < BASE_SLOTS.length; i++) {
+    var sl = BASE_SLOTS[i];
+    if (sl.base || S.filledGaps[sl.key]) { filled++; }
+  }
+  return { empty: 10 - filled, filled: filled };
+}
+
+function render() {
+  var ctx = ansFrame.sync();
+  var shifts = ctx.ind.shifts;
+  var cnt = getCounts();
+
+  var stEl = document.getElementById("s3-status");
+  if (!S.copied) { stEl.textContent = "이번 주 · 빈칸 10개"; }
+  else if (cnt.empty > 0) { stEl.textContent = "지난주 복사 · 빈칸 " + cnt.empty + "개"; }
+  else { stEl.textContent = "근무표 확정 · 10/10 ✓"; }
+
+  document.getElementById("act-copy").disabled = S.copied;
+  var fillBtn = document.getElementById("act-fill");
+  fillBtn.disabled = !S.copied || cnt.empty === 0;
+  fillBtn.className = (!fillBtn.disabled) ? "btn-accent" : "btn-ghost";
+
+  var html = "";
+  for (var d = 0; d < 5; d++) {
+    html += '<div class="sched-col"><div class="sched-day">' + DAYS[d] + "요일</div>";
+    for (var s = 0; s < 2; s++) {
+      var sl = BASE_SLOTS[d * 2 + s];
+      var sName = shifts[s];
+      if (!S.copied) {
+        html += '<div class="slot-card is-empty-init">'
+          + '<span class="slot-shift">' + sName + "</span>"
+          + '<span class="slot-who">—</span>'
+          + '<span class="slot-sub">미배정</span>'
+          + "</div>";
+      } else if (sl.base) {
+        html += '<div class="slot-card is-filled">'
+          + '<span class="slot-shift">' + sName + "</span>"
+          + '<span class="slot-who">' + sl.base + "</span>"
+          + '<span class="slot-sub">지난주 유지</span>'
+          + "</div>";
+      } else if (S.filledGaps[sl.key]) {
+        html += '<button type="button" class="slot-card is-new" data-gap="' + sl.key + '">'
+          + '<span class="slot-shift">' + sName + "</span>"
+          + '<span class="slot-who">' + sl.rec + "</span>"
+          + '<span class="slot-sub">배정 완료 ✓</span>'
+          + "</button>";
+      } else {
+        html += '<button type="button" class="slot-card is-gap" data-gap="' + sl.key + '">'
+          + '<span class="slot-shift">' + sName + " · 빈칸</span>"
+          + '<span class="slot-who">' + sl.rec + "?</span>"
+          + '<span class="slot-sub">눌러서 배정</span>'
+          + "</button>";
+      }
+    }
+    html += "</div>";
+  }
+  document.getElementById("sched-grid").innerHTML = html;
+
+  var msg = document.getElementById("s3-foot-msg");
+  if (!S.copied) { msg.textContent = "‘지난주 표 끌어오기’를 누르면 기존 배정 7칸이 바로 채워집니다."; }
+  else if (cnt.empty > 0) { msg.textContent = "주황 점선 빈칸 " + cnt.empty + "개를 누르거나 ‘추천 인원 채우기’를 눌러 끝냅니다."; }
+  else { msg.textContent = "빈칸 0개 · 직원 휴대폰으로 이번 주 근무표가 바로 공유됩니다."; }
+
+  var tBadge = document.getElementById("s3-time");
+  tBadge.className = cnt.empty === 0 ? "pill pill-teal tnum" : "pill pill-accent tnum";
+  tBadge.textContent = cnt.empty === 0 ? "배정 10/10 완료 ✓" : "예시 90분 → 8분";
+}
+
+document.getElementById("act-copy").addEventListener("click", function () {
+  S.copied = true;
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-fill").addEventListener("click", function () {
+  if (!S.copied) { return; }
+  S.filledGaps = { d2s1: true, d3s0: true, d4s1: true };
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.copied = false;
+  S.filledGaps = {};
+  try { PH.keep("demo", null); } catch (e) {}
+  render();
+});
+
+document.getElementById("sched-grid").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-gap]");
+  if (!btn || !S.copied) { return; }
+  var k = btn.getAttribute("data-gap");
+  S.filledGaps[k] = !S.filledGaps[k];
+  saveDemo();
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.s3Init = function () {
+  S.copied = false;
+  S.filledGaps = {};
+  render();
+};
+
+D21.probe = function () {
+  var cnt = getCounts();
+  return "empty=" + cnt.empty + ";filled=" + cnt.filled + ";done=" + (ansFrame.getDone() ? 1 : 0) + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.copied = false;
+  S.filledGaps = {};
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

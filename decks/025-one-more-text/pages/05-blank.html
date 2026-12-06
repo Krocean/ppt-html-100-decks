@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다시 계획표</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-wrap {
+    width: 1200px;
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .s5-top {
+    height: 58px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .s5-top-l {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s5-top-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m25-sky-ink);
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  .s5-top-l .m25-btn {
+    height: 40px;
+    padding: 0 12px;
+    font-size: 18px;
+  }
+  .s5-top-r {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s5-top-r .m25-btn {
+    height: 40px;
+    padding: 0 12px;
+  }
+
+  .s5-body {
+    flex: 1;
+    display: flex;
+    gap: 20px;
+    height: 530px;
+  }
+  .s5-left {
+    width: 756px;
+    height: 530px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s5-tbl-panel {
+    height: 428px;
+    overflow: hidden;
+  }
+  .s5-tbl {
+    width: 756px;
+    table-layout: fixed;
+  }
+  .s5-tbl thead th {
+    height: 42px;
+    background: #141D2E;
+    border-bottom: 1px solid var(--m25-border);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m25-ink-sub);
+    text-align: center;
+  }
+  .s5-tbl thead th.ta-l { text-align: left; padding-left: 16px; }
+  .s5-tbl thead th.ta-r { text-align: right; padding-right: 16px; }
+  .s5-tbl tbody tr {
+    height: 46px;
+    border-bottom: 1px solid #243147;
+  }
+  .s5-tbl tbody td {
+    height: 46px;
+    text-align: center;
+    font-size: 18px;
+    color: var(--m25-ink-light);
+    vertical-align: middle;
+  }
+  .s5-tbl tbody td.ta-l { text-align: left; padding-left: 16px; }
+  .s5-tbl tbody td.ta-r { text-align: right; padding-right: 16px; }
+  .s5-tbl tfoot td {
+    height: 48px;
+    background: #141D2E;
+    border-top: 2px solid #364766;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--m25-ink-light);
+    vertical-align: middle;
+  }
+  .s5-tbl tfoot td.ta-l { text-align: left; padding-left: 16px; }
+  .s5-tbl tfoot td.ta-r { text-align: right; padding-right: 16px; }
+  .s5-ch-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s5-cut {
+    color: var(--m25-mint-ink);
+    font-weight: 700;
+  }
+  .s5-zero {
+    color: var(--m25-ink-muted);
+  }
+  .s5-over {
+    color: var(--m25-coral-ink);
+    font-weight: 800;
+  }
+  .s5-note {
+    height: 92px;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .s5-note-l1 {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--m25-ink-sub);
+  }
+  .s5-note-l2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m25-mint-ink);
+  }
+  .s5-note-l2.is-warn {
+    color: var(--m25-coral-ink);
+  }
+
+  /* 오른쪽 세 고객 카드 */
+  .s5-right {
+    width: 424px;
+    height: 530px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s5-r-head {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m25-ink-sub);
+  }
+  .s5-cards {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .persona-card {
+    width: 100%;
+    height: 156px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--m25-panel);
+    border: 1px solid var(--m25-border);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .persona-card.is-sel {
+    border-color: var(--m25-sky-ink);
+    background: #1E2C45;
+  }
+  .persona-card.is-over {
+    border-color: var(--m25-red);
+    background: #331422;
+  }
+  .pc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pc-who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pc-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--m25-ink-light);
+  }
+  .pc-seg {
+    font-size: 18px;
+    color: var(--m25-ink-sub);
+  }
+  .pc-sum {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--m25-sky-ink);
+  }
+  .pc-wks {
+    display: flex;
+    gap: 8px;
+  }
+  .pc-wk {
+    flex: 1;
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: #141D2E;
+    text-align: center;
+  }
+  .pc-wk.is-over {
+    background: #4C1120;
+    border: 1px solid var(--m25-red);
+  }
+  .pc-wk-v {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--m25-ink-light);
+  }
+  .pc-wk.is-over .pc-wk-v {
+    color: var(--m25-coral-ink);
+  }
+  .pc-note {
+    font-size: 18px;
+    color: var(--m25-ink-sub);
+    line-height: 1.26;
+  }
+</style>
+</head>
+<body>
+  <header class="m25-head" data-region>
+    <div class="m25-head-left">
+      <div class="m25-kicker">멍밥상 · 주간 상한 적용 계획표 (파일에 남음)</div>
+      <h1 class="m25-title">주간 상한을 정하면 세 고객의 수신 횟수와 계획표가 바로 다시 짜입니다</h1>
+    </div>
+    <div class="m25-head-right">
+      <span class="m25-step-tag">다시 큰 그림</span>
+      <span class="m25-pg-num">05 / 06</span>
+    </div>
+  </header>
+
+  <main class="m25-stage" data-region>
+    <div class="s5-wrap" data-lap-group>
+      <div class="m25-panel s5-top">
+        <div class="s5-top-l">
+          <span class="s5-top-lbl">고객 1인 주간 상한</span>
+          <button type="button" class="m25-btn" id="cap-0">원안(상한 없음)</button>
+          <button type="button" class="m25-btn" id="cap-4">주 4회</button>
+          <button type="button" class="m25-btn" id="cap-5">주 5회</button>
+          <button type="button" class="m25-btn is-on" id="cap-6">주 6회 · 권장</button>
+          <button type="button" class="m25-btn" id="cap-7">주 7회</button>
+        </div>
+        <div class="s5-top-r">
+          <span class="m25-pill m25-pill-ok num" id="save-badge-5">저장됨: 주 6회</span>
+          <button type="button" class="m25-btn" id="btn-reset-5">권장값으로</button>
+        </div>
+      </div>
+
+      <div class="s5-body" data-lap-group>
+        <section class="s5-left" data-lap-group>
+          <div class="m25-panel s5-tbl-panel">
+            <table class="s5-tbl">
+              <thead>
+                <tr>
+                  <th class="ta-l" style="width:216px">채널 (김지은 기준)</th>
+                  <th style="width:98px">1주</th>
+                  <th style="width:98px">2주</th>
+                  <th style="width:98px">3주</th>
+                  <th style="width:98px">4주</th>
+                  <th class="ta-r" style="width:148px">합계 (감축)</th>
+                </tr>
+              </thead>
+              <tbody id="s5-tbody"></tbody>
+              <tfoot id="s5-tfoot"></tfoot>
+            </table>
+          </div>
+          <div class="m25-panel s5-note" data-no-clip>
+            <div class="s5-note-l1">억제 순서: 배너 → SNS → 앱 푸시 → 이메일 → 문자 중복 (하루 2회 한도)</div>
+            <div class="s5-note-l2 num" id="s5-status-line">예상 알림 차단율 8.8% (원안 34.2% 대비 25.4%p 낮춤)</div>
+          </div>
+        </section>
+
+        <aside class="s5-right" data-lap-group>
+          <div class="s5-r-head">
+            <span>세 고객의 주차별 횟수 (1~4주)</span>
+            <span class="num" id="s5-ref-lbl">기준: 주 6회</span>
+          </div>
+          <div class="s5-cards" id="s5-cards" data-lap-group></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var VALID_CAPS = [0, 4, 5, 6, 7];
+var keptCap = Number(PH.kept("cap", 6));
+if (VALID_CAPS.indexOf(keptCap) < 0) { keptCap = 6; }
+
+var S = {
+  cap: keptCap,
+  extraSms: M25.shGet("extraSms", false),
+  focusP: 0
+};
+M25.shSet("cap", S.cap);
+
+function render() {
+  for (var i = 0; i < VALID_CAPS.length; i++) {
+    var c = VALID_CAPS[i];
+    var btn = document.getElementById("cap-" + c);
+    if (c === S.cap) {
+      btn.className = "m25-btn" + (c === 0 || c === 7 ? " is-danger" : " is-on");
+    } else {
+      btn.className = "m25-btn";
+    }
+  }
+
+  var badge = document.getElementById("save-badge-5");
+  if (S.cap === 0) {
+    badge.className = "m25-pill m25-pill-red num";
+    badge.textContent = "비교 중: 원안";
+  } else if (S.cap === 7) {
+    badge.className = "m25-pill m25-pill-warn num";
+    badge.textContent = "저장됨: 주 7회";
+  } else {
+    badge.className = "m25-pill m25-pill-ok num";
+    badge.textContent = "저장됨: 주 " + S.cap + "회";
+  }
+
+  var plan = M25.calcPlan(S.cap);
+  var chs = M25.DATA.channels;
+  var tbody = "";
+  var wTot = [0, 0, 0, 0];
+  var gTot = 0;
+  var gRaw = 0;
+
+  for (var j = 0; j < chs.length; j++) {
+    var ch = chs[j];
+    var arr = plan.grid[ch.id];
+    var raw = plan.rawGrid[ch.id];
+    var rSum = arr[0] + arr[1] + arr[2] + arr[3];
+    var oSum = raw[0] + raw[1] + raw[2] + raw[3];
+    var diff = rSum - oSum;
+    gTot += rSum;
+    gRaw += oSum;
+
+    tbody += '<tr><td class="ta-l"><div class="s5-ch-cell">';
+    tbody += '<span class="m25-ch-dot" data-micro style="background:' + ch.color + '">' + ch.short + '</span>';
+    tbody += '<span>' + ch.name + '</span></div></td>';
+    for (var w = 0; w < 4; w++) {
+      wTot[w] += arr[w];
+      var d = arr[w] - raw[w];
+      if (d < 0) {
+        tbody += '<td class="num"><span class="s5-cut">' + arr[w] + ' (' + d + ')</span></td>';
+      } else if (arr[w] === 0) {
+        tbody += '<td class="num"><span class="s5-zero">—</span></td>';
+      } else {
+        tbody += '<td class="num">' + arr[w] + '</td>';
+      }
+    }
+    var sumStr = diff < 0 ? (rSum + '회 <span class="s5-cut">(' + diff + ')</span>') : (rSum + '회');
+    tbody += '<td class="ta-r num">' + sumStr + '</td></tr>';
+  }
+  document.getElementById("s5-tbody").innerHTML = tbody;
+
+  var gDiff = gTot - gRaw;
+  var tfoot = '<tr><td class="ta-l">김지은 주간 합계</td>';
+  for (var fw = 0; fw < 4; fw++) {
+    var isOver = wTot[fw] > 6;
+    tfoot += '<td class="num' + (isOver ? ' s5-over' : '') + '">' + wTot[fw] + '회</td>';
+  }
+  tfoot += '<td class="ta-r num">' + gTot + '회 (' + (gDiff === 0 ? "0" : gDiff) + ')</td></tr>';
+  document.getElementById("s5-tfoot").innerHTML = tfoot;
+
+  var stLine = document.getElementById("s5-status-line");
+  if (S.extraSms && S.cap > 0) {
+    stLine.className = "s5-note-l2 num" + (S.cap === 7 ? " is-warn" : "");
+    stLine.textContent = "3장 추가 문자 반영 시: 2주차 배너 1건과 맞바꿔 주 " + S.cap + "회 유지 · 예상 차단율 " + plan.blockRate;
+  } else if (S.cap === 0 || S.cap === 7) {
+    stLine.className = "s5-note-l2 is-warn num";
+    stLine.textContent = "예상 알림 차단율 " + plan.blockRate + " — 주 6회 초과 구간으로 이탈 위험이 큽니다";
+  } else {
+    var drop = (34.2 - parseFloat(plan.blockRate)).toFixed(1);
+    stLine.className = "s5-note-l2 num";
+    stLine.textContent = "예상 알림 차단율 " + plan.blockRate + " (원안 34.2% 대비 " + drop + "%p 낮춤)";
+  }
+
+  document.getElementById("s5-ref-lbl").textContent = S.cap === 0 ? "기준: 상한 없음" : ("기준: 주 " + S.cap + "회");
+
+  /* 세 고객 카드 */
+  var pHtml = "";
+  for (var p = 0; p < plan.personas.length; p++) {
+    var pp = plan.personas[p];
+    var meta = M25.DATA.personas[p];
+    var hasOver = false;
+    for (var kw = 0; kw < 4; kw++) { if (pp.weeks[kw] > 6) { hasOver = true; } }
+    var pCls = "persona-card" + (hasOver ? " is-over" : "") + (S.focusP === p ? " is-sel" : "");
+    var sumTxt = pp.sum + "회 (" + (pp.diff === 0 ? "0" : pp.diff) + ")";
+    pHtml += '<button type="button" class="' + pCls + '" id="pcard-' + p + '" data-p="' + p + '" data-no-clip>';
+    pHtml += '<div class="pc-top"><div class="pc-who">';
+    pHtml += '<span class="m25-ch-dot" data-micro style="background:' + meta.color + '">' + meta.initial + '</span>';
+    pHtml += '<span class="pc-name">' + pp.name + '</span><span class="pc-seg">' + pp.seg + '</span></div>';
+    pHtml += '<span class="pc-sum num" id="p' + p + '-sum">' + sumTxt + '</span></div>';
+    pHtml += '<div class="pc-wks">';
+    for (var wj = 0; wj < 4; wj++) {
+      var wOver = pp.weeks[wj] > 6;
+      pHtml += '<div class="pc-wk' + (wOver ? ' is-over' : '') + '"><span class="pc-wk-v num">' + (wj + 1) + '주 ' + pp.weeks[wj] + '</span></div>';
+    }
+    pHtml += '</div>';
+    pHtml += '<div class="pc-note">' + (meta.notes[S.cap] || meta.notes[6]) + '</div>';
+    pHtml += '</button>';
+  }
+  document.getElementById("s5-cards").innerHTML = pHtml;
+}
+
+function setCap(v, persist) {
+  S.cap = v;
+  if (persist) { PH.keep("cap", v); }
+  M25.shSet("cap", v);
+  render();
+}
+
+for (var ci = 0; ci < VALID_CAPS.length; ci++) {
+  (function (val) {
+    document.getElementById("cap-" + val).addEventListener("click", function () { setCap(val, true); });
+  })(VALID_CAPS[ci]);
+}
+
+document.getElementById("btn-reset-5").addEventListener("click", function () {
+  S.cap = 6;
+  PH.keep("cap", null);
+  M25.shSet("cap", 6);
+  render();
+});
+
+document.getElementById("s5-cards").addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("button.persona-card");
+  if (!b) { return; }
+  S.focusP = Number(b.dataset.p);
+  render();
+});
+
+render();
+PH.onShow(function () {
+  S.extraSms = M25.shGet("extraSms", false);
+  render();
+});
+
+M25.sweepCaps = function () {
+  var orig = S.cap;
+  var parts = [];
+  var ok = true;
+  for (var i = 0; i < VALID_CAPS.length; i++) {
+    var c = VALID_CAPS[i];
+    S.cap = c;
+    render();
+    var p0 = M25.calcPlan(c).personas[0].sum;
+    parts.push(c + ":" + p0);
+    if (M25.checkLayout() !== "ovx=0;ovy=0;small=0;lap=0") { ok = false; }
+  }
+  S.cap = orig;
+  render();
+  return parts.join(",") + ";" + (ok ? "ok5" : "fail");
+};
+</script>
+</body>
+</html>

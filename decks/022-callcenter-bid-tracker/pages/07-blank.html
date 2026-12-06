@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>자료 이관 요구(31~36번): 4단계와 롤백</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .sheet {
+    padding: 10px 40px 12px;
+    gap: 8px;
+  }
+  .sheet-head {
+    padding-bottom: 6px;
+  }
+  .step-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .mig-step {
+    text-align: left;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 2px solid var(--w-line);
+    background: var(--w-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .mig-step.is-on {
+    border-color: var(--w-accent);
+    background: var(--w-accent-soft);
+  }
+  .mig-step.is-done {
+    border-color: var(--w-met);
+    background: var(--w-met-bg);
+  }
+  .ms-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--w-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-accent);
+  }
+  .ms-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--w-ink);
+  }
+  .ms-when {
+    font-size: 18px;
+    color: var(--w-muted);
+  }
+
+  .rollback-banner {
+    background: var(--w-unmet-bg);
+    border: 1px dashed var(--w-unmet);
+    border-radius: 7px;
+    padding: 6px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--w-unmet);
+  }
+
+  .mig-body {
+    flex: 1;
+    display: flex;
+    gap: 18px;
+    min-height: 0;
+  }
+  .mig-detail {
+    flex: 1;
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-left: 6px solid var(--w-accent);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .md-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--w-line);
+    padding-bottom: 7px;
+  }
+  .md-list {
+    margin: 8px 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .md-list li {
+    background: var(--w-panel);
+    border: 1px solid var(--w-line);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 18px;
+    line-height: 1.35;
+    color: var(--w-ink2);
+  }
+  .md-rb {
+    background: var(--w-alt-bg);
+    border-left: 4px solid #B45309;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--w-alt);
+  }
+  .md-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    margin-top: 6px;
+    border-top: 1px solid var(--w-line);
+  }
+
+  .req31-box {
+    width: 392px;
+    background: var(--w-chrome);
+    color: var(--w-chrome-ink);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .r31-stat {
+    background: var(--w-chrome-card);
+    border: 1px solid var(--w-chrome-line);
+    border-radius: 7px;
+    padding: 8px 12px;
+  }
+  .r31-k { font-size: 18px; color: var(--w-chrome-sub); }
+  .r31-v { font-family: var(--w-mono); font-size: 21px; font-weight: 700; color: var(--w-chrome-code); margin-top: 1px; }
+</style>
+</head>
+<body>
+<header class="top-bar">
+  <div class="top-left">
+    <span class="doc-tag top-meta">RFP-2026-CS-047</span>
+    <span class="top-crumb top-meta">청솔군청 통합 민원 콜센터</span>
+    <span class="top-sec">7. 자료 이관 요구 (31~36번)</span>
+  </div>
+  <div class="top-right">
+    <button type="button" class="top-jump" data-goto="3">요구 추적표(3장)</button>
+    <span class="top-page top-meta">07 / 13</span>
+  </div>
+</header>
+
+<main class="sheet">
+  <div class="sheet-head">
+    <h1 class="sheet-title">구 녹취 42만 건을 4단계로 옮기고, 이상 시 15분 안에 되돌립니다</h1>
+    <span class="st-badge st-met">31~36번 6/6 충족</span>
+  </div>
+
+  <div class="step-strip" id="step-strip"></div>
+
+  <div class="rollback-banner">
+    <span>되돌리기(롤백) 안전선: 오류율 0.5% 초과 또는 착신 장애 5분 지속 시 즉시 회선 절체</span>
+    <span class="mono">목표 복귀 시간: 15분 이내 (REQ-036)</span>
+  </div>
+
+  <section class="mig-body">
+    <article class="mig-detail">
+      <div>
+        <div class="md-head">
+          <h2 id="md-title" style="margin:0;font-size:23px;font-weight:700">1단계 사전 추출·정제</h2>
+          <span class="st-badge st-met mono" id="md-reqs">REQ-31,32</span>
+        </div>
+        <div style="margin-top:8px;font-size:18px;color:var(--w-muted);font-weight:600" id="md-meta"></div>
+        <ul class="md-list" id="md-checks"></ul>
+      </div>
+      <div>
+        <div class="md-rb" id="md-rb"></div>
+        <div class="md-nav">
+          <button type="button" id="btn-prev-s" style="padding:7px 16px;font-weight:700">이전 단계</button>
+          <span class="mono" id="md-pos" style="font-weight:700;color:var(--w-ink)">1 / 4</span>
+          <button type="button" id="btn-next-s" class="btn-primary" style="padding:7px 16px">다음 단계</button>
+        </div>
+      </div>
+    </article>
+
+    <aside class="req31-box">
+      <div>
+        <div class="st-badge st-solid-commit mono">REQ-031 핵심 확인</div>
+        <h3 style="margin:8px 0 4px;font-size:20px;line-height:1.3">구 녹취 변환·검증 추가 비용 0원</h3>
+        <p style="margin:0;font-size:18px;color:var(--w-chrome-sub);line-height:1.35">코덱 변환·메타 매핑·SHA-256 검증까지 제안가 7억 8,000만 원에 전액 포함합니다.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div class="r31-stat"><div class="r31-k">이관 녹취 파일 (5년 치)</div><div class="r31-v">420,000건 (1.8TB)</div></div>
+        <div class="r31-stat"><div class="r31-k">이관 민원 상담 대장</div><div class="r31-v">185,000건</div></div>
+        <div class="r31-stat"><div class="r31-k">무결성 · 재생 검증</div><div class="r31-v">SHA-256 + 500건 재생</div></div>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { step: 0 };
+
+function render() {
+  var strip = document.getElementById("step-strip"), html = "", i, m;
+  for (i = 0; i < D22.MIGRATION.length; i++) {
+    m = D22.MIGRATION[i];
+    var cls = i === S.step ? " is-on" : (i < S.step ? " is-done" : "");
+    html += '<button type="button" class="mig-step' + cls + '" data-step="' + i + '">' +
+      '<div class="ms-top"><span>' + m.step + '</span><span>REQ-' + m.reqs + '</span></div>' +
+      '<div class="ms-title">' + m.title + '</div>' +
+      '<div class="ms-when">' + m.when + '</div></button>';
+  }
+  strip.innerHTML = html;
+
+  var cur = D22.MIGRATION[S.step] || D22.MIGRATION[0];
+  document.getElementById("md-title").textContent = cur.title;
+  document.getElementById("md-reqs").textContent = "REQ-" + cur.reqs;
+  document.getElementById("md-meta").textContent = "수행 일정: " + cur.when + " (" + cur.dur + ") · 담당: " + cur.owner;
+  var cHtml = "";
+  for (i = 0; i < cur.checks.length; i++) {
+    cHtml += "<li>" + (i + 1) + ". " + cur.checks[i] + "</li>";
+  }
+  document.getElementById("md-checks").innerHTML = cHtml;
+  document.getElementById("md-rb").textContent = "되돌리기 기준: " + cur.rollback;
+  document.getElementById("md-pos").textContent = cur.step;
+  document.getElementById("btn-prev-s").disabled = S.step <= 0;
+  document.getElementById("btn-next-s").disabled = S.step >= D22.MIGRATION.length - 1;
+}
+
+document.getElementById("step-strip").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-step]");
+  if (!b) { return; }
+  S.step = Number(b.getAttribute("data-step"));
+  render();
+});
+
+document.getElementById("btn-prev-s").addEventListener("click", function () {
+  if (S.step > 0) { S.step--; render(); }
+});
+
+document.getElementById("btn-next-s").addEventListener("click", function () {
+  if (S.step < D22.MIGRATION.length - 1) { S.step++; render(); }
+});
+
+window.go = function (opt) {
+  opt = opt || {};
+  if (opt.step !== undefined) { S.step = Math.max(0, Math.min(3, Number(opt.step))); }
+  render();
+};
+
+window.probe = function () {
+  var cur = D22.MIGRATION[S.step] || D22.MIGRATION[0];
+  return "step=" + cur.step + ";reqs=" + cur.reqs;
+};
+
+render();
+</script>
+</body>
+</html>

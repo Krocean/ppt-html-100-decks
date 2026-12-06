@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘 막힌 낱말 7개 요약</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.s15-grid {
+  display: grid; grid-template-columns: 340px 840px; gap: 28px; padding-top: 8px; height: 534px;
+}
+.s15-side {
+  padding: 20px; border-radius: 10px; background: var(--cb-panel); border: 1.5px solid var(--cb-line);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.s15-kpi {
+  padding: 14px 0; border-bottom: 1.5px dashed var(--cb-line);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.s15-kpi:last-of-type { border-bottom: none; }
+.s15-k-lbl { font-size: 18px; color: var(--cb-chalk-dim); }
+.s15-k-val { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.s15-src {
+  padding: 12px 14px; border-radius: 8px; background: var(--cb-bg); border: 1.5px solid var(--cb-line);
+  font-size: 18px; font-weight: 700; color: var(--cb-chalk-dim); line-height: 1.38;
+}
+.s15-src.is-locked { border-color: var(--cb-yellow); color: var(--cb-yellow); }
+.s15-src.is-sample { border-color: var(--cb-sky); color: var(--cb-sky); }
+
+.s15-main { display: flex; flex-direction: column; }
+.s15-mhead {
+  height: 34px; margin-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 20px; font-weight: 700; color: var(--cb-yellow);
+}
+.t7-list { display: flex; flex-direction: column; gap: 8px; }
+.t7-row {
+  height: 62px; padding: 0 16px; border-radius: 8px;
+  background: var(--cb-panel); border: 1.5px solid var(--cb-line);
+  border-left: 5px solid var(--cb-coral);
+  display: flex; align-items: center; gap: 14px;
+}
+.t7-rank {
+  font-family: var(--cb-serif); font-size: 24px; font-weight: 700;
+  color: var(--cb-coral); width: 26px; text-align: center; flex-shrink: 0;
+}
+.t7-set {
+  padding: 3px 9px; border-radius: 5px; background: rgba(148, 210, 238, 0.14);
+  border: 1px solid rgba(148, 210, 238, 0.4); color: var(--cb-sky);
+  font-size: 18px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+}
+.t7-word {
+  min-width: 176px; height: 40px; padding: 0 12px; border-radius: 6px;
+  background: var(--cb-revive-bg); border: 1.5px solid var(--cb-coral);
+  color: var(--cb-coral); font-size: 20px; font-weight: 700; white-space: nowrap;
+  flex-shrink: 0;
+}
+.t7-word.is-hidden {
+  background-color: var(--cb-smear);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='24' viewBox='0 0 64 24'%3E%3Cpath d='M-4 18 L18 4 M12 20 L38 3 M32 21 L58 4 M48 22 L68 9' stroke='%23DCE6DF' stroke-opacity='0.18' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  border: 1.5px dashed var(--cb-line); color: var(--cb-chalk-dim);
+}
+.t7-cue {
+  flex: 1; font-size: 18px; color: var(--cb-chalk-dim);
+  line-height: 1.24; word-break: keep-all;
+}
+.t7-cnt {
+  font-size: 18px; font-weight: 700; color: var(--cb-yellow);
+  font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0;
+}
+.t7-go {
+  height: 36px; padding: 0 12px; border-radius: 5px;
+  border: 1.5px solid var(--cb-line); background: var(--cb-bg);
+  color: var(--cb-chalk); font-size: 18px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+}
+.t7-empty {
+  height: 484px; padding: 36px; border-radius: 10px;
+  background: rgba(30, 53, 44, 0.5); border: 2px dashed var(--cb-line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; text-align: center;
+}
+.t7-empty-title { font-size: 24px; font-weight: 700; color: var(--cb-chalk); }
+.t7-empty-desc { font-size: 19px; color: var(--cb-chalk-dim); line-height: 1.55; max-width: 620px; }
+</style>
+</head>
+<body>
+<div class="cb-shell" id="app">
+  <header class="cb-head">
+    <div class="cb-head-left">
+      <div class="cb-tag">특강 마무리 · 내일 아침 복습표</div>
+      <h1>오늘 이 반이 막힌 낱말, 내일 아침에 볼 한 장</h1>
+    </div>
+    <div class="cb-head-right">
+      <div class="cb-pill" id="s15-pill">막힘 <b>0</b>개</div>
+      <span class="slide-no">15 / 15</span>
+    </div>
+  </header>
+
+  <main class="cb-board">
+    <div class="s15-grid">
+      <aside class="s15-side">
+        <div>
+          <div class="s15-kpi">
+            <span class="s15-k-lbl">총 막힌 횟수</span>
+            <span class="s15-k-val" id="sum-total" style="color:var(--cb-coral)">0회</span>
+          </div>
+          <div class="s15-kpi">
+            <span class="s15-k-lbl">막힌 낱말 수</span>
+            <span class="s15-k-val" id="sum-unique" style="color:var(--cb-chalk)">0개</span>
+          </div>
+          <div class="s15-kpi">
+            <span class="s15-k-lbl">가장 많이 막힌 세트</span>
+            <span class="s15-k-val" id="sum-hardest" style="font-size:22px;color:var(--cb-yellow)">아직 없음</span>
+          </div>
+        </div>
+        <div class="s15-src" id="sum-source">4~13장 실시간 기록 대기 중</div>
+      </aside>
+
+      <section class="s15-main">
+        <div class="s15-mhead">
+          <span>내일 아침 시험장 앞에서 볼 핵심 낱말 (최대 7개)</span>
+          <span style="font-size:18px;color:var(--cb-chalk-dim)" id="s15-sub">막힌 횟수 순</span>
+        </div>
+        <div class="t7-list" id="top7-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="cb-tray">
+    <div class="cb-controls">
+      <button type="button" class="tb is-primary" id="btn-quiz-top7">답 가리기</button>
+      <button type="button" class="tb" id="btn-lock-snap">파일에 고정</button>
+      <button type="button" class="tb" id="btn-load-sample">예시 7개 채우기</button>
+      <button type="button" class="tb" id="btn-clear-all">전체 기록 지우기</button>
+    </div>
+    <div class="cb-tray-meta">
+      <span class="disclaimer">이 덱의 학원명·강사명·예시 기록은 지어낸 예시입니다.</span>
+    </div>
+  </footer>
+</div>
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function cloneObj(o) {
+  return o ? JSON.parse(JSON.stringify(o)) : {};
+}
+
+function loadS15() {
+  var snap = PH.kept("snapshot", null);
+  var locked = !!(snap && typeof snap === "object");
+  return {
+    snapshot: locked ? snap : null,
+    locked: locked,
+    quiz: !!PH.kept("quiz15", false),
+    usingSample: !!PH.kept("sample15", false),
+    liveStalls: W68.shGet("stalls", {}),
+    revealed: {},
+    armed: ""
+  };
+}
+
+var S = loadS15();
+var armTimer = 0;
+
+function getActiveMap() {
+  if (S.locked && S.snapshot) { return S.snapshot; }
+  if (S.usingSample) { return W68.DATA.sampleStalls; }
+  return S.liveStalls || {};
+}
+
+function sortedEntries(map) {
+  var arr = [], k, v;
+  for (k in map) {
+    if (Object.prototype.hasOwnProperty.call(map, k) && map[k] && map[k].n > 0) {
+      v = map[k];
+      arr.push({ bid: k, n: v.n, set: v.set, slide: v.slide, word: v.word, cue: v.cue, sample: !!v.sample });
+    }
+  }
+  arr.sort(function (a, b) {
+    if (b.n !== a.n) { return b.n - a.n; }
+    if (a.set !== b.set) { return a.set - b.set; }
+    return a.bid < b.bid ? -1 : (a.bid > b.bid ? 1 : 0);
+  });
+  return arr;
+}
+
+function disarm() {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function render() {
+  var map = getActiveMap();
+  var list = sortedEntries(map);
+  var total = 0, setSums = {}, i, item;
+  for (i = 0; i < list.length; i++) {
+    item = list[i];
+    total += item.n;
+    setSums[item.set] = (setSums[item.set] || 0) + item.n;
+  }
+
+  var hardestSet = 0, hardestCnt = 0, sn;
+  for (sn = 1; sn <= 10; sn++) {
+    if ((setSums[sn] || 0) > hardestCnt) {
+      hardestCnt = setSums[sn];
+      hardestSet = sn;
+    }
+  }
+
+  var top7 = list.slice(0, 7);
+  document.getElementById("sum-total").textContent = total + "회";
+  document.getElementById("sum-unique").textContent = list.length > 7 ? (list.length + "개 (상위 7)") : (list.length + "개");
+  if (hardestSet > 0) {
+    var hsObj = W68.getSet(hardestSet);
+    document.getElementById("sum-hardest").textContent = "세트 " + hardestSet + " · " + hsObj.shortName + " (" + hardestCnt + "회)";
+  } else {
+    document.getElementById("sum-hardest").textContent = "아직 없음";
+  }
+
+  var src = document.getElementById("sum-source");
+  if (S.locked) {
+    src.className = "s15-src is-locked";
+    src.textContent = S.usingSample ? "파일에 고정됨 (예시 기록)" : "파일에 고정된 이 반의 기록";
+  } else if (S.usingSample) {
+    src.className = "s15-src is-sample";
+    src.textContent = "지어낸 예시 기록 7개 표시 중";
+  } else if (list.length > 0) {
+    src.className = "s15-src";
+    src.textContent = "4~14장 실시간 막힘 기록 연동";
+  } else {
+    src.className = "s15-src";
+    src.textContent = "4~13장 칠판 기록 대기 중";
+  }
+
+  var pill = document.getElementById("s15-pill");
+  pill.innerHTML = '막힘 <b>' + list.length + '</b>개 · 총 <span class="pill-stall">' + total + '회</span>';
+
+  var box = document.getElementById("top7-list");
+  if (top7.length === 0) {
+    box.innerHTML =
+      '<div class="t7-empty">' +
+        '<div class="t7-empty-title">아직 막힌 낱말이 없습니다</div>' +
+        '<div class="t7-empty-desc">4~13장 세트 판서에서 막힌 빈칸을 누르면 이 반의 약점이 여기에 모입니다.<br>바로 화면을 확인하려면 아래 받침대의 <b>예시 7개 채우기</b>를 누르세요.</div>' +
+      '</div>';
+  } else {
+    var html = "";
+    for (i = 0; i < top7.length; i++) {
+      item = top7[i];
+      var hidden = S.quiz && !S.revealed[item.bid];
+      html +=
+        '<div class="t7-row" data-bid="' + item.bid + '">' +
+          '<span class="t7-rank">' + (i + 1) + '</span>' +
+          '<span class="t7-set">세트 ' + item.set + '</span>' +
+          '<button type="button" class="t7-word' + (hidden ? ' is-hidden' : '') + '" data-bid="' + item.bid + '">' +
+            (hidden ? '눌러서 확인' : W68.esc(item.word)) +
+          '</button>' +
+          '<span class="t7-cue">' + W68.esc(item.cue) + '</span>' +
+          '<span class="t7-cnt">' + item.n + '회</span>' +
+          '<button type="button" class="t7-go" data-goto="' + item.slide + '">복습 →</button>' +
+        '</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  var qBtn = document.getElementById("btn-quiz-top7");
+  qBtn.disabled = (top7.length === 0);
+  qBtn.textContent = S.quiz ? "답 보이기" : "답 가리기";
+  qBtn.classList.toggle("is-on", S.quiz);
+
+  var lBtn = document.getElementById("btn-lock-snap");
+  lBtn.disabled = (top7.length === 0 && !S.locked);
+  lBtn.textContent = S.locked ? "고정 풀기" : "파일에 고정";
+  lBtn.classList.toggle("is-on", S.locked);
+
+  var cBtn = document.getElementById("btn-clear-all");
+  cBtn.textContent = S.armed === "clear" ? "다시 눌러 전부 지우기" : "전체 기록 지우기";
+  cBtn.classList.toggle("is-armed", S.armed === "clear");
+}
+
+document.getElementById("top7-list").addEventListener("click", function (e) {
+  var wb = e.target.closest(".t7-word");
+  if (!wb || !S.quiz) { return; }
+  var bid = wb.getAttribute("data-bid");
+  S.revealed[bid] = !S.revealed[bid];
+  render();
+});
+
+document.getElementById("btn-quiz-top7").addEventListener("click", function () {
+  S.armed = "";
+  S.quiz = !S.quiz;
+  S.revealed = {};
+  PH.keep("quiz15", S.quiz);
+  render();
+});
+
+document.getElementById("btn-lock-snap").addEventListener("click", function () {
+  S.armed = "";
+  if (S.locked) {
+    S.locked = false;
+    S.snapshot = null;
+    PH.keep("snapshot", null);
+    S.liveStalls = W68.shGet("stalls", {});
+    if (W68.sumStalls(S.liveStalls).unique > 0) {
+      S.usingSample = false;
+      PH.keep("sample15", null);
+    }
+  } else {
+    S.snapshot = cloneObj(getActiveMap());
+    S.locked = true;
+    PH.keep("snapshot", S.snapshot);
+  }
+  render();
+});
+
+document.getElementById("btn-load-sample").addEventListener("click", function () {
+  S.armed = "";
+  S.locked = false;
+  S.snapshot = null;
+  PH.keep("snapshot", null);
+  S.usingSample = true;
+  S.revealed = {};
+  PH.keep("sample15", true);
+  render();
+});
+
+document.getElementById("btn-clear-all").addEventListener("click", function () {
+  if (S.armed !== "clear") {
+    S.armed = "clear";
+    render();
+    if (!PH.still()) { armTimer = PH.wait(4000, disarm); }
+    return;
+  }
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  S.armed = "";
+  S.locked = false;
+  S.snapshot = null;
+  S.usingSample = false;
+  S.quiz = false;
+  S.revealed = {};
+  S.liveStalls = {};
+  W68.shSet("stalls", {});
+  PH.keep("snapshot", null);
+  PH.keep("quiz15", null);
+  PH.keep("sample15", null);
+  render();
+});
+
+document.getElementById("app").addEventListener("click", function (e) {
+  if (S.armed && !e.target.closest("#btn-clear-all")) { disarm(); }
+});
+
+PH.onShow(function () {
+  if (!S.locked) {
+    S.liveStalls = W68.shGet("stalls", {});
+    if (W68.sumStalls(S.liveStalls).unique > 0) {
+      S.usingSample = false;
+    }
+  }
+  render();
+});
+
+PH.onHide(function () { if (armTimer) { PH.stop(armTimer); armTimer = 0; } S.armed = ""; });
+
+W68.injectStalls = function (obj) {
+  S.locked = false;
+  S.snapshot = null;
+  S.usingSample = false;
+  S.quiz = false;
+  S.revealed = {};
+  S.liveStalls = cloneObj(obj || {});
+  W68.shSet("stalls", S.liveStalls);
+  render();
+};
+
+W68.probe = function () {
+  var list = sortedEntries(getActiveMap());
+  var total = 0, i;
+  for (i = 0; i < list.length; i++) { total += list[i].n; }
+  var shown = document.querySelectorAll("#top7-list .t7-row").length;
+  return "total=" + total + ";unique=" + list.length + ";shown=" + shown +
+    ";quiz=" + (S.quiz ? 1 : 0) + ";locked=" + (S.locked ? 1 : 0) + ";sample=" + (S.usingSample ? 1 : 0);
+};
+
+W68.zero = function () {
+  if (armTimer) { PH.stop(armTimer); armTimer = 0; }
+  PH.keep("snapshot", null);
+  PH.keep("quiz15", null);
+  PH.keep("sample15", null);
+  W68.shSet("stalls", {});
+  S.snapshot = null;
+  S.locked = false;
+  S.quiz = false;
+  S.usingSample = false;
+  S.liveStalls = {};
+  S.revealed = {};
+  S.armed = "";
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

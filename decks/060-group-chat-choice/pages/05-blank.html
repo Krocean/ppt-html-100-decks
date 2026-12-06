@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>우리 반의 한 줄: 오늘 정한 약속을 공지로 남깁니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .builder-pane {
+    width: 690px;
+    height: 662px;
+    flex: 0 0 690px;
+    background: var(--m-dock);
+    padding: 14px 22px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .preview-box {
+    background: var(--m-bar);
+    color: var(--m-white);
+    border-radius: 12px;
+    padding: 12px 16px;
+    min-height: 98px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .preview-head {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-yellow);
+  }
+
+  .preview-text {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--m-white);
+    word-break: keep-all;
+  }
+
+  .chip-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .group-label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink2);
+    line-height: 1.2;
+  }
+
+  .chip-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .chip {
+    height: 40px;
+    background: var(--m-white);
+    color: var(--m-ink);
+    border: 2px solid #B8C4D4;
+    border-radius: 10px;
+    padding: 0 10px;
+    font-size: 18px;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chip.is-on {
+    background: var(--m-bar);
+    color: var(--m-yellow);
+    border-color: var(--m-bar);
+    font-weight: 700;
+  }
+
+  .custom-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 2px;
+  }
+
+  .custom-input {
+    flex: 1 1 auto;
+    height: 44px;
+    background: var(--m-white);
+    color: var(--m-ink);
+    border: 2px solid #94A3B8;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 18px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn-save {
+    flex: 1 1 auto;
+    height: 48px;
+    padding: 0 18px;
+  }
+
+  .btn-clear {
+    flex: 0 0 170px;
+    height: 48px;
+    padding: 0 14px;
+    font-size: 18px;
+  }
+
+  .btn-clear.is-armed {
+    background: var(--m-danger);
+    color: var(--m-white);
+    border-color: var(--m-danger);
+  }
+
+  .builder-foot {
+    margin-top: auto;
+    color: var(--m-muted);
+  }
+
+  .compare-pane {
+    width: 590px;
+    height: 662px;
+    flex: 0 0 590px;
+    background: var(--m-chat-bg);
+    border-left: 1px solid #9CB4CC;
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .compare-head {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--m-ink);
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .class-list {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .class-card {
+    flex: 1 1 0;
+    background: var(--m-white);
+    border: 1px solid #94A3B8;
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .class-card.is-ours {
+    background: var(--m-yellow-pale);
+    border: 2px solid var(--m-bar);
+    border-left: 8px solid var(--m-yellow);
+  }
+
+  .class-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .class-name-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .saved-pill {
+    padding: 2px 9px;
+    font-size: 18px;
+  }
+
+  .saved-pill.is-hidden {
+    display: none;
+  }
+
+  .class-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--m-ink);
+  }
+
+  .class-stats {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .class-pledge {
+    font-size: 18px;
+    color: var(--m-ink);
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  .class-pledge.is-wait {
+    color: var(--m-muted);
+  }
+</style>
+</head>
+<body>
+<div id="app" class="m-app">
+  <header class="m-topbar">
+    <div class="m-topbar-left">
+      <span class="m-room-dot" aria-hidden="true"></span>
+      <span class="m-room-title">우리 반의 한 줄 · 학급 약속</span>
+    </div>
+    <div class="m-topbar-right">
+      <span class="m-page-pill">5 / 5 · 학급 약속</span>
+    </div>
+  </header>
+
+  <main class="m-main">
+    <section class="builder-pane" aria-label="우리 반 약속 만들기">
+      <div class="preview-box">
+        <div class="preview-head">1학년 6반 학급 공지 미리보기</div>
+        <div id="pledge-preview" class="preview-text"></div>
+      </div>
+
+      <div class="chip-group">
+        <div class="group-label">① 언제</div>
+        <div id="chips-p1" class="chip-grid"></div>
+      </div>
+
+      <div class="chip-group">
+        <div class="group-label">② 무엇을</div>
+        <div id="chips-p2" class="chip-grid"></div>
+      </div>
+
+      <div class="chip-group">
+        <div class="group-label">③ 끝맺음</div>
+        <div id="chips-p3" class="chip-grid"></div>
+      </div>
+
+      <div class="custom-row">
+        <input id="custom-pledge" class="custom-input" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="직접 고쳐 쓰려면 입력 (비우면 위 구절 조합 사용)">
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="btn-save-pledge" class="m-btn m-btn-dark btn-save">우리 반 약속으로 남기기</button>
+        <button type="button" id="btn-clear-pledge" class="m-btn m-btn-ghost btn-clear">처음으로</button>
+      </div>
+
+      <div class="builder-foot m-micro m-micro-footer">이 덱의 인물·대화·확산 빠르기와 다른 반 기록은 수업을 위해 지어낸 예시입니다.</div>
+    </section>
+
+    <section class="compare-pane" aria-label="다른 반 기록과 비교">
+      <h1 class="compare-head">다른 반의 기록과 나란히 보기</h1>
+      <div class="class-list">
+        <article id="our-class-card" class="class-card is-ours">
+          <div class="class-top">
+            <span class="class-name-wrap">
+              <span class="class-name">1학년 6반 (우리 반)</span>
+              <span id="our-saved-badge" class="m-badge m-badge-A saved-pill is-hidden">저장됨</span>
+            </span>
+            <span id="our-stats" class="class-stats">체험 전 · 기본 보기</span>
+          </div>
+          <div id="our-pledge-text" class="class-pledge is-wait">왼쪽에서 구절을 골라 '우리 반 약속으로 남기기'를 눌러 주세요.</div>
+        </article>
+        <div id="sibling-cards" style="display:flex; flex-direction:column; gap:10px; flex:3 1 0;"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  p1: 0,
+  p2: 0,
+  p3: 0,
+  custom: "",
+  savedText: "",
+  saved: false,
+  run: null,
+  armed: ""
+};
+
+var inputEl = document.getElementById("custom-pledge");
+
+function assembledText() {
+  var c = String(S.custom || "").trim().slice(0, 60);
+  if (c.length > 0) { return c; }
+  return (
+    M60.DATA.pledge.p1[S.p1] + ", " +
+    M60.DATA.pledge.p2[S.p2] + ", " +
+    M60.DATA.pledge.p3[S.p3]
+  );
+}
+
+function restoreKeptPledge() {
+  var k = PH.kept("pledge", null) || M60.store.readPledge();
+  if (k && typeof k === "object") {
+    if (typeof k.p1 === "number" && k.p1 >= 0 && k.p1 < M60.DATA.pledge.p1.length) { S.p1 = k.p1; }
+    if (typeof k.p2 === "number" && k.p2 >= 0 && k.p2 < M60.DATA.pledge.p2.length) { S.p2 = k.p2; }
+    if (typeof k.p3 === "number" && k.p3 >= 0 && k.p3 < M60.DATA.pledge.p3.length) { S.p3 = k.p3; }
+    S.custom = typeof k.custom === "string" ? k.custom.slice(0, 60) : "";
+    S.savedText = typeof k.text === "string" ? k.text : "";
+    S.saved = Boolean(k.saved && S.savedText);
+    inputEl.value = S.custom;
+  }
+}
+
+function renderChips(partKey, elId) {
+  var arr = M60.DATA.pledge[partKey];
+  var html = "";
+  for (var i = 0; i < arr.length; i++) {
+    var on = S[partKey] === i;
+    html +=
+      '<button type="button" class="chip' + (on ? " is-on" : "") + '" data-part="' + partKey + '" data-idx="' + i + '">' +
+        M60.dom.esc(arr[i]) +
+      "</button>";
+  }
+  document.getElementById(elId).innerHTML = html;
+}
+
+function renderSiblings() {
+  var arr = M60.DATA.pledge.siblings;
+  var html = "";
+  for (var i = 0; i < arr.length; i++) {
+    var s = arr[i];
+    html +=
+      '<article class="class-card">' +
+        '<div class="class-top">' +
+          '<span class="class-name">' + M60.dom.esc(s.cls) + "</span>" +
+          '<span class="class-stats">' + s.sec + "초 · " + s.views + "명 · 결말 " + s.ending + "</span>" +
+        "</div>" +
+        '<div class="class-pledge">' + M60.dom.esc(s.text) + "</div>" +
+      "</article>";
+  }
+  document.getElementById("sibling-cards").innerHTML = html;
+}
+
+function render() {
+  renderChips("p1", "chips-p1");
+  renderChips("p2", "chips-p2");
+  renderChips("p3", "chips-p3");
+
+  document.getElementById("pledge-preview").textContent = assembledText();
+
+  var clearBtn = document.getElementById("btn-clear-pledge");
+  clearBtn.textContent = S.armed === "clear" ? "한 번 더 누르면 초기화" : "처음으로";
+  clearBtn.className = S.armed === "clear" ? "m-btn m-btn-ghost btn-clear is-armed" : "m-btn m-btn-ghost btn-clear";
+
+  var saveBtn = document.getElementById("btn-save-pledge");
+  saveBtn.textContent = S.saved ? "✓ 공지에 저장됨 · 다시 저장하기" : "우리 반 약속으로 남기기";
+
+  var hasRun = Boolean(S.run && S.run.done);
+  document.getElementById("our-stats").textContent = hasRun
+    ? (S.run.totalSec + "초 · " + S.run.views + "명 · 결말 " + S.run.ending)
+    : "체험 전 · 기본 보기";
+
+  var ourText = document.getElementById("our-pledge-text");
+  var savedBadge = document.getElementById("our-saved-badge");
+  if (S.saved && S.savedText) {
+    ourText.className = "class-pledge";
+    ourText.textContent = S.savedText;
+    savedBadge.className = "m-badge m-badge-A saved-pill";
+  } else {
+    ourText.className = "class-pledge is-wait";
+    ourText.textContent = "왼쪽에서 구절을 골라 '우리 반 약속으로 남기기'를 눌러 주세요.";
+    savedBadge.className = "m-badge m-badge-A saved-pill is-hidden";
+  }
+}
+
+function disarmClear() {
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+function loadLatestRun(injected) {
+  if (injected !== undefined) {
+    S.run = injected && injected.done ? injected : null;
+    if (S.run) { M60.store.saveRun(S.run); } else { M60.store.clearRun(); }
+    render();
+    return;
+  }
+  var fromStore = M60.store.readRun();
+  var fromKept = PH.kept("run", null);
+  var picked = null;
+  if (fromStore && fromStore.done) { picked = fromStore; }
+  if (fromKept && fromKept.done && (!picked || (fromKept.t || 0) > (picked.t || 0))) {
+    picked = fromKept;
+  }
+  S.run = picked;
+  render();
+}
+
+document.querySelector(".builder-pane").addEventListener("click", function (e) {
+  var chip = e.target && e.target.closest ? e.target.closest("button.chip") : null;
+  if (!chip) { return; }
+  var part = chip.getAttribute("data-part");
+  var idx = parseInt(chip.getAttribute("data-idx"), 10);
+  if (!isNaN(idx)) {
+    S[part] = idx;
+    if (S.custom) {
+      S.custom = "";
+      inputEl.value = "";
+    }
+    S.armed = "";
+    render();
+  }
+});
+
+function handleCustom(val) {
+  S.custom = String(val || "").slice(0, 60);
+  document.getElementById("pledge-preview").textContent = assembledText();
+}
+
+inputEl.addEventListener("input", function (e) {
+  if (!e.isComposing) { handleCustom(inputEl.value); }
+});
+
+inputEl.addEventListener("compositionend", function () {
+  handleCustom(inputEl.value);
+});
+
+document.getElementById("btn-save-pledge").addEventListener("click", function () {
+  S.custom = String(inputEl.value || "").slice(0, 60);
+  S.savedText = assembledText();
+  S.saved = true;
+  S.armed = "";
+  var obj = {
+    v: 1,
+    t: Date.now(),
+    p1: S.p1,
+    p2: S.p2,
+    p3: S.p3,
+    custom: S.custom,
+    text: S.savedText,
+    saved: true
+  };
+  PH.keep("pledge", obj);
+  if (S.run && S.run.done) {
+    PH.keep("run", S.run);
+  }
+  M60.store.savePledge(obj);
+  render();
+});
+
+document.getElementById("btn-clear-pledge").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "clear") {
+    M60.zero();
+  } else {
+    S.armed = "clear";
+    render();
+    if (!PH.still()) {
+      PH.wait(4000, disarmClear);
+    }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && e.target && e.target.closest && !e.target.closest("#btn-clear-pledge")) {
+    disarmClear();
+  }
+});
+
+M60.loadRun = loadLatestRun;
+
+M60.zero = function () {
+  S.p1 = 0;
+  S.p2 = 0;
+  S.p3 = 0;
+  S.custom = "";
+  S.savedText = "";
+  S.saved = false;
+  S.run = null;
+  S.armed = "";
+  inputEl.value = "";
+  PH.keep("pledge", null);
+  PH.keep("run", null);
+  M60.store.clearPledge();
+  M60.store.clearRun();
+  render();
+};
+
+M60.probe = function () {
+  return (
+    "saved=" + (S.saved ? 1 : 0) +
+    ";p=" + S.p1 + "," + S.p2 + "," + S.p3 +
+    ";hasRun=" + (S.run && S.run.done ? 1 : 0) +
+    ";text=" + S.savedText
+  );
+};
+
+renderSiblings();
+restoreKeptPledge();
+loadLatestRun();
+
+PH.onShow(function () {
+  loadLatestRun();
+});
+
+PH.onHide(function () {
+  disarmClear();
+});
+</script>
+</body>
+</html>

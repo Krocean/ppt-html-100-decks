@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>지난주 되감기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .layout { display: flex; gap: 16px; height: 596px; }
+  .col-l { width: 582px; flex-shrink: 0; display: flex; flex-direction: column; }
+  .boss-row { display: flex; align-items: center; gap: 10px; height: 34px; margin-bottom: 6px; }
+  .boss-lbl { font-weight: 900; color: var(--r-danger); white-space: nowrap; }
+  .boss-pct { font-weight: 900; color: var(--r-gold); min-width: 70px; text-align: right; white-space: nowrap; }
+  .arena-wrap { width: 582px; height: 438px; }
+  .arena-stamp {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    padding: 10px 24px; font-size: 24px; font-weight: 900; line-height: 1.25; white-space: nowrap;
+    border: 3px solid var(--r-danger); background: rgba(61, 21, 34, 0.94); color: #ffffff;
+    box-shadow: 4px 4px 0 #05070d; pointer-events: none; display: none;
+  }
+  .arena-stamp.is-wipe { display: block; }
+
+  .play-box { height: 110px; margin-top: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .play-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .play-top .grp { display: flex; align-items: center; gap: 6px; }
+  .play-top button { padding: 5px 10px; }
+  .play-bot { display: flex; align-items: center; gap: 8px; }
+  .scrub-track {
+    position: relative; flex: 1; height: 26px; background: #090c16;
+    border: 2px solid var(--r-border-hi); cursor: pointer; touch-action: none;
+  }
+  .scrub-fill { position: absolute; inset: 0; background: #1e3a5f; transform-origin: left center; }
+  .scrub-knob {
+    position: absolute; top: -3px; bottom: -3px; width: 12px; margin-left: -6px;
+    background: var(--r-gold); border: 2px solid #080b14; pointer-events: none;
+  }
+  .scrub-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--r-danger); pointer-events: none; }
+  .cur-t { font-size: 22px; font-weight: 900; color: var(--r-gold); min-width: 58px; text-align: right; }
+
+  .col-r { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .stat-row { display: flex; align-items: center; justify-content: space-between; height: 42px; margin-bottom: 8px; }
+  .hp-list { display: flex; flex-direction: column; gap: 4px; height: 408px; }
+  .hp-row {
+    display: flex; align-items: center; gap: 10px; height: 47px; padding: 0 12px;
+    background: var(--r-panel); border: 2px solid var(--r-border);
+  }
+  .hp-row.is-dead { background: #261019; border-color: var(--r-danger); }
+  .hp-idx {
+    width: 26px; height: 26px; line-height: 24px; text-align: center;
+    font-weight: 900; color: #0d111d; border: 1px solid #080b14; flex-shrink: 0;
+  }
+  .hp-nm { font-weight: 700; width: 46px; flex-shrink: 0; white-space: nowrap; }
+  .hp-bar { flex: 1; }
+  .hp-num { width: 146px; text-align: right; font-weight: 700; color: var(--r-ink-sub); white-space: nowrap; flex-shrink: 0; }
+  .hp-row.is-dead .hp-num { color: var(--r-danger); font-weight: 900; }
+
+  .log-box { height: 130px; margin-top: 8px; padding: 9px 14px; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; }
+  .log-hdr { font-weight: 700; color: var(--r-cyan); }
+  .log-lines { display: flex; flex-direction: column; gap: 3px; }
+  .log-line { color: var(--r-ink); white-space: nowrap; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="hdr" data-box>
+    <div class="hdr-left">
+      <div class="stage-tag">STAGE 03 · 지난주 되감기 (7주차 3트)</div>
+      <h1 data-clip>지난주 판을 되감으면 4분 12초에 여섯 명이 한꺼번에 쓰러진다</h1>
+    </div>
+    <div class="stage-idx" data-decor="micro">03 / 09</div>
+  </header>
+
+  <div class="layout" data-box>
+    <div class="col-l">
+      <div class="boss-row">
+        <span class="boss-lbl">종지기 HP</span>
+        <div class="bar-track" style="flex:1;height:22px;"><div id="boss-fill" class="bar-fill c-danger"></div></div>
+        <span id="boss-pct" class="boss-pct num">30.0%</span>
+      </div>
+      <div class="arena-wrap">
+        <canvas id="arena3" class="arena-canvas" width="192" height="144" style="width:576px;height:432px;"></canvas>
+        <div id="arena-stamp" class="arena-stamp num">4:12 공대 전멸</div>
+      </div>
+      <div class="play-box px-box">
+        <div class="play-top">
+          <div class="grp">
+            <button type="button" id="btn-play" class="btn-safe" data-clip>재생</button>
+            <button type="button" id="btn-rst" data-clip>처음</button>
+            <button type="button" id="btn-spd" class="num" data-clip>2×</button>
+          </div>
+          <div class="grp">
+            <button type="button" class="jmp num" data-jmp="12" data-clip>3:42</button>
+            <button type="button" class="jmp num" data-jmp="28" data-clip>3:58</button>
+            <button type="button" class="jmp num" data-jmp="35" data-clip>4:05</button>
+            <button type="button" class="jmp btn-danger num" data-jmp="42" data-clip>4:12</button>
+          </div>
+        </div>
+        <div class="play-bot">
+          <button type="button" id="btn-m2" class="num" style="padding:4px 8px;">-2초</button>
+          <div id="scrub" class="scrub-track">
+            <div id="scrub-fill" class="scrub-fill"></div>
+            <div class="scrub-mark" style="left:28.57%"></div>
+            <div class="scrub-mark" style="left:66.67%"></div>
+            <div class="scrub-mark" style="left:100%"></div>
+            <div id="scrub-knob" class="scrub-knob"></div>
+          </div>
+          <button type="button" id="btn-p2" class="num" style="padding:4px 8px;">+2초</button>
+          <span id="cur-t" class="cur-t num">3:30</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-r">
+      <div class="stat-row">
+        <div id="alive-badge" class="badge badge-cyan num" data-clip>생존 8 / 8 · 3페이즈 진행 중</div>
+        <div class="badge num" data-clip>지난주 화력 4,960 DPS</div>
+      </div>
+      <div id="hp-list" class="hp-list"></div>
+      <div class="log-box px-box">
+        <div class="log-hdr">실시간 전투 기록 (최근 3건)</div>
+        <div id="log-lines" class="log-lines"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var R = window.R99;
+var SIM = R.sim(R.LAST_WEEK);
+var MAX_T = SIM.endT; /* 42 */
+var S = { t: 0, playing: false, speed: 2 };
+var canvas = document.getElementById("arena3");
+var rows = [];
+
+(function initRows() {
+  var box = document.getElementById("hp-list");
+  for (var i = 0; i < 8; i++) {
+    var m = R.MEMBERS[i];
+    var rc = m.roleKey === "tank" ? "rt-tank" : (m.roleKey === "heal" ? "rt-heal" : "rt-dps");
+    var el = document.createElement("div");
+    el.className = "hp-row";
+    el.innerHTML =
+      '<span class="hp-idx num" style="background:' + m.color + '">' + (i + 1) + '</span>' +
+      '<span class="hp-nm">' + m.name + '</span>' +
+      '<span class="role-tag ' + rc + '">' + m.role + '</span>' +
+      '<div class="hp-bar"><div class="bar-track"><div class="bar-fill c-safe"></div></div></div>' +
+      '<span class="hp-num num" data-clip>12,000 / 12,000</span>';
+    box.appendChild(el);
+    rows.push({
+      row: el,
+      fill: el.querySelector(".bar-fill"),
+      num: el.querySelector(".hp-num")
+    });
+  }
+})();
+
+function render() {
+  var tInt = R.clamp(Math.floor(S.t), 0, MAX_T);
+  var fr = SIM.frames[tInt];
+  document.getElementById("cur-t").textContent = R.fmtT(tInt);
+  document.getElementById("boss-pct").textContent = fr.bossPct.toFixed(1) + "%";
+  document.getElementById("boss-fill").style.transform = "scaleX(" + (fr.bossHp / 360000).toFixed(4) + ")";
+
+  var frac = S.t / MAX_T;
+  document.getElementById("scrub-fill").style.transform = "scaleX(" + frac.toFixed(4) + ")";
+  document.getElementById("scrub-knob").style.left = (frac * 100).toFixed(2) + "%";
+
+  var ab = document.getElementById("alive-badge");
+  if (fr.status === "wipe") {
+    ab.className = "badge badge-danger num";
+    ab.textContent = "생존 " + fr.aliveCount + " / 8 · 4:12 공대 전멸 (6명 사망)";
+  } else {
+    ab.className = "badge badge-cyan num";
+    ab.textContent = "생존 " + fr.aliveCount + " / 8 · " + fr.evLabel;
+  }
+
+  for (var i = 0; i < 8; i++) {
+    var m = R.MEMBERS[i];
+    var cur = fr.hp[i];
+    var al = fr.alive[i];
+    var r = rows[i];
+    r.row.className = "hp-row" + (al ? "" : " is-dead");
+    r.num.textContent = al ? (R.fmtNum(cur) + " / " + R.fmtNum(m.maxHp)) : "사망 (0 HP)";
+    var ratio = cur / m.maxHp;
+    r.fill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    r.fill.className = "bar-fill " + (!al ? "c-danger" : (ratio < 0.4 ? "c-danger" : (ratio < 0.7 ? "c-amber" : "c-safe")));
+  }
+
+  var logBox = document.getElementById("log-lines");
+  logBox.innerHTML = "";
+  for (var k = 0; k < fr.logs.length; k++) {
+    var ln = document.createElement("div");
+    ln.className = "log-line num";
+    ln.textContent = fr.logs[k];
+    logBox.appendChild(ln);
+  }
+
+  var playBtn = document.getElementById("btn-play");
+  playBtn.textContent = S.playing ? "멈춤" : (S.t >= MAX_T ? "다시 재생" : "재생");
+  document.getElementById("btn-spd").textContent = S.speed + "×";
+
+  var stamp = document.getElementById("arena-stamp");
+  stamp.className = "arena-stamp num" + (fr.status === "wipe" ? " is-wipe" : "");
+
+  R.drawArena(canvas, SIM, S.t, {});
+}
+
+function togglePlay() {
+  if (S.playing) { S.playing = false; }
+  else {
+    if (S.t >= MAX_T) { S.t = 0; }
+    S.playing = true;
+  }
+  render();
+}
+
+document.getElementById("btn-play").addEventListener("click", togglePlay);
+document.getElementById("btn-rst").addEventListener("click", function () { S.playing = false; S.t = 0; render(); });
+document.getElementById("btn-spd").addEventListener("click", function () { S.speed = S.speed === 2 ? 1 : 2; render(); });
+document.getElementById("btn-m2").addEventListener("click", function () { S.playing = false; S.t = R.clamp(Math.floor(S.t) - 2, 0, MAX_T); render(); });
+document.getElementById("btn-p2").addEventListener("click", function () { S.playing = false; S.t = R.clamp(Math.floor(S.t) + 2, 0, MAX_T); render(); });
+
+var jmps = document.querySelectorAll(".jmp");
+for (var j = 0; j < jmps.length; j++) {
+  jmps[j].addEventListener("click", function () {
+    S.playing = false;
+    S.t = R.clamp(parseInt(this.getAttribute("data-jmp"), 10), 0, MAX_T);
+    render();
+  });
+}
+
+var scrub = document.getElementById("scrub");
+var sDrag = false;
+function scrubTo(cx) {
+  var rc = scrub.getBoundingClientRect();
+  var f = R.clamp((cx - rc.left) / (rc.width || 300), 0, 1);
+  S.playing = false;
+  S.t = Math.round(f * MAX_T);
+  render();
+}
+scrub.addEventListener("pointerdown", function (e) { sDrag = true; try { scrub.setPointerCapture(e.pointerId); } catch (_) { } scrubTo(e.clientX); });
+scrub.addEventListener("pointermove", function (e) { if (sDrag) { scrubTo(e.clientX); } });
+scrub.addEventListener("pointerup", function () { sDrag = false; });
+scrub.addEventListener("pointercancel", function () { sDrag = false; });
+
+document.addEventListener("keydown", function (e) {
+  var t = e.target;
+  if (t && t.closest && t.closest("input, textarea, [contenteditable]")) { return; }
+  if (e.key === "p" || e.key === "P") { togglePlay(); e.preventDefault(); }
+  else if (e.key === "r" || e.key === "R") { S.playing = false; S.t = 0; render(); e.preventDefault(); }
+}, true);
+
+PH.loop(function (t, dt) {
+  if (!S.playing) { return; }
+  S.t += (dt / 1000) * S.speed;
+  if (S.t >= MAX_T) { S.t = MAX_T; S.playing = false; }
+  render();
+});
+
+PH.onShow(function () { render(); });
+PH.onHide(function () { if (S.playing) { S.playing = false; render(); } });
+
+R.probe3 = function () {
+  var fr = SIM.frames[R.clamp(Math.floor(S.t), 0, MAX_T)];
+  return "alive=" + fr.aliveCount + ";boss=" + fr.bossPct.toFixed(1) + ";status=" + fr.status;
+};
+
+render();
+</script>
+</body>
+</html>

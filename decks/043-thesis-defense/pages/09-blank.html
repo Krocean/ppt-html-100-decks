@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>결과 2 과목 유형별 차이</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s9-top { display: flex; align-items: center; justify-content: space-between; height: 42px; margin-bottom: 14px; }
+  .s9-legend { display: flex; align-items: center; gap: 20px; font-size: 18px; color: var(--s-ink); }
+  .leg-item { display: inline-flex; align-items: center; gap: 8px; }
+  .leg-line-solid { width: 28px; height: 4px; background: var(--s-ink); display: inline-block; }
+  .leg-line-dash { width: 28px; height: 0; border-top: 4px dashed var(--s-muted); display: inline-block; }
+
+  .s9-grid { display: flex; gap: 28px; height: 514px; }
+  .s9-left { width: 632px; padding: 14px 16px 14px 18px; border-top: 3px solid var(--s-ink); display: flex; flex-direction: column; }
+  .s9-right { width: 524px; display: flex; flex-direction: column; gap: 18px; }
+  .s9-chart { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .s9-tbox { padding: 12px 14px 14px 16px; border-top: 3px solid var(--s-ink); }
+  .s9-ibox { padding: 14px 16px 14px 18px; border-top: 2px solid var(--s-ink); flex: 1; }
+  .s9-ibox p { margin: 0; font-size: 18px; line-height: 1.5; }
+  .s9-tbl th, .s9-tbl td { padding: 9px 8px; }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div id="topbar"></div>
+  <h1 class="slide-h1">개념·풀이형 과목의 2배속 낙폭(-11.2점)은 개론·서술형(-4.4점)의 2.5배다</h1>
+
+  <div class="stage">
+    <div class="s9-top">
+      <div class="seg-bar">
+        <button type="button" class="seg-btn is-on" id="flt-both" data-f="both">두 유형 비교</button>
+        <button type="button" class="seg-btn" id="flt-concept" data-f="concept">개념·풀이형만</button>
+        <button type="button" class="seg-btn" id="flt-narrative" data-f="narrative">개론·서술형만</button>
+      </div>
+      <div class="s9-legend">
+        <span class="leg-item"><span class="leg-line-solid"></span>개념·풀이형 (n=93)</span>
+        <span class="leg-item"><span class="leg-line-dash"></span>개론·서술형 (n=93)</span>
+      </div>
+    </div>
+
+    <div class="s9-grid">
+      <div class="spot-box s9-left" data-spot-box="s09-1">
+        <div class="spot-head">
+          <div class="spot-title">그림 4. 과목 유형 × 배속 상호작용</div>
+          <div class="spot-actions">
+            <span class="spot-badges"></span>
+            <button type="button" class="spot-btn" data-spot="s09-1">+ 지적 찍기</button>
+          </div>
+        </div>
+        <div class="s9-chart">
+          <svg id="s9-svg" width="592" height="420" viewBox="0 0 592 420" role="img" aria-label="과목 유형별 배속 성취도 상호작용 그래프"></svg>
+        </div>
+      </div>
+
+      <div class="s9-right">
+        <div class="spot-box s9-tbox" data-spot-box="s09-2">
+          <div class="spot-head">
+            <div class="spot-title">표 3. 유형별 조정 평균 및 기울기</div>
+            <div class="spot-actions">
+              <span class="spot-badges"></span>
+              <button type="button" class="spot-btn" data-spot="s09-2">+ 지적 찍기</button>
+            </div>
+          </div>
+          <table class="s-table s9-tbl">
+            <thead>
+              <tr>
+                <th>과목 유형</th>
+                <th class="r">1.0x</th>
+                <th class="r">1.5x</th>
+                <th class="r">2.0x</th>
+                <th class="r">+0.5x 기울기</th>
+              </tr>
+            </thead>
+            <tbody id="s9-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="spot-box is-tinted s9-ibox" data-spot-box="s09-3">
+          <div class="spot-head">
+            <div class="spot-title">상호작용항 통계 검증</div>
+            <div class="spot-actions">
+              <span class="spot-badges"></span>
+              <button type="button" class="spot-btn" data-spot="s09-3">+ 지적 찍기</button>
+            </div>
+          </div>
+          <p class="num" id="s9-desc">배속(+0.5x) × 개념·풀이형 상호작용항은 <strong>β = -3.40점</strong>(SE=1.35, t=-2.52, p=.013, 95% CI [-6.06, -0.74])으로 유의했습니다. 공식 전개와 풀이가 이어지는 과목일수록 고배속 손실이 가팔랐습니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { flt: PH.kept("s9flt", "both") };
+if (["both", "concept", "narrative"].indexOf(S.flt) < 0) { S.flt = "both"; }
+
+function render() {
+  var rows = D43.DATA.SPEEDS;
+  document.getElementById("flt-both").classList.toggle("is-on", S.flt === "both");
+  document.getElementById("flt-concept").classList.toggle("is-on", S.flt === "concept");
+  document.getElementById("flt-narrative").classList.toggle("is-on", S.flt === "narrative");
+
+  var tb = document.getElementById("s9-tbody");
+  tb.innerHTML =
+    '<tr' + (S.flt === "concept" ? ' class="is-hi"' : '') + '><td>개념·풀이형</td><td class="r">82.3</td><td class="r">78.6</td><td class="r">71.1</td><td class="r">-5.60***</td></tr>' +
+    '<tr' + (S.flt === "narrative" ? ' class="is-hi"' : '') + '><td>개론·서술형</td><td class="r">81.9</td><td class="r">81.0</td><td class="r">77.5</td><td class="r">-2.20*</td></tr>' +
+    '<tr><td>유형 격차 (차이)</td><td class="r">+0.4</td><td class="r">-2.4</td><td class="r">-6.4</td><td class="r">-3.40*</td></tr>';
+
+  var svg = document.getElementById("s9-svg");
+  var yMin = 66, yMax = 88, topY = 28, botY = 358, leftX = 54, rightX = 520;
+  function mapY(v) { return botY - ((v - yMin) / (yMax - yMin)) * (botY - topY); }
+  var xs = [100, 232, 364, 496];
+
+  var out = [];
+  for (var yv = 68; yv <= 88; yv += 4) {
+    var py = Math.round(mapY(yv));
+    out.push('<line x1="' + leftX + '" y1="' + py + '" x2="' + rightX + '" y2="' + py + '" stroke="' + (yv === 68 ? '#0A0A0A' : '#D4D4D8') + '" stroke-width="' + (yv === 68 ? '2' : '1') + '"/>');
+    out.push('<text class="is-meta num" x="' + (leftX - 10) + '" y="' + (py + 5) + '" text-anchor="end" fill="#3F3F46" font-size="15">' + yv + '</text>');
+  }
+
+  var showC = (S.flt === "both" || S.flt === "concept");
+  var showN = (S.flt === "both" || S.flt === "narrative");
+  var cStroke = showC ? "#0A0A0A" : "#D4D4D8";
+  var nStroke = showN ? "#52525B" : "#D4D4D8";
+
+  var cPts = [], nPts = [];
+  for (var i = 0; i < rows.length; i++) {
+    cPts.push(xs[i] + "," + Math.round(mapY(rows[i].cAdj)));
+    nPts.push(xs[i] + "," + Math.round(mapY(rows[i].nAdj)));
+  }
+
+  out.push('<polyline fill="none" stroke="' + nStroke + '" stroke-width="' + (showN ? '3' : '2') + '" stroke-dasharray="8 6" points="' + nPts.join(" ") + '"/>');
+  out.push('<polyline fill="none" stroke="' + cStroke + '" stroke-width="' + (showC ? '4' : '2') + '" points="' + cPts.join(" ") + '"/>');
+
+  for (var j = 0; j < rows.length; j++) {
+    var cy = Math.round(mapY(rows[j].cAdj));
+    var ny = Math.round(mapY(rows[j].nAdj));
+    out.push('<circle cx="' + xs[j] + '" cy="' + ny + '" r="6" fill="#FFFFFF" stroke="' + nStroke + '" stroke-width="3"/>');
+    out.push('<rect x="' + (xs[j] - 6) + '" y="' + (cy - 6) + '" width="12" height="12" fill="' + cStroke + '"/>');
+
+    if (showN) {
+      var nLabelY = (j === 0) ? (ny + 24) : (ny - 14);
+      out.push('<text class="num" x="' + xs[j] + '" y="' + nLabelY + '" text-anchor="middle" fill="#3F3F46" font-size="18" font-weight="500">' + rows[j].nAdj.toFixed(1) + '</text>');
+    }
+    if (showC) {
+      var cLabelY = (j === 0) ? (cy - 14) : (cy + 26);
+      var cLabelX = (j === 2) ? (xs[j] - 12) : (j === 1 ? xs[j] - 6 : xs[j]);
+      var cAnchor = (j === 2) ? "end" : "middle";
+      out.push('<text class="num" x="' + cLabelX + '" y="' + cLabelY + '" text-anchor="' + cAnchor + '" fill="#0A0A0A" font-size="18" font-weight="700">' + rows[j].cAdj.toFixed(1) + '</text>');
+    }
+    out.push('<text class="num" x="' + xs[j] + '" y="' + (botY + 30) + '" text-anchor="middle" fill="#0A0A0A" font-size="18" font-weight="700">' + rows[j].key + '</text>');
+  }
+
+  if (S.flt === "both") {
+    var y20n = Math.round(mapY(77.5));
+    var y20c = Math.round(mapY(71.1));
+    out.push('<line x1="518" y1="' + y20n + '" x2="518" y2="' + y20c + '" stroke="#B91C1C" stroke-width="2"/>');
+    out.push('<text class="num" x="526" y="' + Math.round((y20n + y20c) / 2 + 6) + '" text-anchor="start" fill="#B91C1C" font-size="18" font-weight="700">-6.4점</text>');
+  }
+  svg.innerHTML = out.join("");
+}
+
+document.getElementById("flt-both").addEventListener("click", function () { S.flt = "both"; PH.keep("s9flt", S.flt); render(); });
+document.getElementById("flt-concept").addEventListener("click", function () { S.flt = "concept"; PH.keep("s9flt", S.flt); render(); });
+document.getElementById("flt-narrative").addEventListener("click", function () { S.flt = "narrative"; PH.keep("s9flt", S.flt); render(); });
+
+D43._pageZero = function () { S.flt = "both"; PH.keep("s9flt", null); };
+D43.init({
+  slide: 9,
+  section: "결과 2 · 과목 유형별 차이",
+  render: render,
+  probe: function () {
+    var slope = (S.flt === "concept") ? "-5.60" : (S.flt === "narrative" ? "-2.20" : "-3.40");
+    return "slide=9;flt=" + S.flt + ";slope=" + slope + ";rev=" + D43.getRev() + ";marks=" + D43.getMarks().items.length + ";here=" + D43.hereCount() + ";err=" + D43.errCount();
+  }
+});
+</script>
+</body>
+</html>

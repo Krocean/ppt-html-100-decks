@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘의 기록</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Slide 3: Class summary & records */
+  .col-title {
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 28px;
+    color: var(--n-ink);
+    margin-bottom: 12px;
+    white-space: nowrap;
+  }
+
+  /* Left column: Group stars (x 40..452, y 100..590) */
+  .s3-groups {
+    position: absolute;
+    left: 40px;
+    top: 100px;
+    width: 412px;
+    height: 490px;
+  }
+
+  .g-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .g-row {
+    width: 412px;
+    height: 70px;
+    padding: 6px 12px 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--n-grid);
+    background: var(--n-paper);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .g-row.is-top {
+    background: var(--n-hi-yellow-soft);
+    border-color: var(--n-ink);
+  }
+
+  .g-bar {
+    width: 7px;
+    height: 50px;
+    border-radius: 4px;
+    flex: 0 0 7px;
+  }
+
+  #g1 .g-bar { background: var(--n-g1); }
+  #g2 .g-bar { background: var(--n-g2); }
+  #g3 .g-bar { background: var(--n-g3); }
+  #g4 .g-bar { background: var(--n-g4); }
+  #g5 .g-bar { background: var(--n-g5); }
+  #g6 .g-bar { background: var(--n-g6); }
+
+  .g-mid {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .g-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 26px;
+  }
+
+  .g-name {
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 24px;
+    color: var(--n-ink);
+    white-space: nowrap;
+  }
+
+  .g-top-tag {
+    display: none;
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 22px;
+    color: var(--n-ink);
+    padding: 0 4px;
+  }
+
+  .g-row.is-top .g-top-tag {
+    display: inline-block;
+  }
+
+  .g-stars {
+    height: 20px;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 2px;
+    overflow: hidden;
+  }
+
+  .g-star-svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    display: block;
+  }
+
+  .g-row .n {
+    flex: 0 0 44px;
+    text-align: right;
+    font-family: var(--n-math);
+    font-weight: 600;
+    font-size: 30px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--n-ink);
+  }
+
+  /* Middle column: Class minimum attempts table (x 484..884, y 100..590) */
+  .s3-records {
+    position: absolute;
+    left: 484px;
+    top: 100px;
+    width: 400px;
+    height: 490px;
+  }
+
+  #rt {
+    width: 400px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: var(--n-paper);
+    border: 1.5px solid var(--n-graphite);
+  }
+
+  #rt col.rc-cls { width: 122px; }
+  #rt col.rc-b { width: 68px; }
+  #rt col.rc-sum { width: 74px; }
+
+  #rt thead th {
+    height: 48px;
+    background: var(--n-paper-btn);
+    border: 1px solid var(--n-grid);
+    border-bottom: 1.5px solid var(--n-graphite);
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--n-ink);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  #rt tbody tr {
+    height: 60px;
+  }
+
+  #rt tbody th {
+    padding: 0 8px 0 12px;
+    border: 1px solid var(--n-grid);
+    border-right: 1.5px solid var(--n-graphite);
+    font-family: var(--n-sans);
+    font-weight: 500;
+    font-size: 20px;
+    color: var(--n-ink);
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  #rt tbody td {
+    border: 1px solid var(--n-grid);
+    font-family: var(--n-math);
+    font-weight: 600;
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    color: var(--n-ink);
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  #rt tbody td.rc-sum-cell {
+    border-left: 1.5px solid var(--n-graphite);
+  }
+
+  #rt tbody tr.is-today th {
+    font-weight: 700;
+    background: var(--n-paper-btn);
+  }
+
+  #rt tbody tr.is-today td {
+    background: var(--n-paper-btn);
+  }
+
+  #rt tbody td.is-best,
+  #rt tbody tr.is-today td.is-best {
+    background: var(--n-hi-yellow);
+  }
+
+  #rt tbody td.is-lead,
+  #rt tbody tr.is-today td.is-lead {
+    background: var(--n-hi-yellow);
+  }
+
+  .today-tag {
+    display: none;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--n-hi-pink);
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 22px;
+    color: var(--n-ink);
+    vertical-align: 0;
+  }
+
+  #rt tbody tr.is-today .today-tag {
+    display: inline-block;
+  }
+
+  /* Right column: Closest missed curve (x 916..1240, y 100..600) */
+  .s3-miss {
+    position: absolute;
+    left: 916px;
+    top: 100px;
+    width: 324px;
+    height: 500px;
+  }
+
+  .mini-frame {
+    width: 280px;
+    height: 280px;
+    border: 1.5px solid var(--n-grid);
+    background: var(--n-paper);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #mini {
+    width: 280px;
+    height: 280px;
+    display: block;
+    overflow: hidden;
+  }
+
+  #mini-curve {
+    stroke-width: 3;
+  }
+
+  #mini-curve.is-draw {
+    animation: curveDraw 500ms cubic-bezier(.45, .05, .35, 1) backwards;
+  }
+
+  .miss-empty {
+    width: 280px;
+    height: 280px;
+    border: 1.5px dashed var(--n-dis-line);
+    border-radius: 8px;
+    background: var(--n-paper-btn);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.45;
+    color: var(--n-ink-soft);
+  }
+
+  .miss-meta {
+    margin-top: 16px;
+    width: 324px;
+  }
+
+  #miss-who {
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 28px;
+    color: var(--n-ink);
+    padding-left: 12px;
+    border-left: 5px solid var(--n-ink);
+    white-space: nowrap;
+  }
+
+  #miss-eq {
+    margin-top: 8px;
+    font-family: var(--n-math);
+    font-weight: 600;
+    font-size: 24px;
+    line-height: 32px;
+    font-variant-numeric: tabular-nums;
+    color: var(--n-ink);
+    white-space: nowrap;
+  }
+
+  #miss-near {
+    margin-top: 10px;
+    display: inline-block;
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 30px;
+    color: var(--n-ink);
+    white-space: nowrap;
+  }
+
+  /* Bottom prompt (x 40..884, y 606..670) */
+  .s3-say-wrap {
+    position: absolute;
+    left: 40px;
+    top: 606px;
+    width: 844px;
+    height: 64px;
+    border-top: 1.5px solid var(--n-margin);
+    display: flex;
+    align-items: center;
+  }
+
+  #say3 {
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 32px;
+    color: var(--n-ink);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+  <div class="glyphs-box" aria-hidden="true">
+    <span class="glyphs glyphs-500">0123456789 − + = . , ( ) ² x y —</span>
+    <span class="glyphs glyphs-700">0123456789 − + = . , ( ) ² x y —</span>
+    <span class="glyphs glyphs-math">0123456789 − + = . , ( ) ² x y —</span>
+  </div>
+
+  <header class="slide-head">
+    <p id="kicker" class="kicker">돌담중학교 3학년 5반 · 이차함수 마무리</p>
+    <h1>시도가 가장 적은 반이 이깁니다</h1>
+  </header>
+
+  <section class="s3-groups">
+    <h2 class="col-title">모둠별 별</h2>
+    <div class="g-list">
+      <div id="g1" class="g-row"><span class="g-bar"></span><div class="g-mid"><div class="g-head"><span class="g-name">1모둠</span><span class="g-top-tag hi-mark">으뜸</span></div><div class="g-stars"></div></div><span class="n">0</span></div>
+      <div id="g2" class="g-row"><span class="g-bar"></span><div class="g-mid"><div class="g-head"><span class="g-name">2모둠</span><span class="g-top-tag hi-mark">으뜸</span></div><div class="g-stars"></div></div><span class="n">0</span></div>
+      <div id="g3" class="g-row"><span class="g-bar"></span><div class="g-mid"><div class="g-head"><span class="g-name">3모둠</span><span class="g-top-tag hi-mark">으뜸</span></div><div class="g-stars"></div></div><span class="n">0</span></div>
+      <div id="g4" class="g-row"><span class="g-bar"></span><div class="g-mid"><div class="g-head"><span class="g-name">4모둠</span><span class="g-top-tag hi-mark">으뜸</span></div><div class="g-stars"></div></div><span class="n">0</span></div>
+      <div id="g5" class="g-row"><span class="g-bar"></span><div class="g-mid"><div class="g-head"><span class="g-name">5모둠</span><span class="g-top-tag hi-mark">으뜸</span></div><div class="g-stars"></div></div><span class="n">0</span></div>
+      <div id="g6" class="g-row"><span class="g-bar"></span><div class="g-mid"><div class="g-head"><span class="g-name">6모둠</span><span class="g-top-tag hi-mark">으뜸</span></div><div class="g-stars"></div></div><span class="n">0</span></div>
+    </div>
+  </section>
+
+  <section class="s3-records">
+    <h2 class="col-title">반별 최소 시도</h2>
+    <table id="rt">
+      <colgroup>
+        <col class="rc-cls">
+        <col class="rc-b">
+        <col class="rc-b">
+        <col class="rc-b">
+        <col class="rc-sum">
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">반</th>
+          <th scope="col">1판</th>
+          <th scope="col">2판</th>
+          <th scope="col">3판</th>
+          <th scope="col">합계</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr id="row-c1"><th scope="row">1반<span class="today-tag">오늘</span></th><td id="r1b1">—</td><td id="r1b2">—</td><td id="r1b3">—</td><td id="r1s" class="rc-sum-cell">—</td></tr>
+        <tr id="row-c2"><th scope="row">2반<span class="today-tag">오늘</span></th><td id="r2b1">—</td><td id="r2b2">—</td><td id="r2b3">—</td><td id="r2s" class="rc-sum-cell">—</td></tr>
+        <tr id="row-c3"><th scope="row">3반<span class="today-tag">오늘</span></th><td id="r3b1">—</td><td id="r3b2">—</td><td id="r3b3">—</td><td id="r3s" class="rc-sum-cell">—</td></tr>
+        <tr id="row-c4"><th scope="row">4반<span class="today-tag">오늘</span></th><td id="r4b1">—</td><td id="r4b2">—</td><td id="r4b3">—</td><td id="r4s" class="rc-sum-cell">—</td></tr>
+        <tr id="row-c5"><th scope="row">5반<span class="today-tag">오늘</span></th><td id="r5b1">—</td><td id="r5b2">—</td><td id="r5b3">—</td><td id="r5s" class="rc-sum-cell">—</td></tr>
+        <tr id="row-c6"><th scope="row">6반<span class="today-tag">오늘</span></th><td id="r6b1">—</td><td id="r6b2">—</td><td id="r6b3">—</td><td id="r6s" class="rc-sum-cell">—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="s3-miss">
+    <h2 class="col-title">가장 아깝게 빗나간 식</h2>
+    <div id="mini-box" class="mini-frame" hidden>
+      <svg id="mini" viewBox="0 0 280 280" aria-hidden="true">
+        <g id="mini-grid"></g>
+        <g id="mini-stars"></g>
+        <path id="mini-curve" class="curve-path" pathLength="1" d=""></path>
+      </svg>
+    </div>
+    <div id="miss-empty" class="miss-empty">빗나간 식이 아직 없습니다</div>
+    <div id="miss-meta" class="miss-meta" hidden>
+      <p id="miss-who"></p>
+      <p id="miss-eq"></p>
+      <p id="miss-near" class="hi-mark"></p>
+    </div>
+  </section>
+
+  <div class="s3-say-wrap">
+    <p id="say3">아직 판을 벌이지 않았습니다. 2장에서 별을 꿰면 여기에 모입니다</p>
+  </div>
+
+  <p class="footnote">이 덱의 학교와 반, 반별 기록은 지어낸 예시입니다.</p>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  game: D54.fresh(),
+  src: "none"
+};
+
+(function () {
+  "use strict";
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var kickerEl = D54.el("kicker");
+  var miniBox = D54.el("mini-box");
+  var miniGrid = D54.el("mini-grid");
+  var miniStars = D54.el("mini-stars");
+  var miniCurve = D54.el("mini-curve");
+  var missEmpty = D54.el("miss-empty");
+  var missMeta = D54.el("miss-meta");
+  var missWho = D54.el("miss-who");
+  var missEq = D54.el("miss-eq");
+  var missNear = D54.el("miss-near");
+  var say3El = D54.el("say3");
+
+  D54.buildGrid(miniGrid, 20, { sub: false, ticks: false });
+
+  function starPoints(cx, cy, rOut, rIn) {
+    var pts = [], i, ang, r;
+    for (i = 0; i < 10; i++) {
+      ang = -Math.PI / 2 + i * Math.PI / 5;
+      r = (i % 2 === 0) ? rOut : rIn;
+      pts.push((Math.round((cx + Math.cos(ang) * r) * 10) / 10) + "," + (Math.round((cy + Math.sin(ang) * r) * 10) / 10));
+    }
+    return pts.join(" ");
+  }
+
+  var SMALL_STAR_PTS = starPoints(9, 9, 8, 3.6);
+
+  function makeSmallStar() {
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("class", "g-star-svg");
+    svg.setAttribute("viewBox", "0 0 18 18");
+    svg.setAttribute("aria-hidden", "true");
+    var poly = document.createElementNS(SVGNS, "polygon");
+    poly.setAttribute("points", SMALL_STAR_PTS);
+    poly.setAttribute("fill", "#FFE45C");
+    poly.setAttribute("stroke", "#2A2A2A");
+    poly.setAttribute("stroke-width", "1.3");
+    poly.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(poly);
+    return svg;
+  }
+
+  function computeSummary(game) {
+    var sc = D54.scores(game);
+    var maxSc = 0, tops = [], i, c, b;
+    for (i = 0; i < 6; i++) {
+      if (sc[i] > maxSc) { maxSc = sc[i]; }
+    }
+    if (maxSc > 0) {
+      for (i = 0; i < 6; i++) {
+        if (sc[i] === maxSc) { tops.push(i + 1); }
+      }
+    }
+
+    var tbl = D54.table(game);
+    var sums = {};
+    var bestBoard = [];
+    for (b = 0; b < 3; b++) {
+      var bm = Infinity, bcs = [];
+      for (c = 1; c <= 6; c++) {
+        var v = tbl[c][b];
+        if (v !== null) {
+          if (v < bm) { bm = v; bcs = [c]; }
+          else if (v === bm) { bcs.push(c); }
+        }
+      }
+      bestBoard.push(bm === Infinity ? null : { min: bm, classes: bcs });
+    }
+
+    var leadMin = Infinity, leadClasses = [];
+    for (c = 1; c <= 6; c++) {
+      if (tbl[c][0] !== null && tbl[c][1] !== null && tbl[c][2] !== null) {
+        var sm = tbl[c][0] + tbl[c][1] + tbl[c][2];
+        sums[c] = sm;
+        if (sm < leadMin) { leadMin = sm; leadClasses = [c]; }
+        else if (sm === leadMin) { leadClasses.push(c); }
+      } else {
+        sums[c] = null;
+      }
+    }
+
+    var ms = D54.misses(game);
+    return {
+      sc: sc,
+      tops: tops,
+      tbl: tbl,
+      sums: sums,
+      bestBoard: bestBoard,
+      lead: leadMin === Infinity ? null : { min: leadMin, classes: leadClasses },
+      misses: ms
+    };
+  }
+
+  function nearText(near) {
+    if (near === 0.5) { return "별까지 반 칸"; }
+    if (near === 1) { return "별까지 한 칸"; }
+    return "별까지 " + D54.num(near) + "칸";
+  }
+
+  function render(animate) {
+    var game = S.game;
+    var sum = computeSummary(game);
+    var i, k, c, b, rowEl, starsEl, nEl, td, isBest;
+
+    kickerEl.textContent = "돌담중학교 3학년 " + game.cls + "반 · 이차함수 마무리";
+
+    /* Left: Group stars */
+    for (i = 0; i < 6; i++) {
+      rowEl = D54.el("g" + (i + 1));
+      rowEl.classList.toggle("is-top", sum.tops.indexOf(i + 1) >= 0);
+      starsEl = rowEl.querySelector(".g-stars");
+      starsEl.textContent = "";
+      for (k = 0; k < sum.sc[i]; k++) {
+        starsEl.appendChild(makeSmallStar());
+      }
+      nEl = rowEl.querySelector(".n");
+      nEl.textContent = String(sum.sc[i]);
+    }
+
+    /* Middle: Class records table */
+    for (c = 1; c <= 6; c++) {
+      D54.el("row-c" + c).classList.toggle("is-today", c === game.cls);
+      for (b = 0; b < 3; b++) {
+        td = D54.el("r" + c + "b" + (b + 1));
+        td.textContent = sum.tbl[c][b] === null ? "—" : String(sum.tbl[c][b]);
+        isBest = sum.bestBoard[b] !== null && sum.bestBoard[b].classes.indexOf(c) >= 0;
+        td.classList.toggle("is-best", isBest);
+      }
+      td = D54.el("r" + c + "s");
+      td.textContent = sum.sums[c] === null ? "—" : String(sum.sums[c]);
+      td.classList.toggle("is-lead", sum.lead !== null && sum.lead.classes.indexOf(c) >= 0);
+    }
+
+    /* Right: Closest missed curve */
+    if (sum.misses.length > 0) {
+      var m = sum.misses[0];
+      var grp = D54.DATA.GROUPS[m.g - 1];
+      var before = D54.derive(m.b, game.logs[m.b].slice(0, m.i));
+      var bStars = D54.DATA.BOARDS[m.b].stars;
+
+      miniBox.hidden = false;
+      missEmpty.hidden = true;
+      missMeta.hidden = false;
+
+      miniStars.textContent = "";
+      for (i = 0; i < 5; i++) {
+        var sx = D54.X(bStars[i][0], 20);
+        var sy = D54.Y(bStars[i][1], 20);
+        var poly = document.createElementNS(SVGNS, "polygon");
+        poly.setAttribute("points", starPoints(sx, sy, 8.5, 3.8));
+        if (before.lit[i]) {
+          poly.setAttribute("fill", "#FFE45C");
+          poly.setAttribute("stroke", "#2A2A2A");
+          poly.setAttribute("stroke-width", "1.5");
+        } else {
+          poly.setAttribute("fill", "#FBF7EC");
+          poly.setAttribute("stroke", "#8C8C8C");
+          poly.setAttribute("stroke-width", "1.4");
+        }
+        poly.setAttribute("stroke-linejoin", "round");
+        miniStars.appendChild(poly);
+      }
+
+      miniCurve.setAttribute("d", D54.path(m.a, m.p, m.q, 20));
+      miniCurve.setAttribute("stroke", grp.color);
+      miniCurve.classList.remove("is-draw");
+      if (animate && !PH.still()) {
+        void miniCurve.getBoundingClientRect();
+        miniCurve.classList.add("is-draw");
+      }
+
+      missWho.textContent = (m.b + 1) + "판 · " + m.g + "모둠";
+      missWho.style.borderLeftColor = grp.color;
+      missEq.textContent = D54.eq(m.a, m.p, m.q);
+      missNear.textContent = nearText(m.near);
+    } else {
+      miniBox.hidden = true;
+      missEmpty.hidden = false;
+      missMeta.hidden = true;
+      missEmpty.textContent = S.src === "none" ? "빗나간 식이 아직 없습니다" : "하나도 못 꿴 식이 없습니다";
+      missWho.textContent = "";
+      missEq.textContent = "";
+      missNear.textContent = "";
+    }
+
+    /* Bottom prompt */
+    var mySum = sum.sums[game.cls];
+    if (S.src === "none") {
+      say3El.textContent = "아직 판을 벌이지 않았습니다. 2장에서 별을 꿰면 여기에 모입니다";
+    } else if (mySum === null) {
+      say3El.textContent = game.cls + "반, 세 판을 다 마치면 합계가 나옵니다";
+    } else if (sum.lead && sum.lead.classes.indexOf(game.cls) >= 0) {
+      say3El.textContent = game.cls + "반이 가장 적습니다, 모두 " + mySum + "번!";
+    } else if (sum.lead) {
+      var names = sum.lead.classes.map(function (cl) { return cl + "반"; }).join(", ");
+      say3El.textContent = game.cls + "반은 모두 " + mySum + "번. 가장 적은 반은 " + names + ", " + sum.lead.min + "번입니다";
+    }
+  }
+
+  function probe() {
+    var sum = computeSummary(S.game);
+    var cls = S.game.cls;
+    var tries = sum.tbl[cls].map(function (v) { return v === null ? "-" : String(v); }).join(",");
+    var mySum = sum.sums[cls] === null ? "-" : String(sum.sums[cls]);
+    var best = sum.bestBoard.map(function (b) {
+      return b ? (b.min + "@" + b.classes.join(",")) : "-";
+    }).join("|");
+    var lead = sum.lead ? (sum.lead.min + "@" + sum.lead.classes.join(",")) : "-";
+    var missCount = sum.misses.length;
+    var missStr = missCount > 0 ? ("1/" + missCount) : "0/0";
+    var showStr = "-";
+    if (missCount > 0) {
+      var m = sum.misses[0];
+      showStr = (m.b + 1) + ":" + m.g + ":" + m.a + "," + m.p + "," + m.q + ":" + m.near;
+    }
+    return "src=" + S.src +
+      ";cls=" + cls +
+      ";stars=" + sum.sc.join(",") +
+      ";top=" + (sum.tops.length ? sum.tops.join(",") : "-") +
+      ";tries=" + tries +
+      ";sum=" + mySum +
+      ";best=" + best +
+      ";lead=" + lead +
+      ";miss=" + missStr +
+      ";show=" + showStr;
+  }
+
+  function zero() {
+    S.game = D54.fresh();
+    S.src = "none";
+    render(false);
+  }
+
+  function feed(game) {
+    if (!D54.valid(game)) { return false; }
+    S.game = JSON.parse(JSON.stringify(game));
+    S.src = "feed";
+    render(false);
+    return true;
+  }
+
+  D54.probe = probe;
+  D54.zero = zero;
+  D54.feed = feed;
+
+  PH.onShow(function () {
+    var g = D54.shGet("game", null);
+    if (D54.valid(g)) {
+      S.game = g;
+      S.src = "local";
+      render(true);
+    }
+  });
+
+  render(false);
+
+  var startMode = document.documentElement.getAttribute("data-start");
+  if (startMode === "sample") {
+    feed(D54.SAMPLE);
+  } else if (startMode === "worst") {
+    feed(D54.WORST);
+  }
+}());
+</script>
+</body>
+</html>

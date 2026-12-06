@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>몸풀기 세 숫자</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Slide 1: Warm-up — y = a(x − p)² + q */
+  .s1-say {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 588px;
+    height: 68px;
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.38;
+    color: var(--n-ink);
+    display: flex;
+    align-items: center;
+  }
+
+  .s1-eq-wrap {
+    position: absolute;
+    left: 0;
+    top: 80px;
+    width: 588px;
+    height: 100px;
+  }
+
+  .s1-eq-sub {
+    margin-top: 6px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    height: 30px;
+  }
+
+  .s1-eq-sub .eq-clean {
+    margin-top: 0;
+  }
+
+  #legend {
+    font-family: var(--n-sans);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--n-ink-soft);
+    white-space: nowrap;
+  }
+
+  .s1-keys-wrap {
+    position: absolute;
+    left: 0;
+    top: 192px;
+    width: 588px;
+    height: 94px;
+  }
+
+  .s1-tbl-wrap {
+    position: absolute;
+    left: 0;
+    top: 300px;
+    width: 588px;
+    height: 168px;
+  }
+
+  #tbl {
+    width: 586px;
+    height: 168px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: var(--n-paper);
+    border: 1.5px solid var(--n-graphite);
+  }
+
+  #tbl col.c-lbl { width: 146px; }
+  #tbl col.c-val { width: 88px; }
+
+  #tbl th,
+  #tbl td {
+    height: 42px;
+    padding: 0 6px;
+    border: 1px solid var(--n-grid);
+    font-family: var(--n-math);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+    color: var(--n-ink);
+  }
+
+  #tbl th {
+    background: var(--n-paper-btn);
+    border-right: 1.5px solid var(--n-graphite);
+    text-align: center;
+  }
+
+  #tbl td.is-mid {
+    position: relative;
+    background: var(--n-hi-yellow-soft);
+    z-index: 1;
+  }
+
+  #tbl td.is-zero-cell {
+    background: var(--n-hi-yellow-soft);
+  }
+
+  #tbl .zero-hi {
+    position: relative;
+    display: inline-block;
+    padding: 2px 10px;
+    z-index: 1;
+  }
+
+  #tbl .zero-hi::before {
+    content: "";
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: 50%;
+    height: 24px;
+    transform: translateY(-50%) rotate(-1deg);
+    transform-origin: 0% 50%;
+    border-radius: 8px 14px 10px 16px;
+    background: var(--n-hi-yellow);
+    z-index: -1;
+  }
+
+  #tbl.is-pulse .zero-hi::before {
+    animation: hiSweep 260ms ease-out backwards;
+  }
+
+  .s1-info {
+    position: absolute;
+    left: 0;
+    top: 472px;
+    width: 588px;
+  }
+
+  #zero {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 22px;
+    line-height: 28px;
+    color: var(--n-ink);
+    white-space: nowrap;
+  }
+
+  .zero-lbl {
+    font-family: var(--n-sans);
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--n-ink);
+  }
+
+  .zero-math {
+    font-family: var(--n-math);
+    font-weight: 600;
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    color: var(--n-ink);
+  }
+
+  #vxt {
+    margin-top: 4px;
+    font-family: var(--n-math);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 26px;
+    font-variant-numeric: tabular-nums;
+    color: var(--n-ink-soft);
+    white-space: nowrap;
+  }
+
+  .s1-actions {
+    position: absolute;
+    left: 0;
+    top: 538px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #reset {
+    width: 116px;
+  }
+
+  #go {
+    width: 138px;
+  }
+
+  /* Plane elements */
+  #ref {
+    fill: none;
+    stroke: var(--n-graphite);
+    stroke-width: 2.5;
+    stroke-dasharray: 7 6;
+    stroke-linecap: round;
+  }
+
+  #prev {
+    fill: none;
+    stroke: var(--n-t4);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  #prev.is-none {
+    display: none;
+  }
+
+  #ax {
+    stroke: var(--n-ink-soft);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+  }
+
+  #live {
+    stroke: var(--n-g4);
+    stroke-width: 4;
+  }
+
+  #live.is-draw {
+    animation: curveDraw 500ms cubic-bezier(.45, .05, .35, 1) backwards;
+  }
+
+  .mv-line {
+    fill: none;
+    stroke: var(--n-g2);
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mv-head {
+    fill: var(--n-g2);
+  }
+
+  .tbl-pt {
+    fill: var(--n-paper);
+    stroke: var(--n-g4);
+    stroke-width: 2.5;
+  }
+
+  .tbl-pt.is-none {
+    display: none;
+  }
+
+  #vx {
+    fill: var(--n-hi-yellow);
+    stroke: var(--n-ink);
+    stroke-width: 2.5;
+  }
+
+  #vx.is-none {
+    display: none;
+  }
+</style>
+</head>
+<body>
+  <div class="glyphs-box" aria-hidden="true">
+    <span class="glyphs glyphs-500">0123456789 − + = . , ( ) ² x y</span>
+    <span class="glyphs glyphs-700">0123456789 − + = . , ( ) ² x y</span>
+    <span class="glyphs glyphs-math">0123456789 − + = . , ( ) ² x y</span>
+  </div>
+
+  <header class="slide-head">
+    <p class="kicker">돌담중학교 3학년 · 이차함수 마무리</p>
+    <h1>(x − 3)²은 왜 왼쪽이 아니라 오른쪽으로 갈까</h1>
+  </header>
+
+  <div class="plane-wrap">
+    <svg id="plane-base" class="plane-svg" viewBox="0 0 588 588" aria-hidden="true">
+      <g id="grid-layer"></g>
+      <line id="ax" x1="420" y1="0" x2="420" y2="588"></line>
+      <path id="ref" d=""></path>
+      <path id="prev" class="is-none" d=""></path>
+      <g id="mv"></g>
+      <circle id="pt1" class="tbl-pt" r="5.5" cx="0" cy="0"></circle>
+      <circle id="pt2" class="tbl-pt" r="5.5" cx="0" cy="0"></circle>
+      <circle id="pt3" class="tbl-pt" r="5.5" cx="0" cy="0"></circle>
+      <circle id="pt4" class="tbl-pt" r="5.5" cx="0" cy="0"></circle>
+      <circle id="pt5" class="tbl-pt" r="5.5" cx="0" cy="0"></circle>
+      <circle id="vx" r="8" cx="420" cy="294"></circle>
+    </svg>
+    <svg id="plane-top" class="plane-svg" viewBox="0 0 588 588" aria-hidden="true">
+      <path id="live" class="curve-path" pathLength="1" d=""></path>
+    </svg>
+  </div>
+
+  <div class="margin-rule" aria-hidden="true"></div>
+
+  <section class="right-col">
+    <p id="say" class="s1-say">몸풀기입니다. 숫자 하나만 바꿔 보겠습니다</p>
+
+    <div class="s1-eq-wrap eq-block">
+      <div class="eq-slots">
+        <span class="eq-sym">y =</span>
+        <button type="button" id="slot-a" class="slot">1</button>
+        <span class="eq-sym">(x −</span>
+        <button type="button" id="slot-p" class="slot is-on">3</button>
+        <span class="eq-sym">)² +</span>
+        <button type="button" id="slot-q" class="slot">0</button>
+      </div>
+      <div class="s1-eq-sub">
+        <p id="eq" class="eq-clean">y = (x − 3)²</p>
+        <p id="legend">점선은 y = x², 옅은 선은 방금 전</p>
+      </div>
+    </div>
+
+    <div class="s1-keys-wrap">
+      <div id="keys"></div>
+    </div>
+
+    <div class="s1-tbl-wrap">
+      <table id="tbl">
+        <colgroup>
+          <col class="c-lbl">
+          <col class="c-val">
+          <col class="c-val">
+          <col class="c-val">
+          <col class="c-val">
+          <col class="c-val">
+        </colgroup>
+        <tbody>
+          <tr>
+            <th scope="row">x</th>
+            <td class="tbl-x">1</td>
+            <td class="tbl-x">2</td>
+            <td class="tbl-x is-mid">3</td>
+            <td class="tbl-x">4</td>
+            <td class="tbl-x">5</td>
+          </tr>
+          <tr>
+            <th scope="row" id="lbl-in">x − 3</th>
+            <td class="tbl-in">−2</td>
+            <td class="tbl-in">−1</td>
+            <td class="tbl-in is-mid is-zero-cell"><span class="zero-hi">0</span></td>
+            <td class="tbl-in">1</td>
+            <td class="tbl-in">2</td>
+          </tr>
+          <tr>
+            <th scope="row" id="lbl-sq">(x − 3)²</th>
+            <td class="tbl-sq">4</td>
+            <td class="tbl-sq">1</td>
+            <td class="tbl-sq is-mid">0</td>
+            <td class="tbl-sq">1</td>
+            <td class="tbl-sq">4</td>
+          </tr>
+          <tr>
+            <th scope="row">y</th>
+            <td class="tbl-y">4</td>
+            <td class="tbl-y">1</td>
+            <td class="tbl-y is-mid">0</td>
+            <td class="tbl-y">1</td>
+            <td class="tbl-y">4</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="s1-info">
+      <p id="zero"><span class="zero-lbl">괄호 안이 0 이 되는 자리</span><span id="zero-math" class="zero-math">x − 3 = 0  →  x = 3</span></p>
+      <p id="vxt">꼭짓점 (3, 0) · 축 x = 3</p>
+    </div>
+
+    <div class="s1-actions">
+      <button type="button" id="reset" class="n-btn">처음으로</button>
+      <button type="button" id="go" class="n-btn n-btn-primary" data-next>별 꿰러 가기</button>
+    </div>
+  </section>
+
+  <p class="footnote">이 덱의 학교와 반, 반별 기록은 지어낸 예시입니다.</p>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  a: 1,
+  p: 3,
+  q: 0,
+  slot: "p",
+  prev: null,
+  say: "몸풀기입니다. 숫자 하나만 바꿔 보겠습니다"
+};
+
+(function () {
+  "use strict";
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var gridLayer = D54.el("grid-layer");
+  var refEl = D54.el("ref");
+  var prevEl = D54.el("prev");
+  var liveEl = D54.el("live");
+  var axEl = D54.el("ax");
+  var mvEl = D54.el("mv");
+  var vxEl = D54.el("vx");
+  var ptEls = [D54.el("pt1"), D54.el("pt2"), D54.el("pt3"), D54.el("pt4"), D54.el("pt5")];
+
+  var sayEl = D54.el("say");
+  var slotA = D54.el("slot-a");
+  var slotP = D54.el("slot-p");
+  var slotQ = D54.el("slot-q");
+  var eqEl = D54.el("eq");
+  var keysEl = D54.el("keys");
+  var tblEl = D54.el("tbl");
+  var lblIn = D54.el("lbl-in");
+  var lblSq = D54.el("lbl-sq");
+  var xCells = tblEl.querySelectorAll(".tbl-x");
+  var inCells = tblEl.querySelectorAll(".tbl-in");
+  var sqCells = tblEl.querySelectorAll(".tbl-sq");
+  var yCells = tblEl.querySelectorAll(".tbl-y");
+  var zeroMath = D54.el("zero-math");
+  var vxtEl = D54.el("vxt");
+  var resetBtn = D54.el("reset");
+
+  D54.buildGrid(gridLayer, 42, { sub: true, ticks: true });
+  refEl.setAttribute("d", D54.path(1, 0, 0));
+  D54.buildKeys(keysEl);
+
+  var keyBtns = keysEl.querySelectorAll(".key-btn");
+
+  function svgEl(tag, attrs, parent) {
+    var node = document.createElementNS(SVGNS, tag), k;
+    for (k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+        node.setAttribute(k, String(attrs[k]));
+      }
+    }
+    if (parent) { parent.appendChild(node); }
+    return node;
+  }
+
+  function addArrow(x1, y1, x2, y2, padEnd) {
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 10) { return; }
+    var ux = dx / len;
+    var uy = dy / len;
+    var tipX = x2 - ux * (padEnd || 0);
+    var tipY = y2 - uy * (padEnd || 0);
+    var effLen = len - (padEnd || 0);
+    if (effLen < 8) { return; }
+    var head = 10;
+    var backX = tipX - ux * (head - 2);
+    var backY = tipY - uy * (head - 2);
+    svgEl("line", { x1: x1, y1: y1, x2: backX, y2: backY, "class": "mv-line" }, mvEl);
+    var px = -uy * 5.5;
+    var py = ux * 5.5;
+    var bx = tipX - ux * head;
+    var by = tipY - uy * head;
+    var pts = tipX + "," + tipY + " " + (bx + px) + "," + (by + py) + " " + (bx - px) + "," + (by - py);
+    svgEl("polygon", { points: pts, "class": "mv-head" }, mvEl);
+  }
+
+  function drawMoveArrow(p, q) {
+    mvEl.textContent = "";
+    var ox = D54.X(0);
+    var oy = D54.Y(0);
+    var vx = D54.X(p);
+    var vy = D54.Y(q);
+    if (p !== 0) {
+      addArrow(ox, oy, vx, oy, q === 0 ? 10 : 0);
+    }
+    if (q !== 0) {
+      addArrow(vx, oy, vx, vy, 10);
+    }
+  }
+
+  function sayForSlot(slot) {
+    if (slot === "a") { return "첫째 숫자 a, 폭과 방향을 맡습니다"; }
+    if (slot === "p") { return "둘째 숫자 p, 왼쪽이냐 오른쪽이냐"; }
+    return "셋째 숫자 q, 위냐 아래냐";
+  }
+
+  function sayForValue(slot, v) {
+    if (slot === "a") {
+      var dir = v > 0 ? "아래로 볼록" : "위로 볼록";
+      var abs = Math.abs(v);
+      var wid = abs > 1 ? "y = x² 보다 좁습니다" : (abs < 1 ? "y = x² 보다 넓습니다" : "폭은 y = x² 과 같습니다");
+      return dir + ", " + wid;
+    }
+    if (slot === "p") {
+      if (v === 0) { return "제자리입니다"; }
+      return (v > 0 ? "오른쪽으로 " + D54.num(v) : "왼쪽으로 " + D54.num(-v)) + "칸 갔습니다";
+    }
+    if (v === 0) { return "제자리입니다"; }
+    return v > 0 ? "위로 " + D54.num(v) + "칸 올라갔습니다" : "아래로 " + D54.num(-v) + "칸 내려갔습니다";
+  }
+
+  function replayAnim(el, cls) {
+    el.classList.remove(cls);
+    if (!PH.still()) {
+      void el.getBoundingClientRect();
+      el.classList.add(cls);
+    }
+  }
+
+  function render(animate) {
+    var a = S.a, p = S.p, q = S.q;
+    var i, k, xVal, yVal, px, py, curVal, v, disabled;
+
+    sayEl.textContent = S.say;
+
+    slotA.textContent = D54.num(a);
+    slotP.textContent = D54.slot(p);
+    slotQ.textContent = D54.slot(q);
+    slotA.classList.toggle("is-on", S.slot === "a");
+    slotP.classList.toggle("is-on", S.slot === "p");
+    slotQ.classList.toggle("is-on", S.slot === "q");
+
+    eqEl.textContent = D54.eq(a, p, q);
+
+    curVal = S[S.slot];
+    for (i = 0; i < keyBtns.length; i++) {
+      v = Number(keyBtns[i].getAttribute("data-v"));
+      disabled = (S.slot === "a") && (v === 0 || Math.abs(v) > 3);
+      keyBtns[i].disabled = disabled;
+      keyBtns[i].classList.toggle("is-on", !disabled && v === curVal);
+    }
+
+    var axX = D54.X(p);
+    axEl.setAttribute("x1", String(axX));
+    axEl.setAttribute("x2", String(axX));
+
+    if (S.prev) {
+      prevEl.setAttribute("d", D54.path(S.prev[0], S.prev[1], S.prev[2]));
+      prevEl.classList.remove("is-none");
+    } else {
+      prevEl.setAttribute("d", "");
+      prevEl.classList.add("is-none");
+    }
+
+    liveEl.setAttribute("d", D54.path(a, p, q));
+    if (animate) {
+      replayAnim(liveEl, "is-draw");
+      replayAnim(tblEl, "is-pulse");
+    } else {
+      liveEl.classList.remove("is-draw");
+      tblEl.classList.remove("is-pulse");
+    }
+
+    drawMoveArrow(p, q);
+
+    for (i = 0; i < 5; i++) {
+      k = i - 2;
+      xVal = p + k;
+      yVal = D54.f(a, p, q, xVal);
+      xCells[i].textContent = D54.num(xVal);
+      if (i === 2) {
+        inCells[i].querySelector(".zero-hi").textContent = "0";
+      } else {
+        inCells[i].textContent = D54.num(k);
+      }
+      sqCells[i].textContent = D54.num(k * k);
+      yCells[i].textContent = D54.num(yVal);
+
+      px = D54.X(xVal);
+      py = D54.Y(yVal);
+      ptEls[i].setAttribute("cx", String(px));
+      ptEls[i].setAttribute("cy", String(py));
+      ptEls[i].classList.toggle("is-none", xVal < -7 || xVal > 7 || yVal < -7 || yVal > 7);
+    }
+
+    vxEl.setAttribute("cx", String(D54.X(p)));
+    vxEl.setAttribute("cy", String(D54.Y(q)));
+    vxEl.classList.toggle("is-none", p < -7 || p > 7 || q < -7 || q > 7);
+
+    var inn = D54.inner(p);
+    lblIn.textContent = inn;
+    lblSq.textContent = p === 0 ? "x²" : "(" + inn + ")²";
+
+    zeroMath.textContent = p === 0 ? "x = 0" : inn + " = 0  →  x = " + D54.num(p);
+    vxtEl.textContent = "꼭짓점 (" + D54.num(p) + ", " + D54.num(q) + ") · 축 x = " + D54.num(p);
+  }
+
+  function pickSlot(slot) {
+    S.slot = slot;
+    S.say = sayForSlot(slot);
+    render(false);
+  }
+
+  slotA.addEventListener("click", function () { pickSlot("a"); });
+  slotP.addEventListener("click", function () { pickSlot("p"); });
+  slotQ.addEventListener("click", function () { pickSlot("q"); });
+
+  keysEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button.key-btn");
+    if (!b || b.disabled) { return; }
+    var v = Number(b.getAttribute("data-v"));
+    if (S.slot === "a" && (v === 0 || Math.abs(v) > 3)) { return; }
+    if (S[S.slot] === v) { return; }
+    S.prev = [S.a, S.p, S.q];
+    S[S.slot] = v;
+    S.say = sayForValue(S.slot, v);
+    render(true);
+  });
+
+  function zero() {
+    S.a = 1;
+    S.p = 3;
+    S.q = 0;
+    S.slot = "p";
+    S.prev = null;
+    S.say = "몸풀기입니다. 숫자 하나만 바꿔 보겠습니다";
+    render(false);
+  }
+
+  resetBtn.addEventListener("click", zero);
+
+  function probe() {
+    var xs = [], ys = [], i;
+    for (i = 0; i < xCells.length; i++) {
+      xs.push(xCells[i].textContent.trim().replace(/−/g, "-"));
+      ys.push(yCells[i].textContent.trim().replace(/−/g, "-"));
+    }
+    var mh = S.p > 0 ? "R" + S.p : (S.p < 0 ? "L" + (-S.p) : "-");
+    var mv = S.q > 0 ? "U" + S.q : (S.q < 0 ? "D" + (-S.q) : "-");
+    return "val=" + S.a + "," + S.p + "," + S.q +
+      ";slot=" + S.slot +
+      ";xs=" + xs.join(",") +
+      ";ys=" + ys.join(",") +
+      ";move=" + mh + "," + mv;
+  }
+
+  D54.probe = probe;
+  D54.zero = zero;
+  D54.go = function (ids) {
+    zero();
+    D54.press(ids);
+    return probe();
+  };
+
+  PH.onShow(function () {
+    render(false);
+  });
+
+  render(false);
+
+  var startIds = document.documentElement.getAttribute("data-start");
+  if (startIds) {
+    D54.press(startIds);
+  }
+}());
+</script>
+</body>
+</html>

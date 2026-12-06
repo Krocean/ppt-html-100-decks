@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>문제 셋과 팀의 깃발</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-bar {
+    height: 54px;
+    padding: 0 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .metric-tabs {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .metric-tab {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    color: var(--ink2);
+  }
+  .metric-tab.is-on {
+    background: var(--flag);
+    border-color: var(--flag);
+    color: #FFFFFF;
+  }
+  .cmp-line {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cmp-line.is-miss {
+    color: var(--cta);
+  }
+
+  .s5-grid {
+    display: grid;
+    grid-template-columns: 776px 404px;
+    column-gap: 20px;
+    height: 480px;
+    margin-bottom: 12px;
+  }
+  .prob-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    height: 480px;
+  }
+  .prob-card {
+    height: 150px;
+    padding: 14px 18px;
+    text-align: left;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .prob-card.is-sel {
+    border-color: var(--cta);
+    background: #FFFDF8;
+  }
+  .prob-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .prob-badge {
+    padding: 2px 10px;
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .prob-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 30px;
+  }
+  .bar-lbl {
+    width: 112px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink2);
+    flex-shrink: 0;
+  }
+  .bar-track {
+    flex: 1;
+    height: 20px;
+    background: #EDEAE1;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    width: 100%;
+    height: 100%;
+    border-radius: 5px;
+    transform-origin: left center;
+    transition: transform 320ms cubic-bezier(.2, .8, .2, 1);
+  }
+  .bar-val {
+    width: 156px;
+    text-align: right;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .bar-val.is-flag {
+    color: var(--flag);
+  }
+  .bar-val.is-none {
+    color: var(--muted-ink);
+  }
+
+  /* 오른쪽 근거 명단 */
+  .ev-panel {
+    height: 480px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .ev-head {
+    height: 46px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ev-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .ev-list {
+    flex: 1;
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .ev-row {
+    height: 38px;
+    padding: 0 10px;
+    background: #FAFAF7;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ev-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .ev-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .ev-cls {
+    font-size: 18px;
+    color: var(--ink2);
+  }
+  .ev-tag {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .ev-tag.is-drop {
+    background: var(--note-p);
+    color: var(--note-p-ink);
+  }
+  .ev-tag.is-mention {
+    background: var(--flag-soft);
+    color: var(--flag-ink);
+  }
+
+  .s5-foot {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <header class="board-head">
+    <div class="head-top">
+      <span class="head-kicker">손끝하루 첫 예약 UX 리서치 · 5. 다시 큰 그림으로</span>
+      <span class="slide-num">05 / 06</span>
+    </div>
+    <h1 class="board-title">열두 명의 불편은 세 문제에 몰렸고, 가장 큰 것은 <span class="em-cta">‘날짜 조율’</span>입니다</h1>
+  </header>
+
+  <main class="board-main">
+    <section class="wb-card top-bar">
+      <div class="metric-tabs" id="metric-tabs">
+        <button type="button" class="metric-tab" data-metric="mentions">언급한 사람 수 (12명 중)</button>
+        <button type="button" class="metric-tab" data-metric="dropoffs">직접 이탈 수 (12명 중)</button>
+      </div>
+      <div class="cmp-line" id="cmp-line"></div>
+    </section>
+
+    <div class="s5-grid">
+      <section class="prob-list" id="prob-list"></section>
+
+      <section class="wb-card ev-panel">
+        <div class="ev-head">
+          <span class="ev-title" id="ev-title"></span>
+        </div>
+        <div class="ev-list" id="ev-list"></div>
+      </section>
+    </div>
+
+    <footer class="s5-foot">
+      <p class="disclosure">참고: 1단계(수업 탐색) 직접 이탈 1명(강지우 · 시간 필터 부재)은 별도 개선 목록으로 분리했습니다.</p>
+      <button type="button" class="btn-next-link" data-next>6장 제안과 선택으로 →</button>
+    </footer>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  metric: "mentions",
+  prob: "p_date",
+  flags: D78.loadBestFlags()
+};
+
+function render() {
+  var st = D78.flagStats(S.flags);
+  var tabs = document.querySelectorAll("#metric-tabs .metric-tab");
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle("is-on", tabs[i].getAttribute("data-metric") === S.metric);
+  }
+
+  var cmp = document.getElementById("cmp-line");
+  cmp.classList.remove("is-miss");
+  if (st.branch === "match") {
+    cmp.textContent = "팀 깃발도 '날짜 고르기'가 가장 많았습니다(" + st.counts.s3 + "표). 이제 해결 순서를 정합니다.";
+  } else if (st.branch === "miss") {
+    cmp.classList.add("is-miss");
+    var topNames = st.topStages.map(function (s) { return s.name; }).join("·");
+    cmp.textContent = "팀 깃발은 '" + topNames + "'에 " + st.max + "표였지만, 실제 언급은 날짜 조율이 9명(75%)입니다.";
+  } else {
+    cmp.textContent = "2장에서 깃발을 꽂으면 각 문제 아래에 우리 팀 깃발 수가 함께 표시됩니다.";
+  }
+
+  var listEl = document.getElementById("prob-list");
+  var html = "";
+  D78.DATA.problems.forEach(function (p) {
+    var users = D78.usersByProblem(p.id, S.metric);
+    var cnt = users.length;
+    var pct = Math.round((cnt / D78.DATA.users.length) * 100);
+    var ratio = cnt / D78.DATA.users.length;
+
+    var fCnt = st.counts[p.stageId] || 0;
+    var fRatio = st.total > 0 ? (fCnt / st.total) : 0;
+    var fText = st.total > 0 ? ("팀 깃발 " + fCnt + " / " + st.total + "표") : "팀 깃발 없음";
+    var isSel = (S.prob === p.id);
+
+    html +=
+      '<button type="button" class="prob-card' + (isSel ? ' is-sel' : '') + '" data-prob="' + p.id + '">' +
+        '<div class="prob-head">' +
+          '<span class="prob-badge" style="background:' + p.softBg + ';color:' + p.badgeInk + '">' + p.rank + ' · ' + p.stageName + '</span>' +
+          '<span class="prob-title">' + p.title + '</span>' +
+        '</div>' +
+        '<div class="bar-row">' +
+          '<span class="bar-lbl">' + (S.metric === 'mentions' ? '불편 언급' : '직접 이탈') + '</span>' +
+          '<div class="bar-track"><div class="bar-fill" style="background:' + p.barColor + ';transform:scaleX(' + ratio.toFixed(4) + ')"></div></div>' +
+          '<span class="bar-val">' + cnt + ' / 12명 (' + pct + '%)</span>' +
+        '</div>' +
+        '<div class="bar-row">' +
+          '<span class="bar-lbl">팀 깃발</span>' +
+          '<div class="bar-track"><div class="bar-fill" style="background:#1D4ED8;transform:scaleX(' + fRatio.toFixed(4) + ')"></div></div>' +
+          '<span class="bar-val ' + (st.total > 0 ? 'is-flag' : 'is-none') + '">' + fText + '</span>' +
+        '</div>' +
+      '</button>';
+  });
+  listEl.innerHTML = html;
+
+  var activeProb = D78.DATA.problems.filter(function (p) { return p.id === S.prob; })[0] || D78.DATA.problems[0];
+  var evUsers = D78.usersByProblem(activeProb.id, S.metric);
+  document.getElementById("ev-title").textContent =
+    activeProb.shortTitle + " · " + (S.metric === "mentions" ? "언급 " : "직접 이탈 ") + evUsers.length + "명";
+
+  var evHtml = "";
+  evUsers.forEach(function (u) {
+    var isDirect = (u.stop === activeProb.stageId);
+    evHtml +=
+      '<div class="ev-row">' +
+        '<span class="ev-left"><span class="ev-name">' + u.name + '</span><span class="ev-cls">· ' + u.cls + '</span></span>' +
+        '<span class="ev-tag ' + (isDirect ? 'is-drop' : 'is-mention') + '">' + (isDirect ? '직접 이탈' : '불편 언급') + '</span>' +
+      '</div>';
+  });
+  document.getElementById("ev-list").innerHTML = evHtml;
+}
+
+document.getElementById("metric-tabs").addEventListener("click", function (e) {
+  var b = e.target.closest("button.metric-tab");
+  if (!b) { return; }
+  S.metric = b.getAttribute("data-metric");
+  render();
+});
+
+document.getElementById("prob-list").addEventListener("click", function (e) {
+  var b = e.target.closest("button.prob-card");
+  if (!b) { return; }
+  S.prob = b.getAttribute("data-prob");
+  render();
+});
+
+D78.refresh = function (mockFlags) {
+  if (mockFlags !== undefined) {
+    S.flags = D78.sanitizeFlags(mockFlags);
+  } else {
+    S.flags = D78.loadBestFlags();
+  }
+  render();
+};
+
+D78.zero = function () {
+  S.metric = "mentions";
+  S.prob = "p_date";
+  S.flags = D78.emptyFlags();
+  render();
+};
+
+D78.go = function (opts) {
+  if (opts && opts.metric) { S.metric = opts.metric; }
+  if (opts && opts.prob) { S.prob = opts.prob; }
+  if (opts && opts.flags) { S.flags = D78.sanitizeFlags(opts.flags); }
+  render();
+};
+
+D78.probe = function () {
+  var st = D78.flagStats(S.flags);
+  var rows = D78.usersByProblem(S.prob, S.metric).length;
+  return "metric=" + S.metric +
+    ";prob=" + S.prob +
+    ";rows=" + rows +
+    ";branch=" + st.branch +
+    " err=" + D78.errCount();
+};
+
+PH.onShow(function () {
+  D78.refresh();
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>스토리 1: 대기 명단에 이름 올리기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s1-grid {
+    display: grid;
+    grid-template-columns: 360px 326px;
+    gap: 20px;
+    height: 550px;
+  }
+  .form-body {
+    flex: 1;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .slot-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--t-line);
+  }
+  .slot-txt { font-size: 18px; font-weight: 700; color: var(--t-ink); }
+
+  .pick-label {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--t-ink2);
+  }
+  .pick-grid {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pick-grid .pick-wide { grid-column: 1 / -1; }
+  .pick-c {
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background: var(--t-paper);
+    border: 1.5px solid var(--t-line);
+    color: var(--t-ink);
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pick-c:hover { border-color: var(--t-accent); color: var(--t-accent-dark); }
+  .pick-c.is-on { background: var(--t-accent-soft); border-color: var(--t-accent); color: var(--t-accent-dark); font-weight: 700; }
+
+  .inp-row {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr 122px;
+    gap: 10px;
+  }
+  .inp-group { display: flex; flex-direction: column; gap: 4px; }
+  .inp-group label { font-size: 18px; font-weight: 600; color: var(--t-ink2); }
+  .inp-box {
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1.5px solid var(--t-perf);
+    background: var(--t-surface);
+    color: var(--t-ink);
+    font-size: 18px;
+    font-weight: 600;
+    width: 100%;
+  }
+
+  .join-btn { margin-top: 12px; width: 100%; }
+
+  .join-msg {
+    margin-top: 10px;
+    min-height: 62px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--t-paper);
+    border: 1.5px solid var(--t-line);
+    color: var(--t-ink2);
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    line-height: 1.3;
+  }
+  .join-msg.is-ok { background: var(--t-pass-soft); border-color: #9ED3B5; color: var(--t-pass); }
+  .join-msg.is-err { background: var(--t-fail-soft); border-color: #E5A5A5; color: var(--t-fail); }
+  .join-msg.is-warn { background: var(--t-warn-soft); border-color: #E5B97C; color: var(--t-warn); }
+
+  /* Right Queue Panel */
+  .q-panel {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .q-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--t-line);
+  }
+  .q-head-t { font-size: 19px; font-weight: 700; color: var(--t-ink); }
+  .q-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .q-card {
+    height: 74px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--t-paper);
+    border: 1.5px solid var(--t-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .q-card.is-new {
+    background: var(--t-accent-soft);
+    border-color: var(--t-accent);
+  }
+  .q-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .q-rank {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    background: var(--t-desk);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .q-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .q-name { font-size: 19px; font-weight: 700; color: var(--t-ink); white-space: nowrap; }
+  .q-meta { font-size: 18px; color: var(--t-ink2); white-space: nowrap; }
+  .btn-rm {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 5px;
+    background: var(--t-surface);
+    border: 1.5px solid var(--t-line);
+    color: var(--t-ink2);
+    font-size: 18px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .btn-rm:hover { border-color: var(--t-fail); color: var(--t-fail); }
+  .q-empty {
+    padding: 24px 12px;
+    text-align: center;
+    color: var(--t-ink2);
+    font-size: 18px;
+    background: var(--t-paper);
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+<main id="stage-root">
+  <header class="top-bar">
+    <div class="top-left">
+      <button type="button" class="btn-desk" id="btnBack" data-goto="2">← 표 5장</button>
+      <span class="code-pill tnum">WL-101 · 3 SP</span>
+      <h1 class="top-title">스토리 1: 꽉 찬 시간대에 대기 신청하면 바로 순번이 잡혀요</h1>
+    </div>
+    <div class="top-right">
+      <span class="owner-chip">시연: 오지훈</span>
+      <button type="button" class="btn-desk" id="btnReset">처음으로</button>
+    </div>
+  </header>
+
+  <section class="story-ticket">
+    <div class="ticket-main">
+      <div class="s1-grid">
+        <div class="phone-frame" id="appForm">
+          <div class="phone-status" data-deco-text><span>14:02 · 결헤어</span><span>5G</span></div>
+          <div class="form-body">
+            <div class="slot-strip">
+              <span class="slot-txt tnum">12/05 14:00 · 한서아</span>
+              <span class="pill pill-fail">예약 마감</span>
+            </div>
+
+            <div class="pick-label">빠른 손님 고르기 (눌러서 입력)</div>
+            <div class="pick-grid" id="pickGrid">
+              <button type="button" class="pick-c tnum" id="pick1942" data-name="박지민" data-phone="1942">박지민 · 1942</button>
+              <button type="button" class="pick-c tnum" id="pick6055" data-name="최수현" data-phone="6055">최수현 · 6055</button>
+              <button type="button" class="pick-c tnum" id="pick3318" data-name="윤재원" data-phone="3318">윤재원 · 3318</button>
+              <button type="button" class="pick-c tnum" id="pick4821" data-name="김도현" data-phone="4821">김도현 · 중복</button>
+              <button type="button" class="pick-c pick-wide tnum" id="pick12" data-name="강태우" data-phone="12">번호 부족 시험 (12)</button>
+            </div>
+
+            <div class="inp-row">
+              <div class="inp-group">
+                <label for="cName">손님 이름</label>
+                <input id="cName" class="inp-box" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="예: 박지민">
+              </div>
+              <div class="inp-group">
+                <label for="cPhone">뒷자리 4자</label>
+                <input id="cPhone" class="inp-box tnum" type="text" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" placeholder="1942">
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary join-btn" id="btnJoin">대기 등록하기</button>
+            <div class="join-msg" id="joinMsg">손님을 고른 뒤 대기 등록하기를 눌러 보세요.</div>
+          </div>
+        </div>
+
+        <div class="app-card q-panel" id="queuePanel">
+          <div class="q-head">
+            <span class="q-head-t">현재 대기 명단</span>
+            <span class="pill pill-accent tnum" id="qCount">2 / 5명</span>
+          </div>
+          <div class="q-list" id="qList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticket-perf" aria-hidden="true"></div>
+
+    <aside class="ticket-stub">
+      <div class="stub-head">
+        <span class="stub-head-title">인수 조건 (자동 판정)</span>
+        <span class="ac-counter tnum" id="acCount">0/3 미확인</span>
+      </div>
+      <div class="ac-list" id="acList"></div>
+      <hr class="stub-rule">
+      <div class="po-box">
+        <div class="po-top">
+          <div class="po-info">
+            <span class="po-who">PO 판정 · 정하늘</span>
+            <span class="po-msg" id="stampMsg">아직 판정 전</span>
+          </div>
+          <div class="stamp-slot" id="stampBox"></div>
+        </div>
+        <div class="po-btns">
+          <button type="button" class="btn-stamp btn-stamp-pass" id="btnPass">수락 도장</button>
+          <button type="button" class="btn-stamp btn-stamp-fail" id="btnFail">반려 도장</button>
+        </div>
+        <button type="button" class="btn-stamp-clear" id="btnClearStamp">판정 취소</button>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="deck-foot" data-deco-text>
+    <span>← 표 5장(2장) · 다음 스토리 2(4장) →</span>
+    <span>3 / 9</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function initialQueue() {
+  return [
+    { name: "김도현", phone: "4821", time: "11:10", isNew: false },
+    { name: "이서연", phone: "7390", time: "11:25", isNew: false }
+  ];
+}
+
+var S = {
+  queue: initialQueue(),
+  name: "",
+  phone: "",
+  pickKey: "",
+  addedCount: 0,
+  dupBlocked: 0,
+  invalidBlocked: 0,
+  msg: "손님을 고른 뒤 대기 등록하기를 눌러 보세요.",
+  msgType: "info",
+  stamp: "none",
+  rev: 0
+};
+var prevAc = ["idle", "idle", "idle"];
+
+var nameEl = document.getElementById("cName");
+var phoneEl = document.getElementById("cPhone");
+
+function getAcStates() {
+  return [
+    (S.addedCount >= 1 && S.queue.length >= 3) ? "pass" : "idle",
+    S.dupBlocked >= 1 ? "pass" : "idle",
+    S.invalidBlocked >= 1 ? "pass" : "idle"
+  ];
+}
+
+function getAcReasons() {
+  var ac = getAcStates();
+  return [
+    ac[0] === "pass" ? "신규 등록 확인 · 현재 " + S.queue.length + "명" : "박지민 등 새 손님 등록해 확인",
+    ac[1] === "pass" ? "중복 차단 " + S.dupBlocked + "회 확인" : "김도현(4821) 중복 등록 눌러 확인",
+    ac[2] === "pass" ? "입력 검증 차단 " + S.invalidBlocked + "회 확인" : "번호 부족(12) 또는 빈 값 눌러 확인"
+  ];
+}
+
+function saveState() {
+  S.rev++;
+  D77.saveStoryBoth("s1", S.stamp, getAcStates(), S.rev);
+}
+
+function syncPickChips() {
+  var chips = document.querySelectorAll("#pickGrid .pick-c");
+  for (var i = 0; i < chips.length; i++) {
+    var k = chips[i].getAttribute("data-name") + "|" + chips[i].getAttribute("data-phone");
+    chips[i].classList.toggle("is-on", k === S.pickKey);
+  }
+}
+
+function render() {
+  syncPickChips();
+
+  var btnJoin = document.getElementById("btnJoin");
+  var isFull = S.queue.length >= 5;
+  btnJoin.disabled = isFull;
+  btnJoin.textContent = isFull ? "대기 정원 마감 (5 / 5명)" : "대기 등록하기";
+
+  var msgEl = document.getElementById("joinMsg");
+  msgEl.className = "join-msg" + (S.msgType === "ok" ? " is-ok" : (S.msgType === "err" ? " is-err" : (S.msgType === "warn" ? " is-warn" : "")));
+  msgEl.textContent = S.msg;
+
+  var cntEl = document.getElementById("qCount");
+  cntEl.textContent = S.queue.length + " / 5명";
+  cntEl.className = "pill tnum " + (isFull ? "pill-warn" : "pill-accent");
+
+  var listEl = document.getElementById("qList");
+  if (S.queue.length === 0) {
+    listEl.innerHTML = '<div class="q-empty">현재 대기자가 없어요.</div>';
+  } else {
+    var html = "";
+    for (var j = 0; j < S.queue.length; j++) {
+      var item = S.queue[j];
+      html += '<div class="q-card' + (item.isNew ? " is-new" : "") + '">' +
+        '<div class="q-left">' +
+          '<span class="q-rank tnum">' + (j + 1) + '번</span>' +
+          '<div class="q-info">' +
+            '<span class="q-name">' + D77.esc(item.name) + '</span>' +
+            '<span class="q-meta tnum">****-' + D77.esc(item.phone) + ' · ' + D77.esc(item.time) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="btn-rm" data-rm="' + j + '">취소</button>' +
+      '</div>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  var acNow = getAcStates();
+  D77.renderStub("s1", acNow, getAcReasons(), S.stamp, prevAc);
+  prevAc = acNow.slice();
+}
+
+function submitJoin() {
+  if (S.queue.length >= 5) {
+    S.msg = "대기 정원 5명이 꽉 찼어요.";
+    S.msgType = "warn";
+    render();
+    return;
+  }
+  var nm = String(S.name).trim();
+  var ph = String(S.phone).trim();
+  if (!nm || !/^\d{4}$/.test(ph)) {
+    S.invalidBlocked++;
+    S.msg = "이름과 번호 뒷자리 4자리를 확인해 주세요.";
+    S.msgType = "err";
+    saveState();
+    render();
+    return;
+  }
+  for (var i = 0; i < S.queue.length; i++) {
+    if (S.queue[i].name === nm && S.queue[i].phone === ph) {
+      S.dupBlocked++;
+      S.msg = "이미 " + (i + 1) + "번 " + nm + " 님이 대기 중이에요.";
+      S.msgType = "warn";
+      saveState();
+      render();
+      return;
+    }
+  }
+  S.queue.push({ name: nm, phone: ph, time: "14:02", isNew: true });
+  S.addedCount++;
+  var rank = S.queue.length;
+  S.msg = rank === 5
+    ? "대기 5번으로 등록됐어요. 정원 5명이 꽉 찼어요."
+    : nm + " 님이 대기 " + rank + "번으로 등록됐어요.";
+  S.msgType = "ok";
+  saveState();
+  render();
+}
+
+document.getElementById("pickGrid").addEventListener("click", function (e) {
+  var b = e.target.closest(".pick-c");
+  if (!b) { return; }
+  S.name = b.getAttribute("data-name");
+  S.phone = b.getAttribute("data-phone");
+  S.pickKey = S.name + "|" + S.phone;
+  nameEl.value = S.name;
+  phoneEl.value = S.phone;
+  render();
+});
+
+nameEl.addEventListener("input", function (e) {
+  if (!e.isComposing) { S.name = nameEl.value.slice(0, 8); S.pickKey = ""; syncPickChips(); }
+});
+nameEl.addEventListener("compositionend", function () {
+  S.name = nameEl.value.slice(0, 8); S.pickKey = ""; syncPickChips();
+});
+phoneEl.addEventListener("input", function (e) {
+  if (!e.isComposing) { S.phone = phoneEl.value.slice(0, 4); S.pickKey = ""; syncPickChips(); }
+});
+phoneEl.addEventListener("compositionend", function () {
+  S.phone = phoneEl.value.slice(0, 4); S.pickKey = ""; syncPickChips();
+});
+
+document.getElementById("btnJoin").addEventListener("click", submitJoin);
+
+document.getElementById("qList").addEventListener("click", function (e) {
+  var b = e.target.closest(".btn-rm");
+  if (!b) { return; }
+  var idx = Number(b.getAttribute("data-rm"));
+  if (idx >= 0 && idx < S.queue.length) {
+    var removed = S.queue.splice(idx, 1)[0];
+    S.msg = removed.name + " 님 대기를 취소해 앞당겼어요.";
+    S.msgType = "info";
+    saveState();
+    render();
+  }
+});
+
+function setStamp(v) { S.stamp = v; saveState(); render(); }
+
+function resetAll() {
+  S.queue = initialQueue();
+  S.name = "";
+  S.phone = "";
+  S.pickKey = "";
+  nameEl.value = "";
+  phoneEl.value = "";
+  S.addedCount = 0;
+  S.dupBlocked = 0;
+  S.invalidBlocked = 0;
+  S.msg = "손님을 고른 뒤 대기 등록하기를 눌러 보세요.";
+  S.msgType = "info";
+  S.stamp = "none";
+  saveState();
+  render();
+}
+
+document.getElementById("btnPass").addEventListener("click", function () { setStamp("pass"); });
+document.getElementById("btnFail").addEventListener("click", function () { setStamp("fail"); });
+document.getElementById("btnClearStamp").addEventListener("click", function () { setStamp("none"); });
+document.getElementById("btnReset").addEventListener("click", resetAll);
+
+function syncFromStore() {
+  var loaded = D77.syncStoryLoad("s1", S.rev);
+  if (loaded.rev > S.rev) {
+    S.rev = loaded.rev;
+    S.stamp = loaded.stamp;
+    if (loaded.ac[0] === "pass" && S.queue.length < 3) {
+      S.queue.push({ name: "박지민", phone: "1942", time: "14:02", isNew: true });
+      S.addedCount = 1;
+    }
+    if (loaded.ac[1] === "pass") { S.dupBlocked = Math.max(S.dupBlocked, 1); }
+    if (loaded.ac[2] === "pass") { S.invalidBlocked = Math.max(S.invalidBlocked, 1); }
+    if (loaded.ac[0] === "idle" && loaded.ac[1] === "idle" && loaded.ac[2] === "idle") {
+      S.queue = initialQueue();
+      S.addedCount = 0; S.dupBlocked = 0; S.invalidBlocked = 0;
+    }
+  }
+}
+
+syncFromStore();
+render();
+PH.onShow(function () { syncFromStore(); render(); });
+
+window.P77 = {
+  probe: function () {
+    return "id=s1;q=" + S.queue.length + ";ac=" + getAcStates().join(",") + ";stamp=" + S.stamp;
+  },
+  zero: function () {
+    S.queue = initialQueue();
+    S.name = ""; S.phone = ""; S.pickKey = "";
+    nameEl.value = ""; phoneEl.value = "";
+    S.addedCount = 0; S.dupBlocked = 0; S.invalidBlocked = 0;
+    S.msg = "손님을 고른 뒤 대기 등록하기를 눌러 보세요.";
+    S.msgType = "info";
+    S.stamp = "none"; S.rev = 0;
+    if (typeof PH !== "undefined" && PH.keep) { PH.keep("s1", null); }
+    D77.store.setStory("s1", { rev: 0, stamp: "none", ac: ["idle", "idle", "idle"] });
+    prevAc = ["idle", "idle", "idle"];
+    render();
+  }
+};
+</script>
+</body>
+</html>

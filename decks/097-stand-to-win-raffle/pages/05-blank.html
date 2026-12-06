@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>시상 둘: 올해의 첫 출근</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .foot-left { display: flex; align-items: center; gap: 12px; }
+</style>
+</head>
+<body class="theme-mint">
+  <header class="topbar" id="topbar" data-box="1"></header>
+
+  <section class="page-head" data-box="1">
+    <div class="head-left">
+      <span class="stage-tag is-mint">AWARD 02</span>
+      <h1 class="page-title">올해의 첫 출근, 사무실 불을 가장 먼저 켠 분입니다</h1>
+    </div>
+    <div class="head-meta">부상: <b>프리미엄 커피머신</b></div>
+  </section>
+
+  <section class="award-clues" id="clues" data-box="1">
+    <button type="button" class="clue-card" data-step="1">
+      <span class="clue-num tnum">01</span>
+      <span class="clue-text" id="clue-txt-1">단서 01 · 눌러서 불을 켜십시오</span>
+    </button>
+    <button type="button" class="clue-card" data-step="2">
+      <span class="clue-num tnum">02</span>
+      <span class="clue-text" id="clue-txt-2">단서 02 · 눌러서 불을 켜십시오</span>
+    </button>
+    <button type="button" class="clue-card" data-step="3">
+      <span class="clue-num tnum">03</span>
+      <span class="clue-text" id="clue-txt-3">단서 03 · 눌러서 불을 켜십시오</span>
+    </button>
+  </section>
+
+  <aside class="award-stage" id="stage" data-box="1">
+    <div id="stage-locked">
+      <div class="mystery-mark">?</div>
+      <p class="winner-line" style="margin: 18px 0 24px 0; color: var(--n97-ink2);">단서를 열고 주인공을 맞혀 보세요</p>
+      <button type="button" class="nbtn nbtn-mint" id="btn-reveal" style="height: 58px; padding: 0 28px; font-size: 22px;">수상자 불 켜기</button>
+    </div>
+    <div id="stage-open" style="display: none;">
+      <div class="winner-kicker">올해의 첫 출근상</div>
+      <div class="winner-name" style="margin: 10px 0 8px 0;">표정훈</div>
+      <div class="winner-team">생산품질팀 · 5번 테이블</div>
+      <p class="winner-line" style="margin: 18px 0 22px 0;">사무실 아침 공기를 제일 먼저 열어 주신 분입니다. 큰 박수 부탁드립니다.</p>
+      <span class="saved-pill">12장 대장 기록 완료</span>
+    </div>
+  </aside>
+
+  <footer class="footer-bar is-narrow" data-box="1">
+    <div class="foot-left">
+      <button type="button" class="nbtn nbtn-mint" id="btn-next-step">다음 단서 켜기 (1/3)</button>
+      <button type="button" class="nbtn" id="btn-reset-award">처음으로</button>
+    </div>
+    <button type="button" class="nbtn" data-next>다음 시상: 올해의 답장 →</button>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var AWARD = D97.DATA.awards[1];
+var S = D97.readMerged(null);
+S.opened = S.a2 === AWARD.winnerId ? [1, 1, 1] : [0, 0, 0];
+S.step = S.a2 === AWARD.winnerId ? 4 : 0;
+
+D97.buildTopbar(5, "시상 둘 · 올해의 첫 출근");
+
+function openCount() {
+  return (S.opened[0] ? 1 : 0) + (S.opened[1] ? 1 : 0) + (S.opened[2] ? 1 : 0);
+}
+
+function render() {
+  var i, card, txt, cnt = openCount();
+  D97.updateTopbarAtt(S);
+
+  for (i = 0; i < 3; i++) {
+    card = document.querySelector('.clue-card[data-step="' + (i + 1) + '"]');
+    txt = document.getElementById("clue-txt-" + (i + 1));
+    if (S.opened[i]) {
+      card.className = "clue-card is-open";
+      txt.textContent = AWARD.clues[i];
+    } else {
+      card.className = "clue-card";
+      txt.textContent = "단서 0" + (i + 1) + " · 눌러서 불을 켜십시오";
+    }
+  }
+
+  var stage = document.getElementById("stage");
+  var lockedEl = document.getElementById("stage-locked");
+  var openEl = document.getElementById("stage-open");
+  if (S.step === 4) {
+    stage.className = "award-stage is-open";
+    lockedEl.style.display = "none";
+    openEl.style.display = "block";
+  } else {
+    stage.className = "award-stage";
+    lockedEl.style.display = "block";
+    openEl.style.display = "none";
+  }
+
+  var nextBtn = document.getElementById("btn-next-step");
+  if (S.step === 4) {
+    nextBtn.textContent = "시상 완료";
+    nextBtn.disabled = true;
+  } else if (cnt < 3) {
+    nextBtn.textContent = "다음 단서 켜기 (" + (cnt + 1) + "/3)";
+    nextBtn.disabled = false;
+  } else {
+    nextBtn.textContent = "수상자 불 켜기";
+    nextBtn.disabled = false;
+  }
+}
+
+function reveal(doCommit) {
+  S.opened = [1, 1, 1];
+  S.step = 4;
+  S.a2 = AWARD.winnerId;
+  S.tA2 = D97.nextTs(S);
+  if (doCommit) { D97.commit(S); }
+  render();
+}
+
+document.getElementById("clues").addEventListener("click", function (e) {
+  var c = e.target.closest(".clue-card[data-step]");
+  if (!c || S.step === 4) { return; }
+  var idx = Number(c.getAttribute("data-step")) - 1;
+  S.opened[idx] = 1;
+  S.step = Math.max(S.step, openCount());
+  render();
+});
+
+document.getElementById("btn-reveal").addEventListener("click", function () { reveal(true); });
+
+document.getElementById("btn-next-step").addEventListener("click", function () {
+  var i;
+  if (S.step === 4) { return; }
+  for (i = 0; i < 3; i++) {
+    if (!S.opened[i]) {
+      S.opened[i] = 1;
+      S.step = openCount();
+      render();
+      return;
+    }
+  }
+  reveal(true);
+});
+
+document.getElementById("btn-reset-award").addEventListener("click", function () {
+  S.opened = [0, 0, 0];
+  S.step = 0;
+  S.a2 = "";
+  S.tA2 = D97.nextTs(S);
+  D97.commit(S);
+  render();
+});
+
+PH.onShow(function () {
+  D97.copyInto(S, D97.readMerged(S));
+  if (S.a2 === AWARD.winnerId) { S.opened = [1, 1, 1]; S.step = 4; }
+  else if (S.step === 4) { S.opened = [0, 0, 0]; S.step = 0; }
+  render();
+});
+
+D97.probe = function () {
+  return "step=" + S.step + ";open=" + openCount() + ";winner=" + (S.step === 4 ? AWARD.winnerId : "");
+};
+
+D97.zero = function () {
+  if (window.PH && PH.keep) { PH.keep("snap", null); }
+  D97.shDel("snap");
+  D97.copyInto(S, D97.freshSnap());
+  S.opened = [0, 0, 0];
+  S.step = 0;
+  render();
+};
+
+D97.inject = function (patch) {
+  D97.copyInto(S, D97.mergeSnap(S, patch));
+  D97.shSet("snap", D97.sanitizeSnap(S));
+  if (S.a2 === AWARD.winnerId) { S.opened = [1, 1, 1]; S.step = 4; }
+  render();
+};
+
+D97.go = function (n) {
+  S.opened = [n >= 1 ? 1 : 0, n >= 2 ? 1 : 0, n >= 3 ? 1 : 0];
+  if (n >= 4) { reveal(true); }
+  else { S.step = n; render(); }
+};
+
+render();
+</script>
+</body>
+</html>

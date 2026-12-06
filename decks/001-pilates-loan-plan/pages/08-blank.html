@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>36개월 원리금 상환 계획</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-strip { height: 46px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .half-btn { padding: 6px 10px; white-space: nowrap; }
+  .sum-txt { font-size: 18px; font-weight: 700; color: var(--s-accent); }
+
+  .m8-grid { display: flex; gap: 16px; height: 506px; }
+  .m8-left { width: 680px; height: 506px; display: flex; flex-direction: column; overflow: hidden; }
+  .m8-right { width: 512px; height: 506px; display: flex; flex-direction: column; gap: 14px; }
+
+  .m8-left .panel-head { padding: 7px 14px; height: 38px; align-items: center; }
+  .rep-tbl thead th { padding: 7px 8px; border-top: none; }
+  .rep-tbl tbody td { padding: 8px 8px; height: 60px; }
+  .rep-tbl tfoot td { padding: 8px 8px; height: 44px; }
+
+  .rep-chart-panel { height: 288px; display: flex; flex-direction: column; }
+  .rep-chart-panel .panel-head { padding: 7px 14px; height: 38px; align-items: center; }
+
+  .mo-det { height: 204px; padding: 12px 16px; display: flex; flex-direction: column; justify-content: space-between; word-break: keep-all; }
+  .mo-top { display: flex; justify-content: space-between; align-items: center; }
+  .mo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mo-cell { padding: 8px 10px; background: var(--s-bg); border: 1px solid var(--s-line); border-radius: 4px; }
+  .mo-k { font-size: 18px; color: var(--s-muted); white-space: nowrap; }
+  .mo-v { font-size: 20px; font-weight: 700; color: var(--s-ink); margin-top: 2px; white-space: nowrap; }
+  .mo-foot { font-size: 18px; color: var(--s-ink2); line-height: 1.35; }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="doc-meta">필라테스 스튜디오 '숨결' 2호점 여신 심사 자료 · 신청액 8,000만 원</span>
+      <span class="doc-meta">SK-2026-01 · 2026. 12. 04. · 8 / 9</span>
+    </div>
+    <h1>6개월째부터 월 영업이익만으로 원리금을 갚고 36개월에 완납합니다</h1>
+  </header>
+
+  <main class="main">
+    <div class="top-strip">
+      <div class="btn-group">
+        <button type="button" class="btn half-btn" data-h="1">1~6월</button>
+        <button type="button" class="btn half-btn" data-h="2">7~12월</button>
+        <button type="button" class="btn half-btn" data-h="3">13~18월</button>
+        <button type="button" class="btn half-btn" data-h="4">19~24월</button>
+        <button type="button" class="btn half-btn" data-h="5">25~30월</button>
+        <button type="button" class="btn half-btn" data-h="6">31~36월</button>
+      </div>
+      <span class="sum-txt tnum">총 원금 8,000만 · 총 이자 656만 · 완납 36개월</span>
+    </div>
+
+    <div class="m8-grid">
+      <section class="panel m8-left">
+        <div class="panel-head">
+          <span class="panel-title" id="rep-title">1~6개월 상환 일정 (거치 1~4월 · 상환 개시 5월)</span>
+          <span class="tbl-unit">(단위 : 만 원 · 행 클릭)</span>
+        </div>
+        <table class="fin-tbl rep-tbl" id="repay-table">
+          <thead>
+            <tr>
+              <th>월</th>
+              <th class="r">영업이익</th>
+              <th class="r">원금</th>
+              <th class="r">이자</th>
+              <th class="r">상환 합계</th>
+              <th class="r">월말 잔고</th>
+              <th class="r">잔여 대출</th>
+            </tr>
+          </thead>
+          <tbody id="rep-tbody"></tbody>
+          <tfoot id="rep-tfoot"></tfoot>
+        </table>
+      </section>
+
+      <aside class="m8-right">
+        <div class="panel rep-chart-panel">
+          <div class="panel-head">
+            <span class="panel-title">36개월 잔여 대출(회색) · 통장 잔고(남색)</span>
+            <span class="tbl-unit">(단위 : 만 원)</span>
+          </div>
+          <svg id="repay-svg" width="510" height="248" viewBox="0 0 510 248"></svg>
+        </div>
+
+        <div class="panel mo-det" id="mo-detail">
+          <div class="mo-top">
+            <span class="panel-title" id="md-title">5개월째 상환 분해</span>
+            <span class="badge is-ok" id="md-badge">첫 원금 상환 · 최저 잔고</span>
+          </div>
+          <div class="mo-grid tnum">
+            <div class="mo-cell"><div class="mo-k">매출 / 강사료</div><div class="mo-v" id="md-ri">1,540 / 539</div></div>
+            <div class="mo-cell"><div class="mo-k">영익 / 원리금</div><div class="mo-v" id="md-ep">221 / 282</div></div>
+            <div class="mo-cell"><div class="mo-k">DSCR 배수</div><div class="mo-v accent" id="md-dscr">0.78배</div></div>
+          </div>
+          <div class="mo-foot tnum" id="md-foot"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var RES = D01.calc(D01.DATA.base);
+var HALF_META = {
+  1: { title: "1~6개월 상환 일정 (거치 1~4월 · 상환 개시 5월)", defMo: 5 },
+  2: { title: "7~12개월 상환 일정 (영업이익 흑자 확장기)", defMo: 12 },
+  3: { title: "13~18개월 상환 일정 (14개월째 투자 손익분기)", defMo: 14 },
+  4: { title: "19~24개월 상환 일정 (안정기 · 대출 62.5% 상환)", defMo: 24 },
+  5: { title: "25~30개월 상환 일정 (회원 135명 정착 구간)", defMo: 30 },
+  6: { title: "31~36개월 상환 일정 (36개월째 전액 완납)", defMo: 36 }
+};
+var S = { half: 1, month: 5 };
+
+function drawChart() {
+  var svg = document.getElementById("repay-svg");
+  while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+
+  var W = 510, H = 248;
+  var padL = 62, padR = 16, padT = 22, padB = 28;
+  var pw = W - padL - padR, ph = H - padT - padB;
+  var maxV = 24000;
+
+  function xOf(m) { return padL + (m / 36) * pw; }
+  function yOf(v) { return padT + ((maxV - v) / maxV) * ph; }
+
+  // Highlight selected 6-month band
+  var mStart = (S.half - 1) * 6 + 1;
+  var mEnd = S.half * 6;
+  svg.appendChild(D01.svgEl("rect", {
+    x: xOf(mStart - 1), y: padT,
+    width: xOf(mEnd) - xOf(mStart - 1), height: ph,
+    fill: "#EBF0F7"
+  }));
+
+  // Grid & Y ticks
+  var yTicks = [0, 8000, 16000, 24000];
+  for (var i = 0; i < yTicks.length; i++) {
+    var tv = yTicks[i], yy = yOf(tv);
+    svg.appendChild(D01.svgEl("line", {
+      x1: padL, y1: yy, x2: padL + pw, y2: yy,
+      stroke: tv === 0 ? "#111827" : "#E5E7EB", "stroke-width": tv === 0 ? "1.5" : "1"
+    }));
+    svg.appendChild(D01.svgEl("text", {
+      x: padL - 8, y: yy + 5, "text-anchor": "end", "class": "chart-tick"
+    }, tv.toLocaleString("en-US")));
+  }
+
+  // X ticks
+  var xTicks = [0, 6, 12, 18, 24, 30, 36];
+  for (var xi = 0; xi < xTicks.length; xi++) {
+    var xm = xTicks[xi];
+    svg.appendChild(D01.svgEl("text", {
+      x: xOf(xm), y: H - 8, "text-anchor": "middle", "class": "chart-tick"
+    }, xm === 0 ? "0" : (xm + "월")));
+  }
+
+  // Remaining debt area polygon
+  var dPts = [xOf(0).toFixed(1) + "," + yOf(0).toFixed(1), xOf(0).toFixed(1) + "," + yOf(8000).toFixed(1)];
+  var cPts = [xOf(0).toFixed(1) + "," + yOf(D01.DATA.cash0).toFixed(1)];
+  for (var m = 1; m <= 36; m++) {
+    var r = RES.rows[m - 1];
+    dPts.push(xOf(m).toFixed(1) + "," + yOf(r.debt).toFixed(1));
+    cPts.push(xOf(m).toFixed(1) + "," + yOf(r.cash).toFixed(1));
+  }
+  dPts.push(xOf(36).toFixed(1) + "," + yOf(0).toFixed(1));
+
+  svg.appendChild(D01.svgEl("polygon", {
+    points: dPts.join(" "), fill: "#D1D5DB", "fill-opacity": "0.7", stroke: "#6B7280", "stroke-width": "1.5"
+  }));
+  svg.appendChild(D01.svgEl("polyline", {
+    points: cPts.join(" "), fill: "none", stroke: "#1B365D", "stroke-width": "2.5"
+  }));
+
+  // Selected month marker
+  var selRow = RES.rows[S.month - 1];
+  var sx = xOf(S.month);
+  svg.appendChild(D01.svgEl("line", {
+    x1: sx, y1: padT, x2: sx, y2: padT + ph,
+    stroke: "#1B365D", "stroke-width": "1.2", "stroke-dasharray": "3 3"
+  }));
+  svg.appendChild(D01.svgEl("circle", { cx: sx, cy: yOf(selRow.cash), r: "5", fill: "#1B365D" }));
+  svg.appendChild(D01.svgEl("circle", { cx: sx, cy: yOf(selRow.debt), r: "4", fill: "#374151" }));
+
+  // Compact labels (placed in open areas with crisp white halo)
+  svg.appendChild(D01.svgEl("text", {
+    x: xOf(31), y: padT + 18, "text-anchor": "end", "class": "chart-lbl is-acc",
+    stroke: "#FFFFFF", "stroke-width": "4", "paint-order": "stroke"
+  }, "잔고 23,130만"));
+  svg.appendChild(D01.svgEl("text", {
+    x: xOf(1.2), y: yOf(8000) - 10, "class": "chart-lbl",
+    stroke: "#FFFFFF", "stroke-width": "4", "paint-order": "stroke"
+  }, "대출 8,000만 → 0"));
+}
+
+function render() {
+  var btns = document.querySelectorAll(".half-btn");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].className = "btn half-btn" + (Number(btns[i].getAttribute("data-h")) === S.half ? " is-on" : "");
+  }
+  document.getElementById("rep-title").textContent = HALF_META[S.half].title;
+
+  var start = (S.half - 1) * 6;
+  var tbodyHtml = "";
+  var sumEbit = 0, sumPrin = 0, sumInt = 0, sumPay = 0;
+  for (var k = start; k < start + 6; k++) {
+    var r = RES.rows[k];
+    sumEbit += r.ebit;
+    sumPrin += r.prin;
+    sumInt += r.intr;
+    sumPay += r.pay;
+    var on = r.m === S.month;
+    tbodyHtml += '<tr class="is-click' + (on ? ' is-on' : '') + '" data-m="' + r.m + '">' +
+      '<td>' + r.m + '개월' + (r.m === 14 ? ' ★' : '') + '</td>' +
+      '<td class="r ' + (r.ebit < 0 ? 'neg' : '') + '">' + D01.fmt(r.ebit) + '</td>' +
+      '<td class="r">' + D01.fmt(r.prin) + '</td>' +
+      '<td class="r">' + D01.fmt(r.intr) + '</td>' +
+      '<td class="r">' + D01.fmt(r.pay) + '</td>' +
+      '<td class="r accent">' + D01.fmt(r.cash) + '</td>' +
+      '<td class="r">' + D01.fmt(r.debt) + '</td>' +
+    '</tr>';
+  }
+  var lastRow = RES.rows[start + 5];
+  document.getElementById("rep-tbody").innerHTML = tbodyHtml;
+  document.getElementById("rep-tfoot").innerHTML = '<tr>' +
+    '<td>반기 합계 / 말</td>' +
+    '<td class="r ' + (sumEbit < 0 ? 'neg' : '') + '">' + D01.fmt(sumEbit) + '</td>' +
+    '<td class="r">' + D01.fmt(sumPrin) + '</td>' +
+    '<td class="r">' + D01.fmt(sumInt) + '</td>' +
+    '<td class="r">' + D01.fmt(sumPay) + '</td>' +
+    '<td class="r">' + D01.fmt(lastRow.cash) + '</td>' +
+    '<td class="r">' + D01.fmt(lastRow.debt) + '</td>' +
+  '</tr>';
+
+  var mr = RES.rows[S.month - 1];
+  document.getElementById("md-title").textContent = mr.m + "개월째 상환·현금 분해 (회원 " + mr.M + "명)";
+  var badge = document.getElementById("md-badge");
+  if (mr.m <= 4) { badge.textContent = "거치 기간 (이자만 납부)"; badge.className = "badge is-plain"; }
+  else if (mr.m === 5) { badge.textContent = "첫 원금 상환 · 최저 잔고"; badge.className = "badge is-ok"; }
+  else if (mr.m === 14) { badge.textContent = "투자 손익분기 달성"; badge.className = "badge is-ok"; }
+  else if (mr.m === 36) { badge.textContent = "원리금 전액 완납"; badge.className = "badge is-ok"; }
+  else { badge.textContent = "영업이익으로 원리금 상환"; badge.className = "badge is-ok"; }
+
+  document.getElementById("md-ri").textContent = D01.fmt(mr.rev) + " / " + D01.fmt(mr.inst);
+  document.getElementById("md-ep").textContent = D01.fmt(mr.ebit) + " / " + D01.fmt(mr.pay);
+  var dscr = mr.ebit > 0 ? (mr.ebit / mr.pay).toFixed(2) + "배" : "적자 구간";
+  document.getElementById("md-dscr").textContent = dscr;
+  document.getElementById("md-foot").textContent =
+    "월말 잔고 " + mr.cash.toLocaleString("en-US") + "만 · 잔여 대출 " + mr.debt.toLocaleString("en-US") + "만 · 누적 순이익 " + D01.fmt(mr.cumNet) + "만 원";
+
+  drawChart();
+}
+
+document.querySelector(".top-strip").addEventListener("click", function (e) {
+  var b = e.target.closest(".half-btn");
+  if (!b) { return; }
+  S.half = Number(b.getAttribute("data-h"));
+  S.month = HALF_META[S.half].defMo;
+  render();
+});
+
+document.getElementById("rep-tbody").addEventListener("click", function (e) {
+  var tr = e.target.closest("tr[data-m]");
+  if (!tr) { return; }
+  S.month = Number(tr.getAttribute("data-m"));
+  render();
+});
+
+render();
+
+D01.zero = function () {
+  S.half = 1;
+  S.month = 5;
+  render();
+};
+
+D01.probe = function () {
+  var r = RES.rows[S.month - 1];
+  return "half=" + S.half + ";month=" + S.month + ";bal=" + r.cash + ";debt=" + r.debt;
+};
+</script>
+</body>
+</html>

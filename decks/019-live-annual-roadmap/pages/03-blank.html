@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>내년 목표 셋과 그것을 재는 숫자</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .g3-cards {
+    position: absolute; left: 36px; top: 106px; width: 1208px; height: 350px;
+    display: flex; gap: 22px;
+  }
+  .goal-card {
+    width: 388px; height: 350px; padding: 22px 24px;
+    background: var(--d-surface); border: 2px solid var(--d-line); border-radius: 8px;
+    text-align: left; white-space: normal;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .goal-card:hover { background: #1D2B42; border-color: var(--d-line2); }
+  .goal-card.is-on {
+    background: #1A2D4A; border-color: var(--d-accent-hi); color: var(--d-ink);
+  }
+  .gc-top { display: flex; justify-content: space-between; align-items: center; }
+  .gc-num { font-size: 18px; font-weight: 700; color: var(--d-accent-hi); }
+  .gc-title { font-size: 20px; font-weight: 700; color: var(--d-ink); margin-top: 6px; }
+  .gc-big { font-size: 48px; font-weight: 700; color: #FFFFFF; line-height: 1.1; margin-top: 8px; }
+  .gc-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .gc-brow { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+  .gc-blbl { width: 52px; color: var(--d-ink2); flex-shrink: 0; }
+  .gc-btrk { flex: 1; height: 12px; background: var(--d-bg); border-radius: 4px; overflow: hidden; }
+  .gc-bfill { height: 100%; transform-origin: 0 50%; border-radius: 4px; }
+  .gc-bval { width: 126px; text-align: right; color: var(--d-ink); font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+  .gc-basis {
+    padding-top: 12px; border-top: 1px solid var(--d-line);
+    font-size: 18px; color: var(--d-ink2); line-height: 1.45;
+  }
+
+  .g3-foot {
+    position: absolute; left: 36px; top: 474px; width: 1208px; height: 212px;
+    background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 8px;
+    padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .g3-fhead { display: flex; align-items: center; justify-content: space-between; }
+  .g3-ftitle { font-size: 20px; font-weight: 700; color: var(--d-ink); }
+  .g3-chips { display: flex; flex-wrap: wrap; gap: 12px; }
+  .tchip {
+    padding: 10px 14px; border-radius: 6px; background: var(--d-bg);
+    border: 1px solid var(--d-line2); display: inline-flex; align-items: center; gap: 10px;
+    font-size: 18px; color: var(--d-ink);
+  }
+  .tchip strong { font-weight: 700; }
+  .tchip span { color: var(--d-ink2); }
+  .g3-gate {
+    padding: 12px 16px; border-radius: 6px; background: #132136;
+    border-left: 4px solid var(--d-accent-hi); font-size: 18px; color: var(--d-ink);
+  }
+</style>
+</head>
+<body>
+  <header class="d-head">
+    <div class="d-head-top">
+      <span class="t-meta">03 / 13 · 2027 연간 사업 계획 · 포근</span>
+      <span class="t-meta">카드를 누르면 해당 목표를 떠받치는 2027 과제가 열립니다</span>
+    </div>
+    <h1>내년 목표는 매출 180억·구독 비중 35%·약속 이행률 90% 세 가지입니다</h1>
+  </header>
+
+  <section class="g3-cards" id="g3-cards"></section>
+
+  <section class="g3-foot">
+    <div class="g3-fhead">
+      <div class="g3-ftitle" id="g-ftitle"></div>
+      <span class="badge badge-neutral num" id="g-fcount"></span>
+    </div>
+    <div class="g3-chips" id="g-tasks"></div>
+    <div class="g3-gate" id="g-gate"></div>
+  </section>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var GOALS = D19.DATA.GOALS_2027;
+var TASK_MAP = D19.DATA.TASK_MAP;
+var TEAMS = D19.DATA.TEAMS;
+
+var S = { goal: "G1" };
+
+function render() {
+  var wrap = document.getElementById("g3-cards");
+  wrap.innerHTML = GOALS.map(function (g) {
+    var on = g.id === S.goal;
+    return '<button type="button" class="goal-card' + (on ? ' is-on' : '') + '" data-goal="' + g.id + '">' +
+      '<div>' +
+        '<div class="gc-top"><span class="gc-num">' + g.num + '</span><span class="badge badge-ok num">' + g.delta + '</span></div>' +
+        '<div class="gc-title">' + g.title + '</div>' +
+        '<div class="gc-big num">' + g.target + '</div>' +
+      '</div>' +
+      '<div class="gc-bars">' +
+        '<div class="gc-brow"><span class="gc-blbl num">2026</span><div class="gc-btrk"><div class="gc-bfill" style="background:#475569;transform:scaleX(' + (g.pctPrev / 100) + ')"></div></div><span class="gc-bval num">' + g.prev + '</span></div>' +
+        '<div class="gc-brow"><span class="gc-blbl num">2027</span><div class="gc-btrk"><div class="gc-bfill" style="background:#38BDF8;transform:scaleX(1)"></div></div><span class="gc-bval num">' + g.target + '</span></div>' +
+      '</div>' +
+      '<div class="gc-basis">' + g.basis + '</div>' +
+    '</button>';
+  }).join("");
+
+  var cur = GOALS.filter(function (g) { return g.id === S.goal; })[0];
+  document.getElementById("g-ftitle").textContent = cur.num + " 연결 과제 — " + cur.title;
+  document.getElementById("g-fcount").textContent = "연결 과제 " + cur.tasks.length + "개";
+  document.getElementById("g-tasks").innerHTML = cur.tasks.map(function (id) {
+    var t = TASK_MAP[id];
+    var en = t.baseStart + t.dur - 1;
+    return '<div class="tchip"><span class="tdot tdot-' + t.team + '"></span><strong>' + t.short + '</strong><span class="num">' + t.baseStart + '~' + en + '월 · ' + TEAMS[t.team].name + ' ' + t.need + '명</span></div>';
+  }).join("");
+  document.getElementById("g-gate").textContent = cur.gate;
+}
+
+document.getElementById("g3-cards").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest(".goal-card") : null;
+  if (b) { S.goal = b.getAttribute("data-goal"); render(); }
+});
+
+render();
+</script>
+</body>
+</html>

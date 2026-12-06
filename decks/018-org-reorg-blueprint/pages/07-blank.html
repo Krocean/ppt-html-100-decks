@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>4주 전환 일정</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .wk-strip {
+    position: absolute; left: 48px; top: 106px; width: 1184px; height: 146px;
+    display: flex; flex-direction: column; justify-content: space-between; z-index: 6;
+  }
+  .dim-axis {
+    height: 20px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; border-bottom: 1.5px solid var(--bp-line-strong);
+  }
+  .dim-tick { font-size: 14px; font-weight: 700; color: var(--bp-amber); }
+  .wk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; height: 118px; }
+  .wk-btn {
+    padding: 12px 14px; background: var(--bp-surface); border: 1.5px solid var(--bp-line);
+    text-align: left; display: flex; flex-direction: column; justify-content: space-between;
+    transition: background-color 180ms ease-out, border-color 180ms ease-out;
+  }
+  .wk-btn:hover { background: var(--bp-surface-hi); border-color: var(--bp-line-strong); }
+  .wk-btn.is-on { background: var(--bp-surface-hi); border: 2px solid var(--bp-amber); }
+  .wk-top { display: flex; align-items: center; justify-content: space-between; }
+  .wk-name { font-size: 19px; font-weight: 700; color: var(--bp-ink); }
+  .wk-btn.is-on .wk-name { color: var(--bp-amber); }
+  .wk-prog { font-size: 18px; font-weight: 700; color: var(--bp-mint); }
+  .wk-dates { font-size: 18px; color: var(--bp-ink2); }
+  .wk-mile { font-size: 18px; font-weight: 700; color: var(--bp-f1); }
+
+  .main-row {
+    position: absolute; left: 48px; top: 268px; width: 1184px; height: 396px;
+    display: grid; grid-template-columns: 732px 432px; gap: 20px; z-index: 6;
+  }
+  .todo-panel {
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line-strong);
+    padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .tp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--bp-line); }
+  .tp-title { font-size: 20px; font-weight: 700; color: var(--bp-amber); }
+  .tp-nav { display: flex; align-items: center; gap: 8px; }
+  .tp-nav .bp-btn { height: 38px; padding: 0 12px; }
+
+  .todo-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; flex: 1; }
+  .todo-row {
+    width: 100%; padding: 12px 14px; background: var(--bp-bg); border: 1.5px solid var(--bp-line);
+    text-align: left; display: flex; align-items: flex-start; gap: 12px;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out;
+  }
+  .todo-row:hover { background: var(--bp-surface-hi); border-color: var(--bp-line-strong); }
+  .todo-row.is-done { background: #0C323B; border-color: var(--bp-mint); }
+  .chk-box {
+    width: 24px; height: 24px; flex-shrink: 0; margin-top: 2px;
+    border: 2px solid var(--bp-line-strong); display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: var(--bp-bg);
+  }
+  .todo-row.is-done .chk-box { background: var(--bp-mint); border-color: var(--bp-mint); }
+  .todo-body { flex: 1; }
+  .todo-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .todo-who { font-size: 18px; font-weight: 700; color: var(--bp-f1); }
+  .todo-row.is-done .todo-who { color: var(--bp-mint); }
+  .todo-due { font-size: 18px; font-weight: 700; color: var(--bp-amber); }
+  .todo-txt { font-size: 18px; color: var(--bp-ink); line-height: 1.38; }
+
+  .tp-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 10px; border-top: 1px solid var(--bp-line);
+  }
+  #done-count { font-size: 18px; font-weight: 700; color: var(--bp-mint); }
+  .tp-foot .bp-btn { height: 38px; padding: 0 12px; }
+
+  #floor-map {
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line-strong);
+    padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; cursor: zoom-in;
+  }
+  .fm-hd { display: flex; align-items: center; justify-content: space-between; }
+  .fm-title { font-size: 20px; font-weight: 700; color: var(--bp-ink); }
+  .fm-hint { font-size: 18px; color: var(--bp-ink2); }
+  .floors { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; flex: 1; justify-content: center; }
+  .fl-card {
+    padding: 12px 14px; background: var(--bp-bg); border: 1.5px solid var(--bp-line-strong);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .fl-top { display: flex; align-items: center; justify-content: space-between; }
+  .fl-no { font-size: 20px; font-weight: 700; color: var(--bp-amber); }
+  .fl-cnt { font-size: 20px; font-weight: 700; color: var(--bp-mint); }
+  .fl-desc { font-size: 18px; color: var(--bp-ink); }
+  .fm-foot { font-size: 18px; color: var(--bp-ink2); padding-top: 8px; border-top: 1px solid var(--bp-line); }
+</style>
+</head>
+<body>
+<main class="bp-sheet">
+  <section class="wk-strip" aria-label="4주 전환 일정">
+    <div class="dim-axis bp-meta">
+      <span class="dim-tick">3/2(화) 타운홀 발표</span>
+      <span class="dim-tick">3/9(화) 배치 확정</span>
+      <span class="dim-tick">3/17~18 자리 이동</span>
+      <span class="dim-tick">3/29(월) REV 2.0 정식 시행</span>
+    </div>
+    <div class="wk-grid" id="wk-grid"></div>
+  </section>
+
+  <section class="main-row">
+    <div class="todo-panel">
+      <div class="tp-head">
+        <div class="tp-title" id="tp-title">1주차 · 발표와 면담</div>
+        <div class="tp-nav">
+          <button type="button" class="bp-btn" id="wk-prev">이전 주</button>
+          <button type="button" class="bp-btn" id="wk-next">다음 주</button>
+        </div>
+      </div>
+      <div class="todo-list" id="todo-list"></div>
+      <div class="tp-foot">
+        <span id="done-count">전환 준비 체크 0 / 12</span>
+        <button type="button" class="bp-btn" id="wk-reset">체크 초기화</button>
+      </div>
+    </div>
+
+    <aside id="floor-map" data-zoom aria-label="층별 자리 이동 도면">
+      <div class="fm-hd">
+        <span class="fm-title">글마루빌딩 층별 배치도</span>
+        <span class="fm-hint">누르면 확대</span>
+      </div>
+      <div class="floors">
+        <div class="fl-card">
+          <div class="fl-top"><span class="fl-no">8층</span><span class="fl-cnt">58명</span></div>
+          <div class="fl-desc">성인·자격사업부(35) + 공통기반·지원(23)</div>
+        </div>
+        <div class="fl-card">
+          <div class="fl-top"><span class="fl-no">7층</span><span class="fl-cnt">41명</span></div>
+          <div class="fl-desc">중고등사업부(41) + 촬영실·대회의실</div>
+        </div>
+        <div class="fl-card">
+          <div class="fl-top"><span class="fl-no">6층</span><span class="fl-cnt">41명</span></div>
+          <div class="fl-desc">초등사업부(41) + 고객상담실</div>
+        </div>
+      </div>
+      <div class="fm-foot">총 140명 · 3월 17~18일 이동 · 외부 이사 없음</div>
+    </aside>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+GM.mountFrame({
+  page: 7,
+  kicker: "Q7 · 4주 단계별 전환 공정표 (2027.03.02 ~ 03.29)",
+  title: "3월 2일 발표부터 3월 29일 정식 시행까지 4주 동안 단계별로 이사합니다"
+});
+
+function clampW(v) {
+  var n = parseInt(v, 10);
+  return (n >= 1 && n <= 4) ? n : 1;
+}
+function validDone(a) {
+  if (!Array.isArray(a)) { return []; }
+  var out = [];
+  for (var i = 0; i < a.length; i++) {
+    if (typeof a[i] === "string" && out.indexOf(a[i]) < 0) { out.push(a[i]); }
+  }
+  return out;
+}
+
+var S = {
+  week: clampW(PH.kept("week", 1)),
+  done: validDone(PH.kept("done", []))
+};
+
+var wkGrid = document.getElementById("wk-grid");
+var tpTitle = document.getElementById("tp-title");
+var todoList = document.getElementById("todo-list");
+var doneCount = document.getElementById("done-count");
+var btnPrev = document.getElementById("wk-prev");
+var btnNext = document.getElementById("wk-next");
+
+function countWeekDone(wObj) {
+  var c = 0;
+  for (var i = 0; i < wObj.todos.length; i++) {
+    if (S.done.indexOf(wObj.todos[i].id) >= 0) { c++; }
+  }
+  return c;
+}
+
+function render() {
+  var wHtml = "";
+  for (var i = 0; i < GM.DATA.weeks.length; i++) {
+    var w = GM.DATA.weeks[i];
+    var dc = countWeekDone(w);
+    wHtml +=
+      '<button type="button" class="wk-btn' + (S.week === w.w ? ' is-on' : '') + '" data-week="' + w.w + '">' +
+        '<div class="wk-top"><span class="wk-name">' + w.title + '</span><span class="wk-prog">' + dc + '/3</span></div>' +
+        '<div class="wk-dates">' + w.dates + '</div>' +
+        '<div class="wk-mile">' + w.milestone + '</div>' +
+      '</button>';
+  }
+  wkGrid.innerHTML = wHtml;
+
+  var cur = GM.DATA.weeks[S.week - 1];
+  tpTitle.textContent = cur.title + " (" + cur.dates + ")";
+  btnPrev.disabled = (S.week <= 1);
+  btnNext.disabled = (S.week >= 4);
+
+  var tHtml = "";
+  for (var j = 0; j < cur.todos.length; j++) {
+    var td = cur.todos[j];
+    var isD = S.done.indexOf(td.id) >= 0;
+    tHtml +=
+      '<button type="button" class="todo-row' + (isD ? ' is-done' : '') + '" data-tid="' + td.id + '">' +
+        '<span class="chk-box">' + (isD ? '✓' : '') + '</span>' +
+        '<div class="todo-body">' +
+          '<div class="todo-meta"><span class="todo-who">' + td.who + '</span><span class="todo-due">' + td.due + '</span></div>' +
+          '<div class="todo-txt">' + td.text + '</div>' +
+        '</div>' +
+      '</button>';
+  }
+  todoList.innerHTML = tHtml;
+
+  doneCount.textContent = S.done.length === 12
+    ? "4주 전환 준비 12 / 12 완료"
+    : ("전환 준비 체크 " + S.done.length + " / 12");
+  document.getElementById("wk-reset").disabled = (S.done.length === 0);
+}
+
+GM.checkAllTodos = function () {
+  var all = [];
+  for (var i = 0; i < GM.DATA.weeks.length; i++) {
+    for (var j = 0; j < GM.DATA.weeks[i].todos.length; j++) { all.push(GM.DATA.weeks[i].todos[j].id); }
+  }
+  S.done = all; PH.keep("done", S.done); render();
+};
+
+GM.zero = function () {
+  S.week = 1; S.done = [];
+  PH.keep("week", null); PH.keep("done", null);
+  render();
+};
+
+wkGrid.addEventListener("click", function (ev) {
+  var b = ev.target.closest(".wk-btn");
+  if (!b) { return; }
+  S.week = clampW(b.getAttribute("data-week"));
+  PH.keep("week", S.week);
+  render();
+});
+
+btnPrev.addEventListener("click", function () {
+  if (S.week > 1) { S.week--; PH.keep("week", S.week); render(); }
+});
+btnNext.addEventListener("click", function () {
+  if (S.week < 4) { S.week++; PH.keep("week", S.week); render(); }
+});
+
+todoList.addEventListener("click", function (ev) {
+  var b = ev.target.closest(".todo-row");
+  if (!b) { return; }
+  var id = b.getAttribute("data-tid");
+  var idx = S.done.indexOf(id);
+  if (idx >= 0) { S.done.splice(idx, 1); } else { S.done.push(id); }
+  PH.keep("done", S.done.slice());
+  render();
+});
+
+document.getElementById("wk-reset").addEventListener("click", function () {
+  S.done = []; PH.keep("done", null); render();
+});
+
+render();
+</script>
+</body>
+</html>

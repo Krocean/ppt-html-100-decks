@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>새벽 3시 17분, 요청 한 건이 서버 CPU를 100%로 묶었습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .kpi-row {
+    flex: 0 0 156px;
+    display: flex;
+    gap: 20px;
+  }
+  .kpi-card {
+    flex: 1 1 0;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--ed-ink2);
+    font-weight: 600;
+  }
+  .kpi-val {
+    font-family: var(--ed-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .kpi-sub {
+    font-size: 18px;
+    color: var(--ed-ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gauge-track {
+    height: 10px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .gauge-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--ed-red);
+    transform-origin: left center;
+    transition: transform 260ms cubic-bezier(.2, .7, .2, 1), background-color 200ms ease-out;
+  }
+  .gauge-fill.is-ok { background: var(--ed-green); }
+  .log-pane {
+    flex: 1 1 auto;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 0;
+  }
+  .log-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tab-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .log-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .log-row {
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 5px;
+    border: 1px solid var(--ed-border);
+    border-left: 4px solid var(--ed-border);
+    background: var(--ed-bg);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    color: var(--ed-ink-muted);
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+  }
+  .log-row.is-past {
+    color: var(--ed-ink2);
+    border-left-color: var(--ed-border-hi);
+  }
+  .log-row.is-now {
+    background: var(--ed-elev);
+    border-color: var(--ed-border-hi);
+    border-left-color: var(--ed-amber);
+    color: var(--ed-ink);
+    font-weight: 700;
+  }
+  .log-row.is-now.is-ok {
+    border-left-color: var(--ed-green);
+  }
+  .log-time {
+    color: var(--ed-amber);
+    flex-shrink: 0;
+    width: 94px;
+  }
+  .log-row.is-ok .log-time { color: var(--ed-green); }
+  .log-txt {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .evt-note {
+    padding: 12px 16px;
+    border-radius: 5px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border-hi);
+    font-size: 20px;
+    color: var(--ed-ink);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">02-postmortem-0317.log</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 02 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title">새벽 3시 17분, <em>요청 한 건</em>이 서버 CPU를 100%로 묶었습니다</h1>
+    <button type="button" class="btn btn-sm" id="btn-reset">처음으로</button>
+  </div>
+
+  <div class="ed-stage">
+    <div class="kpi-row">
+      <div class="panel kpi-card">
+        <div class="kpi-top">
+          <span>signup-api-01 CPU</span>
+          <span class="badge badge-red" id="cpu-badge">경보</span>
+        </div>
+        <div class="kpi-val c-red" id="m-cpu">100%</div>
+        <div class="gauge-track"><div class="gauge-fill" id="cpu-bar"></div></div>
+      </div>
+
+      <div class="panel kpi-card">
+        <div class="kpi-top">
+          <span>들어온 가입 요청</span>
+          <span class="badge badge-amber">단일 스레드</span>
+        </div>
+        <div class="kpi-val c-amber" id="m-req">1건</div>
+        <div class="kpi-sub" id="m-req-sub">평소 초당 42건 · 새벽 트래픽 거의 없음</div>
+      </div>
+
+      <div class="panel kpi-card">
+        <div class="kpi-top">
+          <span>장애 경과 시간</span>
+          <span class="mono c-ink2">2026-09-14</span>
+        </div>
+        <div class="kpi-val" id="m-dur">00분</div>
+        <div class="kpi-sub" id="m-dur-sub">03:17 장애 시작</div>
+      </div>
+    </div>
+
+    <div class="panel log-pane">
+      <div class="log-tabs">
+        <div class="tab-group" id="tab-group">
+          <button type="button" class="btn btn-sm evt-btn" data-i="0">03:17 경보</button>
+          <button type="button" class="btn btn-sm evt-btn" data-i="1">03:24 로그</button>
+          <button type="button" class="btn btn-sm evt-btn" data-i="2">03:38 범인</button>
+          <button type="button" class="btn btn-sm evt-btn" data-i="3">03:49 복구</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="evt-next">다음 시각 ▶</button>
+      </div>
+
+      <div class="log-lines" id="log-lines"></div>
+
+      <div class="evt-note" id="evt-note"></div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>Incident #2026-0914</span>
+      <span>signup-api-01</span>
+      <span>32m outage</span>
+    </div>
+    <div class="ed-status-right">
+      <span>서도현 · 마루예약</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var EVENTS = R71.DATA.INCIDENT_EVENTS;
+
+function clampEvt(v) {
+  var n = parseInt(v, 10);
+  if (isNaN(n) || n < 0) { return 0; }
+  if (n >= EVENTS.length) { return EVENTS.length - 1; }
+  return n;
+}
+
+var S = { evt: clampEvt(PH.kept("evt", 0)) };
+
+/* Prebuild 4 log rows */
+var logBox = document.getElementById("log-lines");
+var LOG_ELS = [];
+for (var i = 0; i < EVENTS.length; i++) {
+  var row = document.createElement("button");
+  row.type = "button";
+  row.className = "log-row";
+  row.setAttribute("data-i", String(i));
+  row.innerHTML = '<span class="log-time">' + EVENTS[i].time + '</span><span class="log-txt">' + EVENTS[i].log + '</span>';
+  logBox.appendChild(row);
+  LOG_ELS.push(row);
+}
+
+function render() {
+  var ev = EVENTS[S.evt];
+  var cpuEl = document.getElementById("m-cpu");
+  cpuEl.textContent = ev.cpu;
+  cpuEl.className = ev.ok ? "kpi-val c-green" : "kpi-val c-red";
+
+  var badge = document.getElementById("cpu-badge");
+  badge.textContent = ev.ok ? "정상" : "경보";
+  badge.className = ev.ok ? "badge badge-green" : "badge badge-red";
+
+  var bar = document.getElementById("cpu-bar");
+  bar.style.transform = "scaleX(" + ev.cpuVal + ")";
+  bar.className = ev.ok ? "gauge-fill is-ok" : "gauge-fill";
+
+  document.getElementById("m-req").textContent = ev.req;
+  document.getElementById("m-req-sub").textContent = ev.reqSub;
+  document.getElementById("m-dur").textContent = ev.dur;
+  document.getElementById("m-dur-sub").textContent = ev.durSub;
+  document.getElementById("evt-note").textContent = ev.note;
+
+  var btns = document.querySelectorAll(".evt-btn");
+  for (var b = 0; b < btns.length; b++) {
+    btns[b].className = b === S.evt ? "btn btn-sm evt-btn btn-on" : "btn btn-sm evt-btn";
+  }
+
+  for (var k = 0; k < LOG_ELS.length; k++) {
+    var cls = "log-row";
+    if (k < S.evt) { cls += " is-past"; }
+    else if (k === S.evt) { cls += " is-now" + (ev.ok ? " is-ok" : ""); }
+    LOG_ELS[k].className = cls;
+  }
+
+  document.getElementById("evt-next").disabled = (S.evt >= EVENTS.length - 1);
+}
+
+function pick(idx) {
+  S.evt = clampEvt(idx);
+  PH.keep("evt", S.evt);
+  render();
+}
+
+document.getElementById("tab-group").addEventListener("click", function (e) {
+  var b = e.target.closest("button.evt-btn");
+  if (b) { pick(b.getAttribute("data-i")); }
+});
+
+logBox.addEventListener("click", function (e) {
+  var r = e.target.closest("button.log-row");
+  if (r) { pick(r.getAttribute("data-i")); }
+});
+
+document.getElementById("evt-next").addEventListener("click", function () {
+  if (S.evt < EVENTS.length - 1) { pick(S.evt + 1); }
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.evt = 0;
+  PH.keep("evt", null);
+  render();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

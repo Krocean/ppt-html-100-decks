@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>탈출과 가입 신청</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #hd { position: absolute; left: 32px; top: 16px; width: 1216px; height: 48px; display: flex; align-items: center; justify-content: space-between; }
+  #hd h1 { font-size: 32px; font-weight: 900; line-height: 1.2; color: var(--lk-ink); white-space: nowrap; }
+  #back { height: 44px; padding: 0 18px; }
+
+  /* 잠김 화면 */
+  #shut { position: absolute; left: 32px; top: 76px; width: 700px; height: 620px; padding: 16px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+  .shut-hed { font-size: 28px; font-weight: 900; line-height: 38px; color: var(--lk-ink); }
+  .shut-txt { font-size: 20px; font-weight: 500; line-height: 30px; color: var(--lk-ink2); }
+
+  #gate { position: absolute; left: 748px; top: 76px; width: 500px; height: 620px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .gate-desc { font-size: 20px; font-weight: 500; line-height: 30px; color: var(--lk-ink); }
+  .gate-wh { margin-top: 24px; display: flex; justify-content: center; gap: 16px; }
+  #csay { height: 28px; font-size: 18px; font-weight: 700; line-height: 28px; color: var(--lk-red); text-align: center; }
+  #codeopen { width: 100%; height: 52px; font-size: 20px; }
+
+  /* 열림 화면 */
+  #how { position: absolute; left: 32px; top: 76px; width: 600px; height: 620px; padding: 16px 20px; }
+  .step { margin-top: 8px; height: 68px; display: flex; align-items: center; gap: 14px; }
+  .snum { width: 44px; height: 44px; background: var(--lk-gold); border: 4px solid var(--lk-ink0); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .stxt { flex: 1; font-size: 22px; font-weight: 500; line-height: 32px; color: var(--lk-ink); }
+  #first { margin-top: 10px; height: 60px; font-size: 20px; font-weight: 500; line-height: 30px; color: var(--lk-ink2); }
+  #goal { margin-top: 10px; height: 36px; font-size: 22px; font-weight: 900; line-height: 36px; color: var(--lk-gold); white-space: nowrap; }
+  .jbtns { margin-top: 6px; height: 48px; display: flex; align-items: center; gap: 10px; }
+  #plus { width: 160px; height: 48px; font-size: 20px; }
+  #minus { width: 96px; height: 48px; font-size: 20px; }
+  #jreset { width: 232px; height: 48px; margin-left: auto; padding: 0 8px; letter-spacing: -0.02em; }
+  #keys { margin-top: 10px; display: grid; grid-template-columns: repeat(10, 48px); grid-template-rows: repeat(3, 32px); column-gap: 7px; row-gap: 6px; }
+  .kslot { width: 48px; height: 32px; background: var(--lk-bg); box-shadow: inset 0 0 0 2px var(--lk-line2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .kslot.on { background: var(--lk-panel2); box-shadow: inset 0 0 0 2px var(--lk-gold); }
+  .notice { position: absolute; left: 20px; bottom: 10px; font-size: 18px; font-weight: 500; line-height: 24px; color: var(--lk-ink2); }
+
+  #rec { position: absolute; left: 648px; top: 76px; width: 600px; height: 620px; padding: 16px 20px; }
+  #today { margin-top: 4px; height: 76px; display: flex; align-items: flex-end; gap: 16px; }
+  .td-meta { font-size: 20px; font-weight: 500; line-height: 28px; color: var(--lk-ink2); }
+  .td-code { font-size: 22px; font-weight: 500; line-height: 32px; color: var(--lk-ink); }
+  #verdict { margin-top: 8px; height: 60px; font-size: 20px; font-weight: 700; line-height: 30px; color: var(--lk-ink); }
+  .bsub { margin-top: 8px; }
+  #board { display: flex; flex-direction: column; }
+  .row { margin-top: 4px; height: 40px; padding: 0 12px; background: var(--lk-panel2); border: 2px solid var(--lk-ink0); display: flex; align-items: center; font-size: 20px; font-weight: 500; line-height: 1; color: var(--lk-ink); white-space: nowrap; }
+  .row.cur { background: var(--lk-gold); color: var(--lk-ink0); font-weight: 900; }
+  .r-rank { width: 56px; flex-shrink: 0; }
+  .r-who { width: 120px; flex-shrink: 0; }
+  .r-time { flex: 1; }
+  .r-hint { width: 110px; flex-shrink: 0; text-align: right; }
+
+  @keyframes tpop-a { from { transform: scale(1.15); } }
+  @keyframes tpop-b { from { transform: scale(1.15); } }
+  #today[data-fx="a"] .td-dig { animation: tpop-a 240ms steps(3, end) backwards; }
+  #today[data-fx="b"] .td-dig { animation: tpop-b 240ms steps(3, end) backwards; }
+</style>
+</head>
+<body>
+  <header id="hd">
+    <h1>이 설명회에서 나가는 방법</h1>
+    <button type="button" id="back" class="btn" data-prev>← 방으로 돌아가기</button>
+  </header>
+
+  <section id="shut" class="box" data-fit>
+    <div id="sdoor"></div>
+    <div class="shut-hed">아직 잠겨 있어요.</div>
+    <div class="shut-txt"><div>방에서 세 자물쇠를 모두 열면</div><div>이 문이 열리고 가입 신청서가 나와요.</div></div>
+  </section>
+
+  <section id="gate" class="box" data-fit>
+    <div class="sub">문패 번호로 열기</div>
+    <p class="gate-desc">방에서 탈출했는데도 문이 잠겨 있으면, 칸 3에서 본 문패 번호 세 자리를 넣어요.</p>
+    <div id="gwh" class="gate-wh"></div>
+    <div id="csay"></div>
+    <button type="button" id="codeopen" class="btn gold">문 열기</button>
+  </section>
+
+  <section id="how" class="box" data-fit hidden>
+    <div class="sub">가입 신청은 종이 열쇠로 해요</div>
+    <div class="step" data-fit>
+      <div id="sn1" class="snum"></div><div id="si1"></div>
+      <div class="stxt">부원이 지금 <span class="em">종이 열쇠</span>를 나눠 드려요.</div>
+    </div>
+    <div class="step" data-fit>
+      <div id="sn2" class="snum"></div><div id="si2"></div>
+      <div class="stxt">열쇠 뒷면에 <span class="em">이름, 학과, 연락처</span>를 적어요.</div>
+    </div>
+    <div class="step" data-fit>
+      <div id="sn3" class="snum"></div><div id="si3"></div>
+      <div class="stxt">나가는 문 앞 <span class="em">자물쇠 상자</span>에 넣으면 가입 신청 끝이에요.</div>
+    </div>
+    <p id="first" data-fit>첫 모임은 <span class="b7">3월 11일 목요일 저녁 7시</span>, 학생회관 <span class="b7">304호</span>예요. 회비 20,000원은 그날 받아요.</p>
+    <div id="goal" data-fit></div>
+    <div class="jbtns">
+      <button type="button" id="plus" class="btn gold">+1 신청</button>
+      <button type="button" id="minus" class="btn">−1</button>
+      <button type="button" id="jreset" class="btn">처음으로</button>
+    </div>
+    <div id="keys"></div>
+    <div class="notice">이 덱의 동아리와 인물, 숫자는 지어낸 예시예요.</div>
+  </section>
+
+  <section id="rec" class="box" data-fit hidden>
+    <div id="recsub" class="sub"></div>
+    <div id="today"></div>
+    <div id="verdict" data-fit></div>
+    <div class="sub bsub">기록판 · 빠른 순</div>
+    <div id="board"></div>
+  </section>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var D = LK.DATA;
+
+LK.SAMPLE = {
+  one:  {v:1,phase:"out",open:3,round:1,ms:401000,hints:0,runs:[{n:1,ms:401000,hints:0}]},
+  fast: {v:1,phase:"out",open:3,round:2,ms:100000,hints:0,runs:[{n:1,ms:401000,hints:0},{n:2,ms:100000,hints:0}]},
+  seven:{v:1,phase:"out",open:3,round:7,ms:4079000,hints:9,runs:[{n:2,ms:310000,hints:0},{n:3,ms:310000,hints:0},{n:4,ms:352999,hints:0},{n:5,ms:700000,hints:0},{n:6,ms:800000,hints:0},{n:7,ms:4079000,hints:9}]},
+  mid:  {v:1,phase:"run",open:2,round:1,ms:5000,hints:0,runs:[]}
+};
+
+function cleanJoined(raw) {
+  if (raw && typeof raw === "object" &&
+      typeof raw.r === "number" && isFinite(raw.r) && raw.r >= 0 &&
+      typeof raw.n === "number" && isFinite(raw.n) && raw.n >= 0 && raw.n <= 99) {
+    return { r: Math.floor(raw.r), n: Math.floor(raw.n) };
+  }
+  return { r: 0, n: 0 };
+}
+
+var S = {
+  room: LK.sh.get("room", null),
+  code: "000",
+  codeOk: false,
+  say: "",
+  joined: cleanJoined(PH.kept("joined", { r: 0, n: 0 })),
+  armed: ""
+};
+
+var fx = "a", armTid = 0, showed = false;
+var startState = document.documentElement.getAttribute("data-start");
+
+function disarm() {
+  if (armTid) { PH.stop(armTid); armTid = 0; }
+  S.armed = "";
+}
+
+function getSrc() {
+  if (LK.escaped(S.room)) { return "share"; }
+  if (S.codeOk) { return "code"; }
+  return "none";
+}
+
+function getRound() {
+  return getSrc() === "share" ? S.room.round : 0;
+}
+
+function shownCount() {
+  var src = getSrc();
+  if (src === "share" && S.joined.r !== S.room.round) { return 0; }
+  return S.joined.n;
+}
+
+function buildStatic() {
+  var i, html = "";
+  document.getElementById("sdoor").innerHTML = LK.sprite("door", 12);
+  document.getElementById("sn1").innerHTML = LK.glyphs("1", 4, LK.C.ink0);
+  document.getElementById("sn2").innerHTML = LK.glyphs("2", 4, LK.C.ink0);
+  document.getElementById("sn3").innerHTML = LK.glyphs("3", 4, LK.C.ink0);
+  document.getElementById("si1").innerHTML = LK.sprite("key", 3);
+  document.getElementById("si2").innerHTML = LK.sprite("book", 3);
+  document.getElementById("si3").innerHTML = LK.sprite("box", 3);
+
+  for (i = 0; i < 3; i++) {
+    html += '<div class="wh">' +
+      '<button type="button" id="c' + i + 'u" class="btn wh-btn">' + LK.glyph("U", 3, LK.C.ink) + "</button>" +
+      '<div id="c' + i + 'v" class="wh-win"></div>' +
+      '<button type="button" id="c' + i + 'd" class="btn wh-btn">' + LK.glyph("D", 3, LK.C.ink) + "</button>" +
+      "</div>";
+  }
+  document.getElementById("gwh").innerHTML = html;
+
+  html = "";
+  for (i = 0; i < D.goal; i++) { html += '<div class="kslot"></div>'; }
+  document.getElementById("keys").innerHTML = html;
+}
+
+function render() {
+  var src = getSrc(), round = getRound(), cnt = shownCount(), i, r, rows, last, sec, html;
+  var locked = src === "none";
+  document.getElementById("shut").hidden = !locked;
+  document.getElementById("gate").hidden = !locked;
+  document.getElementById("how").hidden = locked;
+  document.getElementById("rec").hidden = locked;
+
+  if (locked) {
+    for (i = 0; i < 3; i++) {
+      document.getElementById("c" + i + "v").innerHTML = LK.glyph(S.code.charAt(i), 6, LK.C.ink0);
+    }
+    document.getElementById("csay").textContent = S.say === "wrong" ? "아직 아니에요. 칸 3의 문패를 다시 봐요." : "";
+    return;
+  }
+
+  /* 가입 신청 패널 #how */
+  document.getElementById("goal").textContent = LK.goalText(cnt);
+  var jr = document.getElementById("jreset");
+  jr.textContent = S.armed === "jreset" ? "한 번 더 누르면 0명" : "처음으로";
+  jr.className = "btn" + (S.armed === "jreset" ? " armed" : "");
+
+  var slots = document.getElementById("keys").children;
+  var lit = Math.min(cnt, D.goal);
+  for (i = 0; i < slots.length; i++) {
+    var on = i < lit;
+    if (PH.has(slots[i], "on") !== on) {
+      PH.toggle(slots[i], "on", on);
+      slots[i].innerHTML = on ? LK.sprite("key", 2) : "";
+    }
+  }
+
+  /* 기록 패널 #rec */
+  var today = document.getElementById("today");
+  today.removeAttribute("data-fx");
+  if (src === "share") {
+    last = S.room.runs[S.room.runs.length - 1];
+    sec = Math.floor(last.ms / 1000);
+    document.getElementById("recsub").textContent = round + "회차 탈출 기록";
+    today.innerHTML = '<div class="td-dig">' + LK.glyphs(LK.clock(sec), 10, LK.C.gold) + "</div>" +
+      '<div class="td-meta"><div>' + LK.ko(sec) + "</div><div>힌트 " + last.hints + "개</div></div>";
+    document.getElementById("verdict").textContent = LK.verdict(S.room.runs);
+    rows = LK.board(S.room.runs);
+  } else {
+    document.getElementById("recsub").textContent = "오늘 탈출 기록";
+    today.innerHTML = '<div class="td-code"><div>오늘 기록은 방 안에 있어요.</div><div>← 방으로 돌아가면 시계에 남아 있어요.</div></div>';
+    document.getElementById("verdict").textContent = "넘을 기록은 리허설의 " + LK.ko(Math.floor(D.ref.ms / 1000)) + "예요.";
+    rows = LK.board([]);
+  }
+
+  html = "";
+  for (i = 0; i < rows.length; i++) {
+    r = rows[i];
+    var isCur = src === "share" && r.n === round;
+    html += '<div class="row' + (isCur ? " cur" : "") + '" data-fit>' +
+      '<span class="r-rank">' + (i + 1) + "등</span>" +
+      '<span class="r-who">' + LK.label(r.n) + "</span>" +
+      '<span class="r-time">' + LK.ko(Math.floor(r.ms / 1000)) + "</span>" +
+      '<span class="r-hint">힌트 ' + r.hints + "개</span></div>";
+  }
+  document.getElementById("board").innerHTML = html;
+}
+
+function playPop() {
+  if (PH.still() || getSrc() !== "share") { return; }
+  fx = fx === "a" ? "b" : "a";
+  document.getElementById("today").setAttribute("data-fx", fx);
+}
+
+function bindEvents() {
+  var i;
+  function clearArm() {
+    var had = !!S.armed;
+    disarm();
+    return had;
+  }
+
+  function spinCode(idx, delta) {
+    var had = clearArm();
+    if (getSrc() !== "none") { if (had) { render(); } return; }
+    var a = S.code.split("");
+    a[idx] = String((Number(a[idx]) + delta + 10) % 10);
+    S.code = a.join("");
+    S.say = "";
+    render();
+  }
+  for (i = 0; i < 3; i++) {
+    (function (idx) {
+      document.getElementById("c" + idx + "u").addEventListener("click", function () { spinCode(idx, 1); });
+      document.getElementById("c" + idx + "d").addEventListener("click", function () { spinCode(idx, -1); });
+    }(i));
+  }
+
+  document.getElementById("codeopen").addEventListener("click", function () {
+    var had = clearArm();
+    if (getSrc() !== "none") { if (had) { render(); } return; }
+    if (S.code === D.door) { S.codeOk = true; S.say = "open"; }
+    else { S.say = "wrong"; }
+    render();
+  });
+
+  function stepJoin(delta) {
+    clearArm();
+    if (getSrc() === "none") { return; }
+    var n = Math.max(0, Math.min(99, shownCount() + delta));
+    S.joined = { r: getRound(), n: n };
+    PH.keep("joined", S.joined);
+    render();
+  }
+  document.getElementById("plus").addEventListener("click", function () { stepJoin(1); });
+  document.getElementById("minus").addEventListener("click", function () { stepJoin(-1); });
+
+  document.getElementById("jreset").addEventListener("click", function () {
+    if (getSrc() === "none") { return; }
+    if (S.armed === "jreset") {
+      disarm();
+      S.joined = { r: getRound(), n: 0 };
+      PH.keep("joined", S.joined);
+      render();
+    } else {
+      disarm();
+      S.armed = "jreset";
+      render();
+      if (!PH.still()) { armTid = PH.wait(4000, function () { disarm(); render(); }); }
+    }
+  });
+}
+
+PH.onShow(function () {
+  if (!showed && startState) {
+    showed = true;
+    render();
+    return;
+  }
+  showed = true;
+  disarm();
+  S.room = LK.sh.get("room", null);
+  render();
+  playPop();
+  if (!PH.still()) {
+    PH.wait(300, function () {
+      S.room = LK.sh.get("room", null);
+      render();
+    });
+  }
+});
+
+PH.onHide(function () { disarm(); render(); });
+
+LK.recv = function (o) { S.room = o; render(); };
+
+LK.zero = function () {
+  disarm();
+  PH.keep("joined", null);
+  S.joined = { r: 0, n: 0 };
+  S.code = "000";
+  S.codeOk = false;
+  S.say = "";
+  S.room = LK.sh.get("room", null);
+  render();
+};
+
+LK.probe = function () {
+  var src = getSrc(), round = getRound(), sec = 0, hints = 0, rows = 0, last;
+  if (src === "share") {
+    last = S.room.runs[S.room.runs.length - 1];
+    sec = Math.floor(last.ms / 1000);
+    hints = last.hints;
+    rows = 1 + S.room.runs.length;
+  } else if (src === "code") {
+    rows = 1;
+  }
+  return [src, round, sec, hints, rows, shownCount(), S.code].join(";");
+};
+
+LK.go = function (name) {
+  if (name === "none") { LK.zero(); S.room = null; render(); }
+  else if (name === "wrong") { LK.zero(); S.room = null; render(); LK.tap("codeopen"); }
+  else if (name === "code") { LK.zero(); S.room = null; render(); LK.tap("c0u*3 c2u*4 codeopen"); }
+  else if (name === "one") { LK.zero(); LK.recv(LK.SAMPLE.one); }
+  else if (name === "one12") { LK.zero(); S.joined = { r: 1, n: 12 }; LK.recv(LK.SAMPLE.one); }
+  else if (name === "fast30") { LK.zero(); S.joined = { r: 2, n: 30 }; LK.recv(LK.SAMPLE.fast); }
+  else if (name === "seven99") { LK.zero(); S.joined = { r: 7, n: 99 }; S.armed = "jreset"; LK.recv(LK.SAMPLE.seven); }
+};
+
+LK.sweep = function () {
+  var names = ["none", "wrong", "code", "one", "one12", "fast30", "seven99"], i, bad = [], res;
+  for (i = 0; i < names.length; i++) {
+    LK.go(names[i]);
+    res = LK.fit();
+    if (res !== "ok") { bad.push(names[i] + "=" + res); }
+  }
+  return bad.length ? bad.join(" | ") : ("ok:" + names.length);
+};
+
+buildStatic();
+bindEvents();
+render();
+if (startState) { LK.go(startState); }
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>문제 인식: 수온 2.3도 급변 밤에 어가는 4,800만 원을 잃는다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .p2-grid {
+    flex: 1 1 auto; display: flex; gap: 20px; height: 574px; overflow: hidden;
+  }
+  .p2-left {
+    width: 752px; flex: 0 0 752px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .p2-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .p2-btns { display: flex; gap: 8px; }
+  .p2-chart-box {
+    border: 2px solid var(--d-rule-bold); background: #FFFFFF; padding: 10px 12px 6px;
+    height: 416px; display: flex; flex-direction: column;
+  }
+  .p2-legend {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;
+    font-size: 18px; font-weight: 700;
+  }
+  .leg-items { display: flex; gap: 18px; }
+  .leg-dot { display: inline-block; width: 16px; height: 4px; vertical-align: middle; margin-right: 6px; }
+
+  .p2-right {
+    flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .calc-card {
+    border: 2px solid var(--d-rule-bold); background: #FFFFFF; padding: 12px 14px;
+  }
+  .calc-h2 {
+    font-family: var(--d-serif); font-size: 20px; font-weight: 700; color: var(--d-navy);
+    margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--d-navy);
+  }
+  .calc-card .doc-table th, .calc-card .doc-table td { padding: 7px 8px; }
+  .loss-big {
+    margin-top: 10px; padding: 10px 14px; background: var(--d-seal-bg);
+    border: 2px solid var(--d-seal); text-align: right;
+  }
+  .loss-big.is-safe {
+    background: var(--d-blue-bg); border-color: var(--d-blue);
+  }
+  .loss-big-label { font-size: 18px; font-weight: 700; color: var(--d-ink2); text-align: left; }
+  .loss-big-val { font-size: 32px; font-weight: 700; color: var(--d-seal); margin-top: 4px; }
+  .loss-big.is-safe .loss-big-val { color: var(--d-blue); }
+</style>
+</head>
+<body>
+<div class="binder">
+  <div class="sheet">
+    <header class="doc-head">
+      <div class="doc-head-left">
+        <span class="doc-tag">1. 문제 인식 (20점)</span>
+        <h1 class="doc-title">수온이 2.3도 오른 밤, 양식장 한 곳은 4,800만 원을 잃습니다</h1>
+      </div>
+      <div class="doc-head-right">
+        <span class="doc-reg num">원문 p.4</span>
+        <button type="button" class="btn-head" id="btn-go-9">채점표 (9장)</button>
+      </div>
+    </header>
+
+    <div class="doc-body">
+      <div class="p2-grid">
+        <section class="p2-left">
+          <div class="p2-bar">
+            <div class="p2-btns">
+              <button type="button" class="d-btn is-on" id="btn-night-alert">고수온 경보 야간</button>
+              <button type="button" class="d-btn" id="btn-night-norm">정상 야간 비교</button>
+            </div>
+            <span class="badge-warn" id="night-badge">고수온 경보 야간 (+2.3℃)</span>
+          </div>
+
+          <div class="p2-chart-box">
+            <div class="p2-legend">
+              <span>야간 수온(℃) · 용존산소(mg/L) 시계열 (20:00~06:00)</span>
+              <span class="leg-items">
+                <span style="color:var(--d-seal);"><i class="leg-dot" style="background:var(--d-seal);"></i>수온</span>
+                <span style="color:var(--d-navy);"><i class="leg-dot" style="background:var(--d-navy);"></i>용존산소</span>
+              </span>
+            </div>
+            <svg id="night-svg" viewBox="0 0 720 356" width="720" height="356" aria-label="야간 수온 및 용존산소 그래프"></svg>
+          </div>
+
+          <div class="strip-box is-seal" id="night-note">
+            기존 수동 측정(오전 9시 1회)은 야간 14시간 공백 → 해온 2호기는 30분마다 자동 감시
+          </div>
+        </section>
+
+        <aside class="p2-right">
+          <div class="calc-card">
+            <h2 class="calc-h2">1회 고수온 폐사 손실 추산표</h2>
+            <table class="doc-table">
+              <thead>
+                <tr><th>산출 항목</th><th class="th-num">산출 값</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>가두리 8칸 (각 5,000미)</td><td class="td-num">40,000미</td></tr>
+                <tr><td>미대응 평균 폐사율</td><td class="td-num" id="loss-rate">15%</td></tr>
+                <tr><td>추정 폐사 마릿수</td><td class="td-num" id="loss-dead">6,000미</td></tr>
+                <tr><td>성어 평균 출하 단가</td><td class="td-num">8,000원/미</td></tr>
+              </tbody>
+              <tfoot>
+                <tr><td>1회 사고 추정 손실액</td><td class="td-num" id="loss-total">48,000,000원</td></tr>
+              </tfoot>
+            </table>
+            <div class="loss-big" id="loss-big-box">
+              <div class="loss-big-label">어가 1곳 · 하룻밤 미대응 손실</div>
+              <div class="loss-big-val num" id="loss-short">4,800만 원</div>
+            </div>
+          </div>
+
+          <div class="strip-box">
+            <strong>면담(붙임 4):</strong> 남해안 어가 20곳 중 <strong>17곳(85.0%)</strong>이 야간 수온 급변 폐사를 경험함.
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <footer class="doc-foot">
+      <span class="doc-fiction-note">사업계획서 제4쪽 근거 (표준 가두리 가상 손실 산출 모형)</span>
+      <span class="doc-page-num">- 2 / 13 -</span>
+      <span class="doc-form-code">210mm×297mm(백상지 80g/㎡)</span>
+    </footer>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { mode: "alert" };
+
+function renderChart() {
+  var d = D03.DATA.night[S.mode];
+  var times = D03.DATA.night.times;
+  var svg = document.getElementById("night-svg");
+  var xs = [80, 192, 304, 416, 528, 640];
+  /* temp 24..29 -> y 296..46 (50px/deg), DO 3..7 -> y 296..46 (62.5px per mg/L) */
+  function yT(v) { return Math.round(296 - (v - 24) * 50); }
+  function yD(v) { return Math.round(296 - (v - 3) * 62.5); }
+
+  var h = "";
+  /* 위험 구역 (DO < 4.0 => y > 233.5) */
+  h += '<rect x="64" y="234" width="600" height="62" fill="#FEF2F2"/>';
+  h += '<line x1="64" y1="234" x2="664" y2="234" stroke="#B91C1C" stroke-width="2" stroke-dasharray="6,4"/>';
+  h += '<text id="risk-label" x="72" y="284" text-anchor="start" font-size="18" font-weight="700" fill="#B91C1C">용존산소 위험 기준 (4.0 mg/L)</text>';
+
+  /* 가로 눈금 */
+  var tTicks = [24, 26, 28, 29];
+  var i;
+  for (i = 0; i < tTicks.length; i++) {
+    var yy = yT(tTicks[i]);
+    h += '<line x1="64" y1="' + yy + '" x2="664" y2="' + yy + '" stroke="#CBD5E1" stroke-width="1"/>';
+    h += '<text x="56" y="' + (yy + 6) + '" text-anchor="end" font-size="18" fill="#B91C1C">' + tTicks[i] + '℃</text>';
+  }
+  var dTicks = [3, 5, 7];
+  for (i = 0; i < dTicks.length; i++) {
+    var yd = yD(dTicks[i]);
+    h += '<text x="672" y="' + (yd + 6) + '" text-anchor="start" font-size="18" fill="#1E3A5F">' + dTicks[i] + '</text>';
+  }
+  /* 바닥축 */
+  h += '<line x1="64" y1="296" x2="664" y2="296" stroke="#111827" stroke-width="2"/>';
+  for (i = 0; i < times.length; i++) {
+    h += '<text x="' + xs[i] + '" y="330" text-anchor="middle" font-size="18" font-weight="700" fill="#111827">' + times[i] + '</text>';
+  }
+
+  /* 수온 선 */
+  var pT = [], pD = [];
+  for (i = 0; i < times.length; i++) {
+    pT.push(xs[i] + "," + yT(d.temp[i]));
+    pD.push(xs[i] + "," + yD(d.doVal[i]));
+  }
+  h += '<polyline fill="none" stroke="#B91C1C" stroke-width="4" points="' + pT.join(" ") + '"/>';
+  h += '<polyline fill="none" stroke="#1E3A5F" stroke-width="4" stroke-dasharray="10,6" points="' + pD.join(" ") + '"/>';
+
+  for (i = 0; i < times.length; i++) {
+    var yt = yT(d.temp[i]), ydv = yD(d.doVal[i]);
+    h += '<circle cx="' + xs[i] + '" cy="' + yt + '" r="6" fill="#B91C1C"/>';
+    h += '<circle cx="' + xs[i] + '" cy="' + ydv + '" r="6" fill="#1E3A5F"/>';
+  }
+  /* 02:30 핵심 강조 라벨 */
+  var yt3 = yT(d.temp[3]), yd3 = yD(d.doVal[3]);
+  var tBoxY = S.mode === "alert" ? (yt3 - 42) : (yt3 - 44);
+  var dBoxY = S.mode === "alert" ? (yd3 - 44) : (yd3 + 14);
+  h += '<rect x="342" y="' + tBoxY + '" width="150" height="30" fill="#FEF08A" stroke="#111827" stroke-width="1.5"/>';
+  h += '<text x="417" y="' + (tBoxY + 21) + '" text-anchor="middle" font-size="18" font-weight="700" fill="#111827">02:30 ' + d.temp[3] + '℃</text>';
+  h += '<rect x="334" y="' + dBoxY + '" width="168" height="30" fill="#EEF2F7" stroke="#1E3A5F" stroke-width="1.5"/>';
+  h += '<text x="418" y="' + (dBoxY + 21) + '" text-anchor="middle" font-size="18" font-weight="700" fill="#1E3A5F">DO ' + d.doVal[3] + ' mg/L</text>';
+
+  svg.innerHTML = h;
+}
+
+function render() {
+  var d = D03.DATA.night[S.mode];
+  document.getElementById("btn-night-alert").classList.toggle("is-on", S.mode === "alert");
+  document.getElementById("btn-night-norm").classList.toggle("is-on", S.mode === "normal");
+  var badge = document.getElementById("night-badge");
+  badge.textContent = d.badge;
+  badge.className = S.mode === "alert" ? "badge-warn" : "badge-ok";
+  document.getElementById("night-note").textContent = d.note;
+  document.getElementById("night-note").className = S.mode === "alert" ? "strip-box is-seal" : "strip-box";
+  document.getElementById("loss-rate").textContent = d.rate;
+  document.getElementById("loss-dead").textContent = d.dead;
+  document.getElementById("loss-total").textContent = d.loss;
+  document.getElementById("loss-short").textContent = d.lossShort;
+  document.getElementById("loss-big-box").className = S.mode === "alert" ? "loss-big" : "loss-big is-safe";
+  renderChart();
+}
+
+document.getElementById("btn-night-alert").addEventListener("click", function () { S.mode = "alert"; render(); });
+document.getElementById("btn-night-norm").addEventListener("click", function () { S.mode = "normal"; render(); });
+document.getElementById("btn-go-9").addEventListener("click", function () { D03.go(9); });
+
+render();
+</script>
+</body>
+</html>

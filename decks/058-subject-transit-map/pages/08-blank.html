@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>우리 학교에 없는 과목 환승하기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s8-body {
+    padding: 14px 36px 16px;
+    height: 652px;
+    display: flex;
+    gap: 24px;
+  }
+  .hub-wrap {
+    width: 684px;
+    height: 622px;
+    border-radius: 10px;
+    background: #0A111C;
+    border: 2px solid var(--d-line);
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .hub-wrap svg {
+    width: 684px;
+    height: 622px;
+    display: block;
+  }
+  .s8-right {
+    width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .s8-tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .s8-tabs .pill-opt {
+    flex: 1;
+    justify-content: center;
+    padding: 0 10px;
+  }
+  .info-card {
+    flex: 1;
+    background: var(--d-panel);
+    border: 2px solid var(--d-line);
+    border-radius: 10px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .info-h {
+    margin: 0 0 12px;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--d-gold);
+  }
+  .info-dl {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+  }
+  .info-row {
+    background: #0E1726;
+    border: 1.5px solid var(--d-line);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .info-k {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink3);
+    margin-bottom: 4px;
+  }
+  .info-v {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--d-ink);
+    line-height: 1.4;
+  }
+  .s8-notice {
+    font-size: 18px;
+    color: var(--d-ink3);
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+<header class="tr-head">
+  <div class="tr-head-left">
+    <span class="tr-num">08</span>
+    <h1 class="tr-title">학교 안에 없는 역은 이웃 학교·온라인 환승선으로 갑니다</h1>
+  </div>
+  <span class="tr-tag">공동교육과정 · 지어낸 거점 예시</span>
+</header>
+
+<main class="s8-body">
+  <div class="hub-wrap" data-zoom>
+    <svg id="hub-map" viewBox="0 0 684 622" role="img" aria-label="가온들고와 이웃 학교·온라인 공동교육과정 광역 환승 지도"></svg>
+  </div>
+
+  <section class="s8-right">
+    <div class="s8-tabs">
+      <label class="pill-opt"><input type="radio" name="rmode" value="joint" checked><span>이웃 학교 연합</span></label>
+      <label class="pill-opt"><input type="radio" name="rmode" value="weekend"><span>주말 집중 거점</span></label>
+      <label class="pill-opt"><input type="radio" name="rmode" value="online"><span>온라인 실시간</span></label>
+    </div>
+
+    <div class="info-card" id="route-info">
+      <div>
+        <h2 class="info-h" id="r-title"></h2>
+        <div class="info-dl">
+          <div class="info-row"><div class="info-k">운영 시간 · 참여 방식</div><div class="info-v" id="r-when"></div></div>
+          <div class="info-row"><div class="info-k">예시 개설 과목</div><div class="info-v" id="r-subj"></div></div>
+          <div class="info-row"><div class="info-k">신청 시기와 학점 반영</div><div class="info-v" id="r-credit"></div></div>
+        </div>
+      </div>
+      <p class="s8-notice">※ 물결고·다솜고·솔빛고 및 개설 과목은 지어낸 예시입니다. 실제 신청은 학기 말 학교 공동교육과정 안내를 확인하세요.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var HUBS = [
+  { id: "h1", mode: "joint", x: 162, y: 118, color: "#38BDF8", name: "물결고", meta: "도보 15분 · 연합", subj: "고급 물리학 · 로봇 공학", subj2: "" },
+  { id: "h2", mode: "joint", x: 522, y: 118, color: "#2ED573", name: "다솜고", meta: "버스 2정거장 · 연합", subj: "국제 경제 · 스페인어 회화", subj2: "" },
+  { id: "h3", mode: "weekend", x: 162, y: 502, color: "#FF8A3D", name: "솔빛고", meta: "토요 집중 거점", subj: "보건 간호 실습 · 생명공학 실험", subj2: "" },
+  { id: "h4", mode: "online", x: 522, y: 502, color: "#A78BFA", name: "온라인 허브", meta: "실시간 원격 수업", subj: "프로그래밍 심화 · 심리학 탐구", subj2: "기후와 환경" }
+];
+
+var MODES = {
+  joint: {
+    title: "이웃 학교 연합 (물결고 · 다솜고)",
+    when: "수요일 방과후 17:00~19:30 · 거점 학교로 이동해 인근 학교 학생들과 함께 수강",
+    subj: "물결고: 고급 물리학, 로봇 공학 / 다솜고: 국제 경제, 스페인어 회화",
+    credit: "학기 말 사전 신청 · 본교 학점 합산·이수 기록 원칙 (세부 규정은 학교 안내 확인)"
+  },
+  weekend: {
+    title: "주말 집중 거점 (솔빛고)",
+    when: "토요일 오전 09:00~12:00 · 실험·실습 장비를 갖춘 거점 학교에서 집중 수업",
+    subj: "보건 간호 실습, 생명공학 실험 (실험·실습 중심 심화 과정)",
+    credit: "학기 말 사전 신청 · 평일 이동 부담 없이 전공 실습 이수 기록을 남길 수 있음"
+  },
+  online: {
+    title: "온라인 실시간 허브",
+    when: "화·목 저녁 실시간 화상 수업 · 학교 전용 학습실 또는 가정에서 출석 참여",
+    subj: "프로그래밍 심화, 심리학 탐구, 기후와 환경 (희소 선택 과목)",
+    credit: "학기 말 사전 신청 · 소인수 희망 과목도 이동 시간 없이 이수 학점으로 인정"
+  }
+};
+
+var S = { mode: "joint" };
+var svg = document.getElementById("hub-map");
+var radios = document.querySelectorAll("input[name='rmode']");
+
+function el(tag, attrs, parent) {
+  var node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  Object.keys(attrs).forEach(function (k) { node.setAttribute(k, String(attrs[k])); });
+  if (parent) { parent.appendChild(node); }
+  return node;
+}
+
+for (var i = 0; i < radios.length; i++) {
+  radios[i].addEventListener("change", function () {
+    S.mode = this.value;
+    render();
+  });
+}
+
+function render() {
+  for (var i = 0; i < radios.length; i++) {
+    radios[i].checked = (radios[i].value === S.mode);
+  }
+  while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+
+  var cx = 342, cy = 310;
+
+  /* Express lines */
+  HUBS.forEach(function (h) {
+    var on = (h.mode === S.mode);
+    el("line", {
+      x1: cx, y1: cy, x2: h.x, y2: h.y,
+      stroke: on ? h.color : "#263650",
+      "stroke-width": on ? 6 : 3,
+      "stroke-dasharray": on ? "12 7" : "6 6",
+      "stroke-linecap": "round"
+    }, svg);
+  });
+
+  /* Center Home Station */
+  var cg = el("g", { transform: "translate(" + cx + "," + cy + ")" }, svg);
+  el("rect", { x: -102, y: -44, width: 204, height: 88, rx: 14, fill: "#152033", stroke: "#FFD43B", "stroke-width": 4 }, cg);
+  var ct1 = el("text", { x: 0, y: -8, fill: "#FFD43B", "font-size": 21, "font-weight": 700, "text-anchor": "middle" }, cg);
+  ct1.textContent = "가온들고 (본교)";
+  var ct2 = el("text", { x: 0, y: 22, fill: "#C3D0E5", "font-size": 18, "font-weight": 500, "text-anchor": "middle" }, cg);
+  ct2.textContent = "정규 36과목 운영";
+
+  /* 4 Hub Nodes */
+  HUBS.forEach(function (h) {
+    var on = (h.mode === S.mode);
+    var g = el("g", { transform: "translate(" + h.x + "," + h.y + ")" }, svg);
+    el("rect", {
+      x: -144, y: -68, width: 288, height: 136, rx: 12,
+      fill: on ? "#17263D" : "#111A2B",
+      stroke: on ? h.color : "#2A3B57",
+      "stroke-width": on ? 4 : 2
+    }, g);
+    if (h.subj2) {
+      var t1b = el("text", { x: 0, y: -34, fill: on ? h.color : "#9FB2CC", "font-size": 21, "font-weight": 700, "text-anchor": "middle" }, g);
+      t1b.textContent = h.name;
+      var t2b = el("text", { x: 0, y: -8, fill: on ? "#F8FAFC" : "#8A9EB8", "font-size": 18, "font-weight": 500, "text-anchor": "middle" }, g);
+      t2b.textContent = h.meta;
+      var t3b = el("text", { x: 0, y: 22, fill: on ? "#FFD43B" : "#8A9EB8", "font-size": 18, "font-weight": 700, "text-anchor": "middle" }, g);
+      t3b.textContent = h.subj;
+      var t4b = el("text", { x: 0, y: 48, fill: on ? "#FFD43B" : "#8A9EB8", "font-size": 18, "font-weight": 700, "text-anchor": "middle" }, g);
+      t4b.textContent = h.subj2;
+    } else {
+      var t1 = el("text", { x: 0, y: -24, fill: on ? h.color : "#9FB2CC", "font-size": 21, "font-weight": 700, "text-anchor": "middle" }, g);
+      t1.textContent = h.name;
+      var t2 = el("text", { x: 0, y: 4, fill: on ? "#F8FAFC" : "#8A9EB8", "font-size": 18, "font-weight": 500, "text-anchor": "middle" }, g);
+      t2.textContent = h.meta;
+      var t3 = el("text", { x: 0, y: 36, fill: on ? "#FFD43B" : "#8A9EB8", "font-size": 18, "font-weight": 700, "text-anchor": "middle" }, g);
+      t3.textContent = h.subj;
+    }
+  });
+
+  var info = MODES[S.mode];
+  document.getElementById("r-title").textContent = info.title;
+  document.getElementById("r-when").textContent = info.when;
+  document.getElementById("r-subj").textContent = info.subj;
+  document.getElementById("r-credit").textContent = info.credit;
+}
+
+D58.probe = function () {
+  var cnt = HUBS.filter(function (h) { return h.mode === S.mode; }).length;
+  return "mode=" + S.mode + ";hubs=" + cnt;
+};
+
+D58.zero = function () { S.mode = "joint"; render(); };
+
+render();
+</script>
+</body>
+</html>

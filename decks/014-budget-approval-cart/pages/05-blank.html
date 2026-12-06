@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>붙임</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #a1 { left: 40px; top: 116px; width: 680px; height: 416px; }
+  #a2 { left: 736px; top: 116px; width: 504px; height: 416px; }
+  .box h2 { height: 36px; line-height: 35px; padding: 0 14px; font-size: 20px; font-weight: 700; background: var(--c-shade); border-bottom: 1.5px solid var(--c-ink); }
+
+  .atb { width: 100%; table-layout: fixed; }
+  .atb th, .atb td { padding: 0 6px; white-space: nowrap; overflow: hidden; }
+  .atb thead tr { height: 32px; background: var(--c-shade); border-bottom: 1px solid var(--c-ink); }
+  .atb thead th { font-weight: 500; text-align: center; padding: 0; }
+  .atb tbody tr { height: 34px; border-bottom: 1px solid var(--c-hair); }
+  .atb tfoot tr { height: 38px; font-weight: 700; border-top: 1.5px solid var(--c-ink); }
+  .atb .cc { text-align: center; padding: 0; }
+  .atb .cr { text-align: right; }
+
+  .pick { height: 30px; line-height: 28px; padding: 0 2px; border: 0; border-bottom: 1.5px solid var(--c-ink); background: transparent; font-weight: 500; text-align: left; white-space: nowrap; letter-spacing: -0.01em; }
+  .atb tbody tr[data-on="sel"] td { background: var(--c-ink); color: #FFFFFF; }
+  .atb tbody tr[data-on="sel"] .pick { color: #FFFFFF; border-bottom-color: #FFFFFF; }
+  .atb tbody tr[data-on="hit"] td { background: var(--c-pink); }
+  .atb tbody tr[data-on="hit"] td:first-child { box-shadow: inset 4px 0 0 var(--c-red); }
+
+  #info { position: absolute; left: 40px; top: 540px; width: 1200px; height: 102px; border: 1.5px solid var(--c-ink); background: var(--c-paper); padding: 8px 14px; line-height: 28px; }
+  #info .hint { color: var(--c-ink2); }
+  #info .in1 { font-weight: 700; }
+
+  #foot5 { position: absolute; left: 40px; top: 648px; width: 1200px; height: 28px; line-height: 28px; white-space: nowrap; color: var(--c-ink2); }
+</style>
+</head>
+<body>
+<header class="doc-head">
+  <span>(주)솥마루식품 품질관리팀 · 2027년도 이물 관리 예산 품의</span>
+  <span class="num">품질관리팀-2026-118</span>
+</header>
+<h1>견적과 2026년 클레임 내역을 붙입니다</h1>
+
+<section id="a1" class="box">
+  <h2>붙임 1. 견적 근거</h2>
+  <table class="atb" id="tb1">
+    <colgroup>
+      <col style="width: 44px;">
+      <col>
+      <col style="width: 132px;">
+      <col style="width: 124px;">
+      <col style="width: 104px;">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>번호</th>
+        <th>항목</th>
+        <th>견적처</th>
+        <th>견적일(2026)</th>
+        <th>금액(만 원)</th>
+      </tr>
+    </thead>
+    <tbody id="qb"></tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2" class="cc">합계 아홉 항목</td>
+        <td colspan="3" id="qtot" class="cr num"></td>
+      </tr>
+    </tfoot>
+  </table>
+</section>
+
+<section id="a2" class="box">
+  <h2>붙임 2. 2026년 소비자 이물 클레임 내역</h2>
+  <table class="atb" id="tb2">
+    <colgroup>
+      <col style="width: 44px;">
+      <col style="width: 48px;">
+      <col style="width: 128px;">
+      <col>
+      <col style="width: 84px;">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>번호</th>
+        <th>월</th>
+        <th>제품</th>
+        <th>이물</th>
+        <th>막는 항목</th>
+      </tr>
+    </thead>
+    <tbody id="yb"></tbody>
+  </table>
+</section>
+
+<section id="info"></section>
+<p id="foot5" class="num"></p>
+
+<footer class="doc-foot">
+  <span>품질관리팀 서식 제7호(예산 품의)</span>
+  <span>- 5 -</span>
+  <span>210㎜×297㎜</span>
+</footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var qb = document.getElementById("qb");
+var yb = document.getElementById("yb");
+
+D14.ITEMS.forEach(function (it) {
+  var tr = document.createElement("tr");
+  tr.id = "qr" + it.no;
+  tr.setAttribute("data-on", "");
+  tr.innerHTML =
+    '<td class="cc num">' + it.no + '</td>' +
+    '<td><button type="button" class="pick" id="q' + it.no + '">' + it.name + '</button></td>' +
+    '<td>' + it.q.by + '</td>' +
+    '<td class="cc num">' + it.q.on.replace(/^2026\.\s*/, "") + '</td>' +
+    '<td class="cr num">' + D14.num(it.man) + '</td>';
+  qb.appendChild(tr);
+});
+document.getElementById("qtot").textContent = D14.gum(D14.TOTAL);
+
+D14.CLAIMS.forEach(function (cl) {
+  var tr = document.createElement("tr");
+  tr.id = "yr" + cl.no;
+  tr.setAttribute("data-on", "");
+  tr.innerHTML =
+    '<td class="cc num">' + D14.CIRC.charAt(cl.no - 1) + '</td>' +
+    '<td class="cc num">' + cl.mon + '월</td>' +
+    '<td><button type="button" class="pick" id="y' + cl.no + '">' + cl.item + '</button></td>' +
+    '<td>' + cl.what + '</td>' +
+    '<td class="cc num">' + (cl.by ? (cl.by + "번") : "없음") + '</td>';
+  yb.appendChild(tr);
+});
+
+var inSum = D14.INHOUSE.reduce(function (a, p) { return a + p[1]; }, 0);
+document.getElementById("foot5").textContent =
+  "출하 전 선별에서 적발한 이물 " + inSum + "건(2026년): " +
+  D14.INHOUSE.map(function (p) { return p[0] + " " + p[1]; }).join(", ") +
+  ". 회사와 사람, 숫자는 지어낸 예시임.";
+
+var S = { sel: "" };
+
+function getHits(sel) {
+  if (!sel) { return []; }
+  var kind = sel.charAt(0), n = Number(sel.slice(1));
+  if (kind === "q" && n >= 1 && n <= 9) {
+    return D14.ITEMS[n - 1].blocks.map(function (b) { return "y" + b; });
+  }
+  if (kind === "y" && n >= 1 && n <= 7) {
+    var by = D14.CLAIMS[n - 1].by;
+    return by ? ["q" + by] : [];
+  }
+  return [];
+}
+
+function render() {
+  var hits = getHits(S.sel);
+  D14.ITEMS.forEach(function (it) {
+    var k = "q" + it.no;
+    var on = S.sel === k ? "sel" : (hits.indexOf(k) !== -1 ? "hit" : "");
+    document.getElementById("qr" + it.no).setAttribute("data-on", on);
+    document.getElementById(k).setAttribute("aria-pressed", S.sel === k ? "true" : "false");
+  });
+  D14.CLAIMS.forEach(function (cl) {
+    var k = "y" + cl.no;
+    var on = S.sel === k ? "sel" : (hits.indexOf(k) !== -1 ? "hit" : "");
+    document.getElementById("yr" + cl.no).setAttribute("data-on", on);
+    document.getElementById(k).setAttribute("aria-pressed", S.sel === k ? "true" : "false");
+  });
+
+  var info = document.getElementById("info");
+  if (!S.sel) {
+    info.innerHTML = '<div class="hint">항목이나 제품 이름을 누르면 견적 내역과, 서로 이어진 줄이 표시됩니다.</div>';
+    return;
+  }
+  var kind = S.sel.charAt(0), n = Number(S.sel.slice(1));
+  if (kind === "q") {
+    var it = D14.ITEMS[n - 1];
+    var l1 = it.no + ". " + it.name + " · " + it.q.by + " · " + it.q.on;
+    var l2 = "내역: " + it.q.parts.map(function (p) { return p[0] + " " + D14.num(p[1]); }).join(" + ") + " = " + D14.won(it.man);
+    var l3 = it.blocks.length > 0
+      ? ("막는 클레임: " + it.blocks.map(function (b) { return D14.CIRC.charAt(b - 1); }).join("·"))
+      : ("막는 것: " + it.stop);
+    info.innerHTML = '<div class="in1 num">' + l1 + '</div><div class="num">' + l2 + '</div><div>' + l3 + '</div>';
+  } else {
+    var cl = D14.CLAIMS[n - 1];
+    var c1 = D14.CIRC.charAt(cl.no - 1) + " " + cl.mon + "월 " + cl.item + " · " + cl.what + " · " + cl.line + "라인";
+    var c2 = "원인: " + cl.why;
+    var c3 = cl.by > 0
+      ? ('<div class="num">막는 항목: ' + cl.by + '번 ' + D14.short(cl.by) + ' ' + D14.won(D14.ITEMS[cl.by - 1].man) + '</div>')
+      : ('<div class="red">남는 까닭: ' + cl.off + '</div>');
+    info.innerHTML = '<div class="in1 num">' + c1 + '</div><div>' + c2 + '</div>' + c3;
+  }
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target && e.target.closest ? e.target.closest("button") : null;
+  if (!b || b.disabled) { return; }
+  var id = b.id || "";
+  if (/^(q[1-9]|y[1-7])$/.test(id)) {
+    S.sel = S.sel === id ? "" : id;
+    render();
+    b.blur();
+  }
+});
+
+D14.probe = function () {
+  return "sel=" + S.sel + ";hit=" + getHits(S.sel).join(",");
+};
+
+D14.go = function (spec) {
+  var o = D14.spec(spec);
+  S.sel = (o.sel && /^(q[1-9]|y[1-7])$/.test(o.sel)) ? o.sel : "";
+  render();
+  return D14.probe();
+};
+
+D14.fit = function () {
+  var sels = "h1, .doc-head span, .atb th, .atb td, .pick, #foot5";
+  var ov = [].filter.call(document.querySelectorAll(sels), function (e) {
+    return e.getClientRects().length > 0 && e.scrollWidth > e.clientWidth + 1;
+  }).length;
+  var info = document.getElementById("info");
+  var rem = info.clientHeight - info.scrollHeight;
+  return ov + "/" + rem;
+};
+
+render();
+PH.onShow(render);
+if (document.documentElement.getAttribute("data-start")) {
+  D14.go(document.documentElement.getAttribute("data-start"));
+}
+</script>
+</body>
+</html>

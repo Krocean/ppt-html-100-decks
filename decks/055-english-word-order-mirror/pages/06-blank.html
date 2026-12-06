@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>우리 반 문장 모음</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .bar6 {
+    position: absolute;
+    left: 40px;
+    top: 108px;
+    width: 1200px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .bar6-left {
+    display: flex;
+    gap: 12px;
+  }
+
+  .bar6 .btn {
+    height: 46px;
+    padding: 0 18px;
+    font-size: 18px;
+  }
+
+  .status6 {
+    padding: 8px 16px;
+    border-radius: 4px;
+    background-color: var(--c-recess);
+    border: 1px solid var(--c-border);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-role-s);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quiz6 {
+    position: absolute;
+    left: 40px;
+    top: 170px;
+    width: 1200px;
+    height: 472px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .qrow {
+    width: 1200px;
+    height: 84px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    background-color: var(--c-panel);
+    border: 2px solid var(--c-border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .qbadge {
+    width: 136px;
+    height: 64px;
+    border-radius: 4px;
+    border: 2px solid rgba(26, 29, 36, 0.25);
+    color: var(--c-ink-dark);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 2px 3px 0 var(--c-shadow);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .qbadge.is-class { background-color: var(--c-role-s); }
+  .qbadge.is-backup { background-color: var(--c-role-o); }
+
+  .qko {
+    width: 450px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--c-ink-light);
+    word-break: keep-all;
+    flex-shrink: 0;
+  }
+
+  .flap {
+    flex: 1;
+    height: 68px;
+    padding: 6px 16px;
+    border-radius: 4px;
+    border: 2px dashed var(--c-role-s);
+    background-color: var(--c-recess);
+    color: var(--c-role-s);
+    font-family: var(--c-font);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--c-shadow);
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+
+  .flap:hover {
+    border-color: var(--c-cream2);
+  }
+
+  .flap.is-open {
+    border: 2px solid #D9C7A3;
+    border-left: 8px solid var(--c-role-p);
+    background-color: var(--c-cream2);
+    color: var(--c-ink-dark);
+    font-size: 18px;
+    text-align: left;
+    justify-content: flex-start;
+  }
+</style>
+</head>
+<body>
+<main class="mat-page" id="page-root">
+  <header class="deck-head">
+    <div class="head-top">
+      <div class="head-meta">
+        <span class="slide-tag">6/6 · 다음 시간 복습</span>
+        <span class="school-label">물빛중학교 1학년 2반 영어</span>
+      </div>
+      <nav class="slide-dots" aria-label="슬라이드 이동">
+        <button type="button" class="slide-dot" data-goto-slide="1">1</button>
+        <button type="button" class="slide-dot" data-goto-slide="2">2</button>
+        <button type="button" class="slide-dot" data-goto-slide="3">3</button>
+        <button type="button" class="slide-dot" data-goto-slide="4">4</button>
+        <button type="button" class="slide-dot" data-goto-slide="5">5</button>
+        <button type="button" class="slide-dot is-now" data-goto-slide="6">6</button>
+      </nav>
+    </div>
+    <h1 class="deck-title">오늘 만든 문장을 파일에 남겨 다음 시간 다섯 문제로 씁니다</h1>
+  </header>
+
+  <div class="bar6" id="bar6">
+    <div class="bar6-left">
+      <button type="button" class="btn btn-primary" id="btn-reveal-all">정답 모두 열기</button>
+      <button type="button" class="btn" id="btn-lock">다음 시간용으로 잠그기</button>
+      <button type="button" class="btn" id="btn-wipe">저장 문장 비우기</button>
+    </div>
+    <span class="status6" id="status6">우리 반 문장 0 / 5 · 열림</span>
+  </div>
+
+  <section class="quiz6" id="quiz6" aria-label="다음 시간 복습 다섯 문제"></section>
+
+  <footer class="deck-foot">PowerPoint를 저장하면 우리 반 문장이 파일에 남습니다. · 이 덱의 학교·반 이름과 수업 예문은 지어낸 예시입니다.</footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D55.renderRuler(document.getElementById("page-root"));
+D55.wireNavDots();
+
+function assembleFive(savedItems) {
+  var list = [];
+  var seenEn = {};
+  var raw = Array.isArray(savedItems) ? savedItems : [];
+  for (var i = 0; i < raw.length && list.length < 5; i++) {
+    var it = raw[i];
+    if (!it || !it.ko || !it.en || seenEn[it.en]) { continue; }
+    seenEn[it.en] = true;
+    list.push({ ko: it.ko, en: it.en, source: "class" });
+  }
+  var savedCnt = list.length;
+  var backups = D55.DATA.SLIDE6_BACKUPS;
+  for (var j = 0; j < backups.length && list.length < 5; j++) {
+    if (seenEn[backups[j].en]) { continue; }
+    seenEn[backups[j].en] = true;
+    list.push({ ko: backups[j].ko, en: backups[j].en, source: "backup" });
+  }
+  return { items: list, savedCount: savedCnt };
+}
+
+var S = {
+  items: [],
+  savedCount: 0,
+  open: [false, false, false, false, false],
+  locked: false,
+  armed: ""
+};
+
+function loadInitial() {
+  var lk = PH.kept("locked6", null);
+  if (lk && lk.locked && Array.isArray(lk.items) && lk.items.length === 5) {
+    S.locked = true;
+    S.items = lk.items.slice(0, 5);
+    S.savedCount = typeof lk.savedCount === "number" ? lk.savedCount : 0;
+    return;
+  }
+  var kp = PH.kept("saved", null);
+  var sh = D55.shGet("saved", null);
+  var best = D55.pickNewest(kp, sh);
+  var res = assembleFive(best && best.items ? best.items : []);
+  S.items = res.items;
+  S.savedCount = res.savedCount;
+}
+
+function render() {
+  var wrap = document.getElementById("quiz6");
+  wrap.innerHTML = "";
+  for (var i = 0; i < S.items.length; i++) {
+    var item = S.items[i];
+    var isOpen = !!S.open[i];
+    var row = document.createElement("div");
+    row.className = "qrow";
+    row.setAttribute("data-idx", String(i));
+    var bCls = item.source === "class" ? "qbadge is-class" : "qbadge is-backup";
+    var bLabel = item.source === "class" ? "우리 반" : "기본 연습";
+    var fCls = isOpen ? "flap is-open" : "flap";
+    var fText = isOpen ? item.en : "눌러서 영어 정답 열기";
+    row.innerHTML =
+      '<div class="' + bCls + '"><span>' + (i + 1) + '번</span><span>' + bLabel + '</span></div>' +
+      '<div class="qko">' + item.ko + '</div>' +
+      '<button type="button" class="' + fCls + '" data-idx="' + i + '">' + fText + '</button>';
+    wrap.appendChild(row);
+  }
+
+  var openCnt = S.open.filter(Boolean).length;
+  document.getElementById("btn-reveal-all").textContent = openCnt === S.items.length ? "정답 모두 가리기" : "정답 모두 열기";
+
+  var lockBtn = document.getElementById("btn-lock");
+  lockBtn.textContent = S.locked ? "잠금 풀기" : "다음 시간용으로 잠그기";
+  lockBtn.classList.toggle("btn-mint", S.locked);
+
+  var wipeBtn = document.getElementById("btn-wipe");
+  wipeBtn.textContent = S.armed === "wipe" ? "한 번 더 누르면 비웁니다" : "저장 문장 비우기";
+  wipeBtn.classList.toggle("btn-danger", S.armed === "wipe");
+
+  document.getElementById("status6").textContent = S.locked
+    ? "우리 반 문장 " + S.savedCount + " / 5 · 확정됨"
+    : "우리 반 문장 " + S.savedCount + " / 5 · 열림";
+}
+
+function disarm() {
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+document.getElementById("quiz6").addEventListener("click", function (e) {
+  var btn = e.target.closest("button.flap");
+  if (!btn) { return; }
+  S.armed = "";
+  var idx = parseInt(btn.getAttribute("data-idx"), 10);
+  S.open[idx] = !S.open[idx];
+  render();
+});
+
+document.getElementById("btn-reveal-all").addEventListener("click", function () {
+  S.armed = "";
+  var allOpen = S.open.filter(Boolean).length === S.items.length;
+  for (var i = 0; i < S.items.length; i++) {
+    S.open[i] = !allOpen;
+  }
+  render();
+});
+
+document.getElementById("btn-lock").addEventListener("click", function () {
+  S.armed = "";
+  if (!S.locked) {
+    S.locked = true;
+    PH.keep("locked6", { locked: true, items: S.items, savedCount: S.savedCount });
+  } else {
+    S.locked = false;
+    PH.keep("locked6", null);
+    D55.refreshSaved();
+    return;
+  }
+  render();
+});
+
+document.getElementById("btn-wipe").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed !== "wipe") {
+    S.armed = "wipe";
+    render();
+    if (!PH.still()) {
+      PH.wait(4000, disarm);
+    }
+  } else {
+    var emptyPayload = { ts: Date.now(), items: [] };
+    D55.shSet("saved", emptyPayload);
+    PH.keep("saved", emptyPayload);
+    PH.keep("locked6", null);
+    S.locked = false;
+    S.armed = "";
+    D55.refreshSaved(emptyPayload);
+  }
+});
+
+document.addEventListener("click", function (e) {
+  var id = e.target ? e.target.id : "";
+  if (id === "ihCmd" || id === "ihShow" || id === "ihHide") { return; }
+  if (S.armed && (!e.target || !e.target.closest || !e.target.closest("#btn-wipe"))) {
+    disarm();
+  }
+});
+
+D55.refreshSaved = function (payload) {
+  var src = payload;
+  if (!src) {
+    var kp = PH.kept("saved", null);
+    var sh = D55.shGet("saved", null);
+    src = D55.pickNewest(kp, sh);
+  }
+  var res = assembleFive(src && Array.isArray(src.items) ? src.items : []);
+  var prevKeys = S.items.map(function (x) { return x.en; }).join("|");
+  var nextKeys = res.items.map(function (x) { return x.en; }).join("|");
+  S.items = res.items;
+  S.savedCount = res.savedCount;
+  if (prevKeys !== nextKeys) {
+    S.open = [false, false, false, false, false];
+  }
+  render();
+};
+
+PH.onShow(function () {
+  if (!S.locked) {
+    D55.refreshSaved();
+  } else {
+    render();
+  }
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+D55.probe = function () {
+  return "saved=" + S.savedCount + ";total=" + S.items.length + ";open=" + S.open.filter(Boolean).length + ";locked=" + (S.locked ? 1 : 0) + ";armed=" + S.armed;
+};
+
+D55.zero = function () {
+  D55.shDel("saved");
+  PH.keep("saved", null);
+  PH.keep("locked6", null);
+  S.locked = false;
+  S.armed = "";
+  S.open = [false, false, false, false, false];
+  D55.refreshSaved({ ts: 0, items: [] });
+};
+
+D55.go = function (opts) {
+  opts = opts || {};
+  if (typeof opts.savedDemo === "number") {
+    var demoPicks = [
+      { s: "s1", t: "t3", p: "p3", o: "o2", v: "v3" },
+      { s: "s4", t: "t2", p: "p4", o: "o4", v: "v2" },
+      { s: "s2", t: "t4", p: "p2", o: "o3", v: "v4" },
+      { s: "s3", t: "t1", p: "p1", o: "o1", v: "v1" },
+      { s: "s4", t: "t3", p: "p3", o: "o2", v: "v4" }
+    ];
+    var arr = [];
+    for (var i = 0; i < Math.min(opts.savedDemo, 5); i++) {
+      var b = D55.build(demoPicks[i]);
+      arr.push({ key: b.key, ko: b.ko, en: b.en, parts: b.parts });
+    }
+    var res = assembleFive(arr);
+    S.items = res.items;
+    S.savedCount = res.savedCount;
+  }
+  if (Array.isArray(opts.open)) { S.open = opts.open.slice(0, 5); }
+  if (typeof opts.locked === "boolean") { S.locked = opts.locked; }
+  render();
+};
+
+loadInitial();
+render();
+</script>
+</body>
+</html>

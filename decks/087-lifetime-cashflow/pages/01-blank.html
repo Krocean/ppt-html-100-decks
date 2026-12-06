@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>지금</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s1-promise {
+    position: absolute;
+    left: 60px;
+    top: 52px;
+    width: 1180px;
+    height: 28px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--red);
+  }
+
+  .s1-promise .rdash {
+    width: 28px;
+    flex-shrink: 0;
+  }
+
+  .s1-head {
+    position: absolute;
+    left: 60px;
+    top: 84px;
+    width: 1180px;
+    height: 54px;
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: 44px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .s1-head .is-neg {
+    color: var(--red);
+  }
+
+  .s1-sub {
+    position: absolute;
+    left: 60px;
+    top: 146px;
+    width: 1180px;
+    height: 30px;
+    margin: 0;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.4;
+    color: var(--ink2);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .s1-sub #year {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* Left column: three editorial paragraphs (x 60~736, y 188~690) */
+  .s1-body {
+    position: absolute;
+    left: 60px;
+    top: 188px;
+    width: 676px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .s1-sec {
+    margin: 0;
+  }
+
+  .s1-tag {
+    display: block;
+    margin: 0 0 4px 0;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.25;
+    color: var(--red);
+  }
+
+  .s1-para {
+    margin: 0;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.66;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .nw {
+    white-space: nowrap;
+  }
+
+  .num {
+    display: inline-block;
+    padding: 0 3px 1px;
+    margin: 0;
+    background: transparent;
+    color: var(--ink);
+    border: none;
+    border-bottom: 2px solid var(--red);
+    border-radius: 2px 2px 0 0;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.15;
+    vertical-align: baseline;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .num.is-sel {
+    background: var(--ink);
+    color: var(--paper);
+    border-bottom-color: var(--ink);
+    border-radius: 3px;
+  }
+
+  .num:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  /* Right column: scale, editor panel, notice, zoomable refs, reset (x 768~1240) */
+  .s1-scale {
+    position: absolute;
+    left: 768px;
+    top: 186px;
+    width: 472px;
+    padding: 6px 2px;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .sc-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .sc-row + .sc-row {
+    margin-top: 2px;
+  }
+
+  .sc-row.sc-total {
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid var(--rule);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  .sc-row.sc-total .sc-val.is-neg {
+    color: var(--red);
+  }
+
+  .sc-row.sc-total .sc-val.is-pos {
+    color: var(--green);
+  }
+
+  .s1-panel {
+    position: absolute;
+    left: 768px;
+    top: 292px;
+    width: 472px;
+    padding: 7px 12px 6px;
+    background: var(--card);
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .sp-label {
+    margin: 0 0 5px 0;
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .sp-label.is-idle {
+    color: var(--ink2);
+  }
+
+  .sp-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+  }
+
+  .sp-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .sp-box {
+    width: 120px;
+    height: 44px;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1;
+    padding: 0 6px;
+  }
+
+  .sp-unit {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 18px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .sp-note {
+    margin: 4px 0 0 0;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--ink2);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .s1-notice {
+    position: absolute;
+    left: 768px;
+    top: 408px;
+    width: 472px;
+    margin: 0;
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .s1-refs {
+    position: absolute;
+    left: 768px;
+    bottom: 43px;
+    width: 472px;
+    padding: 4px 4px 2px;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  .s1-refs p {
+    margin: 0;
+  }
+
+  .s1-refs p + p {
+    margin-top: 1px;
+  }
+
+  #reset {
+    position: absolute;
+    right: 40px;
+    top: 681px;
+    width: 116px;
+    height: 36px;
+    padding: 0 10px;
+    z-index: 5;
+  }
+
+  #reset.is-armed {
+    width: 268px;
+    padding: 0 12px;
+    letter-spacing: -0.03em;
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <span>열두 달 재무설계 사무소 · 상담 노트 · 탁은재</span>
+  <span class="tnum">1 / 3</span>
+</header>
+
+<p class="s1-promise" data-clear><span class="rdash"></span>보험 이야기는 맨 마지막 장에서 합니다</p>
+
+<h1 id="head" class="s1-head ph-noedit" data-clear data-fit>지금은 한 달에 165만 원이 남습니다</h1>
+
+<p class="s1-sub" data-clear data-fit><span id="year" class="ph-noedit">한 해에 1,980만 원이 쌓입니다.</span> 이 돈으로 100세까지 갈 수 있는지는 다음 장에서 같이 그려 봅니다.</p>
+
+<section class="s1-body" aria-label="부부의 지금 숫자">
+  <div class="s1-sec" data-clear>
+    <span class="s1-tag">들어오는 돈</span>
+    <p class="s1-para">가을 님은 한 달에 <span class="nw"><button type="button" class="num tnum" id="n-w1" data-k="w1">440</button>만 원</span>, 현우 님은 <span class="nw"><button type="button" class="num tnum" id="n-w2" data-k="w2">380</button>만 원</span>을 받습니다. 모두 세금을 뗀 금액입니다. 가을 님은 <span class="nw"><button type="button" class="num tnum" id="n-ret1" data-k="ret1">57</button>세</span>, 현우 님은 <span class="nw"><button type="button" class="num tnum" id="n-ret2" data-k="ret2">60</button>세</span>까지 일하는 것으로 놓았습니다.</p>
+  </div>
+
+  <div class="s1-sec" data-clear>
+    <span class="s1-tag">나가는 돈</span>
+    <p class="s1-para">세 식구 생활비로 <span class="nw"><button type="button" class="num tnum" id="n-live" data-k="live">420</button>만 원</span>이 나갑니다. 하람이를 키우고 가르치는 데 스물한 살까지 <span class="nw"><button type="button" class="num tnum" id="n-kid" data-k="kid">90</button>만 원</span>이 듭니다. 집 대출은 한 달 <span class="nw"><button type="button" class="num tnum" id="n-loan" data-k="loan">145</button>만 원</span>이며 가을 님 <span class="nw"><button type="button" class="num tnum" id="n-loanEnd" data-k="loanEnd">56</button>세</span>에 끝납니다.</p>
+  </div>
+
+  <div class="s1-sec" data-clear>
+    <span class="s1-tag">가진 것과 받을 것</span>
+    <p class="s1-para">지금 통장과 펀드에 <span class="nw"><button type="button" class="num tnum" id="n-cash" data-k="cash">8,000</button>만 원</span>이 있습니다. 연금은 65세부터 가을 님 <span class="nw"><button type="button" class="num tnum" id="n-pen1" data-k="pen1">85</button>만 원</span>, 현우 님 <span class="nw"><button type="button" class="num tnum" id="n-pen2" data-k="pen2">75</button>만 원</span>으로 놓았습니다. 사는 집은 넣지 않았습니다.</p>
+  </div>
+</section>
+
+<aside class="s1-scale ph-noedit" data-clear aria-label="한 달 수입과 지출 저울">
+  <div class="sc-row"><span>들어오는 돈</span><span id="inSum" class="sc-val tnum">820만 원</span></div>
+  <div class="sc-row"><span>나가는 돈</span><span id="outSum" class="sc-val tnum">655만 원</span></div>
+  <div class="sc-row sc-total"><span id="leftLbl">남는 돈</span><span id="left" class="sc-val tnum is-pos">165만 원</span></div>
+</aside>
+
+<section class="s1-panel ph-noedit" aria-label="선택한 숫자 고치는 판">
+  <p id="stepLabel" class="sp-label is-idle" data-clear data-fit>고칠 숫자를 누르세요</p>
+  <div class="sp-ctrl">
+    <button type="button" class="btn btn-sec sp-btn" id="stepMinus" disabled aria-label="줄이기">−</button>
+    <input type="text" inputmode="numeric" autocomplete="off" class="num-input sp-box tnum" id="stepBox" value="" disabled aria-label="고칠 값 입력">
+    <button type="button" class="btn btn-sec sp-btn" id="stepPlus" disabled aria-label="늘리기">+</button>
+    <span id="stepUnit" class="sp-unit"></span>
+  </div>
+  <p id="stepNote" class="sp-note" data-clear data-fit>왼쪽 밑줄 친 숫자를 누르면 바꿀 수 있습니다.</p>
+</section>
+
+<p class="s1-notice" data-clear>가을·현우 부부는 지어낸 예시입니다. 두 분의 실제 숫자로 고치면 다음 장의 나이도 달라집니다.</p>
+
+<div id="refs" class="footbox s1-refs" data-zoom data-clear>
+  <div class="footbox-title">참고 (누르면 크게 봅니다)</div>
+  <p>이 장의 숫자는 모두 예시 부부의 값입니다. 연금·수익률·물가는 가정이며 다음 장에서 바꿀 수 있습니다.</p>
+  <p>36세 여성 기대여명 51.3년, 34세 남성 47.6년(국가데이터처 2024년 생명표). 100세 축은 평균보다 길게 잡은 것입니다.</p>
+  <p>물가 2.0%는 가정입니다. 참고: 한국은행 물가안정목표 2%(2019년 이후), 소비자물가상승률 2025년 2.1%(지표누리).</p>
+  <p>연금 65세 까닭: 1969년 이후 출생자 노령연금 65세 개시(국민연금공단).</p>
+  <p>둘째 월 60만 원은 가정입니다. 참고: 자녀 1인 월평균 지출 72.1만 원(한국보건사회연구원, 2021년 가족과 출산 조사).</p>
+  <p>간병 월 150만 원은 가정입니다. 참고: 월평균 간병비 370만 원(한국은행, 2024년 BOK 이슈노트 제2024-6호).</p>
+</div>
+
+<button type="button" class="btn btn-sec" id="reset">처음으로</button>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var META = {
+  w1:      { label: "아내의 한 달 수입",                  unit: "만 원" },
+  w2:      { label: "남편의 한 달 수입",                  unit: "만 원" },
+  ret1:    { label: "아내가 일하는 마지막 나이(아내 나이)", unit: "세" },
+  ret2:    { label: "남편이 일하는 마지막 나이(남편 나이)", unit: "세" },
+  live:    { label: "세 식구 한 달 생활비",               unit: "만 원" },
+  kid:     { label: "첫째 양육·교육비(첫째 21세까지)",    unit: "만 원" },
+  loan:    { label: "한 달 대출 상환",                    unit: "만 원" },
+  loanEnd: { label: "대출을 다 갚는 나이(아내 나이)",      unit: "세" },
+  cash:    { label: "지금 가진 금융자산(통장·펀드)",       unit: "만 원" },
+  pen1:    { label: "아내의 연금(65세부터, 한 달)",        unit: "만 원" },
+  pen2:    { label: "남편의 연금(남편 65세부터, 한 달)",   unit: "만 원" }
+};
+var KEYS = ["w1", "w2", "ret1", "ret2", "live", "kid", "loan", "loanEnd", "cash", "pen1", "pen2"];
+
+var S = {
+  now: D87.fixNow(PH.kept("now", null)),
+  sel: "",
+  armed: ""
+};
+shSet("now", S.now);
+
+function el(id) { return document.getElementById(id); }
+
+function disarm() {
+  if (!S.armed) { return; }
+  S.armed = "";
+  var b = el("reset");
+  b.textContent = "처음으로";
+  b.classList.remove("is-armed");
+}
+
+function render(changedKey) {
+  var inc = S.now.w1 + S.now.w2;
+  var out = S.now.live + S.now.kid + S.now.loan;
+  var left = inc - out;
+
+  /* Headline & year subline */
+  var headEl = el("head");
+  var yearEl = el("year");
+  if (left > 0) {
+    headEl.textContent = "지금은 한 달에 " + D87.won(left) + "이 남습니다";
+    yearEl.textContent = "한 해에 " + D87.won(left * 12) + "이 쌓입니다.";
+  } else if (left < 0) {
+    headEl.textContent = "";
+    headEl.appendChild(document.createTextNode("지금은 한 달에 "));
+    var negSpan = document.createElement("span");
+    negSpan.className = "is-neg";
+    negSpan.textContent = D87.won(left);
+    headEl.appendChild(negSpan);
+    headEl.appendChild(document.createTextNode("이 모자랍니다"));
+    yearEl.textContent = "한 해에 " + D87.won(left * 12) + "씩 줄어듭니다.";
+  } else {
+    headEl.textContent = "지금은 들어오는 만큼 나갑니다";
+    yearEl.textContent = "쌓이는 돈이 없습니다.";
+  }
+
+  /* Body number buttons */
+  var i, k, btn;
+  for (i = 0; i < KEYS.length; i++) {
+    k = KEYS[i];
+    btn = el("n-" + k);
+    if (btn) {
+      btn.textContent = D87.comma(S.now[k]);
+      btn.classList.toggle("is-sel", S.sel === k);
+      btn.setAttribute("aria-pressed", S.sel === k ? "true" : "false");
+    }
+  }
+  if (changedKey) {
+    D87.replay(el("n-" + changedKey), "anim-rise");
+  }
+
+  /* Scale */
+  el("inSum").textContent = D87.won(inc);
+  el("outSum").textContent = D87.won(out);
+  var leftLbl = el("leftLbl");
+  var leftEl = el("left");
+  leftLbl.textContent = left < 0 ? "모자라는 돈" : "남는 돈";
+  leftEl.textContent = D87.won(left);
+  leftEl.classList.toggle("is-neg", left < 0);
+  leftEl.classList.toggle("is-pos", left > 0);
+
+  /* Editor panel */
+  var lbl = el("stepLabel");
+  var minus = el("stepMinus");
+  var plus = el("stepPlus");
+  var box = el("stepBox");
+  var unit = el("stepUnit");
+  var note = el("stepNote");
+
+  if (!S.sel || !META[S.sel]) {
+    lbl.textContent = "고칠 숫자를 누르세요";
+    lbl.classList.add("is-idle");
+    minus.disabled = true;
+    plus.disabled = true;
+    box.disabled = true;
+    if (document.activeElement !== box) { box.value = ""; }
+    box.classList.remove("bad");
+    unit.textContent = "";
+    note.textContent = "왼쪽 밑줄 친 숫자를 누르면 바꿀 수 있습니다.";
+  } else {
+    var m = META[S.sel];
+    var r = D87.RNG.now[S.sel];
+    var cur = S.now[S.sel];
+    lbl.textContent = m.label;
+    lbl.classList.remove("is-idle");
+    minus.disabled = cur <= r.min;
+    plus.disabled = cur >= r.max;
+    box.disabled = false;
+    if (document.activeElement !== box && !box.classList.contains("bad")) {
+      box.value = String(cur);
+    }
+    unit.textContent = m.unit;
+    note.textContent = D87.comma(r.step) + m.unit + "씩, " + D87.comma(r.min) + "부터 " + D87.comma(r.max) + "까지";
+  }
+}
+
+function selectKey(k) {
+  if (!META[k]) { return; }
+  disarm();
+  S.sel = k;
+  var box = el("stepBox");
+  box.classList.remove("bad");
+  box.value = String(S.now[k]);
+  render();
+}
+
+function stepBy(dir) {
+  disarm();
+  if (!S.sel || !D87.RNG.now[S.sel]) { return; }
+  var r = D87.RNG.now[S.sel];
+  var next = S.now[S.sel] + dir * r.step;
+  if (next < r.min) { next = r.min; }
+  if (next > r.max) { next = r.max; }
+  var box = el("stepBox");
+  box.classList.remove("bad");
+  if (next !== S.now[S.sel]) {
+    S.now[S.sel] = next;
+    PH.keep("now", S.now);
+    shSet("now", S.now);
+    box.value = String(next);
+    render(S.sel);
+  } else {
+    box.value = String(S.now[S.sel]);
+    render();
+  }
+}
+
+function setKeyValue(k, v) {
+  if (!D87.RNG.now[k]) { return false; }
+  var r = D87.RNG.now[k];
+  var raw = String(v).trim().replace(/,/g, "");
+  var num = raw === "" ? NaN : Number(raw);
+  if (raw !== "" && !isNaN(num) && isFinite(num) && Math.floor(num) === num && num >= r.min && num <= r.max) {
+    S.now[k] = num;
+    PH.keep("now", S.now);
+    shSet("now", S.now);
+    if (S.sel === k) {
+      var box = el("stepBox");
+      box.classList.remove("bad");
+      if (document.activeElement !== box) { box.value = String(num); }
+    }
+    render(k);
+    return true;
+  }
+  return false;
+}
+
+/* Bind number buttons */
+(function () {
+  var i, k, b;
+  for (i = 0; i < KEYS.length; i++) {
+    k = KEYS[i];
+    b = el("n-" + k);
+    if (b) {
+      (function (key) {
+        b.addEventListener("click", function () { selectKey(key); });
+      }(k));
+    }
+  }
+}());
+
+el("stepMinus").addEventListener("click", function () { stepBy(-1); });
+el("stepPlus").addEventListener("click", function () { stepBy(1); });
+
+el("stepBox").addEventListener("input", function () {
+  disarm();
+  if (!S.sel || !D87.RNG.now[S.sel]) { return; }
+  var box = el("stepBox");
+  var r = D87.RNG.now[S.sel];
+  var raw = box.value.trim().replace(/,/g, "");
+  var num = raw === "" ? NaN : Number(raw);
+  if (raw !== "" && !isNaN(num) && isFinite(num) && Math.floor(num) === num && num >= r.min && num <= r.max) {
+    box.classList.remove("bad");
+    if (S.now[S.sel] !== num) {
+      S.now[S.sel] = num;
+      PH.keep("now", S.now);
+      shSet("now", S.now);
+      render(S.sel);
+    }
+  } else {
+    box.classList.add("bad");
+  }
+});
+
+function restoreBox() {
+  var box = el("stepBox");
+  box.classList.remove("bad");
+  if (S.sel && META[S.sel]) {
+    box.value = String(S.now[S.sel]);
+  } else {
+    box.value = "";
+  }
+}
+
+el("stepBox").addEventListener("change", restoreBox);
+el("stepBox").addEventListener("blur", restoreBox);
+
+el("reset").addEventListener("click", function (e) {
+  e.stopPropagation();
+  var b = el("reset");
+  if (S.armed === "reset") {
+    S.now = D87.fixNow(null);
+    S.sel = "";
+    disarm();
+    PH.keep("now", null);
+    shSet("now", S.now);
+    var box = el("stepBox");
+    box.value = "";
+    box.classList.remove("bad");
+    render();
+  } else {
+    S.armed = "reset";
+    b.textContent = "한 번 더 누르면 되돌립니다";
+    b.classList.add("is-armed");
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target || !e.target.closest || !e.target.closest("#reset"))) {
+    disarm();
+  }
+});
+
+/* Page-specific D87 helpers */
+D87.probe = function () {
+  var inc = S.now.w1 + S.now.w2;
+  var out = S.now.live + S.now.kid + S.now.loan;
+  var left = inc - out;
+  return "in=" + inc + " out=" + out + " left=" + left + " sel=" + (S.sel || "-");
+};
+
+D87.set = function (k, v) {
+  disarm();
+  return setKeyValue(k, v);
+};
+
+PH.onShow(function () {
+  shSet("now", S.now);
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+render();
+</script>
+</body>
+</html>

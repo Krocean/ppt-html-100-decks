@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>이 방에서 세기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-h1 {
+    top: 36px;
+    width: 640px;
+    font-size: 30px;
+    line-height: 1.3;
+  }
+
+  /* 단계 단추 6개 (x 764~1240, y 40~84, 각 76x44, 간격 4px) */
+  .s2-stages {
+    position: absolute;
+    left: 764px;
+    top: 40px;
+    display: flex;
+    gap: 4px;
+  }
+
+  .s2-st {
+    width: 76px;
+    height: 44px;
+    padding: 0 4px;
+    font-size: 18px;
+  }
+
+  /* 새 방 시작 단추 (x 104, y 98~142) */
+  #fresh {
+    position: absolute;
+    left: 104px;
+    top: 98px;
+    height: 44px;
+    padding: 0 14px;
+    font-size: 18px;
+  }
+
+  /* 열 머리 (y 104~148) */
+  .s2-col-room {
+    position: absolute;
+    left: 480px;
+    top: 114px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-pencil);
+    line-height: 1.3;
+  }
+
+  .s2-col-sv {
+    position: absolute;
+    left: 820px;
+    top: 90px;
+    width: 424px;
+  }
+
+  .s2-col-sv-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-blue);
+    line-height: 1.2;
+  }
+
+  .s2-col-sv-src {
+    margin-top: 2px;
+    font-size: 15px;
+    color: var(--n-print);
+    line-height: 1.25;
+  }
+
+  .s2-src-part {
+    display: block;
+    white-space: nowrap;
+  }
+
+  /* 왼쪽 여백 표 (x 46~82, 24px 700) */
+  .s2-cue {
+    position: absolute;
+    left: 46px;
+    width: 36px;
+    height: 48px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 6px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--n-ghost);
+    pointer-events: none;
+  }
+
+  .s2-cue.is-lit {
+    color: var(--n-pencil);
+  }
+
+  /* 줄 0~6 (y = 152 + 48 * i, 높이 48px) */
+  .s2-row {
+    position: absolute;
+    left: 0;
+    width: 1280px;
+    height: 48px;
+  }
+
+  .s2-lbl {
+    position: absolute;
+    left: 104px;
+    bottom: 6px;
+    max-width: 366px;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--n-pencil);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .s2-lbl-p {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .s2-p-temp {
+    position: absolute;
+    left: 104px;
+    top: 44px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-red-ink);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  /* 방 칸 (x 480~800) */
+  .s2-room {
+    position: absolute;
+    left: 480px;
+    top: 0;
+    width: 320px;
+    height: 48px;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding-bottom: 2px;
+  }
+
+  .s2-numbtn {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 58px;
+    height: 44px;
+    padding: 0 8px 2px;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 6px 9px 7px 8px;
+    cursor: pointer;
+    color: var(--n-pencil);
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .s2-numbtn:hover {
+    background: rgba(55, 55, 59, 0.06);
+  }
+
+  .s2-numbtn:focus-visible {
+    outline: 2px solid var(--n-blue);
+    outline-offset: 1px;
+  }
+
+  .s2-numbtn.is-edit {
+    background: rgba(255, 226, 90, 0.24);
+  }
+
+  .s2-unit {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--n-pencil);
+    padding-bottom: 5px;
+    line-height: 1;
+  }
+
+  .s2-side {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--n-pencil2);
+    padding-bottom: 6px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .s2-eq {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--n-pencil);
+    padding-bottom: 5px;
+    line-height: 1;
+  }
+
+  /* 조사 칸 (x 820~1244) */
+  .s2-sv {
+    position: absolute;
+    left: 820px;
+    top: 0;
+    width: 424px;
+    height: 48px;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding-bottom: 4px;
+    color: var(--n-blue);
+  }
+
+  .s2-sv-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-blue);
+    padding-bottom: 4px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .s2-sv-est {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--n-blue);
+    padding-bottom: 4px;
+    margin-left: 6px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .s2-sv-est strong, .s2-sv-borrow strong {
+    font-weight: 700;
+  }
+
+  .s2-sv-fb, .s2-sv-borrow {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--n-blue);
+    padding-bottom: 4px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .s2-ditto {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--n-blue);
+    padding-left: 24px;
+    padding-bottom: 4px;
+    line-height: 1;
+  }
+
+  /* 결과 줄 (위 496) */
+  .s2-res-cap-r {
+    position: absolute;
+    left: 156px;
+    top: 496px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-pencil);
+    line-height: 1.2;
+  }
+
+  .s2-res-cap-s {
+    position: absolute;
+    left: 812px;
+    top: 496px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-blue);
+    line-height: 1.2;
+  }
+
+  #v-won {
+    position: absolute;
+    left: 156px;
+    top: 520px;
+    height: 72px;
+  }
+
+  #s-won {
+    position: absolute;
+    left: 812px;
+    top: 520px;
+    height: 72px;
+  }
+
+  /* 붉은 동그라미 (#ring, x 438~1224, 높이 56px) */
+  #ring {
+    position: absolute;
+    left: 438px;
+    top: 195px;
+    width: 786px;
+    height: 56px;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* 지난 방 쪽지 (#slip, beat 8, x 812~1244, y 104~488) */
+  #slip {
+    position: absolute;
+    left: 812px;
+    top: 104px;
+    width: 432px;
+    height: 384px;
+    padding: 10px 18px;
+    background: var(--n-card);
+    border: 2px solid var(--n-ghost);
+    border-radius: 4px 6px 5px 4px;
+    transform: rotate(0.8deg);
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #slip::before {
+    content: "";
+    position: absolute;
+    left: 168px;
+    top: -10px;
+    width: 96px;
+    height: 20px;
+    background: rgba(232, 220, 185, 0.8);
+    border-left: 1px dashed rgba(185, 180, 162, 0.6);
+    border-right: 1px dashed rgba(185, 180, 162, 0.6);
+    transform: rotate(-1.8deg);
+    pointer-events: none;
+  }
+
+  .slip-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--n-rule);
+    flex: 0 0 auto;
+  }
+
+  .slip-title {
+    font-family: var(--n-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--n-print);
+    line-height: 1.2;
+  }
+
+  .slip-note {
+    font-size: 15px;
+    color: var(--n-print);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .slip-list {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    margin-top: 7px;
+  }
+
+  .slip-item {
+    height: 50px;
+    padding: 2px 2px 3px;
+    border-bottom: 1px solid var(--n-rule);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .slip-item.is-today {
+    border-bottom: 2px dashed var(--n-ghost);
+  }
+
+  .slip-item.is-today.is-kept {
+    border-bottom: 2px solid var(--n-pencil);
+    background: rgba(255, 226, 90, 0.25);
+  }
+
+  .slip-l1 {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--n-pencil);
+    line-height: 22px;
+    white-space: nowrap;
+    overflow: hidden;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .slip-l2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-print);
+    line-height: 22px;
+    white-space: nowrap;
+  }
+
+  .slip-badge {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-print);
+    background: var(--n-hl);
+    padding: 0 6px;
+    border-radius: 3px;
+    line-height: 22px;
+  }
+
+  .slip-foot {
+    flex: 0 0 auto;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 2px solid var(--n-pencil);
+  }
+
+  #pool {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--n-print);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .slip-warn {
+    margin-top: 2px;
+    font-size: 18px;
+    color: var(--n-pencil2);
+    line-height: 1.2;
+  }
+
+  /* 아래 칸 왼쪽 (x 104~588) */
+  #ask {
+    position: absolute;
+    left: 104px;
+    top: 604px;
+    width: 480px;
+    font-family: var(--n-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--n-print);
+    line-height: 1.36;
+  }
+
+  #src-p {
+    position: absolute;
+    left: 104px;
+    top: 672px;
+    width: 480px;
+    font-size: 15px;
+    color: var(--n-print);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  #verdict {
+    position: absolute;
+    left: 104px;
+    top: 602px;
+    width: 484px;
+    font-family: var(--n-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--n-print);
+    line-height: 1.32;
+  }
+
+  #hand {
+    position: absolute;
+    left: 104px;
+    top: 662px;
+    width: 484px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-red-ink);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  #save {
+    position: absolute;
+    left: 104px;
+    top: 604px;
+    width: 240px;
+    height: 56px;
+    font-size: 18px;
+    padding: 0 10px;
+  }
+
+  #undo-room {
+    position: absolute;
+    left: 356px;
+    top: 604px;
+    width: 232px;
+    height: 56px;
+    font-size: 18px;
+    padding: 0 10px;
+  }
+
+  /* 숫자 패드 (#pad, x 600~980) */
+  #pad {
+    position: absolute;
+    left: 600px;
+    top: 604px;
+    width: 380px;
+  }
+
+  #pad-lbl {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--n-pencil2);
+    line-height: 20px;
+    margin-bottom: 3px;
+  }
+
+  .s2-pad-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .s2-pad-btn {
+    width: 88px;
+    height: 45px;
+    padding: 0 4px;
+    font-size: 20px;
+  }
+
+  #pad-hint {
+    position: absolute;
+    left: 600px;
+    top: 622px;
+    width: 380px;
+    font-size: 18px;
+    color: var(--n-pencil2);
+    line-height: 1.3;
+  }
+
+  /* beat 7 조사 칸 엇갈림 지연 */
+  .s2-sv-d1 { animation-delay: 0ms; }
+  .s2-sv-d2 { animation-delay: 60ms; }
+  .s2-sv-d3 { animation-delay: 120ms; }
+  .s2-sv-d4 { animation-delay: 180ms; }
+  .s2-sv-d5 { animation-delay: 240ms; }
+  .s2-sv-d6 { animation-delay: 300ms; }
+  .s2-sv-d7 { animation-delay: 360ms; }
+</style>
+</head>
+<body>
+<div class="nb-page">
+  <h1 class="nb-h1 s2-h1" data-box>이 방에서 손 든 사람 수로 시장 규모를 셉니다</h1>
+
+  <nav class="s2-stages" aria-label="단계">
+    <button type="button" id="st1" class="n-btn s2-st" data-box>손①</button>
+    <button type="button" id="st2" class="n-btn s2-st" data-box>손②</button>
+    <button type="button" id="st3" class="n-btn s2-st" data-box>손③</button>
+    <button type="button" id="st4" class="n-btn s2-st" data-box>곱하기</button>
+    <button type="button" id="st5" class="n-btn s2-st" data-box>나란히</button>
+    <button type="button" id="st6" class="n-btn s2-st" data-box>지난 방</button>
+  </nav>
+
+  <button type="button" id="fresh" class="n-btn n-btn-sm" data-box>새 방 시작</button>
+
+  <div class="s2-col-room" data-box>이 방 (연필)</div>
+  <div id="col-sv" class="s2-col-sv" hidden>
+    <div class="s2-col-sv-title" data-box>조사 (파란 펜)</div>
+    <div id="src-sv" class="s2-col-sv-src" data-box></div>
+  </div>
+
+  <!-- 왼쪽 여백 표 (항상 존재, 해당 줄이 나오면 연필색) -->
+  <div id="cue-1" class="s2-cue" style="top:200px" aria-hidden="true">①</div>
+  <div id="cue-2" class="s2-cue" style="top:248px" aria-hidden="true">②</div>
+  <div id="cue-3" class="s2-cue" style="top:296px" aria-hidden="true">③</div>
+  <div id="cue-4" class="s2-cue" style="top:344px" aria-hidden="true">×</div>
+  <div id="cue-5" class="s2-cue" style="top:392px" aria-hidden="true">×</div>
+  <div id="cue-6" class="s2-cue" style="top:440px" aria-hidden="true">×</div>
+  <div id="cue-7" class="s2-cue" style="top:528px" aria-hidden="true">=</div>
+
+  <!-- 줄 0: 앉은 사람 -->
+  <div id="row-n" class="s2-row" style="top:152px">
+    <div class="s2-lbl" data-box>이 방에 앉은 사람</div>
+    <div class="s2-room">
+      <button type="button" id="n-n" class="s2-numbtn n-mark-host" data-box><span id="v-n"></span></button>
+      <span class="s2-unit" data-box>명</span>
+    </div>
+  </div>
+
+  <!-- 줄 1: ① 사 먹음 -->
+  <div id="row-h1" class="s2-row" style="top:200px" hidden>
+    <div class="s2-lbl" data-box>오늘 점심을 사 드신 분</div>
+    <div class="s2-room">
+      <button type="button" id="n-h1" class="s2-numbtn n-mark-host" data-box><span id="v-h1"></span></button>
+      <span id="t-h1" class="s2-side" data-box></span>
+    </div>
+    <div id="sv-1" class="s2-sv s2-sv-d1" hidden>
+      <span id="s1-lbl" class="s2-sv-lbl" data-box>조사</span>
+      <span id="s-1" class="n-hl" data-box></span>
+      <span id="e1-wrap" class="s2-sv-est" data-box>이 방이라면 <strong id="e-1"></strong></span>
+      <span id="s1-fb" class="s2-sv-fb" data-box hidden>조사 숫자를 확인하지 못해 방의 것을 빌림</span>
+    </div>
+  </div>
+
+  <!-- 줄 2: ② 배달·포장 -->
+  <div id="row-h2" class="s2-row" style="top:248px" hidden>
+    <div class="s2-lbl" data-box>그중 배달·포장으로 자리에서 드신 분</div>
+    <div class="s2-room">
+      <button type="button" id="n-h2" class="s2-numbtn n-mark-host" data-box><span id="v-h2"></span></button>
+      <span id="t-h2" class="s2-side" data-box></span>
+    </div>
+    <div id="sv-2" class="s2-sv s2-sv-d2" hidden>
+      <span id="s2-lbl" class="s2-sv-lbl" data-box>조사</span>
+      <span id="s-2" class="n-hl" data-box></span>
+      <span id="e2-wrap" class="s2-sv-est" data-box>이 방이라면 <strong id="e-2"></strong></span>
+      <span id="s2-fb" class="s2-sv-fb" data-box hidden>조사 숫자를 확인하지 못해 방의 것을 빌림</span>
+    </div>
+  </div>
+
+  <!-- 줄 3: ③ 바꿀 분 -->
+  <div id="row-h3" class="s2-row" style="top:296px" hidden>
+    <div class="s2-lbl" data-box>그중 날마다 열두 시에 오면 바꿀 분</div>
+    <div class="s2-room">
+      <button type="button" id="n-h3" class="s2-numbtn n-mark-host" data-box><span id="v-h3"></span></button>
+      <span id="t-h3" class="s2-side" data-box></span>
+    </div>
+    <div id="sv-3" class="s2-sv s2-sv-d3" hidden>
+      <span id="s3-ok" class="s2-sv-borrow" data-box>조사에 없는 숫자 · 방의 <strong id="s-3"></strong>를 빌림</span>
+      <span id="s3-zero" class="s2-sv-borrow" data-box hidden>빌릴 숫자가 없습니다</span>
+    </div>
+  </div>
+
+  <!-- 줄 4: × 전국 사무 종사자 -->
+  <div id="row-p" class="s2-row" style="top:344px" hidden>
+    <div class="s2-lbl s2-lbl-p" data-box>
+      <span>전국의 사무 종사자</span>
+      <span id="p-hl" class="n-hl">500만 명</span>
+    </div>
+    <div id="p-temp" class="s2-p-temp" data-box hidden>확인하지 못한 임시 값</div>
+    <div class="s2-room">
+      <span class="s2-eq" data-box>=</span>
+      <span id="v-people" data-box></span>
+    </div>
+    <div id="sv-p" class="s2-sv s2-sv-d4" hidden>
+      <span class="s2-eq nb-blue" data-box>=</span>
+      <span id="s-people" data-box></span>
+    </div>
+  </div>
+
+  <!-- 줄 5: × 한 끼 -->
+  <div id="row-c" class="s2-row" style="top:392px" hidden>
+    <div class="s2-lbl" data-box>한 끼</div>
+    <div class="s2-room">
+      <button type="button" id="n-c" class="s2-numbtn n-mark-host" data-box><span id="v-c"></span></button>
+      <span id="v-day" class="s2-side" data-box></span>
+    </div>
+    <div id="sv-c" class="s2-sv s2-sv-d5" hidden>
+      <span class="s2-ditto" aria-label="같은 값" data-box>〃</span>
+    </div>
+  </div>
+
+  <!-- 줄 6: × 한 해 -->
+  <div id="row-d" class="s2-row" style="top:440px" hidden>
+    <div class="s2-lbl" data-box>한 해</div>
+    <div class="s2-room">
+      <button type="button" id="n-d" class="s2-numbtn n-mark-host" data-box><span id="v-d"></span></button>
+    </div>
+    <div id="sv-d" class="s2-sv s2-sv-d6" hidden>
+      <span class="s2-ditto" aria-label="같은 값" data-box>〃</span>
+    </div>
+  </div>
+
+  <!-- 결과 줄 (위 496) -->
+  <div id="res-room" hidden>
+    <div class="s2-res-cap-r" data-box>이 방에서 센 시장</div>
+    <div id="v-won" data-box></div>
+  </div>
+  <div id="res-sv" class="s2-sv-d7" hidden>
+    <div class="s2-res-cap-s" data-box>조사로 센 시장</div>
+    <div id="s-won" data-box></div>
+  </div>
+
+  <!-- 붉은 동그라미 -->
+  <div id="ring" class="n-mark-host" hidden></div>
+
+  <!-- 지난 방 쪽지 (beat 8) -->
+  <aside id="slip" class="ph-noedit" data-box hidden>
+    <div class="slip-head" data-box>
+      <span class="slip-title">지난 방</span>
+      <span class="slip-note">처음 세 방은 지어낸 예시입니다.</span>
+    </div>
+    <div id="slip-list" class="slip-list" data-box></div>
+    <div class="slip-foot" data-box>
+      <div id="pool"></div>
+      <div class="slip-warn">합쳐도 표본은 아닙니다.</div>
+    </div>
+  </aside>
+
+  <!-- 아래 칸 (y 596~720) -->
+  <div class="nb-foot"></div>
+
+  <p id="ask" data-box></p>
+  <p id="src-p" data-box hidden></p>
+
+  <p id="verdict" data-box hidden></p>
+  <p id="hand" data-box hidden></p>
+
+  <button type="button" id="save" class="n-btn n-btn-sm" data-box hidden>오늘 방을 기록에 남기기</button>
+  <button type="button" id="undo-room" class="n-btn n-btn-sm" data-box hidden>마지막 기록 지우기</button>
+
+  <div id="pad" hidden>
+    <div id="pad-lbl" data-box></div>
+    <div class="s2-pad-btns">
+      <button type="button" id="m5" class="n-btn s2-pad-btn" data-box></button>
+      <button type="button" id="m1" class="n-btn s2-pad-btn" data-box></button>
+      <button type="button" id="p1" class="n-btn s2-pad-btn" data-box></button>
+      <button type="button" id="p5" class="n-btn s2-pad-btn" data-box></button>
+    </div>
+  </div>
+  <p id="pad-hint" data-box hidden>숫자를 누르면 고칠 수 있습니다</p>
+
+  <button type="button" id="b-prev" class="n-btn" data-box>이전</button>
+  <button type="button" id="b-next" class="n-btn" data-box>다음</button>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var EDIT = ["n", "h1", "h2", "h3", "", "c", "d", "", ""];
+var STAGE_BEATS = [1, 2, 3, 4, 7, 8];
+var EDIT_MIN_BEAT = { n: 0, h1: 1, h2: 2, h3: 3, c: 5, d: 6 };
+var EDIT_LABELS = {
+  n: "이 방에 앉은 사람 고치기",
+  h1: "① 손 든 수 고치기",
+  h2: "② 손 든 수 고치기",
+  h3: "③ 손 든 수 고치기",
+  c: "한 끼 값 고치기",
+  d: "한 해 날수 고치기"
+};
+var ORDINALS = ["넷째 방", "다섯째 방", "여섯째 방", "일곱째 방", "여덟째 방", "아홉째 방"];
+
+function loadRooms(raw) {
+  if (!Array.isArray(raw)) { return []; }
+  var out = [], i, it, cl;
+  for (i = 0; i < raw.length && out.length < 20; i++) {
+    it = raw[i];
+    if (!it || typeof it !== "object") { continue; }
+    cl = D5.clean({ n: it.n, h: it.h, c: 8900, d: 245 });
+    out.push({ n: cl.n, h: cl.h });
+  }
+  return out;
+}
+
+function makeInitial(fromKept) {
+  var beat = 0, cl, rooms = [], keep = false;
+  if (fromKept) {
+    beat = Number(PH.kept("beat", 0));
+    if (!isFinite(beat)) { beat = 0; }
+    beat = Math.max(0, Math.min(8, Math.round(beat)));
+    cl = D5.clean({
+      n: PH.kept("n", D5.DATA.defaultN),
+      h: PH.kept("h", [0, 0, 0]),
+      c: PH.kept("c", D5.DATA.defaultC),
+      d: PH.kept("d", D5.DATA.defaultD)
+    });
+    rooms = loadRooms(PH.kept("rooms", []));
+    keep = !!PH.kept("keep", false);
+  } else {
+    cl = D5.clean({ n: D5.DATA.defaultN, h: [0, 0, 0], c: D5.DATA.defaultC, d: D5.DATA.defaultD });
+  }
+  return {
+    beat: beat,
+    n: cl.n,
+    h: cl.h,
+    c: cl.c,
+    d: cl.d,
+    edit: EDIT[beat],
+    rooms: rooms,
+    keep: keep,
+    armed: ""
+  };
+}
+
+var S = makeInitial(true);
+var prevBeat = -1;
+var prevEdit = null;
+var prevRing = "";
+
+function shareRoom() {
+  shSet("room", { v: 1, n: S.n, h: S.h.slice(), c: S.c, d: S.d, beat: S.beat });
+}
+
+function persist() {
+  PH.keep("beat", S.beat);
+  PH.keep("n", S.n);
+  PH.keep("h", S.h.slice());
+  PH.keep("c", S.c);
+  PH.keep("d", S.d);
+  PH.keep("rooms", S.rooms.slice());
+  PH.keep("keep", S.keep);
+  shareRoom();
+}
+
+function roomName(idx) {
+  if (idx < ORDINALS.length) { return ORDINALS[idx]; }
+  return (idx + 4) + "째 방";
+}
+
+function poolSummary() {
+  var all = [], i;
+  for (i = 0; i < D5.DATA.SEED.length; i++) { all.push(D5.DATA.SEED[i]); }
+  for (i = 0; i < S.rooms.length; i++) { all.push(S.rooms[i]); }
+  if (S.keep) { all.push({ n: S.n, h: S.h }); }
+  var sumN = 0, h1 = 0, h2 = 0, h3 = 0;
+  for (i = 0; i < all.length; i++) {
+    sumN += all[i].n;
+    h1 += all[i].h[0];
+    h2 += all[i].h[1];
+    h3 += all[i].h[2];
+  }
+  var res = D5.calc({ n: Math.max(1, sumN), h: [h1, h2, h3], c: S.c, d: S.d }, D5.F);
+  return { count: all.length, n: sumN, won: D5.won(res.won) };
+}
+
+function verdictText(res) {
+  var xStr = res.factor ? D5.times(res.factor) : "";
+  var wStr = res.where === 1 ? "①" : (res.where === 2 ? "②" : "");
+  if (res.kind === "nosurvey") {
+    return "조사 숫자를 확인하지 못해 나란히 놓지 못했습니다.";
+  }
+  if (res.kind === "zero") {
+    return "이 방에서는 0원입니다. 손이 남지 않으면 곱할 것이 없습니다.";
+  }
+  if (res.kind === "same") {
+    return res.cancel
+      ? "이 방과 조사가 거의 같습니다. ①과 ②가 반대로 어긋나 서로 지웠습니다."
+      : "이 방과 조사가 거의 같습니다. 같다고 맞는 것은 아닙니다.";
+  }
+  if (res.kind === "near") {
+    return res.cancel
+      ? "이 방과 조사가 " + xStr + " 차이입니다. ①과 ②가 반대로 어긋나 서로 지웠습니다."
+      : "이 방과 조사가 " + xStr + " 차이입니다. 가깝다고 맞는 것은 아닙니다.";
+  }
+  var lead = res.dir === "survey"
+    ? "조사가 이 방보다 " + xStr + " 큽니다."
+    : "이 방이 조사보다 " + xStr + " 큽니다.";
+  return wStr ? (lead + " 갈린 곳은 " + wStr + "입니다.") : lead;
+}
+
+function setRowShown(id, shown, newly) {
+  var el = document.getElementById(id);
+  el.hidden = !shown;
+  PH.toggle(el, "n-row-in", !!(shown && newly));
+}
+
+function go(n) {
+  var b = Math.round(Number(n));
+  if (!isFinite(b)) { b = 0; }
+  if (b < 0) { b = 0; }
+  if (b > 8) { b = 8; }
+  S.beat = b;
+  S.edit = EDIT[b];
+  S.armed = "";
+  render();
+}
+
+function stageList() {
+  var b = S.beat;
+  var cur = b === 0 ? -1 : (b <= 3 ? b - 1 : (b <= 6 ? 3 : (b === 7 ? 4 : 5)));
+  var out = [], i;
+  for (i = 0; i < 6; i++) {
+    out.push(i === cur ? "on" : (i < cur ? "done" : "-"));
+  }
+  return out;
+}
+
+function renderSlip() {
+  var listEl = document.getElementById("slip-list");
+  listEl.textContent = "";
+  var combined = [], i, item, cl, r;
+  for (i = 0; i < D5.DATA.SEED.length; i++) {
+    combined.push({ name: D5.DATA.SEED[i].name, n: D5.DATA.SEED[i].n, h: D5.DATA.SEED[i].h });
+  }
+  for (i = 0; i < S.rooms.length; i++) {
+    combined.push({ name: roomName(i), n: S.rooms[i].n, h: S.rooms[i].h });
+  }
+  var start = Math.max(0, combined.length - 4);
+  for (i = start; i < combined.length; i++) {
+    item = combined[i];
+    cl = D5.clean({ n: item.n, h: item.h, c: S.c, d: S.d });
+    r = D5.calc(cl, D5.F);
+    var row = PH.make("div", "slip-item", null, listEl);
+    PH.make("div", "slip-l1", item.name + " · " + item.n + "명 · " + item.h[0] + " → " + item.h[1] + " → " + item.h[2], row);
+    PH.make("div", "slip-l2", D5.people(r.people) + " · " + D5.won(r.won), row);
+  }
+  var todayRes = D5.calc(D5.clean(S), D5.F);
+  var tRow = PH.make("div", "slip-item is-today" + (S.keep ? " is-kept" : ""), null, listEl);
+  var tl1 = PH.make("div", "slip-l1", null, tRow);
+  PH.make("span", "", "오늘 이 방 · " + S.n + "명 · " + S.h[0] + " → " + S.h[1] + " → " + S.h[2], tl1);
+  if (S.keep) { PH.make("span", "slip-badge", "남김", tl1); }
+  PH.make("div", "slip-l2", D5.people(todayRes.people) + " · " + D5.won(todayRes.won), tRow);
+
+  var pool = poolSummary();
+  var poolEl = document.getElementById("pool");
+  poolEl.textContent = "합치면 " + pool.count + "방 · " + pool.n + "명 → " + pool.won;
+  poolEl.setAttribute("data-v", pool.count + "방/" + pool.n + "명/" + pool.won);
+}
+
+function render() {
+  var cl = D5.clean(S);
+  S.n = cl.n; S.h = cl.h; S.c = cl.c; S.d = cl.d;
+  if (S.edit && S.beat < EDIT_MIN_BEAT[S.edit]) { S.edit = ""; }
+
+  var f = D5.F;
+  var res = D5.calc(cl, f);
+  var b = S.beat;
+  var entering = b > prevBeat;
+  var has1 = typeof f.s1 === "number";
+  var has2 = typeof f.s2 === "number";
+  var showSvCols = (b === 7 && res.kind !== "nosurvey");
+  var showSvRes = (b >= 7 && res.kind !== "nosurvey");
+  var svNew = (b === 7 && prevBeat < 7);
+
+  /* 단계 단추 6개 */
+  var stStates = stageList(), i, stEl;
+  for (i = 0; i < 6; i++) {
+    stEl = document.getElementById("st" + (i + 1));
+    PH.toggle(stEl, "is-on", stStates[i] === "on");
+    PH.toggle(stEl, "is-done", stStates[i] === "done");
+    if (stStates[i] === "on") { stEl.setAttribute("aria-current", "step"); }
+    else { stEl.removeAttribute("aria-current"); }
+  }
+
+  /* 새 방 시작 단추 */
+  var freshEl = document.getElementById("fresh");
+  freshEl.textContent = S.armed === "fresh" ? "한 번 더 누르면 새 방입니다" : "새 방 시작";
+  PH.toggle(freshEl, "is-armed", S.armed === "fresh");
+
+  /* 조사 열 머리 */
+  var colSv = document.getElementById("col-sv");
+  colSv.hidden = !showSvCols;
+  if (showSvCols) {
+    var m1 = D5.FACTS.meta.s1, m2 = D5.FACTS.meta.s2;
+    var srcSv = document.getElementById("src-sv");
+    srcSv.textContent = "";
+    if (has1) {
+      PH.make("span", "s2-src-part", "① " + m1.short, srcSv);
+    }
+    if (has2) {
+      PH.make("span", "s2-src-part", "② " + m2.short, srcSv);
+    }
+  }
+
+  /* 여백 표 */
+  PH.toggle(document.getElementById("cue-1"), "is-lit", b >= 1);
+  PH.toggle(document.getElementById("cue-2"), "is-lit", b >= 2);
+  PH.toggle(document.getElementById("cue-3"), "is-lit", b >= 3);
+  PH.toggle(document.getElementById("cue-4"), "is-lit", b >= 4);
+  PH.toggle(document.getElementById("cue-5"), "is-lit", b >= 5);
+  PH.toggle(document.getElementById("cue-6"), "is-lit", b >= 6);
+  PH.toggle(document.getElementById("cue-7"), "is-lit", b >= 6);
+
+  /* 줄 0~6 표시 여부 */
+  setRowShown("row-n", true, false);
+  setRowShown("row-h1", b >= 1, entering && b === 1);
+  setRowShown("row-h2", b >= 2, entering && b === 2);
+  setRowShown("row-h3", b >= 3, entering && b === 3);
+  setRowShown("row-p", b >= 4, entering && b === 4);
+  setRowShown("row-c", b >= 5, entering && b === 5);
+  setRowShown("row-d", b >= 6, entering && b === 6);
+
+  /* 방 숫자 잉크 */
+  D5.ink(document.getElementById("v-n"), String(S.n), 32, "var(--n-pencil)");
+  if (b >= 1) {
+    D5.ink(document.getElementById("v-h1"), String(S.h[0]), 32, "var(--n-pencil)");
+    document.getElementById("t-h1").textContent = S.n + "명 가운데 " + D5.pct(res.r[0]);
+  }
+  if (b >= 2) {
+    D5.ink(document.getElementById("v-h2"), String(S.h[1]), 32, "var(--n-pencil)");
+    document.getElementById("t-h2").textContent = S.h[0] > 0
+      ? (S.h[0] + "명 가운데 " + D5.pct(res.r[1]))
+      : "손이 남지 않았습니다";
+  }
+  if (b >= 3) {
+    D5.ink(document.getElementById("v-h3"), String(S.h[2]), 32, "var(--n-pencil)");
+    document.getElementById("t-h3").textContent = S.h[1] > 0
+      ? (S.h[1] + "명 가운데 " + D5.pct(res.r[2]))
+      : "손이 남지 않았습니다";
+  }
+  if (b >= 4) {
+    var pVal = typeof f.P === "number" ? f.P : D5.FIX.P;
+    var pHl = document.getElementById("p-hl");
+    pHl.textContent = D5.people(pVal);
+    PH.toggle(pHl, "is-draw", entering && b === 4);
+    document.getElementById("p-temp").hidden = !D5.isPFallback();
+    D5.ink(document.getElementById("v-people"), D5.people(res.people), 28, "var(--n-pencil)");
+  }
+  if (b >= 5) {
+    D5.ink(document.getElementById("v-c"), D5.comma(S.c) + "원", 26, "var(--n-pencil)");
+    var vDay = document.getElementById("v-day");
+    var dayStr = D5.won(res.day);
+    vDay.textContent = "하루 " + dayStr;
+    vDay.setAttribute("data-v", dayStr);
+  }
+  if (b >= 6) {
+    D5.ink(document.getElementById("v-d"), String(S.d) + "일", 26, "var(--n-pencil)");
+  }
+
+  /* 조사 칸 (beat 7 전용, beat 8에서는 쪽지가 덮음) */
+  var svIds = ["sv-1", "sv-2", "sv-3", "sv-p", "sv-c", "sv-d"];
+  for (i = 0; i < svIds.length; i++) {
+    var svEl = document.getElementById(svIds[i]);
+    svEl.hidden = !showSvCols;
+    PH.toggle(svEl, "n-row-in", !!(showSvCols && svNew));
+  }
+  if (showSvCols) {
+    document.getElementById("s1-lbl").hidden = !has1;
+    var s1El = document.getElementById("s-1");
+    s1El.hidden = !has1;
+    document.getElementById("e1-wrap").hidden = !has1;
+    document.getElementById("s1-fb").hidden = has1;
+    if (has1) {
+      D5.ink(s1El, D5.pct(f.s1), 28, "var(--n-blue)");
+      PH.toggle(s1El, "is-draw", svNew);
+      var e1El = document.getElementById("e-1");
+      e1El.textContent = res.e[0] + "명";
+      e1El.setAttribute("data-v", res.e[0] + "명");
+    }
+
+    document.getElementById("s2-lbl").hidden = !has2;
+    var s2El = document.getElementById("s-2");
+    s2El.hidden = !has2;
+    document.getElementById("e2-wrap").hidden = !has2;
+    document.getElementById("s2-fb").hidden = has2;
+    if (has2) {
+      D5.ink(s2El, D5.pct(f.s2), 28, "var(--n-blue)");
+      PH.toggle(s2El, "is-draw", svNew);
+      var e2El = document.getElementById("e-2");
+      e2El.textContent = res.e[1] + "명";
+      e2El.setAttribute("data-v", res.e[1] + "명");
+    }
+
+    var hasBorrow = S.h[1] > 0;
+    document.getElementById("s3-ok").hidden = !hasBorrow;
+    document.getElementById("s3-zero").hidden = hasBorrow;
+    if (hasBorrow) {
+      var s3El = document.getElementById("s-3");
+      var r3Str = D5.pct(res.r[2]);
+      s3El.textContent = r3Str;
+      s3El.setAttribute("data-v", r3Str);
+    }
+
+    D5.ink(document.getElementById("s-people"), D5.people(res.sPeople), 28, "var(--n-blue)");
+  }
+
+  /* 결과 줄 */
+  var resRoom = document.getElementById("res-room");
+  resRoom.hidden = b < 6;
+  if (b >= 6) {
+    D5.ink(document.getElementById("v-won"), D5.won(res.won), 64, "var(--n-pencil)");
+  }
+
+  var resSv = document.getElementById("res-sv");
+  resSv.hidden = !showSvRes;
+  PH.toggle(resSv, "n-row-in", !!(showSvRes && svNew));
+  if (showSvRes) {
+    D5.ink(document.getElementById("s-won"), D5.won(res.sWon), 64, "var(--n-blue)");
+  }
+
+  /* 붉은 동그라미 (#ring) */
+  var ringEl = document.getElementById("ring");
+  var showRing = showSvCols && (res.where === 1 || res.where === 2) && res.kind !== "zero";
+  ringEl.hidden = !showRing;
+  if (showRing) {
+    var ringKey = res.where === 1 ? "h1" : "h2";
+    ringEl.style.top = (res.where === 1 ? 195 : 243) + "px";
+    ringEl.setAttribute("data-v", ringKey);
+    if (prevRing !== ringKey) {
+      D5.mark(ringEl, "ring", "#D2452F");
+      prevRing = ringKey;
+    }
+  } else {
+    ringEl.setAttribute("data-v", "");
+    D5.clearMark(ringEl);
+    prevRing = "";
+  }
+
+  /* 지난 방 쪽지 (#slip, beat 8) */
+  var slipEl = document.getElementById("slip");
+  slipEl.hidden = b !== 8;
+  if (b === 8) {
+    renderSlip();
+  }
+
+  /* 숫자 단추 편집 밑줄 */
+  var numKeys = ["n", "h1", "h2", "h3", "c", "d"];
+  for (i = 0; i < numKeys.length; i++) {
+    var nk = numKeys[i];
+    var btn = document.getElementById("n-" + nk);
+    var isEd = (S.edit === nk);
+    PH.toggle(btn, "is-edit", isEd);
+    if (isEd && prevEdit !== nk) {
+      D5.mark(btn, "under", "var(--n-pencil)");
+    } else if (!isEd) {
+      D5.clearMark(btn);
+    }
+  }
+  prevEdit = S.edit;
+
+  /* 아래 칸 왼쪽 */
+  var askEl = document.getElementById("ask");
+  var srcPEl = document.getElementById("src-p");
+  var verdEl = document.getElementById("verdict");
+  var handEl = document.getElementById("hand");
+  var saveEl = document.getElementById("save");
+  var undoEl = document.getElementById("undo-room");
+
+  askEl.hidden = b >= 7;
+  srcPEl.hidden = b !== 4;
+  verdEl.hidden = b !== 7;
+  handEl.hidden = b !== 7;
+  saveEl.hidden = b !== 8;
+  undoEl.hidden = b !== 8;
+
+  if (b < 7) {
+    if (b === 0) {
+      askEl.textContent = "이 방에 몇 분이 앉아 계십니까. 저는 빼고 셉니다.";
+    } else if (b === 1) {
+      askEl.textContent = "오늘 점심 사 드신 분? 거기서부터 곱하겠습니다.";
+    } else if (b === 2) {
+      askEl.textContent = "그대로 들고 계세요. 배달이나 포장으로 자리에서 드신 분만 남습니다.";
+    } else if (b === 3) {
+      askEl.textContent = "날마다 열두 시에 자리로 오는 " + D5.comma(S.c) + "원 점심이 있다면, 바꾸실 분만 남습니다.";
+    } else if (b === 4) {
+      askEl.textContent = "";
+      askEl.appendChild(document.createTextNode("방의 한 사람이 전국의 "));
+      var oneSpan = PH.make("span", "", D5.people(res.one), askEl);
+      oneSpan.id = "one";
+      oneSpan.setAttribute("data-v", D5.people(res.one));
+      askEl.appendChild(document.createTextNode("을 대신합니다."));
+      srcPEl.textContent = "출처: " + D5.FACTS.meta.P.label;
+    } else if (b === 5) {
+      askEl.textContent = "한 끼 " + D5.comma(S.c) + "원은 조사가 아니라 저희가 정한 값입니다.";
+    } else if (b === 6) {
+      askEl.textContent = "한 해 " + S.d + "일은 저희가 잡은 가정입니다." + (S.d === 245 ? " 주 5일, 49주." : "");
+    }
+  } else if (b === 7) {
+    verdEl.textContent = verdictText(res);
+    verdEl.setAttribute("data-kind", res.kind);
+    verdEl.setAttribute("data-dir", res.dir);
+    verdEl.setAttribute("data-where", String(res.where));
+    var handWon = D5.won(res.hand);
+    handEl.textContent = "손 하나가 " + handWon + "입니다. " + S.n + "명은 표본이 아닙니다.";
+    handEl.setAttribute("data-v", handWon);
+  } else if (b === 8) {
+    saveEl.textContent = S.keep ? "남김 (다시 누르면 뺌)" : "오늘 방을 기록에 남기기";
+    PH.toggle(saveEl, "is-on", S.keep);
+
+    var noRooms = S.rooms.length === 0;
+    undoEl.textContent = S.armed === "undo" ? "한 번 더 누르면 지웁니다" : "마지막 기록 지우기";
+    PH.toggle(undoEl, "is-armed", S.armed === "undo" && !noRooms);
+    if (noRooms) { undoEl.setAttribute("aria-disabled", "true"); }
+    else { undoEl.removeAttribute("aria-disabled"); }
+  }
+
+  /* 숫자 패드 */
+  var padEl = document.getElementById("pad");
+  var hintEl = document.getElementById("pad-hint");
+  padEl.hidden = !S.edit;
+  hintEl.hidden = !(!S.edit && b >= 7);
+  if (S.edit) {
+    document.getElementById("pad-lbl").textContent = EDIT_LABELS[S.edit];
+    var isCost = S.edit === "c";
+    document.getElementById("m5").textContent = isCost ? "\u22121,000" : "\u22125";
+    document.getElementById("m1").textContent = isCost ? "\u2212100" : "\u22121";
+    document.getElementById("p1").textContent = isCost ? "+100" : "+1";
+    document.getElementById("p5").textContent = isCost ? "+1,000" : "+5";
+  }
+
+  /* 이전 / 다음 단추 */
+  var prevEl = document.getElementById("b-prev");
+  var nextEl = document.getElementById("b-next");
+  if (b === 0) { prevEl.setAttribute("aria-disabled", "true"); }
+  else { prevEl.removeAttribute("aria-disabled"); }
+  nextEl.textContent = b === 8 ? "왜 갈리는가" : "다음";
+  PH.toggle(nextEl, "is-label-sm", b === 8);
+
+  prevBeat = b;
+}
+
+/* 값 증감 (누른 처리기에서 호출) */
+function adjust(deltaStep) {
+  if (!S.edit) { return; }
+  S.armed = "";
+  var k = S.edit;
+  if (k === "n") { S.n += deltaStep; }
+  else if (k === "h1") { S.h[0] += deltaStep; }
+  else if (k === "h2") { S.h[1] += deltaStep; }
+  else if (k === "h3") { S.h[2] += deltaStep; }
+  else if (k === "c") { S.c += (deltaStep === -5 ? -1000 : deltaStep === -1 ? -100 : deltaStep === 1 ? 100 : 1000); }
+  else if (k === "d") { S.d += deltaStep; }
+  var cl = D5.clean(S);
+  S.n = cl.n; S.h = cl.h; S.c = cl.c; S.d = cl.d;
+  persist();
+  render();
+}
+
+/* 이벤트 연결 */
+STAGE_BEATS.forEach(function (targetBeat, idx) {
+  PH.on(document.getElementById("st" + (idx + 1)), "click", function () {
+    go(targetBeat);
+    persist();
+  });
+});
+
+["n", "h1", "h2", "h3", "c", "d"].forEach(function (key) {
+  PH.on(document.getElementById("n-" + key), "click", function () {
+    S.armed = "";
+    if (S.beat < EDIT_MIN_BEAT[key]) { return; }
+    S.edit = (S.edit === key) ? "" : key;
+    render();
+  });
+});
+
+PH.on(document.getElementById("m5"), "click", function () { adjust(-5); });
+PH.on(document.getElementById("m1"), "click", function () { adjust(-1); });
+PH.on(document.getElementById("p1"), "click", function () { adjust(1); });
+PH.on(document.getElementById("p5"), "click", function () { adjust(5); });
+
+PH.on(document.getElementById("b-prev"), "click", function () {
+  if (S.beat <= 0) { S.armed = ""; render(); return; }
+  go(S.beat - 1);
+  persist();
+});
+
+PH.on(document.getElementById("b-next"), "click", function () {
+  if (S.beat >= 8) {
+    S.armed = "";
+    render();
+    PH.next();
+    return;
+  }
+  go(S.beat + 1);
+  persist();
+});
+
+PH.on(document.getElementById("save"), "click", function () {
+  if (S.beat !== 8) { return; }
+  S.armed = "";
+  S.keep = !S.keep;
+  persist();
+  render();
+});
+
+PH.on(document.getElementById("undo-room"), "click", function () {
+  if (S.beat !== 8 || S.rooms.length === 0) {
+    if (S.armed) { S.armed = ""; render(); }
+    return;
+  }
+  if (S.armed === "undo") {
+    S.rooms.pop();
+    S.armed = "";
+    persist();
+    render();
+  } else {
+    S.armed = "undo";
+    render();
+  }
+});
+
+PH.on(document.getElementById("fresh"), "click", function () {
+  if (S.armed === "fresh") {
+    if (S.keep) {
+      S.rooms.push({ n: S.n, h: S.h.slice() });
+      while (S.rooms.length > 20) { S.rooms.shift(); }
+    }
+    S.h = [0, 0, 0];
+    S.beat = 0;
+    S.keep = false;
+    S.edit = EDIT[0];
+    S.armed = "";
+    persist();
+    render();
+  } else {
+    S.armed = "fresh";
+    render();
+  }
+});
+
+PH.onShow(function () {
+  render();
+});
+
+PH.onHide(function () {
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+});
+
+/* D5 확인 식 도우미 연결 */
+D5.attach({
+  render: render,
+  zero: function () {
+    S = makeInitial(false);
+    prevBeat = -1;
+    prevEdit = null;
+    prevRing = "";
+    render();
+  },
+  probe: function () {
+    var cl = D5.clean(S);
+    var res = D5.calc(cl, D5.F);
+    var b = S.beat;
+    var wonStr = b >= 6 ? D5.won(res.won) : "";
+    var svStr = (b >= 7 && res.kind !== "nosurvey") ? D5.won(res.sWon) : "";
+    var kindStr = b >= 7 ? (res.kind + (res.dir ? ":" + res.dir : "")) : "";
+    var xStr = (b >= 7 && res.factor) ? D5.times(res.factor) : "";
+    var whereStr = b >= 7 ? String(res.where) : "";
+    return "beat=" + b + ";n=" + S.n + ";h=" + S.h.join(",") + ";edit=" + S.edit +
+      ";won=" + wonStr + ";sv=" + svStr + ";kind=" + kindStr + ";x=" + xStr + ";where=" + whereStr;
+  },
+  rec: function () {
+    var poolStr = "";
+    if (S.beat === 8) {
+      var p = poolSummary();
+      poolStr = p.count + "방/" + p.n + "명/" + p.won;
+    }
+    return "rooms=" + S.rooms.length + ";keep=" + (S.keep ? 1 : 0) + ";armed=" + S.armed + ";pool=" + poolStr;
+  },
+  demo: function (beat, key) {
+    var c = D5.CASE[key];
+    if (c) {
+      S.n = c[0]; S.h = [c[1], c[2], c[3]]; S.c = c[4]; S.d = c[5];
+    }
+    go(beat);
+  },
+  sweep: function (key) {
+    var totC = 0, totO = 0, b, m, editKeys = ["n", "h1", "h2", "h3", "c", "d"], k;
+    function acc() {
+      m = D5.clash().match(/clash=(\d+),out=(\d+)/);
+      if (m) { totC += Number(m[1]); totO += Number(m[2]); }
+    }
+    for (b = 0; b <= 8; b++) {
+      D5.demo(b, key);
+      acc();
+      if (b === 7) {
+        for (k = 0; k < editKeys.length; k++) {
+          S.edit = editKeys[k];
+          render();
+          acc();
+        }
+        S.edit = "";
+        render();
+      }
+    }
+    return "clash=" + totC + ",out=" + totO;
+  },
+  stage: function () {
+    return stageList().join(",");
+  }
+});
+
+/* 처음 불려 올 때 공유 방 값 내놓기 + 첫 그리기 */
+shareRoom();
+render();
+</script>
+</body>
+</html>

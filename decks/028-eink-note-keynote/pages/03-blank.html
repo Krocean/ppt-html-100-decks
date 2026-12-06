@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>서엽 5.9를 직접 돌려 보겠습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #stage3 {
+    position: absolute;
+    left: 56px;
+    top: 148px;
+    width: 768px;
+    height: 450px;
+  }
+  .s3-side {
+    position: absolute;
+    left: 852px;
+    top: 148px;
+    width: 372px;
+    height: 450px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s3-specs {
+    background: var(--kn-surface);
+    border: 1px solid var(--kn-line);
+    border-radius: 10px;
+    padding: 8px 20px;
+  }
+  .s3-spec-row {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--kn-line);
+  }
+  .s3-spec-row:last-child { border-bottom: 0; }
+  .s3-spec-k {
+    font-size: 18px;
+    color: var(--kn-ink2);
+  }
+  .s3-spec-v {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--kn-ink);
+  }
+  .s3-spec-v.is-accent { color: var(--kn-accent); }
+
+  .s3-presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .s3-pbtn {
+    height: 62px;
+    font-size: 18px;
+    font-weight: 500;
+    background: var(--kn-surface);
+    border: 1px solid var(--kn-line);
+    border-radius: 8px;
+    color: var(--kn-ink);
+  }
+  .s3-pbtn.is-on {
+    background: var(--kn-surface2);
+    border: 2px solid var(--kn-accent);
+    color: var(--kn-accent);
+    font-weight: 700;
+  }
+  #btn-spin {
+    width: 100%;
+    height: 52px;
+  }
+  #pose-caption {
+    font-size: 18px;
+    color: var(--kn-ink2);
+  }
+</style>
+</head>
+<body>
+<div class="kn-slide">
+  <header class="kn-top">
+    <div class="kn-kicker kn-tnum"><i></i>03 / 공개</div>
+    <div class="kn-brand">서엽 5.9</div>
+  </header>
+  <h1 class="kn-h1">영상 대신 지금 이 자리에서 돌려 보겠습니다</h1>
+
+  <section id="stage3" class="kn-stage" aria-label="서엽 5.9 360도 회전 무대">
+    <div id="angle-read" class="kn-stage-badge kn-tnum">좌우 -28° · 상하 18°</div>
+    <div class="kn-stage-hint">화면을 끌어 360도 회전</div>
+  </section>
+
+  <aside class="s3-side chk-box">
+    <div class="s3-specs">
+      <div class="s3-spec-row">
+        <span class="s3-spec-k">두께</span>
+        <span class="s3-spec-v is-accent kn-tnum">5.9 mm</span>
+      </div>
+      <div class="s3-spec-row">
+        <span class="s3-spec-k">무게</span>
+        <span class="s3-spec-v kn-tnum">348 g</span>
+      </div>
+      <div class="s3-spec-row">
+        <span class="s3-spec-k">판형</span>
+        <span class="s3-spec-v kn-tnum">236 × 184 mm</span>
+      </div>
+    </div>
+
+    <div class="s3-presets">
+      <button type="button" id="preset-angle" class="s3-pbtn is-on" data-preset="angle">비스듬히</button>
+      <button type="button" id="preset-front" class="s3-pbtn" data-preset="front">앞면</button>
+      <button type="button" id="preset-side" class="s3-pbtn" data-preset="side">옆면 5.9mm</button>
+      <button type="button" id="preset-back" class="s3-pbtn" data-preset="back">뒷면 각인</button>
+    </div>
+
+    <button type="button" id="btn-spin" class="kn-btn">천천히 회전 켜기</button>
+  </aside>
+
+  <footer class="kn-bar">
+    <div class="kn-bar-group">
+      <button type="button" id="rot-m30" class="kn-btn kn-tnum">← 30°</button>
+      <button type="button" id="rot-p30" class="kn-btn kn-tnum">30° →</button>
+      <button type="button" id="rot-reset" class="kn-btn is-ghost">처음 각도</button>
+    </div>
+    <div id="pose-caption">3/4 실물 각도</div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var PRESETS = {
+  angle: { rx: 18, ry: -28, label: "3/4 실물 각도" },
+  front: { rx: 0, ry: 0, label: "전자잉크 앞면" },
+  side:  { rx: 6, ry: 82, label: "두께 5.9mm 측면과 붓대" },
+  back:  { rx: 0, ry: 180, label: "절삭 알루미늄 뒷면" }
+};
+
+var S = { rx: 18, ry: -28, preset: "angle", spin: 0 };
+
+var rig = K28.buildRig(document.getElementById("stage3"), {
+  onDrag: function (dx, dy) {
+    S.spin = 0;
+    S.preset = "custom";
+    S.ry = K28.normYaw(S.ry + dx * 0.45);
+    S.rx = Math.max(-55, Math.min(55, S.rx - dy * 0.35));
+    render();
+  }
+});
+
+var angleEl = document.getElementById("angle-read");
+var capEl = document.getElementById("pose-caption");
+var spinBtn = document.getElementById("btn-spin");
+var pBtns = document.querySelectorAll(".s3-pbtn");
+
+function render() {
+  rig.apply({ rx: S.rx, ry: S.ry, spread: 0, layer: 0, finish: "obsidian" });
+  angleEl.textContent = "좌우 " + Math.round(S.ry) + "° · 상하 " + Math.round(S.rx) + "°";
+  capEl.textContent = S.spin === 1 ? "자동 회전 중" : (PRESETS[S.preset] ? PRESETS[S.preset].label : "자유 회전 각도");
+  for (var i = 0; i < pBtns.length; i++) {
+    pBtns[i].classList.toggle("is-on", pBtns[i].getAttribute("data-preset") === S.preset);
+  }
+  spinBtn.classList.toggle("is-on", S.spin === 1);
+  spinBtn.textContent = S.spin === 1 ? "회전 멈추기" : "천천히 회전 켜기";
+}
+
+function goPreset(name) {
+  var p = PRESETS[name];
+  if (!p) { return; }
+  S.rx = p.rx;
+  S.ry = p.ry;
+  S.preset = name;
+  S.spin = 0;
+  render();
+}
+
+for (var i = 0; i < pBtns.length; i++) {
+  (function (b) {
+    b.addEventListener("click", function () { goPreset(b.getAttribute("data-preset")); });
+  }(pBtns[i]));
+}
+
+spinBtn.addEventListener("click", function () {
+  S.spin = S.spin === 1 ? 0 : 1;
+  render();
+});
+document.getElementById("rot-m30").addEventListener("click", function () {
+  S.spin = 0;
+  S.preset = "custom";
+  S.ry = K28.normYaw(S.ry - 30);
+  render();
+});
+document.getElementById("rot-p30").addEventListener("click", function () {
+  S.spin = 0;
+  S.preset = "custom";
+  S.ry = K28.normYaw(S.ry + 30);
+  render();
+});
+document.getElementById("rot-reset").addEventListener("click", function () {
+  goPreset("angle");
+});
+
+PH.loop(function (t, dt) {
+  if (S.spin === 1 && !rig.isDragging() && !PH.still()) {
+    S.ry = K28.normYaw(S.ry + (dt / 1000) * 18);
+    rig.scene.classList.add("is-spinning");
+    rig.apply({ rx: S.rx, ry: S.ry, spread: 0, layer: 0, finish: "obsidian" });
+    angleEl.textContent = "좌우 " + Math.round(S.ry) + "° · 상하 " + Math.round(S.rx) + "°";
+  } else {
+    rig.scene.classList.remove("is-spinning");
+  }
+});
+
+PH.onShow(render);
+PH.onHide(function () { rig.cancelDrag(); });
+
+K28.probe = function () {
+  return "rx=" + Math.round(S.rx) + ";ry=" + Math.round(S.ry) + ";preset=" + S.preset + ";spin=" + S.spin;
+};
+K28.zero = function () {
+  S.rx = 18;
+  S.ry = -28;
+  S.preset = "angle";
+  S.spin = 0;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

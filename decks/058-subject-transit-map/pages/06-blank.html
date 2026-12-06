@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>세 길이 만나는 학기 시간표와 일정</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s6-body {
+    padding: 12px 36px 14px;
+    height: 652px;
+    display: flex;
+    gap: 20px;
+  }
+  .s6-left {
+    width: 824px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s6-top {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .src-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: var(--d-panel);
+    border: 1.5px solid var(--d-line);
+    color: var(--d-gold);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    max-width: 340px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s6-presets {
+    display: flex;
+    gap: 8px;
+  }
+  .s6-presets .tr-btn {
+    height: 38px;
+    padding: 0 12px;
+  }
+  .sem-row {
+    height: 122px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--d-panel);
+    border: 2px solid var(--d-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sem-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sem-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--d-ink);
+    width: 118px;
+    flex-shrink: 0;
+  }
+  .meter-track {
+    flex: 1;
+    height: 14px;
+    border-radius: 7px;
+    background: #0A111C;
+    border: 1px solid var(--d-line);
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background: var(--d-sky);
+    transition: transform 280ms ease-out, background-color 180ms ease;
+  }
+  .meter-fill.is-ok { background: #2ED573; }
+  .meter-fill.is-over { background: #FFD43B; }
+  .sem-cr {
+    width: 170px;
+    text-align: right;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink2);
+    white-space: nowrap;
+  }
+  .sem-cr.is-ok { color: #2ED573; }
+  .sem-cr.is-over { color: #FFD43B; }
+  .course-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  .course-chk {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 60px;
+    padding: 4px;
+    border-radius: 8px;
+    background: #0E1726;
+    border: 1.5px solid var(--d-line);
+    color: var(--d-ink2);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  .course-chk input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .course-chk:hover {
+    border-color: var(--d-ink3);
+    background: var(--d-panel-hi);
+  }
+  .course-chk:has(:checked) {
+    background: #1C3554;
+    border-color: #22D3EE;
+    color: #FFFFFF;
+  }
+  .c-nm {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .c-cr {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-ink3);
+    line-height: 1.15;
+  }
+  .course-chk:has(:checked) .c-cr {
+    color: #FFD43B;
+  }
+  .s6-foot {
+    height: 54px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: var(--d-panel);
+    border: 2px solid var(--d-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s6-total {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .s6-total b {
+    color: var(--d-gold);
+  }
+  .s6-right {
+    width: 364px;
+    background: var(--d-panel);
+    border: 2px solid var(--d-line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sch-head {
+    margin: 0 0 4px;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .sch-sub {
+    margin: 0 0 12px;
+    font-size: 18px;
+    color: var(--d-ink3);
+  }
+  .sch-list {
+    position: relative;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sch-rail {
+    position: absolute;
+    left: 6px;
+    top: 16px;
+    bottom: 16px;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--d-gold);
+  }
+  .mile {
+    position: relative;
+    width: 100%;
+    text-align: left;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 2px solid var(--d-line);
+    background: #0E1726;
+    color: var(--d-ink2);
+    font-family: var(--d-font);
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  .mile::before {
+    content: "";
+    position: absolute;
+    left: -20px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: #0D1522;
+    border: 3px solid var(--d-gold);
+  }
+  .mile.is-on {
+    background: var(--d-panel-hi);
+    border-color: var(--d-gold);
+    color: var(--d-ink);
+  }
+  .mile.is-on::before {
+    background: var(--d-gold);
+  }
+  .m-when {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-gold);
+  }
+  .m-title {
+    display: block;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+  .mile-detail {
+    padding: 14px;
+    border-radius: 8px;
+    background: #0E1726;
+    border: 1.5px solid var(--d-line);
+    font-size: 18px;
+    color: var(--d-ink2);
+    line-height: 1.48;
+    min-height: 132px;
+  }
+</style>
+</head>
+<body>
+<header class="tr-head">
+  <div class="tr-head-left">
+    <span class="tr-num">06</span>
+    <h1 class="tr-title">고른 과목을 학기 칸에 담으면 목표 학점 막대가 바로 찹니다</h1>
+  </div>
+  <span class="tr-tag">세 길의 합류 · 가온들고 편성 예시</span>
+</header>
+
+<main class="s6-body">
+  <section class="s6-left">
+    <div class="s6-top">
+      <span class="src-badge" id="basket-src">직접 고른 시간표</span>
+      <div class="s6-presets">
+        <button type="button" class="tr-btn" id="pre-pair">간호×컴퓨터 3역</button>
+        <button type="button" class="tr-btn" id="pre-top21">2-1 출발 3역</button>
+        <button type="button" class="tr-btn" id="pre-clear">전체 비우기</button>
+      </div>
+    </div>
+
+    <div id="sem-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+    <footer class="s6-foot">
+      <div class="s6-total tnum">총 선택 학점: <b id="total-cr">0</b> / 48학점 (<span id="total-cnt">0</span>과목)</div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="tr-btn" data-goto="1">갈림길</button>
+        <button type="button" class="tr-btn" id="reset-s6">처음으로</button>
+      </div>
+    </footer>
+  </section>
+
+  <aside class="s6-right">
+    <div>
+      <h2 class="sch-head">가온들고 과목 선택 일정</h2>
+      <p class="sch-sub">2027학년도 지어낸 일정 예시</p>
+      <div class="sch-list" id="sch-list">
+        <div class="sch-rail"></div>
+      </div>
+    </div>
+    <div class="mile-detail" id="mile-detail"></div>
+  </aside>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var SEMS = ["2-1", "2-2", "3-1", "3-2"];
+var SEM_LABEL = { "2-1": "2학년 1학기", "2-2": "2학년 2학기", "3-1": "3학년 1학기", "3-2": "3학년 2학기" };
+
+function validIds(arr) {
+  if (!Array.isArray(arr)) { return []; }
+  var out = [];
+  arr.forEach(function (id) {
+    var st = D58.DATA.stMap[id];
+    if (st && st.col >= 2 && out.indexOf(id) < 0) { out.push(id); }
+  });
+  return out;
+}
+
+var S = {
+  selected: validIds(PH.kept("basket", [])),
+  dirty: !!PH.kept("dirty", false),
+  src: PH.kept("basketSrc", "직접 고른 시간표"),
+  mile: 0
+};
+
+var semListEl = document.getElementById("sem-list");
+SEMS.forEach(function (sem) {
+  var row = document.createElement("div");
+  row.className = "sem-row";
+  var head = document.createElement("div");
+  head.className = "sem-head-row";
+  head.innerHTML = '<span class="sem-name">' + SEM_LABEL[sem] + '</span>' +
+    '<div class="meter-track"><div class="meter-fill" data-bar="' + sem + '"></div></div>' +
+    '<span class="sem-cr tnum" data-sem-cr="' + sem + '">0 / 12학점</span>';
+  var grid = document.createElement("div");
+  grid.className = "course-grid";
+  D58.DATA.stations.filter(function (st) { return st.sem === sem; }).forEach(function (st) {
+    var lb = document.createElement("label");
+    lb.className = "course-chk";
+    var inp = document.createElement("input");
+    inp.type = "checkbox";
+    inp.value = st.id;
+    inp.addEventListener("change", function () { toggleCourse(st.id); });
+    var nm = document.createElement("span");
+    nm.className = "c-nm";
+    nm.textContent = st.name;
+    var cr = document.createElement("span");
+    cr.className = "c-cr tnum";
+    cr.textContent = st.cr + "학점";
+    lb.appendChild(inp);
+    lb.appendChild(nm);
+    lb.appendChild(cr);
+    grid.appendChild(lb);
+  });
+  row.appendChild(head);
+  row.appendChild(grid);
+  semListEl.appendChild(row);
+});
+
+var schListEl = document.getElementById("sch-list");
+D58.DATA.schedules.forEach(function (sc, idx) {
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "mile";
+  btn.setAttribute("data-mile", String(idx));
+  btn.innerHTML = '<span class="m-when">' + sc.when + ' · ' + sc.title + '</span><span class="m-title">' + sc.short + '</span>';
+  btn.addEventListener("click", function () { S.mile = idx; render(); });
+  schListEl.appendChild(btn);
+});
+
+function toggleCourse(id) {
+  var idx = S.selected.indexOf(id);
+  if (idx >= 0) { S.selected.splice(idx, 1); }
+  else { S.selected.push(id); }
+  S.dirty = true;
+  S.src = "직접 고른 시간표";
+  PH.keep("basket", S.selected);
+  PH.keep("dirty", true);
+  PH.keep("basketSrc", S.src);
+  render();
+}
+
+function applyPreset(ids, label) {
+  S.selected = validIds(ids);
+  S.dirty = true;
+  S.src = label;
+  PH.keep("basket", S.selected);
+  PH.keep("dirty", true);
+  PH.keep("basketSrc", S.src);
+  render();
+}
+
+function semCredits() {
+  var m = { "2-1": 0, "2-2": 0, "3-1": 0, "3-2": 0 };
+  S.selected.forEach(function (id) {
+    var st = D58.DATA.stMap[id];
+    if (st && Object.prototype.hasOwnProperty.call(m, st.sem)) { m[st.sem] += st.cr; }
+  });
+  return m;
+}
+
+function syncFromStore() {
+  if (S.dirty) { return; }
+  var incoming = D58.shGet("basket", null);
+  if (Array.isArray(incoming)) {
+    S.selected = validIds(incoming);
+    S.src = D58.shGet("basketFrom", "앞 장에서 담은 과목");
+  }
+}
+
+function render() {
+  var checks = document.querySelectorAll(".course-chk input");
+  for (var i = 0; i < checks.length; i++) {
+    checks[i].checked = S.selected.indexOf(checks[i].value) >= 0;
+  }
+
+  var m = semCredits();
+  var total = 0;
+  SEMS.forEach(function (sem) {
+    var cr = m[sem];
+    total += cr;
+    var bar = document.querySelector('[data-bar="' + sem + '"]');
+    var lbl = document.querySelector('[data-sem-cr="' + sem + '"]');
+    var ratio = Math.min(1, cr / 12);
+    bar.style.transform = "scaleX(" + ratio.toFixed(3) + ")";
+    bar.className = "meter-fill" + (cr > 16 ? " is-over" : (cr >= 12 ? " is-ok" : ""));
+    lbl.className = "sem-cr tnum" + (cr > 16 ? " is-over" : (cr >= 12 ? " is-ok" : ""));
+    lbl.textContent = cr + " / 12학점" + (cr > 16 ? " · 초과" : (cr >= 12 ? " · 충족" : ""));
+  });
+
+  document.getElementById("total-cr").textContent = String(total);
+  document.getElementById("total-cnt").textContent = String(S.selected.length);
+  document.getElementById("basket-src").textContent = S.src;
+
+  var mBtns = document.querySelectorAll(".mile");
+  for (var j = 0; j < mBtns.length; j++) {
+    mBtns[j].classList.toggle("is-on", j === S.mile);
+  }
+  document.getElementById("mile-detail").textContent = D58.DATA.schedules[S.mile].detail;
+}
+
+document.getElementById("pre-pair").addEventListener("click", function () {
+  applyPreset(["s16", "s20", "s28"], "예시 · 간호×컴퓨터 환승 3역");
+});
+document.getElementById("pre-top21").addEventListener("click", function () {
+  applyPreset(["s16", "s13", "s14"], "예시 · 2-1 출발 추천 3역");
+});
+document.getElementById("pre-clear").addEventListener("click", function () {
+  applyPreset([], "직접 고른 시간표");
+});
+document.getElementById("reset-s6").addEventListener("click", function () { D58.zero(); });
+
+D58.inject = function (obj) {
+  if (!S.dirty && obj && Array.isArray(obj.basket)) {
+    S.selected = validIds(obj.basket);
+    S.src = obj.basketFrom || "앞 장에서 담은 과목";
+    render();
+  }
+};
+
+D58.probe = function () {
+  var m = semCredits();
+  var tot = m["2-1"] + m["2-2"] + m["3-1"] + m["3-2"];
+  return "cnt=" + S.selected.length + ";cr=" + tot + ";dirty=" + (S.dirty ? 1 : 0) +
+    ";s21=" + m["2-1"] + ";s22=" + m["2-2"] + ";s31=" + m["3-1"] + ";s32=" + m["3-2"];
+};
+
+D58.zero = function () {
+  S.selected = [];
+  S.dirty = false;
+  S.src = "직접 고른 시간표";
+  S.mile = 0;
+  PH.keep("basket", null);
+  PH.keep("dirty", null);
+  PH.keep("basketSrc", null);
+  render();
+};
+
+syncFromStore();
+render();
+PH.onShow(function () { syncFromStore(); render(); });
+</script>
+</body>
+</html>

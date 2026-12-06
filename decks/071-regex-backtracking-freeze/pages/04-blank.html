@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>열한 글자짜리 잘못된 이메일 입력은 몇 단계 만에 끝날까요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .prompt-card {
+    flex: 0 0 156px;
+    padding: 20px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .q-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .q-re {
+    font-family: var(--ed-mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ed-amber);
+  }
+  .q-in {
+    font-family: var(--ed-mono);
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ed-ink);
+  }
+  .q-in .bang { color: var(--ed-red); }
+  .guess-grid {
+    flex: 0 0 132px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  .guess-btn {
+    border-radius: 6px;
+    border: 1.5px solid var(--ed-border-hi);
+    background: var(--ed-panel);
+    color: var(--ed-ink);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 140ms ease-out, background-color 140ms ease-out;
+  }
+  .guess-btn:hover { background: var(--ed-elev); border-color: var(--ed-amber); }
+  .guess-btn.is-pick {
+    background: var(--ed-amber-bg);
+    border-color: var(--ed-amber);
+  }
+  .guess-btn.is-right {
+    background: var(--ed-green-bg);
+    border-color: var(--ed-green);
+  }
+  .g-main {
+    font-family: var(--ed-mono);
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--ed-ink);
+  }
+  .guess-btn.is-pick .g-main { color: var(--ed-amber); }
+  .guess-btn.is-right .g-main { color: var(--ed-green); }
+  .g-sub {
+    font-size: 18px;
+    color: var(--ed-ink2);
+  }
+  .reveal-pane {
+    flex: 1 1 auto;
+    padding: 22px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    min-height: 0;
+  }
+  .reveal-actions {
+    flex: 0 0 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .reveal-actions .btn { height: 50px; font-size: 20px; }
+  .reveal-box {
+    flex: 1 1 auto;
+    height: 100%;
+    padding: 18px 24px;
+    border-radius: 6px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border-hi);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .reveal-box.is-open {
+    background: var(--ed-red-bg);
+    border-color: var(--ed-red);
+  }
+  .rev-num {
+    font-family: var(--ed-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--ed-red);
+  }
+  .rev-msg {
+    font-size: 20px;
+    color: var(--ed-ink);
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">04-audience-guess.js</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 04 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title">열한 글자짜리 잘못된 이메일 입력은 <em>몇 단계</em> 만에 끝날까요</h1>
+    <button type="button" class="btn btn-sm" id="btn-reset">처음으로</button>
+  </div>
+
+  <div class="ed-stage">
+    <div class="panel-hi prompt-card">
+      <div class="q-row">
+        <span class="c-ink2">사고 정규식</span>
+        <span class="q-re">/^([a-z0-9]+\.?)+@[a-z]+\.[a-z]+$/</span>
+      </div>
+      <div class="q-row">
+        <span class="badge badge-red">11글자 · @ 빠짐</span>
+        <span class="q-in">"aaaaaaaaaa<span class="bang">!</span>"</span>
+      </div>
+    </div>
+
+    <div class="guess-grid" id="guess-grid">
+      <button type="button" class="guess-btn" data-g="0">
+        <span class="g-main">A · 10단계 안팎</span>
+        <span class="g-sub">글자 수만큼 한 번 훑고 끝</span>
+      </button>
+      <button type="button" class="guess-btn" data-g="1">
+        <span class="g-main">B · 100단계 안팎</span>
+        <span class="g-sub">길이의 제곱쯤 돌 것 같다</span>
+      </button>
+      <button type="button" class="guess-btn" data-g="2">
+        <span class="g-main">C · 1,000단계 안팎</span>
+        <span class="g-sub">겹쳐서 꽤 많이 돌 것 같다</span>
+      </button>
+      <button type="button" class="guess-btn" data-g="3">
+        <span class="g-main">D · 4,000단계 이상</span>
+        <span class="g-sub">벌써 폭발 구간에 들어갔다</span>
+      </button>
+    </div>
+
+    <div class="panel reveal-pane">
+      <div class="reveal-actions">
+        <button type="button" class="btn btn-primary" id="btn-reveal">실제 엔진으로 확인</button>
+        <button type="button" class="btn" id="btn-hide">다시 가리기</button>
+      </div>
+
+      <div class="reveal-box" id="reveal-box"></div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>Audience Poll</span>
+      <span>Input length: 11 chars</span>
+    </div>
+    <div class="ed-status-right">
+      <span>서도현 · 마루예약</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var ACTUAL = R71.runBacktrack(R71.DATA.BAD_RE, "aaaaaaaaaa!", { maxSteps: 50000 });
+var LABELS = ["A (10단계 안팎)", "B (100단계 안팎)", "C (1,000단계 안팎)", "D (4,000단계 이상)"];
+
+function clampG(v) {
+  var n = parseInt(v, 10);
+  if (isNaN(n) || n < -1 || n > 3) { return -1; }
+  return n;
+}
+
+var S = {
+  guess: clampG(PH.kept("guess", -1)),
+  revealed: !!PH.kept("revealed", false)
+};
+
+function render() {
+  var btns = document.querySelectorAll(".guess-btn");
+  for (var i = 0; i < btns.length; i++) {
+    var cls = "guess-btn";
+    if (S.revealed && i === 3) { cls += " is-right"; }
+    else if (i === S.guess) { cls += " is-pick"; }
+    btns[i].className = cls;
+  }
+
+  var box = document.getElementById("reveal-box");
+  document.getElementById("btn-hide").disabled = !S.revealed;
+
+  if (!S.revealed) {
+    box.className = "reveal-box";
+    var pickTxt = S.guess >= 0
+      ? "선택한 청중 예상: " + LABELS[S.guess] + " — 이제 실제 엔진을 돌려 확인해 봅니다."
+      : "청중의 예상을 하나 고른 뒤 실제 엔진을 돌려 보세요.";
+    box.innerHTML = '<div class="rev-msg c-ink2">' + pickTxt + '</div>';
+  } else {
+    box.className = "reveal-box is-open";
+    var cmp = S.guess === 3
+      ? "정확합니다. 겨우 11글자에서 이미 4,094단계가 필요합니다."
+      : (S.guess >= 0
+        ? "예상(" + LABELS[S.guess] + ")보다 훨씬 큽니다. 겨우 11글자에서 4,094단계입니다."
+        : "예상을 고르지 않고 바로 확인했습니다. 11글자에서 4,094단계입니다.");
+    box.innerHTML =
+      '<div class="rev-num">' + R71.fmt(ACTUAL.checks) + ' 단계 · 되돌아가기 ' + R71.fmt(ACTUAL.backtracks) + '회 (불일치)</div>' +
+      '<div class="rev-msg">' + cmp + '</div>';
+  }
+}
+
+document.getElementById("guess-grid").addEventListener("click", function (e) {
+  var b = e.target.closest("button.guess-btn");
+  if (!b) { return; }
+  S.guess = clampG(b.getAttribute("data-g"));
+  PH.keep("guess", S.guess);
+  render();
+});
+
+document.getElementById("btn-reveal").addEventListener("click", function () {
+  S.revealed = true;
+  PH.keep("revealed", true);
+  render();
+});
+
+document.getElementById("btn-hide").addEventListener("click", function () {
+  S.revealed = false;
+  PH.keep("revealed", false);
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.guess = -1;
+  S.revealed = false;
+  PH.keep("guess", null);
+  PH.keep("revealed", null);
+  render();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

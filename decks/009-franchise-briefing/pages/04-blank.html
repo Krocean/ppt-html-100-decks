@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>처음에 얼마가 듭니까</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .head h1 { font-size: 26px; }
+  .s4-ctrl {
+    position: absolute; left: 28px; top: 114px; width: 1224px; height: 54px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .s4-sizes { display: flex; align-items: center; gap: 10px; }
+  .s4-lbl { font-size: 18px; font-weight: 700; color: var(--k-ink2); margin-right: 4px; }
+  .s4-size { width: 108px; height: 46px; }
+  .s4-filters { display: flex; gap: 10px; }
+  .s4-fbtn { height: 46px; padding: 0 20px; }
+
+  .s4-left {
+    position: absolute; left: 28px; top: 182px; width: 748px; height: 480px;
+    padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s4-tbl th, .s4-tbl td { padding: 12px 8px; }
+  .s4-right {
+    position: absolute; left: 796px; top: 182px; width: 456px; height: 480px;
+    padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .s4-bar-hd { display: flex; justify-content: space-between; font-size: 18px; margin-bottom: 6px; }
+  .s4-bar-track {
+    width: 100%; height: 18px; border-radius: 5px; overflow: hidden;
+    background: var(--k-top); border: 1px solid var(--k-line); position: relative;
+  }
+  .s4-bar-hq {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
+    background: var(--k-amber); transform-origin: left center;
+    transition: transform 0.26s cubic-bezier(.2,.7,.2,1);
+  }
+  .s4-kpis { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .s4-kpi {
+    padding: 9px 14px; border-radius: 6px;
+    background: var(--k-well); border: 1px solid var(--k-line);
+  }
+  .s4-kpi.is-hq { background: var(--k-amber-soft); border-color: var(--k-amber); }
+  .s4-kpi-l { font-size: 18px; color: var(--k-ink2); display: flex; justify-content: space-between; }
+  .s4-kpi-v { font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; margin-top: 2px; color: var(--k-ink); }
+  .s4-kpi.is-hq .s4-kpi-v { color: var(--k-amber-txt); }
+  .s4-kpi-sub { font-size: 18px; color: var(--k-ink2); margin-top: 2px; }
+  .s4-note {
+    padding: 9px 14px; border-radius: 6px;
+    background: var(--k-bg); border: 1px solid var(--k-line);
+    font-size: 18px; color: var(--k-ink2); line-height: 1.38;
+  }
+</style>
+</head>
+<body>
+  <header id="pos-bar" class="pos-bar"></header>
+  <div class="head">
+    <h1 id="s4-title"></h1>
+    <div id="s4-sync" class="pill pill-top">3장 조건 연동 중</div>
+  </div>
+
+  <div class="s4-ctrl">
+    <div class="s4-sizes">
+      <span class="s4-lbl">평수 선택</span>
+      <button type="button" class="k-btn s4-size" data-v="30">30평</button>
+      <button type="button" class="k-btn s4-size" data-v="40">40평</button>
+      <button type="button" class="k-btn s4-size" data-v="50">50평</button>
+      <button type="button" class="k-btn s4-size" data-v="60">60평</button>
+    </div>
+    <div class="s4-filters">
+      <button type="button" id="s4-filter-all" class="k-btn s4-fbtn is-on">전체 비용 보기</button>
+      <button type="button" id="s4-filter-hq" class="k-btn s4-fbtn">본사 수취만 강조</button>
+    </div>
+  </div>
+
+  <main class="panel s4-left">
+    <table class="pos-tbl s4-tbl">
+      <thead>
+        <tr>
+          <th style="width:236px;">항목</th>
+          <th style="width:84px;">구분</th>
+          <th class="r" style="width:136px;">금액</th>
+          <th style="width:252px; padding-left:18px;">비고</th>
+        </tr>
+      </thead>
+      <tbody id="s4-tbody"></tbody>
+    </table>
+  </main>
+
+  <aside class="panel s4-right">
+    <div>
+      <div class="s4-bar-hd">
+        <span style="color:var(--k-amber-txt); font-weight:700;">본사 수취 <span id="s4-hq-pct">18.6%</span></span>
+        <span style="color:var(--k-top-txt); font-weight:700;">외부 시공 <span id="s4-ext-pct">81.4%</span></span>
+      </div>
+      <div class="s4-bar-track"><div id="s4-bar-hq" class="s4-bar-hq"></div></div>
+      <div class="s4-kpis">
+        <div class="s4-kpi is-hq">
+          <div class="s4-kpi-l"><span>본사 수취 합계</span><span id="s4-hq-pct2" class="num"></span></div>
+          <div id="s4-hq" class="s4-kpi-v"></div>
+        </div>
+        <div class="s4-kpi">
+          <div class="s4-kpi-l"><span>외부 시공·설비 실비</span><span id="s4-ext-pct2" class="num"></span></div>
+          <div id="s4-ext" class="s4-kpi-v"></div>
+        </div>
+        <div class="s4-kpi">
+          <div class="s4-kpi-l"><span>개설 비용 합계</span><span id="s4-seats" class="num"></span></div>
+          <div id="s4-total" class="s4-kpi-v"></div>
+          <div id="s4-with-dep" class="s4-kpi-sub num"></div>
+        </div>
+      </div>
+    </div>
+    <div class="s4-note">인테리어는 지정 업체 강제가 아니며, 본사 감리비도 받지 않습니다(한칸 예시 기준).</div>
+  </aside>
+
+  <footer class="foot">
+    <span>※ 부가세 별도 · 한칸 지어낸 예시 기준입니다. 건물 조건에 따라 냉난방·전기 실비가 달라집니다.</span>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+HK.renderPosBar(4);
+
+var initCond = HK.shGet("cond", HK.DEFAULT_COND);
+var S = {
+  size: (initCond && HK.DATA.SIZES.indexOf(Number(initCond.size)) >= 0) ? Number(initCond.size) : 40,
+  deposit: (initCond && isFinite(Number(initCond.deposit))) ? Number(initCond.deposit) : 5000,
+  filter: "all",
+  touchedSize: false
+};
+
+function render() {
+  var c = HK.calcCost(S.size);
+  document.getElementById("s4-title").textContent =
+    S.size + "평 개설 비용 " + HK.fmtEok(c.total) + " 중 본사 수취는 " + HK.fmt(c.hq) + "만 원입니다";
+  var syncEl = document.getElementById("s4-sync");
+  syncEl.textContent = S.touchedSize ? "이 장에서 변경함" : "3장 조건 연동 중";
+  syncEl.className = "pill " + (S.touchedSize ? "pill-amber" : "pill-top");
+
+  document.querySelectorAll(".s4-size").forEach(function (b) {
+    b.classList.toggle("is-on", Number(b.getAttribute("data-v")) === S.size);
+  });
+  document.getElementById("s4-filter-all").classList.toggle("is-on", S.filter === "all");
+  document.getElementById("s4-filter-hq").classList.toggle("is-on", S.filter === "hq");
+
+  var html = "";
+  c.rows.forEach(function (r) {
+    var cls = "";
+    if (S.filter === "hq") { cls = r.hq ? "is-hi" : "is-dim"; }
+    var bdg = r.hq ? '<span class="badge-tag badge-hq">본사</span>' : '<span class="badge-tag badge-ext">외부</span>';
+    html += '<tr class="' + cls + '">' +
+      '<td>' + r.name + '</td>' +
+      '<td>' + bdg + '</td>' +
+      '<td class="r">' + HK.fmt(r.val) + '만 원</td>' +
+      '<td style="padding-left:18px;">' + r.note + '</td></tr>';
+  });
+  html += '<tr class="is-total">' +
+    '<td colspan="2">개설 비용 합계 (보증금 별도)</td>' +
+    '<td class="r">' + HK.fmt(c.total) + '만 원</td>' +
+    '<td style="padding-left:18px;">본사 ' + HK.fmt(c.hq) + '만 (' + c.hqPct + '%)</td></tr>';
+  document.getElementById("s4-tbody").innerHTML = html;
+
+  document.getElementById("s4-hq-pct").textContent = c.hqPct + "%";
+  document.getElementById("s4-hq-pct2").textContent = c.hqPct + "%";
+  document.getElementById("s4-ext-pct").textContent = c.extPct + "%";
+  document.getElementById("s4-ext-pct2").textContent = c.extPct + "%";
+  document.getElementById("s4-bar-hq").style.transform = "scaleX(" + (c.hq / c.total).toFixed(4) + ")";
+
+  document.getElementById("s4-hq").textContent = HK.fmt(c.hq) + "만 원";
+  document.getElementById("s4-ext").textContent = HK.fmt(c.ext) + "만 원";
+  document.getElementById("s4-total").textContent = HK.fmt(c.total) + "만 원";
+  document.getElementById("s4-seats").textContent = "기준 " + HK.DATA.SEATS_BY_SIZE[S.size] + "석";
+  document.getElementById("s4-with-dep").textContent =
+    "보증금 " + HK.fmt(S.deposit) + "만 포함 시 총 " + HK.fmtEok(c.total + S.deposit);
+}
+
+document.querySelectorAll(".s4-size").forEach(function (b) {
+  b.addEventListener("click", function () {
+    S.size = Number(b.getAttribute("data-v"));
+    S.touchedSize = true;
+    render();
+  });
+});
+document.getElementById("s4-filter-all").addEventListener("click", function () { S.filter = "all"; render(); });
+document.getElementById("s4-filter-hq").addEventListener("click", function () { S.filter = "hq"; render(); });
+
+PH.onShow(function () {
+  var c = HK.shGet("cond", HK.DEFAULT_COND);
+  if (c && isFinite(Number(c.deposit))) { S.deposit = Number(c.deposit); }
+  if (!S.touchedSize && c && HK.DATA.SIZES.indexOf(Number(c.size)) >= 0) {
+    S.size = Number(c.size);
+  }
+  render();
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>스토리 4: 같은 시간에 둘이 수락하면</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .ledger-bar {
+    height: 64px;
+    padding: 0 16px;
+    border-radius: 8px;
+    background: var(--t-surface);
+    border: 2px solid var(--t-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ledger-bar.is-ok { border-color: var(--t-pass); background: var(--t-pass-soft); }
+  .ledger-bar.is-dbl { border-color: var(--t-fail); background: var(--t-fail); color: #FFFFFF; }
+  .ledger-slot { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .ledger-status { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .ledger-bar.is-ok .ledger-status { color: var(--t-pass); }
+
+  .phones-row {
+    margin-top: 14px;
+    height: 344px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .phone-body {
+    flex: 1;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .phone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--t-line);
+  }
+  .phone-who { font-size: 20px; font-weight: 700; color: var(--t-ink); }
+  .phone-notif {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--t-paper);
+    border: 1.5px solid var(--t-line);
+  }
+  .phone-notif-t { font-size: 18px; font-weight: 700; color: var(--t-ink); }
+  .phone-notif-d { margin-top: 4px; font-size: 18px; color: var(--t-ink2); }
+
+  .phone-state {
+    min-height: 62px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--t-muted-bg);
+    color: var(--t-ink2);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .phone-state.is-confirmed { background: var(--t-pass-soft); color: var(--t-pass); border: 1.5px solid #9ED3B5; }
+  .phone-state.is-conflict { background: var(--t-fail-soft); color: var(--t-fail); border: 2px solid var(--t-fail); }
+  .phone-state.is-rejected { background: var(--t-warn-soft); color: var(--t-warn); border: 1.5px solid #E5B97C; }
+
+  .race-bar {
+    margin-top: 14px;
+    height: 112px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--t-surface);
+    border: 1.5px solid var(--t-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .race-btns {
+    display: flex;
+    gap: 12px;
+    height: 50px;
+  }
+  .race-btns .btn-danger { flex: 1; height: 50px; }
+  .race-btns .btn-soft { width: 184px; height: 50px; }
+  .race-note {
+    font-size: 18px;
+    color: var(--t-ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+</head>
+<body>
+<main id="stage-root">
+  <header class="top-bar">
+    <div class="top-left">
+      <button type="button" class="btn-desk" id="btnBack" data-goto="2">← 표 5장</button>
+      <span class="code-pill tnum">WL-104 · 5 SP</span>
+      <h1 class="top-title">스토리 4: 두 손님이 같은 시각에 수락하면 조건 하나가 빨갛게 남아요</h1>
+    </div>
+    <div class="top-right">
+      <span class="owner-chip">시연: 이도윤</span>
+      <button type="button" class="btn-desk" id="btnReset">처음으로</button>
+    </div>
+  </header>
+
+  <section class="story-ticket">
+    <div class="ticket-main">
+      <div class="ledger-bar" id="ledgerBar">
+        <span class="ledger-slot tnum">12/05(토) 14:00 · 한서아 컷 · 정원 1석</span>
+        <span class="ledger-status tnum" id="ledgerStatus">빈자리 (확정 0 / 1명)</span>
+      </div>
+
+      <div class="phones-row">
+        <div class="phone-frame" id="phoneA">
+          <div class="phone-status" data-deco-text><span>14:15 · 결헤어</span><span>5G</span></div>
+          <div class="phone-body">
+            <div class="phone-head">
+              <span class="phone-who">손님 A · 서윤지</span>
+              <span class="pill pill-accent">1번 알림</span>
+            </div>
+            <div class="phone-notif">
+              <div class="phone-notif-t">14:00 빈자리가 났어요</div>
+              <div class="phone-notif-d">지금 수락하면 바로 예약돼요</div>
+            </div>
+            <div class="phone-state" id="stA">응답 대기 중</div>
+            <button type="button" class="btn-primary" id="btnAccA">서윤지 수락하기</button>
+          </div>
+        </div>
+
+        <div class="phone-frame" id="phoneB">
+          <div class="phone-status" data-deco-text><span>14:15 · 결헤어</span><span>5G</span></div>
+          <div class="phone-body">
+            <div class="phone-head">
+              <span class="phone-who">손님 B · 박도현</span>
+              <span class="pill pill-accent">2번 알림</span>
+            </div>
+            <div class="phone-notif">
+              <div class="phone-notif-t">14:00 빈자리가 났어요</div>
+              <div class="phone-notif-d">지금 수락하면 바로 예약돼요</div>
+            </div>
+            <div class="phone-state" id="stB">응답 대기 중</div>
+            <button type="button" class="btn-primary" id="btnAccB">박도현 수락하기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="race-bar" id="raceBar">
+        <div class="race-btns">
+          <button type="button" class="btn-danger" id="btnRace">같은 시각 동시 수락 (0.00초 차)</button>
+          <button type="button" class="btn-soft" id="btnClearSlot">슬롯만 비우기</button>
+        </div>
+        <div class="race-note">※ 실제 서버 동시 요청을 한 화면의 두 창으로 재현한 시뮬레이션이에요.</div>
+      </div>
+    </div>
+
+    <div class="ticket-perf" aria-hidden="true"></div>
+
+    <aside class="ticket-stub">
+      <div class="stub-head">
+        <span class="stub-head-title">인수 조건 (자동 판정)</span>
+        <span class="ac-counter tnum" id="acCount">0/3 미확인</span>
+      </div>
+      <div class="ac-list" id="acList"></div>
+      <hr class="stub-rule">
+      <div class="po-box">
+        <div class="po-top">
+          <div class="po-info">
+            <span class="po-who">PO 판정 · 정하늘</span>
+            <span class="po-msg" id="stampMsg">아직 판정 전</span>
+          </div>
+          <div class="stamp-slot" id="stampBox"></div>
+        </div>
+        <div class="po-btns">
+          <button type="button" class="btn-stamp btn-stamp-pass" id="btnPass">수락 도장</button>
+          <button type="button" class="btn-stamp btn-stamp-fail" id="btnFail">반려 도장</button>
+        </div>
+        <button type="button" class="btn-stamp-clear" id="btnClearStamp">판정 취소</button>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="deck-foot" data-deco-text>
+    <span>← 표 5장(2장) · 다음 스토리 5(7장) →</span>
+    <span>6 / 9</span>
+  </footer>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  bookings: [],
+  stA: "wait",
+  stB: "wait",
+  ac1: "idle",
+  ac2: "idle",
+  ac3: "idle",
+  stamp: "none",
+  rev: 0
+};
+var prevAc = ["idle", "idle", "idle"];
+
+function getAcStates() {
+  return [S.ac1, S.ac2, S.ac3];
+}
+
+function getAcReasons() {
+  return [
+    S.ac1 === "pass" ? "단독 수락 확정 1/1 확인" : "한 손님만 먼저 수락 눌러 확인",
+    S.ac2 === "pass" ? "마감 뒤 후속 수락 거절 확인" : "1명 확정 뒤 다른 손님 눌러 확인",
+    S.ac3 === "fail" ? "확정 2명 / 정원 1명 — 동시 락 누락" : "아래 '같은 시각 동시 수락'으로 확인"
+  ];
+}
+
+function saveState() {
+  S.rev++;
+  D77.saveStoryBoth("s4", S.stamp, getAcStates(), S.rev);
+}
+
+function render() {
+  var bar = document.getElementById("ledgerBar");
+  var lst = document.getElementById("ledgerStatus");
+  var n = S.bookings.length;
+  bar.className = "ledger-bar" + (n > 1 ? " is-dbl" : (n === 1 ? " is-ok" : ""));
+  if (n === 0) {
+    lst.textContent = "빈자리 (확정 0 / 1명)";
+  } else if (n === 1) {
+    lst.textContent = "예약 마감 (확정 1 / 1명 · " + S.bookings[0] + ")";
+  } else {
+    lst.textContent = "이중 예약 발생! (확정 " + n + " / 1명)";
+  }
+
+  var stAEl = document.getElementById("stA");
+  var stBEl = document.getElementById("stB");
+  var isDbl = n > 1;
+  applyPhoneState(stAEl, S.stA, isDbl);
+  applyPhoneState(stBEl, S.stB, isDbl);
+
+  document.getElementById("btnAccA").disabled = (S.stA !== "wait");
+  document.getElementById("btnAccB").disabled = (S.stB !== "wait");
+
+  var acNow = getAcStates();
+  D77.renderStub("s4", acNow, getAcReasons(), S.stamp, prevAc);
+  prevAc = acNow.slice();
+}
+
+function applyPhoneState(el, st, isDbl) {
+  if (st === "confirmed") {
+    el.className = "phone-state" + (isDbl ? " is-conflict" : " is-confirmed");
+    el.textContent = isDbl ? "예약 확정! (이중 예약 충돌)" : "14:00 예약 확정!";
+  } else if (st === "rejected") {
+    el.className = "phone-state is-rejected";
+    el.textContent = "이미 예약이 마감됐어요";
+  } else {
+    el.className = "phone-state";
+    el.textContent = "응답 대기 중";
+  }
+}
+
+/* Sequential single accept: works cleanly */
+function acceptOne(who) {
+  if (S.bookings.length === 0) {
+    S.bookings.push(who);
+    if (who === "서윤지") { S.stA = "confirmed"; } else { S.stB = "confirmed"; }
+    S.ac1 = "pass";
+  } else {
+    if (who === "서윤지") { S.stA = "rejected"; } else { S.stB = "rejected"; }
+    S.ac2 = "pass";
+  }
+  saveState();
+  render();
+}
+
+/* Intentional Sprint #14 race condition: check-then-act without atomic lock */
+function acceptConcurrent() {
+  S.bookings = [];
+  var requests = ["서윤지", "박도현"];
+  var snapshots = [];
+  for (var i = 0; i < requests.length; i++) {
+    snapshots.push(S.bookings.length === 0);
+  }
+  for (var j = 0; j < requests.length; j++) {
+    if (snapshots[j]) {
+      S.bookings.push(requests[j]);
+    }
+  }
+  S.stA = "confirmed";
+  S.stB = "confirmed";
+  if (S.bookings.length > 1) {
+    S.ac3 = "fail";
+  }
+  saveState();
+  render();
+}
+
+function clearSlotOnly() {
+  S.bookings = [];
+  S.stA = "wait";
+  S.stB = "wait";
+  render();
+}
+
+function setStamp(v) {
+  S.stamp = v;
+  saveState();
+  render();
+}
+
+function resetAll() {
+  S.bookings = [];
+  S.stA = "wait";
+  S.stB = "wait";
+  S.ac1 = "idle";
+  S.ac2 = "idle";
+  S.ac3 = "idle";
+  S.stamp = "none";
+  saveState();
+  render();
+}
+
+document.getElementById("btnAccA").addEventListener("click", function () { acceptOne("서윤지"); });
+document.getElementById("btnAccB").addEventListener("click", function () { acceptOne("박도현"); });
+document.getElementById("btnRace").addEventListener("click", acceptConcurrent);
+document.getElementById("btnClearSlot").addEventListener("click", clearSlotOnly);
+document.getElementById("btnPass").addEventListener("click", function () { setStamp("pass"); });
+document.getElementById("btnFail").addEventListener("click", function () { setStamp("fail"); });
+document.getElementById("btnClearStamp").addEventListener("click", function () { setStamp("none"); });
+document.getElementById("btnReset").addEventListener("click", resetAll);
+
+function syncFromStore() {
+  var loaded = D77.syncStoryLoad("s4", S.rev);
+  if (loaded.rev > S.rev) {
+    S.rev = loaded.rev;
+    S.stamp = loaded.stamp;
+    S.ac1 = loaded.ac[0];
+    S.ac2 = loaded.ac[1];
+    S.ac3 = loaded.ac[2];
+    if (S.ac3 === "fail" && S.bookings.length < 2) {
+      S.bookings = ["서윤지", "박도현"];
+      S.stA = "confirmed";
+      S.stB = "confirmed";
+    } else if (S.ac1 === "idle" && S.ac2 === "idle" && S.ac3 === "idle") {
+      S.bookings = [];
+      S.stA = "wait";
+      S.stB = "wait";
+    }
+  }
+}
+
+syncFromStore();
+render();
+PH.onShow(function () { syncFromStore(); render(); });
+
+window.P77 = {
+  probe: function () {
+    return "id=s4;booked=" + S.bookings.length + ";dbl=" + (S.bookings.length > 1 ? 1 : 0) +
+      ";ac=" + getAcStates().join(",") + ";stamp=" + S.stamp;
+  },
+  zero: function () {
+    S.bookings = [];
+    S.stA = "wait";
+    S.stB = "wait";
+    S.ac1 = "idle";
+    S.ac2 = "idle";
+    S.ac3 = "idle";
+    S.stamp = "none";
+    S.rev = 0;
+    if (typeof PH !== "undefined" && PH.keep) { PH.keep("s4", null); }
+    D77.store.setStory("s4", { rev: 0, stamp: "none", ac: ["idle", "idle", "idle"] });
+    prevAc = ["idle", "idle", "idle"];
+    render();
+  }
+};
+</script>
+</body>
+</html>

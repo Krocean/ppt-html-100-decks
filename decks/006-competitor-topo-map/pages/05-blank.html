@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>지는 곳과 이기는 곳 — 여덟 기준 승패표</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-layout { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+
+  .flt-bar {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .flt-group { display: flex; gap: 10px; }
+  .flt-btn {
+    height: 42px;
+    padding: 0 18px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink);
+    background: var(--m-surface);
+    border: 1.5px solid var(--m-line);
+  }
+  .flt-btn:hover { background: #EDF0E8; }
+  .flt-btn.is-on[data-flt="all"] { background: var(--m-comp); border-color: var(--m-comp); color: #FFFFFF; }
+  .flt-btn.is-on[data-flt="lose"] { background: var(--m-lose); border-color: var(--m-lose); color: #FFFFFF; }
+  .flt-btn.is-on[data-flt="win"] { background: var(--m-win); border-color: var(--m-win); color: #FFFFFF; }
+
+  .rec-summary {
+    padding: 7px 14px;
+    background: var(--m-surface);
+    border: 1px solid var(--m-line);
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-summary .t-lose { color: var(--m-lose); }
+  .rec-summary .t-win { color: var(--m-win); }
+
+  .tbl-card {
+    height: 444px;
+    overflow: hidden;
+    background: var(--m-surface);
+    border: 1px solid var(--m-line);
+    border-radius: 6px;
+  }
+  .win-table { width: 100%; table-layout: fixed; }
+  .win-table thead th {
+    height: 44px;
+    padding: 0 10px;
+    background: var(--m-bg2);
+    border-bottom: 1.5px solid var(--m-line-strong);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--m-ink);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .win-table tbody tr {
+    height: 49px;
+    border-bottom: 1px solid var(--m-line);
+    cursor: pointer;
+    transition: background-color 140ms ease;
+  }
+  .win-table tbody tr:hover { background: #F0F3EB; }
+  .win-table tbody tr.is-sel { background: #E7F0F5; }
+  .win-table tbody tr.is-sel.is-lose-row { background: var(--m-zone-lose); }
+  .win-table tbody tr.is-sel.is-win-row { background: var(--m-zone-win); }
+  .win-table td {
+    padding: 0 10px;
+    font-size: 18px;
+    color: var(--m-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .win-table td.td-name { font-weight: 700; }
+  .win-table td.td-num { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .win-table td.td-rk-lose { color: var(--m-lose); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .win-table td.td-rk-win { color: var(--m-win); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .win-table td.td-gap-lose { color: var(--m-lose); font-variant-numeric: tabular-nums; }
+  .win-table td.td-gap-win { color: var(--m-win); font-variant-numeric: tabular-nums; }
+  .win-table td.td-muted { color: var(--m-ink2); }
+
+  .row-detail {
+    height: 62px;
+    padding: 8px 16px;
+    background: var(--m-surface);
+    border: 1.5px solid var(--m-line-strong);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .rd-text { font-size: 18px; font-weight: 500; color: var(--m-ink); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-text strong { font-weight: 700; color: var(--m-comp); }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="sheet-head">
+    <div class="head-left">
+      <p class="map-meta">SHEET 05/06 · 종합 승패표 — 지는 기준 넷을 먼저 보고 이기는 기준 넷과 가릅니다</p>
+      <h1 class="sheet-title">여덟 기준 중 네 곳은 지고 네 곳은 이깁니다</h1>
+    </div>
+    <div class="sheet-badge"><span id="compass"></span><span class="pg-num">05 / 06</span></div>
+  </header>
+
+  <main class="sheet-main">
+    <div class="s5-layout">
+      <div class="flt-bar">
+        <div class="flt-group" id="flt-group">
+          <button type="button" class="flt-btn is-on" data-flt="all">전체 8개</button>
+          <button type="button" class="flt-btn" data-flt="lose">지는 기준 4개</button>
+          <button type="button" class="flt-btn" data-flt="win">이기는 기준 4개</button>
+        </div>
+        <div class="rec-summary">전적: <span class="t-lose">열세 4개(꼴찌 2)</span> · <span class="t-win">우세 4개(1위 2)</span></div>
+      </div>
+
+      <div class="tbl-card">
+        <table class="win-table" id="win-table">
+          <colgroup>
+            <col style="width:168px">
+            <col style="width:124px">
+            <col style="width:90px">
+            <col style="width:202px">
+            <col style="width:152px">
+            <col style="width:122px">
+            <col style="width:164px">
+            <col style="width:184px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>기준</th>
+              <th>카운터</th>
+              <th>순위</th>
+              <th>1위 회사 · 값</th>
+              <th>격차</th>
+              <th>판정</th>
+              <th>주 고객</th>
+              <th>한 줄 원인</th>
+            </tr>
+          </thead>
+          <tbody id="win-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="row-detail" id="row-detail">
+        <p class="rd-text" id="rd-text"></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="sheet-foot">
+    <span class="map-meta">기준: 2026년 11월 내부 실측 · 이탈 카페 42곳 인터뷰 (지어낸 예시)</span>
+    <span class="map-meta">표를 누르면 해당 기준의 일곱 회사 실측 순서가 아래에 표시됩니다</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+document.getElementById("compass").innerHTML = D06.compassSvg();
+
+var ORDER = ["support", "multi", "delivery", "tax", "fee", "offline", "speed", "setup"];
+
+var ROWS = ORDER.map(function (cid) {
+  var c = D06.DATA.critById[cid];
+  var sorted = D06.DATA.companies.slice().sort(function (a, b) {
+    return c.dir === "asc" ? b.vals[cid] - a.vals[cid] : a.vals[cid] - b.vals[cid];
+  });
+  var rk = D06.rankInCrit("counter", cid);
+  var win = rk <= 2;
+  var top = sorted[0];
+  var runner = sorted[1];
+  var ourV = D06.DATA.coById.counter.vals[cid];
+  var gapText = "";
+  if (rk === 1) {
+    var d1 = c.dir === "desc" ? (ourV - runner.vals[cid]) : (ourV - runner.vals[cid]);
+    gapText = "2위 대비 " + (d1 > 0 ? "+" : "") + (cid === "fee" ? d1.toFixed(1) : d1) + c.unit;
+  } else {
+    var diff = ourV - top.vals[cid];
+    if (cid === "support") { gapText = "+" + diff + "분 느림"; }
+    else if (cid === "fee") { gapText = "+" + diff.toFixed(1) + "만원"; }
+    else if (cid === "offline") { gapText = diff + "시간"; }
+    else { gapText = diff + "개 부족"; }
+  }
+  var judge = rk === 7 ? "열세(꼴찌)" : (rk === 1 ? "우세(1위)" : (win ? "우세" : "열세"));
+  return {
+    id: cid, crit: c, rk: rk, win: win,
+    ourText: D06.fmtVal(cid, ourV) + (c.unit === "개" ? "/10" : ""),
+    topText: top.name + " " + D06.fmtVal(cid, top.vals[cid]),
+    gapText: gapText,
+    judge: judge,
+    sorted: sorted
+  };
+});
+
+var S = { flt: "all", row: "support" };
+
+function visibleRows() {
+  return ROWS.filter(function (r) {
+    if (S.flt === "lose") { return !r.win; }
+    if (S.flt === "win") { return r.win; }
+    return true;
+  });
+}
+
+function render() {
+  var btns = document.querySelectorAll(".flt-btn");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("is-on", btns[i].getAttribute("data-flt") === S.flt);
+  }
+  var list = visibleRows();
+  var found = list.some(function (r) { return r.id === S.row; });
+  if (!found && list.length > 0) { S.row = list[0].id; }
+
+  var tbody = document.getElementById("win-tbody");
+  tbody.innerHTML = list.map(function (r) {
+    var sel = r.id === S.row;
+    var trCls = (r.win ? "is-win-row" : "is-lose-row") + (sel ? " is-sel" : "");
+    var bCls = r.win ? "badge badge-win" : "badge badge-lose";
+    return '<tr class="' + trCls + '" data-crit="' + r.id + '">' +
+      '<td class="td-name">' + r.crit.short + '</td>' +
+      '<td class="td-num">' + r.ourText + '</td>' +
+      '<td class="' + (r.win ? 'td-rk-win' : 'td-rk-lose') + '">' + r.rk + '위/7</td>' +
+      '<td>' + r.topText + '</td>' +
+      '<td class="' + (r.win ? 'td-gap-win' : 'td-gap-lose') + '">' + r.gapText + '</td>' +
+      '<td><span class="' + bCls + '">' + r.judge + '</span></td>' +
+      '<td>' + r.crit.owner + '</td>' +
+      '<td class="td-muted">' + r.crit.note + '</td>' +
+    '</tr>';
+  }).join("");
+
+  var cur = ROWS.filter(function (r) { return r.id === S.row; })[0] || ROWS[0];
+  var seq = cur.sorted.map(function (co) {
+    return co.name.replace("포스", "").replace("페이", "").replace("오더", "").replace("티켓", "").replace("장부", "").replace("탭", "") + " " + D06.fmtVal(cur.id, co.vals[cur.id]);
+  }).join(" → ");
+  document.getElementById("rd-text").innerHTML =
+    "<strong>" + cur.crit.short + " 7사 순서:</strong> " + seq;
+}
+
+document.getElementById("flt-group").addEventListener("click", function (e) {
+  var b = e.target.closest(".flt-btn[data-flt]");
+  if (!b) { return; }
+  S.flt = b.getAttribute("data-flt");
+  render();
+});
+
+document.getElementById("win-tbody").addEventListener("click", function (e) {
+  var tr = e.target.closest("tr[data-crit]");
+  if (!tr) { return; }
+  S.row = tr.getAttribute("data-crit");
+  render();
+});
+
+D06.probe = function () {
+  return "flt=" + S.flt + ";rows=" + visibleRows().length + ";row=" + S.row;
+};
+D06.zero = function () {
+  S.flt = "all"; S.row = "support"; render();
+};
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

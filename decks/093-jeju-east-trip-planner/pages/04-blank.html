@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>늦게 오고, 술 안 마시고, 운전하면 1인 경비가 달라진다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .s4-cards {
+    height: 78px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .s4-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .s4-card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .s4-card-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .s4-card-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent-ink);
+  }
+  .s4-card-sub {
+    font-size: 18px;
+    color: var(--ink2);
+  }
+
+  .s4-board {
+    height: 404px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .s4-thead {
+    height: 44px;
+    padding: 0 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 140px 170px 154px 154px 352px 210px;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink2);
+  }
+  .s4-thead .col-r { text-align: right; }
+  .s4-rows {
+    flex: 1;
+    padding: 6px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .mrow {
+    height: 64px;
+    display: grid;
+    grid-template-columns: 140px 170px 154px 154px 352px 210px;
+    align-items: center;
+    border-bottom: 1px solid var(--surface2);
+  }
+  .mrow:last-child {
+    border-bottom: none;
+  }
+  .mname {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .opt {
+    width: 142px;
+    height: 42px;
+    padding: 0 10px;
+    font-size: 18px;
+    font-weight: 500;
+    background: var(--bg);
+    color: var(--ink2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .opt[aria-pressed="true"] {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .mbreak {
+    font-size: 18px;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  .mcost {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1px;
+  }
+  .mcost-val {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .mdelta {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink2);
+  }
+  .mdelta.is-down { color: var(--accent-ink); }
+  .mdelta.is-up { color: var(--over-ink); }
+
+  .s4-foot {
+    height: 86px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .s4-foot-left {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .s4-grand {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .s4-gap {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  .s4-bars {
+    width: 480px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    align-items: end;
+  }
+  .bcol {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .btrack {
+    width: 100%;
+    height: 12px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .btrack i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    transition: transform 240ms cubic-bezier(.2, .7, .2, 1);
+  }
+  .blbl {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-frame"></div>
+
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="sheet-code">SHEET 04/06 · JEJU EAST · 1인 공동 경비 정산 (항공권 별도)</div>
+      <h1>늦게 오고, 술 안 마시고, 운전하면 1인 경비가 달라진다</h1>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" id="btn-even" class="btn-soft">전원 똑같이</button>
+      <button type="button" id="btn-real" class="btn-accent">우리 현실대로</button>
+    </div>
+  </header>
+
+  <main class="stage s4-stage">
+    <section class="s4-cards">
+      <div class="s4-card">
+        <div class="s4-card-top"><span id="lbl-stay" class="s4-card-lbl">숙소 (3박)</span><span id="sum-stay" class="s4-card-val num">720,000원</span></div>
+        <div class="s4-card-sub">1박 24만 · 자는 사람끼리</div>
+      </div>
+      <div class="s4-card">
+        <div class="s4-card-top"><span class="s4-card-lbl">렌터카·주유</span><span id="sum-car" class="s4-card-val num">300,000원</span></div>
+        <div class="s4-card-sub">운전자 0원 · 나머지 분담</div>
+      </div>
+      <div class="s4-card">
+        <div class="s4-card-top"><span class="s4-card-lbl">공동 식비</span><span id="sum-food" class="s4-card-val num">1,200,000원</span></div>
+        <div class="s4-card-sub">1일 6만 · 오는 날만 셈</div>
+      </div>
+      <div class="s4-card">
+        <div class="s4-card-top"><span class="s4-card-lbl">술·야식</span><span id="sum-drink" class="s4-card-val num">120,000원</span></div>
+        <div class="s4-card-sub">마시는 사람끼리만</div>
+      </div>
+    </section>
+
+    <section class="s4-board">
+      <div class="s4-thead">
+        <span>친구</span>
+        <span>하루 늦게</span>
+        <span>술 안 마심</span>
+        <span>운전 담당</span>
+        <span>숙소·차·식·술 내역 (만원)</span>
+        <span class="col-r">1인 경비</span>
+      </div>
+      <div id="member-rows" class="s4-rows"></div>
+    </section>
+
+    <section class="s4-foot">
+      <div class="s4-foot-left">
+        <div class="s4-grand">다섯 합계 <span id="grand-total" class="num">2,340,000원</span> (항공권 별도)</div>
+        <div id="cost-gap" class="s4-gap num">전원 똑같이 468,000원씩</div>
+      </div>
+      <div id="cost-bars" class="s4-bars"></div>
+    </section>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var keptCond = PH.kept("cond", null);
+var initCond = keptCond ? J93.sanitizeCond(keptCond) : J93.clone(J93.DATA.defaultCond);
+if (keptCond) { J93.shSet("cond", initCond); }
+
+var S = { cond: initCond };
+
+function saveCond() {
+  PH.keep("cond", S.cond);
+  J93.shSet("cond", S.cond);
+}
+
+function buildBars() {
+  var barsHtml = "";
+  J93.DATA.members.forEach(function (m) {
+    barsHtml += '<div class="bcol" data-m="' + m.id + '">'
+      + '<div class="blbl"><span>' + m.short + '</span><span class="bnum num">47만</span></div>'
+      + '<div class="btrack"><i style="background:' + m.dot + ';transform:scaleX(0.78)"></i></div>'
+      + '</div>';
+  });
+  document.getElementById("cost-bars").innerHTML = barsHtml;
+}
+
+function render() {
+  var res = J93.calcCosts(S.cond);
+  document.getElementById("lbl-stay").textContent = res.stayTotal < 720000 ? "숙소 (2박)" : "숙소 (3박)";
+  document.getElementById("sum-stay").textContent = J93.fmtWon(res.stayTotal);
+  document.getElementById("sum-car").textContent = J93.fmtWon(res.carTotal);
+  document.getElementById("sum-food").textContent = J93.fmtWon(res.foodTotal);
+  document.getElementById("sum-drink").textContent = J93.fmtWon(res.drinkTotal);
+  document.getElementById("grand-total").textContent = J93.fmtWon(res.totalAll);
+
+  var rowsEl = document.getElementById("member-rows");
+  var html = "";
+  res.rows.forEach(function (r) {
+    var m = r.member;
+    var dTxt = "기준과 같음";
+    var dCls = "";
+    if (r.delta < 0) { dTxt = "-" + J93.fmtWon(Math.abs(r.delta)); dCls = " is-down"; }
+    else if (r.delta > 0) { dTxt = "+" + J93.fmtWon(r.delta); dCls = " is-up"; }
+
+    var brk = "숙 " + J93.fmtMan(r.stay) + " · 차 " + J93.fmtMan(r.car) + " · 식 " + J93.fmtMan(r.food) + " · 술 " + J93.fmtMan(r.drink);
+
+    html += '<div class="mrow" data-m="' + m.id + '">'
+      + '<div class="mname"><span class="dot d-' + m.id + '"></span>' + m.name + '</div>'
+      + '<div><button type="button" class="opt" data-m="' + m.id + '" data-k="late" aria-pressed="' + r.late + '">' + (r.late ? "토 합류" : "4일 다 옴") + '</button></div>'
+      + '<div><button type="button" class="opt" data-m="' + m.id + '" data-k="sober" aria-pressed="' + r.sober + '">' + (r.sober ? "안 마심" : "같이 마심") + '</button></div>'
+      + '<div><button type="button" class="opt" data-m="' + m.id + '" data-k="drive" aria-pressed="' + r.drive + '">' + (r.drive ? "운전함" : "같이 탐") + '</button></div>'
+      + '<div class="mbreak num">' + brk + '</div>'
+      + '<div class="mcost"><span class="mcost-val num">' + J93.fmtWon(r.total) + '</span><span class="mdelta num' + dCls + '">' + dTxt + '</span></div>'
+      + '</div>';
+
+    var ratio = Math.min(1, r.total / 600000);
+    var col = document.querySelector('#cost-bars .bcol[data-m="' + m.id + '"]');
+    if (col) {
+      col.querySelector(".bnum").textContent = Math.round(r.total / 10000) + "만";
+      col.querySelector(".btrack i").style.transform = "scaleX(" + ratio.toFixed(3) + ")";
+    }
+  });
+  rowsEl.innerHTML = html;
+
+  var gapEl = document.getElementById("cost-gap");
+  if (res.notes.length >= 2) {
+    var shortNotes = [];
+    if (res.stayTotal < 720000) { shortNotes.push("2박 3일"); }
+    if (res.drinkTotal === 0) { shortNotes.push("술값 0원"); }
+    if (res.notes.some(function (n) { return n.indexOf("렌터카") >= 0; })) { shortNotes.push("렌터카 6만원 균등"); }
+    var headM = res.diff === 0 ? ("전원 " + J93.fmtWon(res.minCost)) : ("최고−최저 " + J93.fmtWon(res.diff));
+    gapEl.textContent = headM + " · " + shortNotes.join(" · ");
+  } else if (res.notes.length === 1) {
+    var head1 = res.diff === 0 ? ("전원 똑같이 " + J93.fmtWon(res.minCost) + "씩") : ("최고−최저 " + J93.fmtWon(res.diff));
+    gapEl.textContent = head1 + " · " + res.notes[0];
+  } else if (res.diff === 0) {
+    gapEl.textContent = "전원 똑같이 " + J93.fmtWon(res.minCost) + "씩";
+  } else {
+    gapEl.textContent = "최고 " + J93.fmtWon(res.maxCost) + " − 최저 " + J93.fmtWon(res.minCost) + " = " + J93.fmtWon(res.diff) + " 차이";
+  }
+}
+
+document.getElementById("member-rows").addEventListener("click", function (e) {
+  var b = e.target.closest(".opt[data-m][data-k]");
+  if (!b) { return; }
+  var m = b.getAttribute("data-m");
+  var k = b.getAttribute("data-k");
+  S.cond[m][k] = !S.cond[m][k];
+  saveCond();
+  render();
+});
+
+document.getElementById("btn-even").addEventListener("click", function () {
+  S.cond = J93.clone(J93.DATA.defaultCond);
+  saveCond();
+  render();
+});
+
+document.getElementById("btn-real").addEventListener("click", function () {
+  S.cond = J93.clone(J93.DATA.realCond);
+  saveCond();
+  render();
+});
+
+PH.onShow(render);
+
+J93.probe = function () {
+  var res = J93.calcCosts(S.cond);
+  var list = res.rows.map(function (r) { return r.total; }).join(",");
+  return "costs=" + list + ";total=" + res.totalAll + ";diff=" + res.diff;
+};
+J93.zero = function () {
+  S.cond = J93.clone(J93.DATA.defaultCond);
+  PH.keep("cond", null);
+  J93.shDel("cond");
+  render();
+};
+
+buildBars();
+render();
+</script>
+</body>
+</html>

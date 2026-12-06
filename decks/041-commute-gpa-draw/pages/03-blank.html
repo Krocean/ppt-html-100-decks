@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>학점이 그대로라면, 통학이 바꾼 것은 무엇일까요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-sub {
+    margin-top: 8px;
+    font-size: 18px;
+    color: var(--np-ink2);
+  }
+  .s3-main {
+    margin-top: 12px;
+    height: 540px;
+    display: flex;
+    gap: 20px;
+  }
+  .var-grid {
+    width: 516px;
+    height: 540px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .var-card {
+    background: var(--np-surface);
+    border: 1px solid var(--np-rule);
+    border-top: 3px solid var(--np-rule);
+    padding: 12px 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .var-card.is-steep {
+    border-top-color: var(--np-actual);
+  }
+  .var-card.is-on {
+    border: 2px solid var(--np-ink);
+    border-top: 4px solid var(--np-ink);
+    background: var(--np-bg);
+  }
+  .var-card.is-steep.is-on {
+    border-color: var(--np-actual);
+    border-top-color: var(--np-actual);
+    background: var(--np-actual-soft);
+  }
+  .vc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .vc-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--np-ink);
+  }
+  .vc-diff {
+    font-family: var(--np-serif);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--np-ink);
+  }
+  .var-card.is-steep .vc-diff {
+    color: var(--np-actual);
+  }
+  .vc-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: var(--np-radius);
+    align-self: flex-start;
+  }
+  .vc-tag.t-flat { background: var(--np-bg2); color: var(--np-ink2); }
+  .vc-tag.t-mild { background: var(--np-pred-soft); color: var(--np-pred-ink); }
+  .vc-tag.t-steep { background: var(--np-actual-soft); color: var(--np-actual-ink); }
+  .var-card.is-steep.is-on .vc-tag.t-steep {
+    background: var(--np-actual);
+    color: #FFFFFF;
+  }
+  .detail-box {
+    width: 696px;
+    height: 540px;
+    background: var(--np-surface);
+    border: 1px solid var(--np-rule);
+    border-top: 3px solid var(--np-rule-heavy);
+    display: flex;
+    flex-direction: column;
+  }
+  .detail-head {
+    height: 56px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--np-rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .detail-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  #v-title {
+    font-family: var(--np-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--np-ink);
+  }
+  #v-corr {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--np-ink2);
+  }
+  #btn-compare {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--np-ink);
+    color: #FFFFFF;
+    border-color: var(--np-ink);
+  }
+  #btn-compare.is-on {
+    background: var(--np-pred);
+    border-color: var(--np-pred);
+  }
+  .svg-stage {
+    height: 318px;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #v-svg {
+    display: block;
+  }
+  .val-lbl {
+    font-family: var(--np-sans);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    stroke: #FFFFFF;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .axis-x-lbl {
+    font-family: var(--np-sans);
+    font-size: 18px;
+    font-weight: 700;
+    fill: var(--np-ink);
+  }
+  .cmp-zero-lbl {
+    font-family: var(--np-sans);
+    font-size: 18px;
+    font-weight: 400;
+    fill: var(--np-ink2);
+  }
+  .detail-foot {
+    flex: 1 1 auto;
+    border-top: 1px solid var(--np-rule);
+    background: var(--np-bg);
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .stat-chips {
+    display: flex;
+    gap: 24px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--np-ink);
+  }
+  .stat-chips span b {
+    color: var(--np-actual);
+  }
+  #v-note {
+    font-size: 18px;
+    line-height: 1.48;
+    color: var(--np-ink);
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead">
+    <span class="d41-micro masthead-brand">한빛대 사회조사방법론 3조 특보</span>
+    <span class="d41-micro masthead-section">기획 조사 · 통학과 대학생활</span>
+    <span class="d41-micro masthead-issue">2026. 12. 04. · 제3면 / 6면</span>
+  </header>
+
+  <div class="slide-head">
+    <h1 class="slide-h1">학점이 그대로라면, 통학이 바꾼 것은 무엇일까요</h1>
+  </div>
+
+  <p class="s3-sub">같은 212명에게 물은 여섯 가지 항목을 하나씩 통학 시간에 대어 보았습니다. 카드를 눌러 기울기를 비교해 보세요.</p>
+
+  <main class="s3-main">
+    <div id="var-grid" class="var-grid"></div>
+
+    <section class="detail-box">
+      <div class="detail-head">
+        <div class="detail-title-wrap">
+          <h2 id="v-title">직전 학기 평균 학점 (4.5 만점)</h2>
+          <span id="v-corr" class="tnum">r = −0.08</span>
+        </div>
+        <button type="button" id="btn-compare">6개 변화율 비교</button>
+      </div>
+
+      <div class="svg-stage">
+        <svg id="v-svg" width="656" height="302" viewBox="0 0 656 302"></svg>
+      </div>
+
+      <div class="detail-foot">
+        <div id="v-chips" class="stat-chips tnum"></div>
+        <p id="v-note"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function getVar(id) {
+  var list = D41.DATA.vars;
+  var i;
+  for (i = 0; i < list.length; i++) {
+    if (list[i].id === id) { return list[i]; }
+  }
+  return list[0];
+}
+
+var S = {
+  v: getVar(PH.kept("s3_var", "gpa")).id,
+  mode: "single"
+};
+
+function buildCards() {
+  var grid = document.getElementById("var-grid");
+  grid.innerHTML = "";
+  D41.DATA.vars.forEach(function (item) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "var-card" + (item.tier === "steep" ? " is-steep" : "");
+    b.setAttribute("data-var", item.id);
+
+    var top = document.createElement("div");
+    top.className = "vc-top";
+    var nm = document.createElement("span");
+    nm.className = "vc-name";
+    nm.textContent = item.name;
+    top.appendChild(nm);
+
+    var sp = D41.svgEl("svg", { width: 72, height: 22, viewBox: "0 0 72 22" }, top);
+    var pts = item.vals.map(function (val, idx) {
+      var x = 4 + idx * 21;
+      var y = 19 - ((val - item.yMin) / (item.yMax - item.yMin)) * 16;
+      return x + "," + y.toFixed(1);
+    }).join(" ");
+    D41.svgEl("polyline", {
+      points: pts,
+      fill: "none",
+      stroke: item.tier === "steep" ? "#B91C1C" : (item.tier === "mild" ? "#1D4ED8" : "#4A4F57"),
+      "stroke-width": "2.5",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }, sp);
+
+    var diff = document.createElement("div");
+    diff.className = "vc-diff tnum";
+    diff.textContent = D41.fmtSigned(item.diff, item.digits) + item.unit;
+
+    var tag = document.createElement("span");
+    tag.className = "vc-tag tnum t-" + item.tier;
+    tag.textContent = D41.fmtSigned(item.pct, 1) + "% · " + item.tierLabel;
+
+    b.appendChild(top);
+    b.appendChild(diff);
+    b.appendChild(tag);
+    grid.appendChild(b);
+  });
+}
+
+function drawSingle(item, animate) {
+  var svg = document.getElementById("v-svg");
+  svg.innerHTML = "";
+  var L = 66, R = 626, T = 36, B = 256, H = B - T;
+  var xs = [122, 272, 422, 572];
+  var i, y, t, pts = [];
+
+  for (i = 0; i < item.ticks.length; i++) {
+    var tv = item.ticks[i];
+    y = B - ((tv - item.yMin) / (item.yMax - item.yMin)) * H;
+    D41.svgEl("line", {
+      x1: L, y1: y, x2: R, y2: y,
+      stroke: i === 0 ? "#121417" : "#E2DDD3",
+      "stroke-width": i === 0 ? "1.5" : "1",
+      "stroke-dasharray": i === 0 ? "" : "4 4"
+    }, svg);
+    t = D41.svgEl("text", {
+      "class": "d41-micro tnum",
+      x: L - 10, y: y,
+      "text-anchor": "end",
+      "dominant-baseline": "central",
+      fill: "#4A4F57"
+    }, svg);
+    t.textContent = item.id === "peers" ? String(tv) : tv.toFixed(1);
+  }
+
+  var strokeColor = item.tier === "steep" ? "#B91C1C" : (item.tier === "mild" ? "#1D4ED8" : "#121417");
+  for (i = 0; i < 4; i++) {
+    y = B - ((item.vals[i] - item.yMin) / (item.yMax - item.yMin)) * H;
+    pts.push(xs[i] + "," + y.toFixed(1));
+    D41.svgEl("text", {
+      "class": "axis-x-lbl",
+      x: xs[i], y: 288,
+      "text-anchor": "middle"
+    }, svg).textContent = D41.DATA.bins[i].label;
+  }
+
+  var poly = D41.svgEl("polyline", {
+    "class": "svg-line-draw is-fast" + (animate && !PH.still() ? " is-hidden" : ""),
+    pathLength: "1",
+    points: pts.join(" "),
+    fill: "none",
+    stroke: strokeColor,
+    "stroke-width": "4",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+  }, svg);
+
+  for (i = 0; i < 4; i++) {
+    y = B - ((item.vals[i] - item.yMin) / (item.yMax - item.yMin)) * H;
+    D41.svgEl("circle", {
+      cx: xs[i], cy: y.toFixed(1), r: 7,
+      fill: strokeColor, stroke: "#FFFFFF", "stroke-width": "2.5"
+    }, svg);
+    var ly = y - 22 < 18 ? y + 24 : y - 22;
+    D41.svgEl("text", {
+      "class": "val-lbl",
+      x: xs[i], y: ly.toFixed(1),
+      "text-anchor": "middle",
+      "dominant-baseline": "central",
+      fill: strokeColor
+    }, svg).textContent = item.vals[i].toFixed(item.digits) + item.unit;
+  }
+
+  if (animate && !PH.still()) {
+    void poly.getBoundingClientRect();
+    D41.setSvgClass(poly, "svg-line-draw is-fast");
+  }
+}
+
+function drawCompare() {
+  var svg = document.getElementById("v-svg");
+  svg.innerHTML = "";
+  var zeroX = 392;
+  var scale = 1.95; /* 1% = 1.95px; -77.8% = -151.7px -> x=240.3; +72.2% = +140.8px -> x=532.8 */
+
+  D41.svgEl("line", { x1: zeroX, y1: 16, x2: zeroX, y2: 274, stroke: "#121417", "stroke-width": "2" }, svg);
+  D41.svgEl("text", {
+    "class": "cmp-zero-lbl tnum", x: zeroX, y: 294, "text-anchor": "middle"
+  }, svg).textContent = "0% (30분 기준)";
+
+  D41.DATA.compareOrder.forEach(function (id, idx) {
+    var item = getVar(id);
+    var cy = 34 + idx * 44;
+    var w = Math.abs(item.pct) * scale;
+    var bx = item.pct >= 0 ? zeroX : zeroX - w;
+    var fill = item.tier === "steep" ? "#B91C1C" : (item.tier === "mild" ? "#1D4ED8" : "#636973");
+
+    D41.svgEl("text", {
+      "class": "axis-x-lbl",
+      x: 146, y: cy,
+      "text-anchor": "end",
+      "dominant-baseline": "central"
+    }, svg).textContent = item.name;
+
+    D41.svgEl("rect", {
+      "class": "cmp-bar",
+      x: bx.toFixed(1),
+      y: (cy - 13).toFixed(1),
+      width: Math.max(4, w).toFixed(1),
+      height: 26,
+      rx: 2,
+      fill: fill
+    }, svg);
+
+    var lx = item.pct >= 0 ? zeroX + w + 8 : zeroX - w - 8;
+    var anc = item.pct >= 0 ? "start" : "end";
+    D41.svgEl("text", {
+      "class": "val-lbl",
+      x: lx.toFixed(1),
+      y: cy,
+      "text-anchor": anc,
+      "dominant-baseline": "central",
+      fill: fill
+    }, svg).textContent = D41.fmtSigned(item.pct, 1) + "%";
+  });
+}
+
+function render(animate) {
+  var item = getVar(S.v);
+  var cards = document.querySelectorAll(".var-card");
+  var i;
+  for (i = 0; i < cards.length; i++) {
+    cards[i].classList.toggle("is-on", S.mode === "single" && cards[i].getAttribute("data-var") === S.v);
+  }
+  var btnCmp = document.getElementById("btn-compare");
+  btnCmp.classList.toggle("is-on", S.mode === "compare");
+  btnCmp.textContent = S.mode === "compare" ? "개별 추이 보기" : "6개 변화율 비교";
+
+  var titleEl = document.getElementById("v-title");
+  var corrEl = document.getElementById("v-corr");
+  var chipsEl = document.getElementById("v-chips");
+  var noteEl = document.getElementById("v-note");
+
+  if (S.mode === "compare") {
+    titleEl.textContent = "30분 대비 120분 통학 변화율 (%)";
+    corrEl.textContent = "6개 변수 비교";
+    drawCompare();
+    chipsEl.innerHTML = "<span>학점 −2.4%</span><span>체류 <b>−77.8%</b></span><span>동기 <b>−69.6%</b></span>";
+    noteEl.textContent = "0% 선 부근에 몰린 학점(−2.4%)·공부(−8.3%)·수면(−10.4%)과 달리, 교내 체류(−77.8%)와 동기 수(−69.6%)만 왼쪽 끝으로 크게 떨어집니다.";
+  } else {
+    titleEl.textContent = item.fullName;
+    corrEl.textContent = "r = " + D41.fmtSigned(item.r, 2);
+    drawSingle(item, animate);
+    chipsEl.innerHTML =
+      "<span>30분 평균 " + item.vals[0].toFixed(item.digits) + item.unit + "</span>" +
+      "<span>120분 평균 <b>" + item.vals[3].toFixed(item.digits) + item.unit + "</b></span>" +
+      "<span>전체 212명 평균 " + item.avg.toFixed(item.digits) + item.unit + "</span>";
+    noteEl.textContent = item.note;
+  }
+}
+
+document.getElementById("var-grid").addEventListener("click", function (e) {
+  var b = e.target.closest(".var-card");
+  if (!b) { return; }
+  S.v = b.getAttribute("data-var");
+  S.mode = "single";
+  PH.keep("s3_var", S.v);
+  render(true);
+});
+
+document.getElementById("btn-compare").addEventListener("click", function () {
+  S.mode = S.mode === "compare" ? "single" : "compare";
+  render(false);
+});
+
+PH.onShow(function () { render(S.mode === "single"); });
+
+D41.probe = function () {
+  var item = getVar(S.v);
+  return "v=" + S.v + ";mode=" + S.mode + ";diff=" + D41.fmtAsciiSigned(item.diff, item.digits);
+};
+
+D41.zero = function () {
+  S.v = "gpa";
+  S.mode = "single";
+  PH.keep("s3_var", null);
+  render(false);
+};
+
+D41.checkAllVars = function () {
+  var snap = JSON.stringify(S);
+  var ok = true;
+  D41.DATA.vars.forEach(function (item) {
+    S.v = item.id;
+    S.mode = "single";
+    render(false);
+    if (!D41.checkOverflow() || D41.checkSmallText() > 0 || D41.checkLabelOverlap("v-svg") > 0) { ok = false; }
+  });
+  S.mode = "compare";
+  render(false);
+  if (!D41.checkOverflow() || D41.checkSmallText() > 0 || D41.checkLabelOverlap("v-svg") > 0) { ok = false; }
+  S = JSON.parse(snap);
+  render(false);
+  return ok ? "ok" : "fail";
+};
+
+buildCards();
+render(false);
+</script>
+</body>
+</html>

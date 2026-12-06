@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>손으로 짜는 사흘</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #more { min-width: 144px; text-align: center; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div id="bar">
+    <div id="barFill"></div>
+    <span class="bar-tick t1"></span>
+    <span class="bar-tick t2"></span>
+  </div>
+
+  <h1 class="title" data-fit>이 병동 수간호사는 달마다 사흘을 근무표에 씁니다</h1>
+
+  <button type="button" id="clock" data-fit>
+    <span id="clockL">누르면 시작</span>
+    <span id="clockT">3:00</span>
+  </button>
+
+  <p id="sub" class="sub" data-fit>가 병동 도입 전 기록(2027년 6월): 한 달 표에 사흘, 21시간</p>
+
+  <div id="aside" data-fit>
+    <div id="asideDef" class="aside-slot aside-def on">빨간 글씨는 손으로 고친 칸입니다</div>
+    <div id="asideNote" class="aside-slot">
+      <span id="noteT"></span>
+      <button type="button" id="hold">넘기지 않기</button>
+    </div>
+    <div id="asideAgain" class="aside-slot aside-again">한 번 더 누르면 3:00으로 되돌립니다</div>
+  </div>
+
+  <div id="board" data-fit></div>
+
+  <div class="bar-l" data-fit>
+    <div class="stat">
+      <span class="stat-l">고친 칸</span>
+      <span id="fixed" class="stat-n">0</span>
+    </div>
+  </div>
+
+  <div class="bar-m" data-fit>
+    <div id="cap1" class="msg1"></div>
+    <div id="cap2" class="msg2"></div>
+  </div>
+
+  <div class="bar-r" data-fit>
+    <button type="button" class="btn" id="again" disabled>초안부터 다시</button>
+    <button type="button" class="btn primary" id="more">하루째 보기</button>
+  </div>
+
+  <div class="foot" data-fit>
+    <span>가 병동의 11월 표를 손으로 짜던 차례대로 다시 그렸습니다 · 이 덱의 회사와 인물, 숫자는 지어낸 예시입니다</span>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var STEPS = [
+  {
+    fixed: 0,
+    cap1: '초안입니다. 아직 아무도 손대지 않았습니다',
+    cap2: '수간호사는 여기서부터 사흘을 씁니다',
+    more: '하루째 보기'
+  },
+  {
+    fixed: 14,
+    cap1: '하루째 · 희망 휴무를 받아 넣습니다',
+    cap2: '빨간 글씨 14칸을 고쳤습니다',
+    more: '이틀째 보기'
+  },
+  {
+    fixed: 24,
+    cap1: '이틀째 · 규칙에 걸린 곳을 찾아 고칩니다',
+    cap2: '10칸을 더 고쳐 24칸입니다',
+    more: '사흘째 보기'
+  },
+  {
+    fixed: 32,
+    cap1: '사흘째 · 그사이 요청이 또 들어왔습니다',
+    cap2: '8칸을 더 고쳐 32칸입니다. 이 표가 다음 장의 처음 표입니다',
+    more: '번표에 넣기'
+  }
+];
+
+var S = { step: 0 };
+
+var DRAFT0 = B4.draftGrid(0);
+var BASE = B4.baseGrid();
+var MARK_INFO = {};
+(function indexMarks() {
+  var L, i, sw, day, d, a, b;
+  for (L = 1; L <= B4.DRAFT.length; L++) {
+    for (i = 0; i < B4.DRAFT[L - 1].length; i++) {
+      sw = B4.DRAFT[L - 1][i];
+      day = sw[0]; d = day - 1; a = sw[1]; b = sw[2];
+      MARK_INFO[B4.key(a, d)] = { layer: L, oldCh: DRAFT0[a][d], newCh: BASE[a][d], order: i };
+      MARK_INFO[B4.key(b, d)] = { layer: L, oldCh: DRAFT0[b][d], newCh: BASE[b][d], order: i };
+    }
+  }
+}());
+
+var boardEl = document.getElementById('board');
+var BD = B4.board(boardEl, { skin: 'paper', prefix: 'p' });
+var fixedEl = document.getElementById('fixed');
+var cap1El = document.getElementById('cap1');
+var cap2El = document.getElementById('cap2');
+var againBtn = document.getElementById('again');
+var moreBtn = document.getElementById('more');
+
+function buildMark(cell, info, n, day, animate) {
+  var tilt = (((n * 7 + day * 3) % 5) - 2) * 2;
+  var dly = (info.order * 40) + 'ms';
+  var oldWrap, chSpan, strike, newSpan;
+  cell.textContent = '';
+
+  if (info.oldCh === 'O' && info.newCh !== 'O') {
+    newSpan = document.createElement('span');
+    newSpan.className = 'm-new';
+    newSpan.style.setProperty('--tilt', tilt + 'deg');
+    if (animate) { newSpan.style.setProperty('--dly', dly); }
+    newSpan.textContent = info.newCh;
+    cell.appendChild(newSpan);
+  } else if (info.oldCh !== 'O' && info.newCh === 'O') {
+    oldWrap = document.createElement('span');
+    oldWrap.className = 'm-old';
+    chSpan = document.createElement('span');
+    chSpan.className = 'm-ch';
+    chSpan.textContent = info.oldCh;
+    strike = document.createElement('span');
+    strike.className = 'm-strike';
+    if (animate) { strike.style.setProperty('--dly', dly); }
+    oldWrap.appendChild(chSpan);
+    oldWrap.appendChild(strike);
+    cell.appendChild(oldWrap);
+  } else {
+    oldWrap = document.createElement('span');
+    oldWrap.className = 'm-old m-pair';
+    chSpan = document.createElement('span');
+    chSpan.className = 'm-ch';
+    chSpan.textContent = info.oldCh;
+    strike = document.createElement('span');
+    strike.className = 'm-strike m-s2';
+    if (animate) { strike.style.setProperty('--dly', dly); }
+    oldWrap.appendChild(chSpan);
+    oldWrap.appendChild(strike);
+
+    newSpan = document.createElement('span');
+    newSpan.className = 'm-new m-pair';
+    newSpan.style.setProperty('--tilt', tilt + 'deg');
+    if (animate) { newSpan.style.setProperty('--dly', dly); }
+    newSpan.textContent = info.newCh;
+
+    cell.appendChild(oldWrap);
+    cell.appendChild(newSpan);
+  }
+}
+
+function render(animLayer) {
+  var g = B4.draftGrid(S.step);
+  var info = STEPS[S.step];
+  var playAnim = animLayer > 0 && !PH.still();
+  var n, d, day, wk, sh, cell, mk, cls, offCnt, workCnt;
+
+  for (n = 0; n < 12; n++) {
+    offCnt = 0;
+    for (d = 0; d < 28; d++) {
+      day = d + 1;
+      sh = g[n][d];
+      if (sh === 'O') { offCnt++; }
+      wk = (d % 7) >= 5;
+      cell = BD.cells[n][d];
+      mk = MARK_INFO[B4.key(n, d)];
+
+      if (mk && mk.layer <= S.step) {
+        cls = 'pcell' + (wk ? ' wknd' : '') + ' mark';
+        if (mk.layer === S.step) { cls += ' recent'; }
+        if (playAnim && mk.layer === animLayer) { cls += ' anim'; }
+        cell.className = cls;
+        buildMark(cell, mk, n, day, playAnim && mk.layer === animLayer);
+      } else {
+        cell.className = 'pcell' + (wk ? ' wknd' : '');
+        cell.textContent = sh === 'O' ? '' : sh;
+      }
+    }
+    BD.offs[n].textContent = String(offCnt);
+  }
+
+  for (d = 0; d < 28; d++) {
+    workCnt = 0;
+    for (n = 0; n < 12; n++) {
+      if (g[n][d] !== 'O') { workCnt++; }
+    }
+    BD.foots[d].textContent = String(workCnt);
+  }
+
+  fixedEl.textContent = String(info.fixed);
+  cap1El.textContent = info.cap1;
+  cap2El.textContent = info.cap2;
+  moreBtn.textContent = info.more;
+  againBtn.disabled = S.step === 0;
+}
+
+B4.go = function (k) {
+  var n = Number(k);
+  if (!(n >= 0 && n <= 3 && n === Math.floor(n))) { n = 0; }
+  S.step = n;
+  render(0);
+};
+
+B4.probe = function () {
+  var info = STEPS[S.step];
+  return 'step=' + S.step + ';fixed=' + info.fixed + ';sig=' + B4.sig(B4.draftGrid(S.step));
+};
+
+B4.fitAll = function () {
+  var snap = B4.clock.snapshot();
+  var savedStep = S.step;
+  var bad = 0, first = '', k;
+
+  function check(tag) {
+    var f = B4.fit();
+    if (f !== 'ok') { bad++; if (!first) { first = tag + ':' + f; } return; }
+    var b = B4.checkBoardBounds('paper');
+    if (b !== 'ok') { bad++; if (!first) { first = tag + ':' + b; } }
+  }
+
+  for (k = 0; k <= 3; k++) {
+    B4.go(k);
+    B4.clock.restore(snap);
+    check('s' + k + '-def');
+    B4.clock.freeze(20.5);
+    check('s' + k + '-note');
+    B4.clock.set('again', true);
+    check('s' + k + '-again');
+  }
+
+  B4.go(savedStep);
+  B4.clock.restore(snap);
+  return bad === 0 ? 'bad=0' : ('bad=' + bad + ':' + first);
+};
+
+moreBtn.addEventListener('click', function () {
+  B4.clock.startIfIdle();
+  if (S.step < 3) {
+    S.step++;
+    render(S.step);
+  } else {
+    try { pptHtml.next(); } catch (e) { }
+  }
+});
+
+againBtn.addEventListener('click', function () {
+  if (S.step === 0) { return; }
+  S.step = 0;
+  render(0);
+});
+
+B4.clock.init(1);
+
+var startAttr = document.documentElement.getAttribute('data-start');
+if (startAttr !== null && startAttr !== '') {
+  B4.go(startAttr);
+} else {
+  render(0);
+}
+
+PH.onShow(function () {
+  render(0);
+});
+</script>
+</body>
+</html>

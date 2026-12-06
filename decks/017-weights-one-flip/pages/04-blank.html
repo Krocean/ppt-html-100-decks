@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>점수의 근거</title>
+<link rel="stylesheet" href="../kit/theme-snow.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #grid {
+    position: absolute;
+    left: 48px;
+    top: 128px;
+    width: 552px;
+    height: 408px;
+  }
+  .ghead {
+    display: flex;
+    width: 552px;
+    height: 48px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .gh-c {
+    width: 216px;
+    height: 46px;
+    line-height: 46px;
+    font-size: 18px;
+    color: var(--ink2);
+  }
+  .gh-o {
+    width: 112px;
+    height: 46px;
+    line-height: 46px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .grow {
+    display: flex;
+    width: 552px;
+    height: 72px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .gcrit {
+    width: 216px;
+    height: 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-right: 12px;
+  }
+  .gnm {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .gw {
+    font-size: 18px;
+    color: var(--ink2);
+    line-height: 1.3;
+  }
+  .cell {
+    width: 112px;
+    height: 71px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+    background: var(--bg);
+    border: 3px solid transparent;
+  }
+  .cell:hover:not(.is-on) {
+    background: var(--wash);
+  }
+  .cell.is-flipcell {
+    border-color: var(--flip);
+    background: var(--flipbg);
+    color: var(--ink);
+  }
+  .cell.is-on {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .cell.is-on.is-flipcell {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--flip);
+  }
+  .cnum {
+    display: inline-block;
+    padding-bottom: 2px;
+    border-bottom: 3px solid transparent;
+  }
+  .cell.is-try .cnum {
+    border-bottom-color: currentColor;
+  }
+
+  #mark {
+    position: absolute;
+    left: 48px;
+    top: 556px;
+    width: 264px;
+    height: 48px;
+  }
+  #markn {
+    position: absolute;
+    left: 320px;
+    top: 552px;
+    width: 304px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+    color: var(--flip);
+  }
+
+  #panel {
+    position: absolute;
+    left: 632px;
+    top: 128px;
+    width: 600px;
+    height: 564px;
+  }
+  #chead {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 600px;
+    height: 32px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 20px;
+    line-height: 32px;
+  }
+  #cheadL {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  #cheadR {
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  #issue {
+    position: absolute;
+    left: 0;
+    top: 36px;
+    width: 600px;
+    height: 66px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.34;
+  }
+  .plab {
+    position: absolute;
+    left: 0;
+    width: 600px;
+    height: 26px;
+    line-height: 26px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  #labView { top: 108px; }
+  #view {
+    position: absolute;
+    left: 0;
+    top: 136px;
+    width: 600px;
+    height: 56px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  #labWhy { top: 196px; }
+  #why {
+    position: absolute;
+    left: 0;
+    top: 224px;
+    width: 600px;
+    height: 84px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  #src {
+    position: absolute;
+    left: 0;
+    top: 312px;
+    width: 600px;
+    height: 56px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--ink2);
+  }
+  .prule {
+    position: absolute;
+    left: 0;
+    top: 378px;
+    width: 600px;
+    height: 1px;
+    background: var(--hair);
+  }
+  #tryBox {
+    position: absolute;
+    left: 0;
+    top: 388px;
+    width: 600px;
+    height: 176px;
+  }
+  .tlab {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 26px;
+    line-height: 26px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .tctrl {
+    position: absolute;
+    left: 0;
+    top: 30px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #tminus, #tplus {
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+  }
+  #tval {
+    width: 80px;
+    height: 48px;
+    line-height: 48px;
+    text-align: center;
+    font-size: 30px;
+    font-weight: 700;
+  }
+  #tback {
+    width: 136px;
+    height: 48px;
+    margin-left: 8px;
+  }
+  #tline {
+    position: absolute;
+    left: 0;
+    top: 86px;
+    width: 600px;
+    height: 30px;
+    line-height: 30px;
+    font-size: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  #tline.is-flip {
+    color: var(--flip);
+  }
+  #tnote {
+    position: absolute;
+    left: 0;
+    top: 120px;
+    width: 600px;
+    height: 56px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <div class="over">쟁점 2 · 점수의 근거</div>
+  <div class="pg" data-hold data-tip="길게 누르면 장을 고릅니다">4 / 8</div>
+  <h1>한 칸을 고쳐 추천이 바뀌는 점수는 열다섯 칸 가운데 하나입니다</h1>
+  <div class="rule"></div>
+
+  <div id="grid"></div>
+  <button type="button" class="btn" id="mark"></button>
+  <div id="markn" hidden></div>
+
+  <div id="panel">
+    <div id="chead">
+      <span id="cheadL"></span>
+      <span id="cheadR"></span>
+    </div>
+    <div id="issue"></div>
+    <div class="plab" id="labView">판단</div>
+    <div id="view"></div>
+    <div class="plab" id="labWhy">이유</div>
+    <div id="why"></div>
+    <div id="src"></div>
+    <div class="prule"></div>
+    <div id="tryBox">
+      <div class="tlab">이 칸을 직접 고쳐 보기</div>
+      <div class="tctrl">
+        <button type="button" class="btn" id="tminus" aria-label="점수 내리기">−</button>
+        <div id="tval"></div>
+        <button type="button" class="btn" id="tplus" aria-label="점수 올리기">+</button>
+        <button type="button" class="btn" id="tback">원래 점수로</button>
+      </div>
+      <div id="tline"></div>
+      <div id="tnote"></div>
+    </div>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="data.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var FLIP_MAP = (function () {
+  var raw = DD.cellFlips(), map = {}, parts, i, kv;
+  if (!raw) { return map; }
+  parts = raw.split(';');
+  for (i = 0; i < parts.length; i++) {
+    kv = parts[i].split(':');
+    map[kv[0]] = kv[1].split(',').map(Number);
+  }
+  return map;
+})();
+var FLIP_IDS = Object.keys(FLIP_MAP);
+
+var startAttr = document.documentElement.getAttribute('data-start');
+
+function initState() {
+  var st = { cell: 'C1', t: 0, mark: 0 };
+  if (startAttr !== null) {
+    var parts = startAttr.split(';');
+    if (parts[0] && DATA.cell[parts[0]]) { st.cell = parts[0]; }
+    if (parts[1]) {
+      var tv = parseInt(parts[1], 10);
+      if (tv >= 1 && tv <= 10) { st.t = tv; }
+    }
+    st.mark = parts[2] === '1' ? 1 : 0;
+    return st;
+  }
+  var kc = PH.kept('cell', 'C1');
+  if (DATA.cell[kc]) { st.cell = kc; }
+  var kt = PH.kept('t', 0);
+  st.t = (typeof kt === 'number' && kt >= 1 && kt <= 10) ? kt : 0;
+  st.mark = PH.kept('mark', 0) ? 1 : 0;
+  return st;
+}
+
+var S = initState();
+
+(function buildGrid() {
+  var el = document.getElementById('grid');
+  var h = '<div class="ghead">'
+    + '<div class="gh-c">기준 · 발표자 가중치</div>'
+    + '<div class="gh-o">A안</div>'
+    + '<div class="gh-o">B안</div>'
+    + '<div class="gh-o">C안</div>'
+    + '</div>';
+  var k, i, id, cid;
+  for (k = 0; k < 5; k++) {
+    h += '<div class="grow">'
+      + '<div class="gcrit"><div class="gnm">' + DATA.crit[k].name + '</div><div class="gw">' + DD.W0[k] + '%</div></div>';
+    for (i = 0; i < 3; i++) {
+      id = DD.IDS[i];
+      cid = id + k;
+      h += '<button type="button" class="cell" id="c-' + cid + '" data-id="' + cid + '"><span class="cnum" id="n-' + cid + '">' + DD.SC[id][k] + '</span></button>';
+    }
+    h += '</div>';
+  }
+  el.innerHTML = h;
+})();
+
+function activeScores() {
+  var sc = { A: DD.SC.A.slice(), B: DD.SC.B.slice(), C: DD.SC.C.slice() };
+  if (S.t > 0) {
+    var info = DATA.cell[S.cell];
+    sc[info.opt][info.k] = S.t;
+  }
+  return sc;
+}
+
+function zero() {
+  S.cell = 'C1';
+  S.t = 0;
+  S.mark = 0;
+  PH.keep('cell', null);
+  PH.keep('t', null);
+  PH.keep('mark', null);
+  render();
+}
+
+function probe() {
+  var sc = activeScores();
+  var tot = DD.total(DD.W0, sc);
+  var tp = DD.top(DD.W0, sc);
+  return 'cell=' + S.cell
+    + ';t=' + S.t
+    + ';mark=' + (S.mark ? 1 : 0)
+    + ';tot=' + [tot.A, tot.B, tot.C].map(DD.fmt).join(',')
+    + ';top=' + tp;
+}
+
+function render() {
+  var info = DATA.cell[S.cell];
+  var orig = DD.SC[info.opt][info.k];
+  var cur = S.t > 0 ? S.t : orig;
+  var sc = activeScores();
+  var tot = DD.total(DD.W0, sc);
+  var tp = DD.top(DD.W0, sc);
+
+  /* Update grid cells */
+  var allIds = Object.keys(DATA.cell), i, cid, cEl, nEl, ci;
+  for (i = 0; i < allIds.length; i++) {
+    cid = allIds[i];
+    ci = DATA.cell[cid];
+    cEl = document.getElementById('c-' + cid);
+    nEl = document.getElementById('n-' + cid);
+    var isSel = cid === S.cell;
+    var isTry = isSel && S.t > 0;
+    nEl.textContent = String(isTry ? S.t : DD.SC[ci.opt][ci.k]);
+    cEl.classList.toggle('is-on', isSel);
+    cEl.classList.toggle('is-try', isTry);
+    cEl.classList.toggle('is-flipcell', !!(S.mark && FLIP_MAP[cid]));
+  }
+
+  /* Mark button and note */
+  var markEl = document.getElementById('mark');
+  var marknEl = document.getElementById('markn');
+  markEl.textContent = S.mark ? '표시 끄기' : '한 칸으로 바뀌는 칸 표시';
+  markEl.classList.toggle('is-on', !!S.mark);
+  marknEl.hidden = !S.mark;
+  if (S.mark && FLIP_IDS.length) {
+    var fi = DATA.cell[FLIP_IDS[0]];
+    marknEl.textContent = '15칸 가운데 ' + FLIP_IDS.length + '칸: ' + fi.opt + '안 · ' + DATA.crit[fi.k].name;
+  }
+
+  /* Panel */
+  var headTxt = info.opt + '안 · ' + DATA.crit[info.k].name + ' · ' + orig + '점';
+  if (S.t > 0) { headTxt += ' → ' + S.t + '점'; }
+  document.getElementById('cheadL').textContent = headTxt;
+  document.getElementById('cheadR').textContent = info.val;
+  document.getElementById('issue').textContent = info.issue;
+  document.getElementById('view').textContent = info.view;
+  document.getElementById('why').innerHTML = info.why.join('<br>');
+
+  var srcs = info.src.map(function (idx) { return DATA.src[idx]; });
+  document.getElementById('src').textContent = '출처: ' + srcs.join(', ');
+
+  /* Try box */
+  document.getElementById('tval').textContent = cur + '점';
+  document.getElementById('tminus').disabled = cur <= 1;
+  document.getElementById('tplus').disabled = cur >= 10;
+  document.getElementById('tback').disabled = S.t === 0;
+
+  var topLabel = tp.indexOf('=') >= 0 ? tp.split('=').join('안 · ') + '안 동점' : tp + '안';
+  var tlineEl = document.getElementById('tline');
+  tlineEl.textContent = '종합 A ' + DD.fmt(tot.A) + ' · B ' + DD.fmt(tot.B) + ' · C ' + DD.fmt(tot.C) + ' · 1위 ' + topLabel;
+  tlineEl.classList.toggle('is-flip', tp !== 'B');
+
+  var tnoteEl = document.getElementById('tnote');
+  if (FLIP_MAP[S.cell]) {
+    var maxFlip = Math.max.apply(null, FLIP_MAP[S.cell]);
+    tnoteEl.textContent = '이 칸을 ' + maxFlip + '점 이하로 고치면 C안이 1위가 됩니다. 열다섯 칸 가운데 이 칸뿐입니다.';
+  } else {
+    tnoteEl.textContent = '이 칸은 1점에서 10점까지 어느 점수로 고쳐도 1위가 B안입니다.';
+  }
+}
+
+document.getElementById('grid').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('.cell') : null;
+  if (!b) { return; }
+  S.cell = b.getAttribute('data-id');
+  S.t = 0;
+  PH.keep('cell', S.cell);
+  PH.keep('t', null);
+  render();
+});
+
+document.getElementById('mark').addEventListener('click', function () {
+  S.mark = S.mark ? 0 : 1;
+  PH.keep('mark', S.mark);
+  render();
+});
+
+function stepTry(delta) {
+  var info = DATA.cell[S.cell];
+  var orig = DD.SC[info.opt][info.k];
+  var cur = S.t > 0 ? S.t : orig;
+  var next = Math.max(1, Math.min(10, cur + delta));
+  S.t = next === orig ? 0 : next;
+  PH.keep('t', S.t === 0 ? null : S.t);
+  render();
+}
+
+document.getElementById('tminus').addEventListener('click', function () { stepTry(-1); });
+document.getElementById('tplus').addEventListener('click', function () { stepTry(1); });
+document.getElementById('tback').addEventListener('click', function () {
+  S.t = 0;
+  PH.keep('t', null);
+  render();
+});
+
+PH.onShow(function () {
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

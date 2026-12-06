@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>민서 씨의 화요일 밤</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .moment-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 228px);
+    column-gap: 15px;
+    height: 76px;
+    margin-bottom: 14px;
+  }
+  .moment-btn {
+    height: 76px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow-card);
+  }
+  .moment-btn.is-on {
+    background: var(--flag);
+    border-color: var(--flag);
+    color: #FFFFFF;
+  }
+  .moment-btn.is-stop.is-on {
+    background: var(--cta);
+    border-color: var(--cta);
+    color: #FFFFFF;
+  }
+  .m-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .m-time {
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-stop-tag {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--cta-soft);
+    color: var(--note-p-ink);
+  }
+  .moment-btn.is-on .m-stop-tag {
+    background: rgba(255, 255, 255, .24);
+    color: #FFFFFF;
+  }
+  .m-stage {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .s4-body {
+    display: grid;
+    grid-template-columns: 424px 756px;
+    column-gap: 20px;
+    height: 518px;
+  }
+
+  .phone-col {
+    height: 518px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .phone-frame {
+    width: 356px;
+    height: 472px;
+    background: var(--surface);
+    border: 4px solid var(--ink);
+    border-radius: 24px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-note);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: zoom-in;
+  }
+  .ph-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .ph-app-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .ph-screen-body {
+    flex: 1;
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mock-card {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    background: #FAFAF7;
+    font-size: 18px;
+    line-height: 1.35;
+  }
+  .mock-card.is-hi {
+    background: var(--note-y);
+    border-color: var(--note-y-bd);
+    font-weight: 700;
+  }
+  .mock-card.is-alert {
+    background: var(--cta-soft);
+    border: 2px solid var(--cta);
+    color: var(--note-p-ink);
+    font-weight: 700;
+  }
+  .mock-card.is-msg {
+    background: var(--flag-soft);
+    border-color: var(--flag);
+    color: var(--flag-ink);
+    font-weight: 600;
+  }
+  .mock-cta {
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--ink);
+    color: #FFFFFF;
+  }
+  .mock-cta.is-off {
+    background: var(--muted-bg);
+    color: var(--muted-ink);
+    border: 1.5px solid var(--muted-bd);
+  }
+  .zoom-hint {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink2);
+  }
+
+  .story-col {
+    height: 518px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .minseo-note {
+    height: 222px;
+    padding: 18px 22px;
+    border-radius: 8px;
+    border: 2px solid var(--note-y-bd);
+    background: var(--note-y);
+    box-shadow: var(--shadow-note);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .note-who {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--note-y-ink);
+  }
+  .note-quote {
+    margin: auto 0;
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .minseo-obs {
+    height: 178px;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .obs-kicker {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--flag);
+  }
+  .obs-text {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.48;
+    color: var(--ink);
+  }
+  .gap-pill {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 5px 14px;
+    border-radius: 6px;
+    background: var(--cta-soft);
+    border: 1.5px solid var(--cta);
+    color: var(--note-p-ink);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .story-nav {
+    height: 90px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .nav-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-group button {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .step-counter {
+    min-width: 96px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .btn-peers {
+    height: 44px;
+    padding: 0 16px;
+    background: var(--flag-soft);
+    border: 1.5px solid var(--flag);
+    color: var(--flag-ink);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  dialog#peers-dlg {
+    width: 820px;
+    padding: 24px 28px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+  }
+  dialog#peers-dlg::backdrop {
+    background: rgba(28, 30, 33, .55);
+  }
+  .dlg-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .dlg-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .peers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .peer-row {
+    padding: 10px 14px;
+    background: var(--note-y);
+    border: 1.5px solid var(--note-y-bd);
+    border-radius: 6px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .peer-who {
+    font-weight: 700;
+    color: var(--note-y-ink);
+    white-space: nowrap;
+  }
+  .peer-txt {
+    flex: 1;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+  <header class="board-head">
+    <div class="head-top">
+      <span class="head-kicker">손끝하루 첫 예약 UX 리서치 · 4. 한 점으로 들어가기</span>
+      <span class="slide-num">04 / 06</span>
+    </div>
+    <h1 class="board-title">화요일 밤 11시 07분, 민서 씨는 친구에게 묻느라 앱을 닫았습니다</h1>
+  </header>
+
+  <main class="board-main">
+    <nav class="moment-strip" id="moment-strip"></nav>
+
+    <div class="s4-body">
+      <div class="phone-col">
+        <div class="phone-frame" id="phone-frame" data-zoom></div>
+        <div class="zoom-hint">화면을 누르면 크게 확대됩니다</div>
+      </div>
+
+      <div class="story-col">
+        <section class="minseo-note" id="minseo-note">
+          <div class="note-who" id="note-who"></div>
+          <p class="note-quote" id="note-quote"></p>
+        </section>
+
+        <section class="wb-card minseo-obs" id="minseo-obs">
+          <div class="obs-kicker">이 순간에 일어난 일</div>
+          <p class="obs-text" id="obs-text"></p>
+          <div class="gap-pill" id="gap-pill"></div>
+        </section>
+
+        <section class="wb-card story-nav">
+          <div class="nav-group">
+            <button type="button" id="btn-prev-m">◀ 이전 순간</button>
+            <span class="step-counter" id="step-counter">장면 3 / 5</span>
+            <button type="button" id="btn-next-m">다음 순간 ▶</button>
+          </div>
+          <button type="button" class="btn-peers" id="btn-peers">같은 자리에서 멈춘 6명 보기</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="peers-dlg">
+    <div class="dlg-head">
+      <h2 class="dlg-title">날짜 고르기에서 같은 이유로 멈춘 다른 6명</h2>
+      <button type="button" class="btn-primary" id="btn-peers-close">닫기</button>
+    </div>
+    <div class="peers-list" id="peers-list"></div>
+  </dialog>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { step: 2 };
+
+function phoneHtml(step) {
+  var st = D78.DATA.minseoSteps[step];
+  var topBar = '<div class="ph-top-bar"><span class="ph-app-name">' +
+    (step >= 3 ? '메신저 · 친구 수빈' : '손끝하루 앱') +
+    '</span><span class="meta-code">' + st.time + '</span></div>';
+
+  if (step === 0) {
+    return topBar +
+      '<div class="ph-screen-body">' +
+        '<div class="mock-card">검색어: <strong>주말 도예</strong></div>' +
+        '<div class="mock-card is-hi">성수 흙빚기 2시간 물레<br>58,000원 · 평점 4.9</div>' +
+        '<div class="mock-card">연남 손빚기 컵 만들기<br>52,000원 · 평점 4.8</div>' +
+        '<div class="mock-cta">수업 상세 보기</div>' +
+      '</div>';
+  }
+  if (step === 1) {
+    return topBar +
+      '<div class="ph-screen-body">' +
+        '<div class="mock-card is-hi">성수 흙빚기 2시간 물레 체험</div>' +
+        '<div class="mock-card">위치: 성수역 도보 6분<br>소요: 2시간 · 앞치마 제공</div>' +
+        '<div class="mock-card">1인 58,000원 (초보 가능)</div>' +
+        '<div class="mock-cta">날짜 고르기</div>' +
+      '</div>';
+  }
+  if (step === 2) {
+    return topBar +
+      '<div class="ph-screen-body">' +
+        '<div class="mock-card is-hi">토 3/13 14:00 (잔여 2석)</div>' +
+        '<div class="mock-card">일 3/14 11:00 (잔여 3석)<br>선택 인원: 2명</div>' +
+        '<div class="mock-card is-alert">공유·임시 보류 단추 없음<br>→ 결제 단추만 바로 노출</div>' +
+        '<div class="mock-cta">116,000원 바로 결제</div>' +
+      '</div>';
+  }
+  if (step === 3) {
+    return topBar +
+      '<div class="ph-screen-body">' +
+        '<div class="mock-card is-msg">[화면 캡처 전송됨]<br>성수 흙빚기 토 14:00</div>' +
+        '<div class="mock-card is-msg">수빈아 토요일 2시 어때?<br>성수 도예 수업이야</div>' +
+        '<div class="mock-card">읽지 않음 1 · 오후 11:08</div>' +
+        '<div class="mock-cta is-off">답장 기다리다 잠듦</div>' +
+      '</div>';
+  }
+  return topBar +
+    '<div class="ph-screen-body">' +
+      '<div class="mock-card is-msg">수빈 (오전 10:15):<br>오 좋아 토요일 2시 가자!</div>' +
+      '<div class="mock-card">공유 링크 없음 · 앱 재탐색 필요</div>' +
+      '<div class="mock-card is-alert">오전 회의 뒤 다시 확인:<br>토 14:00 잔여 0석 마감</div>' +
+      '<div class="mock-cta is-off">첫 예약 미완료</div>' +
+    '</div>';
+}
+
+function renderPeers() {
+  var list = document.getElementById("peers-list");
+  var others = D78.DATA.users.filter(function (u) {
+    return u.stop === "s3" && u.id !== "P01";
+  });
+  var html = "";
+  others.forEach(function (u) {
+    html += '<div class="peer-row">' +
+      '<span class="peer-who">' + u.name + ' (' + u.party + ')</span>' +
+      '<span class="peer-txt">' + u.peerSummary + '</span>' +
+      '<span class="meta-code">' + u.id + '</span>' +
+    '</div>';
+  });
+  list.innerHTML = html;
+}
+
+function render() {
+  var strip = document.getElementById("moment-strip");
+  var sHtml = "";
+  D78.DATA.minseoSteps.forEach(function (st) {
+    var cls = "moment-btn" + (S.step === st.step ? " is-on" : "") + (st.step === 2 ? " is-stop" : "");
+    sHtml +=
+      '<button type="button" class="' + cls + '" data-step="' + st.step + '">' +
+        '<div class="m-top">' +
+          '<span class="m-time">' + st.time + '</span>' +
+          (st.step === 2 ? '<span class="m-stop-tag">멈춤</span>' : '') +
+        '</div>' +
+        '<div class="m-stage">' + st.stageLabel + '</div>' +
+      '</button>';
+  });
+  strip.innerHTML = sHtml;
+
+  var cur = D78.DATA.minseoSteps[S.step];
+  document.getElementById("phone-frame").innerHTML = phoneHtml(S.step);
+  document.getElementById("note-who").textContent =
+    "P01 김민서 · 29세 · 도예 2인 탐색 · " + cur.time + " " + cur.stageLabel;
+  document.getElementById("note-quote").textContent = "“" + cur.quote + "”";
+  document.getElementById("obs-text").textContent = cur.obs;
+  document.getElementById("gap-pill").textContent = cur.gap;
+  document.getElementById("step-counter").textContent = "장면 " + (S.step + 1) + " / 5";
+  document.getElementById("btn-prev-m").disabled = (S.step === 0);
+  document.getElementById("btn-next-m").disabled = (S.step === 4);
+}
+
+document.getElementById("moment-strip").addEventListener("click", function (e) {
+  var b = e.target.closest("button.moment-btn");
+  if (!b) { return; }
+  S.step = parseInt(b.getAttribute("data-step"), 10) || 0;
+  render();
+});
+
+document.getElementById("btn-prev-m").addEventListener("click", function () {
+  if (S.step > 0) { S.step -= 1; render(); }
+});
+
+document.getElementById("btn-next-m").addEventListener("click", function () {
+  if (S.step < 4) { S.step += 1; render(); }
+});
+
+var dlg = document.getElementById("peers-dlg");
+document.getElementById("btn-peers").addEventListener("click", function () {
+  renderPeers();
+  if (!dlg.open) { dlg.showModal(); }
+});
+document.getElementById("btn-peers-close").addEventListener("click", function () {
+  if (dlg.open) { dlg.close(); }
+});
+
+D78.zero = function () {
+  S.step = 2;
+  if (dlg.open) { dlg.close(); }
+  render();
+};
+
+D78.go = function (stepIdx) {
+  if (typeof stepIdx === "number" && stepIdx >= 0 && stepIdx <= 4) {
+    S.step = stepIdx;
+    render();
+  }
+};
+
+D78.checkAllSteps = function () {
+  var saved = S.step;
+  var ok = true;
+  for (var i = 0; i < 5; i++) {
+    S.step = i;
+    render();
+    var note = document.getElementById("minseo-note");
+    var obs = document.getElementById("minseo-obs");
+    var ph = document.getElementById("phone-frame");
+    if (!D78.checkOverflow() ||
+        note.scrollHeight > note.clientHeight + 2 ||
+        obs.scrollHeight > obs.clientHeight + 2 ||
+        ph.scrollHeight > ph.clientHeight + 2) {
+      ok = false;
+    }
+  }
+  S.step = saved;
+  render();
+  return "steps=5;ov=" + ok + ";err=" + D78.errCount();
+};
+
+D78.probe = function () {
+  return "step=" + S.step +
+    ";time=" + D78.DATA.minseoSteps[S.step].time +
+    ";dlg=" + (dlg.open ? 1 : 0) +
+    " err=" + D78.errCount();
+};
+
+renderPeers();
+render();
+</script>
+</body>
+</html>

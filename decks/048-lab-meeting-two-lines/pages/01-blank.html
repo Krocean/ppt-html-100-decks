@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>01 이번 주 — 랩 미팅 진행 보고</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  /* Slide 1 layout */
+  .bars-svg {
+    position: absolute;
+    left: 40px;
+    top: 140px;
+    width: 520px;
+    height: 240px;
+    display: block;
+  }
+
+  .bar-val {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    text-anchor: middle;
+  }
+
+  .bar-wk {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    text-anchor: middle;
+  }
+
+  .bar-cap {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    fill: var(--ink-dim);
+    text-anchor: end;
+  }
+
+  .stats {
+    position: absolute;
+    left: 40px;
+    top: 396px;
+    width: 520px;
+    height: 120px;
+    display: grid;
+    grid-template-columns: repeat(3, 164px);
+    gap: 14px;
+  }
+
+  .sub b.mono {
+    font-weight: 700;
+  }
+
+  .stat-card {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .stat-top {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    line-height: 1.05;
+  }
+
+  .stat-num {
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .stat-num.is-accent {
+    color: var(--accent);
+  }
+
+  .stat-unit {
+    font-size: 18px;
+    color: var(--ink-dim);
+  }
+
+  .stat-lbl {
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--ink-dim);
+  }
+
+  .keys-line {
+    position: absolute;
+    left: 40px;
+    top: 524px;
+    width: 520px;
+    height: 28px;
+    line-height: 28px;
+    font-size: 18px;
+    color: var(--key);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .ord-head {
+    position: absolute;
+    left: 592px;
+    top: 140px;
+    width: 648px;
+    height: 28px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .ord-title-hd {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 28px;
+  }
+
+  .ord-cnt {
+    font-size: 18px;
+    color: var(--ink-dim);
+    font-variant-numeric: tabular-nums;
+    line-height: 28px;
+  }
+
+  .ord-list {
+    position: absolute;
+    left: 592px;
+    top: 180px;
+    width: 648px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ord-item {
+    height: 88px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .st-btn {
+    appearance: none;
+    flex: 0 0 132px;
+    width: 132px;
+    height: 56px;
+    border-radius: 6px;
+    background: var(--bg-raise);
+    border: 2px solid var(--line2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-sans);
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 80ms ease;
+  }
+
+  .st-btn:active {
+    transform: scale(0.96);
+  }
+
+  .st-btn[data-state="done"] {
+    color: var(--ok);
+    border-color: var(--ok);
+  }
+
+  .st-btn[data-state="part"] {
+    color: var(--part);
+    border-color: var(--part);
+  }
+
+  .st-btn[data-state="none"] {
+    color: var(--no);
+    border-color: var(--no);
+  }
+
+  .st-ico {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+  }
+
+  .st-ico .ic-done,
+  .st-ico .ic-part,
+  .st-ico .ic-none {
+    display: none;
+  }
+
+  .st-btn[data-state="done"] .ic-done { display: inline; }
+  .st-btn[data-state="part"] .ic-part { display: inline; }
+  .st-btn[data-state="none"] .ic-none { display: inline; }
+
+  .ord-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ord-text {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .ord-note {
+    font-size: 18px;
+    color: var(--ink-dim);
+    line-height: 1.3;
+  }
+
+  .carry-say {
+    position: absolute;
+    left: 592px;
+    top: 480px;
+    width: 648px;
+    height: 28px;
+    line-height: 28px;
+    font-size: 18px;
+    color: var(--ink);
+  }
+
+  .reset-wrap {
+    position: absolute;
+    right: 40px;
+    top: 520px;
+  }
+
+  .foot-box {
+    position: absolute;
+    left: 40px;
+    top: 640px;
+    width: 1200px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="tabs" aria-label="슬라이드 이동">
+      <button type="button" class="tab is-here" aria-current="page">01 이번 주</button>
+      <button type="button" class="tab" data-goto="2">02 주차</button>
+      <button type="button" class="tab" data-goto="3">03 원인</button>
+      <button type="button" class="tab" data-goto="4">04 다음 주</button>
+    </nav>
+    <div class="top-meta">말소리 연구실 · 민가온 · 9주 2026-11-03</div>
+  </header>
+
+  <h1 class="title">3주 전에는 됐습니다. 그 사이 바꾼 것은 두 줄입니다</h1>
+  <p class="sub">검증 손실이 6주 <b id="t-then" class="mono">0.31</b> 에서 지금 <b id="t-now" class="mono">0.41</b> 로 올랐습니다. 6주와 지금의 <span class="mono">train.yaml</span> 은 두 줄만 다릅니다.</p>
+
+  <svg id="bars" class="pane bars-svg" viewBox="0 0 520 240" role="img" aria-label="1주부터 9주까지 주차별 최저 검증 손실 막대 그래프"></svg>
+
+  <section class="stats" aria-label="이번 주 요약 수치">
+    <div class="pane stat-card">
+      <div class="stat-top"><span id="t-diff" class="stat-num is-accent mono">2</span><span class="stat-unit">줄</span></div>
+      <div class="stat-lbl">6주와 지금이 다른 설정</div>
+    </div>
+    <div class="pane stat-card">
+      <div class="stat-top"><span id="t-runs" class="stat-num mono">4</span><span class="stat-unit">번</span></div>
+      <div class="stat-lbl">되돌려 다시 돌린 실험</div>
+    </div>
+    <div class="pane stat-card">
+      <div class="stat-top"><span id="t-ago" class="stat-num mono">3</span><span class="stat-unit">주 전</span></div>
+      <div class="stat-lbl">가장 낮았던 때</div>
+    </div>
+  </section>
+
+  <div id="t-keys" class="keys-line mono">train_manifest · spec_augment</div>
+
+  <div class="ord-head">
+    <div class="ord-title-hd">8주(10-27)에 받은 지시</div>
+    <div id="cnt" class="ord-cnt">완료 2 · 일부 1 · 못 함 0</div>
+  </div>
+
+  <div class="ord-list">
+    <div class="pane ord-item">
+      <button type="button" id="st0" class="st-btn" data-state="done" data-idx="0">
+        <svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="ic-done" d="M4.5 12.5L9.5 17.5L19.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="ic-part"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 4A8 8 0 0 0 12 20Z" fill="currentColor"/></g>
+          <path class="ic-none" d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <span class="st-lbl">완료</span>
+      </button>
+      <div class="ord-body">
+        <div id="o0" class="ord-text">학습·검증 손실을 한 그림에 겹칠 것</div>
+        <p id="note0" class="ord-note">9주치를 한 파일에 모았습니다. 2장에서 주차를 끌어 봅니다.</p>
+      </div>
+    </div>
+
+    <div class="pane ord-item">
+      <button type="button" id="st1" class="st-btn" data-state="done" data-idx="1">
+        <svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="ic-done" d="M4.5 12.5L9.5 17.5L19.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="ic-part"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 4A8 8 0 0 0 12 20Z" fill="currentColor"/></g>
+          <path class="ic-none" d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <span class="st-lbl">완료</span>
+      </button>
+      <div class="ord-body">
+        <div id="o1" class="ord-text">6주 체크포인트로 CER 을 다시 잴 것</div>
+        <p id="note1" class="ord-note">9.8% 그대로입니다. 평가 코드는 믿어도 됩니다.</p>
+      </div>
+    </div>
+
+    <div class="pane ord-item">
+      <button type="button" id="st2" class="st-btn" data-state="part" data-idx="2">
+        <svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="ic-done" d="M4.5 12.5L9.5 17.5L19.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="ic-part"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 4A8 8 0 0 0 12 20Z" fill="currentColor"/></g>
+          <path class="ic-none" d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <span class="st-lbl">일부</span>
+      </button>
+      <div class="ord-body">
+        <div id="o2" class="ord-text">손실이 큰 v2 발화 100개를 들을 것</div>
+        <p id="note2" class="ord-note">40개까지 들었습니다. 전사가 틀린 것이 11개였습니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <p id="carry-say" class="carry-say">덜 끝난 지시 1줄은 4장의 후보에 '이월'로 올라갑니다.</p>
+
+  <div class="reset-wrap">
+    <button type="button" id="reset1" class="btn">처음으로</button>
+  </div>
+
+  <footer class="foot-box">
+    <p class="foot">이 덱의 연구실과 사람, 실험 기록은 지어낸 예시입니다.</p>
+    <p class="foot">매주 새 PPT 를 만들지 않습니다. 9주째 같은 파일입니다. 주마다 한 덩어리(설정·곡선·지시)를 덧붙여 다시 만듭니다.</p>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var ST_ORDER = ["done", "part", "none"];
+var ST_LABEL = { done: "완료", part: "일부", none: "못 함" };
+
+function defaultSt() {
+  return LAB.PREV.map(function (p) { return p.state; });
+}
+
+function loadSt() {
+  var saved = PH.kept("st", null);
+  var parsed = LAB.parseSt({ w: LAB.NOW, list: saved });
+  return parsed || defaultSt();
+}
+
+var S = { st: loadSt(), armed: "" };
+shSet("st", { w: LAB.NOW, list: S.st });
+
+function initStatic() {
+  var bw = LAB.bestWeek();
+  var bestThen = LAB.best(LAB.week(bw).val);
+  var bestNow = LAB.best(LAB.week(LAB.NOW).val);
+  var diffKeys = LAB.diff(bw, LAB.NOW);
+
+  document.getElementById("t-then").textContent = LAB.f2(bestThen.v);
+  document.getElementById("t-now").textContent = LAB.f2(bestNow.v);
+  document.getElementById("t-diff").textContent = String(diffKeys.length);
+  document.getElementById("t-runs").textContent = String(Object.keys(LAB.RUNS).length);
+  document.getElementById("t-ago").textContent = String(LAB.NOW - bw);
+  document.getElementById("t-keys").textContent = diffKeys.join(" · ");
+
+  var prevOrders = LAB.week(LAB.NOW - 1).orders;
+  for (var i = 0; i < 3; i++) {
+    document.getElementById("o" + i).textContent = prevOrders[i];
+  }
+
+  /* Build 9-week bar chart SVG */
+  var svg = document.getElementById("bars");
+  var ns = "http://www.w3.org/2000/svg";
+  var baseY = 200;
+  var maxH = 148;
+  var padL = 16;
+  var slotW = (520 - padL * 2) / LAB.NOW;
+  var barW = 34;
+
+  function mk(tag, attrs, text) {
+    var el = document.createElementNS(ns, tag);
+    for (var k in attrs) {
+      if (attrs.hasOwnProperty(k)) { el.setAttribute(k, attrs[k]); }
+    }
+    if (text !== undefined) { el.textContent = text; }
+    return el;
+  }
+
+  /* Baseline */
+  svg.appendChild(mk("line", { x1: 12, y1: baseY, x2: 508, y2: baseY, stroke: "var(--line)", "stroke-width": "1" }));
+  svg.appendChild(mk("text", { x: 504, y: 28, class: "bar-cap" }, "주차별 최저 검증 손실"));
+
+  for (var w = 1; w <= LAB.NOW; w++) {
+    var b = LAB.best(LAB.week(w).val);
+    var vDisp = Number(LAB.f2(b.v));
+    var h = Math.max(2, b.v * maxH);
+    var cx = padL + (w - 0.5) * slotW;
+    var yTop = baseY - h;
+    var isW6 = (w === bw);
+    var isNow = (w === LAB.NOW);
+    var fill = isW6 ? "var(--w6)" : (isNow ? "var(--accent)" : "var(--line2)");
+    var txtFill = isW6 ? "var(--w6)" : (isNow ? "var(--accent)" : "var(--ink-dim)");
+    var txtWt = (isW6 || isNow) ? "700" : "400";
+    var wkWt = (isW6 || isNow) ? "600" : "400";
+
+    svg.appendChild(mk("rect", {
+      x: (cx - barW / 2).toFixed(1),
+      y: yTop.toFixed(1),
+      width: barW,
+      height: h.toFixed(1),
+      rx: "3",
+      fill: fill
+    }));
+    svg.appendChild(mk("text", {
+      x: cx.toFixed(1),
+      y: (yTop - 8).toFixed(1),
+      class: "bar-val",
+      fill: txtFill,
+      "font-weight": txtWt
+    }, vDisp.toFixed(2)));
+    svg.appendChild(mk("text", {
+      x: cx.toFixed(1),
+      y: "225",
+      class: "bar-wk",
+      fill: txtFill,
+      "font-weight": wkWt
+    }, w + "주"));
+  }
+}
+
+function disarm() {
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+function render() {
+  var cDone = 0, cPart = 0, cNone = 0;
+  for (var i = 0; i < 3; i++) {
+    var st = S.st[i];
+    if (st === "done") { cDone++; }
+    else if (st === "part") { cPart++; }
+    else { cNone++; }
+
+    var btn = document.getElementById("st" + i);
+    btn.dataset.state = st;
+    btn.querySelector(".st-lbl").textContent = ST_LABEL[st];
+    btn.setAttribute("aria-label", "지난주 지시 " + (i + 1) + " 상태: " + ST_LABEL[st] + " (누르면 변경)");
+  }
+
+  document.getElementById("cnt").textContent = "완료 " + cDone + " · 일부 " + cPart + " · 못 함 " + cNone;
+
+  var carry = cPart + cNone;
+  document.getElementById("carry-say").textContent = carry >= 1
+    ? "덜 끝난 지시 " + carry + "줄은 4장의 후보에 '이월'로 올라갑니다."
+    : "지난주 지시는 모두 끝났습니다. 이월할 것이 없습니다.";
+
+  var rBtn = document.getElementById("reset1");
+  if (S.armed === "reset") {
+    rBtn.classList.add("is-armed");
+    rBtn.textContent = "한 번 더 누르면 처음으로 돌립니다";
+  } else {
+    rBtn.classList.remove("is-armed");
+    rBtn.textContent = "처음으로";
+  }
+}
+
+function reset() {
+  S.st = defaultSt();
+  S.armed = "";
+  PH.keep("st", null);
+  shSet("st", { w: LAB.NOW, list: S.st });
+  render();
+}
+
+function probe() {
+  var sts = [];
+  for (var i = 0; i < 3; i++) {
+    sts.push(document.getElementById("st" + i).dataset.state || "");
+  }
+  var nums = (document.getElementById("cnt").textContent.match(/\d+/g) || ["0", "0", "0"]).slice(0, 3);
+  return "st=" + sts.join(",") +
+    ";cnt=" + nums.join("/") +
+    ";then=" + LAB.txt("#t-then") +
+    ";now=" + LAB.txt("#t-now") +
+    ";diff=" + LAB.txt("#t-diff") +
+    ";runs=" + LAB.txt("#t-runs");
+}
+
+for (var idx = 0; idx < 3; idx++) {
+  (function (i) {
+    document.getElementById("st" + i).addEventListener("click", function () {
+      S.armed = "";
+      var cur = ST_ORDER.indexOf(S.st[i]);
+      S.st[i] = ST_ORDER[(cur + 1) % 3];
+      PH.keep("st", S.st);
+      shSet("st", { w: LAB.NOW, list: S.st });
+      render();
+    });
+  })(idx);
+}
+
+document.getElementById("reset1").addEventListener("click", function () {
+  if (S.armed === "reset") {
+    reset();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (!S.armed) { return; }
+  if (e.target && e.target.closest && e.target.closest("#reset1")) { return; }
+  disarm();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+initStatic();
+render();
+</script>
+</body>
+</html>

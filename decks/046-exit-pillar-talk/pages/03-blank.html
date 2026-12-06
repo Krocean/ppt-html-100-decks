@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>가설</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../sim/bp.css">
+<style>
+  .c-box {
+    position: absolute;
+    left: 40px;
+    top: 116px;
+    width: 740px;
+    height: 524px;
+    overflow: hidden;
+  }
+
+  #concept {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .person {
+    transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .person circle.p-body {
+    fill: rgba(234, 242, 255, .14);
+    stroke: #eaf2ff;
+    stroke-width: 1.8;
+    transition: fill .25s ease, stroke .25s ease;
+  }
+
+  .person circle.p-core {
+    fill: #eaf2ff;
+    opacity: .6;
+    transition: fill .25s ease;
+  }
+
+  #concept.is-arch .person.arch-member circle.p-body {
+    fill: rgba(255, 143, 122, .26);
+    stroke: #ff8f7a;
+    stroke-width: 2.2;
+  }
+
+  #concept.is-arch .person.arch-member circle.p-core {
+    fill: #ff8f7a;
+    opacity: .95;
+  }
+
+  #concept.is-split .person.flow-member circle.p-body {
+    fill: rgba(127, 227, 196, .22);
+    stroke: #7fe3c4;
+    stroke-width: 2;
+  }
+
+  #concept.is-split .person.flow-member circle.p-core {
+    fill: #7fe3c4;
+    opacity: .95;
+  }
+
+  #concept.is-split .person.rear-member circle.p-body {
+    fill: rgba(255, 210, 74, .18);
+    stroke: #ffd24a;
+    stroke-width: 1.8;
+  }
+
+  #concept.is-split .person.rear-member circle.p-core {
+    fill: #ffd24a;
+    opacity: .9;
+  }
+
+  .layer-fade {
+    transition: opacity .25s ease;
+  }
+
+  #pillar {
+    opacity: 0;
+    transition: opacity .25s ease;
+  }
+
+  #concept.is-split #pillar {
+    opacity: 1;
+  }
+
+  .arrows-off {
+    opacity: 1;
+  }
+
+  #concept.is-split .arrows-off {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .arrows-on {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #concept.is-split .arrows-on {
+    opacity: 1;
+  }
+
+  /* Right column (x 820~1240) */
+  .side {
+    position: absolute;
+    left: 820px;
+    top: 116px;
+    width: 420px;
+    height: 536px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .step-card {
+    position: relative;
+    padding: 10px 15px 10px 17px;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--bp-line-strong);
+    transition: border-color .2s ease, background-color .2s ease;
+  }
+
+  .step-card:last-child {
+    margin-bottom: 0;
+  }
+
+  .step-card.is-stuck {
+    border-left-color: var(--bp-stuck);
+    background: rgba(255, 143, 122, .08);
+  }
+
+  .step-card.is-accent {
+    border-left-color: var(--bp-accent);
+    background: rgba(255, 210, 74, .08);
+  }
+
+  .step-card.is-good {
+    border-left-color: var(--bp-good);
+    background: rgba(127, 227, 196, .08);
+  }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    border: 1px solid var(--bp-line-strong);
+    color: var(--bp-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-card.is-stuck .step-num {
+    border-color: var(--bp-stuck);
+    color: var(--bp-stuck);
+  }
+
+  .step-card.is-accent .step-num {
+    border-color: var(--bp-accent);
+    color: var(--bp-accent);
+  }
+
+  .step-card.is-good .step-num {
+    border-color: var(--bp-good);
+    color: var(--bp-good);
+  }
+
+  .step-label {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-muted);
+  }
+
+  .step-text {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.38;
+    color: var(--bp-ink);
+  }
+
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    margin-top: 14px;
+  }
+
+  #toggle {
+    min-width: 176px;
+  }
+
+  .state-pill {
+    margin-left: 14px;
+    font-weight: 500;
+  }
+
+  .caveat {
+    margin-top: auto;
+    padding: 10px 4px 0 4px;
+    border-top: 1px solid var(--bp-line);
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.38;
+    color: var(--bp-ink);
+  }
+</style>
+</head>
+<body>
+<div class="bp-frame">
+  <header class="bp-head">
+    <div class="bp-sec">C3-4 · 피난과 군중</div>
+    <nav class="bp-chips" aria-label="발표 단계">
+      <button type="button" class="bp-chip" data-goto="2">통념</button>
+      <button type="button" class="bp-chip is-on" data-goto="3" aria-current="page">가설</button>
+      <button type="button" class="bp-chip" data-goto="4">방법</button>
+      <button type="button" class="bp-chip" data-goto="5">예측</button>
+      <button type="button" class="bp-chip" data-goto="6">실험</button>
+      <button type="button" class="bp-chip" data-goto="7">결과</button>
+      <button type="button" class="bp-chip" data-goto="8">한계</button>
+      <button type="button" class="bp-chip" data-goto="9">질의</button>
+    </nav>
+  </header>
+
+  <h1 class="bp-h1">가설: 기둥이 문 앞으로 몰리는 압력을 둘로 나눈다</h1>
+
+  <div class="bp-panel c-box">
+    <svg id="concept" class="is-arch" viewBox="0 0 740 524" width="740" height="524" role="img" aria-label="문 앞 확대 개념도">
+      <defs>
+        <pattern id="hatch-pillar" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#ffd24a" stroke-width="1" stroke-opacity="0.45"/>
+        </pattern>
+        <pattern id="hatch-wall" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#eaf2ff" stroke-width="1" stroke-opacity="0.22"/>
+        </pattern>
+        <marker id="arr-stuck" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#ff8f7a"/>
+        </marker>
+        <marker id="arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#ffd24a"/>
+        </marker>
+        <marker id="arr-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7fe3c4"/>
+        </marker>
+      </defs>
+
+      <!-- Architectural cut-plan boundary (zoomed ~6 x 4 m door region, 1 m = 110 px) -->
+      <rect x="40" y="36" width="660" height="406" fill="none" stroke="rgba(234,242,255,0.22)" stroke-width="1" stroke-dasharray="6 5"/>
+      <!-- Centerline (일점쇄선) -->
+      <line x1="370" y1="24" x2="370" y2="508" stroke="rgba(234,242,255,0.2)" stroke-width="1" stroke-dasharray="14 4 2 4"/>
+
+      <!-- Plan legend top-left & scale top-right -->
+      <text x="52" y="58" font-size="14" font-weight="500" fill="#9fb9dc" data-deco="1">문 앞 확대 평면 (약 6 × 4 m · 개념도)</text>
+      <text id="planStatus" x="52" y="82" font-size="18" font-weight="700" fill="#ff8f7a">기둥 없음 · 문 앞 아치 형성</text>
+      <text x="684" y="58" text-anchor="end" font-size="14" font-weight="500" fill="#9fb9dc" data-deco="1">단위 mm</text>
+
+      <!-- Walls & doorposts (door width 1.0 m = 110 px: x 315 ~ 425 at y 442) -->
+      <rect x="40" y="442" width="275" height="12" fill="url(#hatch-wall)" stroke="rgba(234,242,255,0.4)" stroke-width="1"/>
+      <rect x="425" y="442" width="275" height="12" fill="url(#hatch-wall)" stroke="rgba(234,242,255,0.4)" stroke-width="1"/>
+      <line x1="40" y1="442" x2="315" y2="442" stroke="#eaf2ff" stroke-width="3"/>
+      <line x1="425" y1="442" x2="700" y2="442" stroke="#eaf2ff" stroke-width="3"/>
+      <!-- Doorpost ticks -->
+      <line x1="315" y1="435" x2="315" y2="458" stroke="#eaf2ff" stroke-width="2.5"/>
+      <line x1="425" y1="435" x2="425" y2="458" stroke="#eaf2ff" stroke-width="2.5"/>
+      <circle cx="315" cy="442" r="3.5" fill="#eaf2ff"/>
+      <circle cx="425" cy="442" r="3.5" fill="#eaf2ff"/>
+
+      <!-- Door width blueprint dimension: 1,000 -->
+      <line x1="315" y1="458" x2="315" y2="500" stroke="rgba(234,242,255,0.45)" stroke-width="1"/>
+      <line x1="425" y1="458" x2="425" y2="500" stroke="rgba(234,242,255,0.45)" stroke-width="1"/>
+      <line x1="307" y1="490" x2="433" y2="490" stroke="#9fb9dc" stroke-width="1"/>
+      <line x1="311" y1="494" x2="319" y2="486" stroke="#eaf2ff" stroke-width="1.5"/>
+      <line x1="421" y1="494" x2="429" y2="486" stroke="#eaf2ff" stroke-width="1.5"/>
+      <text x="438" y="505" text-anchor="start" font-size="14" font-weight="500" fill="#eaf2ff" data-deco="1">1,000</text>
+      <text x="58" y="476" font-size="14" font-weight="500" fill="#9fb9dc" data-deco="1">출구 벽</text>
+      <text x="684" y="476" text-anchor="end" font-size="14" font-weight="500" fill="#9fb9dc" data-deco="1">방 밖 (탈출 방향 ↓)</text>
+
+      <!-- 24 fixed-position people (circles moved via CSS transform between two preset coordinate sets) -->
+      <g id="peopleLayer"></g>
+
+      <!-- Pillar C1 group (center 370, 310; R=55 => Ø1,000; d=132 => 1,200) -->
+      <g id="pillar">
+        <!-- Rear pressure shield arc -->
+        <path d="M 314 294 A 59 59 0 0 1 426 294" fill="none" stroke="#ffd24a" stroke-width="3" stroke-dasharray="5 4" opacity="0.85"/>
+        <!-- Pillar body -->
+        <circle cx="370" cy="310" r="55" fill="#0b2f57" stroke="#ffd24a" stroke-width="2.5"/>
+        <circle cx="370" cy="310" r="55" fill="url(#hatch-pillar)"/>
+        <!-- Center crosshairs (일점쇄선) -->
+        <line x1="304" y1="310" x2="436" y2="310" stroke="#ffd24a" stroke-width="1" stroke-dasharray="10 3 2 3" opacity="0.8"/>
+        <line x1="370" y1="244" x2="370" y2="376" stroke="#ffd24a" stroke-width="1" stroke-dasharray="10 3 2 3" opacity="0.8"/>
+        <text x="370" y="303" text-anchor="middle" font-size="18" font-weight="700" fill="#ffd24a">C1</text>
+        <text x="370" y="328" text-anchor="middle" font-size="18" font-weight="500" fill="#ffd24a">Ø1,000</text>
+
+        <!-- Distance dimension 1,250 (right side callout) -->
+        <line x1="425" y1="310" x2="616" y2="310" stroke="rgba(255,210,74,0.45)" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="596" y1="302" x2="596" y2="450" stroke="#ffd24a" stroke-width="1"/>
+        <line x1="592" y1="314" x2="600" y2="306" stroke="#ffd24a" stroke-width="1.5"/>
+        <line x1="592" y1="446" x2="600" y2="438" stroke="#ffd24a" stroke-width="1.5"/>
+        <text x="606" y="382" font-size="18" font-weight="700" fill="#ffd24a">1,250</text>
+      </g>
+
+      <!-- Force arrows: WITHOUT PILLAR (arch jamming in #ff8f7a) -->
+      <g class="layer-fade arrows-off">
+        <!-- Jamming arch highlight curve across the 5 arch members -->
+        <path d="M 284 414 Q 317 352 370 352 Q 423 352 456 414" fill="none" stroke="#ff8f7a" stroke-width="3.5" stroke-dasharray="8 5" pathLength="1" class="bp-line-draw d1"/>
+        <!-- Converging pressure vectors toward single exit point -->
+        <path d="M 162 344 Q 230 374 282 396" fill="none" stroke="#ff8f7a" stroke-width="2.5" marker-end="url(#arr-stuck)" pathLength="1" class="bp-line-draw d2"/>
+        <path d="M 236 168 Q 286 248 320 330" fill="none" stroke="#ff8f7a" stroke-width="2.5" marker-end="url(#arr-stuck)" pathLength="1" class="bp-line-draw d3"/>
+        <path d="M 370 120 L 370 318" fill="none" stroke="#ff8f7a" stroke-width="3" marker-end="url(#arr-stuck)" pathLength="1" class="bp-line-draw d3"/>
+        <path d="M 504 168 Q 454 248 420 330" fill="none" stroke="#ff8f7a" stroke-width="2.5" marker-end="url(#arr-stuck)" pathLength="1" class="bp-line-draw d4"/>
+        <path d="M 578 344 Q 510 374 458 396" fill="none" stroke="#ff8f7a" stroke-width="2.5" marker-end="url(#arr-stuck)" pathLength="1" class="bp-line-draw d4"/>
+        <!-- Callout tags -->
+        <rect x="444" y="102" width="244" height="36" rx="2" fill="#0b2f57" stroke="#ff8f7a" stroke-width="1"/>
+        <text x="566" y="126" text-anchor="middle" font-size="18" font-weight="700" fill="#ff8f7a">한 점으로 압력 집중 → 아치</text>
+      </g>
+
+      <!-- Force arrows: WITH PILLAR (rear absorbed in #ffd24a, split alternating streams in #7fe3c4) -->
+      <g class="layer-fade arrows-on">
+        <!-- Rear force vectors absorbed at pillar back -->
+        <path d="M 318 118 L 348 242" fill="none" stroke="#ffd24a" stroke-width="2.5" marker-end="url(#arr-accent)"/>
+        <path d="M 370 108 L 370 240" fill="none" stroke="#ffd24a" stroke-width="3" marker-end="url(#arr-accent)"/>
+        <path d="M 422 118 L 392 242" fill="none" stroke="#ffd24a" stroke-width="2.5" marker-end="url(#arr-accent)"/>
+        <!-- Stop bar at pillar rear -->
+        <line x1="334" y1="246" x2="406" y2="246" stroke="#ffd24a" stroke-width="3"/>
+        <!-- Split alternating flow streams in #7fe3c4 -->
+        <path d="M 224 238 C 218 324 252 384 352 418 C 362 424 366 440 366 468" fill="none" stroke="#7fe3c4" stroke-width="3" marker-end="url(#arr-good)"/>
+        <path d="M 516 238 C 522 324 488 384 388 418 C 378 424 374 440 374 468" fill="none" stroke="#7fe3c4" stroke-width="3" marker-end="url(#arr-good)"/>
+        <!-- Callout tags -->
+        <rect x="448" y="88" width="242" height="36" rx="2" fill="#0b2f57" stroke="#ffd24a" stroke-width="1"/>
+        <text x="569" y="112" text-anchor="middle" font-size="18" font-weight="700" fill="#ffd24a">뒤쪽 압력을 기둥이 받아 줌</text>
+        <rect x="46" y="402" width="176" height="34" rx="2" fill="#0b2f57" stroke="#7fe3c4" stroke-width="1"/>
+        <text x="134" y="425" text-anchor="middle" font-size="18" font-weight="700" fill="#7fe3c4">양옆 두 갈래로 교대</text>
+      </g>
+    </svg>
+  </div>
+
+  <aside class="side">
+    <div class="steps">
+      <div id="step1" class="bp-panel step-card is-stuck">
+        <div class="step-head">
+          <span class="step-num">1</span>
+          <span class="step-label">기둥 없음 · 아치 막힘</span>
+        </div>
+        <p class="step-text">기둥이 없으면 양옆과 뒤에서 문 한 점으로 힘이 몰려, 문 앞에 서로 버티는 아치가 생기고 흐름이 멈춥니다.</p>
+      </div>
+
+      <div id="step2" class="bp-panel step-card">
+        <div class="step-head">
+          <span class="step-num">2</span>
+          <span class="step-label">기둥 있음 · 압력 흡수</span>
+        </div>
+        <p class="step-text">적절한 거리에 기둥을 두면 뒤에서 미는 힘을 기둥이 먼저 받아 주어, 문 바로 앞의 사람이 덜 눌립니다.</p>
+      </div>
+
+      <div id="step3" class="bp-panel step-card">
+        <div class="step-head">
+          <span class="step-num">3</span>
+          <span class="step-label">기둥 있음 · 두 갈래 흐름</span>
+        </div>
+        <p class="step-text">흐름이 기둥 양옆 두 갈래로 나뉘어 번갈아 들어가므로, 문 앞에서 끼어 멈추는 횟수가 줄어들 것입니다.</p>
+      </div>
+    </div>
+
+    <div class="ctrl-row">
+      <button type="button" id="toggle" class="bp-btn is-primary">기둥 세우고</button>
+      <span id="stateTag" class="bp-tag is-stuck state-pill">현재: 기둥 없이</span>
+    </div>
+
+    <p class="caveat">가설일 뿐입니다. 너무 가까우면 길을 막고, 멀면 아무 일도 없을 것입니다.</p>
+  </aside>
+
+  <div class="bp-foot">개념도 (계산 결과 아님)</div>
+  <div class="bp-tblock">
+    <span>도면 046-03</span>
+    <span>단위 m</span>
+    <span>3 / 9</span>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../sim/audit.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { pillar: false };
+
+/* 24 preset conceptual person coordinates: [xNoPillar, yNoPillar, xWithPillar, yWithPillar, role]
+   role: 'arch' (forms arch without pillar, merges through door with pillar),
+         'flow' (flank stream around pillar), 'rear' (rear crowd buffered behind pillar) */
+var PEOPLE = [
+  /* 0..4: 5-person semicircle arch without pillar -> alternating door pass with pillar */
+  [284, 414, 278, 398, 'arch'],
+  [317, 369, 350, 404, 'arch'],
+  [370, 352, 378, 464, 'arch'],
+  [423, 369, 406, 400, 'arch'],
+  [456, 414, 464, 396, 'arch'],
+  /* 5..11: ring 2 */
+  [226, 402, 224, 374, 'flow'],
+  [250, 344, 258, 332, 'flow'],
+  [296, 304, 278, 264, 'flow'],
+  [352, 290, 340, 218, 'rear'],
+  [412, 296, 402, 218, 'rear'],
+  [468, 326, 484, 332, 'flow'],
+  [508, 378, 524, 386, 'flow'],
+  /* 12..18: ring 3 */
+  [176, 366, 176, 336, 'flow'],
+  [204, 298, 204, 272, 'flow'],
+  [258, 250, 246, 206, 'flow'],
+  [324, 230, 310, 160, 'rear'],
+  [392, 232, 372, 158, 'rear'],
+  [460, 254, 464, 264, 'flow'],
+  [522, 298, 534, 286, 'flow'],
+  /* 19..23: ring 4 rear crowd */
+  [232, 184, 238, 134, 'rear'],
+  [302, 168, 344, 110, 'rear'],
+  [370, 162, 406, 106, 'rear'],
+  [438, 168, 434, 160, 'rear'],
+  [508, 186, 496, 198, 'rear']
+];
+
+var personNodes = [];
+
+(function initPeople() {
+  var layer = document.getElementById('peopleLayer');
+  var NS = 'http://www.w3.org/2000/svg';
+  var i, p, g, c1, c2;
+  for (i = 0; i < PEOPLE.length; i++) {
+    p = PEOPLE[i];
+    g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'person' + (p[4] === 'arch' ? ' arch-member flow-member' : (p[4] === 'flow' ? ' flow-member' : ' rear-member')));
+    c1 = document.createElementNS(NS, 'circle');
+    c1.setAttribute('class', 'p-body');
+    c1.setAttribute('cx', '0');
+    c1.setAttribute('cy', '0');
+    c1.setAttribute('r', '25');
+    c2 = document.createElementNS(NS, 'circle');
+    c2.setAttribute('class', 'p-core');
+    c2.setAttribute('cx', '0');
+    c2.setAttribute('cy', '0');
+    c2.setAttribute('r', '4');
+    g.appendChild(c1);
+    g.appendChild(c2);
+    layer.appendChild(g);
+    personNodes.push(g);
+  }
+}());
+
+function render() {
+  var svg = document.getElementById('concept');
+  var status = document.getElementById('planStatus');
+  var btn = document.getElementById('toggle');
+  var tag = document.getElementById('stateTag');
+  var s1 = document.getElementById('step1');
+  var s2 = document.getElementById('step2');
+  var s3 = document.getElementById('step3');
+  var on = !!S.pillar;
+  var i, p, x, y;
+
+  svg.classList.toggle('is-split', on);
+  svg.classList.toggle('is-arch', !on);
+
+  for (i = 0; i < PEOPLE.length; i++) {
+    p = PEOPLE[i];
+    x = on ? p[2] : p[0];
+    y = on ? p[3] : p[1];
+    personNodes[i].style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+  }
+
+  if (on) {
+    status.textContent = '기둥 C1 있음 · 압력 분산 · 두 갈래 흐름';
+    status.setAttribute('fill', '#7fe3c4');
+    btn.textContent = '기둥 없이';
+    btn.setAttribute('aria-pressed', 'true');
+    tag.textContent = '현재: 기둥 세우고';
+    tag.className = 'bp-tag is-good state-pill';
+    s1.className = 'bp-panel step-card';
+    s2.className = 'bp-panel step-card is-accent';
+    s3.className = 'bp-panel step-card is-good';
+  } else {
+    status.textContent = '기둥 없음 · 문 앞 아치 형성';
+    status.setAttribute('fill', '#ff8f7a');
+    btn.textContent = '기둥 세우고';
+    btn.setAttribute('aria-pressed', 'false');
+    tag.textContent = '현재: 기둥 없이';
+    tag.className = 'bp-tag is-stuck state-pill';
+    s1.className = 'bp-panel step-card is-stuck';
+    s2.className = 'bp-panel step-card';
+    s3.className = 'bp-panel step-card';
+  }
+}
+
+document.getElementById('toggle').addEventListener('click', function () {
+  S.pillar = !S.pillar;
+  render();
+});
+
+render();
+PH.onShow(function () {
+  render();
+});
+</script>
+</body>
+</html>

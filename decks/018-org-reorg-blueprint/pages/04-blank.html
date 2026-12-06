@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>저는 어디로 가나요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .col-left {
+    position: absolute; left: 48px; top: 106px; width: 368px; height: 560px;
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line-strong);
+    padding: 12px; display: flex; flex-direction: column; z-index: 6;
+  }
+  .step-lbl { font-size: 18px; font-weight: 700; color: var(--bp-ink); margin-bottom: 8px; }
+  .cho-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 10px; }
+  .cho-btn {
+    height: 38px; padding: 0; background: var(--bp-bg); border: 1.5px solid var(--bp-line);
+    color: var(--bp-ink); font-size: 18px; font-weight: 700;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+  }
+  .cho-btn:hover:not(:disabled) { background: var(--bp-surface-hi); border-color: var(--bp-line-strong); }
+  .cho-btn.is-on { background: var(--bp-amber); border-color: var(--bp-amber); color: var(--bp-bg); }
+  .cho-btn:disabled {
+    background: var(--bp-surface-dis); border-color: var(--bp-line-dis);
+    color: var(--bp-ink-muted); cursor: not-allowed;
+  }
+  #cho-meta { font-size: 18px; color: var(--bp-ink2); margin-bottom: 8px; }
+  #name-list {
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 42px;
+    gap: 5px; align-content: start; flex: 1;
+  }
+  .emp-btn {
+    height: 42px; padding: 0 4px; background: var(--bp-bg); border: 1px solid var(--bp-line);
+    color: var(--bp-ink); font-size: 18px; font-weight: 500; white-space: nowrap;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+  }
+  .emp-btn:hover { background: var(--bp-surface-hi); border-color: var(--bp-line-strong); }
+  .emp-btn.is-on { background: var(--bp-amber); border-color: var(--bp-amber); color: var(--bp-bg); font-weight: 700; }
+  .left-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 8px; border-top: 1px solid var(--bp-line);
+  }
+  .left-foot .bp-btn { height: 38px; padding: 0 12px; }
+
+  .col-mid {
+    position: absolute; left: 432px; top: 106px; width: 388px; height: 560px;
+    display: flex; flex-direction: column; gap: 8px; z-index: 6;
+  }
+  .mini-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; height: 42px; }
+  .mini-tabs .bp-btn { height: 42px; padding: 0 6px; white-space: nowrap; }
+  #mini-stage {
+    position: relative; width: 388px; height: 416px;
+    background: #0D2640; border: 1.5px solid var(--bp-line-strong); overflow: hidden;
+  }
+  .mini-div {
+    position: absolute; left: 8px; right: 8px; top: 208px; height: 1px;
+    border-top: 1px dashed var(--bp-line-strong); pointer-events: none;
+  }
+  .mini-box {
+    position: absolute; border: 1px solid var(--bp-line); background: rgba(16, 44, 73, 0.55); pointer-events: none;
+  }
+  .mini-box.is-new { border-color: rgba(74, 222, 181, 0.65); }
+  .mini-box-lbl {
+    height: 26px; padding: 0 5px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 18px; font-weight: 700; letter-spacing: -0.04em; color: var(--bp-ink2);
+    border-bottom: 1px solid rgba(59,109,156,0.5); white-space: nowrap;
+  }
+  .mini-box.is-new .mini-box-lbl { color: var(--bp-mint); }
+  #mini-svg { position: absolute; inset: 0; width: 388px; height: 416px; pointer-events: none; z-index: 18; }
+  #mini-dots { position: absolute; inset: 0; z-index: 14; }
+  #mini-stage .emp-dot { width: 10px; height: 10px; margin-left: -5px; margin-top: -5px; pointer-events: none; }
+  #mini-stage .emp-dot-core { width: 6px; height: 6px; }
+  #mini-ring { width: 20px; height: 20px; margin-left: -10px; margin-top: -10px; opacity: 0; }
+  #mini-ring.is-show { opacity: 1; }
+
+  .floor-box {
+    height: 86px; background: var(--bp-surface); border: 1.5px solid var(--bp-line-strong);
+    padding: 10px 14px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .floor-main { font-size: 18px; font-weight: 700; color: var(--bp-ink); }
+  .floor-sub { font-size: 18px; color: var(--bp-ink2); margin-top: 2px; }
+
+  #detail-card {
+    position: absolute; left: 836px; top: 106px; width: 396px; height: 560px;
+    background: var(--bp-surface); border: 1.5px solid var(--bp-line-strong);
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; z-index: 6;
+  }
+  .dc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dc-name { font-size: 24px; font-weight: 700; color: var(--bp-amber); }
+  .dc-route {
+    padding: 6px 10px; background: var(--bp-bg); border-left: 4px solid var(--bp-amber);
+    font-size: 18px; line-height: 1.3; color: var(--bp-ink);
+  }
+  .dc-box {
+    padding: 7px 10px; background: var(--bp-bg); border: 1px solid var(--bp-line);
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .dc-k { font-size: 18px; font-weight: 700; color: var(--bp-f1); line-height: 1.25; }
+  .dc-v { font-size: 18px; color: var(--bp-ink); line-height: 1.3; }
+  .dc-mates { font-size: 18px; color: var(--bp-ink2); line-height: 1.3; }
+  .dc-keep {
+    margin-top: auto; padding: 7px 10px; background: #0C323B; border: 1.5px solid var(--bp-mint);
+    color: var(--bp-mint); font-size: 18px; font-weight: 700; line-height: 1.3;
+  }
+  .dc-link { margin-top: 2px; height: 34px; width: 100%; padding: 0 8px; }
+  .demo-picks { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+  .demo-picks .bp-btn { width: 100%; height: 44px; justify-content: space-between; padding: 0 14px; }
+</style>
+</head>
+<body>
+<main class="bp-sheet">
+  <section class="col-left" aria-label="초성과 직원 명단">
+    <div class="step-lbl">1. 성의 첫 자음을 누르세요</div>
+    <div class="cho-grid" id="cho-grid"></div>
+    <div id="cho-meta">초성 'ㄱ' · 20명</div>
+    <div id="name-list" role="listbox" aria-label="직원 이름 목록"></div>
+    <div class="left-foot">
+      <span id="pick-stat" style="color:var(--bp-ink2)">전체 140명</span>
+      <button type="button" class="bp-btn" id="clear-pick">선택 해제</button>
+    </div>
+  </section>
+
+  <section class="col-mid" aria-label="개인 이동 미니 도면">
+    <div class="mini-tabs">
+      <button type="button" class="bp-btn" id="mini-0">개정 전</button>
+      <button type="button" class="bp-btn is-on" id="mini-50">이동 경로</button>
+      <button type="button" class="bp-btn" id="mini-100">개정 후</button>
+    </div>
+    <div id="mini-stage">
+      <div class="mini-div"></div>
+      <div id="mini-boxes"></div>
+      <svg id="mini-svg" viewBox="0 0 388 416" aria-hidden="true">
+        <defs>
+          <marker id="m-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L9,5 L0,9 Z" fill="#F5B73B"></path>
+          </marker>
+        </defs>
+        <circle id="m-start" cx="0" cy="0" r="5" fill="#F5B73B" stroke="#0B2239" stroke-width="1.5" visibility="hidden"></circle>
+        <line id="m-line" x1="0" y1="0" x2="0" y2="0" stroke="#F5B73B" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#m-arr)" visibility="hidden"></line>
+      </svg>
+      <div id="mini-dots"></div>
+      <div id="mini-ring" class="focus-ring"></div>
+    </div>
+    <div class="floor-box" id="floor-box">
+      <div class="floor-main">왼쪽 명단에서 이름을 누르세요</div>
+      <div class="floor-sub">이동 경로와 층 안내가 여기 표시됩니다</div>
+    </div>
+  </section>
+
+  <aside id="detail-card" aria-label="달라지는 것 셋"></aside>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+GM.mountFrame({
+  page: 4,
+  kicker: "Q4 · 개인 배치 조회 (초성 단추 + 명단 누르기)",
+  title: "초성과 이름을 누르면 내 점의 이동 경로와 달라지는 것 셋이 바로 뜹니다"
+});
+
+var POS4 = GM.layoutDots4();
+function validSel(id) { return (id && GM.EMP_MAP[id]) ? id : ""; }
+var initSel = validSel(PH.kept("sel", "")) || validSel(GM.shGet("sel", ""));
+var S = {
+  cho: initSel ? GM.EMP_MAP[initSel].cho : "ㄱ",
+  sel: initSel,
+  mini: 50
+};
+
+var choGrid = document.getElementById("cho-grid");
+var choMeta = document.getElementById("cho-meta");
+var nameList = document.getElementById("name-list");
+var pickStat = document.getElementById("pick-stat");
+var miniBoxes = document.getElementById("mini-boxes");
+var miniDots = document.getElementById("mini-dots");
+var miniRing = document.getElementById("mini-ring");
+var mStart = document.getElementById("m-start");
+var mLine = document.getElementById("m-line");
+var floorBox = document.getElementById("floor-box");
+var detailCard = document.getElementById("detail-card");
+var dotEls = {};
+
+(function buildStatic() {
+  var i, c, list, b, d, el;
+  for (i = 0; i < GM.CHOS.length; i++) {
+    c = GM.CHOS[i]; list = GM.byCho(c);
+    b = document.createElement("button");
+    b.type = "button"; b.className = "cho-btn"; b.setAttribute("data-cho", c);
+    b.textContent = c;
+    if (list.length === 0) { b.disabled = true; }
+    choGrid.appendChild(b);
+  }
+  for (i = 0; i < GM.OLD_BOXES_4.length; i++) {
+    b = GM.OLD_BOXES_4[i]; d = GM.OLD_DEPTS[b.id];
+    el = document.createElement("div"); el.className = "mini-box";
+    el.style.left = b.x + "px"; el.style.top = b.y + "px"; el.style.width = b.w + "px"; el.style.height = b.h + "px";
+    el.innerHTML = '<div class="mini-box-lbl"><span>' + d.short + '</span><span>' + d.count + '</span></div>';
+    miniBoxes.appendChild(el);
+  }
+  for (i = 0; i < GM.NEW_BOXES_4.length; i++) {
+    b = GM.NEW_BOXES_4[i]; d = GM.NEW_UNITS[b.id];
+    el = document.createElement("div"); el.className = "mini-box is-new";
+    el.style.left = b.x + "px"; el.style.top = b.y + "px"; el.style.width = b.w + "px"; el.style.height = b.h + "px";
+    el.innerHTML = '<div class="mini-box-lbl"><span>' + d.short + '</span><span>' + d.count + '</span></div>';
+    miniBoxes.appendChild(el);
+  }
+  var frag = document.createDocumentFragment();
+  for (i = 0; i < GM.EMPS.length; i++) {
+    var e = GM.EMPS[i];
+    el = document.createElement("div"); el.className = "emp-dot";
+    el.setAttribute("data-id", e.id); el.setAttribute("data-old", e.oldDept);
+    el.innerHTML = '<span class="emp-dot-core"></span>';
+    dotEls[e.id] = el;
+    frag.appendChild(el);
+  }
+  miniDots.appendChild(frag);
+})();
+
+var lastRenderedCho = "";
+function renderNames() {
+  var list = GM.byCho(S.cho);
+  choMeta.textContent = "초성 '" + S.cho + "' · " + list.length + "명 (이름을 누르세요)";
+  if (lastRenderedCho !== S.cho) {
+    lastRenderedCho = S.cho;
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      html += '<button type="button" class="emp-btn" data-id="' + list[i].id + '">' + list[i].name + '</button>';
+    }
+    nameList.innerHTML = html;
+  }
+  var btns = nameList.querySelectorAll(".emp-btn");
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].classList.toggle("is-on", btns[j].getAttribute("data-id") === S.sel);
+  }
+  var chos = choGrid.querySelectorAll(".cho-btn");
+  for (var k = 0; k < chos.length; k++) {
+    chos[k].classList.toggle("is-on", chos[k].getAttribute("data-cho") === S.cho);
+  }
+  pickStat.textContent = S.sel ? ("선택: " + GM.EMP_MAP[S.sel].name) : "전체 140명";
+}
+
+function renderMini() {
+  document.getElementById("mini-0").classList.toggle("is-on", S.mini === 0);
+  document.getElementById("mini-50").classList.toggle("is-on", S.mini === 50);
+  document.getElementById("mini-100").classList.toggle("is-on", S.mini === 100);
+
+  var toNew = (S.mini !== 0);
+  for (var i = 0; i < GM.EMPS.length; i++) {
+    var e = GM.EMPS[i], p = POS4[e.id], el = dotEls[e.id];
+    var x = toNew ? p.x1 : p.x0;
+    var y = toNew ? p.y1 : p.y0;
+    el.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+    var isSel = (S.sel === e.id);
+    el.classList.toggle("is-sel", isSel);
+    el.classList.toggle("is-dim", S.sel ? !isSel : false);
+  }
+
+  if (S.sel && POS4[S.sel]) {
+    var sp = POS4[S.sel], emp = GM.EMP_MAP[S.sel];
+    var rx = toNew ? sp.x1 : sp.x0, ry = toNew ? sp.y1 : sp.y0;
+    miniRing.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
+    miniRing.classList.add("is-show");
+    if (S.mini === 50) {
+      mStart.setAttribute("cx", sp.x0); mStart.setAttribute("cy", sp.y0); mStart.setAttribute("visibility", "visible");
+      mLine.setAttribute("x1", sp.x0); mLine.setAttribute("y1", sp.y0);
+      mLine.setAttribute("x2", sp.x1); mLine.setAttribute("y2", sp.y1); mLine.setAttribute("visibility", "visible");
+    } else {
+      mStart.setAttribute("visibility", "hidden");
+      mLine.setAttribute("visibility", "hidden");
+    }
+    var sameFl = emp.oldFloor === emp.newFloor;
+    floorBox.innerHTML =
+      '<div class="floor-main">글마루빌딩 ' + emp.oldFloor + ' → ' + emp.newFloor + (sameFl ? ' (같은 층 유지)' : ' (층간 자리 이동)') + '</div>' +
+      '<div class="floor-sub">' + emp.oldDeptName + ' → ' + emp.newUnitName + '</div>';
+  } else {
+    miniRing.classList.remove("is-show");
+    mStart.setAttribute("visibility", "hidden");
+    mLine.setAttribute("visibility", "hidden");
+    floorBox.innerHTML =
+      '<div class="floor-main">왼쪽 명단에서 이름을 누르세요</div>' +
+      '<div class="floor-sub">이동 경로와 층 안내가 여기 표시됩니다</div>';
+  }
+}
+
+function renderDetail() {
+  if (!S.sel) {
+    detailCard.innerHTML =
+      '<div style="font-size:22px;font-weight:700;color:var(--bp-amber)">이름을 누르면 달라지는 것 셋이 뜹니다</div>' +
+      '<div class="dc-box"><div class="dc-k">① 팀장(직속 상사)</div><div class="dc-v">바뀌는지, 그대로 유지되는지 바로 확인합니다.</div></div>' +
+      '<div class="dc-box"><div class="dc-k">② 같이 일할 사람</div><div class="dc-v">새 팀 동료 인원, 옛 동료 수, 이름을 보여 줍니다.</div></div>' +
+      '<div class="dc-box"><div class="dc-k">③ 평가자(2027 상반기)</div><div class="dc-v">1·2차 평가자와 40% 특례 해당 여부를 안내합니다.</div></div>' +
+      '<div class="demo-picks">' +
+        '<div style="font-size:18px;color:var(--bp-ink2)">대표 예시 바로 보기</div>' +
+        '<button type="button" class="bp-btn" data-demo="e042"><span>문하영 (편집→초등콘텐츠)</span><strong style="color:var(--bp-coral)">팀장 변경</strong></button>' +
+        '<button type="button" class="bp-btn" data-demo="e003"><span>나수진 (초중등→초등콘텐츠)</span><strong style="color:var(--bp-mint)">팀장 유지</strong></button>' +
+        '<button type="button" class="bp-btn" data-demo="e127"><span>서민재 (인사→피플팀장)</span><strong style="color:var(--bp-f1)">공통지원</strong></button>' +
+      '</div>';
+    return;
+  }
+
+  var info = GM.getEmp(S.sel), e = info.emp;
+  var badgeCls = e.leadChanged ? "is-coral" : "is-mint";
+  var badgeTxt = e.leadChanged ? "팀장 변경" : "팀장 유지";
+  var leadStr = e.leadChanged ? (e.oldLead + " → " + e.newLead) : (e.newLead + " 유지 (변동 없음)");
+
+  var names = [];
+  for (var i = 0; i < Math.min(6, info.mates.length); i++) { names.push(info.mates[i].name); }
+  var extra = info.mates.length > 6 ? (" 외 " + (info.mates.length - 6) + "명") : "";
+  var matesLabel = e.newRole === "부서장"
+    ? ('직속 팀장 <strong id="c-mates-n">' + info.mates.length + '명</strong> (사업부 ' + info.unitTotal + '명)')
+    : ('동료 <strong id="c-mates-n">' + info.mates.length + '명</strong> (옛 동료 ' + info.sameOldCount + ' · 합류 ' + (info.mates.length - info.sameOldCount) + ')');
+
+  var special = (e.evalType === "eval1" || e.evalType === "both");
+  var oldEvalLabel = (e.oldRole === "팀장") ? "옛 상사" : "옛 팀장";
+  var eval1Txt = special
+    ? ("1차: " + e.newEval1.slice(0, 3) + " (1분기 " + oldEvalLabel + " 40% 반영)")
+    : ("1차: " + e.newEval1 + " (유지)");
+  var eval2Txt = "2차: " + e.newEval2 + (e.oldEval2.slice(0, 3) !== e.newEval2.slice(0, 3) ? " (변경)" : " (유지)");
+
+  detailCard.innerHTML =
+    '<div class="dc-head">' +
+      '<div><span class="dc-name" id="c-name">' + e.name + '</span> <span style="color:var(--bp-ink2)">' + e.grade + '</span></div>' +
+      '<span class="bp-badge ' + badgeCls + '">' + badgeTxt + '</span>' +
+    '</div>' +
+    '<div class="dc-route">' + e.oldTeamName + ' → <strong>' + e.newTeamName + '</strong></div>' +
+    '<div class="dc-box">' +
+      '<div class="dc-k">① 팀장(직속 상사)</div>' +
+      '<div class="dc-v" id="c-lead">' + leadStr + '</div>' +
+    '</div>' +
+    '<div class="dc-box">' +
+      '<div class="dc-k">② 같이 일할 사람</div>' +
+      '<div class="dc-v">' + matesLabel + '</div>' +
+      '<div class="dc-mates">' + names.join(" · ") + extra + '</div>' +
+    '</div>' +
+    '<div class="dc-box">' +
+      '<div class="dc-k">③ 평가자 (2027 상반기)</div>' +
+      '<div class="dc-v" id="c-eval">' + eval1Txt + '<br>' + eval2Txt + '</div>' +
+      '<button type="button" class="bp-btn dc-link" data-goto="6">6장 평가 규정에서 내 유형 보기 →</button>' +
+    '</div>' +
+    '<div class="dc-keep">유지: 급여 · 직급(' + e.grade + ') · 글마루빌딩</div>';
+}
+
+function render() {
+  renderNames();
+  renderMini();
+  renderDetail();
+}
+
+function selectEmp(id) {
+  var v = validSel(id);
+  S.sel = v;
+  if (v) {
+    S.cho = GM.EMP_MAP[v].cho;
+    PH.keep("sel", v);
+    GM.shSet("sel", v);
+  } else {
+    PH.keep("sel", null);
+    GM.shSet("sel", "");
+  }
+  render();
+}
+
+GM.zero = function () {
+  S.cho = "ㄱ"; S.sel = ""; S.mini = 50;
+  PH.keep("sel", null); GM.shDel("sel");
+  render();
+};
+
+GM.auditAll140 = function () {
+  var saved = { cho: S.cho, sel: S.sel, mini: S.mini };
+  var bad = [];
+  for (var i = 0; i < GM.EMPS.length; i++) {
+    S.sel = GM.EMPS[i].id;
+    renderDetail();
+    if (detailCard.scrollHeight > detailCard.clientHeight + 2 || detailCard.scrollWidth > detailCard.clientWidth + 2) {
+      bad.push(S.sel);
+    }
+  }
+  S.cho = saved.cho; S.sel = saved.sel; S.mini = saved.mini;
+  render();
+  return bad.length === 0 ? "ok:140/140" : "fail:" + bad.join(",");
+};
+
+choGrid.addEventListener("click", function (ev) {
+  var b = ev.target.closest(".cho-btn");
+  if (!b || b.disabled) { return; }
+  S.cho = b.getAttribute("data-cho");
+  render();
+});
+
+nameList.addEventListener("click", function (ev) {
+  var b = ev.target.closest(".emp-btn");
+  if (!b) { return; }
+  selectEmp(b.getAttribute("data-id"));
+});
+
+detailCard.addEventListener("click", function (ev) {
+  var b = ev.target.closest("[data-demo]");
+  if (b) { selectEmp(b.getAttribute("data-demo")); }
+});
+
+document.getElementById("clear-pick").addEventListener("click", function () { selectEmp(""); });
+document.getElementById("mini-0").addEventListener("click", function () { S.mini = 0; renderMini(); });
+document.getElementById("mini-50").addEventListener("click", function () { S.mini = 50; renderMini(); });
+document.getElementById("mini-100").addEventListener("click", function () { S.mini = 100; renderMini(); });
+
+PH.onShow(function () {
+  var sh = GM.shGet("sel", null);
+  if (sh !== null) {
+    S.sel = validSel(sh);
+    if (S.sel) { S.cho = GM.EMP_MAP[S.sel].cho; }
+  }
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

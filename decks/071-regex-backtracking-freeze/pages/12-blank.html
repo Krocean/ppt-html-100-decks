@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>정규식 고치기 뒤에 길이·시간·배포 전 검사 세 겹을 세웠습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .pipe-row {
+    flex: 0 0 176px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .def-btn {
+    flex: 1 1 0;
+    height: 176px;
+    padding: 18px 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ed-border-hi);
+    background: var(--ed-panel);
+    color: var(--ed-ink);
+    font-size: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 140ms ease-out, background-color 140ms ease-out;
+  }
+  .def-btn:hover { background: var(--ed-elev); border-color: var(--ed-amber); }
+  .def-btn.is-on {
+    background: var(--ed-amber-bg);
+    border-color: var(--ed-amber);
+  }
+  .def-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .def-title {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--ed-ink);
+  }
+  .def-btn.is-on .def-title { color: var(--ed-amber); }
+  .def-short {
+    font-size: 18px;
+    color: var(--ed-ink2);
+  }
+  .pipe-arrow {
+    font-family: var(--ed-mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ed-ink-muted);
+    flex-shrink: 0;
+  }
+  .detail-grid {
+    flex: 1 1 auto;
+    display: flex;
+    gap: 20px;
+    min-height: 0;
+  }
+  .code-pane {
+    flex: 0 0 680px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .pane-bar {
+    height: 40px;
+    padding: 0 18px;
+    background: var(--ed-gutter);
+    border-bottom: 1px solid var(--ed-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    color: var(--ed-ink2);
+  }
+  .code-list {
+    flex: 1 1 auto;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    font-family: var(--ed-mono);
+    font-size: 19px;
+    line-height: 1.5;
+  }
+  .c-line {
+    display: flex;
+    align-items: baseline;
+    white-space: pre;
+    color: var(--ed-ink);
+  }
+  .impact-pane {
+    flex: 1 1 auto;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+  }
+  .imp-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ed-amber);
+  }
+  .imp-body {
+    font-size: 20px;
+    color: var(--ed-ink);
+    line-height: 1.55;
+  }
+  .imp-foot {
+    padding: 12px 16px;
+    border-radius: 5px;
+    background: var(--ed-bg);
+    border: 1px solid var(--ed-border);
+    font-family: var(--ed-mono);
+    font-size: 18px;
+    color: var(--ed-cyan);
+  }
+</style>
+</head>
+<body>
+<div class="slide-root">
+  <div class="ed-chrome">
+    <div class="ed-chrome-left">
+      <span class="ed-dots"><i></i><i></i><i></i></span>
+      <span class="ed-tab">12-defense-in-depth.js</span>
+    </div>
+    <span class="ed-chrome-right">DEVCON 2026 · 12 / 14</span>
+  </div>
+
+  <div class="ed-head">
+    <h1 class="ed-title">정규식 고치기 뒤에 <em>길이·시간·배포 전 검사</em> 세 겹을 세웠습니다</h1>
+    <button type="button" class="btn btn-sm" id="btn-reset">처음으로</button>
+  </div>
+
+  <div class="ed-stage">
+    <div class="pipe-row" id="pipe-row">
+      <button type="button" class="def-btn" data-l="0">
+        <div class="def-top">
+          <span class="badge badge-cyan">실행 전</span>
+          <span class="mono c-ink2">01</span>
+        </div>
+        <div class="def-title">1겹 · 입력 길이 제한</div>
+        <div class="def-short">정규식 진입 전에 254자 차단</div>
+      </button>
+
+      <span class="pipe-arrow" aria-hidden="true">→</span>
+
+      <button type="button" class="def-btn" data-l="1">
+        <div class="def-top">
+          <span class="badge badge-amber">실행 중</span>
+          <span class="mono c-ink2">02</span>
+        </div>
+        <div class="def-title">2겹 · 시간·단계 상한</div>
+        <div class="def-short">긴 검사도 밀리초 단위로 끊기</div>
+      </button>
+
+      <span class="pipe-arrow" aria-hidden="true">→</span>
+
+      <button type="button" class="def-btn" data-l="2">
+        <div class="def-top">
+          <span class="badge badge-green">배포 전</span>
+          <span class="mono c-ink2">03</span>
+        </div>
+        <div class="def-title">3겹 · 배포 전 정적·실패 검사</div>
+        <div class="def-short">중첩 수량자 린트 + 실패 테스트</div>
+      </button>
+    </div>
+
+    <div class="detail-grid">
+      <div class="panel code-pane" data-zoom>
+        <div class="pane-bar">
+          <span id="def-file">guard-layer-1.js</span>
+          <span class="c-amber" id="def-badge-txt">실행 전</span>
+        </div>
+        <div class="code-list" id="def-code"></div>
+      </div>
+
+      <div class="panel impact-pane">
+        <div class="imp-title" id="imp-title"></div>
+        <div class="imp-body" id="imp-body"></div>
+        <div class="imp-foot" id="imp-foot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <div class="ed-status-left">
+      <span>Defense in Depth</span>
+      <span>3 Guard Layers</span>
+      <span>code data-zoom ready</span>
+    </div>
+    <div class="ed-status-right">
+      <span>서도현 · 마루예약</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var DEFS = R71.DATA.DEFENSES;
+var FILES = ["signup-validator.js (길이 제한)", "safe-regex-runner.js (실행 상한)", "signup-validator.test.js (CI 검사)"];
+var FOOTS = [
+  "요약: 길이 제한은 첫 문지기 · 28자 사고 입력은 2·3겹과 함께 방어",
+  "요약: 상한·선형 엔진은 운영 장애의 최후 안전밸브",
+  "요약: 끝이 안 맞는 25자 실패 테스트 한 줄이 사고를 CI에서 차단"
+];
+
+function clampL(v) {
+  var n = parseInt(v, 10);
+  if (isNaN(n) || n < 0 || n >= DEFS.length) { return 0; }
+  return n;
+}
+
+var S = { layer: clampL(PH.kept("layer", 0)) };
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function render() {
+  var d = DEFS[S.layer];
+  var btns = document.querySelectorAll(".def-btn");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].className = i === S.layer ? "def-btn is-on" : "def-btn";
+  }
+
+  document.getElementById("def-file").textContent = FILES[S.layer];
+  document.getElementById("def-badge-txt").textContent = d.badge;
+  document.getElementById("imp-title").textContent = d.impactTitle;
+  document.getElementById("imp-body").textContent = d.impactBody;
+  document.getElementById("imp-foot").textContent = FOOTS[S.layer];
+
+  var html = "";
+  for (var k = 0; k < d.code.length; k++) {
+    var line = d.code[k];
+    var isCom = line.trim().indexOf("//") === 0;
+    html += '<div class="c-line"><span class="ed-lineno">' + (k + 1) + '</span>' +
+      '<span class="' + (isCom ? 'c-ink2' : '') + '">' + esc(line) + '</span></div>';
+  }
+  document.getElementById("def-code").innerHTML = html;
+}
+
+document.getElementById("pipe-row").addEventListener("click", function (e) {
+  var b = e.target.closest("button.def-btn");
+  if (!b) { return; }
+  S.layer = clampL(b.getAttribute("data-l"));
+  PH.keep("layer", S.layer);
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.layer = 0;
+  PH.keep("layer", null);
+  render();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

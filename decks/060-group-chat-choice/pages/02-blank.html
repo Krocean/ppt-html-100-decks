@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>단톡방: 망설이는 10초마다 본 사람이 늘어납니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--m-danger);
+    color: var(--m-white);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    min-width: 286px;
+    justify-content: center;
+  }
+
+  .live-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--m-yellow);
+    flex: 0 0 10px;
+  }
+
+  .live-pill.is-done {
+    background: #334155;
+  }
+
+  .live-pill.is-done .live-dot {
+    background: #CBD5E1;
+  }
+
+  .chat-pane {
+    width: 810px;
+    height: 662px;
+    flex: 0 0 810px;
+    background: var(--m-chat-bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .chat-feed {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 18px 26px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .typing-bar {
+    height: 44px;
+    flex: 0 0 44px;
+    background: #DCE7F2;
+    border-top: 1px solid #B5C7DA;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--m-ink2);
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .typing-dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--m-ink2);
+    display: block;
+  }
+
+  .typing-bar:not(.is-typing) .typing-dots {
+    display: none;
+  }
+
+  .typing-bar.is-typing .typing-dots i {
+    animation: mDotPulse 900ms ease-in-out infinite;
+  }
+
+  .typing-bar.is-typing .typing-dots i:nth-child(2) { animation-delay: 180ms; }
+  .typing-bar.is-typing .typing-dots i:nth-child(3) { animation-delay: 360ms; }
+
+  @keyframes mDotPulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+
+  html.ph-lite .typing-bar.is-typing .typing-dots i {
+    animation: none;
+  }
+
+  .dock-pane {
+    width: 470px;
+    height: 662px;
+    flex: 0 0 470px;
+    background: var(--m-dock);
+    border-left: 1px solid var(--m-line);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .spread-card {
+    background: var(--m-white);
+    border: 1px solid var(--m-line);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
+  .spread-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--m-ink2);
+  }
+
+  .spread-num {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--m-danger-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spread-track {
+    height: 10px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .spread-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--m-danger);
+    transform-origin: left center;
+    transform: scaleX(0.067);
+    transition: transform 180ms ease-out;
+  }
+
+  .spread-rate {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--m-ink2);
+    line-height: 1.3;
+  }
+
+  .choice-area, .react-area, .ending-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .is-hidden {
+    display: none;
+  }
+
+  .fork-prompt {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--m-ink);
+    line-height: 1.35;
+    margin: 0;
+    word-break: keep-all;
+  }
+
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    width: 100%;
+    min-height: 78px;
+    background: var(--m-white);
+    border: 2px solid #B8C4D4;
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--m-ink);
+    word-break: keep-all;
+    transition: transform 120ms ease-out, border-color 120ms ease-out, background-color 120ms ease-out;
+  }
+
+  .choice-btn:hover {
+    background: var(--m-yellow-pale);
+    border-color: var(--m-bar);
+  }
+
+  .choice-btn:active {
+    transform: translateY(1px);
+  }
+
+  .choice-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--m-bar);
+    color: var(--m-yellow);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    flex: 0 0 30px;
+  }
+
+  .dock-hint {
+    font-size: 18px;
+    color: var(--m-muted);
+    margin-top: auto;
+  }
+
+  .react-card, .ending-card {
+    background: var(--m-white);
+    border: 2px solid var(--m-bar);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .react-quote {
+    background: var(--m-yellow);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--m-ink);
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  .react-summary {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--m-ink2);
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+
+  .ending-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--m-ink);
+    line-height: 1.3;
+    margin: 0;
+    word-break: keep-all;
+  }
+
+  .ending-kpis {
+    display: flex;
+    gap: 10px;
+  }
+
+  .ending-kpi {
+    flex: 1 1 0;
+    background: var(--m-dock);
+    border: 1px solid var(--m-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .ending-kpi-label {
+    font-size: 18px;
+    color: var(--m-muted);
+  }
+
+  .ending-kpi-val {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--m-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ending-desc {
+    font-size: 18px;
+    color: var(--m-ink);
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+
+  .full-btn {
+    width: 100%;
+    padding: 14px 18px;
+    margin-top: auto;
+  }
+</style>
+</head>
+<body>
+<div id="app" class="m-app">
+  <header class="m-topbar">
+    <div class="m-topbar-left">
+      <span class="m-room-dot" aria-hidden="true"></span>
+      <span class="m-room-title">1학년 6반 전체방</span>
+      <span class="m-room-meta">27명</span>
+      <span id="fork-badge" class="m-page-pill">갈림길 1 / 4</span>
+    </div>
+    <div class="m-topbar-right">
+      <div id="live-pill" class="live-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>본 사람 <b id="view-count">12</b>명 · <span id="fork-timer">00:00</span></span>
+      </div>
+      <button type="button" id="btn-reset" class="m-btn-topbar">처음으로</button>
+    </div>
+  </header>
+
+  <main class="m-main">
+    <section class="chat-pane" aria-label="단톡방 대화">
+      <div id="chat-feed" class="chat-feed"></div>
+      <div id="typing-bar" class="typing-bar is-typing">
+        <span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="typing-text">박시우 외 친구들이 지켜보는 중…</span>
+      </div>
+    </section>
+
+    <aside class="dock-pane" aria-label="우리 반 선택">
+      <div id="spread-card" class="spread-card">
+        <div class="spread-top">
+          <span><span id="dock-sec-label">지금 망설임</span> <b id="dock-sec" class="spread-num">0초</b></span>
+          <span><span id="dock-gain-label">늘어난 수</span> <b id="dock-gain" class="spread-num">+0명</b></span>
+        </div>
+        <div class="spread-track">
+          <div id="spread-fill" class="spread-fill"></div>
+        </div>
+        <div id="dock-rate" class="spread-rate">망설이는 10초마다 +5명씩 증가 · 지어낸 빠르기</div>
+      </div>
+
+      <div id="choice-area" class="choice-area">
+        <h1 id="fork-prompt" class="fork-prompt"></h1>
+        <div id="choice-list" class="choice-list"></div>
+        <div class="dock-hint">손을 들어 가장 많이 나온 답을 누르세요.</div>
+      </div>
+
+      <div id="react-area" class="react-area is-hidden">
+        <div class="react-card">
+          <div><span id="react-badge" class="m-badge"></span></div>
+          <div id="react-quote" class="react-quote"></div>
+          <div id="react-summary" class="react-summary"></div>
+        </div>
+        <button type="button" id="btn-next-fork" class="m-btn m-btn-yellow full-btn">다음 갈림길로 →</button>
+      </div>
+
+      <div id="ending-area" class="ending-area is-hidden">
+        <div class="ending-card">
+          <div><span id="ending-badge" class="m-badge"></span></div>
+          <h2 id="ending-title" class="ending-title"></h2>
+          <div class="ending-kpis">
+            <div class="ending-kpi">
+              <div class="ending-kpi-label">총 망설임 시간</div>
+              <div id="end-time" class="ending-kpi-val">0초</div>
+            </div>
+            <div class="ending-kpi">
+              <div class="ending-kpi-label">최종 본 사람</div>
+              <div id="end-views" class="ending-kpi-val">12명</div>
+            </div>
+          </div>
+          <div id="ending-desc" class="ending-desc"></div>
+        </div>
+        <button type="button" id="btn-to-rewind" class="m-btn m-btn-yellow full-btn">되감기 지도에서 안 간 길 보기 →</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  stage: "fork",
+  fork: 0,
+  curMs: 0,
+  baseViews: M60.DATA.startViews,
+  views: M60.DATA.startViews,
+  score: 0,
+  choices: [],
+  secs: [],
+  ending: "",
+  armed: ""
+};
+
+var lastTickSec = -1;
+var disarmTimer = null;
+
+function restoreFromKept() {
+  var k = PH.kept("run", null);
+  if (k && typeof k === "object" && Array.isArray(k.choices) && k.choices.length > 0 && !k.cleared) {
+    var rebuilt = M60.calc.buildRun(k.choices, k.secs || []);
+    S.choices = rebuilt.choices;
+    S.secs = rebuilt.secs;
+    S.views = rebuilt.views;
+    S.baseViews = rebuilt.views;
+    S.score = rebuilt.score;
+    S.ending = rebuilt.ending;
+    if (rebuilt.done) {
+      S.stage = "done";
+      S.fork = 3;
+      S.curMs = (rebuilt.secs[3] || 0) * 1000;
+    } else {
+      S.stage = "fork";
+      S.fork = rebuilt.choices.length;
+      S.curMs = 0;
+    }
+    M60.store.saveRun(rebuilt);
+  }
+}
+
+function currentRunObject() {
+  return M60.calc.buildRun(S.choices, S.secs);
+}
+
+function buildMessages() {
+  var list = [];
+  var upto = S.stage === "done" ? 3 : S.fork;
+  for (var i = 0; i <= upto; i++) {
+    var f = M60.DATA.forks[i];
+    for (var j = 0; j < f.intro.length; j++) {
+      list.push({ msg: f.intro[j], anim: false });
+    }
+    if (i < S.choices.length) {
+      var c = M60.calc.getChoice(i, S.choices[i]);
+      if (c) {
+        var isNewest = (S.stage === "react" && i === S.fork);
+        if (c.kind === "sys") {
+          list.push({ msg: { type: "sys", text: c.text }, anim: isNewest });
+        } else {
+          list.push({ msg: { type: c.kind, text: c.text, time: f.time }, anim: isNewest });
+        }
+        for (var r = 0; r < c.react.length; r++) {
+          list.push({ msg: c.react[r], anim: isNewest });
+        }
+      }
+    }
+  }
+  return list;
+}
+
+function updateLiveCounterOnly() {
+  var sec = Math.floor(S.curMs / 1000);
+  var wAdd = S.stage === "fork" ? M60.calc.waitGain(S.fork, sec, S.choices) : (S.secs.length > 0 ? M60.calc.waitGain(S.fork, S.secs[S.fork] || 0, S.choices.slice(0, S.fork)) : 0);
+  if (S.stage === "fork") {
+    S.views = Math.min(M60.DATA.maxViews, S.baseViews + wAdd);
+  }
+  document.getElementById("view-count").textContent = String(S.views);
+  if (S.stage === "done") {
+    var totSec = S.secs.reduce(function (a, b) { return a + b; }, 0);
+    var totGain = Math.max(0, S.views - M60.DATA.startViews);
+    document.getElementById("fork-timer").textContent = M60.dom.fmtTime(totSec);
+    document.getElementById("dock-sec-label").textContent = "총 망설임";
+    document.getElementById("dock-gain-label").textContent = "처음보다";
+    document.getElementById("dock-sec").textContent = totSec + "초";
+    document.getElementById("dock-gain").textContent = "+" + totGain + "명";
+  } else {
+    document.getElementById("fork-timer").textContent = M60.dom.fmtTime(sec);
+    document.getElementById("dock-sec-label").textContent = "지금 망설임";
+    document.getElementById("dock-gain-label").textContent = "늘어난 수";
+    document.getElementById("dock-sec").textContent = sec + "초";
+    document.getElementById("dock-gain").textContent = "+" + wAdd + "명";
+  }
+  var ratio = Math.max(0.05, Math.min(1, S.views / M60.DATA.maxViews));
+  document.getElementById("spread-fill").style.transform = "scaleX(" + ratio.toFixed(3) + ")";
+}
+
+function render() {
+  var f = M60.DATA.forks[S.fork] || M60.DATA.forks[0];
+  var livePill = document.getElementById("live-pill");
+  var badge = document.getElementById("fork-badge");
+  var typingBar = document.getElementById("typing-bar");
+  var typingText = document.getElementById("typing-text");
+  var resetBtn = document.getElementById("btn-reset");
+
+  resetBtn.textContent = S.armed === "reset" ? "한 번 더 누르면 초기화" : "처음으로";
+  resetBtn.className = S.armed === "reset" ? "m-btn-topbar is-armed" : "m-btn-topbar";
+
+  if (S.stage === "done") {
+    badge.textContent = "결말 완료";
+    livePill.className = "live-pill is-done";
+    typingBar.className = "typing-bar";
+    typingText.textContent = "대화가 끝났습니다 · 되감기 장에서 다른 길을 볼 수 있습니다";
+  } else {
+    badge.textContent = "갈림길 " + (S.fork + 1) + " / 4";
+    livePill.className = "live-pill";
+    typingBar.className = S.stage === "fork" ? "typing-bar is-typing" : "typing-bar";
+    typingText.textContent = S.stage === "fork"
+      ? "박시우 외 친구들이 지켜보는 중…"
+      : "방금 보낸 답장의 반응을 확인한 뒤 다음으로 넘어가세요";
+  }
+
+  var rateText = f.rateLabel;
+  if (S.fork === 1 && S.choices[0] === "1D" && f.rateLabelFast) {
+    rateText = f.rateLabelFast;
+  }
+  if (S.stage === "done") {
+    rateText = "4개 갈림길 완료 · 총 " + S.secs.reduce(function (a, b) { return a + b; }, 0) + "초 망설임";
+  }
+  document.getElementById("dock-rate").textContent = rateText;
+
+  updateLiveCounterOnly();
+
+  var feed = document.getElementById("chat-feed");
+  var msgs = buildMessages();
+  var html = "";
+  for (var i = 0; i < msgs.length; i++) {
+    html += M60.dom.renderMsgHtml(msgs[i].msg, msgs[i].anim);
+  }
+  feed.innerHTML = html;
+  feed.scrollTop = feed.scrollHeight;
+
+  var choiceArea = document.getElementById("choice-area");
+  var reactArea = document.getElementById("react-area");
+  var endingArea = document.getElementById("ending-area");
+
+  choiceArea.className = S.stage === "fork" ? "choice-area" : "choice-area is-hidden";
+  reactArea.className = S.stage === "react" ? "react-area" : "react-area is-hidden";
+  endingArea.className = S.stage === "done" ? "ending-area" : "ending-area is-hidden";
+
+  if (S.stage === "fork") {
+    document.getElementById("fork-prompt").textContent = f.prompt;
+    var listEl = document.getElementById("choice-list");
+    var btns = "";
+    for (var c = 0; c < f.choices.length; c++) {
+      var ch = f.choices[c];
+      btns +=
+        '<button type="button" class="choice-btn" data-choice="' + ch.id + '">' +
+          '<span class="choice-num">' + ch.num + "</span>" +
+          "<span>" + M60.dom.esc(ch.text) + "</span>" +
+        "</button>";
+    }
+    listEl.innerHTML = btns;
+  } else if (S.stage === "react") {
+    var chosen = M60.calc.getChoice(S.fork, S.choices[S.fork]);
+    var secVal = S.secs[S.fork] || 0;
+    var wVal = M60.calc.waitGain(S.fork, secVal, S.choices.slice(0, S.fork));
+    var rBadge = document.getElementById("react-badge");
+    rBadge.className = "m-badge m-badge-" + chosen.tone;
+    rBadge.textContent = "고른 답 · " + chosen.id + " (" + chosen.toneKo + ")";
+    document.getElementById("react-quote").textContent = chosen.text;
+    document.getElementById("react-summary").textContent =
+      secVal + "초 만에 답장했습니다. 망설임 +" + wVal + "명, 반응 +" + chosen.burst + "명이 더해져 지금 본 사람은 " + S.views + "명입니다.";
+    document.getElementById("btn-next-fork").textContent = S.fork < 3
+      ? "다음 갈림길로 (" + (S.fork + 2) + "/4) →"
+      : "우리 반 결말 보기 →";
+  } else if (S.stage === "done") {
+    var endObj = M60.DATA.endings[S.ending] || M60.DATA.endings.B;
+    var eBadge = document.getElementById("ending-badge");
+    eBadge.className = "m-badge m-badge-" + endObj.id;
+    eBadge.textContent = endObj.label;
+    document.getElementById("ending-title").textContent = endObj.title;
+    var totSec = S.secs.reduce(function (a, b) { return a + b; }, 0);
+    document.getElementById("end-time").textContent = totSec + "초";
+    document.getElementById("end-views").textContent = S.views + "명";
+    document.getElementById("ending-desc").textContent = endObj.desc;
+  }
+}
+
+function disarmReset() {
+  if (S.armed) {
+    S.armed = "";
+    var btn = document.getElementById("btn-reset");
+    btn.textContent = "처음으로";
+    btn.className = "m-btn-topbar";
+  }
+}
+
+function chooseAnswer(choiceId) {
+  if (S.stage !== "fork") { return; }
+  var ch = M60.calc.getChoice(S.fork, choiceId);
+  if (!ch) { return; }
+  S.armed = "";
+  var sec = Math.floor(S.curMs / 1000);
+  var wAdd = M60.calc.waitGain(S.fork, sec, S.choices);
+  S.choices.push(ch.id);
+  S.secs.push(sec);
+  S.views = Math.min(M60.DATA.maxViews, S.baseViews + wAdd + ch.burst);
+  S.baseViews = S.views;
+  S.score += ch.score;
+  S.stage = "react";
+  var runObj = currentRunObject();
+  PH.keep("run", runObj);
+  M60.store.saveRun(runObj);
+  render();
+}
+
+function advanceFork() {
+  if (S.stage !== "react") { return; }
+  S.armed = "";
+  if (S.fork < 3) {
+    S.fork += 1;
+    S.curMs = 0;
+    lastTickSec = -1;
+    S.stage = "fork";
+  } else {
+    S.stage = "done";
+    S.ending = M60.calc.judgeEnding(S.score, S.views);
+    var runObj = currentRunObject();
+    PH.keep("run", runObj);
+    M60.store.saveRun(runObj);
+  }
+  render();
+}
+
+document.getElementById("choice-list").addEventListener("click", function (e) {
+  var b = e.target.closest("button.choice-btn");
+  if (b) { chooseAnswer(b.getAttribute("data-choice")); }
+});
+
+document.getElementById("btn-next-fork").addEventListener("click", advanceFork);
+
+document.getElementById("btn-to-rewind").addEventListener("click", function () {
+  if (window.pptHtml && typeof pptHtml.gotoSlide === "function") {
+    pptHtml.gotoSlide(3);
+  }
+});
+
+document.getElementById("btn-reset").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "reset") {
+    M60.zero();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) {
+      disarmTimer = PH.wait(4000, disarmReset);
+    }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && e.target && e.target.closest && !e.target.closest("#btn-reset")) {
+    disarmReset();
+  }
+});
+
+M60.zero = function () {
+  S.stage = "fork";
+  S.fork = 0;
+  S.curMs = 0;
+  S.baseViews = M60.DATA.startViews;
+  S.views = M60.DATA.startViews;
+  S.score = 0;
+  S.choices = [];
+  S.secs = [];
+  S.ending = "";
+  S.armed = "";
+  lastTickSec = -1;
+  PH.keep("run", null);
+  M60.store.clearRun();
+  render();
+};
+
+M60.stepTo = function (sec) {
+  S.curMs = Math.max(0, sec) * 1000;
+  lastTickSec = Math.floor(S.curMs / 1000);
+  updateLiveCounterOnly();
+};
+
+M60.playPath = function (choices, secs) {
+  var runObj = M60.calc.buildRun(choices, secs);
+  S.stage = runObj.done ? "done" : "fork";
+  S.fork = runObj.done ? 3 : runObj.choices.length;
+  S.curMs = runObj.done ? ((runObj.secs[3] || 0) * 1000) : 0;
+  S.choices = runObj.choices;
+  S.secs = runObj.secs;
+  S.views = runObj.views;
+  S.baseViews = runObj.views;
+  S.score = runObj.score;
+  S.ending = runObj.ending;
+  S.armed = "";
+  PH.keep("run", runObj);
+  M60.store.saveRun(runObj);
+  render();
+};
+
+M60.probe = function () {
+  return (
+    "stage=" + S.stage +
+    ";fork=" + S.fork +
+    ";sec=" + Math.floor(S.curMs / 1000) +
+    ";views=" + S.views +
+    ";score=" + S.score +
+    ";ending=" + S.ending +
+    ";choices=" + S.choices.join(",")
+  );
+};
+
+restoreFromKept();
+render();
+
+PH.onShow(function () {
+  lastTickSec = -1;
+  render();
+});
+
+PH.onHide(function () {
+  disarmReset();
+});
+
+PH.loop(function (t, dt) {
+  if (S.stage !== "fork" || PH.still()) { return; }
+  S.curMs += dt;
+  var sec = Math.floor(S.curMs / 1000);
+  if (sec !== lastTickSec) {
+    lastTickSec = sec;
+    updateLiveCounterOnly();
+  }
+});
+</script>
+</body>
+</html>

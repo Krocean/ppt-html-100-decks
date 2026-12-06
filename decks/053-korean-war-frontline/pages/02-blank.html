@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>전선의 시간: 하루씩 재생</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-stage {
+    position: absolute;
+    left: 0;
+    top: 48px;
+    width: 1280px;
+    height: 492px;
+    background: var(--d53-bg);
+  }
+  .s2-map-wrap {
+    position: absolute;
+    left: 64px;
+    top: 12px;
+    width: 468px;
+    height: 468px;
+  }
+  .s2-panel {
+    position: absolute;
+    left: 564px;
+    top: 16px;
+    width: 652px;
+    height: 464px;
+    display: flex;
+    flex-direction: column;
+  }
+  .timecode-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--d53-border-bar);
+    padding-bottom: 10px;
+  }
+  .cur-date {
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    color: var(--d53-ink);
+  }
+  .cur-day {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--d53-amber);
+  }
+  .event-block {
+    margin-top: 14px;
+    height: 108px;
+  }
+  .event-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .cur-event {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--d53-ink);
+    line-height: 1.25;
+  }
+  .cur-note {
+    font-size: 19px;
+    color: var(--d53-ink2);
+    line-height: 1.45;
+  }
+  .compare-row {
+    margin-top: 12px;
+    display: flex;
+    gap: 20px;
+    height: 144px;
+  }
+  .cmp-card {
+    flex: 1;
+    background: var(--d53-surface);
+    border: 1px solid var(--d53-line);
+    border-top-width: 3px;
+    border-radius: 4px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cmp-card.pin-card { border-top-color: var(--d53-amber); }
+  .cmp-card.truth-card { border-top-color: var(--d53-red); }
+  .cmp-kicker {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .pin-card .cmp-kicker { color: var(--d53-amber); }
+  .truth-card .cmp-kicker { color: var(--d53-red); }
+  .cmp-val {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--d53-ink);
+  }
+  .cmp-val.is-empty {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--d53-ink3);
+  }
+  .cmp-sub {
+    font-size: 18px;
+    color: var(--d53-ink2);
+    line-height: 1.25;
+  }
+  .pin-diff {
+    margin-top: 10px;
+    height: 28px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d53-amber);
+    line-height: 28px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pin-diff.is-idle {
+    color: var(--d53-ink2);
+    font-weight: 400;
+  }
+  .ctrl-row {
+    margin-top: 12px;
+    display: flex;
+    gap: 12px;
+  }
+  .ctrl-row button { height: 50px; }
+  #btn-play { width: 138px; }
+  #btn-pin { width: 176px; }
+  #btn-reveal { width: 196px; }
+  #btn-speed { width: 106px; padding: 0 8px; }
+
+  /* Bottom Timeline + Subtitle Console */
+  .s2-console {
+    position: absolute;
+    left: 0;
+    top: 540px;
+    width: 1280px;
+    height: 180px;
+    background: var(--d53-black);
+    border-top: 1px solid var(--d53-border-bar);
+  }
+  .pin-lane {
+    position: absolute;
+    left: 158px;
+    top: 6px;
+    width: 964px;
+    height: 30px;
+    pointer-events: none;
+  }
+  .pin-flag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 3px;
+    background: var(--d53-amber);
+    color: var(--d53-dark-ink);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 28px;
+    white-space: nowrap;
+    display: none;
+  }
+  .pin-flag.is-on { display: block; }
+
+  .tl-row {
+    position: absolute;
+    left: 64px;
+    top: 40px;
+    width: 1152px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .step-btn {
+    width: 82px;
+    height: 36px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .scrubber {
+    position: relative;
+    width: 964px;
+    height: 38px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+  .rail {
+    position: absolute;
+    left: 0;
+    top: 14px;
+    width: 964px;
+    height: 10px;
+    background: #222831;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .rail-stale {
+    position: absolute;
+    left: 33.688%;
+    top: 0;
+    width: 66.312%;
+    height: 10px;
+    background: rgba(242, 107, 82, 0.45);
+    display: none;
+  }
+  .rail-stale.is-on { display: block; }
+  .rail-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 10px;
+    background: var(--d53-ink2);
+  }
+  .needle {
+    position: absolute;
+    top: 3px;
+    width: 4px;
+    height: 32px;
+    margin-left: -2px;
+    border-radius: 2px;
+    display: none;
+    pointer-events: none;
+  }
+  .needle.is-on { display: block; }
+  .needle-pin { background: var(--d53-amber); }
+  .needle-truth { background: var(--d53-red); left: 33.688%; }
+  .knob {
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    border-radius: 50%;
+    background: var(--d53-ink);
+    border: 3px solid var(--d53-black);
+    pointer-events: none;
+  }
+
+  .tick-lane {
+    position: absolute;
+    left: 158px;
+    top: 82px;
+    width: 964px;
+    height: 28px;
+  }
+  .yr-tick {
+    position: absolute;
+    top: 0;
+    font-size: 18px;
+    color: var(--d53-ink2);
+    line-height: 28px;
+    white-space: nowrap;
+  }
+  .yr-tick.t0 { left: 0; }
+  .yr-tick.t1 { left: 312px; transform: translateX(-50%); }
+  .yr-tick.t2 { left: 625px; transform: translateX(-50%); }
+  .yr-tick.t3 { right: 0; }
+  .yr-tick.is-hidden { display: none; }
+
+  .truth-tag {
+    position: absolute;
+    top: 0;
+    left: 325px;
+    transform: translateX(-50%);
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 3px;
+    background: var(--d53-red);
+    color: var(--d53-dark-ink);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 28px;
+    white-space: nowrap;
+    display: none;
+  }
+  .truth-tag.is-on { display: block; }
+
+  .s2-sub {
+    position: absolute;
+    left: 64px;
+    top: 124px;
+    width: 1152px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+</head>
+<body>
+<div class="cinema-shell">
+  <header class="bar-top">
+    <div class="bar-top-left">
+      <span class="chap-code">02 / 05</span>
+      <span class="chap-name">전선의 시간</span>
+      <span class="chap-meta">전선 위치: 주요 시점 어림</span>
+    </div>
+    <button type="button" id="btn-reset" class="btn-quiet">처음으로</button>
+  </header>
+
+  <main class="s2-stage">
+    <div class="map-box s2-map-wrap">
+      <svg id="s2-map" class="map-svg" aria-label="6·25 전쟁 전선 변화 지도"></svg>
+    </div>
+
+    <section class="s2-panel">
+      <div class="timecode-row">
+        <div id="cur-date" class="cur-date tnum">1950. 06. 25</div>
+        <div id="cur-day" class="cur-day tnum">발발 1일째 · 0 / 1,128일</div>
+      </div>
+
+      <div class="event-block">
+        <div class="event-head">
+          <span id="cur-phase" class="pill pill-neutral">전선 기록</span>
+          <div id="cur-event" class="cur-event">전쟁 발발</div>
+        </div>
+        <p id="cur-note" class="cur-note">북한군의 남침으로 38도선 전역에서 전투가 시작되었습니다.</p>
+      </div>
+
+      <div class="compare-row">
+        <div id="pin-card" class="cmp-card pin-card">
+          <div class="cmp-kicker">우리 반 '멈춰!' 핀</div>
+          <div id="pin-val" class="cmp-val is-empty tnum">아직 꽂지 않음</div>
+          <div id="pin-sub" class="cmp-sub">재생 중 '멈춰!' 시점에 핀 꽂기</div>
+        </div>
+        <div id="truth-card" class="cmp-card truth-card">
+          <div class="cmp-kicker">실제 휴전 회담 시작</div>
+          <div id="truth-val" class="cmp-val is-empty tnum">가려져 있음</div>
+          <div id="truth-sub" class="cmp-sub">핀을 꽂은 뒤 눌러서 확인</div>
+        </div>
+      </div>
+
+      <div id="pin-diff" class="pin-diff is-idle">전선이 멈췄다고 생각되는 순간 '멈춰! 핀 꽂기'를 누릅니다.</div>
+
+      <div class="ctrl-row">
+        <button type="button" id="btn-play" class="btn-primary">▶ 재생</button>
+        <button type="button" id="btn-pin" class="btn-amber-outline">멈춰! 핀 꽂기</button>
+        <button type="button" id="btn-reveal" class="btn-red-outline">실제 회담일 보기</button>
+        <button type="button" id="btn-speed">속도 1×</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="s2-console">
+    <div class="pin-lane">
+      <div id="flag-pin" class="pin-flag tnum">우리 반 1952.05.25</div>
+    </div>
+
+    <div class="tl-row">
+      <button type="button" id="btn-back30" class="step-btn" title="30일 이전">◀ 30일</button>
+      <div id="scrubber" class="scrubber" role="slider" aria-label="전쟁 연표" aria-valuemin="0" aria-valuemax="1128" aria-valuenow="0">
+        <div class="rail">
+          <div id="stalemate-band" class="rail-stale"></div>
+          <div id="rail-fill" class="rail-fill"></div>
+        </div>
+        <div id="needle-truth" class="needle needle-truth"></div>
+        <div id="needle-pin" class="needle needle-pin"></div>
+        <div id="knob" class="knob"></div>
+      </div>
+      <button type="button" id="btn-fwd30" class="step-btn" title="30일 다음">30일 ▶</button>
+    </div>
+
+    <div class="tick-lane">
+      <span class="yr-tick t0 tnum">1950.06</span>
+      <span id="tick-1951" class="yr-tick t1 tnum">1951.06</span>
+      <span class="yr-tick t2 tnum">1952.06</span>
+      <span class="yr-tick t3 tnum">1953.07</span>
+      <div id="truth-tag" class="truth-tag tnum">실제 1951.07.10</div>
+    </div>
+
+    <div class="s2-sub">
+      <div id="sub-line" class="sub-text">재생을 누르면 전쟁의 1,128일이 하루씩 같은 빠르기로 흐릅니다.</div>
+    </div>
+  </section>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var SPEEDS = [
+  { label: "속도 1×", dps: 45 },
+  { label: "속도 2×", dps: 90 },
+  { label: "속도 0.5×", dps: 22.5 }
+];
+
+var keptPin = PH.kept("pinDay", null);
+var keptRev = PH.kept("revealed", false);
+var S = {
+  day: 0,
+  playing: false,
+  speedIdx: 0,
+  pinDay: (typeof keptPin === "number" && keptPin >= 0 && keptPin <= 1128) ? Math.round(keptPin) : null,
+  revealed: keptRev === true
+};
+if (S.pinDay !== null) { D53.shSet("pinDay", S.pinDay); }
+D53.shSet("revealed", S.revealed);
+
+var mapCtrl = D53.buildMap(document.getElementById("s2-map"), { clipId: "s2clip", startDay: 0 });
+var elDate = document.getElementById("cur-date");
+var elDay = document.getElementById("cur-day");
+var elPhase = document.getElementById("cur-phase");
+var elEvent = document.getElementById("cur-event");
+var elNote = document.getElementById("cur-note");
+var elPinVal = document.getElementById("pin-val");
+var elPinSub = document.getElementById("pin-sub");
+var elTruthVal = document.getElementById("truth-val");
+var elTruthSub = document.getElementById("truth-sub");
+var elDiff = document.getElementById("pin-diff");
+var elSub = document.getElementById("sub-line");
+var btnPlay = document.getElementById("btn-play");
+var btnPin = document.getElementById("btn-pin");
+var btnReveal = document.getElementById("btn-reveal");
+var btnSpeed = document.getElementById("btn-speed");
+var btnReset = document.getElementById("btn-reset");
+var btnBack30 = document.getElementById("btn-back30");
+var btnFwd30 = document.getElementById("btn-fwd30");
+var scrubber = document.getElementById("scrubber");
+var railFill = document.getElementById("rail-fill");
+var staleBand = document.getElementById("stalemate-band");
+var needlePin = document.getElementById("needle-pin");
+var needleTruth = document.getElementById("needle-truth");
+var knob = document.getElementById("knob");
+var flagPin = document.getElementById("flag-pin");
+var truthTag = document.getElementById("truth-tag");
+var tick1951 = document.getElementById("tick-1951");
+
+function render() {
+  var d = Math.round(D53.clampDay(S.day));
+  var pct = (S.day / D53.DATA.totalDays) * 100;
+  mapCtrl.setDay(S.day);
+
+  elDate.textContent = D53.dayToDate(d, true);
+  elDay.textContent = "발발 " + D53.fmtNum(d + 1) + "일째 · " + D53.fmtNum(d) + " / 1,128일";
+
+  var kf = D53.getKeyframe(d);
+  var hideTalk = (!S.revealed && d >= D53.DATA.talkDay);
+  elEvent.textContent = hideTalk && kf.neutralTitle ? kf.neutralTitle : kf.title;
+  elNote.textContent = hideTalk && kf.neutralNote ? kf.neutralNote : kf.note;
+  if (d === 0 && !S.playing && S.pinDay === null && !S.revealed) {
+    elSub.textContent = "재생을 누르면 전쟁의 1,128일이 하루씩 같은 빠르기로 흐릅니다.";
+  } else {
+    elSub.textContent = hideTalk && kf.neutralSub ? kf.neutralSub : kf.sub;
+  }
+
+  if (!S.revealed) {
+    elPhase.textContent = S.playing ? "전선 기록 재생 중" : "전선 기록";
+    elPhase.className = "pill pill-neutral";
+  } else if (d < D53.DATA.talkDay) {
+    elPhase.textContent = "전선 이동기 (첫 380일)";
+    elPhase.className = "pill pill-blue";
+  } else {
+    elPhase.textContent = "회담·고착기 (남은 748일)";
+    elPhase.className = "pill pill-red";
+  }
+
+  if (S.pinDay !== null) {
+    elPinVal.textContent = D53.dayToDate(S.pinDay, true);
+    elPinVal.className = "cmp-val tnum";
+    elPinSub.textContent = "발발 " + D53.fmtNum(S.pinDay + 1) + "일째 (경과 " + D53.fmtNum(S.pinDay) + "일)";
+    var pPct = (S.pinDay / D53.DATA.totalDays) * 100;
+    needlePin.style.left = pPct + "%";
+    needlePin.classList.add("is-on");
+    flagPin.textContent = "우리 반 " + D53.dayToDate(S.pinDay, false);
+    flagPin.classList.add("is-on");
+    var fw = flagPin.offsetWidth || 168;
+    var px = (S.pinDay / D53.DATA.totalDays) * 964;
+    var leftPx = Math.max(0, Math.min(964 - fw, Math.round(px - fw / 2)));
+    flagPin.style.transform = "translateX(" + leftPx + "px)";
+  } else {
+    elPinVal.textContent = "아직 꽂지 않음";
+    elPinVal.className = "cmp-val is-empty tnum";
+    elPinSub.textContent = "재생 중 '멈춰!' 시점에 핀 꽂기";
+    needlePin.classList.remove("is-on");
+    flagPin.classList.remove("is-on");
+  }
+
+  if (S.revealed) {
+    elTruthVal.textContent = "1951. 07. 10";
+    elTruthVal.className = "cmp-val tnum";
+    elTruthSub.textContent = "경과 380일 · 남은 748일 (66.3%)";
+    btnReveal.textContent = "실제 날짜 숨기기";
+    staleBand.classList.add("is-on");
+    needleTruth.classList.add("is-on");
+    truthTag.classList.add("is-on");
+    tick1951.classList.add("is-hidden");
+  } else {
+    elTruthVal.textContent = "가려져 있음";
+    elTruthVal.className = "cmp-val is-empty tnum";
+    elTruthSub.textContent = "핀을 꽂은 뒤 눌러서 확인";
+    btnReveal.textContent = "실제 회담일 보기";
+    staleBand.classList.remove("is-on");
+    needleTruth.classList.remove("is-on");
+    truthTag.classList.remove("is-on");
+    tick1951.classList.remove("is-hidden");
+  }
+
+  if (S.revealed && S.pinDay !== null) {
+    var diff = S.pinDay - D53.DATA.talkDay;
+    elDiff.className = "pin-diff";
+    if (diff > 0) {
+      elDiff.textContent = "실제 회담은 우리 반 핀보다 " + diff + "일 먼저 시작했습니다.";
+    } else if (diff < 0) {
+      elDiff.textContent = "실제 회담은 우리 반 핀보다 " + Math.abs(diff) + "일 뒤에 시작했습니다.";
+    } else {
+      elDiff.textContent = "정확히 그날, 개성에서 휴전 회담이 시작되었습니다.";
+    }
+  } else if (S.revealed) {
+    elDiff.className = "pin-diff is-idle";
+    elDiff.textContent = "반의 핀을 꽂으면 실제 시작일과의 날짜 차이를 계산합니다.";
+  } else if (S.pinDay !== null) {
+    elDiff.className = "pin-diff";
+    elDiff.textContent = "우리 반 핀이 꽂혔습니다. '실제 회담일 보기'로 차이를 확인합니다.";
+  } else {
+    elDiff.className = "pin-diff is-idle";
+    elDiff.textContent = "전선이 멈췄다고 생각되는 순간 '멈춰! 핀 꽂기'를 누릅니다.";
+  }
+
+  railFill.style.width = pct + "%";
+  knob.style.left = pct + "%";
+  scrubber.setAttribute("aria-valuenow", String(d));
+  btnPlay.textContent = S.playing ? "⏸ 일시정지" : "▶ 재생";
+  btnSpeed.textContent = SPEEDS[S.speedIdx].label;
+}
+
+function togglePlay() {
+  if (!S.playing && S.day >= D53.DATA.totalDays) { S.day = 0; }
+  S.playing = !S.playing;
+  render();
+}
+
+function plantPin() {
+  S.playing = false;
+  S.pinDay = Math.round(D53.clampDay(S.day));
+  PH.keep("pinDay", S.pinDay);
+  D53.shSet("pinDay", S.pinDay);
+  render();
+}
+
+function toggleReveal() {
+  S.revealed = !S.revealed;
+  PH.keep("revealed", S.revealed);
+  D53.shSet("revealed", S.revealed);
+  render();
+}
+
+function stepDay(delta) {
+  S.playing = false;
+  S.day = D53.clampDay(Math.round(S.day) + delta);
+  render();
+}
+
+function resetAll() {
+  S.playing = false;
+  S.day = 0;
+  S.pinDay = null;
+  S.revealed = false;
+  S.speedIdx = 0;
+  PH.keep("pinDay", null);
+  PH.keep("revealed", null);
+  D53.shDel("pinDay");
+  D53.shDel("revealed");
+  render();
+}
+
+btnPlay.addEventListener("click", togglePlay);
+btnPin.addEventListener("click", plantPin);
+btnReveal.addEventListener("click", toggleReveal);
+btnSpeed.addEventListener("click", function () {
+  S.speedIdx = (S.speedIdx + 1) % SPEEDS.length;
+  render();
+});
+btnReset.addEventListener("click", resetAll);
+btnBack30.addEventListener("click", function () { stepDay(-30); });
+btnFwd30.addEventListener("click", function () { stepDay(30); });
+
+// Pointer drag on timeline scrubber (capture only after >4px move)
+var dragActive = false, dragMoved = false, dragStartX = 0;
+function seekClientX(clientX) {
+  var r = scrubber.getBoundingClientRect();
+  var ratio = Math.max(0, Math.min(1, (clientX - r.left) / (r.width || 964)));
+  S.day = Math.round(ratio * D53.DATA.totalDays);
+  render();
+}
+scrubber.addEventListener("pointerdown", function (e) {
+  dragActive = true;
+  dragMoved = false;
+  dragStartX = e.clientX;
+  S.playing = false;
+  seekClientX(e.clientX);
+});
+scrubber.addEventListener("pointermove", function (e) {
+  if (!dragActive) { return; }
+  if (!dragMoved && Math.abs(e.clientX - dragStartX) > 4) {
+    dragMoved = true;
+    try { scrubber.setPointerCapture(e.pointerId); } catch (err) { }
+  }
+  seekClientX(e.clientX);
+});
+function endDrag(e) {
+  if (!dragActive) { return; }
+  dragActive = false;
+  if (dragMoved) {
+    try { scrubber.releasePointerCapture(e.pointerId); } catch (err) { }
+  }
+}
+scrubber.addEventListener("pointerup", endDrag);
+scrubber.addEventListener("pointercancel", endDrag);
+
+document.addEventListener("keydown", function (e) {
+  var t = e.target;
+  if (t && t.closest && t.closest("input, textarea, [contenteditable]")) { return; }
+  if (e.key === "m" || e.key === "M") { plantPin(); e.preventDefault(); }
+  else if (e.key === "p" || e.key === "P") { togglePlay(); e.preventDefault(); }
+}, true);
+
+PH.loop(function (t, dt) {
+  if (!S.playing) { return; }
+  S.day += (dt / 1000) * SPEEDS[S.speedIdx].dps;
+  if (S.day >= D53.DATA.totalDays) {
+    S.day = D53.DATA.totalDays;
+    S.playing = false;
+  }
+  render();
+});
+
+PH.onShow(function () { render(); });
+PH.onHide(function () {
+  if (S.playing) { S.playing = false; render(); }
+});
+
+D53.go = function (d) {
+  S.playing = false;
+  S.day = D53.clampDay(d);
+  render();
+};
+D53.zero = function () { resetAll(); };
+D53.probe = function () {
+  var d = Math.round(D53.clampDay(S.day));
+  return "day=" + d + ";date=" + D53.dayToDate(d, false) + ";pin=" + (S.pinDay === null ? "-" : S.pinDay) + ";rev=" + (S.revealed ? 1 : 0);
+};
+D53.checkPinsSafe = function () {
+  var rPin = flagPin.getBoundingClientRect();
+  var rTruth = truthTag.getBoundingClientRect();
+  var rBack = btnBack30.getBoundingClientRect();
+  var rFwd = btnFwd30.getBoundingClientRect();
+  if (rPin.width === 0 || rTruth.width === 0) { return false; }
+  if (rPin.left < 60 || rPin.right > 1220 || rTruth.left < 60 || rTruth.right > 1220) { return false; }
+  if (D53.rectsOverlap(rPin, rTruth)) { return false; }
+  if (D53.rectsOverlap(rPin, rBack) || D53.rectsOverlap(rPin, rFwd)) { return false; }
+  if (D53.rectsOverlap(rTruth, rBack) || D53.rectsOverlap(rTruth, rFwd)) { return false; }
+  return true;
+};
+
+render();
+</script>
+</body>
+</html>

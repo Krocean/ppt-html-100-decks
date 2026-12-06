@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다섯 줄과 네 개의 틈</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .cls-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cls-label {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cb-chalk-soft);
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  .cls-btn {
+    width: 72px;
+    height: 40px;
+    padding: 0;
+  }
+  .cls-btn.is-active {
+    background: var(--cb-surface-hi);
+    border-color: var(--cb-yellow);
+    color: var(--cb-yellow);
+    font-weight: 700;
+  }
+
+  /* 주 판서 영역 (x 48..952, y 88..676) */
+  #board-lines {
+    position: absolute;
+    left: 48px;
+    top: 88px;
+    width: 904px;
+    height: 588px;
+  }
+
+  .line-row {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 904px;
+    height: 48px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 6px;
+    background: rgba(27, 48, 40, 0.55);
+    border: 1px solid var(--cb-line-soft);
+    transition: transform 360ms var(--cb-ease), border-color 180ms ease, background-color 180ms ease;
+  }
+  .line-row.is-written {
+    background: rgba(27, 48, 40, 0.72);
+    border-color: var(--cb-line);
+  }
+  .line-row.is-around {
+    background: var(--cb-surface-hi);
+    border-color: var(--cb-yellow);
+  }
+  .line-row.is-unwritten {
+    background: transparent;
+    border: 1px dashed var(--cb-line-soft);
+  }
+  .line-num {
+    flex: none;
+    width: 30px;
+    font-family: var(--cb-serif);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--cb-yellow);
+    text-align: center;
+  }
+  .line-row.is-unwritten .line-num {
+    color: var(--cb-disabled);
+  }
+  .line-text {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--cb-chalk);
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .line-row.is-unwritten .line-text {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--cb-disabled);
+  }
+
+  .gap-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 904px;
+    height: 30px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px dashed var(--cb-line);
+    border-radius: 5px;
+    background: rgba(15, 28, 23, 0.75);
+    color: var(--cb-chalk-soft);
+    font-family: var(--cb-sans);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 360ms var(--cb-ease), background-color 150ms ease, border-color 150ms ease, opacity 180ms ease;
+  }
+  .gap-bar:hover:not(:disabled) {
+    background: var(--cb-surface-hi);
+    border-style: solid;
+    border-color: var(--cb-yellow);
+    color: var(--cb-chalk);
+  }
+  .gap-bar:disabled {
+    background: rgba(15, 28, 23, 0.35);
+    border-color: var(--cb-line-soft);
+    color: var(--cb-disabled);
+    cursor: default;
+  }
+  .gap-bar.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .gap-bar-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .gap-plus {
+    color: var(--cb-yellow);
+    font-weight: 700;
+  }
+  .gap-bar:disabled .gap-plus {
+    color: var(--cb-disabled);
+  }
+  .gap-badge {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cb-chalk-dim);
+  }
+  .gap-badge.is-mine {
+    color: var(--cb-mint);
+    font-weight: 700;
+  }
+  .gap-badge.is-prev {
+    color: var(--cb-yellow);
+    font-weight: 500;
+  }
+
+  /* 열린 틈 풀이 판 */
+  #gap-panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 904px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    border: 2px solid var(--cb-yellow);
+    background: var(--cb-recess);
+    box-sizing: border-box;
+    transition: transform 320ms var(--cb-ease), opacity 220ms ease;
+  }
+  #gap-panel.is-d2 {
+    border-color: var(--cb-sky);
+  }
+  #gap-panel.is-closed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    height: 0;
+    padding: 0;
+    border-width: 0;
+    overflow: hidden;
+  }
+  #gap-panel.is-d1 {
+    height: 152px;
+  }
+  #gap-panel.is-d2 {
+    height: 218px;
+  }
+  .gp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 24px;
+    margin-bottom: 6px;
+  }
+  #gap-head {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cb-yellow);
+  }
+  #gap-panel.is-d2 #gap-head {
+    color: var(--cb-sky);
+  }
+  #gap-saved-badge {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cb-mint);
+  }
+  .gp-layer {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 56px;
+    padding: 5px 12px;
+    margin-bottom: 6px;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+  .gp-l1 {
+    background: #13221C;
+    border-left: 4px solid var(--cb-yellow);
+  }
+  .gp-l2 {
+    background: var(--cb-recess-deep);
+    border-left: 4px solid var(--cb-sky);
+  }
+  .gp-l2.is-off {
+    display: none;
+  }
+  .gp-tag {
+    flex: none;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .gp-l1 .gp-tag { color: var(--cb-yellow); }
+  .gp-l2 .gp-tag { color: var(--cb-sky); }
+  .gp-copy {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.34;
+    color: var(--cb-chalk);
+  }
+  .gp-l1 .gp-copy { color: #F9E6A6; }
+  .gp-l2 .gp-copy { color: #BCE7FB; }
+  .gp-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+  }
+  .gp-actions .cb-btn {
+    min-height: 36px;
+    padding: 4px 14px;
+  }
+  .gp-actions .is-hide {
+    display: none;
+  }
+
+  /* 오른쪽 교사 보조 판 (x 976..1232, y 90..674) */
+  .side-board {
+    position: absolute;
+    left: 976px;
+    top: 90px;
+    width: 256px;
+    height: 584px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .side-box {
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid var(--cb-line-soft);
+    background: rgba(15, 28, 23, 0.72);
+  }
+  .side-title {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--cb-chalk);
+  }
+  .btn-pair {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .btn-pair .cb-btn {
+    flex: 1;
+    padding: 6px 6px;
+  }
+  .btn-full {
+    width: 100%;
+  }
+
+  .mini-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .mini-gap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 4px;
+    background: var(--cb-surface);
+    border: 1px solid var(--cb-line-soft);
+    font-size: 18px;
+    color: var(--cb-chalk-soft);
+  }
+  .mini-gap.is-opened {
+    border-color: var(--cb-mint);
+    color: var(--cb-chalk);
+  }
+  .mini-val {
+    font-weight: 700;
+    color: var(--cb-chalk-dim);
+  }
+  .mini-gap.is-opened .mini-val {
+    color: var(--cb-mint);
+  }
+  .mini-gap.is-d2 .mini-val {
+    color: var(--cb-sky);
+  }
+
+  #teacher-tip {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    line-height: 1.42;
+    color: var(--cb-chalk-soft);
+  }
+  .pen-note {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.38;
+    color: var(--cb-chalk-dim);
+  }
+</style>
+</head>
+<body>
+<div class="cb-board">
+  <header class="cb-head">
+    <div class="cb-head-left">
+      <p class="cb-kicker">2 / 6 · 환율이 오르면 (예시: 1달러 = 1,000원 → 1,400원)</p>
+      <h1 class="cb-title">다섯 줄 설명, 막힌 줄 사이를 눌러 열어 보세요</h1>
+    </div>
+    <div class="cls-bar" role="group" aria-label="수업 반 선택">
+      <span class="cls-label">수업 반</span>
+      <button type="button" class="cb-btn cls-btn" data-cls="1">1반</button>
+      <button type="button" class="cb-btn cls-btn" data-cls="2">2반</button>
+      <button type="button" class="cb-btn cls-btn" data-cls="3">3반</button>
+      <button type="button" class="cb-btn cls-btn is-active" data-cls="4">4반</button>
+      <button type="button" class="cb-btn cls-btn" data-cls="5">5반</button>
+    </div>
+  </header>
+
+  <svg class="cb-rule-h" viewBox="0 0 1184 8" aria-hidden="true">
+    <path d="M2 4 Q 320 2.5, 600 4.2 T 1182 3.8" fill="none" stroke="#D4D7CE" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+    <path d="M6 5.4 Q 420 6.2, 760 4.8 T 1178 5.2" fill="none" stroke="#F3F1E8" stroke-width="1.1" stroke-linecap="round" opacity="0.35"/>
+  </svg>
+
+  <main id="board-lines" aria-label="다섯 줄 판서와 네 개의 틈">
+    <div class="line-row is-written" data-line="1"><span class="line-num">①</span><span class="line-text"></span></div>
+    <button type="button" class="gap-bar" data-gap="1"><span class="gap-bar-left"><span class="gap-plus">＋</span><span class="gap-label"></span></span><span class="gap-badge"></span></button>
+    <div class="line-row is-written" data-line="2"><span class="line-num">②</span><span class="line-text"></span></div>
+    <button type="button" class="gap-bar" data-gap="2"><span class="gap-bar-left"><span class="gap-plus">＋</span><span class="gap-label"></span></span><span class="gap-badge"></span></button>
+    <div class="line-row is-written" data-line="3"><span class="line-num">③</span><span class="line-text"></span></div>
+    <button type="button" class="gap-bar" data-gap="3"><span class="gap-bar-left"><span class="gap-plus">＋</span><span class="gap-label"></span></span><span class="gap-badge"></span></button>
+    <div class="line-row is-written" data-line="4"><span class="line-num">④</span><span class="line-text"></span></div>
+    <button type="button" class="gap-bar" data-gap="4"><span class="gap-bar-left"><span class="gap-plus">＋</span><span class="gap-label"></span></span><span class="gap-badge"></span></button>
+    <div class="line-row is-written" data-line="5"><span class="line-num">⑤</span><span class="line-text"></span></div>
+
+    <section id="gap-panel" class="is-closed" aria-live="polite">
+      <div class="gp-top">
+        <span id="gap-head"></span>
+        <span id="gap-saved-badge"></span>
+      </div>
+      <div class="gp-layer gp-l1">
+        <span class="gp-tag">1겹</span>
+        <p id="gap-d1" class="gp-copy"></p>
+      </div>
+      <div class="gp-layer gp-l2 is-off" id="gap-l2-box">
+        <span class="gp-tag">2겹</span>
+        <p id="gap-d2" class="gp-copy"></p>
+      </div>
+      <div class="gp-actions">
+        <button type="button" class="cb-btn cb-btn-sky" id="btn-deeper">한 겹 더 열기 (더 쉬운 셈)</button>
+        <button type="button" class="cb-btn cb-btn-yellow is-hide" id="btn-shallower">1겹으로 줄이기</button>
+        <button type="button" class="cb-btn" id="btn-fold">접어서 다섯 줄로</button>
+      </div>
+    </section>
+  </main>
+
+  <svg class="cb-rule-v" style="left:962px; top:92px; height:580px;" viewBox="0 0 6 580" aria-hidden="true">
+    <path d="M3 2 L2.5 578" fill="none" stroke="#9EB0A6" stroke-width="1.6" stroke-dasharray="7 8" opacity="0.5"/>
+  </svg>
+
+  <aside class="side-board">
+    <section class="side-box">
+      <h2 class="side-title cb-tnum" id="write-status">판서 진행 · 5 / 5줄</h2>
+      <div class="btn-pair">
+        <button type="button" class="cb-btn" id="btn-rewind">◀ 되감기</button>
+        <button type="button" class="cb-btn cb-btn-yellow" id="btn-next-line">다음 줄 ▶</button>
+      </div>
+      <button type="button" class="cb-btn btn-full" id="btn-start-one">처음부터 한 줄씩</button>
+    </section>
+
+    <section class="side-box">
+      <h2 class="side-title c-yellow" id="cls-log-title">4반이 연 틈</h2>
+      <div class="mini-list">
+        <div class="mini-gap" data-mini="1"><span>틈 1 · ①↔②</span><span class="mini-val">—</span></div>
+        <div class="mini-gap" data-mini="2"><span>틈 2 · ②↔③</span><span class="mini-val">—</span></div>
+        <div class="mini-gap" data-mini="3"><span>틈 3 · ③↔④</span><span class="mini-val">—</span></div>
+        <div class="mini-gap" data-mini="4"><span>틈 4 · ④↔⑤</span><span class="mini-val">—</span></div>
+      </div>
+      <button type="button" class="cb-btn btn-full" id="btn-wipe-cls">4반 기록 지우기</button>
+    </section>
+
+    <section class="side-box">
+      <p id="teacher-tip">질문이 나온 줄 사이의 틈을 누르면 건너뛴 셈이 열립니다.</p>
+      <p class="pen-note">예상 못 한 질문은 오른쪽 아래 펜 도구로 바로 적어 보세요.</p>
+    </section>
+  </aside>
+
+  <footer class="cb-tray">
+    <p class="cb-disclaimer">※ 환율 숫자(1,000원↔1,400원)와 바람골중학교 기록은 수업을 위한 지어낸 예시입니다.</p>
+    <svg class="cb-tray-props" width="196" height="24" viewBox="0 0 196 24" aria-hidden="true">
+      <rect x="4" y="13" width="38" height="7" rx="2" fill="#F3F1E8" transform="rotate(-3 23 16)"/>
+      <rect x="48" y="14" width="34" height="7" rx="2" fill="#F5D26B" transform="rotate(2 65 17)"/>
+      <rect x="88" y="13" width="32" height="7" rx="2" fill="#87D4F5" transform="rotate(-2 104 16)"/>
+      <rect x="134" y="6" width="58" height="14" rx="3" fill="#2A2622" stroke="#6A5D52" stroke-width="1"/>
+      <rect x="136" y="15" width="54" height="5" rx="1" fill="#8A7D70"/>
+    </svg>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var initialLoaded = E51.loadLogs();
+if (initialLoaded.src === "kept") {
+  E51.shSet("logs", initialLoaded.logs);
+}
+
+var S = {
+  logs: initialLoaded.logs,
+  written: 5,
+  openGap: 0,
+  openDepth: 0,
+  armed: "",
+  armTimer: null
+};
+
+var lineEls = document.querySelectorAll("#board-lines .line-row");
+var gapEls = document.querySelectorAll("#board-lines .gap-bar");
+var clsBtns = document.querySelectorAll(".cls-btn");
+var miniEls = document.querySelectorAll(".mini-gap");
+var panelEl = document.getElementById("gap-panel");
+var gapHeadEl = document.getElementById("gap-head");
+var gapBadgeEl = document.getElementById("gap-saved-badge");
+var gapD1El = document.getElementById("gap-d1");
+var gapL2Box = document.getElementById("gap-l2-box");
+var gapD2El = document.getElementById("gap-d2");
+var btnDeeper = document.getElementById("btn-deeper");
+var btnShallower = document.getElementById("btn-shallower");
+var btnFold = document.getElementById("btn-fold");
+var writeStatusEl = document.getElementById("write-status");
+var btnRewind = document.getElementById("btn-rewind");
+var btnNextLine = document.getElementById("btn-next-line");
+var btnStartOne = document.getElementById("btn-start-one");
+var clsLogTitleEl = document.getElementById("cls-log-title");
+var btnWipeCls = document.getElementById("btn-wipe-cls");
+var teacherTipEl = document.getElementById("teacher-tip");
+
+function disarm() {
+  if (S.armTimer) {
+    try { PH.stop(S.armTimer); } catch (e) { }
+    S.armTimer = null;
+  }
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+function getLayoutY() {
+  var openG = S.openGap;
+  var depth = S.openDepth;
+  var lineH = 48;
+  var gapH = 30;
+  var panelH = depth === 2 ? 218 : (depth === 1 ? 152 : 0);
+  var stepGap = depth === 2 ? 4 : (depth === 1 ? 6 : 14);
+  var y = depth === 2 ? 3 : (depth === 1 ? 20 : 40);
+  var lineY = [];
+  var gapY = [];
+  var panelY = 0;
+
+  for (var i = 1; i <= 5; i++) {
+    lineY.push(y);
+    y += lineH + stepGap;
+    if (i <= 4) {
+      gapY.push(y);
+      if (openG === i && depth > 0) {
+        panelY = y;
+        y += panelH + stepGap;
+      } else {
+        y += gapH + stepGap;
+      }
+    }
+  }
+  return { lineY: lineY, gapY: gapY, panelY: panelY };
+}
+
+function render() {
+  var cls = S.logs.activeClass;
+  var ck = String(cls);
+  var clsRow = S.logs.classes[ck];
+  var allStats = E51.stats(S.logs, "all");
+  var pos = getLayoutY();
+
+  for (var c = 0; c < clsBtns.length; c++) {
+    var bCls = Number(clsBtns[c].getAttribute("data-cls"));
+    clsBtns[c].classList.toggle("is-active", bCls === cls);
+    clsBtns[c].setAttribute("aria-pressed", bCls === cls ? "true" : "false");
+  }
+
+  for (var i = 0; i < 5; i++) {
+    var lNum = i + 1;
+    var row = lineEls[i];
+    var isW = lNum <= S.written;
+    var isAround = S.openGap > 0 && (lNum === S.openGap || lNum === S.openGap + 1);
+    row.style.transform = "translateY(" + pos.lineY[i] + "px)";
+    row.classList.toggle("is-written", isW);
+    row.classList.toggle("is-unwritten", !isW);
+    row.classList.toggle("is-around", isW && isAround);
+    var txtEl = row.querySelector(".line-text");
+    txtEl.textContent = isW ? E51.DATA.lines[i].text : "아직 쓰지 않은 줄 — 오른쪽 '다음 줄'을 누르세요";
+  }
+
+  for (var g = 0; g < 4; g++) {
+    var gNum = g + 1;
+    var gData = E51.DATA.gaps[g];
+    var bar = gapEls[g];
+    var canOpen = gNum < S.written;
+    var isOpen = S.openGap === gNum && S.openDepth > 0;
+    bar.style.transform = "translateY(" + pos.gapY[g] + "px)";
+    bar.disabled = !canOpen;
+    bar.classList.toggle("is-hidden", isOpen);
+    bar.querySelector(".gap-label").textContent = gData.between + " 틈 열기 · " + gData.short;
+
+    var myDepth = clsRow[String(gNum)] || 0;
+    var others = allStats.opened[g];
+    var bEl = bar.querySelector(".gap-badge");
+    bEl.classList.remove("is-mine", "is-prev");
+    if (!canOpen) {
+      bEl.textContent = "윗줄·아랫줄 쓴 뒤 열림";
+    } else if (myDepth > 0) {
+      bEl.textContent = cls + "반이 연 곳 (" + myDepth + "겹)";
+      bEl.classList.add("is-mine");
+    } else if (others > 0) {
+      bEl.textContent = "지난 반 " + others + "곳이 연 틈";
+      bEl.classList.add("is-prev");
+    } else {
+      bEl.textContent = "질문 나오면 누르기";
+    }
+  }
+
+  panelEl.classList.remove("is-closed", "is-d1", "is-d2");
+  if (S.openGap > 0 && S.openDepth > 0) {
+    var gd = E51.DATA.gaps[S.openGap - 1];
+    panelEl.classList.add(S.openDepth === 2 ? "is-d2" : "is-d1");
+    panelEl.style.transform = "translateY(" + pos.panelY + "px)";
+    gapHeadEl.textContent = gd.between + " 사이 건너뛴 단계 · " + (S.openDepth === 2 ? "2겹까지 열림" : "1겹");
+    gapBadgeEl.textContent = cls + "반 " + (S.openDepth === 2 ? "2겹 기록됨" : "기록됨");
+    gapD1El.textContent = gd.d1;
+    gapD2El.textContent = gd.d2;
+    gapL2Box.classList.toggle("is-off", S.openDepth < 2);
+    btnDeeper.classList.toggle("is-hide", S.openDepth >= 2);
+    btnShallower.classList.toggle("is-hide", S.openDepth < 2);
+  } else {
+    panelEl.classList.add("is-closed");
+    panelEl.style.transform = "translateY(" + pos.gapY[0] + "px)";
+  }
+
+  writeStatusEl.textContent = "판서 진행 · " + S.written + " / 5줄";
+  btnRewind.disabled = S.written <= 1;
+  btnNextLine.disabled = S.written >= 5;
+
+  clsLogTitleEl.textContent = cls + "반이 연 틈";
+  var mineCount = 0;
+  for (var m = 0; m < 4; m++) {
+    var dVal = clsRow[String(m + 1)] || 0;
+    if (dVal > 0) { mineCount += 1; }
+    miniEls[m].classList.toggle("is-opened", dVal > 0);
+    miniEls[m].classList.toggle("is-d2", dVal === 2);
+    miniEls[m].querySelector(".mini-val").textContent = dVal > 0 ? (dVal + "겹") : "—";
+  }
+
+  btnWipeCls.disabled = mineCount === 0 && S.armed !== "wipe";
+  btnWipeCls.classList.toggle("cb-btn-coral", S.armed === "wipe");
+  btnWipeCls.textContent = S.armed === "wipe" ? ("한 번 더 누르면 지웁니다") : (cls + "반 기록 지우기");
+
+  if (S.openGap === 0) {
+    teacherTipEl.textContent = S.written < 5
+      ? "'다음 줄'로 한 줄씩 판서하거나, 이미 쓴 줄 사이의 틈을 열어 설명하세요."
+      : "질문이 나온 줄 사이의 틈을 누르면 건너뛴 셈이 열립니다.";
+  } else if (S.openDepth === 1) {
+    teacherTipEl.textContent = "아직 헷갈리는 학생이 있으면 '한 겹 더 열기'로 다른 셈을 보여 주세요.";
+  } else {
+    teacherTipEl.textContent = "고개를 끄덕이면 '접어서 다섯 줄로'를 눌러 전체 흐름을 되찾으세요.";
+  }
+}
+
+function openGapTo(gNum, depth) {
+  if (gNum < 1 || gNum > 4) { return; }
+  if (gNum >= S.written) { return; }
+  S.openGap = gNum;
+  S.openDepth = depth === 2 ? 2 : 1;
+  var ck = String(S.logs.activeClass);
+  var gk = String(gNum);
+  var prev = S.logs.classes[ck][gk] || 0;
+  if (S.openDepth > prev) {
+    S.logs.classes[ck][gk] = S.openDepth;
+  }
+  S.logs = E51.saveLogs(S.logs);
+  render();
+}
+
+function foldGap() {
+  S.openGap = 0;
+  S.openDepth = 0;
+  render();
+}
+
+for (var ci = 0; ci < clsBtns.length; ci++) {
+  clsBtns[ci].addEventListener("click", function () {
+    disarm();
+    S.logs.activeClass = Number(this.getAttribute("data-cls"));
+    S.openGap = 0;
+    S.openDepth = 0;
+    S.logs = E51.saveLogs(S.logs);
+    render();
+  });
+}
+
+for (var gi = 0; gi < gapEls.length; gi++) {
+  gapEls[gi].addEventListener("click", function () {
+    disarm();
+    var gNum = Number(this.getAttribute("data-gap"));
+    openGapTo(gNum, 1);
+  });
+}
+
+btnDeeper.addEventListener("click", function () {
+  disarm();
+  if (S.openGap > 0) { openGapTo(S.openGap, 2); }
+});
+
+btnShallower.addEventListener("click", function () {
+  disarm();
+  if (S.openGap > 0) {
+    S.openDepth = 1;
+    render();
+  }
+});
+
+btnFold.addEventListener("click", function () {
+  disarm();
+  foldGap();
+});
+
+btnStartOne.addEventListener("click", function () {
+  disarm();
+  S.written = 1;
+  S.openGap = 0;
+  S.openDepth = 0;
+  render();
+});
+
+btnNextLine.addEventListener("click", function () {
+  disarm();
+  if (S.written < 5) {
+    S.written += 1;
+    render();
+  }
+});
+
+btnRewind.addEventListener("click", function () {
+  disarm();
+  if (S.written > 1) {
+    S.written -= 1;
+    if (S.openGap >= S.written) {
+      S.openGap = 0;
+      S.openDepth = 0;
+    }
+    render();
+  }
+});
+
+btnWipeCls.addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed !== "wipe") {
+    S.armed = "wipe";
+    render();
+    if (!PH.still()) {
+      S.armTimer = PH.wait(4000, disarm);
+    }
+    return;
+  }
+  disarm();
+  var ck = String(S.logs.activeClass);
+  S.logs.classes[ck] = { "1": 0, "2": 0, "3": 0, "4": 0 };
+  S.openGap = 0;
+  S.openDepth = 0;
+  S.logs = E51.saveLogs(S.logs);
+  render();
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target.closest || !e.target.closest("#btn-wipe-cls"))) {
+    disarm();
+  }
+});
+
+document.addEventListener("keydown", function (e) {
+  var t = e.target;
+  if (t && t.closest && t.closest("input, textarea, [contenteditable]")) { return; }
+  if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") {
+    var g = Number(e.key);
+    if (g < S.written) {
+      if (S.openGap === g && S.openDepth === 1) { openGapTo(g, 2); }
+      else { openGapTo(g, 1); }
+      e.preventDefault();
+    }
+  } else if (e.key === "0") {
+    foldGap();
+    e.preventDefault();
+  }
+}, true);
+
+PH.onShow(function () {
+  var loaded = E51.loadLogs();
+  S.logs = loaded.logs;
+  S.openGap = 0;
+  S.openDepth = 0;
+  S.armed = "";
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+E51.setGap = function (gNum, depth) {
+  if (gNum === 0) { foldGap(); return; }
+  if (S.written <= gNum) { S.written = gNum + 1; }
+  openGapTo(gNum, depth || 1);
+};
+
+E51.probe = function () {
+  var ck = String(S.logs.activeClass);
+  var row = S.logs.classes[ck];
+  var clsOpen = 0;
+  for (var g = 1; g <= 4; g++) {
+    if (row[String(g)] > 0) { clsOpen += 1; }
+  }
+  var all2 = E51.stats(S.logs, "all").opened[1];
+  return "cls=" + S.logs.activeClass + ";written=" + S.written + ";gap=" + S.openGap + ";depth=" + S.openDepth + ";clsOpen=" + clsOpen + ";all2=" + all2;
+};
+
+E51.zero = function () {
+  disarm();
+  try { PH.keep("logs", null); } catch (e) { }
+  E51.shDel("logs");
+  S.logs = E51.cloneBaseLogs();
+  S.written = 5;
+  S.openGap = 0;
+  S.openDepth = 0;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

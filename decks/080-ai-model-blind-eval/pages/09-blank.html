@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>가림막을 벗기면 회의실의 표와 자동 점수가 한 화면에서 맞대어집니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .exh-head .exh-title { font-size: 23px; }
+  .reveal-main {
+    display: flex;
+    gap: 24px;
+    margin-top: 12px;
+    height: 562px;
+    flex-shrink: 0;
+  }
+  .reveal-grid {
+    width: 696px;
+    height: 562px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .rg-head {
+    display: flex;
+    height: 36px;
+    border-bottom: 2px solid var(--g-obsidian);
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--g-ink2);
+  }
+  .rg-c0 { width: 186px; flex-shrink: 0; padding-left: 6px; }
+  .rg-c1, .rg-c2, .rg-c3 { width: 170px; flex-shrink: 0; padding-left: 8px; }
+  .rg-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 7px;
+  }
+  .rg-row {
+    display: flex;
+    height: 98px;
+    background: var(--g-mat);
+    border: 1px solid var(--g-rule);
+    align-items: stretch;
+  }
+  .rg-room {
+    width: 186px;
+    flex-shrink: 0;
+    padding: 12px 8px;
+    border-right: 1.5px solid var(--g-obsidian);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    background: var(--g-wall);
+  }
+  .rg-rname { font-size: 18px; font-weight: 700; color: var(--g-obsidian); line-height: 1.2; white-space: nowrap; }
+  .rg-rsum { font-size: 18px; color: var(--g-ink2); }
+  .rg-cell {
+    width: 170px;
+    flex-shrink: 0;
+    padding: 8px 9px;
+    border-right: 1px solid var(--g-rule);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .rg-cell:last-child { border-right: none; }
+  .rg-cell.is-win { background: #FBF4F3; outline: 2px solid var(--g-dot); outline-offset: -2px; }
+  .name-plate {
+    position: relative;
+    height: 36px;
+    overflow: hidden;
+  }
+  .model-tag {
+    width: 100%;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--g-mat);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .cover-bar {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background: var(--g-obsidian);
+    color: var(--g-on-dark);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: right center;
+    transform: scaleX(1);
+    transition: transform 380ms cubic-bezier(.2, .7, .2, 1);
+  }
+  .reveal-grid.is-revealed .cover-bar {
+    transform: scaleX(0);
+  }
+  .rg-row[data-r="1"] .cover-bar { transition-delay: 0ms; }
+  .rg-row[data-r="2"] .cover-bar { transition-delay: 70ms; }
+  .rg-row[data-r="3"] .cover-bar { transition-delay: 140ms; }
+  .rg-row[data-r="4"] .cover-bar { transition-delay: 210ms; }
+  .rg-row[data-r="5"] .cover-bar { transition-delay: 280ms; }
+
+  .rg-vote {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 38px;
+  }
+  .rg-vnum { font-size: 20px; font-weight: 700; color: var(--g-obsidian); }
+  .rg-dots { display: flex; align-items: center; gap: 4px; }
+  .mini-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--g-dot); }
+  .mini-plus { font-size: 18px; font-weight: 700; color: var(--g-dot); }
+
+  /* Right Panel */
+  .compare-panel {
+    width: 480px;
+    height: 562px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .panel-box {
+    background: var(--g-mat);
+    border: 2px solid var(--g-obsidian);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .seal-box {
+    margin-top: 14px;
+    flex: 1;
+    background: var(--g-obsidian);
+    color: var(--g-on-dark);
+    padding: 22px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .seal-title {
+    font-family: var(--g-serif);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--g-on-dark);
+    margin: 0;
+  }
+  .seal-stat {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--g-on-dark);
+    margin: 10px 0 0 0;
+  }
+  .seal-desc {
+    font-size: 18px;
+    color: var(--g-on-dark2);
+    line-height: 1.5;
+    margin: 8px 0 0 0;
+  }
+  .auto-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .auto-lbl { width: 112px; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+  .auto-track { flex: 1; height: 24px; background: var(--g-stone); position: relative; }
+  .auto-fill { height: 24px; transform-origin: left center; }
+  .auto-val { width: 72px; text-align: right; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+
+  /* Revealed State */
+  .verdict-banner {
+    background: var(--g-obsidian);
+    color: var(--g-on-dark);
+    padding: 14px 18px;
+    min-height: 88px;
+    display: flex;
+    align-items: center;
+    font-family: var(--g-serif);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .cmp-chart-box {
+    margin-top: 12px;
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+    padding: 12px 14px 8px 14px;
+    height: 246px;
+  }
+  .cmp-tbl {
+    margin-top: 12px;
+    width: 100%;
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+  }
+  .cmp-tbl th, .cmp-tbl td {
+    padding: 10px 10px;
+    font-size: 18px;
+    border-bottom: 1px solid var(--g-rule);
+    text-align: left;
+  }
+  .cmp-tbl th {
+    background: var(--g-stone);
+    font-weight: 700;
+    color: var(--g-obsidian);
+  }
+  .cmp-tbl tr:last-child td { border-bottom: none; }
+  .cmp-tbl .num { text-align: right; }
+</style>
+</head>
+<body>
+<div class="exh-page">
+  <header class="exh-head">
+    <div class="exh-head-left">
+      <span class="deco-code">HALL 09 · CAPTION REVEAL</span>
+      <h1 class="exh-title">가림막을 벗기면 회의실의 표와 자동 점수가 한 화면에서 맞대어집니다</h1>
+    </div>
+    <div class="exh-nav">
+      <button type="button" id="demo-btn">시연 예시 35표</button>
+      <button type="button" id="reveal-btn" class="btn-dot">캡션 가림막 벗기기</button>
+    </div>
+  </header>
+
+  <main class="reveal-main">
+    <section class="reveal-grid" id="reveal-grid">
+      <div class="rg-head">
+        <div class="rg-c0">전시실</div>
+        <div class="rg-c1">작품 I</div>
+        <div class="rg-c2">작품 II</div>
+        <div class="rg-c3">작품 III</div>
+      </div>
+      <div class="rg-rows" id="rg-rows"></div>
+    </section>
+
+    <aside class="compare-panel" id="compare-panel"></aside>
+  </main>
+
+  <footer class="exh-foot">
+    <div class="foot-stat tnum" id="foot-src">집계 출처: 기록 없음</div>
+    <div class="foot-actions">
+      <button type="button" id="snap-btn">이 집계를 파일에 확정</button>
+      <button type="button" class="btn-primary" data-goto="10">10장 수장고 →</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  revealed: false,
+  rooms: D80.readAllRooms(),
+  source: "none",
+  saved: false
+};
+
+function loadInitial() {
+  var local = D80.readAllRooms();
+  var localAgg = D80.calcVotes(local);
+  var keptSnap = PH.kept("snapshot", null);
+  var keptRev = PH.kept("revealed", null);
+  var shRev = D80.shGet("revealed", null);
+
+  if (localAgg.total > 0) {
+    S.rooms = local;
+    S.source = "local";
+  } else if (keptSnap && D80.calcVotes(keptSnap).total > 0) {
+    S.rooms = keptSnap;
+    S.source = "kept";
+    S.saved = true;
+  } else {
+    S.rooms = local;
+    S.source = "none";
+  }
+
+  if (typeof shRev === "boolean") {
+    S.revealed = shRev;
+  } else if (typeof keptRev === "boolean") {
+    S.revealed = keptRev;
+  }
+}
+
+var matrixReady = false;
+
+function initMatrix() {
+  if (matrixReady) { return; }
+  var rowsEl = document.getElementById("rg-rows");
+  var slots = ["I", "II", "III"];
+  var html = "", i, j, r, sl, m;
+
+  for (i = 0; i < D80.DATA.rooms.length; i++) {
+    r = D80.DATA.rooms[i];
+    html += '<div class="rg-row" data-r="' + r.id + '">';
+    html += '<div class="rg-room"><span class="rg-rname">' + r.shortLabel + '</span><span class="rg-rsum tnum" id="rsum-' + r.id + '">합계 0표</span></div>';
+    for (j = 0; j < 3; j++) {
+      sl = slots[j];
+      m = D80.DATA.models[r.works[sl].model];
+      html +=
+        '<div class="rg-cell" id="rcell-' + r.id + '-' + sl + '">' +
+          '<div class="name-plate">' +
+            '<div class="model-tag m-badge-' + m.code + '">' + m.shortName + '</div>' +
+            '<div class="cover-bar">가려짐</div>' +
+          '</div>' +
+          '<div class="rg-vote">' +
+            '<span class="rg-vnum tnum" id="rvnum-' + r.id + '-' + sl + '">0표</span>' +
+            '<span class="rg-dots" id="rdots-' + r.id + '-' + sl + '"></span>' +
+          '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+  }
+  rowsEl.innerHTML = html;
+  matrixReady = true;
+}
+
+function updateMatrix() {
+  initMatrix();
+  var slots = ["I", "II", "III"];
+  var i, j, r, v, sum, maxV, leadN, sl, cnt, isWin, dots, d;
+
+  for (i = 0; i < D80.DATA.rooms.length; i++) {
+    r = D80.DATA.rooms[i];
+    v = D80.normRoom(S.rooms[r.id]);
+    sum = v.I + v.II + v.III;
+    maxV = Math.max(v.I, v.II, v.III);
+    leadN = 0;
+    for (j = 0; j < 3; j++) { if (maxV > 0 && v[slots[j]] === maxV) { leadN++; } }
+
+    var sumEl = document.getElementById("rsum-" + r.id);
+    if (sumEl) { sumEl.textContent = "합계 " + sum + "표"; }
+
+    for (j = 0; j < 3; j++) {
+      sl = slots[j];
+      cnt = v[sl];
+      isWin = (maxV > 0 && cnt === maxV && leadN === 1);
+      var cellEl = document.getElementById("rcell-" + r.id + "-" + sl);
+      var numEl = document.getElementById("rvnum-" + r.id + "-" + sl);
+      var dotsEl = document.getElementById("rdots-" + r.id + "-" + sl);
+      if (cellEl) { cellEl.classList.toggle("is-win", isWin); }
+      if (numEl) { numEl.textContent = cnt + "표"; }
+      if (dotsEl) {
+        dots = "";
+        for (d = 0; d < Math.min(cnt, 5); d++) { dots += '<span class="mini-dot"></span>'; }
+        if (cnt > 5) { dots += '<span class="mini-plus tnum">+' + (cnt - 5) + '</span>'; }
+        dotsEl.innerHTML = dots;
+      }
+    }
+  }
+}
+
+function buildComparePanel(agg) {
+  var panel = document.getElementById("compare-panel");
+  var ms = ["A", "B", "C"];
+  if (!S.revealed) {
+    var bars = "", i, m;
+    for (i = 0; i < 3; i++) {
+      m = D80.DATA.models[ms[i]];
+      bars +=
+        '<div class="auto-row">' +
+          '<span class="auto-lbl">' + m.shortName + '</span>' +
+          '<div class="auto-track"><div class="auto-fill" style="width:' + m.autoAvg + '%;background:' + m.color + '"></div></div>' +
+          '<span class="auto-val tnum">' + m.autoAvg.toFixed(1) + '점</span>' +
+        '</div>';
+    }
+    var statText = agg.total > 0
+      ? ("총 " + agg.total + "표 · 5실 중 " + agg.doneRooms + "실 집계 완료")
+      : "전시실 표가 아직 집계되지 않았습니다";
+    var descText = agg.total > 0
+      ? "오른쪽 위「캡션 가림막 벗기기」를 누르면 다섯 전시실 15개 작품의 이름표가 열리며 자동 점수와 맞대어집니다."
+      : "4~8장 전시실에서 표를 붙인 뒤 돌아오시거나, 오른쪽 위「시연 예시 35표」로 사전 리허설 결과를 볼 수 있습니다.";
+
+    panel.innerHTML =
+      '<div class="panel-box">' +
+        '<div style="font-family:var(--g-serif);font-size:20px;font-weight:700;">자동 점수표 순위 (200문항 평균)</div>' +
+        bars +
+      '</div>' +
+      '<div class="seal-box">' +
+        '<div>' +
+          '<h2 class="seal-title">회의실 블라인드 표 봉인 중</h2>' +
+          '<p class="seal-stat tnum">' + statText + '</p>' +
+          '<p class="seal-desc">' + descText + '</p>' +
+        '</div>' +
+        '<div>' +
+          (agg.total === 0
+            ? '<button type="button" class="btn-dot" data-goto="4">제1전시실로 이동 →</button>'
+            : '<button type="button" class="btn-dot" id="seal-open-btn">지금 가림막 벗기기</button>') +
+        '</div>' +
+      '</div>';
+    return;
+  }
+
+  var bannerText = "";
+  if (agg.total === 0) {
+    bannerText = "아직 전시실 표가 없어 자동 점수(가 91.4점 1위)만 표시합니다.";
+  } else if (agg.isTie) {
+    var topV = Math.max(agg.byModel.A, agg.byModel.B, agg.byModel.C);
+    bannerText = "회의실 표가 공동 1위(" + topV + "표)로 갈렸습니다. 수장고와 비용 자료로 가릅니다.";
+  } else if (agg.leader === "A") {
+    bannerText = "회의실 표와 자동 점수가 모두 가 모델(해밀-L)을 1위로 꼽았습니다.";
+  } else {
+    var lm = D80.DATA.models[agg.leader];
+    bannerText = "자동 점수 1위(가 91.4점)와 달리, 회의실은 " + lm.label + "을 " + agg.byModel[agg.leader] + "표(" + agg.pct[agg.leader].toFixed(1) + "%)로 1위에 올렸습니다.";
+  }
+
+  var svgRows = "", y0 = 36, step = 68, maxBarW = 240;
+  for (i = 0; i < 3; i++) {
+    m = D80.DATA.models[ms[i]];
+    var autoW = Math.round(maxBarW * (m.autoAvg / 100));
+    var votePct = agg.pct[m.code];
+    var voteW = Math.round(maxBarW * (votePct / 100));
+    var yy = y0 + i * step;
+    svgRows +=
+      '<text x="0" y="' + (yy + 18) + '" font-size="18" font-weight="700" fill="#151618">' + m.shortName + '</text>' +
+      '<rect x="116" y="' + yy + '" width="' + maxBarW + '" height="18" fill="#E5E6E1"/>' +
+      '<rect x="116" y="' + yy + '" width="' + autoW + '" height="18" fill="' + m.color + '"/>' +
+      '<text x="364" y="' + (yy + 15) + '" font-size="18" font-weight="700" fill="#151618">' + m.autoAvg.toFixed(1) + '점</text>' +
+      '<rect x="116" y="' + (yy + 24) + '" width="' + maxBarW + '" height="18" fill="#E5E6E1"/>' +
+      '<rect x="116" y="' + (yy + 24) + '" width="' + voteW + '" height="18" fill="#B83227"/>' +
+      '<text x="364" y="' + (yy + 39) + '" font-size="18" font-weight="700" fill="#B83227">' + votePct.toFixed(1) + '%</text>';
+  }
+
+  var trHtml = "";
+  for (i = 0; i < 3; i++) {
+    m = D80.DATA.models[ms[i]];
+    trHtml +=
+      '<tr>' +
+        '<td><span class="m-badge m-badge-' + m.code + '">' + m.shortName + '</span></td>' +
+        '<td class="num tnum">' + m.autoAvg.toFixed(1) + '점</td>' +
+        '<td class="num tnum">' + agg.byModel[m.code] + '표 (' + agg.pct[m.code].toFixed(1) + '%)</td>' +
+        '<td class="num tnum">' + agg.roomWins[m.code] + '/5실</td>' +
+      '</tr>';
+  }
+
+  panel.innerHTML =
+    '<div class="verdict-banner" id="verdict-banner">' + bannerText + '</div>' +
+    '<div class="cmp-chart-box">' +
+      '<svg width="448" height="226" viewBox="0 0 448 226">' +
+        '<rect x="116" y="4" width="14" height="14" fill="#1F4E79"/>' +
+        '<text x="136" y="17" font-size="18" fill="#4A4D52">자동 점수(100)</text>' +
+        '<rect x="276" y="4" width="14" height="14" fill="#B83227"/>' +
+        '<text x="296" y="17" font-size="18" fill="#4A4D52">회의실 표(%)</text>' +
+        svgRows +
+      '</svg>' +
+    '</div>' +
+    '<table class="cmp-tbl">' +
+      '<thead><tr><th>모델</th><th class="num">자동 점수</th><th class="num">회의실 표</th><th class="num">1위 방</th></tr></thead>' +
+      '<tbody>' + trHtml + '</tbody>' +
+    '</table>';
+}
+
+function render() {
+  var agg = D80.calcVotes(S.rooms);
+  updateMatrix();
+  document.getElementById("reveal-grid").classList.toggle("is-revealed", S.revealed);
+  buildComparePanel(agg);
+
+  var revBtn = document.getElementById("reveal-btn");
+  revBtn.textContent = S.revealed ? "가림막 다시 덮기" : "캡션 가림막 벗기기";
+
+  var demoBtn = document.getElementById("demo-btn");
+  demoBtn.textContent = S.source === "demo" ? "시연 예시 비우기" : "시연 예시 35표";
+
+  var srcLabel = { local: "실시간 전시실 저장소", kept: "파일에 확정된 사본", demo: "시연 예시(35표)", none: "기록 없음" }[S.source] || "기록 없음";
+  document.getElementById("foot-src").textContent = "집계 출처: " + srcLabel + " · 총 " + agg.total + "표 (" + agg.doneRooms + "/5실)";
+
+  var snapBtn = document.getElementById("snap-btn");
+  snapBtn.disabled = (agg.total === 0);
+  snapBtn.textContent = S.saved ? "파일에 확정됨" : "이 집계를 파일에 확정";
+}
+
+function toggleReveal() {
+  S.revealed = !S.revealed;
+  PH.keep("revealed", S.revealed);
+  D80.shSet("revealed", S.revealed);
+  render();
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide") { return; }
+  if (t.closest && (t.closest("#reveal-btn") || t.closest("#seal-open-btn"))) {
+    toggleReveal();
+    return;
+  }
+  if (t.closest && t.closest("#demo-btn")) {
+    if (S.source === "demo") {
+      S.rooms = D80.readAllRooms();
+      var la = D80.calcVotes(S.rooms);
+      S.source = la.total > 0 ? "local" : "none";
+      S.saved = false;
+    } else {
+      S.rooms = JSON.parse(JSON.stringify(D80.DATA.demoVotes));
+      S.source = "demo";
+      S.saved = false;
+    }
+    render();
+    return;
+  }
+  if (t.closest && t.closest("#snap-btn")) {
+    var btn = document.getElementById("snap-btn");
+    if (btn && !btn.disabled) {
+      PH.keep("snapshot", S.rooms);
+      PH.keep("revealed", S.revealed);
+      S.saved = true;
+      render();
+    }
+  }
+});
+
+PH.onShow(function () {
+  if (S.source !== "demo") {
+    loadInitial();
+  }
+  render();
+});
+
+D80.probe = function () {
+  var agg = D80.calcVotes(S.rooms);
+  return "revealed=" + S.revealed +
+    ";total=" + agg.total +
+    ";leader=" + agg.leader +
+    ";A=" + agg.byModel.A +
+    ";B=" + agg.byModel.B +
+    ";C=" + agg.byModel.C +
+    ";src=" + S.source;
+};
+
+D80.zero = function () {
+  var i;
+  for (i = 1; i <= 5; i++) { D80.shDel("room" + i); }
+  D80.shDel("revealed");
+  PH.keep("revealed", null);
+  PH.keep("snapshot", null);
+  S.revealed = false;
+  S.rooms = D80.readAllRooms();
+  S.source = "none";
+  S.saved = false;
+  render();
+};
+
+D80.inject = function (roomsMap) {
+  D80.writeAllRooms(roomsMap || {});
+  S.rooms = D80.readAllRooms();
+  S.source = D80.calcVotes(S.rooms).total > 0 ? "local" : "none";
+  S.saved = false;
+  render();
+};
+
+loadInitial();
+render();
+</script>
+</body>
+</html>

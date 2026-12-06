@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>책상 순서표와 막히면 부를 사람</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s11-grid {
+    display: grid;
+    grid-template-columns: 732px 484px;
+    gap: 16px;
+    height: 544px;
+  }
+  .s11-card {
+    height: 544px;
+    background: var(--o-surface);
+    border: 2px solid var(--o-navy);
+    border-radius: 6px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .s11-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--o-navy);
+  }
+  .s11-card-head h2 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .s11-strip {
+    flex: 1 1 0;
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    border: 2px solid var(--o-line);
+    border-radius: 6px;
+    padding: 12px 14px;
+    background: #FFFFFF;
+  }
+  .s11-strip.is-done {
+    background: var(--o-green-soft);
+    border-color: var(--o-green-line);
+  }
+  .s11-desk-btn {
+    flex: 1 1 auto;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    color: var(--o-ink);
+  }
+  .s11-strip-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .s11-box {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    border-radius: 4px;
+    border: 2px solid var(--o-line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .s11-strip.is-done .s11-box {
+    background: var(--o-green);
+    border-color: var(--o-green);
+    color: #FFFFFF;
+  }
+  .s11-step-line {
+    font-size: 18px;
+    color: var(--o-ink);
+  }
+  .s11-ban-line {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--o-red-ink);
+  }
+  .s11-jump {
+    align-self: center;
+    flex: 0 0 auto;
+  }
+
+  /* 우측 비상 연락망 */
+  .s11-right {
+    height: 544px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .s11-right-head {
+    background: var(--o-surface);
+    border: 1px solid var(--o-line);
+    border-radius: 6px;
+    padding: 10px 14px;
+  }
+  .s11-right-head h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 2px;
+  }
+  .s11-right-sub {
+    font-size: 18px;
+    color: var(--o-ink2);
+  }
+  .s11-contact {
+    width: 100%;
+    text-align: left;
+    background: var(--o-surface);
+    border: 2px solid var(--o-line-strong);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .s11-contact.is-open {
+    border-color: var(--o-blue);
+    background: var(--o-blue-soft);
+  }
+  .s11-c-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s11-c-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--o-ink);
+  }
+  .s11-c-ext {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--o-blue);
+  }
+  .s11-c-scope {
+    font-size: 18px;
+    color: var(--o-ink2);
+  }
+  .s11-c-detail {
+    margin-top: 4px;
+    background: #FFFFFF;
+    border: 1px solid #93C5FD;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 18px;
+    color: var(--o-ink);
+  }
+  .s11-c-detail strong {
+    display: block;
+    color: var(--o-blue-ink);
+    margin-bottom: 2px;
+  }
+  .s11-coach {
+    margin-top: auto;
+    background: var(--o-navy);
+    color: #F8FAFC;
+    border-radius: 6px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .s11-coach span:last-child {
+    color: #FCD34D;
+  }
+  .s11-foot {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .is-hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="oms-shell">
+  <header class="oms-topbar">
+    <div class="oms-brand-wrap">
+      <span class="oms-brand"><i class="oms-brand-sq"></i>살림OMS</span>
+      <span class="oms-sandbox-pill">연습 환경 · 실고객 미연동</span>
+    </div>
+    <nav class="oms-nav-tabs" aria-label="교육 단계">
+      <span class="oms-nav-tab">사전 약속</span>
+      <span class="oms-nav-tab">오류 집계</span>
+      <span class="oms-nav-tab is-on">현장 순서표</span>
+    </nav>
+    <span class="oms-chrome-meta">11 / 11</span>
+  </header>
+
+  <div class="oms-titlebar">
+    <h1>세 줄 순서표와 내선 번호 세 개만 책상에 붙여 두세요</h1>
+    <div class="oms-title-actions">
+      <button type="button" class="o-btn o-btn-sm o-btn-amber ph-hot" data-goto="1">1장 표지로 ↺</button>
+    </div>
+  </div>
+
+  <main class="oms-main">
+    <div class="s11-grid">
+      <section class="s11-card">
+        <div class="s11-card-head">
+          <h2>살림OMS 신입 상담원 책상 순서표</h2>
+          <span class="o-badge o-badge-blue oms-num" id="deskBadge">숙지 체크 0 / 3</span>
+        </div>
+
+        <div class="s11-strip" id="strip0">
+          <button type="button" class="s11-desk-btn ph-hot" id="desk0" data-d="0">
+            <span class="s11-strip-top"><span class="s11-box" id="db0"></span><span>1. 주문 조회 · 본인 확인</span></span>
+            <span class="s11-step-line">성함 → 연락처 끝 4자리 → 상품명 3가지 확인 후 상세 열기</span>
+            <span class="s11-ban-line">금지: 이름만 보고 첫 줄 열기 (동명이인 오안내)</span>
+          </button>
+          <button type="button" class="o-btn o-btn-sm o-btn-ghost s11-jump ph-hot" data-goto="4">4장 복습</button>
+        </div>
+
+        <div class="s11-strip" id="strip1">
+          <button type="button" class="s11-desk-btn ph-hot" id="desk1" data-d="1">
+            <span class="s11-strip-top"><span class="s11-box" id="db1"></span><span>2. 배송지 변경 · 출고 분기</span></span>
+            <span class="s11-step-line">결제완료·배송준비만 변경 저장, 출고완료는 물류 회수 요청</span>
+            <span class="s11-ban-line">금지: 출고 후 상담 메모만 남기고 종료 (옛 주소 배송)</span>
+          </button>
+          <button type="button" class="o-btn o-btn-sm o-btn-ghost s11-jump ph-hot" data-goto="5">5장 복습</button>
+        </div>
+
+        <div class="s11-strip" id="strip2">
+          <button type="button" class="s11-desk-btn ph-hot" id="desk2" data-d="2">
+            <span class="s11-strip-top"><span class="s11-box" id="db2"></span><span>3. 부분 환불 · 응답 지연 대처</span></span>
+            <span class="s11-step-line">품목·귀책(파손 0원 / 변심 -3,000원) 확인 후 실행 1회만</span>
+            <span class="s11-ban-line">금지: 응답 지연 중 한 번 더 클릭 (요청 이력 새로고침 먼저)</span>
+          </button>
+          <button type="button" class="o-btn o-btn-sm o-btn-ghost s11-jump ph-hot" data-goto="8">8장 복습</button>
+        </div>
+      </section>
+
+      <aside class="s11-right">
+        <div class="s11-right-head">
+          <h2>막히면 바로 부를 사람</h2>
+          <div class="s11-right-sub">카드를 누르면 첫 마디로 알려 줄 정보가 열립니다.</div>
+        </div>
+
+        <button type="button" class="s11-contact ph-hot is-open" id="cnt0" data-c="0">
+          <span class="s11-c-top">
+            <span class="s11-c-name">정민호 파트장 · 정산운영팀</span>
+            <span class="s11-c-ext oms-num">내선 4215</span>
+          </span>
+          <span class="s11-c-scope">이중 환불·결제 오류·초과액 회수 (자리 B-01)</span>
+          <span class="s11-c-detail" id="cd0">
+            <strong>첫 마디로 알려 줄 정보</strong>
+            주문번호 · 중복 요청번호 2개 · 승인 시각
+          </span>
+        </button>
+
+        <button type="button" class="s11-contact ph-hot" id="cnt1" data-c="1">
+          <span class="s11-c-top">
+            <span class="s11-c-name">이수진 담당 · 물류연동팀</span>
+            <span class="s11-c-ext oms-num">내선 4308</span>
+          </span>
+          <span class="s11-c-scope">출고 후 회수·택배 송장 정지 (자리 C-02)</span>
+          <span class="s11-c-detail is-hidden" id="cd1">
+            <strong>첫 마디로 알려 줄 정보</strong>
+            주문번호 · 운송장 번호 · 새 배송지
+          </span>
+        </button>
+
+        <button type="button" class="s11-contact ph-hot" id="cnt2" data-c="2">
+          <span class="s11-c-top">
+            <span class="s11-c-name">최우진 대리 · 전산지원팀</span>
+            <span class="s11-c-ext oms-num">내선 4501</span>
+          </span>
+          <span class="s11-c-scope">화면 응답 지연·권한 잠김 (채널 #oms-도움)</span>
+          <span class="s11-c-detail is-hidden" id="cd2">
+            <strong>첫 마디로 알려 줄 정보</strong>
+            발생 시각 · 눌렀던 단추 · 오류 문구
+          </span>
+        </button>
+
+        <div class="s11-coach">
+          <span>교육 담당 · 박서연 선임</span>
+          <span class="oms-num">내선 4102 (자리 B-04)</span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="s11-foot">
+      <span class="oms-disclaimer">이 덱의 회사(살림창고)·시스템(살림OMS)·인물·주문번호·금액은 직무 교육용으로 지어낸 예시입니다.</span>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function normDone(raw) {
+  if (raw && raw.length === 3) { return [!!raw[0], !!raw[1], !!raw[2]]; }
+  return [false, false, false];
+}
+
+var S = {
+  done: normDone(PH.kept("done", [false, false, false])),
+  open: 0
+};
+
+function render() {
+  var cnt = 0, i;
+  for (i = 0; i < 3; i++) {
+    if (S.done[i]) { cnt++; }
+    document.getElementById("strip" + i).className = "s11-strip" + (S.done[i] ? " is-done" : "");
+    document.getElementById("db" + i).textContent = S.done[i] ? "✓" : "";
+  }
+  var b = document.getElementById("deskBadge");
+  b.textContent = "숙지 체크 " + cnt + " / 3";
+  b.className = "o-badge oms-num " + (cnt === 3 ? "o-badge-green" : "o-badge-blue");
+
+  for (i = 0; i < 3; i++) {
+    var isO = (S.open === i);
+    document.getElementById("cnt" + i).className = "s11-contact ph-hot" + (isO ? " is-open" : "");
+    document.getElementById("cd" + i).className = "s11-c-detail" + (isO ? "" : " is-hidden");
+  }
+}
+
+function toggleDesk(i) {
+  S.done[i] = !S.done[i];
+  PH.keep("done", S.done.slice());
+  render();
+}
+
+document.getElementById("desk0").addEventListener("click", function () { toggleDesk(0); });
+document.getElementById("desk1").addEventListener("click", function () { toggleDesk(1); });
+document.getElementById("desk2").addEventListener("click", function () { toggleDesk(2); });
+
+document.getElementById("cnt0").addEventListener("click", function () { S.open = 0; render(); });
+document.getElementById("cnt1").addEventListener("click", function () { S.open = 1; render(); });
+document.getElementById("cnt2").addEventListener("click", function () { S.open = 2; render(); });
+
+PH.onShow(function () {
+  S.done = normDone(PH.kept("done", S.done));
+  render();
+});
+
+window.go = function (opt) {
+  if (opt && opt.done) { S.done = normDone(opt.done); }
+  if (opt && typeof opt.open === "number") { S.open = opt.open; }
+  render();
+};
+window.zero = function () {
+  S.done = [false, false, false];
+  S.open = 0;
+  PH.keep("done", null);
+  render();
+};
+window.probe = function () {
+  return "done=" + S.done.filter(Boolean).length + "/3;open=" + S.open;
+};
+
+render();
+</script>
+</body>
+</html>

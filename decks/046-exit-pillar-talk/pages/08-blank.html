@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>한계</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../sim/bp.css">
+<style>
+  /* ---------- Limit cards (x 40~700, y 116~594) ---------- */
+  .lim-list {
+    position: absolute;
+    left: 40px;
+    top: 116px;
+    width: 660px;
+    height: 478px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 4;
+  }
+
+  .lim {
+    width: 660px;
+    height: 88px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    text-align: left;
+    background: var(--bp-deep);
+    border: 1px solid var(--bp-line);
+    border-radius: 2px;
+    color: var(--bp-ink);
+    cursor: pointer;
+    transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+  }
+
+  .lim:hover {
+    border-color: var(--bp-line-strong);
+  }
+
+  .lim.is-on {
+    background: #103966;
+    border-color: var(--bp-accent);
+    border-width: 1.5px;
+    transform: translateX(4px);
+  }
+
+  .lim-code {
+    width: 44px;
+    height: 44px;
+    margin-right: 16px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-muted);
+    border: 1px solid var(--bp-line-strong);
+    background: rgba(15, 61, 110, .65);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lim.is-on .lim-code {
+    color: var(--bp-deep);
+    background: var(--bp-accent);
+    border-color: var(--bp-accent);
+  }
+
+  .lim-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .lim-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.22;
+    color: var(--bp-ink);
+    margin-bottom: 4px;
+  }
+
+  .lim-sub {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.28;
+    color: var(--bp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lim.is-on .lim-sub {
+    color: var(--bp-ink);
+  }
+
+  /* ---------- Right detail panel (x 730~1240, y 116~594) ---------- */
+  #detail {
+    position: absolute;
+    left: 730px;
+    top: 116px;
+    width: 510px;
+    height: 478px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    z-index: 4;
+  }
+
+  .det-head {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--bp-line);
+  }
+
+  .det-head .bp-tag {
+    margin-right: 10px;
+  }
+
+  .det-title {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--bp-ink);
+  }
+
+  .det-body {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.42;
+    color: var(--bp-ink);
+    margin: 0 0 9px;
+  }
+
+  .det-body + .det-body {
+    margin-top: -2px;
+  }
+
+  .det-box {
+    margin-top: auto;
+    padding: 11px 14px;
+    background: rgba(15, 61, 110, .55);
+    border: 1px solid var(--bp-line);
+    border-radius: 2px;
+  }
+
+  .det-box-title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--bp-muted);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .det-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .det-item {
+    width: 49%;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    background: var(--bp-deep);
+    border: 1px solid rgba(234, 242, 255, .18);
+  }
+
+  .det-item:nth-child(3),
+  .det-item:nth-child(4) {
+    margin-bottom: 0;
+  }
+
+  .det-item-k {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--bp-muted);
+    margin-bottom: 2px;
+  }
+
+  .det-item-v {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.22;
+    color: var(--bp-ink);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ev-table {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ev-table th,
+  .ev-table td {
+    padding: 5px 6px;
+    font-size: 18px;
+    line-height: 1.2;
+    border-bottom: 1px solid rgba(234, 242, 255, .16);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .ev-table th {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-muted);
+  }
+
+  .ev-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .ev-table .num {
+    text-align: right;
+  }
+
+  .ev-table tr.is-feat td {
+    color: var(--bp-accent);
+    font-weight: 700;
+  }
+
+  .det-verdict {
+    margin-top: 10px;
+    padding: 7px 12px;
+    font-size: 18px;
+    font-weight: 700;
+    border: 1px solid var(--bp-good);
+    color: var(--bp-good);
+    background: rgba(127, 227, 196, .1);
+  }
+
+  .det-verdict.is-bad {
+    border-color: var(--bp-stuck);
+    color: var(--bp-stuck);
+    background: rgba(255, 143, 122, .12);
+  }
+
+  .det-note {
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--bp-muted);
+  }
+
+  /* ---------- Not-advice box (x 40~1240, y 604~666) ---------- */
+  #notadvice {
+    position: absolute;
+    left: 40px;
+    top: 604px;
+    width: 1200px;
+    height: 62px;
+    padding: 6px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #0b2f57;
+    border: 1.5px solid var(--bp-stuck);
+    border-radius: 2px;
+    z-index: 4;
+  }
+
+  .na-main {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--bp-ink);
+  }
+
+  .na-law {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.22;
+    color: var(--bp-muted);
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="bp-frame">
+  <header class="bp-head">
+    <div class="bp-sec">C3-4 · 피난과 군중</div>
+    <nav class="bp-chips" aria-label="발표 단계">
+      <button type="button" class="bp-chip" data-goto="2">통념</button>
+      <button type="button" class="bp-chip" data-goto="3">가설</button>
+      <button type="button" class="bp-chip" data-goto="4">방법</button>
+      <button type="button" class="bp-chip" data-goto="5">예측</button>
+      <button type="button" class="bp-chip" data-goto="6">실험</button>
+      <button type="button" class="bp-chip" data-goto="7">결과</button>
+      <button type="button" class="bp-chip is-on" data-goto="8" aria-current="page">한계</button>
+      <button type="button" class="bp-chip" data-goto="9">질의</button>
+    </nav>
+  </header>
+
+  <h1 class="bp-h1">이 모형의 사람은 넘어지지 않고, 무리 짓지 않고, 길을 고르지 않는다</h1>
+
+  <section class="lim-list" aria-label="연구 한계 다섯 가지">
+    <button type="button" class="lim is-on" data-box data-i="0" aria-pressed="true">
+      <span class="lim-code">L1</span>
+      <span class="lim-text">
+        <span class="lim-title">사람이 아니라 원이다</span>
+        <span class="lim-sub">넘어짐·일행·경로 선택을 담지 않은 단순 입자 모형이다</span>
+      </span>
+    </button>
+
+    <button type="button" class="lim" data-box data-i="1" aria-pressed="false">
+      <span class="lim-code">L2</span>
+      <span class="lim-text">
+        <span class="lim-title">모형의 초는 실제의 초가 아니다</span>
+        <span class="lim-sub">이 발표의 상수 설정이므로 절대 시간이 아니라 상대 비교만 읽는다</span>
+      </span>
+    </button>
+
+    <button type="button" class="lim" data-box data-i="2" aria-pressed="false">
+      <span class="lim-code">L3</span>
+      <span class="lim-text">
+        <span class="lim-title">좋아지는 구간이 좁다</span>
+        <span class="lim-sub">10–20 cm 차이로 결과가 뒤집혀 실제 건물에서 맞추기 어렵다</span>
+      </span>
+    </button>
+
+    <button type="button" class="lim" data-box data-i="3" aria-pressed="false">
+      <span class="lim-code">L4</span>
+      <span class="lim-text">
+        <span class="lim-title">시간 간격을 반으로 줄여도 같은가</span>
+        <span class="lim-sub">dt 를 0.005 s 에서 0.0025 s 로 줄여 수치 안정성을 점검했다</span>
+      </span>
+    </button>
+
+    <button type="button" class="lim" data-box data-i="4" aria-pressed="false">
+      <span class="lim-code">L5</span>
+      <span class="lim-text">
+        <span class="lim-title">방 하나, 문 하나, 원기둥 하나</span>
+        <span class="lim-sub">단일 출구·300명 이하 조건과 지어낸 축소 실험 세 조건의 범위다</span>
+      </span>
+    </button>
+  </section>
+
+  <section id="detail" class="bp-panel" aria-live="polite"></section>
+
+  <aside id="notadvice" data-box aria-label="실제 적용 주의">
+    <div class="na-main">이 결과는 모형 안의 비교입니다. 실제 출구 앞에 무엇을 두자는 제안이 아닙니다.</div>
+    <div class="na-law">참고: 「소방시설 설치 및 관리에 관한 법률」 제16조 제1항 제2호는 피난시설 주위에 장애물을 설치하는 행위를 금지합니다.</div>
+  </aside>
+
+  <footer class="bp-foot">카드를 눌러 한계별 근거 수치를 확인합니다 · 수치는 이 파일의 배치 계산 결과</footer>
+  <div class="bp-tblock" aria-label="도면 표제란">
+    <span>도면 046-08</span>
+    <span>단위 m</span>
+    <span>8 / 9</span>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../sim/engine.js"></script>
+<script src="../sim/data.js"></script>
+<script src="../sim/audit.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { sel: 0 };
+
+function fmtMSS(sec) {
+  if (sec === null || sec === undefined) { return '—'; }
+  var s = Math.round(sec);
+  var m = Math.floor(s / 60);
+  var r = s % 60;
+  return m + ':' + (r < 10 ? '0' : '') + r;
+}
+
+function fmtPct(val, base) {
+  if (val === null || base === null) { return '—'; }
+  var p = Math.round(((val - base) / base) * 100);
+  return (p > 0 ? '+' : (p < 0 ? '−' : '')) + Math.abs(p) + '%';
+}
+
+function buildDetail(idx) {
+  var D = EVAC_DATA;
+  var B = EVAC.BASE;
+  var feat = D.featured;
+  var base = D.base;
+  var html = '';
+
+  if (idx === 0) {
+    html += '<div class="det-head"><span class="bp-tag is-accent">L1</span><div class="det-title">사람이 아니라 원이다</div></div>';
+    html += '<p class="det-body">이 모형의 보행자는 넘어지지 않고, 일행끼리 붙어 다니지 않으며, 앞을 보고 미리 줄을 서거나 다른 길을 고르지 않습니다.</p>';
+    html += '<p class="det-body">실제 사람 실험에서는 가운데 기둥의 대피 시간 개선이 나타나지 않았고 조건에 따라 결과가 엇갈렸습니다 (Garcimartín 외, 2018; Shiwakoti 외, 2019).</p>';
+    html += '<div class="det-box">';
+    html += '<div class="det-box-title">모형에서 빠진 실제 보행자 특성</div>';
+    html += '<div class="det-grid">';
+    html += '<div class="det-item"><div class="det-item-k">신체</div><div class="det-item-v">넘어짐·부상 없음</div></div>';
+    html += '<div class="det-item"><div class="det-item-k">사회 행동</div><div class="det-item-v">일행·무리 없음</div></div>';
+    html += '<div class="det-item"><div class="det-item-k">인지</div><div class="det-item-v">미리 줄 서기 없음</div></div>';
+    html += '<div class="det-item"><div class="det-item-k">경로</div><div class="det-item-v">다른 출구 선택 없음</div></div>';
+    html += '</div></div>';
+  } else if (idx === 1) {
+    var baseMSS = fmtMSS(base.mean);
+    var featMSS = fmtMSS(feat.mean);
+    var diffPct = Math.round((1 - feat.mean / base.mean) * 100);
+    html += '<div class="det-head"><span class="bp-tag is-accent">L2</span><div class="det-title">모형의 초는 실제의 초가 아니다</div></div>';
+    html += '<p class="det-body">힘의 꼴은 사회적 힘 모형(Helbing 외, 2000)을 따랐지만 상수는 이 발표의 설정입니다.</p>';
+    html += '<p class="det-body">이 모형에서는 300명이 1.0 m 문으로 나가는 데 평균 <strong class="tnum">' + baseMSS + ' (' + base.mean.toFixed(1) + ' s)</strong>가 걸려 실제보다 훨씬 느립니다. 따라서 절대 시간이 아니라 같은 모형 안의 차이만 읽습니다.</p>';
+    html += '<div class="det-box">';
+    html += '<div class="det-box-title">같은 모형 안의 상대 비교 (씨앗 20개 평균)</div>';
+    html += '<table class="ev-table"><thead><tr><th>조건</th><th class="num">모형 시간</th><th class="num">기준 대비</th></tr></thead><tbody>';
+    html += '<tr><td>기둥 없음</td><td class="num">' + baseMSS + ' (' + base.mean.toFixed(1) + ' s)</td><td class="num">기준</td></tr>';
+    html += '<tr class="is-feat"><td>대표 기둥 (' + feat.pillar.d + ' m)</td><td class="num">' + featMSS + ' (' + feat.mean.toFixed(1) + ' s)</td><td class="num">−' + diffPct + '%</td></tr>';
+    html += '</tbody></table>';
+    html += '<div class="det-note">실제 대피 소요 시간을 예측하는 숫자가 아닙니다.</div>';
+    html += '</div>';
+  } else if (idx === 2) {
+    var d10 = D.curveD.filter(function (pt) { return pt.D === 1.0; });
+    var fi = -1;
+    for (var i = 0; i < d10.length; i++) {
+      if (d10[i].d === feat.pillar.d) { fi = i; break; }
+    }
+    var trio = [];
+    if (fi > 0) { trio.push(d10[fi - 1]); }
+    if (fi >= 0) { trio.push(d10[fi]); }
+    if (fi >= 0 && fi + 1 < d10.length) { trio.push(d10[fi + 1]); }
+    var d14 = null;
+    for (var j = 0; j < d10.length; j++) {
+      if (d10[j].d === 1.4) { d14 = d10[j]; break; }
+    }
+    html += '<div class="det-head"><span class="bp-tag is-accent">L3</span><div class="det-title">좋아지는 구간이 좁다</div></div>';
+    html += '<p class="det-body">Ø1.0 m 기둥에서 대표 자리(' + feat.pillar.d + ' m)와 양옆 이웃 자리의 평균을 견주면, 10–20 cm 만 옮겨도 이득이 사라지거나 오히려 느려집니다.</p>';
+    html += '<p class="det-body">이만큼 좁은 구간은 실제 건물에서 맞추고 유지하기 어렵습니다.</p>';
+    html += '<div class="det-box">';
+    html += '<div class="det-box-title">Ø1.0 m 대표점과 양옆 이웃 (씨앗 1–20)</div>';
+    html += '<table class="ev-table"><thead><tr><th>문에서 거리</th><th class="num">평균 ± 표준편차</th><th class="num">기준 대비</th></tr></thead><tbody>';
+    for (var k = 0; k < trio.length; k++) {
+      var pt = trio[k];
+      var isF = (pt.d === feat.pillar.d);
+      var lbl = pt.d.toFixed(2) + ' m' + (isF ? ' (대표)' : '');
+      var mText = pt.mean === null ? '전부 막힘' : (pt.mean.toFixed(1) + ' ± ' + pt.sd.toFixed(1) + ' s');
+      html += '<tr' + (isF ? ' class="is-feat"' : '') + '><td>' + lbl + '</td><td class="num">' + mText + '</td><td class="num">' + fmtPct(pt.mean, base.mean) + '</td></tr>';
+    }
+    html += '</tbody></table>';
+    if (d14 && d14.mean !== null) {
+      html += '<div class="det-note">불과 15 cm 뒤인 1.40 m 에서는 ' + d14.mean.toFixed(1) + ' s (' + fmtPct(d14.mean, base.mean) + ')로 급격히 느려집니다.</div>';
+    }
+    html += '</div>';
+  } else if (idx === 3) {
+    var dtB = D.dtCheck.base;
+    var dtF = D.dtCheck.featured;
+    var sameDir = (feat.mean !== null && base.mean !== null &&
+      dtF.mean !== null && dtB.mean !== null &&
+      feat.mean < base.mean && dtF.mean < dtB.mean);
+    html += '<div class="det-head"><span class="bp-tag is-accent">L4</span><div class="det-title">시간 간격을 반으로 줄여도 같은가</div></div>';
+    html += '<p class="det-body">시간 간격을 반으로 줄인 재계산(dt = 0.0025 s, 씨앗 1–20)과 원래 값(dt = 0.005 s)을 나란히 견주어 수치 적분 민감도를 확인했습니다.</p>';
+    html += '<div class="det-box">';
+    html += '<div class="det-box-title">시간 간격 비교 (평균 ± 표준편차, n = 20)</div>';
+    html += '<table id="dtTable" class="ev-table"><thead><tr><th>조건</th><th class="num">dt = 0.005 s</th><th class="num">dt = 0.0025 s</th></tr></thead><tbody>';
+    html += '<tr><td>기둥 없음</td><td class="num">' + base.mean.toFixed(1) + ' ± ' + base.sd.toFixed(1) + ' s</td><td class="num">' + dtB.mean.toFixed(1) + ' ± ' + dtB.sd.toFixed(1) + ' s</td></tr>';
+    html += '<tr class="is-feat"><td>대표 기둥 (' + feat.pillar.d + ' m)</td><td class="num">' + feat.mean.toFixed(1) + ' ± ' + feat.sd.toFixed(1) + ' s</td><td class="num">' + dtF.mean.toFixed(1) + ' ± ' + dtF.sd.toFixed(1) + ' s</td></tr>';
+    html += '</tbody></table>';
+    html += '<div class="det-verdict' + (sameDir ? '' : ' is-bad') + '">판정: ' + (sameDir ? '방향은 같다' : '방향이 달라졌다') + ' (두 간격 모두 막힘 0/20)</div>';
+    html += '</div>';
+  } else {
+    html += '<div class="det-head"><span class="bp-tag is-accent">L5</span><div class="det-title">방 하나, 문 하나, 원기둥 하나</div></div>';
+    html += '<p class="det-body">이 결과는 ' + B.W + ' × ' + B.H + ' m 단일 방, ' + B.door.toFixed(1) + ' m 문 하나, ' + B.N + '명 이하, 원기둥 하나라는 좁은 조건의 계산입니다.</p>';
+    html += '<p class="det-body">' + B.stall + ' s 동안 아무도 못 나가면 막힘으로 세고 평균에서 빼므로, 막힘이 많은 조건의 평균은 실제보다 좋게 보일 수 있습니다.</p>';
+    html += '<div class="det-box">';
+    html += '<div class="det-box-title">이 발표가 다룬 범위</div>';
+    html += '<div class="det-grid">';
+    html += '<div class="det-item"><div class="det-item-k">공간·출구</div><div class="det-item-v">' + B.W + ' × ' + B.H + ' m · 문 ' + B.door.toFixed(1) + ' m</div></div>';
+    html += '<div class="det-item"><div class="det-item-k">인원·장애물</div><div class="det-item-v">' + B.N + '명 이하 · 원기둥 1개</div></div>';
+    html += '<div class="det-item"><div class="det-item-k">막힘 기준</div><div class="det-item-v">' + B.stall + ' s 무배출 (평균 제외)</div></div>';
+    html += '<div class="det-item"><div class="det-item-k">축소 실험</div><div class="det-item-v">조건 3개 (지어낸 예시)</div></div>';
+    html += '</div></div>';
+  }
+
+  return html;
+}
+
+function render() {
+  var cards = document.querySelectorAll('.lim');
+  for (var i = 0; i < cards.length; i++) {
+    var on = (i === S.sel);
+    cards[i].classList.toggle('is-on', on);
+    cards[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  document.getElementById('detail').innerHTML = buildDetail(S.sel);
+}
+
+var limBtns = document.querySelectorAll('.lim');
+for (var bi = 0; bi < limBtns.length; bi++) {
+  (function (idx) {
+    limBtns[idx].addEventListener('click', function () {
+      S.sel = idx;
+      render();
+    });
+  })(bi);
+}
+
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

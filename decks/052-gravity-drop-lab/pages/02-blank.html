@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>예측 걸기: 손 든 수를 잠그면 발사가 풀린다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-callout {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+  }
+  .s2-callout-tag {
+    background: var(--tb-amber-bar);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .s2-callout-txt {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--tb-amber-ink);
+  }
+
+  .s2-cols {
+    display: flex;
+    gap: 26px;
+    margin-bottom: 18px;
+  }
+  .vote-col {
+    flex: 1;
+    background: #FFFFFF;
+    border: 2px solid var(--tb-line);
+    border-radius: 6px;
+    padding: 16px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 264px;
+  }
+  .vote-col-fast { border-top: 6px solid var(--tb-blue); }
+  .vote-col-drop { border-top: 6px solid var(--tb-red); }
+  .vote-col-same { border-top: 6px solid var(--tb-teal); }
+  .vote-col.is-locked {
+    background: #F7FAFE;
+    border-color: var(--tb-dis-line);
+  }
+
+  .vote-head {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--tb-ink);
+    margin-bottom: 4px;
+  }
+  .vote-sub {
+    font-size: 18px;
+    color: var(--tb-ink2);
+    margin-bottom: 14px;
+  }
+  .vote-input-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .vote-input {
+    width: 112px;
+    height: 60px;
+    font-size: 38px;
+    font-weight: 800;
+  }
+  .vote-unit {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--tb-ink);
+  }
+  .step-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .step-n {
+    flex: 1;
+    height: 44px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .s2-bar-box {
+    background: var(--tb-tint);
+    border: 2px solid var(--tb-line);
+    border-radius: 6px;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+  }
+  .bar-track {
+    width: 100%;
+    height: 26px;
+    background: var(--tb-dis-bg);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+  }
+  .bar-seg {
+    height: 100%;
+  }
+  #seg-fast { background: var(--tb-blue); }
+  #seg-drop { background: var(--tb-red); }
+  #seg-same { background: var(--tb-teal); }
+
+  .bar-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--tb-ink);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .leg-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .s2-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #FFFFFF;
+    border: 2px solid var(--tb-line);
+    border-radius: 6px;
+    padding: 14px 20px;
+    height: 92px;
+  }
+  #lock-msg {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--tb-ink);
+    line-height: 1.4;
+    max-width: 600px;
+  }
+  .s2-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .s2-actions .tb-btn {
+    height: 50px;
+    font-size: 19px;
+  }
+</style>
+</head>
+<body>
+  <header class="tb-ribbon">
+    <div class="tb-ribbon-left">
+      <span class="tb-unit">역학적 시스템 · 중력</span>
+      <span class="tb-ribbon-sep">|</span>
+      <span class="tb-activity">탐구 활동 04 · 예측 걸기</span>
+    </div>
+    <div class="tb-ribbon-right">
+      <span id="hdr-class" class="tb-cls-pill">은하수고 1학년 3반</span>
+      <span class="tb-folio deco-mark">p. 93</span>
+    </div>
+  </header>
+
+  <main class="tb-main">
+    <div class="tb-head">
+      <h1 class="tb-h1" style="font-size:30px;">손을 들어 예측을 잠가야 발사 단추가 풀립니다</h1>
+      <span id="sum-badge" class="tb-badge tb-badge-blue tb-num">3반 · 0 / 26명 입력</span>
+    </div>
+
+    <div class="tb-callout s2-callout" data-box>
+      <span class="s2-callout-tag">생각해 보기</span>
+      <span class="s2-callout-txt">자, 한 사람당 한 번만 손 들어 주세요. 왜 그쪽이라고 생각했는지 짝과 한 문장으로 말해 볼까요?</span>
+    </div>
+
+    <section class="s2-cols" data-box>
+      <div id="col-fast" class="vote-col vote-col-fast">
+        <div>
+          <div class="vote-head">① 쏜 공이 먼저 닿는다</div>
+          <div class="vote-sub">더 빠르게 날아가니까</div>
+        </div>
+        <div>
+          <div class="vote-input-row">
+            <input id="in-fast" class="tb-input vote-input" type="text" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" value="0" aria-label="쏜 공이 먼저 손 든 학생 수">
+            <span class="vote-unit">명</span>
+          </div>
+          <div class="step-row">
+            <button type="button" class="tb-chip step-n tb-num" data-k="fast" data-d="-5">−5</button>
+            <button type="button" class="tb-chip step-n tb-num" data-k="fast" data-d="-1">−1</button>
+            <button type="button" class="tb-chip step-n tb-num" data-k="fast" data-d="1">+1</button>
+            <button type="button" class="tb-chip step-n tb-num" data-k="fast" data-d="5">+5</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="col-drop" class="vote-col vote-col-drop">
+        <div>
+          <div class="vote-head">② 놓은 공이 먼저 닿는다</div>
+          <div class="vote-sub">곧장 아래로 짧게 가니까</div>
+        </div>
+        <div>
+          <div class="vote-input-row">
+            <input id="in-drop" class="tb-input vote-input" type="text" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" value="0" aria-label="놓은 공이 먼저 손 든 학생 수">
+            <span class="vote-unit">명</span>
+          </div>
+          <div class="step-row">
+            <button type="button" class="tb-chip step-n tb-num" data-k="drop" data-d="-5">−5</button>
+            <button type="button" class="tb-chip step-n tb-num" data-k="drop" data-d="-1">−1</button>
+            <button type="button" class="tb-chip step-n tb-num" data-k="drop" data-d="1">+1</button>
+            <button type="button" class="tb-chip step-n tb-num" data-k="drop" data-d="5">+5</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="col-same" class="vote-col vote-col-same">
+        <div>
+          <div class="vote-head">③ 동시에 바닥에 닿는다</div>
+          <div class="vote-sub">떨어지는 힘은 같으니까</div>
+        </div>
+        <div>
+          <div class="vote-input-row">
+            <input id="in-same" class="tb-input vote-input" type="text" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" value="0" aria-label="동시에 닿는다 손 든 학생 수">
+            <span class="vote-unit">명</span>
+          </div>
+          <div class="step-row">
+            <button type="button" class="tb-chip step-n tb-num" data-k="same" data-d="-5">−5</button>
+            <button type="button" class="tb-chip step-n tb-num" data-k="same" data-d="-1">−1</button>
+            <button type="button" class="tb-chip step-n tb-num" data-k="same" data-d="1">+1</button>
+            <button type="button" class="tb-chip step-n tb-num" data-k="same" data-d="5">+5</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="s2-bar-box" data-box>
+      <div class="bar-track">
+        <div id="seg-fast" class="bar-seg" style="width:0%;"></div>
+        <div id="seg-drop" class="bar-seg" style="width:0%;"></div>
+        <div id="seg-same" class="bar-seg" style="width:0%;"></div>
+      </div>
+      <div class="bar-legend tb-num">
+        <span class="leg-item"><i class="leg-dot" style="background:var(--tb-blue);"></i><span id="leg-fast">쏜 공 먼저 0명 (0.0%)</span></span>
+        <span class="leg-item"><i class="leg-dot" style="background:var(--tb-red);"></i><span id="leg-drop">놓은 공 먼저 0명 (0.0%)</span></span>
+        <span class="leg-item"><i class="leg-dot" style="background:var(--tb-teal);"></i><span id="leg-same">동시에 0명 (0.0%)</span></span>
+      </div>
+    </section>
+
+    <section class="s2-footer" data-box>
+      <div id="lock-msg">세 칸에 손 든 학생 수를 채운 뒤 '예측 잠그기'를 눌러 주세요.</div>
+      <div class="s2-actions">
+        <button type="button" id="btn-demo2" class="tb-btn tb-btn-ghost">3반 예시 채우기</button>
+        <button type="button" id="btn-lock" class="tb-btn" disabled>예측 잠그기</button>
+        <button type="button" id="btn-go-s3" class="tb-btn tb-btn-teal" data-goto="3" disabled>3장 발사하러 가기 →</button>
+      </div>
+    </section>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  classes: G52.clone(G52.DATA.CLASSES),
+  activeClass: "3"
+};
+
+function getCls() {
+  return S.classes[S.activeClass] || S.classes["3"];
+}
+
+function pct(part, total) {
+  if (total <= 0) { return "0.0"; }
+  return (Math.round((part / total) * 1000) / 10).toFixed(1);
+}
+
+function render(skipInputId) {
+  var c = getCls();
+  var sum = c.fast + c.drop + c.same;
+  var locked = !!c.locked;
+
+  G52.updateHeaderClass(S.activeClass);
+
+  var badge = document.getElementById("sum-badge");
+  badge.textContent = c.name + " · " + sum + " / " + c.cap + "명 입력";
+  badge.className = locked ? "tb-badge tb-badge-teal tb-num" : "tb-badge tb-badge-blue tb-num";
+
+  var map = { "in-fast": c.fast, "in-drop": c.drop, "in-same": c.same };
+  for (var id in map) {
+    if (Object.prototype.hasOwnProperty.call(map, id)) {
+      var inp = document.getElementById(id);
+      if (skipInputId !== id) { inp.value = String(map[id]); }
+      inp.disabled = locked;
+    }
+  }
+
+  var cols = ["col-fast", "col-drop", "col-same"];
+  for (var ci = 0; ci < cols.length; ci++) {
+    document.getElementById(cols[ci]).classList.toggle("is-locked", locked);
+  }
+
+  var steps = document.querySelectorAll(".step-n");
+  for (var si = 0; si < steps.length; si++) {
+    steps[si].disabled = locked;
+  }
+
+  var pf = sum > 0 ? (c.fast / sum) * 100 : 0;
+  var pd = sum > 0 ? (c.drop / sum) * 100 : 0;
+  var ps = sum > 0 ? (c.same / sum) * 100 : 0;
+  document.getElementById("seg-fast").style.width = pf.toFixed(1) + "%";
+  document.getElementById("seg-drop").style.width = pd.toFixed(1) + "%";
+  document.getElementById("seg-same").style.width = ps.toFixed(1) + "%";
+
+  document.getElementById("leg-fast").textContent = "쏜 공 먼저 " + c.fast + "명 (" + pct(c.fast, sum) + "%)";
+  document.getElementById("leg-drop").textContent = "놓은 공 먼저 " + c.drop + "명 (" + pct(c.drop, sum) + "%)";
+  document.getElementById("leg-same").textContent = "동시에 " + c.same + "명 (" + pct(c.same, sum) + "%)";
+
+  var msg = document.getElementById("lock-msg");
+  if (locked) {
+    msg.textContent = c.name + " 예측이 잠겼습니다(쏜 공 " + c.fast + " · 놓은 공 " + c.drop + " · 동시 " + c.same + "). 이제 3장에서 발사해 보세요.";
+  } else if (sum === 0) {
+    msg.textContent = "세 칸에 손 든 학생 수를 채운 뒤 '예측 잠그기'를 눌러 주세요.";
+  } else if (sum !== c.cap) {
+    msg.textContent = "현재 " + sum + "명 입력했습니다(" + c.name + " 정원 " + c.cap + "명과 다릅니다). 인원이 맞으면 그대로 잠글 수 있습니다.";
+  } else {
+    msg.textContent = c.name + " " + c.cap + "명 입력이 끝났습니다. '예측 잠그기'를 누르면 3장 발사 단추가 풀립니다.";
+  }
+
+  var demoBtn = document.getElementById("btn-demo2");
+  demoBtn.textContent = c.name + " 예시 채우기";
+  demoBtn.disabled = locked;
+
+  var lockBtn = document.getElementById("btn-lock");
+  lockBtn.textContent = locked ? "잠금 풀기" : "예측 잠그기";
+  lockBtn.disabled = !locked && sum <= 0;
+  lockBtn.className = locked ? "tb-btn tb-btn-ghost" : "tb-btn";
+
+  document.getElementById("btn-go-s3").disabled = !locked;
+}
+
+function bindInput(id, key) {
+  var el = document.getElementById(id);
+  function applyVal() {
+    var c = getCls();
+    if (c.locked) { return; }
+    c[key] = G52.cleanCount(el.value);
+    c.updatedAt = Date.now();
+    G52.save(S.classes, S.activeClass);
+    render(id);
+  }
+  el.addEventListener("input", function (e) {
+    if (e.isComposing) { return; }
+    applyVal();
+  });
+  el.addEventListener("compositionend", applyVal);
+  el.addEventListener("blur", function () {
+    render();
+  });
+}
+
+bindInput("in-fast", "fast");
+bindInput("in-drop", "drop");
+bindInput("in-same", "same");
+
+var stepBtns = document.querySelectorAll(".step-n");
+for (var i = 0; i < stepBtns.length; i++) {
+  stepBtns[i].addEventListener("click", function () {
+    var c = getCls();
+    if (c.locked) { return; }
+    var k = this.getAttribute("data-k");
+    var d = parseInt(this.getAttribute("data-d"), 10);
+    c[k] = G52.clamp(c[k] + d, 0, 99);
+    c.updatedAt = Date.now();
+    G52.save(S.classes, S.activeClass);
+    render();
+  });
+}
+
+document.getElementById("btn-demo2").addEventListener("click", function () {
+  var c = getCls();
+  if (c.locked) { return; }
+  c.fast = G52.DATA.DEMO_3.fast;
+  c.drop = G52.DATA.DEMO_3.drop;
+  c.same = G52.DATA.DEMO_3.same;
+  c.updatedAt = Date.now();
+  G52.save(S.classes, S.activeClass);
+  render();
+});
+
+document.getElementById("btn-lock").addEventListener("click", function () {
+  var c = getCls();
+  var sum = c.fast + c.drop + c.same;
+  if (!c.locked && sum <= 0) { return; }
+  c.locked = !c.locked;
+  c.updatedAt = Date.now();
+  G52.save(S.classes, S.activeClass);
+  render();
+});
+
+function syncFromStore() {
+  var st = G52.sync();
+  S.classes = st.classes;
+  S.activeClass = st.activeClass;
+  render();
+}
+
+PH.onShow(syncFromStore);
+
+G52.zero = function () {
+  var st = G52.resetAllStorage();
+  S.classes = st.classes;
+  S.activeClass = "3";
+  render();
+};
+
+G52.probe = function () {
+  var c = getCls();
+  var sum = c.fast + c.drop + c.same;
+  return "cls=" + S.activeClass +
+    ";fast=" + c.fast +
+    ";drop=" + c.drop +
+    ";same=" + c.same +
+    ";sum=" + sum +
+    ";locked=" + (c.locked ? 1 : 0) +
+    ";err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+syncFromStore();
+</script>
+</body>
+</html>

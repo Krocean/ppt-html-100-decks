@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>선발 명단: 일 열네 개 배정</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .main-4 {
+    width: 1280px;
+    height: 652px;
+    padding: 10px 20px 12px;
+    display: flex;
+    gap: 16px;
+  }
+
+  /* 왼쪽 자석판 */
+  .tray {
+    width: 276px;
+    height: 630px;
+    flex: 0 0 276px;
+    background: var(--d15-subtle);
+    border: 1px solid var(--d15-line);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tray-head {
+    height: 30px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tray-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-ink);
+  }
+
+  .btn-mini {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 5px;
+    border: 1px solid var(--d15-line2);
+    background: var(--d15-surface);
+    color: var(--d15-ink);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .btn-mini:disabled {
+    background: var(--d15-subtle);
+    border-color: var(--d15-line);
+    color: var(--d15-ink2);
+    cursor: default;
+  }
+
+  .mag-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .magnet {
+    width: 254px;
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--d15-line2);
+    border-left-width: 5px;
+    background: var(--d15-surface);
+    color: var(--d15-ink);
+    font-family: inherit;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    transition: transform 240ms cubic-bezier(.2, .7, .2, 1), background-color 180ms ease, border-color 180ms ease;
+  }
+
+  .magnet.is-ext {
+    border-style: dashed;
+    border-left-style: solid;
+  }
+
+  .magnet.is-picked {
+    background: var(--d15-blue-soft);
+    border-color: var(--d15-blue);
+    border-width: 2px;
+    border-left-width: 5px;
+    color: var(--d15-blue-ink);
+  }
+
+  .magnet.is-over {
+    background: var(--d15-red-soft);
+    border-color: var(--d15-red);
+    border-width: 2px;
+    border-left-width: 5px;
+    color: var(--d15-red-ink);
+    transform: rotate(-2deg);
+  }
+
+  .mag-who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .mag-name {
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .mag-dept {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--d15-ink2);
+    white-space: nowrap;
+  }
+
+  .magnet.is-picked .mag-dept { color: var(--d15-blue-ink); }
+  .magnet.is-over .mag-dept { color: var(--d15-red-ink); }
+
+  .mag-cnt {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-ink2);
+    white-space: nowrap;
+  }
+
+  .magnet.is-over .mag-cnt { color: var(--d15-red-ink); }
+
+  /* 오른쪽 선발 명단판 */
+  .board {
+    width: 948px;
+    height: 630px;
+    flex: 0 0 948px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .board-head {
+    height: 36px;
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: 466px 466px;
+    column-gap: 16px;
+  }
+
+  .col-head {
+    width: 466px;
+    height: 36px;
+    padding: 0 8px 0 11px;
+    background: var(--d15-subtle);
+    border: 1px solid var(--d15-line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-ink2);
+  }
+
+  .ch-task { width: 226px; flex-shrink: 0; }
+  .ch-role { width: 100px; margin-left: 8px; text-align: center; flex-shrink: 0; }
+
+  .task-grid {
+    width: 948px;
+    height: 524px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: 466px 466px;
+    grid-template-rows: repeat(7, 68px);
+    column-gap: 16px;
+    row-gap: 8px;
+  }
+
+  .task-row {
+    width: 466px;
+    height: 68px;
+    padding: 0 8px;
+    background: var(--d15-surface);
+    border: 1px solid var(--d15-line);
+    border-left: 4px solid var(--d15-line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+  }
+
+  .task-row.is-done {
+    border-left-color: var(--d15-green);
+  }
+
+  .task-no {
+    width: 28px;
+    flex-shrink: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-ink2);
+  }
+
+  .task-info {
+    width: 192px;
+    margin-left: 6px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .task-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d15-ink);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .task-meta {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--d15-ink2);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .slot {
+    width: 100px;
+    height: 48px;
+    margin-left: 8px;
+    flex-shrink: 0;
+    padding: 0 6px;
+    border-radius: 5px;
+    border: 1px dashed var(--d15-line2);
+    background: #F8FAFC;
+    color: var(--d15-ink2);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .slot.is-filled {
+    border-style: solid;
+    border-color: var(--d15-line);
+    border-left-width: 4px;
+    background: var(--d15-surface);
+    color: var(--d15-ink);
+    font-weight: 700;
+  }
+
+  .slot.is-target {
+    border-style: solid;
+    border-color: var(--d15-blue);
+    background: var(--d15-blue-soft);
+    color: var(--d15-blue-ink);
+  }
+
+  .slot.is-drop {
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--d15-blue);
+    background: var(--d15-blue-soft);
+    color: var(--d15-blue-ink);
+  }
+
+  .slot.is-over {
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--d15-red);
+    border-left-width: 4px;
+    background: var(--d15-red-soft);
+    color: var(--d15-red-ink);
+    font-weight: 700;
+  }
+
+  .board-foot {
+    height: 50px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #s4-msg {
+    flex: 1;
+    height: 50px;
+  }
+
+  #s4-to6 {
+    width: 224px;
+    height: 50px;
+    flex-shrink: 0;
+  }
+
+  /* 끌기 유령 조각 */
+  #drag-ghost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 90;
+    pointer-events: none;
+    display: none;
+    height: 44px;
+    min-width: 124px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 2px solid var(--d15-blue);
+    border-left-width: 5px;
+    background: var(--d15-surface);
+    color: var(--d15-ink);
+    font-size: 18px;
+    font-weight: 700;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="scorebar">
+    <div class="sb-left">
+      <div class="sb-stripe" id="s4-stripe"></div>
+      <span class="sb-num is-meta tnum">04 / 06</span>
+      <h1 class="sb-title">일 열네 개의 주인을 지금 다 붙입니다</h1>
+    </div>
+    <div class="sb-right">
+      <div class="sb-pill">
+        <span class="sb-lbl">주인 없는 일</span>
+        <span class="sb-val is-hero tnum" id="s4-unassigned">14</span>
+        <span class="sb-sub tnum" id="s4-filled">0/28칸</span>
+      </div>
+      <div class="sb-pill">
+        <span class="sb-lbl">6개+ 몰림</span>
+        <span class="sb-val tnum" id="s4-over">0명</span>
+      </div>
+      <button type="button" id="s4-timer" title="누르면 타이머 시작·멈춤"></button>
+      <button type="button" class="btn btn-dark" id="s4-reset">처음으로</button>
+    </div>
+  </header>
+
+  <main class="main-4">
+    <section class="tray" aria-label="이름 자석판">
+      <div class="tray-head">
+        <span class="tray-title">이름 자석 (11)</span>
+        <button type="button" class="btn-mini" id="s4-clear-pick" disabled>해제</button>
+      </div>
+      <div class="mag-list" id="mag-list"></div>
+    </section>
+
+    <section class="board" aria-label="선발 명단판">
+      <div class="board-head">
+        <div class="col-head"><span class="ch-task">일 (1~7)</span><span class="ch-role">정하는 사람</span><span class="ch-role">하는 사람</span></div>
+        <div class="col-head"><span class="ch-task">일 (8~14)</span><span class="ch-role">정하는 사람</span><span class="ch-role">하는 사람</span></div>
+      </div>
+      <div class="task-grid" id="task-grid"></div>
+      <div class="board-foot">
+        <div class="status-bar" id="s4-msg">자석을 끌어 놓거나, 자석 → 칸 순서로 눌러 배정합니다.</div>
+        <button type="button" class="btn" id="s4-to6" data-goto="6" disabled>확정 대기 (14 남음)</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="drag-ghost"></div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  roster: D15.normRoster(PH.kept("roster", null)),
+  picked: "",
+  armed: ""
+};
+D15.shSet("roster", S.roster);
+
+var elMagList = document.getElementById("mag-list");
+var elTaskGrid = document.getElementById("task-grid");
+var elStripe = document.getElementById("s4-stripe");
+var elUnassigned = document.getElementById("s4-unassigned");
+var elFilled = document.getElementById("s4-filled");
+var elOver = document.getElementById("s4-over");
+var elMsg = document.getElementById("s4-msg");
+var elTo6 = document.getElementById("s4-to6");
+var elReset = document.getElementById("s4-reset");
+var elClearPick = document.getElementById("s4-clear-pick");
+var elGhost = document.getElementById("drag-ghost");
+
+var magEls = {}, slotEls = {}, rowEls = {};
+var armWaitId = 0;
+
+function buildBoard() {
+  D15.DATA.people.forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "magnet" + (p.ext ? " is-ext" : "");
+    b.id = "mag-" + p.id;
+    b.setAttribute("data-pid", p.id);
+    b.style.borderLeftColor = p.color;
+    b.innerHTML =
+      '<span class="mag-who"><span class="mag-name">' + p.name + '</span>' +
+      '<span class="mag-dept">' + p.dept + '</span></span>' +
+      '<span class="mag-cnt tnum">0개</span>';
+    elMagList.appendChild(b);
+    magEls[p.id] = b;
+  });
+
+  D15.DATA.tasks.forEach(function (t) {
+    var row = document.createElement("div");
+    row.className = "task-row";
+    row.id = "row-" + t.id;
+    row.innerHTML =
+      '<span class="task-no tnum">' + t.no + '</span>' +
+      '<div class="task-info">' +
+        '<div class="task-name" data-noclip>' + t.title + '</div>' +
+        '<div class="task-meta" data-noclip>' + t.meta + '</div>' +
+      '</div>' +
+      '<button type="button" class="slot" id="slot-' + t.id + '-d" data-task="' + t.id + '" data-role="d">미정</button>' +
+      '<button type="button" class="slot" id="slot-' + t.id + '-w" data-task="' + t.id + '" data-role="w">미정</button>';
+    elTaskGrid.appendChild(row);
+    rowEls[t.id] = row;
+    slotEls[t.id + "-d"] = row.querySelector('[data-role="d"]');
+    slotEls[t.id + "-w"] = row.querySelector('[data-role="w"]');
+  });
+}
+
+function saveRoster() {
+  PH.keep("roster", S.roster);
+  D15.shSet("roster", S.roster);
+}
+
+function disarm() {
+  if (armWaitId) { PH.stop(armWaitId); armWaitId = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function assign(tid, role, pid) {
+  if (!S.roster[tid]) { return; }
+  S.roster[tid][role] = pid || "";
+  disarm();
+  saveRoster();
+  render();
+}
+
+function togglePick(pid) {
+  disarm();
+  S.picked = (S.picked === pid) ? "" : pid;
+  render();
+}
+
+function render() {
+  var st = D15.calcRoster(S.roster);
+  var overMap = {};
+  st.overloaded.forEach(function (id) { overMap[id] = true; });
+
+  elUnassigned.textContent = String(st.unassigned);
+  elUnassigned.className = "sb-val is-hero tnum " + (st.unassigned === 0 ? "is-green" : "is-amber");
+  elFilled.textContent = st.filled + "/28칸";
+  elOver.textContent = st.overloaded.length + "명";
+  elOver.className = "sb-val tnum" + (st.overloaded.length > 0 ? " is-red" : "");
+
+  elStripe.className = "sb-stripe" + (st.overloaded.length > 0 ? " is-warn" : (st.unassigned === 0 ? " is-done" : ""));
+
+  elClearPick.disabled = !S.picked;
+  elReset.textContent = S.armed === "reset" ? "한 번 더" : "처음으로";
+  elReset.className = "btn " + (S.armed === "reset" ? "btn-armed" : "btn-dark");
+
+  D15.DATA.people.forEach(function (p) {
+    var b = magEls[p.id];
+    var c = st.counts[p.id] || 0;
+    var isOver = !!overMap[p.id];
+    var isPick = S.picked === p.id;
+    b.classList.toggle("is-over", isOver);
+    b.classList.toggle("is-picked", isPick && !isOver);
+    b.style.borderLeftColor = isOver ? "#B91C1C" : p.color;
+    b.querySelector(".mag-cnt").textContent = c + "개";
+  });
+
+  D15.DATA.tasks.forEach(function (t) {
+    var cur = S.roster[t.id];
+    rowEls[t.id].classList.toggle("is-done", !!(cur.d && cur.w));
+    ["d", "w"].forEach(function (role) {
+      var btn = slotEls[t.id + "-" + role];
+      var pid = cur[role];
+      var p = pid ? D15.DATA.peopleById[pid] : null;
+      var isOver = pid && !!overMap[pid];
+      btn.textContent = p ? p.name : "미정";
+      btn.classList.toggle("is-filled", !!p);
+      btn.classList.toggle("is-over", !!isOver);
+      btn.classList.toggle("is-target", !p && !!S.picked);
+      btn.style.borderLeftColor = isOver ? "#B91C1C" : (p ? p.color : "");
+    });
+  });
+
+  if (st.overloaded.length > 0) {
+    if (st.overloaded.length === 1) {
+      var oid = st.overloaded[0];
+      var oname = D15.DATA.peopleById[oid].name;
+      var ocnt = st.counts[oid];
+      elMsg.textContent = st.unassigned === 0
+        ? "주인 없는 일 0개 · 다만 " + oname + " 님에게 " + ocnt + "개가 몰려 나누기를 권합니다."
+        : oname + " 님에게 " + ocnt + "개가 몰렸습니다. 다른 팀원과 나눠 주세요.";
+    } else if (st.overloaded.length === 2) {
+      var names = st.overloaded.map(function (id) { return D15.DATA.peopleById[id].name + " 님(" + st.counts[id] + "개)"; }).join(", ");
+      elMsg.textContent = st.unassigned === 0
+        ? "주인 없는 일 0개 · 다만 " + names + "에게 몰려 나누기를 권합니다."
+        : names + "에게 일이 몰렸습니다. 다른 팀원과 나눠 주세요.";
+    } else {
+      var first = D15.DATA.peopleById[st.overloaded[0]].name;
+      var more = st.overloaded.length - 1;
+      elMsg.textContent = st.unassigned === 0
+        ? "주인 없는 일 0개 · 다만 " + first + " 님 외 " + more + "명에게 몰려 나누기를 권합니다."
+        : first + " 님 외 " + more + "명에게 6개 이상 몰렸습니다. 다른 팀원과 나눠 주세요.";
+    }
+    elMsg.className = "status-bar is-warn";
+  } else if (st.unassigned === 0) {
+    elMsg.textContent = "주인 없는 일 0개 · 선발 명단이 파일에 남았습니다.";
+    elMsg.className = "status-bar is-ok";
+  } else if (S.picked) {
+    elMsg.textContent = "선택: " + D15.DATA.peopleById[S.picked].name + " — 오른쪽 칸을 눌러 배정하세요.";
+    elMsg.className = "status-bar is-pick";
+  } else {
+    elMsg.textContent = "자석을 끌어 놓거나, 자석 → 칸 순서로 눌러 배정합니다.";
+    elMsg.className = "status-bar";
+  }
+
+  if (st.unassigned === 0) {
+    elTo6.disabled = false;
+    elTo6.className = "btn btn-primary";
+    elTo6.textContent = "확정 명단 보기 →";
+  } else {
+    elTo6.disabled = true;
+    elTo6.className = "btn";
+    elTo6.textContent = "확정 대기 (" + st.unassigned + " 남음)";
+  }
+}
+
+/* 끌기와 누르기 공존 (pointerdown 에서는 캡처하지 않고 4px 넘게 움직일 때만 캡처) */
+var drag = { active: false, moved: false, pid: "", el: null, id: 0, sx: 0, sy: 0, dropEl: null };
+var ptrHandled = false;
+
+function setDropHover(el) {
+  if (drag.dropEl && drag.dropEl !== el) { drag.dropEl.classList.remove("is-drop"); }
+  drag.dropEl = el || null;
+  if (drag.dropEl) { drag.dropEl.classList.add("is-drop"); }
+}
+
+elMagList.addEventListener("pointerdown", function (e) {
+  if (e.pointerType === "mouse" && e.button !== 0) { return; }
+  var b = e.target.closest && e.target.closest(".magnet");
+  if (!b) { return; }
+  drag.active = true;
+  drag.moved = false;
+  drag.pid = b.getAttribute("data-pid");
+  drag.el = b;
+  drag.id = e.pointerId;
+  drag.sx = e.clientX;
+  drag.sy = e.clientY;
+  drag.dropEl = null;
+});
+
+document.addEventListener("pointermove", function (e) {
+  if (!drag.active) { return; }
+  var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (!drag.moved && Math.hypot(dx, dy) > 4) {
+    drag.moved = true;
+    try { drag.el.setPointerCapture(drag.id); } catch (err) { }
+    var p = D15.DATA.peopleById[drag.pid];
+    elGhost.textContent = p ? p.name : "";
+    elGhost.style.borderLeftColor = p ? p.color : "#1D4ED8";
+    elGhost.style.display = "flex";
+  }
+  if (drag.moved) {
+    elGhost.style.transform = "translate3d(" + Math.round(e.clientX - 62) + "px," + Math.round(e.clientY - 22) + "px,0)";
+    var hit = document.elementFromPoint(e.clientX, e.clientY);
+    var slot = hit && hit.closest ? hit.closest(".slot") : null;
+    setDropHover(slot);
+  }
+});
+
+document.addEventListener("pointerup", function (e) {
+  if (!drag.active) { return; }
+  var pid = drag.pid, moved = drag.moved, el = drag.el, id = drag.id;
+  drag.active = false;
+  drag.moved = false;
+  setDropHover(null);
+  elGhost.style.display = "none";
+  if (moved) {
+    try { el.releasePointerCapture(id); } catch (err) { }
+    var hit = document.elementFromPoint(e.clientX, e.clientY);
+    var slot = hit && hit.closest ? hit.closest(".slot") : null;
+    if (slot) {
+      S.picked = "";
+      assign(slot.getAttribute("data-task"), slot.getAttribute("data-role"), pid);
+    }
+    ptrHandled = true;
+  } else {
+    togglePick(pid);
+    ptrHandled = true;
+  }
+});
+
+document.addEventListener("pointercancel", function () {
+  if (!drag.active) { return; }
+  drag.active = false;
+  drag.moved = false;
+  setDropHover(null);
+  elGhost.style.display = "none";
+});
+
+elMagList.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".magnet");
+  if (!b) { return; }
+  if (e.isTrusted && e.detail > 0 && ptrHandled) { ptrHandled = false; return; }
+  ptrHandled = false;
+  togglePick(b.getAttribute("data-pid"));
+});
+
+elTaskGrid.addEventListener("click", function (e) {
+  var slot = e.target.closest && e.target.closest(".slot");
+  if (!slot) { return; }
+  var tid = slot.getAttribute("data-task");
+  var role = slot.getAttribute("data-role");
+  if (S.picked) {
+    var cur = S.roster[tid][role];
+    assign(tid, role, cur === S.picked ? "" : S.picked);
+  } else if (S.roster[tid][role]) {
+    assign(tid, role, "");
+  }
+});
+
+elClearPick.addEventListener("click", function () {
+  if (S.picked) { S.picked = ""; render(); }
+});
+
+elReset.addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "reset") {
+    S.roster = D15.emptyRoster();
+    S.picked = "";
+    S.armed = "";
+    if (armWaitId) { PH.stop(armWaitId); armWaitId = 0; }
+    PH.keep("roster", null);
+    D15.shDel("roster");
+    render();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { armWaitId = PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && e.target !== elReset) { disarm(); }
+});
+
+PH.timer(document.getElementById("s4-timer"), 600);
+
+PH.onShow(function () { render(); });
+PH.onHide(function () { disarm(); });
+
+D15.probe = function () {
+  var r = D15.calcRoster(S.roster);
+  return "unassigned=" + r.unassigned + ";filled=" + r.filled + ";over=" + r.overloaded.length +
+    ";picked=" + S.picked + ";lock=" + (r.unassigned === 0 ? 1 : 0) + " err=" + window.__ihErr.length;
+};
+
+D15.zero = function () {
+  S.roster = D15.emptyRoster();
+  S.picked = "";
+  S.armed = "";
+  PH.keep("roster", null);
+  D15.shDel("roster");
+  render();
+};
+
+D15.seed = function (name) {
+  var p = D15.PRESETS[name] || D15.PRESETS.empty;
+  S.roster = D15.clone(p);
+  S.picked = "";
+  S.armed = "";
+  saveRoster();
+  render();
+};
+
+buildBoard();
+render();
+</script>
+</body>
+</html>

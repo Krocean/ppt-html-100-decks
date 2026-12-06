@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>방법: 비용 규칙 세 가지</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-left {
+    position: absolute; left: 32px; top: 16px; width: 624px; height: 604px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .rule-btn {
+    height: 156px; width: 100%; text-align: left; background: var(--bg-board);
+    border: 2px solid var(--line-dark); border-left: 12px solid var(--route-short);
+    padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .rule-btn.r-hard { border-left-color: var(--warn-line); }
+  .rule-btn.r-easy { border-left-color: var(--easy-line); }
+  .rule-btn.is-sel { border-color: var(--bg-fascia); border-width: 3px; border-left-width: 12px; background: #F8FAFC; }
+  .rule-top { display: flex; align-items: center; justify-content: space-between; }
+  .rule-name { font-size: 21px; font-weight: 800; color: var(--ink-1); }
+  .rule-cost { font-size: 19px; font-weight: 800; padding: 2px 10px; border-radius: 4px; }
+  .rule-cond { font-size: 18px; font-weight: 700; color: var(--ink-1); }
+  .rule-desc { font-size: 18px; font-weight: 500; color: var(--ink-2); }
+
+  .src-band {
+    height: 94px; background: var(--bg-band); border-left: 6px solid var(--bg-fascia);
+    border-radius: 4px; padding: 12px 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    font-size: 18px; font-weight: 700; color: var(--ink-1);
+  }
+
+  .s3-right {
+    position: absolute; left: 676px; top: 16px; width: 572px; height: 604px;
+    background: var(--bg-board); border: 2px solid var(--bg-fascia); border-radius: 4px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .r-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink-1); }
+  .th-row { display: flex; gap: 8px; height: 48px; }
+  .th-btn {
+    flex: 1 1 0; background: var(--bg-band); border: 2px solid var(--line-dark);
+    color: var(--ink-2); font-size: 18px; font-weight: 700; white-space: nowrap;
+  }
+  .th-btn.is-on { background: var(--bg-fascia); border-color: var(--bg-fascia); color: var(--sig-yellow); }
+
+  .cnt-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); height: 84px;
+    border: 2px solid var(--line-dark); border-radius: 4px; overflow: hidden;
+  }
+  .cnt-cell {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-right: 2px solid var(--line); gap: 2px;
+  }
+  .cnt-cell:last-child { border-right: none; }
+  .cnt-k { font-size: 18px; font-weight: 700; }
+  .cnt-v { font-size: 28px; font-weight: 800; line-height: 1.1; }
+  .c-easy { background: var(--easy-bg); color: var(--easy-ink); }
+  .c-hard { background: var(--warn-bg); color: var(--warn-ink); }
+  .c-bad { background: var(--bad-bg); color: var(--bad-ink); }
+
+  .delta-strip {
+    height: 40px; padding: 0 12px; border-radius: 4px; background: var(--route-free-bg);
+    color: var(--route-free-ink); font-size: 18px; font-weight: 700;
+    display: flex; align-items: center; white-space: nowrap;
+  }
+  .delta-strip.is-strict { background: var(--warn-bg); color: var(--warn-ink); }
+
+  .cost-tbl { width: 100%; border-top: 2px solid var(--bg-fascia); }
+  .cost-tbl th {
+    background: #F1F5F9; color: var(--ink-1); font-size: 18px; font-weight: 800;
+    padding: 8px 8px; text-align: left; border-bottom: 2px solid var(--line-dark);
+  }
+  .cost-tbl td {
+    padding: 9px 8px; font-size: 18px; border-bottom: 1px solid var(--line);
+    vertical-align: middle; white-space: nowrap;
+  }
+  .cost-tbl tr.is-hl td { background: #FEF9C3; }
+  .cost-tbl .col-r { text-align: right; font-weight: 800; }
+</style>
+</head>
+<body>
+<header class="sign-bar">
+  <div class="sign-num">03</div>
+  <div class="sign-route">계단 없는 길</div>
+  <h1 class="sign-title">구간마다 '못 지남·힘듦·쉬움'의 비용을 매기는 규칙 세 가지</h1>
+</header>
+
+<main class="stage">
+  <section class="s3-left" aria-label="세 가지 비용 규칙">
+    <button type="button" class="rule-btn r-blocked" id="rule-blocked" data-rule="blocked">
+      <div class="rule-top">
+        <span class="rule-name">규칙 1 · 못 지남 (탐색 제외)</span>
+        <span class="rule-cost badge-blocked num">비용 = ∞</span>
+      </div>
+      <div class="rule-cond num" id="cond-blocked">계단 ≥ 1 · 경사 > 7.1° · 문턱 ≥ 2.5 cm · 폭 &lt; 1.2 m · 승강기 중단</div>
+      <div class="rule-desc">하나만 해당해도 휠체어·유모차 통행 불가로 판정해 경로에서 뺀다.</div>
+    </button>
+
+    <button type="button" class="rule-btn r-hard" id="rule-hard" data-rule="hard">
+      <div class="rule-top">
+        <span class="rule-name">규칙 2 · 힘듦 (우회 가중치)</span>
+        <span class="rule-cost badge-hard num">거리 × 1.8</span>
+      </div>
+      <div class="rule-cond num" id="cond-hard">경사 4.8° 초과~7.1° · 문턱 1.5~2.4 cm · 폭 1.2~1.49 m</div>
+      <div class="rule-desc">통과 가능하나 피로·제동 부담을 반영해 1.8배 비용(0.67 m/s)을 매긴다.</div>
+    </button>
+
+    <button type="button" class="rule-btn r-easy" id="rule-easy" data-rule="easy">
+      <div class="rule-top">
+        <span class="rule-name">규칙 3 · 쉬움 (기본 우선)</span>
+        <span class="rule-cost badge-easy num">거리 × 1.0</span>
+      </div>
+      <div class="rule-cond num">계단 0 · 경사 ≤ 4.8° · 문턱 &lt; 1.5 cm · 폭 ≥ 1.5 m</div>
+      <div class="rule-desc">기본 우선 통로(1.0 m/s). 승강기는 대기·탑승 45초(+45 m)를 더한다.</div>
+    </button>
+
+    <div class="src-band">
+      <div>기준 안내: 가상 캠퍼스 주행 시험으로 정한 팀 자체 기준(예시)이다.</div>
+      <div>실제 현장 적용 시 현행 국내 편의시설 법령 기준과 대조해야 한다.</div>
+    </div>
+  </section>
+
+  <aside class="s3-right" aria-label="경사 기준 변경 시 재분류">
+    <h2 class="r-title">경사 상한 변경 시 137구간 실시간 재분류</h2>
+    <div class="th-row">
+      <button type="button" class="th-btn is-on" id="th-default">팀 기본 기준 · 7.1° 상한</button>
+      <button type="button" class="th-btn" id="th-strict">완경사 전용 · 4.8° 상한</button>
+    </div>
+
+    <div class="cnt-grid num">
+      <div class="cnt-cell c-easy"><span class="cnt-k">쉬움</span><span class="cnt-v" id="c-easy">79</span></div>
+      <div class="cnt-cell c-hard"><span class="cnt-k">힘듦</span><span class="cnt-v" id="c-hard">35</span></div>
+      <div class="cnt-cell c-bad"><span class="cnt-k">못 지남</span><span class="cnt-v" id="c-blocked">23</span></div>
+    </div>
+
+    <div class="delta-strip num" id="th-delta">팀 기본 기준 적용 · 30통로 137구간 합계</div>
+
+    <table class="cost-tbl num" aria-label="대표 통로 5곳 비용 비교">
+      <thead>
+        <tr><th>통로</th><th>실측 조건</th><th>판정</th><th class="col-r">비용</th></tr>
+      </thead>
+      <tbody id="sample-body"></tbody>
+    </table>
+  </aside>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { maxSlope: 7.1, focusRule: "all" };
+var SAMPLES = [
+  { id: "L01", label: "L01 중앙 진입로", cond: "160m · 2.0°" },
+  { id: "L11", label: "L11 중앙 승강기", cond: "125m · E2(+45)" },
+  { id: "L20", label: "L20 자연 샛길", cond: "145m · 턱 1.8cm" },
+  { id: "L23", label: "L23 북측 경사로", cond: "230m · 5.6°" },
+  { id: "L08", label: "L08 분수대 계단", cond: "140m · 계단 19" }
+];
+
+function gradeLabel(g) { return g === "blocked" ? "못 지남" : (g === "hard" ? "힘듦" : "쉬움"); }
+
+function render() {
+  var st = D45.stats({ maxSlope: S.maxSlope, offElevs: [] });
+  var isStrict = S.maxSlope === 4.8;
+  document.getElementById("th-default").className = "th-btn" + (!isStrict ? " is-on" : "");
+  document.getElementById("th-strict").className = "th-btn" + (isStrict ? " is-on" : "");
+  document.getElementById("c-easy").textContent = st.easy + "구간";
+  document.getElementById("c-hard").textContent = st.hard + "구간";
+  document.getElementById("c-blocked").textContent = st.blocked + "구간";
+  document.getElementById("cond-blocked").textContent = isStrict
+    ? "계단 ≥ 1 · 경사 > 4.8° · 문턱 ≥ 2.5 cm · 폭 < 1.2 m · 승강기 중단"
+    : "계단 ≥ 1 · 경사 > 7.1° · 문턱 ≥ 2.5 cm · 폭 < 1.2 m · 승강기 중단";
+  document.getElementById("cond-hard").textContent = isStrict
+    ? "경사 조건 제외 · 문턱 1.5~2.4 cm · 폭 1.2~1.49 m만 해당"
+    : "경사 4.8° 초과~7.1° · 문턱 1.5~2.4 cm · 폭 1.2~1.49 m";
+  var delta = document.getElementById("th-delta");
+  delta.className = "delta-strip num" + (isStrict ? " is-strict" : "");
+  delta.textContent = isStrict
+    ? "완경사 전용: 경사로 5곳(31구간)이 못 지남으로 전환"
+    : "팀 기본 기준 적용 · 30개 통로 137구간 집계";
+
+  document.querySelectorAll(".rule-btn").forEach(function (b) {
+    b.classList.toggle("is-sel", b.getAttribute("data-rule") === S.focusRule);
+  });
+
+  var tb = document.getElementById("sample-body");
+  tb.innerHTML = "";
+  SAMPLES.forEach(function (sp) {
+    var ed = D45.eMap[sp.id];
+    var cl = D45.classify(ed, { maxSlope: S.maxSlope, offElevs: [] });
+    var tr = document.createElement("tr");
+    if (S.focusRule === cl.grade) { tr.className = "is-hl"; }
+    tr.innerHTML =
+      "<td><strong>" + sp.label + "</strong></td>" +
+      "<td>" + sp.cond + "</td>" +
+      "<td><span class='badge badge-" + cl.grade + "'>" + gradeLabel(cl.grade) + "</span></td>" +
+      "<td class='col-r'>" + (isFinite(cl.cost) ? cl.cost : "∞") + "</td>";
+    tb.appendChild(tr);
+  });
+}
+
+document.getElementById("th-default").addEventListener("click", function () { S.maxSlope = 7.1; render(); });
+document.getElementById("th-strict").addEventListener("click", function () { S.maxSlope = 4.8; render(); });
+document.querySelectorAll(".rule-btn").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var r = b.getAttribute("data-rule");
+    S.focusRule = S.focusRule === r ? "all" : r;
+    render();
+  });
+});
+
+D45.probe = function () {
+  var st = D45.stats({ maxSlope: S.maxSlope, offElevs: [] });
+  var l23 = D45.classify(D45.eMap.L23, { maxSlope: S.maxSlope, offElevs: [] });
+  return "maxSlope=" + S.maxSlope + ";easy=" + st.easy + ";hard=" + st.hard +
+    ";blocked=" + st.blocked + ";L23=" + l23.grade + ":" + (isFinite(l23.cost) ? l23.cost : "inf");
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>처음 제목과 내가 고친 제목을 막대로 갈라 한눈에 비교합니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s7-top {
+    position: absolute;
+    top: 128px;
+    left: 48px;
+    width: 1184px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s7-modes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .s7-hint {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-ink2);
+    margin-left: 8px;
+  }
+  .s7-val {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+    padding: 6px 14px;
+    background: var(--d-bg2);
+    border: 1px solid var(--d-line);
+  }
+  .s7-stage {
+    position: absolute;
+    top: 190px;
+    left: 48px;
+    width: 1184px;
+    height: 380px;
+    border: 2px solid var(--d-ink);
+    background: var(--d-bg);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .s7-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1184px;
+    height: 380px;
+    padding: 52px 232px 24px 232px;
+  }
+  .s7-layer.is-after {
+    background: var(--d-bg);
+  }
+  .s7-before-wrap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 380px;
+    width: 592px;
+    overflow: hidden;
+  }
+  .s7-layer.is-before {
+    background: #F7F7F8;
+  }
+  .s7-tag {
+    position: absolute;
+    top: 14px;
+    padding: 4px 12px;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .s7-tag.is-b {
+    left: 20px;
+    background: var(--d-red-soft);
+    color: var(--d-red-ink);
+    border: 1px solid var(--d-red);
+  }
+  .s7-tag.is-a {
+    right: 20px;
+    background: var(--d-ink);
+    color: var(--d-bg);
+  }
+  .s7-row1 {
+    position: relative;
+    height: 78px;
+    margin-bottom: 36px;
+  }
+  .s7-g {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 68px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 68px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--d-ink);
+  }
+  .s7-row2 {
+    height: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-top: 1px solid var(--d-grid);
+    border-bottom: 1px solid var(--d-grid);
+    margin-bottom: 14px;
+  }
+  .s7-subline {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--d-ink);
+    white-space: nowrap;
+  }
+  .s7-subgap {
+    width: 100%;
+  }
+  .s7-row3 {
+    height: 54px;
+    line-height: 54px;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--d-ink);
+    white-space: nowrap;
+  }
+  .s7-n { display: inline-block; font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+  .s7-u { display: inline-block; font-size: 1em; }
+  .s7-sp { display: inline-block; width: 0; }
+  .s7-pin { display: inline-block; width: 10px; }
+  .s7-p { display: inline-block; font-size: 28px; font-weight: 700; color: var(--d-ink); }
+  .s7-row3.has-num .s7-n { letter-spacing: -0.03em; }
+  .s7-row3.has-num .s7-u { font-size: 0.72em; margin-left: 2px; }
+  .s7-row3.has-paren .s7-sp { width: 10px; }
+  .s7-row3.has-paren .s7-pin { width: 0; }
+  .s7-row3.has-sub .s7-p { font-size: 22px; font-weight: 500; color: var(--d-ink2); }
+  .s7-row3.has-sub .s7-p .s7-u { font-size: 18px; }
+
+  .s7-handle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 380px;
+    background: var(--d-red);
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .s7-knob {
+    position: absolute;
+    top: 132px;
+    left: -20px;
+    width: 44px;
+    height: 32px;
+    background: var(--d-red);
+    color: var(--d-bg);
+    font-size: 18px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 1px;
+  }
+  .s7-ctrl {
+    position: absolute;
+    top: 586px;
+    left: 48px;
+    width: 1184px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s7-ctrl-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s7-ctrl-btns .d-btn {
+    height: 44px;
+  }
+  .s7-reflect {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--d-ink2);
+  }
+</style>
+</head>
+<body>
+<div class="d-slide">
+  <div class="d-top-bar"></div>
+  <div id="head-slot"></div>
+  <h1 class="d-title">처음 제목과 내가 고친 제목을 막대로 갈라 한눈에 비교합니다</h1>
+
+  <div class="s7-top">
+    <div class="s7-modes">
+      <button type="button" class="d-btn" id="mode-student">내 실습 결과</button>
+      <button type="button" class="d-btn" id="mode-teacher">강사 교정 예시</button>
+      <span class="s7-hint" id="s7-mode-hint">3·5·6장을 고치시면 내 결과가 자동 반영됩니다</span>
+    </div>
+    <div class="s7-val" id="split-val">원본 50% · 교정 50%</div>
+  </div>
+
+  <div class="s7-stage" id="s7-stage">
+    <div class="s7-layer is-after d-grid-bg" id="layer-after">
+      <span class="s7-tag is-a" id="after-tag">교정 후 (강사 예시)</span>
+      <div class="s7-row1" id="after-r1"></div>
+      <div class="s7-row2" id="after-r2">
+        <div class="s7-subline" id="after-l1"></div>
+        <div class="s7-subgap" id="after-lg"></div>
+        <div class="s7-subline" id="after-l2"></div>
+      </div>
+      <div class="s7-row3" id="after-r3">
+        월간 이탈률 <span class="s7-n">14</span><span class="s7-u">%</span> 감소<span class="s7-sp"></span><span class="s7-p">(<span class="s7-pin"></span>약 <span class="s7-n">320</span><span class="s7-u">명</span> 절감<span class="s7-pin"></span>)</span>
+      </div>
+    </div>
+
+    <div class="s7-before-wrap" id="before-wrap">
+      <div class="s7-layer is-before d-grid-bg" id="layer-before">
+        <span class="s7-tag is-b">처음 원본 (BEFORE)</span>
+        <div class="s7-row1" id="before-r1"></div>
+        <div class="s7-row2">
+          <div class="s7-subline">하반기 신규 구독자 유지</div>
+          <div class="s7-subgap" style="height:21px;"></div>
+          <div class="s7-subline">율 개선 프로젝트</div>
+        </div>
+        <div class="s7-row3">
+          월간 이탈률 <span class="s7-n">14</span><span class="s7-u">%</span> 감소<span class="s7-sp"></span><span class="s7-p">(<span class="s7-pin"></span>약 <span class="s7-n">320</span><span class="s7-u">명</span> 절감<span class="s7-pin"></span>)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="s7-handle" id="split-handle">
+      <div class="s7-knob">◀▶</div>
+    </div>
+  </div>
+
+  <div class="s7-ctrl">
+    <div class="s7-ctrl-btns">
+      <button type="button" class="d-btn" id="sp-0">교정만 0%</button>
+      <button type="button" class="d-btn" id="sp-m10">−10%</button>
+      <button type="button" class="d-btn" id="sp-50">반반 50%</button>
+      <button type="button" class="d-btn" id="sp-p10">+10%</button>
+      <button type="button" class="d-btn" id="sp-100">원본만 100%</button>
+    </div>
+    <div class="s7-reflect" id="s7-reflect">반영 · 3장(예시) · 5장(예시) · 6장(예시)</div>
+  </div>
+
+  <div class="d-foot">
+    <div class="d-foot-msg">붉은 막대를 좌우로 끌거나 아래 단추로 전후 화면을 비교해 보세요</div>
+    <div class="d-foot-actions">
+      <button type="button" class="d-btn is-sub" id="btn-reset">처음으로</button>
+      <button type="button" class="d-btn is-solid" data-goto="8">8장 숙제장으로 →</button>
+      <span class="d-page-idx" data-deco="1">07 / 09</span>
+    </div>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+document.getElementById("head-slot").innerHTML = D66.buildHeader(7);
+
+var DATA = D66.DATA;
+var STAGE_W = 1184;
+var S = {
+  pct: 50,
+  mode: "auto",
+  touched: false
+};
+var live = { s3: null, s5: null, s6: null };
+var dragging = false;
+
+function buildGlyphRow(container, gaps) {
+  var html = "";
+  var scale = 68 / DATA.cellW;
+  var scaledGaps = [];
+  for (var i = 0; i < gaps.length; i++) { scaledGaps.push(Math.round(gaps[i] * scale)); }
+  var xs = D66.calcPositions(7, 68, scaledGaps);
+  for (var j = 0; j < DATA.glyphs.length; j++) {
+    html += '<div class="s7-g" style="transform:translate3d(' + xs[j] + 'px,0,0)">' + DATA.glyphs[j] + '</div>';
+  }
+  container.innerHTML = html;
+}
+
+buildGlyphRow(document.getElementById("before-r1"), DATA.rawGaps);
+
+function readLive() {
+  var g = D66.shGet("gaps", null);
+  var s5 = D66.shGet("s5", null);
+  var s6 = D66.shGet("s6", null);
+  live.s3 = (g && g.v && g.v.length === 6 && g.touched) ? D66.cloneArr(g.v) : null;
+  live.s5 = (s5 && s5.touched && DATA.s5Breaks[s5.brk]) ? s5 : null;
+  live.s6 = (s6 && s6.touched) ? s6 : null;
+}
+
+function hasAnyLive() {
+  return !!(live.s3 || live.s5 || live.s6);
+}
+
+function activeMode() {
+  if (S.mode === "student") { return "student"; }
+  if (S.mode === "teacher") { return "teacher"; }
+  return hasAnyLive() ? "student" : "teacher";
+}
+
+function loadKept() {
+  var k = PH.kept("s7", null);
+  if (k && typeof k === "object") {
+    if (typeof k.pct === "number") { S.pct = D66.clamp(Math.round(k.pct), 0, 100); }
+    if (k.mode === "student" || k.mode === "teacher" || k.mode === "auto") { S.mode = k.mode; }
+    S.touched = !!k.touched;
+    if (S.touched) { D66.shSet("s7", { pct: S.pct, touched: true }); }
+  }
+  readLive();
+}
+
+function saveState() {
+  var payload = { pct: S.pct, mode: S.mode, touched: S.touched };
+  PH.keep("s7", payload);
+  D66.shSet("s7", { pct: S.pct, touched: S.touched });
+}
+
+function render() {
+  var m = activeMode();
+  var useStu = (m === "student");
+
+  document.getElementById("mode-student").classList.toggle("is-on", useStu);
+  document.getElementById("mode-teacher").classList.toggle("is-on", !useStu);
+
+  document.getElementById("s7-mode-hint").textContent = useStu
+    ? (hasAnyLive() ? "3·5·6장에서 고친 값이 반영되었습니다" : "실습 전이라 기본값과 비교합니다")
+    : "강사 기준 교정안과 원본을 비교 중입니다";
+
+  document.getElementById("after-tag").textContent = useStu ? "교정 후 (내 실습)" : "교정 후 (강사 예시)";
+
+  var gaps = useStu ? (live.s3 || DATA.rawGaps) : DATA.teacherGaps;
+  buildGlyphRow(document.getElementById("after-r1"), gaps);
+
+  var s5Obj = useStu ? (live.s5 || { brk: "auto", lh: 1.65 }) : { brk: "meaning", lh: 1.20 };
+  var bInfo = DATA.s5Breaks[s5Obj.brk] || DATA.s5Breaks.meaning;
+  document.getElementById("after-l1").textContent = bInfo.lines[0];
+  document.getElementById("after-l2").textContent = bInfo.lines[1];
+  document.getElementById("after-lg").style.height = Math.round(32 * (s5Obj.lh - 1)) + "px";
+
+  var s6Obj = useStu ? (live.s6 || { num: false, paren: false, sub: false }) : { num: true, paren: true, sub: true };
+  var r3 = document.getElementById("after-r3");
+  r3.classList.toggle("has-num", !!s6Obj.num);
+  r3.classList.toggle("has-paren", !!s6Obj.paren);
+  r3.classList.toggle("has-sub", !!s6Obj.sub);
+
+  var px = Math.round((STAGE_W * S.pct) / 100);
+  document.getElementById("before-wrap").style.width = px + "px";
+  document.getElementById("split-handle").style.transform = "translate3d(" + D66.clamp(px - 2, 0, STAGE_W - 4) + "px, 0, 0)";
+  document.getElementById("split-val").textContent = "원본 " + S.pct + "% · 교정 " + (100 - S.pct) + "%";
+
+  var s6Cnt = live.s6 ? ((live.s6.num ? 1 : 0) + (live.s6.paren ? 1 : 0) + (live.s6.sub ? 1 : 0)) : 0;
+  document.getElementById("s7-reflect").textContent =
+    "반영 · 3장(" + (live.s3 ? "내 실습" : "예시") + ") · 5장(" + (live.s5 ? "내 실습" : "예시") + ") · 6장(" + (live.s6 ? s6Cnt + "/3" : "예시") + ")";
+}
+
+function setPct(v, persist) {
+  S.pct = D66.clamp(Math.round(v), 0, 100);
+  S.touched = true;
+  if (persist) { saveState(); }
+  render();
+}
+
+var stageEl = document.getElementById("s7-stage");
+function clientXToPct(clientX) {
+  var r = stageEl.getBoundingClientRect();
+  if (!r.width) { return 50; }
+  return ((clientX - r.left) / r.width) * 100;
+}
+
+stageEl.addEventListener("pointerdown", function (e) {
+  dragging = true;
+  try { stageEl.setPointerCapture(e.pointerId); } catch (_) { }
+  setPct(clientXToPct(e.clientX), false);
+});
+
+stageEl.addEventListener("pointermove", function (e) {
+  if (!dragging) { return; }
+  setPct(clientXToPct(e.clientX), false);
+});
+
+function stopSplit() {
+  if (!dragging) { return; }
+  dragging = false;
+  saveState();
+}
+
+stageEl.addEventListener("pointerup", stopSplit);
+stageEl.addEventListener("pointercancel", stopSplit);
+
+document.getElementById("sp-0").addEventListener("click", function () { setPct(0, true); });
+document.getElementById("sp-m10").addEventListener("click", function () { setPct(S.pct - 10, true); });
+document.getElementById("sp-50").addEventListener("click", function () { setPct(50, true); });
+document.getElementById("sp-p10").addEventListener("click", function () { setPct(S.pct + 10, true); });
+document.getElementById("sp-100").addEventListener("click", function () { setPct(100, true); });
+
+document.getElementById("mode-student").addEventListener("click", function () {
+  S.mode = "student"; saveState(); render();
+});
+document.getElementById("mode-teacher").addEventListener("click", function () {
+  S.mode = "teacher"; saveState(); render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S = { pct: 50, mode: "auto", touched: false };
+  PH.keep("s7", null);
+  D66.shDel("s7");
+  readLive();
+  render();
+});
+
+PH.onShow(function () {
+  readLive();
+  render();
+});
+
+D66.probe = function () {
+  return "pct=" + Math.round(S.pct) + ";mode=" + activeMode() + ";touched=" + (S.touched ? 1 : 0);
+};
+
+D66.zero = function () {
+  live = { s3: null, s5: null, s6: null };
+  S = { pct: 50, mode: "auto", touched: false };
+  PH.keep("s7", null);
+  D66.shDel("s7");
+  D66.shDel("gaps");
+  D66.shDel("s5");
+  D66.shDel("s6");
+  render();
+};
+
+D66.go = function (st) {
+  if (!st) { return; }
+  if (typeof st.pct === "number") { S.pct = D66.clamp(Math.round(st.pct), 0, 100); S.touched = true; }
+  if (st.mode) { S.mode = st.mode; }
+  if (st.studentDemo) {
+    live.s3 = [3, 4, 24, 3, 24, 6];
+    live.s5 = { brk: "meaning", lh: 1.20, touched: true };
+    live.s6 = { num: true, paren: true, sub: false, touched: true };
+    S.mode = "student";
+  }
+  render();
+};
+
+loadKept();
+render();
+</script>
+</body>
+</html>

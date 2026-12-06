@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>오늘 우리 반이 연 틈</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-left {
+    position: absolute;
+    left: 48px;
+    top: 92px;
+    width: 720px;
+    height: 572px;
+  }
+  .flt-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    margin-bottom: 10px;
+  }
+  .flt-label {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cb-chalk-soft);
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  .flt-btn {
+    min-height: 38px;
+    height: 38px;
+    padding: 0 13px;
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 26px;
+    margin-bottom: 10px;
+    font-size: 18px;
+    color: var(--cb-chalk-soft);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .leg-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .leg-y { background: var(--cb-yellow); }
+  .leg-s { background: var(--cb-sky); }
+
+  .bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bar-row {
+    height: 112px;
+    padding: 10px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--cb-line-soft);
+    background: rgba(15, 28, 23, 0.72);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .bar-row.is-top {
+    border-color: var(--cb-yellow);
+    background: rgba(27, 48, 40, 0.85);
+  }
+  .bar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .bar-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--cb-chalk);
+    white-space: nowrap;
+  }
+  .bar-val {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--cb-yellow);
+    white-space: nowrap;
+  }
+  .bar-track {
+    position: relative;
+    height: 22px;
+    border-radius: 4px;
+    background: var(--cb-recess-deep);
+    border: 1px solid var(--cb-line);
+    overflow: hidden;
+  }
+  .bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 420ms var(--cb-ease);
+  }
+  .bar-fill-all { background: var(--cb-yellow); }
+  .bar-fill-deep { background: var(--cb-sky); }
+
+  .chip-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    overflow: hidden;
+  }
+  .cls-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 4px;
+    border: 1px solid var(--cb-yellow);
+    background: var(--cb-surface);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cb-yellow);
+    white-space: nowrap;
+  }
+  .cls-chip.is-d2 {
+    border-color: var(--cb-sky);
+    color: var(--cb-sky);
+  }
+  .chip-empty {
+    font-size: 18px;
+    color: var(--cb-chalk-dim);
+  }
+
+  /* 오른쪽 다음 시간 시작점 판 (x 808..1232, y 92..664) */
+  .s5-right {
+    position: absolute;
+    left: 808px;
+    top: 92px;
+    width: 424px;
+    height: 572px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .stat-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    height: 82px;
+  }
+  .stat-card {
+    padding: 10px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--cb-line);
+    background: var(--cb-surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .stat-lbl {
+    margin: 0 0 2px 0;
+    font-size: 18px;
+    color: var(--cb-chalk-dim);
+  }
+  .stat-num {
+    margin: 0;
+    font-family: var(--cb-serif);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--cb-chalk);
+  }
+  #stat-total { color: var(--cb-yellow); }
+
+  #next-focus {
+    flex: 1;
+    padding: 18px 20px;
+    border-radius: 8px;
+    border: 2px solid var(--cb-line);
+    border-left: 5px solid var(--cb-yellow);
+    background: var(--cb-recess);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .focus-tag {
+    margin: 0 0 6px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cb-yellow);
+  }
+  #focus-title {
+    margin: 0 0 10px 0;
+    font-family: var(--cb-serif);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--cb-chalk);
+  }
+  #focus-q {
+    margin: 0 0 12px 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--cb-yellow);
+  }
+  #focus-d1 {
+    margin: 0 0 12px 0;
+    font-size: 18px;
+    line-height: 1.48;
+    color: var(--cb-chalk-soft);
+  }
+  #focus-who {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--cb-sky);
+  }
+
+  .s5-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #btn-goto-2 {
+    width: 100%;
+    height: 44px;
+    font-weight: 700;
+  }
+  .save-note {
+    margin: 0;
+    font-size: 18px;
+    color: var(--cb-chalk-dim);
+  }
+</style>
+</head>
+<body>
+<div class="cb-board">
+  <header class="cb-head">
+    <div class="cb-head-left">
+      <p class="cb-kicker">5 / 6 · 다섯 반 누적 기록</p>
+      <h1 class="cb-title">우리 반이 막힌 틈, 다음 시간은 여기서부터 시작합니다</h1>
+    </div>
+    <button type="button" class="cb-btn" id="btn-restore-base">예시 초기값 복원</button>
+  </header>
+
+  <svg class="cb-rule-h" viewBox="0 0 1184 8" aria-hidden="true">
+    <path d="M2 4 Q 320 2.5, 600 4.2 T 1182 3.8" fill="none" stroke="#D4D7CE" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+    <path d="M6 5.4 Q 420 6.2, 760 4.8 T 1178 5.2" fill="none" stroke="#F3F1E8" stroke-width="1.1" stroke-linecap="round" opacity="0.35"/>
+  </svg>
+
+  <section class="s5-left" aria-label="틈별 누적 막대 그래프">
+    <div class="flt-bar" role="group" aria-label="반별 보기 선택">
+      <span class="flt-label">보기</span>
+      <button type="button" class="cb-btn flt-btn is-on" data-flt="all">전체 5개 반</button>
+      <button type="button" class="cb-btn flt-btn" data-flt="1">1반</button>
+      <button type="button" class="cb-btn flt-btn" data-flt="2">2반</button>
+      <button type="button" class="cb-btn flt-btn" data-flt="3">3반</button>
+      <button type="button" class="cb-btn flt-btn" data-flt="4">4반</button>
+      <button type="button" class="cb-btn flt-btn" data-flt="5">5반</button>
+    </div>
+
+    <div class="legend-row">
+      <span class="leg-item"><span class="leg-box leg-y"></span>1겹(기본 셈)</span>
+      <span class="leg-item"><span class="leg-box leg-s"></span>2겹(더 쉬운 셈)</span>
+    </div>
+
+    <div class="bar-list">
+      <div class="bar-row" data-gap="1">
+        <div class="bar-top"><span class="bar-name"></span><span class="bar-val cb-tnum"></span></div>
+        <div class="bar-track"><div class="bar-fill bar-fill-all"></div><div class="bar-fill bar-fill-deep"></div></div>
+        <div class="chip-row"></div>
+      </div>
+      <div class="bar-row" data-gap="2">
+        <div class="bar-top"><span class="bar-name"></span><span class="bar-val cb-tnum"></span></div>
+        <div class="bar-track"><div class="bar-fill bar-fill-all"></div><div class="bar-fill bar-fill-deep"></div></div>
+        <div class="chip-row"></div>
+      </div>
+      <div class="bar-row" data-gap="3">
+        <div class="bar-top"><span class="bar-name"></span><span class="bar-val cb-tnum"></span></div>
+        <div class="bar-track"><div class="bar-fill bar-fill-all"></div><div class="bar-fill bar-fill-deep"></div></div>
+        <div class="chip-row"></div>
+      </div>
+      <div class="bar-row" data-gap="4">
+        <div class="bar-top"><span class="bar-name"></span><span class="bar-val cb-tnum"></span></div>
+        <div class="bar-track"><div class="bar-fill bar-fill-all"></div><div class="bar-fill bar-fill-deep"></div></div>
+        <div class="chip-row"></div>
+      </div>
+    </div>
+  </section>
+
+  <svg class="cb-rule-v" style="left:786px; top:94px; height:568px;" viewBox="0 0 6 568" aria-hidden="true">
+    <path d="M3 2 L2.5 566" fill="none" stroke="#9EB0A6" stroke-width="1.6" stroke-dasharray="7 8" opacity="0.5"/>
+  </svg>
+
+  <aside class="s5-right">
+    <div class="stat-pair">
+      <div class="stat-card">
+        <p class="stat-lbl">기록된 반</p>
+        <p class="stat-num cb-tnum" id="stat-classes">3 / 5반</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-lbl">누적 연 틈</p>
+        <p class="stat-num cb-tnum" id="stat-total">7건</p>
+      </div>
+    </div>
+
+    <section id="next-focus">
+      <div>
+        <p class="focus-tag">다음 시간은 여기서부터</p>
+        <h2 id="focus-title"></h2>
+        <p id="focus-q"></p>
+        <p id="focus-d1"></p>
+      </div>
+      <p id="focus-who"></p>
+    </section>
+
+    <div class="s5-foot">
+      <button type="button" class="cb-btn cb-btn-yellow" id="btn-goto-2" data-goto="2">2장에서 이 틈 바로 보기 →</button>
+      <p class="save-note">파일을 저장하면 다섯 반의 기록이 그대로 남습니다.</p>
+    </div>
+  </aside>
+
+  <footer class="cb-tray">
+    <p class="cb-disclaimer">※ 환율 숫자(1,000원↔1,400원)와 바람골중학교 기록은 수업을 위한 지어낸 예시입니다.</p>
+    <svg class="cb-tray-props" width="196" height="24" viewBox="0 0 196 24" aria-hidden="true">
+      <rect x="4" y="13" width="38" height="7" rx="2" fill="#F3F1E8" transform="rotate(-3 23 16)"/>
+      <rect x="48" y="14" width="34" height="7" rx="2" fill="#F5D26B" transform="rotate(2 65 17)"/>
+      <rect x="88" y="13" width="32" height="7" rx="2" fill="#87D4F5" transform="rotate(-2 104 16)"/>
+      <rect x="134" y="6" width="58" height="14" rx="3" fill="#2A2622" stroke="#6A5D52" stroke-width="1"/>
+      <rect x="136" y="15" width="54" height="5" rx="1" fill="#8A7D70"/>
+    </svg>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var loaded5 = E51.loadLogs();
+var S = {
+  logs: loaded5.logs,
+  src: loaded5.src,
+  filter: "all",
+  armed: "",
+  armTimer: null
+};
+
+var fltBtns = document.querySelectorAll(".flt-btn");
+var barRows = document.querySelectorAll(".bar-row");
+var statClassesEl = document.getElementById("stat-classes");
+var statTotalEl = document.getElementById("stat-total");
+var focusTitleEl = document.getElementById("focus-title");
+var focusQEl = document.getElementById("focus-q");
+var focusD1El = document.getElementById("focus-d1");
+var focusWhoEl = document.getElementById("focus-who");
+var btnGoto2 = document.getElementById("btn-goto-2");
+var btnRestore = document.getElementById("btn-restore-base");
+
+function disarm() {
+  if (S.armTimer) {
+    try { PH.stop(S.armTimer); } catch (e) { }
+    S.armTimer = null;
+  }
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+function render() {
+  var st = E51.stats(S.logs, S.filter);
+  var isAll = S.filter === "all";
+
+  for (var f = 0; f < fltBtns.length; f++) {
+    var fv = fltBtns[f].getAttribute("data-flt");
+    fltBtns[f].classList.toggle("is-on", fv === S.filter);
+  }
+
+  for (var i = 0; i < 4; i++) {
+    var g = E51.DATA.gaps[i];
+    var row = barRows[i];
+    var list = st.byGap[i];
+    var cnt = st.opened[i];
+    var deepCnt = st.deep[i];
+    row.classList.toggle("is-top", st.topGap === g.id);
+    row.querySelector(".bar-name").textContent = "틈 " + g.id + " · " + g.between + " " + g.short;
+
+    var ratioAll = 0;
+    var ratioDeep = 0;
+    if (isAll) {
+      row.querySelector(".bar-val").textContent = cnt + " / 5개 반";
+      ratioAll = cnt / 5;
+      ratioDeep = deepCnt / 5;
+    } else {
+      var dVal = list.length ? list[0].depth : 0;
+      row.querySelector(".bar-val").textContent = dVal === 2 ? "2겹 열림" : (dVal === 1 ? "1겹 열림" : "안 염");
+      ratioAll = dVal === 2 ? 1 : (dVal === 1 ? 0.5 : 0);
+      ratioDeep = dVal === 2 ? 1 : 0;
+    }
+
+    row.querySelector(".bar-fill-all").style.transform = "scaleX(" + ratioAll + ")";
+    row.querySelector(".bar-fill-deep").style.transform = "scaleX(" + ratioDeep + ")";
+
+    var chipBox = row.querySelector(".chip-row");
+    chipBox.innerHTML = "";
+    if (list.length === 0) {
+      var sp = document.createElement("span");
+      sp.className = "chip-empty";
+      sp.textContent = "아직 질문 없음";
+      chipBox.appendChild(sp);
+    } else {
+      for (var j = 0; j < list.length; j++) {
+        var chip = document.createElement("span");
+        chip.className = "cls-chip" + (list[j].depth === 2 ? " is-d2" : "");
+        chip.textContent = list[j].cls + "반·" + list[j].depth + "겹";
+        chipBox.appendChild(chip);
+      }
+    }
+  }
+
+  statClassesEl.textContent = isAll ? (st.recordedClasses + " / 5반") : (S.filter + "반 보기");
+  statTotalEl.textContent = st.total + "건";
+
+  if (st.topGap === 0) {
+    focusTitleEl.textContent = "아직 연 틈이 없습니다";
+    focusQEl.textContent = "2장에서 질문이 나온 틈을 눌러 열어 보세요.";
+    focusD1El.textContent = isAll
+      ? "어느 반이든 2장의 틈을 열면 이곳에 누적 기록이 쌓입니다."
+      : (S.filter + "반은 아직 연 틈이 없습니다. 2장에서 " + S.filter + "반을 고르고 시작해 보세요.");
+    focusWhoEl.textContent = "기록된 틈 없음";
+    btnGoto2.textContent = "2장 판서로 가기 →";
+  } else {
+    var topG = E51.DATA.gaps[st.topGap - 1];
+    var topList = st.byGap[st.topGap - 1];
+    focusTitleEl.textContent = "틈 " + topG.id + " · " + topG.between + " 사이";
+    focusQEl.textContent = "\"" + topG.q + "\"";
+    focusD1El.textContent = topG.d1;
+    var whoText = [];
+    for (var w = 0; w < topList.length; w++) {
+      whoText.push(topList[w].cls + "반(" + topList[w].depth + "겹)");
+    }
+    focusWhoEl.textContent = "연 반: " + whoText.join(", ");
+    btnGoto2.textContent = "2장에서 이 틈 바로 보기 →";
+  }
+
+  btnRestore.classList.toggle("cb-btn-coral", S.armed === "restore");
+  btnRestore.textContent = S.armed === "restore" ? "한 번 더 누르면 복원" : "예시 초기값 복원";
+}
+
+for (var fi = 0; fi < fltBtns.length; fi++) {
+  fltBtns[fi].addEventListener("click", function () {
+    disarm();
+    S.filter = this.getAttribute("data-flt");
+    render();
+  });
+}
+
+btnRestore.addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed !== "restore") {
+    S.armed = "restore";
+    render();
+    if (!PH.still()) {
+      S.armTimer = PH.wait(4000, disarm);
+    }
+    return;
+  }
+  disarm();
+  var base = E51.cloneBaseLogs();
+  base.t = Math.max(S.logs.t || 0, 0);
+  S.logs = E51.saveLogs(base);
+  S.src = "local";
+  render();
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target.closest || !e.target.closest("#btn-restore-base"))) {
+    disarm();
+  }
+});
+
+E51.refresh = function (injected) {
+  if (injected) {
+    var v = E51.validLogs(injected);
+    if (v) {
+      S.logs = v;
+      S.src = "local";
+      render();
+      return;
+    }
+  }
+  var res = E51.loadLogs();
+  S.logs = res.logs;
+  S.src = res.src;
+  render();
+};
+
+PH.onShow(function () {
+  disarm();
+  E51.refresh();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+E51.probe = function () {
+  var st = E51.stats(S.logs, S.filter);
+  return "flt=" + S.filter + ";cls=" + st.recordedClasses + ";total=" + st.total + ";counts=" + st.opened.join(",") + ";top=" + st.topGap + ";src=" + S.src;
+};
+
+E51.zero = function () {
+  disarm();
+  try { PH.keep("logs", null); } catch (e) { }
+  E51.shDel("logs");
+  S.logs = E51.cloneBaseLogs();
+  S.src = "base";
+  S.filter = "all";
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

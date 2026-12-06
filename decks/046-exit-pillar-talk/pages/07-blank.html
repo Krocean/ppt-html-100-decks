@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>결과 곡선</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../sim/bp.css">
+<style>
+  .plot-wrap {
+    position: absolute;
+    left: 40px;
+    top: 116px;
+    width: 800px;
+    height: 494px;
+    overflow: hidden;
+  }
+
+  .plot-wrap svg#plot {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .plot-bar {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 10px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .plot-legend,
+  .plot-modes {
+    display: flex;
+    align-items: center;
+    pointer-events: auto;
+  }
+
+  .lg-btn {
+    height: 34px;
+    padding: 0 10px;
+    margin-right: 6px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-ink);
+    background: var(--bp-deep);
+    border: 1px solid var(--bp-line-strong);
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+  }
+
+  .lg-btn:last-child {
+    margin-right: 0;
+  }
+
+  .lg-btn.is-off {
+    color: var(--bp-muted);
+    border-style: dashed;
+    border-color: var(--bp-line-strong);
+    background: transparent;
+  }
+
+  .lg-btn.is-main {
+    border-color: var(--bp-ink);
+    font-weight: 700;
+  }
+
+  .lg-btn.is-main.is-off {
+    border-color: var(--bp-line-strong);
+  }
+
+  .lg-swatch {
+    display: inline-block;
+    width: 18px;
+    margin-right: 7px;
+    background: var(--bp-muted);
+    flex: 0 0 auto;
+  }
+
+  .lg-btn.is-main .lg-swatch {
+    background: var(--bp-ink);
+  }
+
+  .lg-btn.is-off .lg-swatch {
+    background: var(--bp-muted);
+  }
+
+  .mode-btn {
+    height: 34px;
+    padding: 0 12px;
+    margin-left: 6px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-muted);
+    background: var(--bp-deep);
+    border: 1px solid var(--bp-line);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+
+  .mode-btn:first-child {
+    margin-left: 0;
+  }
+
+  .mode-btn.is-on {
+    background: var(--bp-ink);
+    color: var(--bp-bg);
+    border-color: var(--bp-ink);
+    font-weight: 700;
+  }
+
+  .pt-nav {
+    position: absolute;
+    left: 40px;
+    top: 618px;
+    width: 800px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    z-index: 4;
+  }
+
+  .pt-nav .bp-btn {
+    height: 38px;
+    width: 44px;
+    padding: 0;
+    margin-right: 8px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .pt-nav-info {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-ink);
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+
+  .pt-nav-hint {
+    font-size: 18px;
+    color: var(--bp-muted);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* Right column: #detail (y 116~404) & #scaleTable (y 416~658) */
+  #detail {
+    position: absolute;
+    left: 870px;
+    top: 116px;
+    width: 370px;
+    height: 288px;
+    padding: 12px 14px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .det-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--bp-line);
+    padding-bottom: 8px;
+  }
+
+  .det-cond {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--bp-ink);
+  }
+
+  .det-mean-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+
+  .det-mean-left {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .det-mss {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--bp-ink);
+    margin-right: 8px;
+  }
+
+  .det-sec {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-muted);
+  }
+
+  .det-lines {
+    margin-top: 4px;
+  }
+
+  .det-line {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.38;
+    color: var(--bp-ink);
+  }
+
+  .det-strip-box {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--bp-line);
+  }
+
+  .det-strip-box svg {
+    display: block;
+    width: 336px;
+    height: 54px;
+  }
+
+  #scaleTable {
+    position: absolute;
+    left: 870px;
+    top: 416px;
+    width: 370px;
+    height: 242px;
+    padding: 10px 12px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .sc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sc-sub {
+    font-size: 18px;
+    color: var(--bp-muted);
+    white-space: nowrap;
+  }
+
+  .sc-tbl {
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .sc-tbl th {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-muted);
+    text-align: left;
+    padding: 2px 3px 4px;
+    border-bottom: 1px solid var(--bp-line-strong);
+    white-space: nowrap;
+  }
+
+  .sc-tbl th.num,
+  .sc-tbl td.num {
+    text-align: right;
+  }
+
+  .sc-tbl td {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.25;
+    padding: 4px 3px;
+    border-bottom: 1px solid var(--bp-line);
+    white-space: nowrap;
+  }
+
+  .sc-tbl tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .sc-dir {
+    margin-top: 2px;
+    padding-top: 5px;
+    border-top: 1px solid var(--bp-line);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.24;
+    color: var(--bp-good);
+  }
+</style>
+</head>
+<body>
+<div class="bp-frame">
+  <header class="bp-head">
+    <div class="bp-sec">C3-4 · 피난과 군중</div>
+    <nav class="bp-chips" aria-label="발표 단계">
+      <button type="button" class="bp-chip" data-goto="2">통념</button>
+      <button type="button" class="bp-chip" data-goto="3">가설</button>
+      <button type="button" class="bp-chip" data-goto="4">방법</button>
+      <button type="button" class="bp-chip" data-goto="5">예측</button>
+      <button type="button" class="bp-chip" data-goto="6">실험</button>
+      <button type="button" class="bp-chip is-on" data-goto="7" aria-current="page">결과</button>
+      <button type="button" class="bp-chip" data-goto="8">한계</button>
+      <button type="button" class="bp-chip" data-goto="9">질의</button>
+    </nav>
+  </header>
+
+  <h1 id="ttl" class="bp-h1" data-frame="" data-d="" data-pct=""></h1>
+
+  <section class="bp-panel plot-wrap" aria-label="결과 곡선 그래프">
+    <div class="plot-bar">
+      <div id="legend" class="plot-legend">
+        <button type="button" id="lg06" class="lg-btn" aria-pressed="true"><span class="lg-swatch" style="height:1.5px;"></span>Ø0.6 m</button>
+        <button type="button" id="lg10" class="lg-btn is-main" aria-pressed="true"><span class="lg-swatch" style="height:2.5px;"></span>Ø1.0 m</button>
+        <button type="button" id="lg14" class="lg-btn" aria-pressed="true"><span class="lg-swatch" style="height:3.5px;"></span>Ø1.4 m</button>
+      </div>
+      <div class="plot-modes">
+        <button type="button" id="modeD" class="mode-btn is-on" aria-pressed="true">문에서의 거리</button>
+        <button type="button" id="modeE" class="mode-btn" aria-pressed="false">옆으로 벗어난 거리</button>
+      </div>
+    </div>
+    <svg id="plot" width="800" height="494" viewBox="0 0 800 494" role="img" aria-label="기둥 위치와 지름별 탈출 완료 시간 곡선"></svg>
+  </section>
+
+  <div class="pt-nav">
+    <button type="button" id="prevPt" class="bp-btn" aria-label="이전 점">◀</button>
+    <button type="button" id="nextPt" class="bp-btn" aria-label="다음 점">▶</button>
+    <span id="navPos" class="pt-nav-info tnum"></span>
+    <span class="pt-nav-hint">점을 누르거나 ◀ ▶ 로 조건별 수치를 확인합니다</span>
+  </div>
+
+  <aside id="detail" class="bp-panel" aria-label="선택한 조건 상세"></aside>
+
+  <aside id="scaleTable" class="bp-panel" aria-label="축소 실험 예시 표">
+    <div class="sc-head">
+      <span class="bp-tag is-accent">축소 실험 · 지어낸 예시 값</span>
+      <span class="sc-sub tnum">1/20 · 각 30회</span>
+    </div>
+    <table class="sc-tbl tnum">
+      <thead>
+        <tr>
+          <th>조건</th>
+          <th class="num">평균 ± 표준편차</th>
+          <th class="num">막힘</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>없음</td>
+          <td class="num">38.4 ± 3.1 s</td>
+          <td class="num">0/30</td>
+        </tr>
+        <tr>
+          <td id="scMidCond">62.5 mm (1.25 m)</td>
+          <td class="num c-good">33.9 ± 3.4 s</td>
+          <td class="num">0/30</td>
+        </tr>
+        <tr>
+          <td>75 mm (1.5 m)</td>
+          <td class="num c-stuck">43.6 ± 5.2 s</td>
+          <td class="num c-stuck">3/30</td>
+        </tr>
+      </tbody>
+    </table>
+    <div id="scDir" class="sc-dir"></div>
+  </aside>
+
+  <footer class="bp-foot is-2line">
+    곡선은 이 파일의 엔진으로 미리 계산(조건마다 씨앗 1–20) · 6장과 9장은 그 자리에서 계산 · 막힌 판은 평균에서 빠지므로 ✕ 가 붙은 점은 실제보다 좋게 보인다
+  </footer>
+
+  <div class="bp-tblock" aria-label="도면 표제란">
+    <span>도면 046-07</span>
+    <span>단위 m</span>
+    <span>7 / 9</span>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../sim/engine.js"></script>
+<script src="../sim/data.js"></script>
+<script src="../sim/plot.js"></script>
+<script src="../sim/audit.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var FEAT_KEY = EVAC_PLOT.ptKey(EVAC_DATA.featured.pillar);
+var S = {
+  mode: 'D',
+  show: { '0.6': true, '1': true, '1.4': true },
+  sel: FEAT_KEY
+};
+
+var ttlEl = document.getElementById('ttl');
+var plotEl = document.getElementById('plot');
+var detailEl = document.getElementById('detail');
+var legendEl = document.getElementById('legend');
+var navPosEl = document.getElementById('navPos');
+var btnModeD = document.getElementById('modeD');
+var btnModeE = document.getElementById('modeE');
+var btnPrev = document.getElementById('prevPt');
+var btnNext = document.getElementById('nextPt');
+var lgBtns = {
+  '0.6': document.getElementById('lg06'),
+  '1': document.getElementById('lg10'),
+  '1.4': document.getElementById('lg14')
+};
+
+/* Dynamic title & scale-table conditional direction line from EVAC_DATA */
+(function initHeaderAndScale() {
+  var info = EVAC_PLOT.computeTitleInfo(EVAC_DATA);
+  ttlEl.textContent = info.title;
+  ttlEl.setAttribute('data-frame', info.frame);
+  ttlEl.setAttribute('data-d', String(info.d));
+  ttlEl.setAttribute('data-pct', String(info.pct));
+  if (info.title.length > 44) { ttlEl.classList.add('is-2line'); }
+
+  var midMM = Math.round(info.d * 50 * 10) / 10;
+  document.getElementById('scMidCond').textContent = midMM + ' mm (' + info.d + ' m)';
+
+  var pt15 = null, i;
+  for (i = 0; i < EVAC_DATA.curveD.length; i++) {
+    if (Math.abs(EVAC_DATA.curveD[i].D - 1) < 1e-6 && Math.abs(EVAC_DATA.curveD[i].d - 1.5) < 1e-6) {
+      pt15 = EVAC_DATA.curveD[i];
+      break;
+    }
+  }
+  var scDir = document.getElementById('scDir');
+  if (pt15 && EVAC_PLOT.classifyPoint(pt15, EVAC_DATA.base) === 'bad') {
+    scDir.textContent = '방향이 같다: ' + info.d + ' m 에서 빨라지고 1.5 m 에서 느려진다';
+    scDir.style.display = '';
+  } else {
+    scDir.textContent = '';
+    scDir.style.display = 'none';
+  }
+})();
+
+var mainPlot = EVAC_PLOT.createMain(plotEl, EVAC_DATA, {
+  onSelect: function (key) {
+    S.sel = key;
+    render();
+  }
+});
+
+function buildSeedStrip(pt) {
+  var ns = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 336 54');
+  svg.setAttribute('width', '336');
+  svg.setAttribute('height', '54');
+
+  function add(tag, attrs, parent) {
+    var n = document.createElementNS(ns, tag), k;
+    for (k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k)) { n.setAttribute(k, String(attrs[k])); } }
+    (parent || svg).appendChild(n);
+    return n;
+  }
+
+  var vals = pt.T || [];
+  var baseMean = EVAC_DATA.base.mean;
+  var x0 = 4, x1 = 242;
+  var tMin = 200, tMax = 400;
+  var i, v;
+  for (i = 0; i < vals.length; i++) {
+    v = vals[i];
+    if (v !== null && v !== undefined) {
+      if (v < tMin) { tMin = Math.floor(v / 50) * 50; }
+      if (v > tMax) { tMax = Math.ceil(v / 50) * 50; }
+    }
+  }
+  function sx(t) { return x0 + ((t - tMin) / (tMax - tMin)) * (x1 - x0); }
+
+  /* Axis track & ticks */
+  add('line', { x1: x0, y1: 32, x2: x1, y2: 32, stroke: 'rgba(234,242,255,0.35)', 'stroke-width': 1 });
+  var tv;
+  for (tv = tMin; tv <= tMax; tv += 50) {
+    var tx = sx(tv);
+    add('line', { x1: tx, y1: 29, x2: tx, y2: 35, stroke: 'rgba(234,242,255,0.45)', 'stroke-width': 1 });
+    if (tv === tMin || tv === tMax || tv === 300) {
+      var lbl = add('text', { x: tx, y: 50, fill: '#9fb9dc', 'font-size': 14, 'text-anchor': tv === tMin ? 'start' : (tv === tMax ? 'end' : 'middle'), 'data-deco': '1' });
+      lbl.textContent = String(tv) + (tv === tMax ? ' s' : '');
+    }
+  }
+
+  /* Baseline mean tick */
+  var bx = sx(baseMean);
+  add('line', { x1: bx, y1: 4, x2: bx, y2: 32, stroke: 'rgba(234,242,255,0.55)', 'stroke-width': 1, 'stroke-dasharray': '3 2' });
+
+  /* 20 seed dots + right-end stuck ✕ marks */
+  var isFeat = (EVAC_PLOT.ptKey(pt) === FEAT_KEY);
+  var dotCol = isFeat ? '#ffd24a' : '#eaf2ff';
+  var stuckCount = 0;
+  for (i = 0; i < vals.length; i++) {
+    v = vals[i];
+    if (v === null || v === undefined) {
+      var colIdx = stuckCount % 4;
+      var rowIdx = Math.floor(stuckCount / 4);
+      var ux = 276 + colIdx * 13;
+      var uy = 7 + rowIdx * 6;
+      if (uy <= 30) {
+        add('path', {
+          d: 'M ' + (ux - 3) + ' ' + (uy - 3) + ' L ' + (ux + 3) + ' ' + (uy + 3) + ' M ' + (ux + 3) + ' ' + (uy - 3) + ' L ' + (ux - 3) + ' ' + (uy + 3),
+          stroke: '#ff8f7a', 'stroke-width': 1.5, 'stroke-linecap': 'round'
+        });
+      }
+      stuckCount++;
+    } else {
+      var dx = sx(v);
+      var dy = 9 + (i % 3) * 8;
+      add('circle', {
+        cx: dx.toFixed(1), cy: dy, r: 3.3,
+        fill: dotCol, stroke: '#0b2f57', 'stroke-width': 0.8, opacity: 0.92
+      });
+    }
+  }
+
+  if (stuckCount > 0) {
+    var stLbl = add('text', { x: 334, y: 51, fill: '#ff8f7a', 'font-size': 18, 'font-weight': 700, 'text-anchor': 'end' });
+    stLbl.textContent = '✕' + stuckCount;
+  } else {
+    var okLbl = add('text', { x: 334, y: 51, fill: '#9fb9dc', 'font-size': 18, 'text-anchor': 'end' });
+    okLbl.textContent = '씨앗 20개';
+  }
+  return svg;
+}
+
+function renderDetail(pt) {
+  detailEl.textContent = '';
+  if (!pt) { return; }
+
+  var base = EVAC_DATA.base;
+  var key = EVAC_PLOT.ptKey(pt);
+  var isFeat = (key === FEAT_KEY);
+  var zone = EVAC_PLOT.classifyPoint(pt, base);
+
+  /* Header: full-width condition line */
+  var head = document.createElement('div');
+  head.className = 'det-head';
+  var cond = document.createElement('div');
+  cond.className = 'det-cond tnum' + (isFeat ? ' c-accent' : '');
+  var condTxt = 'Ø' + pt.D.toFixed(1) + ' m · 문에서 ' + pt.d + ' m';
+  if (pt.e && Math.abs(pt.e) > 1e-6) {
+    condTxt += ' · 옆 ' + pt.e.toFixed(1) + ' m';
+  } else {
+    condTxt += ' · 틈 ' + pt.gate.toFixed(2) + ' m';
+  }
+  cond.textContent = condTxt;
+  head.appendChild(cond);
+  detailEl.appendChild(head);
+
+  /* Mean row + zone tag on right */
+  var meanRow = document.createElement('div');
+  meanRow.className = 'det-mean-row tnum';
+  var meanLeft = document.createElement('div');
+  meanLeft.className = 'det-mean-left';
+  if (pt.mean !== null && pt.mean !== undefined) {
+    var mss = document.createElement('span');
+    mss.className = 'det-mss';
+    mss.textContent = EVAC_PLOT.fmtMSS(pt.mean);
+    var sec = document.createElement('span');
+    sec.className = 'det-sec';
+    sec.textContent = '(' + pt.mean.toFixed(1) + ' s) ± ' + pt.sd.toFixed(1) + ' s';
+    meanLeft.appendChild(mss);
+    meanLeft.appendChild(sec);
+  } else {
+    var noMean = document.createElement('span');
+    noMean.className = 'det-mss c-stuck';
+    noMean.textContent = '전부 막힘';
+    meanLeft.appendChild(noMean);
+  }
+  meanRow.appendChild(meanLeft);
+
+  var tag = document.createElement('span');
+  if (isFeat) {
+    tag.className = 'bp-tag is-accent';
+    tag.textContent = '대표 조건';
+  } else if (zone === 'good') {
+    tag.className = 'bp-tag is-good';
+    tag.textContent = '좋아짐';
+  } else if (zone === 'bad') {
+    tag.className = 'bp-tag is-stuck';
+    tag.textContent = '나빠짐';
+  } else {
+    tag.className = 'bp-tag';
+    tag.textContent = '차이 없음';
+  }
+  meanRow.appendChild(tag);
+  detailEl.appendChild(meanRow);
+
+  /* Stats lines */
+  var lines = document.createElement('div');
+  lines.className = 'det-lines tnum';
+
+  var l1 = document.createElement('div');
+  l1.className = 'det-line';
+  l1.textContent = 'n = ' + pt.n + ' · 막힘 ' + pt.stuck + '/20';
+  if (pt.stuck > 0) { l1.classList.add('c-stuck'); }
+  lines.appendChild(l1);
+
+  var l2 = document.createElement('div');
+  l2.className = 'det-line';
+  l2.textContent = '같은 씨앗끼리 견주어 더 빠른 판 ' + pt.wins + '/20';
+  lines.appendChild(l2);
+
+  var l3 = document.createElement('div');
+  l3.className = 'det-line';
+  if (pt.mean !== null && pt.mean !== undefined) {
+    var diffPct = Math.round(((pt.mean - base.mean) / base.mean) * 100);
+    var sign = diffPct > 0 ? '+' : (diffPct < 0 ? '−' : '');
+    l3.textContent = '기둥 없음 평균보다 ' + sign + Math.abs(diffPct) + '%';
+    if (diffPct < 0 && pt.stuck <= 2) { l3.classList.add('c-good'); }
+    else if (diffPct > 0 || pt.stuck >= 3) { l3.classList.add('c-stuck'); }
+  } else {
+    l3.textContent = '20판 모두 막혀 평균 산출 불가';
+    l3.classList.add('c-stuck');
+  }
+  lines.appendChild(l3);
+  detailEl.appendChild(lines);
+
+  /* 20-seed dot strip */
+  var stripBox = document.createElement('div');
+  stripBox.className = 'det-strip-box';
+  stripBox.appendChild(buildSeedStrip(pt));
+  detailEl.appendChild(stripBox);
+}
+
+function render() {
+  /* Mode buttons & legend visibility */
+  var isD = (S.mode === 'D');
+  btnModeD.classList.toggle('is-on', isD);
+  btnModeD.setAttribute('aria-pressed', String(isD));
+  btnModeE.classList.toggle('is-on', !isD);
+  btnModeE.setAttribute('aria-pressed', String(!isD));
+  legendEl.style.visibility = isD ? 'visible' : 'hidden';
+
+  var dKey;
+  for (dKey in lgBtns) {
+    if (Object.prototype.hasOwnProperty.call(lgBtns, dKey)) {
+      var on = !!S.show[dKey];
+      lgBtns[dKey].classList.toggle('is-off', !on);
+      lgBtns[dKey].setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  /* Update plot & detail */
+  mainPlot.update(S);
+  var pt = mainPlot.findPoint(S.sel) || mainPlot.findPoint(FEAT_KEY);
+  renderDetail(pt);
+
+  /* Prev / Next buttons */
+  var nb = mainPlot.getNeighbors(S.mode, S.sel);
+  btnPrev.disabled = !nb.prev;
+  btnNext.disabled = !nb.next;
+
+  if (pt) {
+    var list = (S.mode === 'E') ? mainPlot.getSeriesPoints('E', '1') : mainPlot.getSeriesPoints('D', pt.D);
+    var idx = 0, i;
+    for (i = 0; i < list.length; i++) {
+      if (EVAC_PLOT.ptKey(list[i]) === S.sel) { idx = i + 1; break; }
+    }
+    navPosEl.textContent = (S.mode === 'E' ? 'Ø1.0 옆 치우침' : 'Ø' + pt.D.toFixed(1) + ' m') + ' · ' + idx + ' / ' + list.length;
+  }
+}
+
+btnModeD.addEventListener('click', function () {
+  if (S.mode === 'D') { return; }
+  S.mode = 'D';
+  var pt = mainPlot.findPoint(S.sel);
+  if (!pt || Math.abs(pt.e || 0) > 1e-6) { S.sel = FEAT_KEY; }
+  render();
+});
+
+btnModeE.addEventListener('click', function () {
+  if (S.mode === 'E') { return; }
+  S.mode = 'E';
+  var listE = mainPlot.getSeriesPoints('E', '1');
+  var ok = false, i;
+  for (i = 0; i < listE.length; i++) {
+    if (EVAC_PLOT.ptKey(listE[i]) === S.sel) { ok = true; break; }
+  }
+  if (!ok) { S.sel = FEAT_KEY; }
+  render();
+});
+
+function toggleSeries(dKey) {
+  var nextVal = !S.show[dKey];
+  /* Keep at least one curve visible */
+  if (!nextVal) {
+    var activeCount = (S.show['0.6'] ? 1 : 0) + (S.show['1'] ? 1 : 0) + (S.show['1.4'] ? 1 : 0);
+    if (activeCount <= 1) { return; }
+  }
+  S.show[dKey] = nextVal;
+  var curPt = mainPlot.findPoint(S.sel);
+  if (!nextVal && curPt && String(Number(curPt.D)) === dKey) {
+    if (S.show['1']) {
+      S.sel = FEAT_KEY;
+    } else {
+      var fallbackD = S.show['0.6'] ? '0.6' : '1.4';
+      var pts = mainPlot.getSeriesPoints('D', fallbackD);
+      if (pts.length) { S.sel = EVAC_PLOT.ptKey(pts[0]); }
+    }
+  }
+  render();
+}
+
+lgBtns['0.6'].addEventListener('click', function () { toggleSeries('0.6'); });
+lgBtns['1'].addEventListener('click', function () { toggleSeries('1'); });
+lgBtns['1.4'].addEventListener('click', function () { toggleSeries('1.4'); });
+
+btnPrev.addEventListener('click', function () {
+  var nb = mainPlot.getNeighbors(S.mode, S.sel);
+  if (nb.prev) { S.sel = nb.prev; render(); }
+});
+
+btnNext.addEventListener('click', function () {
+  var nb = mainPlot.getNeighbors(S.mode, S.sel);
+  if (nb.next) { S.sel = nb.next; render(); }
+});
+
+render();
+PH.onShow(function () {
+  render();
+  mainPlot.playEntrance();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>비교: 여러분의 순서와 실제 9일·214만 원</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .emr-main { padding: 12px 28px; }
+  .s6-wrap { width: 1224px; height: 552px; display: flex; flex-direction: column; gap: 10px; }
+
+  .cmp-top { height: 118px; flex: 0 0 118px; display: flex; gap: 20px; }
+  .cmp-box {
+    flex: 1 1 0; border-radius: 6px; padding: 12px 16px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cmp-you { background: var(--c-blue-bg); border: 2px solid var(--c-blue); }
+  .cmp-act { background: var(--c-red-bg); border: 2px solid var(--c-red); }
+  .cb-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cb-title { font-size: 20px; font-weight: 700; color: var(--c-navy); }
+  .cmp-act .cb-title { color: var(--c-red); }
+  .cb-kpis { display: flex; gap: 18px; align-items: baseline; }
+  .cb-k { font-size: 18px; color: var(--c-ink2); }
+  .cb-v { font-size: 26px; font-weight: 700; color: var(--c-ink); font-variant-numeric: tabular-nums; margin-left: 6px; }
+  .cmp-you .cb-v { color: var(--c-blue); }
+  .cmp-act .cb-v { color: var(--c-red); }
+
+  .delta-strip {
+    height: 48px; flex: 0 0 48px;
+    background: var(--c-navy); color: #FFFFFF; border-radius: 6px;
+    padding: 0 20px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+
+  .cmp-lists { height: 366px; flex: 0 0 366px; display: flex; gap: 20px; }
+  .cl-card {
+    flex: 1 1 0; background: var(--c-sheet); border: 1px solid var(--c-line); border-radius: 6px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .cl-bar-row { display: flex; align-items: center; gap: 10px; height: 24px; }
+  .cl-bar-lbl { font-size: 15px; font-weight: 700; color: var(--c-ink2); white-space: nowrap; }
+
+  .ord-grid {
+    flex: 1 1 auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px;
+  }
+  .og-item {
+    width: 282px; height: 46px; padding: 0 10px;
+    background: var(--c-tint); border: 1px solid var(--c-line); border-radius: 4px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 18px; color: var(--c-ink);
+  }
+  .og-item.is-eschar { background: var(--c-green-bg); border-color: var(--c-green); color: var(--c-green); font-weight: 700; }
+  .og-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+  .og-r { font-size: 15px; color: var(--c-ink2); font-variant-numeric: tabular-nums; white-space: nowrap; flex: 0 0 auto; }
+  .og-item.is-eschar .og-r { color: var(--c-green); font-weight: 700; }
+
+  .empty-you {
+    flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: var(--c-tint); border: 1px dashed var(--c-line-strong); border-radius: 5px; padding: 16px; text-align: center;
+  }
+  .empty-you p { margin: 0; font-size: 18px; color: var(--c-ink2); line-height: 1.4; }
+  .sample-btn { height: 32px; padding: 0 10px; font-size: 18px; }
+</style>
+</head>
+<body>
+<div class="emr-shell">
+  <header class="emr-top" id="emr-top"></header>
+  <div class="emr-head">
+    <div class="emr-head-l">
+      <span class="emr-code micro">CHART 06 · 순서·비용 비교</span>
+      <h1 class="emr-title">여러분의 검사 순서와 실제 병원의 9일·214만 원을 나란히 봅니다</h1>
+    </div>
+  </div>
+  <main class="emr-main">
+    <div class="s6-wrap">
+      <div class="cmp-top">
+        <div class="cmp-box cmp-you">
+          <div class="cb-hd">
+            <span class="cb-title" id="you-title">오늘 이 방의 순서</span>
+            <button type="button" class="btn-sec sample-btn" id="btn-sample-min">모범 최소 경로 보기</button>
+          </div>
+          <div class="cb-kpis">
+            <span class="cb-k">예시 금액<span class="cb-v" id="cmp-you-cost">0원</span></span>
+            <span class="cb-k">소요 일수<span class="cb-v" id="cmp-you-days">0일</span></span>
+            <span class="cb-k">시행<span class="cb-v" id="cmp-you-cnt">0건</span></span>
+          </div>
+        </div>
+        <div class="cmp-box cmp-act">
+          <div class="cb-hd">
+            <span class="cb-title">실제 병원의 순서 (가상 증례)</span>
+            <span class="badge badge-red micro">11번째에 가피 발견</span>
+          </div>
+          <div class="cb-kpis">
+            <span class="cb-k">예시 금액<span class="cb-v">214만 원</span></span>
+            <span class="cb-k">지연 일수<span class="cb-v">9일</span></span>
+            <span class="cb-k">시행<span class="cb-v">10건+진찰</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="delta-strip" id="cmp-delta"></div>
+
+      <div class="cmp-lists">
+        <section class="cl-card" aria-label="오늘 이 방이 고른 검사 목록">
+          <div class="cl-bar-row">
+            <span class="cl-bar-lbl micro">비용 비중 (최대 223만 원 대비)</span>
+            <span class="bar-track"><i class="bar-fill" id="bar-you"></i></span>
+          </div>
+          <div class="ord-grid" id="list-you"></div>
+        </section>
+
+        <section class="cl-card" aria-label="실제 병원 검사 순서">
+          <div class="cl-bar-row">
+            <span class="cl-bar-lbl micro">실제 병원 비중 (214만 원 / 223만 원)</span>
+            <span class="bar-track"><i class="bar-fill is-red" id="bar-act"></i></span>
+          </div>
+          <div class="ord-grid" id="list-actual"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="emr-foot micro">
+    <span>※ 3장 검사 주문판의 선택이 자동으로 반영됩니다. 검사비는 실제 수가가 아닌 교육용 예시 금액입니다.</span>
+    <span>청솔수련병원 EMR · 6 / 8</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D83.renderChrome(6);
+
+var ACTUAL_COST = 2140000;
+var ACTUAL_DAYS = 9;
+var MAX_COST = 2230000;
+
+var S = {
+  src: "none",
+  ordered: [],
+  manualSample: false
+};
+
+function renderActual() {
+  var list = D83.DATA.ACTUAL_ALL;
+  var html = "";
+  for (var i = 0; i < list.length; i++) {
+    var t = D83.getTest(list[i]);
+    var isE = t.id === "T12";
+    html +=
+      '<div class="og-item' + (isE ? ' is-eschar' : '') + '">' +
+        '<span class="og-l">#' + (i + 1) + ' ' + t.short + '</span>' +
+        '<span class="og-r micro">' + D83.fmtWon(t.cost) + ' · ' + D83.fmtDays(t.days) + '</span>' +
+      '</div>';
+  }
+  document.getElementById("list-actual").innerHTML = html;
+  document.getElementById("bar-act").style.transform = "scaleX(" + (ACTUAL_COST / MAX_COST).toFixed(3) + ")";
+}
+
+function loadOrder(override) {
+  var o = typeof override !== "undefined" ? override : D83.shGet("order", null);
+  if (typeof override !== "undefined") { S.manualSample = false; }
+  if (S.manualSample) {
+    S.src = "sample";
+    S.ordered = ["T01", "T12"];
+    return;
+  }
+  if (o && Array.isArray(o.ordered) && o.ordered.length > 0) {
+    S.src = "local";
+    S.ordered = o.ordered.slice();
+  } else {
+    S.src = "none";
+    S.ordered = [];
+  }
+}
+
+function render() {
+  var tot = D83.calcTotals(S.ordered);
+  var hasE = S.ordered.indexOf("T12") >= 0;
+
+  document.getElementById("you-title").textContent = S.src === "sample" ? "모범 최소 경로 예시 (혈액 + 재진찰)" : "오늘 이 방의 순서";
+  document.getElementById("cmp-you-cost").textContent = D83.fmtWon(tot.cost);
+  document.getElementById("cmp-you-days").textContent = D83.fmtDays(tot.days);
+  document.getElementById("cmp-you-cnt").textContent = S.ordered.length + "건";
+
+  var bSam = document.getElementById("btn-sample-min");
+  bSam.textContent = S.manualSample ? "우리 방 기록으로" : "모범 최소 경로 보기";
+
+  var deltaEl = document.getElementById("cmp-delta");
+  if (S.src === "none") {
+    deltaEl.textContent = "실제 병원은 0원짜리 신체 진찰을 11번째로 미뤄 9일과 214만 원을 썼습니다.";
+  } else {
+    var dCost = ACTUAL_COST - tot.cost;
+    var dDays = ACTUAL_DAYS - tot.days;
+    var prefix = S.src === "sample" ? "모범 최소 경로는" : "오늘 이 방은";
+    if (dCost > 0 && dDays >= 0) {
+      deltaEl.textContent = prefix + " 실제 병원보다 예시 금액 " + D83.fmtWon(dCost) + ", 입원 일수 " + dDays + "일을 아꼈습니다" + (hasE ? " (가피 확진)." : " (가피 미확인).");
+    } else if (dCost === 0 && dDays === 0) {
+      deltaEl.textContent = prefix + " 실제 병원과 같은 214만 원, 9일을 썼습니다.";
+    } else if (dCost < 0 && dDays <= 0) {
+      deltaEl.textContent = prefix + " 실제 병원보다 예시 금액 " + D83.fmtWon(-dCost) + ", 입원 일수 " + (-dDays) + "일을 더 썼습니다.";
+    } else {
+      deltaEl.textContent = prefix + " 실제 병원보다 예시 금액 " + D83.fmtWon(Math.abs(dCost)) + (dCost < 0 ? " 더" : " 덜") + ", 일수 " + Math.abs(dDays) + "일 " + (dDays < 0 ? "더" : "덜") + " 썼습니다.";
+    }
+  }
+
+  var ratio = Math.min(1, tot.cost / MAX_COST);
+  var barYou = document.getElementById("bar-you");
+  barYou.style.transform = "scaleX(" + ratio.toFixed(3) + ")";
+  barYou.className = "bar-fill" + (hasE && tot.cost <= 200000 ? " is-green" : "");
+
+  var box = document.getElementById("list-you");
+  if (S.ordered.length === 0) {
+    box.innerHTML =
+      '<div class="empty-you">' +
+        '<p>3장 검사 주문판에서 아직 검사를 고르지 않았습니다.<br>주문판에서 검사를 열거나 위 "모범 최소 경로 보기"로 비교할 수 있습니다.</p>' +
+        '<button type="button" class="btn-pri" data-goto="3">3장 검사 주문판으로 이동 →</button>' +
+      '</div>';
+  } else {
+    var html = "";
+    for (var i = 0; i < S.ordered.length; i++) {
+      var t = D83.getTest(S.ordered[i]);
+      if (!t) { continue; }
+      var isE = t.id === "T12";
+      html +=
+        '<div class="og-item' + (isE ? ' is-eschar' : '') + '">' +
+          '<span class="og-l">#' + (i + 1) + ' ' + t.short + '</span>' +
+          '<span class="og-r micro">' + D83.fmtWon(t.cost) + ' · ' + D83.fmtDays(t.days) + '</span>' +
+        '</div>';
+    }
+    box.innerHTML = html;
+  }
+}
+
+renderActual();
+loadOrder();
+render();
+
+document.getElementById("btn-sample-min").addEventListener("click", function () {
+  S.manualSample = !S.manualSample;
+  loadOrder();
+  render();
+});
+
+PH.onShow(function () { loadOrder(); render(); });
+
+D83.refresh = function (ordObj) {
+  loadOrder(ordObj);
+  render();
+};
+
+D83.probe = function () {
+  var tot = D83.calcTotals(S.ordered);
+  return "src=" + S.src + ";youN=" + S.ordered.length + ";youCost=" + tot.cost + ";youDays=" + tot.days + ";diffCost=" + (ACTUAL_COST - tot.cost) + ";diffDays=" + (ACTUAL_DAYS - tot.days);
+};
+
+D83.zero = function () {
+  S.manualSample = false;
+  S.src = "none";
+  S.ordered = [];
+  render();
+};
+</script>
+</body>
+</html>

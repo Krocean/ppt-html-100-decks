@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>대타 구하기: 되는 사람에게만 알림</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .alert-banner {
+    background: var(--c-picked);
+    border: 1px solid var(--c-accent);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+  }
+
+  .staff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 12px;
+    flex: 1;
+  }
+
+  .staff-card {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 14px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .staff-card.is-avail {
+    border-color: var(--c-accent);
+    background: var(--c-picked);
+  }
+
+  .staff-card.is-excl {
+    background: var(--c-muted-bg);
+    border-color: var(--c-line);
+  }
+
+  .staff-card.is-assigned {
+    background: var(--c-done);
+    border: 2px solid var(--c-teal);
+  }
+
+  .sc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .sc-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c-ink);
+  }
+
+  .staff-card.is-excl .sc-name {
+    color: var(--c-ink3);
+  }
+
+  .sc-info {
+    font-size: 18px;
+    color: var(--c-ink2);
+  }
+
+  .staff-card.is-excl .sc-info {
+    color: var(--c-ink3);
+  }
+
+  .sc-btn {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 18px;
+  }
+
+  .s4-foot {
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 18px;
+  }
+</style>
+</head>
+<body>
+<main id="app" class="slide ans-slide">
+  <header class="ans-top">
+    <div class="ans-top-left">
+      <span id="ctx-tag" class="topic-tag">고민 02 · 대타</span>
+      <span id="ctx-order" class="ctx-meta">열두 개 고민 중 02</span>
+      <span id="ctx-ind" class="ctx-ind">카페·베이커리 · 밀결 베이커리 카페</span>
+    </div>
+    <div class="ans-top-right">
+      <button type="button" id="btn-wall" class="btn-ghost">← 2장 고민 벽</button>
+      <button type="button" id="btn-next-pick" class="btn-outline-accent">다음 고민 (5장) →</button>
+    </div>
+  </header>
+
+  <div class="ans-body">
+    <aside class="ans-left">
+      <section class="pain-card">
+        <span class="lbl">사장님이 말씀하신 고민</span>
+        <h2 id="pain-quote">“대타 구하려고 단톡방에 열 번 묻는다”</h2>
+      </section>
+      <section class="ans-card">
+        <h1 id="ans-title">그 시간에 되는 직원 3명에게만 알림이 갑니다</h1>
+        <ul id="proof-list" class="proof-list"></ul>
+        <div class="metric-strip">
+          <span>변화 예시</span>
+          <span id="metric-val" class="tnum">단톡방 10회 → 0회</span>
+        </div>
+      </section>
+      <button type="button" id="btn-mark-done" class="done-cta btn-accent">이 답 확인 완료 ✓ (벽에 기록)</button>
+    </aside>
+
+    <section class="ans-stage">
+      <div class="stage-head">
+        <h2 id="s4-title" class="stage-title">결원 대타 자동 매칭</h2>
+        <div class="stage-actions">
+          <button type="button" id="act-filter" class="btn-accent">되는 3명 추리기</button>
+          <button type="button" id="act-send" class="btn-ghost" disabled>3명에게 알림</button>
+          <button type="button" id="act-reset" class="btn-ghost">처음으로</button>
+        </div>
+      </div>
+
+      <div class="alert-banner">
+        <span id="s4-banner">금요일 마감 (17:00~22:00) 결원 발생 — 이준호</span>
+        <span id="s4-pill" class="pill pill-accent tnum">전체 6명 검토</span>
+      </div>
+
+      <div id="staff-grid" class="staff-grid"></div>
+
+      <div class="s4-foot">
+        <span id="s4-foot-msg">‘되는 3명 추리기’를 눌러 근무 중·휴무 인원을 먼저 걸러 보세요.</span>
+        <span id="s4-chat" class="pill tnum">단톡방 0건</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var STAFF = [
+  { name: "최하은", avail: true, info: "이번 주 18시간 · 가능" },
+  { name: "정민우", avail: true, info: "이번 주 20시간 · 가능" },
+  { name: "송채린", avail: true, info: "이번 주 14시간 · 가능" },
+  { name: "김도윤", avail: false, info: "이미 해당 시간 근무 중" },
+  { name: "박서연", avail: false, info: "금요일 휴무 등록됨" },
+  { name: "강현석", avail: false, info: "타 지점 배정됨" }
+];
+
+var S = { filtered: false, sent: false, assigned: "" };
+var ansFrame = D21.mountAnswerChrome("t02", function () { render(); });
+
+function loadDemo() {
+  try {
+    var k = PH.kept("demo", null);
+    if (k && typeof k === "object") {
+      S.filtered = !!k.filtered;
+      S.sent = !!k.sent;
+      S.assigned = k.assigned || "";
+    }
+  } catch (e) {}
+}
+
+function saveDemo() {
+  try { PH.keep("demo", { filtered: S.filtered, sent: S.sent, assigned: S.assigned }); } catch (e) {}
+}
+
+function render() {
+  var ctx = ansFrame.sync();
+  var s2 = ctx.ind.shifts[1];
+  document.getElementById("s4-banner").textContent = "금요일 " + s2 + " (17:00~22:00) 결원 발생 — 이준호";
+
+  var fBtn = document.getElementById("act-filter");
+  var sBtn = document.getElementById("act-send");
+  fBtn.disabled = S.filtered;
+  sBtn.disabled = !S.filtered || S.sent;
+  sBtn.className = (!sBtn.disabled) ? "btn-accent" : "btn-ghost";
+
+  var pill = document.getElementById("s4-pill");
+  if (S.assigned) {
+    pill.className = "pill pill-teal";
+    pill.textContent = S.assigned + " 배정 확정 ✓";
+  } else if (S.sent) {
+    pill.className = "pill pill-accent";
+    pill.textContent = "3명 알림 발송됨";
+  } else if (S.filtered) {
+    pill.className = "pill pill-accent tnum";
+    pill.textContent = "대상 3 / 6명";
+  } else {
+    pill.className = "pill tnum";
+    pill.textContent = "전체 6명 검토";
+  }
+
+  var html = "";
+  for (var i = 0; i < STAFF.length; i++) {
+    var p = STAFF[i];
+    var cls = "staff-card";
+    var badge = '<span class="pill">대기</span>';
+    var foot = '<span class="sc-info">선별 전</span>';
+
+    if (S.filtered) {
+      if (!p.avail) {
+        cls += " is-excl";
+        badge = '<span class="pill">제외</span>';
+        foot = '<span class="sc-info">알림 미발송</span>';
+      } else if (S.assigned === p.name) {
+        cls += " is-assigned";
+        badge = '<span class="pill pill-teal">확정 ✓</span>';
+        foot = '<span class="pill pill-teal">근무표 자동 반영</span>';
+      } else if (S.assigned) {
+        cls += " is-excl";
+        badge = '<span class="pill">마감</span>';
+        foot = '<span class="sc-info">자동 마감 안내 발송</span>';
+      } else if (S.sent) {
+        cls += " is-avail";
+        badge = '<span class="pill pill-accent">알림 도착</span>';
+        foot = '<button type="button" class="btn-accent sc-btn" data-accept="' + p.name + '">수락 시뮬레이션</button>';
+      } else {
+        cls += " is-avail";
+        badge = '<span class="pill pill-teal">가능</span>';
+        foot = '<span class="sc-info">발송 대상 포함</span>';
+      }
+    }
+
+    html += '<div class="' + cls + '">'
+      + '<div class="sc-top"><span class="sc-name">' + p.name + "</span>" + badge + "</div>"
+      + '<div class="sc-info">' + p.info.replace("지점", ctx.ind.unitPlace) + "</div>"
+      + "<div>" + foot + "</div>"
+      + "</div>";
+  }
+  document.getElementById("staff-grid").innerHTML = html;
+
+  var fMsg = document.getElementById("s4-foot-msg");
+  var chat = document.getElementById("s4-chat");
+  if (S.assigned) {
+    fMsg.textContent = S.assigned + "님 대타 확정 · 나머지 2명에게 마감 안내가 갔습니다.";
+    chat.className = "pill pill-teal tnum";
+    chat.textContent = "단톡방 0건 ✓";
+  } else if (S.sent) {
+    fMsg.textContent = "가능한 3명에게만 알림이 갔습니다. 한 명의 ‘수락 시뮬레이션’을 눌러 보세요.";
+    chat.className = "pill pill-accent tnum";
+    chat.textContent = "대상 3명만 발송";
+  } else if (S.filtered) {
+    fMsg.textContent = "근무 중·휴무 등 3명을 제외했습니다. 이제 ‘3명에게 알림’을 눌러 보세요.";
+    chat.className = "pill tnum";
+    chat.textContent = "단톡방 0건";
+  } else {
+    fMsg.textContent = "‘되는 3명 추리기’를 눌러 근무 중·휴무 인원을 먼저 걸러 보세요.";
+    chat.className = "pill tnum";
+    chat.textContent = "단톡방 0건";
+  }
+}
+
+document.getElementById("act-filter").addEventListener("click", function () {
+  S.filtered = true;
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-send").addEventListener("click", function () {
+  if (!S.filtered) { return; }
+  S.sent = true;
+  saveDemo();
+  render();
+});
+
+document.getElementById("act-reset").addEventListener("click", function () {
+  S.filtered = false; S.sent = false; S.assigned = "";
+  try { PH.keep("demo", null); } catch (e) {}
+  render();
+});
+
+document.getElementById("staff-grid").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-accept]");
+  if (!btn || !S.sent) { return; }
+  S.assigned = btn.getAttribute("data-accept");
+  saveDemo();
+  render();
+});
+
+PH.onShow(function () { render(); });
+
+D21.probe = function () {
+  var availCnt = STAFF.filter(function (p) { return p.avail; }).length;
+  return "avail=" + availCnt + ";sent=" + (S.sent ? 1 : 0) + ";assigned=" + S.assigned + " err=" + (window.__ihErr ? window.__ihErr.length : 0);
+};
+
+D21.zero = function () {
+  try { PH.keep("demo", null); PH.keep("done", null); } catch (e) {}
+  S.filtered = false; S.sent = false; S.assigned = "";
+  ansFrame.setDone(false);
+  render();
+};
+
+loadDemo();
+render();
+</script>
+</body>
+</html>

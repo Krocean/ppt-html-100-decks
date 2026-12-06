@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>시연: 계단 없는 길 찾기</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-grid { position: relative; width: 1280px; height: 636px; }
+  .s4-map-box {
+    position: absolute; left: 24px; top: 12px; width: 772px; height: 540px;
+    background: var(--bg-board); border: 2px solid var(--bg-fascia); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .s4-hist-bar {
+    position: absolute; left: 24px; top: 560px; width: 772px; height: 64px;
+    background: var(--bg-band); border: 2px solid var(--line-dark); border-radius: 4px;
+    padding: 0 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .hist-count { flex: 0 0 auto; font-size: 18px; font-weight: 700; color: var(--ink-1); white-space: nowrap; }
+  .hist-list { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; overflow: hidden; }
+  .hist-empty { font-size: 18px; color: var(--ink-2); white-space: nowrap; }
+  .hist-chip {
+    flex: 0 0 auto; height: 40px; padding: 0 9px; background: var(--bg-board);
+    border: 2px solid var(--route-free); color: var(--route-free-ink); font-size: 18px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .hist-chip.is-no { border-color: var(--route-short); color: var(--bad-ink); }
+  .bar-btn {
+    flex: 0 0 auto; height: 42px; padding: 0 12px; background: var(--bg-board);
+    border: 2px solid var(--ink-1); color: var(--ink-1); font-size: 18px; font-weight: 700; white-space: nowrap;
+  }
+  .bar-btn.is-armed { background: var(--bad-bg); border-color: var(--route-short); color: var(--bad-ink); }
+  .bar-btn.is-off { background: var(--line); border-color: var(--line-dark); color: var(--ink-off); cursor: default; }
+
+  .s4-panel {
+    position: absolute; left: 812px; top: 12px; width: 444px; height: 612px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .slot-row { display: flex; gap: 8px; height: 56px; }
+  .slot-btn {
+    flex: 1 1 0; background: var(--bg-board); border: 2px solid var(--line-dark);
+    color: var(--ink-1); padding: 4px 10px; text-align: left;
+    display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .slot-btn.is-active { border: 3px solid var(--route-free); background: var(--route-free-bg); color: var(--route-free-ink); }
+  .slot-tag {
+    display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 18px; font-weight: 800;
+    background: var(--bg-fascia); color: #FFFFFF; margin-right: 6px;
+  }
+  .slot-btn.is-start .slot-tag { background: var(--route-free); color: #FFFFFF; }
+  .slot-btn.is-end .slot-tag { background: var(--sig-yellow); color: var(--ink-1); }
+  .swap-btn {
+    flex: 0 0 48px; background: var(--bg-fascia); border: 2px solid var(--bg-fascia);
+    color: #FFFFFF; font-size: 20px; font-weight: 800;
+  }
+  .preset-row { display: flex; gap: 6px; height: 46px; }
+  .preset-btn {
+    flex: 1 1 0; background: var(--bg-board); border: 2px solid var(--line-dark);
+    color: var(--ink-1); font-size: 18px; font-weight: 700; padding: 0 4px; white-space: nowrap;
+  }
+  .preset-btn.is-on { background: var(--bg-fascia); border-color: var(--bg-fascia); color: var(--sig-yellow); }
+
+  .elev-box { height: 132px; display: flex; flex-direction: column; gap: 6px; }
+  .panel-h { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink-1); }
+  .elev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1 1 auto; }
+  .elev-btn {
+    height: 46px; padding: 0 10px; background: var(--elev-bg); border: 2px solid var(--elev-line);
+    color: var(--elev-ink); font-size: 18px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; white-space: nowrap;
+  }
+  .elev-btn.is-off {
+    background: var(--bad-bg); border-color: var(--route-short); color: var(--bad-ink);
+  }
+  .elev-btn.is-off .el-nm { text-decoration: line-through; }
+
+  .res-wrap { height: 288px; display: flex; flex-direction: column; gap: 8px; }
+  .alert-strip {
+    height: 44px; padding: 0 12px; border-radius: 4px; display: flex; align-items: center;
+    font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden;
+    background: var(--route-free-bg); color: var(--route-free-ink); border-left: 6px solid var(--route-free);
+  }
+  .alert-strip.is-warn { background: var(--warn-bg); color: var(--warn-ink); border-left-color: var(--warn-line); }
+  .alert-strip.is-bad { background: var(--bad-bg); color: var(--bad-ink); border-left-color: var(--route-short); }
+
+  .cmp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: 156px; }
+  .cmp-card {
+    background: var(--bg-board); border: 2px solid var(--line-dark); border-radius: 4px;
+    border-top: 6px solid var(--route-free); padding: 10px 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cmp-card.is-short { border-top-color: var(--route-short); }
+  .cmp-card.is-nopath { border-top-color: var(--route-short); background: var(--bad-bg); border-color: var(--route-short); }
+  .cmp-k { font-size: 18px; font-weight: 700; color: var(--ink-2); }
+  .cmp-v { font-size: 28px; font-weight: 800; color: var(--ink-1); line-height: 1.1; }
+  .cmp-t { font-size: 20px; font-weight: 700; color: var(--route-free-ink); }
+  .cmp-card.is-short .cmp-t, .cmp-card.is-nopath .cmp-t { color: var(--bad-ink); }
+  .cmp-sub { font-size: 18px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+
+  .steps-box {
+    height: 72px; padding: 8px 12px; background: var(--bg-board); border: 2px solid var(--line);
+    border-radius: 4px; font-size: 18px; font-weight: 500; color: var(--ink-1); line-height: 1.45;
+    display: flex; align-items: center;
+  }
+  .save-btn {
+    height: 50px; background: var(--route-free); border: 2px solid var(--route-free);
+    color: #FFFFFF; font-size: 19px; font-weight: 700;
+  }
+  .save-btn.is-off { background: var(--line); border-color: var(--line-dark); color: var(--ink-off); cursor: default; }
+</style>
+</head>
+<body>
+<header class="sign-bar">
+  <div class="sign-num">04</div>
+  <div class="sign-route">계단 없는 길</div>
+  <h1 class="sign-title">두 건물을 고르면 계단 없는 길이 지금 그려진다</h1>
+</header>
+
+<main class="stage s4-grid">
+  <section class="s4-map-box" aria-label="캠퍼스 무장애 노선도">
+    <svg id="campus-map" class="deck-map" viewBox="0 0 760 520" width="760" height="520"></svg>
+  </section>
+
+  <section class="s4-hist-bar" aria-label="심사 시연 기록">
+    <span class="hist-count num" id="hist-count">기록 0건</span>
+    <div class="hist-list" id="hist-list"></div>
+    <button type="button" class="bar-btn" id="reset">처음으로</button>
+    <button type="button" class="bar-btn" id="clear-hist">기록 비우기</button>
+  </section>
+
+  <aside class="s4-panel" aria-label="경로 제어 및 비교 결과">
+    <div>
+      <div class="slot-row">
+        <button type="button" class="slot-btn is-start is-active" id="slot-start"><span class="slot-tag">출</span><span id="lbl-start">정문</span></button>
+        <button type="button" class="swap-btn" id="swap" aria-label="출발 도착 바꾸기">↔</button>
+        <button type="button" class="slot-btn is-end" id="slot-end"><span class="slot-tag">도</span><span id="lbl-end">공학관</span></button>
+      </div>
+      <div class="preset-row" style="margin-top:8px;">
+        <button type="button" class="preset-btn" id="pre-1">정문→공학관</button>
+        <button type="button" class="preset-btn" id="pre-2">정문→산학관</button>
+        <button type="button" class="preset-btn" id="pre-3">체육관→기숙사</button>
+      </div>
+    </div>
+
+    <div class="elev-box">
+      <h2 class="panel-h">승강기 운행 제어 (눌러서 고장 가정)</h2>
+      <div class="elev-grid" id="elev-grid">
+        <button type="button" class="elev-btn" id="elev-E1" data-elev="E1"><span class="el-nm">E1 학생회관</span><span class="el-st">운행</span></button>
+        <button type="button" class="elev-btn" id="elev-E2" data-elev="E2"><span class="el-nm">E2 중앙관통</span><span class="el-st">운행</span></button>
+        <button type="button" class="elev-btn" id="elev-E3" data-elev="E3"><span class="el-nm">E3 공학동</span><span class="el-st">운행</span></button>
+        <button type="button" class="elev-btn" id="elev-E4" data-elev="E4"><span class="el-nm">E4 산학연결</span><span class="el-st">운행</span></button>
+      </div>
+    </div>
+
+    <div class="res-wrap">
+      <div class="alert-strip" id="route-alert">전 승강기 정상 · 쾌적 경로 안내</div>
+      <div class="cmp-row">
+        <div class="cmp-card" id="res-free">
+          <div class="cmp-k">계단 없는 길</div>
+          <div class="cmp-v num" id="free-dist">530 m</div>
+          <div class="cmp-t num" id="free-time">10분 20초</div>
+          <div class="cmp-sub num" id="free-sub">계단 0 · E2·E3</div>
+        </div>
+        <div class="cmp-card is-short" id="res-short">
+          <div class="cmp-k">가장 짧은 길</div>
+          <div class="cmp-v num" id="short-dist">450 m</div>
+          <div class="cmp-t num" id="short-time">6분 49초</div>
+          <div class="cmp-sub num" id="short-sub">계단 41개 · 진입 불가</div>
+        </div>
+      </div>
+      <div class="steps-box" id="route-steps">정문 → 중앙도서관 → 학생복지관 → 정보전산관 → 공학관</div>
+    </div>
+
+    <button type="button" class="save-btn" id="save-route">이 경로를 시연 기록에 저장</button>
+  </aside>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+function safeHistory() {
+  var h = PH.kept("history", []);
+  if (!Array.isArray(h)) { return []; }
+  return h.filter(function (x) {
+    return x && D45.bMap[x.from] && D45.bMap[x.to] && Array.isArray(x.off);
+  }).slice(0, 8);
+}
+
+var S = {
+  start: "B01",
+  end: "B11",
+  pickSlot: "start",
+  offElevs: [],
+  history: safeHistory(),
+  armed: ""
+};
+
+var svg = document.getElementById("campus-map");
+var elNodes = {}, elElevs = {}, pShort, pFreeCase, pFree;
+
+(function buildMap() {
+  D45.buildContours(svg, true);
+  var gBase = D45.svgEl("g", { id: "g-base" }, svg);
+  D45.DATA.edges.forEach(function (e) {
+    var a = D45.bMap[e.a], b = D45.bMap[e.b];
+    D45.svgEl("line", {
+      x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+      stroke: e.stairs > 0 ? "#E2A8A1" : "#CBD5E1",
+      "stroke-width": e.elev ? 5 : 3.5,
+      "stroke-linecap": "round",
+      "stroke-dasharray": e.stairs > 0 ? "5 5" : "none"
+    }, gBase);
+    if (e.stairs > 0) { D45.edgeStairTicks(e, gBase); }
+  });
+
+  var gRoutes = D45.svgEl("g", { id: "g-routes" }, svg);
+  pFreeCase = D45.svgEl("path", { id: "path-free-casing", fill: "none", stroke: "#FFFFFF", "stroke-width": 13, "stroke-linecap": "round", "stroke-linejoin": "round" }, gRoutes);
+  pFree = D45.svgEl("path", { id: "path-free", pathLength: "1", fill: "none", stroke: "#005EB8", "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, gRoutes);
+  pShort = D45.svgEl("path", { id: "path-short", fill: "none", stroke: "#D63626", "stroke-width": 5, "stroke-dasharray": "10 6", "stroke-linecap": "round", "stroke-linejoin": "round" }, gRoutes);
+
+  var gElev = D45.svgEl("g", { id: "g-elev" }, svg);
+  D45.DATA.edges.forEach(function (e) {
+    if (!e.elev) { return; }
+    var mid = D45.elevMid(e);
+    var g = D45.svgEl("g", { class: "map-elev", "data-elev": e.elev }, gElev);
+    var r = D45.svgEl("rect", { x: (mid.x - 24).toFixed(1), y: (mid.y - 14).toFixed(1), width: 48, height: 28, rx: 4, fill: "#0F766E", stroke: "#FFFFFF", "stroke-width": 2 }, g);
+    var t = D45.svgEl("text", { x: mid.x.toFixed(1), y: (mid.y + 6).toFixed(1), "text-anchor": "middle", fill: "#FFFFFF", "font-size": 18, "font-weight": 800 }, g);
+    t.textContent = e.elev;
+    var x1 = D45.svgEl("line", { x1: (mid.x - 20).toFixed(1), y1: (mid.y - 10).toFixed(1), x2: (mid.x + 20).toFixed(1), y2: (mid.y + 10).toFixed(1), stroke: "#FFFFFF", "stroke-width": 2.5, display: "none" }, g);
+    elElevs[e.elev] = { g: g, r: r, t: t, x: x1 };
+  });
+
+  var gNodes = D45.svgEl("g", { id: "g-nodes" }, svg);
+  D45.DATA.buildings.forEach(function (b) {
+    var g = D45.svgEl("g", { class: "map-node", "data-b": b.id }, gNodes);
+    D45.svgEl("circle", { cx: b.x, cy: b.y, r: 22, fill: "transparent" }, g);
+    var c = D45.svgEl("circle", { cx: b.x, cy: b.y, r: 12, fill: "#FFFFFF", stroke: "#0F1B2D", "stroke-width": 3 }, g);
+    var tag = D45.svgEl("text", { x: b.x, y: b.y + 6, "text-anchor": "middle", fill: "#FFFFFF", "font-size": 18, "font-weight": 800, display: "none" }, g);
+    var lbl = D45.svgEl("text", { x: b.x + b.dx, y: b.y + b.dy, "text-anchor": "middle", class: "map-lbl" }, g);
+    lbl.textContent = b.name;
+    elNodes[b.id] = { g: g, c: c, tag: tag, lbl: lbl };
+  });
+
+  var gLeg = D45.svgEl("g", { id: "g-legend" }, svg);
+  D45.svgEl("line", { x1: 14, y1: 502, x2: 46, y2: 502, stroke: "#005EB8", "stroke-width": 7, "stroke-linecap": "round" }, gLeg);
+  var t1 = D45.svgEl("text", { x: 54, y: 508, fill: "#004C97", "font-size": 18, "font-weight": 700 }, gLeg);
+  t1.textContent = "계단 없는 길";
+  D45.svgEl("line", { x1: 168, y1: 502, x2: 200, y2: 502, stroke: "#D63626", "stroke-width": 5, "stroke-dasharray": "8 5", "stroke-linecap": "round" }, gLeg);
+  var t2 = D45.svgEl("text", { x: 208, y: 508, fill: "#B91C1C", "font-size": 18, "font-weight": 700 }, gLeg);
+  t2.textContent = "가장 짧은 길";
+})();
+
+function disarm() {
+  if (S.armed) { S.armed = ""; renderHistory(); }
+}
+
+function renderHistory() {
+  var hc = document.getElementById("hist-count");
+  var hl = document.getElementById("hist-list");
+  var cb = document.getElementById("clear-hist");
+  hc.textContent = "기록 " + S.history.length + "건";
+  hl.innerHTML = "";
+  if (S.history.length === 0) {
+    var sp = document.createElement("span");
+    sp.className = "hist-empty";
+    sp.textContent = "시연한 경로를 저장하면 여기에 남습니다";
+    hl.appendChild(sp);
+  } else {
+    S.history.slice(0, 3).forEach(function (item, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hist-chip" + (item.ok ? "" : " is-no");
+      btn.setAttribute("data-hidx", String(idx));
+      var offTxt = item.off.length ? "(" + item.off.join(",") + "×)" : "";
+      var fn = D45.bMap[item.from].short.slice(0, 2);
+      var tn = D45.bMap[item.to].short.slice(0, 2);
+      btn.textContent = fn + "→" + tn + offTxt;
+      hl.appendChild(btn);
+    });
+  }
+  cb.className = "bar-btn" + (S.history.length === 0 ? " is-off" : (S.armed === "clear" ? " is-armed" : ""));
+  cb.disabled = S.history.length === 0;
+  cb.textContent = S.armed === "clear" ? "한 번 더 누름" : "기록 비우기";
+}
+
+function render(animate) {
+  var res = D45.route(S.start, S.end, { maxSlope: 7.1, offElevs: S.offElevs });
+  document.getElementById("lbl-start").textContent = D45.bMap[S.start].name;
+  document.getElementById("lbl-end").textContent = D45.bMap[S.end].name;
+  document.getElementById("slot-start").className = "slot-btn is-start" + (S.pickSlot === "start" ? " is-active" : "");
+  document.getElementById("slot-end").className = "slot-btn is-end" + (S.pickSlot === "end" ? " is-active" : "");
+
+  document.getElementById("pre-1").className = "preset-btn" + (S.start === "B01" && S.end === "B11" ? " is-on" : "");
+  document.getElementById("pre-2").className = "preset-btn" + (S.start === "B01" && S.end === "B14" ? " is-on" : "");
+  document.getElementById("pre-3").className = "preset-btn" + (S.start === "B05" && S.end === "B13" ? " is-on" : "");
+
+  D45.DATA.elevators.forEach(function (ev) {
+    var isOff = S.offElevs.indexOf(ev.id) >= 0;
+    var btn = document.getElementById("elev-" + ev.id);
+    btn.className = "elev-btn" + (isOff ? " is-off" : "");
+    btn.querySelector(".el-st").textContent = isOff ? "중단" : "운행";
+    var mv = elElevs[ev.id];
+    mv.r.setAttribute("fill", isOff ? "#D63626" : "#0F766E");
+    mv.t.setAttribute("text-decoration", isOff ? "line-through" : "none");
+    mv.x.setAttribute("display", isOff ? "inline" : "none");
+  });
+
+  D45.DATA.buildings.forEach(function (b) {
+    var nd = elNodes[b.id];
+    var isS = b.id === S.start, isE = b.id === S.end;
+    if (isS) {
+      nd.c.setAttribute("r", "15"); nd.c.setAttribute("fill", "#005EB8"); nd.c.setAttribute("stroke", "#0F1B2D");
+      nd.tag.setAttribute("fill", "#FFFFFF"); nd.tag.setAttribute("display", "inline"); nd.tag.textContent = "출";
+    } else if (isE) {
+      nd.c.setAttribute("r", "15"); nd.c.setAttribute("fill", "#FFC72C"); nd.c.setAttribute("stroke", "#0F1B2D");
+      nd.tag.setAttribute("fill", "#0F1B2D"); nd.tag.setAttribute("display", "inline"); nd.tag.textContent = "도";
+    } else {
+      nd.c.setAttribute("r", "11"); nd.c.setAttribute("fill", "#FFFFFF"); nd.c.setAttribute("stroke", "#0F1B2D");
+      nd.tag.setAttribute("display", "none");
+    }
+  });
+
+  pFree.classList.remove("route-draw");
+  pShort.classList.remove("short-appear");
+
+  var alertEl = document.getElementById("route-alert");
+  var rf = document.getElementById("res-free");
+  var fd = document.getElementById("free-dist"), ft = document.getElementById("free-time"), fs = document.getElementById("free-sub");
+  var sd = document.getElementById("short-dist"), st = document.getElementById("short-time"), ss = document.getElementById("short-sub");
+  var stepsEl = document.getElementById("route-steps");
+  var saveBtn = document.getElementById("save-route");
+
+  if (res.same) {
+    pShort.setAttribute("d", ""); pFreeCase.setAttribute("d", ""); pFree.setAttribute("d", "");
+    alertEl.className = "alert-strip is-warn";
+    alertEl.textContent = "출발·도착이 같습니다. 다른 건물을 고르세요";
+    rf.className = "cmp-card";
+    fd.textContent = "0 m"; ft.textContent = "0분 00초"; fs.textContent = "같은 건물";
+    sd.textContent = "0 m"; st.textContent = "0분 00초"; ss.textContent = "계단 0개";
+    stepsEl.textContent = "지도에서 출발 건물과 도착 건물을 서로 다르게 눌러 주세요.";
+    saveBtn.className = "save-btn is-off"; saveBtn.disabled = true;
+  } else {
+    var sdStr = res.shortest ? D45.pathD(res.shortest.nodes, 5) : "";
+    pShort.setAttribute("d", sdStr);
+    sd.textContent = res.shortest.dist + " m";
+    st.textContent = D45.fmtTime(res.shortest.time);
+    saveBtn.className = "save-btn"; saveBtn.disabled = false;
+
+    if (res.accessible) {
+      var fdStr = D45.pathD(res.accessible.nodes, 0);
+      pFreeCase.setAttribute("d", fdStr);
+      pFree.setAttribute("d", fdStr);
+      rf.className = "cmp-card";
+      fd.textContent = res.accessible.dist + " m";
+      ft.textContent = D45.fmtTime(res.accessible.time);
+      var evStr = res.accessible.elevs.length ? res.accessible.elevs.join("·") : "승강기 없음";
+      fs.textContent = "계단 0 · " + evStr;
+      ss.textContent = res.shortest.stairs > 0 ? ("계단 " + res.shortest.stairs + "개 · 진입 불가") : "계단 0개 · 최단 기준";
+      stepsEl.textContent = res.accessible.nodes.map(function (id) { return D45.bMap[id].name; }).join(" → ");
+
+      var baseRes = S.offElevs.length ? D45.route(S.start, S.end, { maxSlope: 7.1, offElevs: [] }) : null;
+      if (S.offElevs.length && baseRes && baseRes.accessible && baseRes.accessible.nodes.join() !== res.accessible.nodes.join()) {
+        var extraD = res.accessible.dist - baseRes.accessible.dist;
+        var hcTxt = res.accessible.hardCount > 0 ? ("힘듦 " + res.accessible.hardCount + "구간") : "전 구간 쉬움";
+        alertEl.className = "alert-strip is-warn";
+        alertEl.textContent = S.offElevs.join(",") + " 중단 우회 (+" + extraD + " m · " + hcTxt + ")";
+      } else if (res.accessible.hardCount > 0) {
+        alertEl.className = "alert-strip is-warn";
+        alertEl.textContent = "통행 가능 · 힘듦 경사로 " + res.accessible.hardCount + "구간 포함";
+      } else {
+        alertEl.className = "alert-strip";
+        alertEl.textContent = "전 구간 쉬움 · 계단 없는 쾌적 경로";
+      }
+      if (animate && !PH.still()) {
+        void pFree.getBoundingClientRect();
+        pFree.classList.add("route-draw");
+        pShort.classList.add("short-appear");
+      }
+    } else {
+      pFreeCase.setAttribute("d", ""); pFree.setAttribute("d", "");
+      rf.className = "cmp-card is-nopath";
+      fd.textContent = "길 없음";
+      ft.textContent = "진입 불가";
+      fs.textContent = "우회 경사로 없음";
+      ss.textContent = "계단 " + res.shortest.stairs + "개";
+      alertEl.className = "alert-strip is-bad";
+      alertEl.textContent = "길 없음: " + (S.offElevs.length ? S.offElevs.join(",") + " 중단 · 우회 경사로 없음" : "무장애 통로 없음");
+      var near = res.nearestReachable.map(function (b) { return b.name + "(" + b.id + ")"; }).join(" · ");
+      stepsEl.textContent = "인접 도달 가능 건물: " + (near || "없음");
+    }
+  }
+  renderHistory();
+}
+
+function toggleElev(id) {
+  disarm();
+  var idx = S.offElevs.indexOf(id);
+  if (idx >= 0) { S.offElevs.splice(idx, 1); }
+  else { S.offElevs.push(id); S.offElevs.sort(); }
+  render(true);
+}
+
+svg.addEventListener("click", function (e) {
+  var nd = e.target.closest ? e.target.closest(".map-node") : null;
+  if (nd) {
+    disarm();
+    var bid = nd.getAttribute("data-b");
+    if (S.pickSlot === "start") { S.start = bid; S.pickSlot = "end"; }
+    else { S.end = bid; S.pickSlot = "start"; }
+    render(true);
+    return;
+  }
+  var ev = e.target.closest ? e.target.closest(".map-elev") : null;
+  if (ev) { toggleElev(ev.getAttribute("data-elev")); }
+});
+
+document.getElementById("slot-start").addEventListener("click", function () { disarm(); S.pickSlot = "start"; render(false); });
+document.getElementById("slot-end").addEventListener("click", function () { disarm(); S.pickSlot = "end"; render(false); });
+document.getElementById("swap").addEventListener("click", function () { disarm(); var t = S.start; S.start = S.end; S.end = t; render(true); });
+document.getElementById("pre-1").addEventListener("click", function () { disarm(); S.start = "B01"; S.end = "B11"; render(true); });
+document.getElementById("pre-2").addEventListener("click", function () { disarm(); S.start = "B01"; S.end = "B14"; render(true); });
+document.getElementById("pre-3").addEventListener("click", function () { disarm(); S.start = "B05"; S.end = "B13"; render(true); });
+document.getElementById("elev-grid").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("button[data-elev]") : null;
+  if (b) { toggleElev(b.getAttribute("data-elev")); }
+});
+document.getElementById("save-route").addEventListener("click", function () {
+  disarm();
+  if (S.start === S.end) { return; }
+  var res = D45.route(S.start, S.end, { maxSlope: 7.1, offElevs: S.offElevs });
+  var key = S.start + "-" + S.end + "-" + S.offElevs.join(",");
+  S.history = S.history.filter(function (x) { return (x.from + "-" + x.to + "-" + x.off.join(",")) !== key; });
+  S.history.unshift({ from: S.start, to: S.end, off: S.offElevs.slice(), ok: !!res.accessible, dist: res.accessible ? res.accessible.dist : 0 });
+  S.history = S.history.slice(0, 8);
+  PH.keep("history", S.history);
+  renderHistory();
+});
+document.getElementById("hist-list").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("button[data-hidx]") : null;
+  if (!b) { return; }
+  disarm();
+  var item = S.history[Number(b.getAttribute("data-hidx"))];
+  if (!item) { return; }
+  S.start = item.from; S.end = item.to; S.offElevs = item.off.slice();
+  render(true);
+});
+document.getElementById("reset").addEventListener("click", function () {
+  disarm();
+  S.start = "B01"; S.end = "B11"; S.pickSlot = "start"; S.offElevs = [];
+  render(true);
+});
+document.getElementById("clear-hist").addEventListener("click", function () {
+  if (S.history.length === 0) { return; }
+  if (S.armed !== "clear") {
+    S.armed = "clear";
+    renderHistory();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  } else {
+    S.armed = "";
+    S.history = [];
+    PH.keep("history", null);
+    renderHistory();
+  }
+});
+
+PH.onShow(function () {
+  S.start = "B01"; S.end = "B11"; S.pickSlot = "start"; S.offElevs = []; S.armed = "";
+  S.history = safeHistory();
+  render(!PH.still());
+});
+PH.onHide(function () { S.armed = ""; });
+
+D45.zero = function () {
+  S.start = "B01"; S.end = "B11"; S.pickSlot = "start"; S.offElevs = []; S.history = []; S.armed = "";
+  PH.keep("history", null);
+  render(false);
+};
+D45.probe = function () {
+  var res = D45.route(S.start, S.end, { maxSlope: 7.1, offElevs: S.offElevs });
+  var sh = res.same ? "0:0" : (res.shortest.dist + ":" + res.shortest.stairs);
+  var fr = res.same ? "same:0:same" : (res.accessible ? (res.accessible.dist + ":" + res.accessible.time + ":ok") : "none:0:nopath");
+  return "from=" + S.start + ";to=" + S.end + ";off=" + S.offElevs.join(",") + ";short=" + sh + ";free=" + fr + ";hist=" + S.history.length;
+};
+
+render(false);
+</script>
+</body>
+</html>

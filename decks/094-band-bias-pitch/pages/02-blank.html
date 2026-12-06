@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>30초 소개: 밴드 오후 네 시</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .timer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    margin-top: 12px;
+    padding: 0 20px;
+  }
+  .timer-note {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink2);
+  }
+  .timer-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .timer-val {
+    min-width: 112px;
+    text-align: center;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--z-paper2);
+    border: 2px solid var(--z-ink);
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--z-ink);
+  }
+  .timer-val.is-low,
+  .timer-val.is-end {
+    background: var(--z-accent-soft);
+    border-color: var(--z-accent);
+    color: var(--z-accent-ink);
+  }
+  .timer-right .btn { height: 44px; padding: 0 14px; }
+
+  .intro-grid {
+    display: flex;
+    gap: 24px;
+    height: 314px;
+    margin-top: 16px;
+  }
+  .intro-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 384px;
+    height: 314px;
+    padding: 20px;
+    background: var(--z-card);
+    border: 2px solid var(--z-ink);
+    border-radius: 8px;
+    box-shadow: 4px 4px 0 var(--z-ink);
+    overflow: hidden;
+    transition: transform 160ms ease-out;
+  }
+  .intro-card:hover { transform: translateY(-2px); }
+  .intro-card.is-on {
+    border: 3px solid var(--z-blue);
+    box-shadow: 4px 4px 0 var(--z-blue);
+    background: #FFFFFF;
+  }
+  .ic-tag {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: 4px;
+    background: var(--z-paper2);
+    color: var(--z-ink);
+    font-size: 18px;
+    font-weight: 900;
+  }
+  .intro-card.is-on .ic-tag {
+    background: var(--z-blue);
+    color: #FFFFFF;
+  }
+  .ic-head {
+    margin: 12px 0 0;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.32;
+    color: var(--z-ink);
+  }
+  .ic-body {
+    margin: 10px 0 0;
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--z-ink2);
+  }
+  .ic-stamp {
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: var(--z-paper);
+    border: 1.5px dashed var(--z-muted);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--z-ink);
+  }
+  .intro-card.is-on .ic-stamp {
+    background: var(--z-blue-soft);
+    border: 1.5px solid var(--z-blue);
+    color: var(--z-blue-ink);
+  }
+
+  .detail-bar {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    height: 152px;
+    margin-top: 18px;
+    padding: 18px 22px;
+    overflow: hidden;
+  }
+  .clock-wrap {
+    width: 92px;
+    height: 92px;
+    flex-shrink: 0;
+  }
+  .detail-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .detail-tag {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--z-blue-ink);
+  }
+  .detail-line {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--z-ink);
+    line-height: 1.4;
+  }
+  #to-pick {
+    height: 54px;
+    padding: 0 20px;
+    flex-shrink: 0;
+    font-size: 20px;
+    font-weight: 900;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <span class="crop tl" aria-hidden="true"></span>
+  <span class="crop tr" aria-hidden="true"></span>
+  <span class="crop bl" aria-hidden="true"></span>
+  <span class="crop br" aria-hidden="true"></span>
+
+  <header class="zine-head">
+    <div class="zine-head-left">
+      <span class="sec-tag">02 · 30초 소개</span>
+      <h1 class="zine-h1">딱 30초만 쓴다. ‘오후 네 시’는 이런 밴드야</h1>
+    </div>
+    <span class="zine-meta">오후 네 시 FANZINE · 02/07</span>
+  </header>
+
+  <div class="timer-bar zine-card">
+    <p class="timer-note">설명 길어지면 바로 끊어 줘. 진짜 30초 안에 끝낸다.</p>
+    <div class="timer-right">
+      <span class="timer-val num" id="timer-val">00:30</span>
+      <button type="button" class="btn btn-ink" id="timer-toggle">30초 시작</button>
+      <button type="button" class="btn" id="timer-reset">다시 30초</button>
+    </div>
+  </div>
+
+  <div class="intro-grid" id="intro-grid">
+    <button type="button" class="intro-card check-clip is-on" data-idx="0">
+      <div>
+        <span class="ic-tag">01 · 누구냐</span>
+        <h2 class="ic-head">퇴근 두 시간 전, 제일 지루한 시각에 틀어 두는 5인조</h2>
+        <p class="ic-body">2023년 봄 결성. 보컬·기타·베이스·키보드·드럼 다섯 명이 전부 곡을 써. 정규 1집 《창가 자리》와 미니 2장을 냈어.</p>
+      </div>
+      <span class="ic-stamp">활동 4년 차 · 자작곡 27곡</span>
+    </button>
+
+    <button type="button" class="intro-card check-clip" data-idx="1">
+      <div>
+        <span class="ic-tag">02 · 무슨 음악</span>
+        <h2 class="ic-head">조용히 듣다가 라이브 가면 다 같이 뛰게 되는 록</h2>
+        <p class="ic-body">이어폰에선 잔잔한 퇴근길 가사인데, 공연장에선 2절 후렴부터 리듬이 확 터져. 두 얼굴이 한 팀에 있어.</p>
+      </div>
+      <span class="ic-stamp">가사 맛집 + 라이브 반전</span>
+    </button>
+
+    <button type="button" class="intro-card check-clip" data-idx="2">
+      <div>
+        <span class="ic-tag">03 · 왜 지금</span>
+        <h2 class="ic-head">30석 지하에서 시작해 다음 달 500석 단독 공연</h2>
+        <p class="ic-body">1월 16일 토요일 저녁 7시, 서교 소극장 홀. 지금 입덕하면 아직 앞줄에서 볼 수 있는 마지막 타이밍이야.</p>
+      </div>
+      <span class="ic-stamp">2027. 01. 16. · 68,000원</span>
+    </button>
+  </div>
+
+  <div class="detail-bar zine-card check-clip">
+    <div class="clock-wrap" aria-hidden="true">
+      <svg width="92" height="92" viewBox="0 0 92 92">
+        <circle cx="46" cy="46" r="42" fill="#F7F4EC" stroke="#181A20" stroke-width="3"/>
+        <path d="M46 46 L46 10 A36 36 0 0 1 77.2 64 Z" fill="#FCEAE7"/>
+        <line x1="46" y1="46" x2="46" y2="16" stroke="#181A20" stroke-width="4" stroke-linecap="round"/>
+        <line x1="46" y1="46" x2="68" y2="59" stroke="#C9382B" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="46" cy="46" r="5" fill="#181A20"/>
+      </svg>
+    </div>
+    <div class="detail-text">
+      <span class="detail-tag" id="detail-tag">보충 노트 01</span>
+      <p class="detail-line" id="intro-detail"></p>
+    </div>
+    <button type="button" class="btn btn-accent" id="to-pick" data-goto="3">이제 약점 고르자 →</button>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var NOTES = [
+  { tag: "보충 노트 01 · 팀 이름의 뜻", text: "팀 이름이 ‘오후 네 시’인 이유: 해 질 녘 직전, 퇴근 두 시간 전 제일 처질 때 틀어 두기 좋아서." },
+  { tag: "보충 노트 02 · 소리 없이 영업하는 법", text: "소리 없이도 감이 오게, 4장에서 대표 가사와 라이브 타임스탬프까지 다 적어 왔어." },
+  { tag: "보충 노트 03 · 다음 달 공연 정보", text: "티켓 68,000원, 90분 공연이라 8시 30분이면 끝나. 오늘 밤 한 명만 넘어가면 바로 예매한다." }
+];
+
+var S = D94.load();
+var tab = PH.kept("tab", 0);
+if (tab !== 0 && tab !== 1 && tab !== 2) { tab = 0; }
+var remainMs = 30000;
+var running = false;
+
+function renderTimer() {
+  var sec = Math.ceil(remainMs / 1000);
+  var valEl = document.getElementById("timer-val");
+  var togEl = document.getElementById("timer-toggle");
+  var resetEl = document.getElementById("timer-reset");
+  valEl.classList.toggle("is-low", sec > 0 && sec <= 10);
+  valEl.classList.toggle("is-end", sec === 0);
+  if (sec === 0) {
+    valEl.textContent = "시간 끝!";
+    togEl.textContent = "다시 30초";
+    resetEl.style.display = "none";
+  } else {
+    valEl.textContent = "00:" + (sec < 10 ? "0" + sec : String(sec));
+    togEl.textContent = running ? "잠시 멈춤" : "30초 시작";
+    resetEl.style.display = "";
+  }
+}
+
+function render() {
+  var cards = document.querySelectorAll(".intro-card");
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].classList.toggle("is-on", i === tab);
+  }
+  document.getElementById("detail-tag").textContent = NOTES[tab].tag;
+  document.getElementById("intro-detail").textContent = NOTES[tab].text;
+  renderTimer();
+}
+
+render();
+
+document.getElementById("intro-grid").addEventListener("click", function (e) {
+  var c = e.target.closest(".intro-card");
+  if (!c) { return; }
+  tab = Number(c.getAttribute("data-idx"));
+  PH.keep("tab", tab);
+  render();
+});
+
+document.getElementById("timer-toggle").addEventListener("click", function () {
+  if (remainMs <= 0) {
+    remainMs = 30000;
+    running = false;
+  } else {
+    running = !running;
+  }
+  renderTimer();
+});
+
+document.getElementById("timer-reset").addEventListener("click", function () {
+  remainMs = 30000;
+  running = false;
+  renderTimer();
+});
+
+PH.loop(function (t, dt) {
+  if (!running) { return; }
+  remainMs = Math.max(0, remainMs - dt);
+  if (remainMs === 0) { running = false; }
+  renderTimer();
+});
+
+PH.onShow(function () {
+  S = D94.load();
+  render();
+});
+
+PH.onHide(function () {
+  running = false;
+  renderTimer();
+});
+
+D94._onZero = function () {
+  tab = 0;
+  remainMs = 30000;
+  running = false;
+};
+
+D94._setSec = function (s, run) {
+  remainMs = Math.max(0, Math.min(30, s)) * 1000;
+  running = Boolean(run) && remainMs > 0;
+  renderTimer();
+};
+
+D94.probe = function () {
+  return "tab=" + tab + ";sec=" + Math.ceil(remainMs / 1000) + ";running=" + running;
+};
+</script>
+</body>
+</html>

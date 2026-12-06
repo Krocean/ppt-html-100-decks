@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>요일별 산책 당번표</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.s5-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 1208px;
+  height: 576px;
+}
+
+.s5-top {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  background: var(--d-paper);
+  border: 1.5px solid var(--d-ink);
+  border-radius: 2px;
+}
+
+.chip-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drag-chip {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 2px;
+  font-size: 18px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.drag-chip[data-who="딸"] { background: var(--d-stamp-soft); border: 1.5px solid var(--d-stamp); color: var(--d-stamp-ink); }
+.drag-chip[data-who="아빠"] { background: var(--d-navy-soft); border: 1.5px solid var(--d-navy); color: var(--d-navy); }
+.drag-chip[data-who="엄마"] { background: var(--d-ok-soft); border: 1.5px solid var(--d-ok); color: var(--d-ok-ink); }
+
+.top-hint {
+  font-size: 18px;
+  color: var(--d-ink2);
+  margin-left: 4px;
+}
+
+.preset-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.preset-group .btn {
+  height: 34px;
+  padding: 0 10px;
+}
+
+/* 당번표 본체 */
+.duty-grid {
+  width: 1208px;
+  height: 320px;
+  background: var(--d-paper);
+  border: 1.5px solid var(--d-ink);
+  display: grid;
+  grid-template-columns: 220px repeat(7, 1fr);
+  grid-template-rows: 47px repeat(3, 90px);
+}
+
+.dg-head {
+  background: var(--d-bg2);
+  border-right: 1px solid var(--d-rule);
+  border-bottom: 1.5px solid var(--d-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-ink);
+}
+
+.dg-head:nth-child(8) { border-right: none; }
+
+.dg-row-label {
+  background: var(--d-bg);
+  border-right: 1.5px solid var(--d-ink);
+  border-bottom: 1px solid var(--d-rule);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-ink);
+}
+
+.dg-cell-wrap {
+  border-right: 1px solid var(--d-rule);
+  border-bottom: 1px solid var(--d-rule);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duty-cell {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: none;
+}
+
+.duty-cell[data-who="딸"] { background: var(--d-stamp-soft); border: 2px solid var(--d-stamp); color: var(--d-stamp-ink); }
+.duty-cell[data-who="아빠"] { background: var(--d-navy-soft); border: 2px solid var(--d-navy); color: var(--d-navy); }
+.duty-cell[data-who="엄마"] { background: var(--d-ok-soft); border: 2px solid var(--d-ok); color: var(--d-ok-ink); }
+
+.duty-cell.is-drop-over {
+  outline: 3px solid var(--d-ink);
+  outline-offset: 1px;
+}
+
+/* 하단 집계 및 판정 */
+.s5-bottom {
+  height: 180px;
+  display: flex;
+  gap: 16px;
+}
+
+.s5-stats {
+  width: 728px;
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  height: 118px;
+}
+
+.stat-card {
+  background: var(--d-paper);
+  border: 1.5px solid var(--d-ink);
+  border-radius: 2px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.stat-who {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.stat-card.st-d .stat-who { color: var(--d-stamp-ink); }
+.stat-card.st-f .stat-who { color: var(--d-navy); }
+.stat-card.st-m .stat-who { color: var(--d-ok-ink); }
+
+.stat-num {
+  font-family: var(--d-serif);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--d-ink);
+}
+
+.stat-sub {
+  font-size: 18px;
+  color: var(--d-ink2);
+}
+
+.walk-strip {
+  height: 50px;
+  background: var(--d-bg2);
+  border: 1.5px solid var(--d-ink);
+  border-radius: 2px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+}
+
+.verdict-box {
+  width: 464px;
+  height: 180px;
+  border-radius: 2px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.verdict-box.is-ok {
+  background: var(--d-ok-soft);
+  border: 2px solid var(--d-ok);
+  color: var(--d-ok-ink);
+}
+
+.verdict-box.is-warn {
+  background: var(--d-hold-soft);
+  border: 2px solid var(--d-hold);
+  color: var(--d-hold-ink);
+}
+
+.vb-head {
+  font-family: var(--d-serif);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.vb-text {
+  font-size: 18px;
+  line-height: 1.38;
+}
+
+.vb-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.vb-foot .btn { height: 34px; padding: 0 12px; }
+
+#drag-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 96px;
+  height: 44px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  border: 2px solid var(--d-ink);
+  background: var(--d-paper);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--d-ink);
+  pointer-events: none;
+  z-index: 60;
+}
+</style>
+</head>
+<body>
+<div class="doc-sheet">
+  <header class="doc-head">
+    <div class="doc-head-left">
+      <div class="doc-meta num">가정-2026-제095호 · 5 / 8면 · 주간 산책 및 돌봄 당번표</div>
+      <h1 class="doc-title">기안자가 주 6일 산책과 전체 돌봄 21칸 중 17칸(81%)을 맡습니다</h1>
+    </div>
+    <div class="doc-actions">
+      <button type="button" class="btn btn-soft" data-goto="3">← 3장 반대 카드</button>
+      <button type="button" class="btn btn-primary" data-goto="6">6장 최악의 경우 →</button>
+    </div>
+  </header>
+
+  <main class="doc-main">
+    <div class="s5-wrap">
+      <div class="s5-top">
+        <div class="chip-group">
+          <div class="drag-chip" data-who="딸">딸 윤서연</div>
+          <div class="drag-chip" data-who="아빠">아빠 윤도현</div>
+          <div class="drag-chip" data-who="엄마">엄마 한지혜</div>
+          <span class="top-hint">칩을 끌어 놓거나 칸을 눌러 변경</span>
+        </div>
+        <div class="preset-group">
+          <button type="button" id="pre-default" class="btn btn-soft">기안자 제안</button>
+          <button type="button" id="pre-exam" class="btn btn-soft">시험기간</button>
+          <button type="button" id="pre-zero-dad" class="btn btn-soft">아빠 0회</button>
+        </div>
+      </div>
+
+      <div id="duty-grid" class="duty-grid"></div>
+
+      <div class="s5-bottom">
+        <div class="s5-stats">
+          <div class="stat-cards">
+            <div class="stat-card st-d">
+              <span class="stat-who">담당 · 딸 윤서연</span>
+              <span id="st-d-num" class="stat-num num">17 / 21</span>
+              <span id="st-d-pct" class="stat-sub num">비중 81%</span>
+            </div>
+            <div class="stat-card st-f">
+              <span class="stat-who">검토 · 아빠 윤도현</span>
+              <span id="st-f-num" class="stat-num num">2 / 21</span>
+              <span id="st-f-pct" class="stat-sub num">주말 보조</span>
+            </div>
+            <div class="stat-card st-m">
+              <span class="stat-who">승인 · 엄마 한지혜</span>
+              <span id="st-m-num" class="stat-num num">2 / 21</span>
+              <span id="st-m-pct" class="stat-sub num">주말 보조</span>
+            </div>
+          </div>
+          <div class="walk-strip">
+            <span>기안자 산책 전담 일수 (7장 제1조 연동)</span>
+            <strong id="st-walk" class="num">주 6일 전담</strong>
+          </div>
+        </div>
+
+        <div id="duty-verdict" class="verdict-box is-ok">
+          <div id="vb-head" class="vb-head">판정: 설득 기준 충족 (60% 이상)</div>
+          <p id="vb-text" class="vb-text">기안자가 전체 돌봄 21칸 중 17칸(81%)과 주 6일 산책을 직접 맡습니다.</p>
+          <div class="vb-foot">
+            <button type="button" id="btn-reset" class="btn">처음으로</button>
+            <button type="button" class="btn btn-navy" data-goto="7">7장 각서 연동 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="doc-foot">
+    <span class="doc-foot-note">칸을 누르면 딸 → 아빠 → 엄마 순으로 바뀌며, 칸끼리 끌면 두 칸의 담당자가 맞바뀝니다.</span>
+    <span class="doc-decor">210㎜×297㎜(백상지 80g/㎡)</span>
+  </footer>
+</div>
+<div id="drag-ghost">딸</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var ORDER = ["딸", "아빠", "엄마"];
+var S = {
+  duty: D95.DEFAULT_DUTY.slice(),
+  armed: ""
+};
+
+var gridEl = document.getElementById("duty-grid");
+var ghostEl = document.getElementById("drag-ghost");
+var stDNum = document.getElementById("st-d-num");
+var stDPct = document.getElementById("st-d-pct");
+var stFNum = document.getElementById("st-f-num");
+var stFPct = document.getElementById("st-f-pct");
+var stMNum = document.getElementById("st-m-num");
+var stMPct = document.getElementById("st-m-pct");
+var stWalk = document.getElementById("st-walk");
+var verdictEl = document.getElementById("duty-verdict");
+var vbHead = document.getElementById("vb-head");
+var vbText = document.getElementById("vb-text");
+var btnReset = document.getElementById("btn-reset");
+
+var cellEls = [];
+
+function buildGrid() {
+  var html = '<div class="dg-head">업무 / 요일</div>';
+  var d, r, idx;
+  for (d = 0; d < 7; d++) {
+    html += '<div class="dg-head">' + D95.DATA.dutyDays[d] + '</div>';
+  }
+  for (r = 0; r < 3; r++) {
+    html += '<div class="dg-row-label">' + D95.DATA.dutyRows[r] + '</div>';
+    for (d = 0; d < 7; d++) {
+      idx = r * 7 + d;
+      html += '<div class="dg-cell-wrap"><button type="button" class="duty-cell" data-idx="' + idx + '" data-who="딸">딸</button></div>';
+    }
+  }
+  gridEl.innerHTML = html;
+  cellEls = gridEl.querySelectorAll(".duty-cell");
+}
+
+function loadState() {
+  var kept = PH.kept("duty", null);
+  var sh = D95.shGet("duty", null);
+  var raw = Array.isArray(kept) && kept.length === 21 ? kept : (Array.isArray(sh) && sh.length === 21 ? sh : D95.DEFAULT_DUTY);
+  S.duty = raw.slice();
+}
+
+function saveState() {
+  PH.keep("duty", S.duty);
+  D95.shSet("duty", S.duty);
+}
+
+function render() {
+  for (var i = 0; i < 21; i++) {
+    var who = S.duty[i];
+    cellEls[i].textContent = who;
+    cellEls[i].setAttribute("data-who", who);
+  }
+  var info = D95.calcDuty(S.duty);
+  stDNum.textContent = info.counts["딸"] + " / 21";
+  stDPct.textContent = "비중 " + info.daughterPct + "%";
+  stFNum.textContent = info.counts["아빠"] + " / 21";
+  stFPct.textContent = info.counts["아빠"] === 0 ? "돌봄 부담 0" : ("주 " + info.counts["아빠"] + "회 보조");
+  stMNum.textContent = info.counts["엄마"] + " / 21";
+  stMPct.textContent = info.counts["엄마"] === 0 ? "돌봄 부담 0" : ("주 " + info.counts["엄마"] + "회 보조");
+  stWalk.textContent = "주 " + info.walkDays + "일 전담";
+
+  verdictEl.className = "verdict-box " + (info.ok ? "is-ok" : "is-warn");
+  if (info.ok) {
+    vbHead.textContent = "판정: 설득 기준 충족 (60% 이상)";
+    vbText.textContent = "기안자가 전체 돌봄 21칸 중 " + info.counts["딸"] + "칸(" + info.daughterPct + "%)과 주 " + info.walkDays + "일 산책을 직접 맡습니다.";
+  } else {
+    vbHead.textContent = "주의: 기안자 비중 60% 미만";
+    vbText.textContent = "현재 기안자 담당은 " + info.counts["딸"] + "칸(" + info.daughterPct + "%)입니다. 최소 13칸 이상 맡아야 설득력이 유지됩니다.";
+  }
+
+  btnReset.classList.toggle("btn-armed", S.armed === "reset");
+  btnReset.textContent = S.armed === "reset" ? "한 번 더 누르면 초기화" : "처음으로";
+}
+
+function cycleCell(idx) {
+  if (idx < 0 || idx >= 21) { return; }
+  var cur = S.duty[idx];
+  var next = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+  S.duty[idx] = next;
+  saveState();
+  render();
+}
+
+/* 포인터 끌기와 누르기 공존 (pointerdown에서 setPointerCapture 금지, 4px 초과 시 드래그) */
+var ptr = { active: false, x0: 0, y0: 0, el: null, pointerId: -1, fromChip: "", fromIdx: -1, dragging: false, lastOver: null };
+var suppressClick = null;
+
+function clearOver() {
+  if (ptr.lastOver) {
+    ptr.lastOver.classList.remove("is-drop-over");
+    ptr.lastOver = null;
+  }
+}
+
+document.addEventListener("pointerdown", function (e) {
+  var chip = e.target.closest ? e.target.closest(".drag-chip") : null;
+  var cell = e.target.closest ? e.target.closest(".duty-cell") : null;
+  if (!chip && !cell) { return; }
+  ptr.active = true;
+  ptr.x0 = e.clientX;
+  ptr.y0 = e.clientY;
+  ptr.el = chip || cell;
+  ptr.pointerId = e.pointerId;
+  ptr.dragging = false;
+  ptr.fromChip = chip ? chip.getAttribute("data-who") : "";
+  ptr.fromIdx = cell ? Number(cell.getAttribute("data-idx")) : -1;
+});
+
+window.addEventListener("pointermove", function (e) {
+  if (!ptr.active) { return; }
+  var dx = e.clientX - ptr.x0, dy = e.clientY - ptr.y0;
+  if (!ptr.dragging && (dx * dx + dy * dy) > 16) {
+    ptr.dragging = true;
+    try { if (ptr.el && ptr.el.setPointerCapture) { ptr.el.setPointerCapture(e.pointerId); } } catch (err) { }
+    ghostEl.textContent = ptr.fromChip || S.duty[ptr.fromIdx];
+    ghostEl.style.display = "flex";
+  }
+  if (ptr.dragging) {
+    ghostEl.style.transform = "translate3d(" + Math.round(e.clientX - 48) + "px," + Math.round(e.clientY - 22) + "px,0)";
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    var targetCell = under && under.closest ? under.closest(".duty-cell") : null;
+    if (targetCell !== ptr.lastOver) {
+      clearOver();
+      if (targetCell) {
+        targetCell.classList.add("is-drop-over");
+        ptr.lastOver = targetCell;
+      }
+    }
+  }
+});
+
+function releasePtr() {
+  try {
+    if (ptr.el && ptr.el.releasePointerCapture && ptr.pointerId >= 0) {
+      ptr.el.releasePointerCapture(ptr.pointerId);
+    }
+  } catch (err) { }
+  ptr.active = false;
+  ptr.dragging = false;
+  ptr.el = null;
+  ptr.pointerId = -1;
+  ghostEl.style.display = "none";
+  clearOver();
+}
+
+function finishPtr(e) {
+  if (!ptr.active) { return; }
+  var wasDrag = ptr.dragging;
+  var fromChip = ptr.fromChip;
+  var fromIdx = ptr.fromIdx;
+  releasePtr();
+
+  if (wasDrag) {
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    var target = under && under.closest ? under.closest(".duty-cell") : null;
+    if (target) {
+      var tIdx = Number(target.getAttribute("data-idx"));
+      if (fromChip) {
+        S.duty[tIdx] = fromChip;
+        saveState();
+        render();
+      } else if (fromIdx >= 0 && tIdx !== fromIdx) {
+        var tmp = S.duty[fromIdx];
+        S.duty[fromIdx] = S.duty[tIdx];
+        S.duty[tIdx] = tmp;
+        saveState();
+        render();
+      }
+    }
+    suppressClick = { idx: fromIdx, t: performance.now() };
+  } else if (fromIdx >= 0) {
+    cycleCell(fromIdx);
+    suppressClick = { idx: fromIdx, t: performance.now() };
+  }
+}
+
+function cancelPtr() {
+  if (!ptr.active) { return; }
+  releasePtr();
+}
+
+window.addEventListener("pointerup", finishPtr);
+window.addEventListener("pointercancel", cancelPtr);
+
+gridEl.addEventListener("click", function (e) {
+  var cell = e.target.closest(".duty-cell");
+  if (!cell) { return; }
+  var idx = Number(cell.getAttribute("data-idx"));
+  if (suppressClick && suppressClick.idx === idx && (performance.now() - suppressClick.t) < 120) {
+    suppressClick = null;
+    return;
+  }
+  cycleCell(idx);
+});
+
+document.getElementById("pre-default").addEventListener("click", function () {
+  S.duty = D95.DATA.dutyPresets["default"].slice();
+  saveState();
+  render();
+});
+document.getElementById("pre-exam").addEventListener("click", function () {
+  S.duty = D95.DATA.dutyPresets.exam.slice();
+  saveState();
+  render();
+});
+document.getElementById("pre-zero-dad").addEventListener("click", function () {
+  S.duty = D95.DATA.dutyPresets.zeroDad.slice();
+  saveState();
+  render();
+});
+
+function disarm() {
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+btnReset.addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed === "reset") {
+    S.duty = D95.DEFAULT_DUTY.slice();
+    S.armed = "";
+    PH.keep("duty", null);
+    D95.shSet("duty", S.duty);
+    render();
+  } else {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarm); }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && (!e.target.closest || !e.target.closest("#btn-reset"))) {
+    disarm();
+  }
+});
+
+D95.setDuty = function (arr) {
+  if (Array.isArray(arr) && arr.length === 21) {
+    S.duty = arr.slice();
+    saveState();
+    render();
+  }
+};
+
+D95.probe = function () {
+  var info = D95.calcDuty(S.duty);
+  return "d=" + info.counts["딸"] + ";f=" + info.counts["아빠"] + ";m=" + info.counts["엄마"] + ";walk=" + info.walkDays + ";ok=" + (info.ok ? 1 : 0);
+};
+
+D95.zero = function () {
+  S.duty = D95.DEFAULT_DUTY.slice();
+  S.armed = "";
+  suppressClick = null;
+  PH.keep("duty", null);
+  D95.clearAllShared();
+  render();
+};
+
+buildGrid();
+loadState();
+render();
+
+PH.onShow(function () {
+  loadState();
+  render();
+});
+
+PH.onHide(function () {
+  if (S.armed) { S.armed = ""; render(); }
+});
+</script>
+</body>
+</html>

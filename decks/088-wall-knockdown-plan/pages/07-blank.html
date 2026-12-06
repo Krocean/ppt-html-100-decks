@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>확정안과 견적서</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s7-top {
+    height: 530px;
+    display: flex;
+    gap: 16px;
+  }
+  #s7-plan-box {
+    width: 564px;
+    height: 530px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .s7-plan-head {
+    height: 44px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--bp-grid);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .s7-svg-wrap {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 6px;
+  }
+  .s7-plan-foot {
+    height: 38px;
+    padding: 0 14px;
+    border-top: 1px solid var(--bp-grid);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .s7-right {
+    width: 636px;
+    height: 530px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #s7-boq {
+    height: 318px;
+    padding: 8px 16px;
+  }
+  .boq-tbl {
+    width: 100%;
+    font-size: 18px;
+  }
+  .boq-tbl th, .boq-tbl td {
+    padding: 6px 6px;
+    border-bottom: 1px solid var(--bp-grid);
+  }
+  .boq-tbl th {
+    color: var(--bp-ink2);
+    font-weight: 700;
+    text-align: left;
+    border-bottom: 1.5px solid var(--bp-line);
+  }
+  .boq-tbl th:nth-child(2), .boq-tbl td:nth-child(2) { text-align: center; width: 138px; }
+  .boq-tbl th:nth-child(3), .boq-tbl td:nth-child(3) { text-align: right; width: 146px; }
+  .boq-tbl tr.boq-sum td {
+    padding-top: 9px;
+    padding-bottom: 8px;
+    border-top: 2px solid var(--bp-line);
+    border-bottom: 3px solid var(--bp-cyan);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--bp-ink);
+  }
+  #s7-verdict-bar {
+    height: 44px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #s7-memo-box {
+    height: 92px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #memo {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    background: var(--bp-bg);
+    border: 1.5px solid var(--bp-line);
+    border-radius: 2px;
+    color: var(--bp-ink);
+    font-size: 18px;
+  }
+  #memo::placeholder {
+    color: var(--bp-muted);
+  }
+  .memo-chips {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .memo-chips .bp-btn {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 18px;
+  }
+  #s7-btns {
+    height: 46px;
+    display: flex;
+    gap: 10px;
+  }
+  #btn-confirm { flex: 1; height: 46px; }
+  #btn-reset-all { min-width: 240px; height: 46px; }
+  #s7-tb {
+    height: 56px;
+    margin-top: 12px;
+  }
+  #s7-tb .tb-row {
+    height: 54px;
+    padding: 0 16px;
+    gap: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="bp-sheet">
+  <div class="bp-frame"></div>
+  <div class="bp-zones-x bp-zones-top cad-decor"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+  <div class="bp-zones-x bp-zones-bot cad-decor"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+  <div class="bp-zones-y bp-zones-left cad-decor"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+  <div class="bp-zones-y bp-zones-right cad-decor"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+
+  <header class="bp-head">
+    <div class="bp-head-left">
+      <span class="dwg-code">A-107</span>
+      <h1 class="bp-title no-clip">오늘 정한 평면과 견적을 이 파일에 확정안으로 남깁니다</h1>
+    </div>
+    <nav class="sheet-nav" aria-label="도면 이동"></nav>
+  </header>
+
+  <main class="bp-body">
+    <div class="s7-top">
+      <section id="s7-plan-box" class="bp-stage" data-zoom>
+        <div class="s7-plan-head">
+          <span class="txt-ink2">확정 평면도 (1:50)</span>
+          <span id="confirm-seal" class="bp-badge is-amber">검토 중</span>
+        </div>
+        <div class="s7-svg-wrap">
+          <svg id="plan-svg" class="plan-svg" viewBox="0 0 680 480" role="img" aria-label="최종 확정 평면도"></svg>
+        </div>
+        <div class="s7-plan-foot">
+          <span id="s7-mat-cap" class="txt-ink2 no-clip">친환경 강마루 · 인조대리석</span>
+          <span class="txt-cyan">누르면 도면 확대</span>
+        </div>
+      </section>
+
+      <aside class="s7-right">
+        <section id="s7-boq" class="bp-panel">
+          <table class="boq-tbl">
+            <thead>
+              <tr><th>개략 견적 항목 (예시 단가)</th><th>작업일</th><th>금액</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>기본 리모델링 공사</td><td class="tnum">12일</td><td class="tnum">2,500만 원</td></tr>
+              <tr><td>W1 주방–거실 가벽</td><td id="boq-w1-d" class="tnum txt-muted">—</td><td id="boq-w1-c" class="tnum txt-muted">유지 (0)</td></tr>
+              <tr><td>W2 파우더–복도 벽</td><td id="boq-w2-d" class="tnum txt-muted">—</td><td id="boq-w2-c" class="tnum txt-muted">유지 (0)</td></tr>
+              <tr><td>W3 현관–작은방2 벽</td><td id="boq-w3-d" class="tnum txt-muted">—</td><td id="boq-w3-c" class="tnum txt-muted">유지 (0)</td></tr>
+              <tr><td id="boq-fl-name">바닥 · 친환경 강마루</td><td id="boq-fl-d" class="tnum txt-muted">+0일</td><td id="boq-fl-c" class="tnum txt-muted">+0만 원</td></tr>
+              <tr><td id="boq-ct-name">상판 · 인조대리석</td><td id="boq-ct-d" class="tnum txt-muted">+0일</td><td id="boq-ct-c" class="tnum txt-muted">+0만 원</td></tr>
+              <tr class="boq-sum"><td>총 합계</td><td id="sum-days" class="tnum">12일 · 11/17</td><td id="sum-cost" class="tnum">2,500만 원</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="s7-verdict-bar" class="bp-panel">
+          <span id="sum-verdict" class="tnum txt-cyan no-clip">예산 여유 1,500만 원 · 11/28(토) 이사 적합</span>
+        </section>
+
+        <section id="s7-memo-box" class="bp-panel">
+          <input id="memo" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="가족 합의 메모 입력 (최대 24자)">
+          <div class="memo-chips">
+            <button type="button" class="bp-btn memo-chip" id="memo-chip-1" data-v="가족 합의 완료">가족 합의 완료</button>
+            <button type="button" class="bp-btn memo-chip" id="memo-chip-2" data-v="W1·W2 우선 진행">W1·W2 우선 진행</button>
+            <button type="button" class="bp-btn memo-chip" id="memo-chip-3" data-v="이사일 재협의">이사일 재협의</button>
+          </div>
+        </section>
+
+        <section id="s7-btns">
+          <button type="button" class="bp-btn is-cyan" id="btn-confirm">확정안 파일에 남기기</button>
+          <button type="button" class="bp-btn" id="btn-reset-all">전체 초기화</button>
+        </section>
+      </aside>
+    </div>
+
+    <section id="s7-tb" class="bp-titleblock">
+      <div class="tb-row">
+        <span class="no-clip">솔밭마을 3단지 304동 902호 · 서도윤 실장</span>
+        <span class="tnum txt-ink2">A-107 (07/07)</span>
+        <span class="bp-notice no-clip">예시 단가 · 실제 철거 전 구조 진단 및 관할 절차 필요</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+D88.mountNav(7);
+D88.blocks = ["#s7-plan-box", "#s7-boq", "#s7-verdict-bar", "#s7-memo-box", "#s7-btns", "#s7-tb"];
+
+var S = D88.sync(true);
+var armed = "";
+var memoBox = document.getElementById("memo");
+memoBox.value = S.memo || "";
+
+function disarm() {
+  if (!armed) return;
+  armed = "";
+  render();
+}
+
+function render() {
+  var c = D88.calc(S);
+  D88.renderPlan(document.getElementById("plan-svg"), {
+    state: S,
+    interactive: false,
+    showWallTags: true
+  });
+
+  var seal = document.getElementById("confirm-seal");
+  if (S.confirmed) {
+    seal.textContent = "확정안 기록됨 · " + (S.confirmDate || "2026.10.10");
+    seal.className = "bp-badge is-cyan tnum";
+  } else {
+    seal.textContent = "검토 중";
+    seal.className = "bp-badge is-amber";
+  }
+  document.getElementById("s7-mat-cap").textContent = c.floorObj.name + " · " + c.counterObj.name;
+
+  function setWallRow(dId, cId, on, days, cost) {
+    var de = document.getElementById(dId);
+    var ce = document.getElementById(cId);
+    de.textContent = on ? ("+" + days + "일") : "—";
+    de.className = "tnum " + (on ? "txt-cyan" : "txt-muted");
+    ce.textContent = on ? ("+" + cost + "만 원") : "유지 (0)";
+    ce.className = "tnum " + (on ? "txt-cyan" : "txt-muted");
+  }
+  setWallRow("boq-w1-d", "boq-w1-c", S.w1, 3, 550);
+  setWallRow("boq-w2-d", "boq-w2-c", S.w2, 4, 620);
+  setWallRow("boq-w3-d", "boq-w3-c", S.w3, 2, 380);
+
+  document.getElementById("boq-fl-name").textContent = "바닥 · " + c.floorObj.name;
+  document.getElementById("boq-fl-d").textContent = "+" + c.floorObj.days + "일";
+  document.getElementById("boq-fl-d").className = "tnum " + (c.floorObj.days > 0 ? "txt-amber" : "txt-muted");
+  document.getElementById("boq-fl-c").textContent = "+" + c.floorObj.cost + "만 원";
+  document.getElementById("boq-fl-c").className = "tnum " + (c.floorObj.cost > 0 ? "txt-amber" : "txt-muted");
+
+  document.getElementById("boq-ct-name").textContent = "상판 · " + c.counterObj.name;
+  document.getElementById("boq-ct-d").textContent = "+" + c.counterObj.days + "일";
+  document.getElementById("boq-ct-d").className = "tnum " + (c.counterObj.days > 0 ? "txt-amber" : "txt-muted");
+  document.getElementById("boq-ct-c").textContent = "+" + c.counterObj.cost + "만 원";
+  document.getElementById("boq-ct-c").className = "tnum " + (c.counterObj.cost > 0 ? "txt-amber" : "txt-muted");
+
+  var shortEnd = c.endDate.slice(0, 5);
+  document.getElementById("sum-days").textContent = c.totalDays + "일 · " + shortEnd;
+  document.getElementById("sum-cost").textContent = D88.fmt(c.totalCost) + "만 원";
+
+  var sv = document.getElementById("sum-verdict");
+  var bStr = c.overBudget ? ("예산 " + D88.fmt(-c.budgetDiff) + "만 원 초과") : ("예산 여유 " + D88.fmt(c.budgetDiff) + "만 원");
+  var mStr = c.fitsMove ? (c.moveLabel + " 이사 적합") : (c.moveLabel + " 이사 " + Math.abs(c.daysDiff) + "일 초과");
+  sv.textContent = bStr + " · " + mStr;
+  sv.className = "tnum no-clip " + ((c.overBudget || !c.fitsMove) ? "txt-red" : "txt-cyan");
+
+  var cb = document.getElementById("btn-confirm");
+  cb.textContent = S.confirmed ? "확정 해제하기" : "확정안 파일에 남기기";
+  cb.className = "bp-btn " + (S.confirmed ? "is-on" : "is-cyan");
+
+  var rb = document.getElementById("btn-reset-all");
+  rb.textContent = armed === "reset" ? "한 번 더 누르면 초기화" : "전체 초기화";
+  rb.className = "bp-btn" + (armed === "reset" ? " is-red" : "");
+
+  var chips = document.querySelectorAll(".memo-chip");
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].className = "bp-btn memo-chip" + (chips[i].getAttribute("data-v") === S.memo ? " is-on" : "");
+  }
+}
+
+function setMemo(val) {
+  S.memo = String(val || "").trim().slice(0, 24);
+  S = D88.save(S);
+  render();
+}
+
+memoBox.addEventListener("input", function (e) {
+  if (!e.isComposing) setMemo(memoBox.value);
+});
+memoBox.addEventListener("compositionend", function () {
+  setMemo(memoBox.value);
+});
+
+document.querySelector(".memo-chips").addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".memo-chip");
+  if (!b) return;
+  memoBox.blur();
+  memoBox.value = b.getAttribute("data-v");
+  setMemo(memoBox.value);
+});
+
+document.getElementById("btn-confirm").addEventListener("click", function () {
+  armed = "";
+  S.confirmed = !S.confirmed;
+  S.confirmDate = S.confirmed ? "2026.10.10" : "";
+  S = D88.save(S);
+  render();
+});
+
+document.getElementById("btn-reset-all").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (armed === "reset") {
+    armed = "";
+    D88._clearMem();
+    S = D88.clone(D88.DEFAULT);
+    S = D88.save(S);
+    memoBox.value = "";
+    render();
+  } else {
+    armed = "reset";
+    render();
+    if (window.PH && !PH.still()) {
+      PH.wait(4000, disarm);
+    }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (armed && !(e.target && e.target.closest && e.target.closest("#btn-reset-all"))) {
+    disarm();
+  }
+});
+
+PH.onShow(function () {
+  S = D88.sync(true);
+  if (document.activeElement !== memoBox) memoBox.value = S.memo || "";
+  render();
+});
+
+PH.onHide(function () {
+  armed = "";
+  render();
+});
+
+D88.zero = function () {
+  D88._clearMem();
+  S = D88.clone(D88.DEFAULT);
+  armed = "";
+  memoBox.value = "";
+  render();
+};
+
+D88.inject = function (patch) {
+  S = D88.clone(Object.assign({}, S, patch));
+  D88.write(S);
+  memoBox.value = S.memo || "";
+  render();
+};
+
+D88.probe = function () {
+  var c = D88.calc(S);
+  var err = window.__ihErr ? window.__ihErr.length : 0;
+  return "w=" + c.wBits + ";floor=" + S.floor + ";counter=" + S.counter + ";total=" + c.totalCost + ";days=" + c.totalDays + ";confirmed=" + (S.confirmed ? 1 : 0) + ";memo=" + S.memo + ";err=" + err;
+};
+
+render();
+</script>
+</body>
+</html>

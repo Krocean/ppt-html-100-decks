@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다음, 표결과 총회 기록</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-stage {
+    display: flex;
+    gap: 32px;
+    height: 570px;
+  }
+  .s5-left {
+    width: 580px;
+    flex: 0 0 580px;
+    height: 570px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s5-vote-card {
+    height: 302px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s5-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .s5-card-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--rc-ink);
+  }
+  #v-total-pill {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rc-green);
+    font-variant-numeric: tabular-nums;
+  }
+  .s5-from4-line {
+    font-size: 18px;
+    color: var(--rc-ink2);
+    margin-bottom: 10px;
+    white-space: nowrap;
+  }
+  .s5-from4-line b {
+    color: var(--rc-ink);
+    font-weight: 700;
+  }
+  .s5-vrows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s5-vrow {
+    height: 48px;
+    padding: 0 10px 0 12px;
+    background: var(--rc-paper-alt);
+    border: 1px solid #D4D0C4;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s5-vrow.is-win {
+    background: var(--rc-green-soft);
+    border-color: var(--rc-green);
+  }
+  .s5-vlabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rc-ink);
+    white-space: nowrap;
+  }
+  .s5-vspec {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rc-ink2);
+    font-variant-numeric: tabular-nums;
+  }
+  .s5-tag {
+    display: none;
+    padding: 1px 8px;
+    border-radius: 3px;
+    background: var(--rc-green-soft);
+    color: var(--rc-green);
+    border: 1px solid #9ECAB2;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .s5-vrow.is-from4 .s5-tag {
+    display: inline-block;
+  }
+  .s5-vctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  .s5-vbtn {
+    width: 38px;
+    height: 36px;
+    border-radius: 4px;
+    border: 1px solid #A8A396;
+    background: var(--rc-paper);
+    color: var(--rc-ink);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .s5-vbtn:hover:not(:disabled) {
+    background: var(--rc-ink);
+    border-color: var(--rc-ink);
+    color: var(--rc-paper);
+  }
+  .s5-vnum {
+    min-width: 44px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--rc-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  #v-status {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rc-ink);
+  }
+  #v-status.is-ok { color: var(--rc-green); }
+  #v-status.is-tie { color: var(--rc-red); }
+
+  /* Surplus card */
+  .s5-surplus-card {
+    height: 252px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s5-surplus-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 auto;
+  }
+  .surplus-btn {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    border-radius: 4px;
+    border: 1px solid #B8B4A8;
+    background: var(--rc-paper);
+    color: var(--rc-ink);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .surplus-btn:hover:not(:disabled) {
+    background: var(--rc-paper-alt);
+    border-color: var(--rc-ink);
+  }
+  .surplus-btn.is-on {
+    background: var(--rc-ink);
+    border-color: var(--rc-ink);
+    color: var(--rc-paper);
+  }
+  .surplus-btn.is-on:disabled {
+    background: var(--rc-green-soft) !important;
+    border: 2px solid var(--rc-green) !important;
+    color: var(--rc-green) !important;
+  }
+
+  /* Right minutes receipt */
+  .s5-right {
+    width: 588px;
+    flex: 0 0 588px;
+    height: 570px;
+    padding: 18px 26px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s5-right .rc-dot-rule {
+    margin: 8px 0;
+  }
+  .s5-right .rc-double-rule {
+    margin: 8px 0;
+  }
+  .m-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .m-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--rc-ink);
+    margin-bottom: 4px;
+  }
+  .m-sub {
+    font-size: 18px;
+    color: var(--rc-ink2);
+  }
+  #stamp-done {
+    display: none;
+    padding: 4px 12px;
+    border: 2px solid var(--rc-red);
+    border-radius: 4px;
+    background: var(--rc-red-soft);
+    color: var(--rc-red);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  #stamp-done.is-shown {
+    display: inline-block;
+  }
+  .m-sec-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rc-green);
+    margin-bottom: 4px;
+  }
+  .m-rec-main {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--rc-ink);
+    line-height: 1.35;
+  }
+  .m-rec-sub {
+    font-size: 18px;
+    color: var(--rc-ink2);
+    line-height: 1.35;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rc-memo {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rc-ink);
+    margin-top: 4px;
+    padding: 4px 8px;
+    background: var(--rc-paper-alt);
+    border-left: 3px solid var(--rc-green);
+    border-radius: 2px;
+  }
+  .m-sign-wrap {
+    margin-top: 4px;
+  }
+  .m-actions {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+  }
+  #confirm-btn {
+    min-width: 244px;
+    height: 48px;
+  }
+  #save-hint {
+    font-size: 18px;
+    color: var(--rc-ink2);
+    text-align: right;
+    white-space: nowrap;
+  }
+  #s5-reset.is-armed {
+    background: var(--rc-red);
+    border-color: var(--rc-red);
+    color: var(--rc-paper);
+  }
+</style>
+</head>
+<body>
+<div class="rc-page" id="slide-root">
+  <header class="rc-head">
+    <div class="rc-head-left">
+      <p class="rc-eyebrow">05 · 다음 — 2026년 연말 총회 의결서</p>
+      <h1 class="rc-title">오늘 표결한 내년 회비와 남은 돈 쓰임을 총회 기록에 남깁니다</h1>
+    </div>
+    <div class="rc-head-right">
+      <button type="button" id="s5-reset" class="rc-btn rc-btn-ghost rc-btn-sm">처음으로</button>
+    </div>
+  </header>
+
+  <main class="rc-stage s5-stage">
+    <section class="s5-left">
+      <div class="rc-card s5-vote-card" aria-label="내년 회비 방식 표결">
+        <div class="s5-card-head">
+          <span class="s5-card-title">안건 1 · 2027년 회비 방식 표결</span>
+          <span id="v-total-pill">0 / 17명</span>
+        </div>
+        <p class="s5-from4-line" data-clip-check>4장 검토안: <b id="s5-from4">안 A · 똑같이 (월 20,000원)</b></p>
+
+        <div class="s5-vrows">
+          <div class="s5-vrow" id="row-A" data-clip-check>
+            <span class="s5-vlabel">안 A · 똑같이 <span class="s5-vspec">(월 2만)</span> <span class="s5-tag">4장안</span></span>
+            <span class="s5-vctrl">
+              <button type="button" id="vA-minus" class="s5-vbtn" aria-label="안 A 표 빼기">−</button>
+              <span class="s5-vnum"><span id="vA-num">0</span>표</span>
+              <button type="button" id="vA-plus" class="s5-vbtn" aria-label="안 A 표 더하기">+</button>
+            </span>
+          </div>
+          <div class="s5-vrow" id="row-B" data-clip-check>
+            <span class="s5-vlabel">안 B · 기본+참가 <span class="s5-vspec" id="vB-spec">(월 1만+5,500)</span> <span class="s5-tag">4장안</span></span>
+            <span class="s5-vctrl">
+              <button type="button" id="vB-minus" class="s5-vbtn" aria-label="안 B 표 빼기">−</button>
+              <span class="s5-vnum"><span id="vB-num">0</span>표</span>
+              <button type="button" id="vB-plus" class="s5-vbtn" aria-label="안 B 표 더하기">+</button>
+            </span>
+          </div>
+          <div class="s5-vrow" id="row-C" data-clip-check>
+            <span class="s5-vlabel">안 C · 나온 만큼 <span class="s5-vspec">(1회 11,000)</span> <span class="s5-tag">4장안</span></span>
+            <span class="s5-vctrl">
+              <button type="button" id="vC-minus" class="s5-vbtn" aria-label="안 C 표 빼기">−</button>
+              <span class="s5-vnum"><span id="vC-num">0</span>표</span>
+              <button type="button" id="vC-plus" class="s5-vbtn" aria-label="안 C 표 더하기">+</button>
+            </span>
+          </div>
+        </div>
+
+        <p id="v-status" data-clip-check>표결 전입니다 (출석 17명 · 과반 9표)</p>
+      </div>
+
+      <div class="rc-card s5-surplus-card" aria-label="남은 돈 쓰임 선택">
+        <span class="s5-card-title">안건 2 · 올해 남은 돈 420,000원 쓰임</span>
+        <div class="s5-surplus-list">
+          <button type="button" id="use-carry" class="surplus-btn" data-use="carry" data-clip-check>내년 이월 · 420,000원 전액 2027년 예비비</button>
+          <button type="button" id="use-shuttle" class="surplus-btn" data-use="shuttle" data-clip-check>셔틀콕 구매 · 17타(408,000원) + 12,000원 이월</button>
+          <button type="button" id="use-dinner" class="surplus-btn" data-use="dinner" data-clip-check>총회 식대 · 오늘 참석 17명 식비 420,000원 충당</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="s5-right rc-slip" id="minutes-receipt" aria-label="총회 의결서">
+      <div class="m-head">
+        <div>
+          <p class="m-title">새벽깃 배드민턴 모임 · 2026 연말 총회 의결서</p>
+          <p class="m-sub">2026. 12. 05. 솔밭국밥 별실 · 참석 17 / 22명</p>
+        </div>
+        <span id="stamp-done">의결 확정</span>
+      </div>
+
+      <hr class="rc-dot-rule">
+      <div>
+        <p class="m-sec-lbl">의결 1 · 2026년 결산 승인</p>
+        <p class="m-rec-main rc-num">수입 5,280,000 · 지출 4,860,000 · 잔액 420,000원</p>
+        <p id="memo-settle" class="rc-memo">비고: 2026년 결산을 원안대로 승인합니다.</p>
+      </div>
+
+      <hr class="rc-dot-rule">
+      <div>
+        <p class="m-sec-lbl">의결 2 · 2027년 회비 방식</p>
+        <p id="rec-fee-title" class="m-rec-main">표결 대기 중</p>
+        <p id="rec-fee-detail" class="m-rec-sub">과반(9표)을 얻은 방식이 여기 찍힙니다.</p>
+        <p id="rec-fee-tally" class="m-rec-sub">득표: 안 A 0표 · 안 B 0표 · 안 C 0표 (총 0 / 17명)</p>
+      </div>
+
+      <hr class="rc-dot-rule">
+      <div>
+        <p class="m-sec-lbl">의결 3 · 남은 돈 420,000원 처리</p>
+        <p id="rec-surplus" class="m-rec-main">선택 대기 중 — 왼쪽에서 쓰임을 골라 주세요.</p>
+      </div>
+
+      <div class="rc-double-rule"></div>
+      <div class="m-sign-wrap">
+        <p id="memo-sign" class="rc-memo">확인: 총무 강민수 · 회원 대표 서명 ____________</p>
+      </div>
+
+      <div class="m-actions">
+        <button type="button" id="confirm-btn" class="rc-btn" disabled>표결·쓰임 확정 대기</button>
+        <span id="save-hint" data-clip-check>저장 시 파일에 남습니다.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rc-foot">
+    <span class="rc-footnote">이 덱의 동호회, 회원 이름, 숫자는 지어낸 예시입니다. · 오른쪽 아래 연필 도구로 비고와 서명을 고칠 수 있습니다.</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+function normPlan(p) {
+  var b = R98.clampBase(p && typeof p.baseMonth === "number" ? p.baseMonth : 20000);
+  var hb = R98.clampBase(p && typeof p.hybridBase === "number" ? p.hybridBase : 10000);
+  if (hb === 0 || hb === 20000) { hb = 10000; }
+  return { baseMonth: b, hybridBase: hb };
+}
+
+var keptMin = PH.kept("minutes", null);
+var S = {
+  planFrom4: normPlan(keptMin && keptMin.planFrom4 ? keptMin.planFrom4 : R98.shGet("plan", { baseMonth: 20000, hybridBase: 10000 })),
+  votes: {
+    A: keptMin && keptMin.votes ? Math.max(0, Math.min(17, Number(keptMin.votes.A) || 0)) : 0,
+    B: keptMin && keptMin.votes ? Math.max(0, Math.min(17, Number(keptMin.votes.B) || 0)) : 0,
+    C: keptMin && keptMin.votes ? Math.max(0, Math.min(17, Number(keptMin.votes.C) || 0)) : 0
+  },
+  surplus: keptMin && typeof keptMin.surplus === "string" ? keptMin.surplus : "",
+  confirmed: !!(keptMin && keptMin.confirmed),
+  armed: ""
+};
+
+function saveMinutes() {
+  PH.keep("minutes", {
+    planFrom4: S.planFrom4,
+    votes: S.votes,
+    surplus: S.surplus,
+    confirmed: S.confirmed
+  });
+}
+
+function voteSummary() {
+  var a = S.votes.A, b = S.votes.B, c = S.votes.C;
+  var sum = a + b + c;
+  var max = Math.max(a, b, c);
+  var leaders = [];
+  if (a === max && max > 0) { leaders.push("A"); }
+  if (b === max && max > 0) { leaders.push("B"); }
+  if (c === max && max > 0) { leaders.push("C"); }
+  var winner = "";
+  var status = "표결 전입니다 (출석 17명 · 과반 9표)";
+  var cls = "";
+  if (sum > 0) {
+    if (leaders.length > 1) {
+      winner = "tie";
+      status = "동률 (안 " + leaders.join("·") + " 각 " + max + "표) — 재투표 필요";
+      cls = "is-tie";
+    } else if (max >= 9) {
+      winner = leaders[0];
+      status = "안 " + winner + " 가결 (" + max + "표 / 17명)";
+      cls = "is-ok";
+    } else if (sum >= 17) {
+      winner = "nomaj:" + leaders[0];
+      status = "과반 미달 (안 " + leaders[0] + " " + max + "표 / 17명) — 재투표 필요";
+      cls = "is-tie";
+    } else {
+      winner = "lead:" + leaders[0];
+      status = "집계 중 · 현재 1위 안 " + leaders[0] + " (" + max + "표, 과반 9표)";
+      cls = "";
+    }
+  }
+  return { sum: sum, max: max, winner: winner, status: status, cls: cls };
+}
+
+function planLabel(baseMonth) {
+  var c = R98.planCalc(baseMonth);
+  if (c.mode === "equal") { return "안 A · 똑같이 (월 20,000원)"; }
+  if (c.mode === "usage") { return "안 C · 나온 만큼 (1회 11,000원)"; }
+  return "안 B · 기본 월 " + R98.fmt(c.baseMonth) + " + 참가 " + R98.won(c.perVisit);
+}
+
+function render() {
+  var hbCalc = R98.planCalc(S.planFrom4.hybridBase);
+  var f4Calc = R98.planCalc(S.planFrom4.baseMonth);
+  var vs = voteSummary();
+
+  document.getElementById("v-total-pill").textContent = vs.sum + " / 17명";
+  document.getElementById("s5-from4").textContent = planLabel(S.planFrom4.baseMonth);
+  document.getElementById("vB-spec").textContent =
+    "(월 " + R98.fmt(hbCalc.baseMonth) + "+" + R98.fmt(hbCalc.perVisit) + ")";
+
+  var keys = ["A", "B", "C"];
+  var modeMap = { A: "equal", B: "hybrid", C: "usage" };
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var row = document.getElementById("row-" + k);
+    row.classList.toggle("is-from4", f4Calc.mode === modeMap[k]);
+    row.classList.toggle("is-win", vs.winner === k);
+    document.getElementById("v" + k + "-num").textContent = String(S.votes[k]);
+    document.getElementById("v" + k + "-minus").disabled = S.confirmed || S.votes[k] <= 0;
+    document.getElementById("v" + k + "-plus").disabled = S.confirmed || vs.sum >= 17;
+  }
+
+  var stEl = document.getElementById("v-status");
+  stEl.textContent = vs.status;
+  stEl.className = vs.cls;
+
+  var sBtns = document.querySelectorAll("button.surplus-btn[data-use]");
+  var chosenOpt = null;
+  for (var j = 0; j < sBtns.length; j++) {
+    var u = sBtns[j].getAttribute("data-use");
+    sBtns[j].classList.toggle("is-on", S.surplus === u);
+    sBtns[j].disabled = S.confirmed;
+  }
+  for (var o = 0; o < R98.DATA.surplusOptions.length; o++) {
+    if (R98.DATA.surplusOptions[o].id === S.surplus) {
+      chosenOpt = R98.DATA.surplusOptions[o];
+      break;
+    }
+  }
+
+  var feeTitle = document.getElementById("rec-fee-title");
+  var feeDetail = document.getElementById("rec-fee-detail");
+  if (vs.winner === "A") {
+    feeTitle.textContent = "안 A 가결 · 똑같이 균등 납부";
+    feeDetail.textContent = "월 기본 20,000원 · 연 240,000원 (참가비 0원)";
+  } else if (vs.winner === "B") {
+    feeTitle.textContent = "안 B 가결 · 기본 회비 + 참가비";
+    feeDetail.textContent = "월 기본 " + R98.won(hbCalc.baseMonth) + " (연 " + R98.won(hbCalc.annualBase) + ") + 출석 1회 " + R98.won(hbCalc.perVisit);
+  } else if (vs.winner === "C") {
+    feeTitle.textContent = "안 C 가결 · 나온 만큼 참가비";
+    feeDetail.textContent = "월 기본 0원 + 출석 1회 11,000원 (목표 총액 5,280,000원)";
+  } else if (vs.winner === "tie") {
+    feeTitle.textContent = "동률 · 재투표 대기 중";
+    feeDetail.textContent = "과반(9표)을 얻은 안이 나오면 의결 내용이 확정됩니다.";
+  } else if (vs.winner.indexOf("nomaj:") === 0) {
+    feeTitle.textContent = "과반 미달 · 재투표 대기 중";
+    feeDetail.textContent = "과반(9표)을 얻은 안이 없어 재투표가 필요합니다.";
+  } else {
+    feeTitle.textContent = "표결 대기 중";
+    feeDetail.textContent = "과반(9표)을 얻은 방식이 여기 찍힙니다.";
+  }
+  document.getElementById("rec-fee-tally").textContent =
+    "득표: 안 A " + S.votes.A + "표 · 안 B " + S.votes.B + "표 · 안 C " + S.votes.C + "표 (총 " + vs.sum + " / 17명)";
+
+  document.getElementById("rec-surplus").textContent = chosenOpt
+    ? chosenOpt.recordText
+    : "선택 대기 중 — 왼쪽에서 쓰임을 골라 주세요.";
+
+  var hasWinner = (vs.winner === "A" || vs.winner === "B" || vs.winner === "C");
+  var canConfirm = hasWinner && !!chosenOpt;
+  var cBtn = document.getElementById("confirm-btn");
+  var stamp = document.getElementById("stamp-done");
+  var hint = document.getElementById("save-hint");
+
+  stamp.classList.toggle("is-shown", S.confirmed);
+  if (S.confirmed) {
+    cBtn.disabled = false;
+    cBtn.textContent = "확정됨 · 다시 수정하기";
+    hint.textContent = "의결 확정 · 저장 시 파일에 남음";
+  } else if (canConfirm) {
+    cBtn.disabled = false;
+    cBtn.textContent = "총회 기록 확정";
+    hint.textContent = "확정 후 파일에 저장됩니다.";
+  } else {
+    cBtn.disabled = true;
+    cBtn.textContent = "표결·쓰임 확정 대기";
+    hint.textContent = "과반 표결과 잔액 쓰임을 정하세요.";
+  }
+
+  var rBtn = document.getElementById("s5-reset");
+  rBtn.classList.toggle("is-armed", S.armed === "reset");
+  rBtn.textContent = S.armed === "reset" ? "한 번 더 누르면 초기화" : "처음으로";
+}
+
+function addVote(k, delta) {
+  if (S.confirmed) { return; }
+  var sum = S.votes.A + S.votes.B + S.votes.C;
+  if (delta > 0 && sum >= 17) { return; }
+  if (delta < 0 && S.votes[k] <= 0) { return; }
+  S.votes[k] += delta;
+  S.armed = "";
+  saveMinutes();
+  render();
+}
+
+document.getElementById("vA-minus").addEventListener("click", function () { addVote("A", -1); });
+document.getElementById("vA-plus").addEventListener("click", function () { addVote("A", 1); });
+document.getElementById("vB-minus").addEventListener("click", function () { addVote("B", -1); });
+document.getElementById("vB-plus").addEventListener("click", function () { addVote("B", 1); });
+document.getElementById("vC-minus").addEventListener("click", function () { addVote("C", -1); });
+document.getElementById("vC-plus").addEventListener("click", function () { addVote("C", 1); });
+
+document.querySelector(".s5-surplus-list").addEventListener("click", function (e) {
+  if (S.confirmed) { return; }
+  var btn = e.target.closest("button.surplus-btn[data-use]");
+  if (!btn) { return; }
+  S.surplus = btn.getAttribute("data-use");
+  S.armed = "";
+  saveMinutes();
+  render();
+});
+
+document.getElementById("confirm-btn").addEventListener("click", function () {
+  var vs = voteSummary();
+  var hasWinner = (vs.winner === "A" || vs.winner === "B" || vs.winner === "C");
+  if (!S.confirmed && (!hasWinner || !S.surplus)) { return; }
+  S.confirmed = !S.confirmed;
+  S.armed = "";
+  if (!S.confirmed) {
+    var latest = R98.shGet("plan", null);
+    if (latest) { S.planFrom4 = normPlan(latest); }
+  }
+  saveMinutes();
+  render();
+});
+
+function disarmReset() {
+  if (S.armed) {
+    S.armed = "";
+    render();
+  }
+}
+
+document.getElementById("s5-reset").addEventListener("click", function (e) {
+  e.stopPropagation();
+  if (S.armed !== "reset") {
+    S.armed = "reset";
+    render();
+    if (!PH.still()) { PH.wait(4000, disarmReset); }
+  } else {
+    S.votes = { A: 0, B: 0, C: 0 };
+    S.surplus = "";
+    S.confirmed = false;
+    S.armed = "";
+    PH.keep("minutes", null);
+    var latest = R98.shGet("plan", null);
+    if (latest) { S.planFrom4 = normPlan(latest); }
+    render();
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (S.armed && !(e.target && e.target.closest && e.target.closest("#s5-reset"))) {
+    disarmReset();
+  }
+});
+
+PH.onShow(function () {
+  if (!S.confirmed) {
+    var latest = R98.shGet("plan", null);
+    if (latest) { S.planFrom4 = normPlan(latest); }
+  }
+  render();
+});
+
+PH.onHide(function () {
+  S.armed = "";
+  render();
+});
+
+R98.probe = function () {
+  return "from4=" + S.planFrom4.baseMonth + ";hb=" + S.planFrom4.hybridBase +
+    ";v=" + S.votes.A + "," + S.votes.B + "," + S.votes.C +
+    ";use=" + (S.surplus || "none") + ";ok=" + (S.confirmed ? 1 : 0) +
+    " err=" + window.__ihErr.length;
+};
+
+R98.zero = function () {
+  PH.keep("minutes", null);
+  R98.shDel("plan");
+  S.planFrom4 = { baseMonth: 20000, hybridBase: 10000 };
+  S.votes = { A: 0, B: 0, C: 0 };
+  S.surplus = "";
+  S.confirmed = false;
+  S.armed = "";
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

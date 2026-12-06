@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>다섯 전시실의 가린 답을 읽고 가장 나은 작품에 표를 붙입니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s3-main {
+    display: flex;
+    gap: 28px;
+    margin-top: 14px;
+    height: 562px;
+    flex-shrink: 0;
+  }
+  .plan-box {
+    width: 676px;
+    height: 562px;
+    background: var(--g-mat);
+    border: 2px solid var(--g-obsidian);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .plan-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--g-obsidian);
+  }
+  .plan-title { font-family: var(--g-serif); font-size: 20px; font-weight: 700; }
+  .plan-hint { font-size: 18px; color: var(--g-ink2); }
+
+  .floor-grid {
+    margin-top: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .floor-row {
+    display: flex;
+    gap: 14px;
+  }
+  .room-node {
+    flex: 1;
+    height: 122px;
+    padding: 12px 14px;
+    background: var(--g-wall);
+    border: 1.5px solid var(--g-obsidian);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .room-node.is-done {
+    background: var(--g-mat);
+    border-color: var(--g-dot);
+    border-width: 2px;
+  }
+  .room-node.is-hall {
+    background: var(--g-obsidian);
+    color: var(--g-on-dark);
+  }
+  .room-node.is-hall:hover { background: #2A2C31; }
+  .room-node.is-hall .rn-sub { color: var(--g-on-dark2); }
+  .rn-top { display: flex; justify-content: space-between; align-items: center; }
+  .rn-no { font-family: var(--g-serif); font-size: 19px; font-weight: 700; }
+  .rn-badge {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--g-ink2);
+  }
+  .room-node.is-done .rn-badge { color: var(--g-dot); }
+  .rn-sub { font-size: 18px; color: var(--g-obsidian); font-weight: 500; }
+  .corridor-line {
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--g-ink2);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .guide-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .rules-card {
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rule-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  .rule-n {
+    width: 28px;
+    height: 28px;
+    background: var(--g-obsidian);
+    color: var(--g-on-dark);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .voter-card {
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .voter-lbl { display: flex; flex-direction: column; gap: 2px; }
+  .voter-t { font-family: var(--g-serif); font-size: 19px; font-weight: 700; }
+  .voter-s { font-size: 18px; color: var(--g-ink2); }
+  .voter-step { display: flex; align-items: center; gap: 10px; }
+  .voter-step button { width: 44px; height: 44px; padding: 0; font-size: 22px; font-weight: 700; }
+  #v-cnt { min-width: 72px; text-align: center; font-size: 24px; font-weight: 700; }
+
+  .action-card {
+    margin-top: auto;
+    background: var(--g-mat);
+    border: 1.5px solid var(--g-obsidian);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .prog-line { font-size: 19px; font-weight: 700; color: var(--g-obsidian); }
+  .action-row { display: flex; gap: 10px; }
+  #start-btn { flex: 1; height: 48px; font-size: 19px; }
+  #reset-all { height: 48px; padding: 0 14px; font-size: 18px; }
+</style>
+</head>
+<body>
+<div class="exh-page">
+  <header class="exh-head">
+    <div class="exh-head-left">
+      <span class="deco-code">CATALOGUE 03 · EXHIBITION FLOORPLAN &amp; RULES</span>
+      <h1 class="exh-title">다섯 전시실의 가린 답을 읽고 가장 나은 작품에 표를 붙입니다</h1>
+    </div>
+    <nav class="exh-nav">
+      <button type="button" class="nav-pill" data-goto="2">2장 점수표</button>
+      <button type="button" class="nav-pill is-accent" data-goto="4">제1전시실 →</button>
+    </nav>
+  </header>
+
+  <main class="s3-main">
+    <section class="plan-box">
+      <div class="plan-head">
+        <span class="plan-title">전시실 평면도 (눌러서 바로 이동)</span>
+        <span class="plan-hint">5실 블라인드 심사</span>
+      </div>
+      <div class="floor-grid">
+        <div class="floor-row">
+          <button type="button" class="room-node" id="rn-1" data-goto="4">
+            <div class="rn-top"><span class="rn-no">제1전시실</span><span class="rn-badge tnum" id="rb-1">0표</span></div>
+            <div class="rn-sub">환불·위약금 규정</div>
+          </button>
+          <button type="button" class="room-node" id="rn-2" data-goto="5">
+            <div class="rn-top"><span class="rn-no">제2전시실</span><span class="rn-badge tnum" id="rb-2">0표</span></div>
+            <div class="rn-sub">화가 난 고객</div>
+          </button>
+          <button type="button" class="room-node" id="rn-3" data-goto="6">
+            <div class="rn-top"><span class="rn-no">제3전시실</span><span class="rn-badge tnum" id="rb-3">0표</span></div>
+            <div class="rn-sub">답 없는 질문</div>
+          </button>
+        </div>
+
+        <div class="corridor-line">↓ 관람 동선 · 다섯 전시실 순회 ↓</div>
+
+        <div class="floor-row">
+          <button type="button" class="room-node" id="rn-4" data-goto="7">
+            <div class="rn-top"><span class="rn-no">제4전시실</span><span class="rn-badge tnum" id="rb-4">0표</span></div>
+            <div class="rn-sub">개인정보 요청</div>
+          </button>
+          <button type="button" class="room-node" id="rn-5" data-goto="8">
+            <div class="rn-top"><span class="rn-no">제5전시실</span><span class="rn-badge tnum" id="rb-5">0표</span></div>
+            <div class="rn-sub">사투리·오타 문의</div>
+          </button>
+        </div>
+
+        <div class="corridor-line">↓ 가림막 해제 · 근거 검증 · 최종 판정 ↓</div>
+
+        <div class="floor-row">
+          <button type="button" class="room-node is-hall" data-goto="9">
+            <div class="rn-top"><span class="rn-no">9장 · 이름표 공개실</span></div>
+            <div class="rn-sub">회의실 표 vs 자동 점수</div>
+          </button>
+          <button type="button" class="room-node" data-goto="10">
+            <div class="rn-top"><span class="rn-no">10장 · 수장고</span></div>
+            <div class="rn-sub">200문항 유형별 오류</div>
+          </button>
+          <button type="button" class="room-node" data-goto="12">
+            <div class="rn-top"><span class="rn-no">12장 · 판정문</span></div>
+            <div class="rn-sub">조건부 채택 주문</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="guide-col">
+      <div class="rules-card">
+        <div class="rule-item"><span class="rule-n">1</span><span>작품 I·II·III의 모델 배치는 전시실마다 달라집니다. 같은 자리에 같은 모델이 연속으로 걸리지 않습니다.</span></div>
+        <div class="rule-item"><span class="rule-n">2</span><span>작가 이름은 검정 가림막으로 덮여 있고, 캡션에는 응답 시간과 건당 비용만 적혀 있습니다.</span></div>
+        <div class="rule-item"><span class="rule-n">3</span><span>가장 나은 답 아래에 빨간 스티커(표)를 붙입니다. 액자를 누르면 화면 가운데로 크게 확대됩니다.</span></div>
+      </div>
+
+      <div class="voter-card">
+        <div class="voter-lbl">
+          <span class="voter-t">회의실 투표 인원</span>
+          <span class="voter-s">1~20명 범위 설정</span>
+        </div>
+        <div class="voter-step">
+          <button type="button" id="v-dec" aria-label="투표 인원 1명 줄이기">−</button>
+          <span id="v-cnt" class="tnum">7명</span>
+          <button type="button" id="v-inc" aria-label="투표 인원 1명 늘리기">+</button>
+        </div>
+      </div>
+
+      <div class="action-card">
+        <div class="prog-line tnum" id="prog-line">현재 진행: 0 / 5실 기록 · 총 0표</div>
+        <div class="action-row">
+          <button type="button" id="start-btn" class="btn-dot" data-goto="4">제1전시실 입장 →</button>
+          <button type="button" id="reset-all">전체 표 초기화</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="exh-foot">
+    <div class="foot-stat">전시실마다 붙인 표는 PowerPoint 파일(.pptm) 안에 남아 다음 회의에서도 유지됩니다.</div>
+    <div class="foot-actions">
+      <button type="button" data-goto="9">9장 공개실 →</button>
+    </div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var disarmTimer = 0;
+var S = {
+  voters: D80.DATA.defaultVoters,
+  rooms: D80.readAllRooms(),
+  armed: ""
+};
+
+function loadState() {
+  var kv = PH.kept("voters", null);
+  var sv = D80.shGet("voters", null);
+  var v = (sv !== null && sv !== undefined) ? sv : (kv !== null && kv !== undefined ? kv : D80.DATA.defaultVoters);
+  S.voters = Math.max(1, Math.min(20, parseInt(v, 10) || D80.DATA.defaultVoters));
+  S.rooms = D80.readAllRooms();
+}
+
+function disarm() {
+  if (disarmTimer && PH.stop) { PH.stop(disarmTimer); disarmTimer = 0; }
+  if (S.armed) { S.armed = ""; render(); }
+}
+
+function render() {
+  var agg = D80.calcVotes(S.rooms);
+  var i, r, sum, node, badge;
+  for (i = 1; i <= 5; i++) {
+    r = D80.normRoom(S.rooms[i]);
+    sum = r.I + r.II + r.III;
+    node = document.getElementById("rn-" + i);
+    badge = document.getElementById("rb-" + i);
+    if (node) { node.classList.toggle("is-done", sum > 0); }
+    if (badge) { badge.textContent = sum > 0 ? (sum >= S.voters ? (sum + "표 완료") : (sum + "표 기록")) : "0표"; }
+  }
+
+  document.getElementById("v-cnt").textContent = S.voters + "명";
+  document.getElementById("v-dec").disabled = (S.voters <= 1);
+  document.getElementById("v-inc").disabled = (S.voters >= 20);
+  document.getElementById("prog-line").textContent = "현재 진행: " + agg.doneRooms + " / 5실 기록 · 총 " + agg.total + "표";
+
+  var rb = document.getElementById("reset-all");
+  rb.disabled = (agg.total === 0 && !S.armed);
+  rb.classList.toggle("btn-armed", S.armed === "reset");
+  rb.textContent = S.armed === "reset" ? "한 번 더 누르면 초기화" : "전체 표 초기화";
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t || t.id === "ihCmd" || t.id === "ihShow" || t.id === "ihHide") { return; }
+  if (t.closest && t.closest("#v-inc")) {
+    disarm();
+    if (S.voters < 20) {
+      S.voters++;
+      PH.keep("voters", S.voters);
+      D80.shSet("voters", S.voters);
+      render();
+    }
+    return;
+  }
+  if (t.closest && t.closest("#v-dec")) {
+    disarm();
+    if (S.voters > 1) {
+      S.voters--;
+      PH.keep("voters", S.voters);
+      D80.shSet("voters", S.voters);
+      render();
+    }
+    return;
+  }
+  if (t.closest && t.closest("#reset-all")) {
+    var rb = document.getElementById("reset-all");
+    if (rb && !rb.disabled) {
+      if (S.armed === "reset") {
+        S.armed = "";
+        if (disarmTimer && PH.stop) { PH.stop(disarmTimer); disarmTimer = 0; }
+        var i, now = Date.now();
+        for (i = 1; i <= 5; i++) {
+          D80.shSet("room" + i, { I: 0, II: 0, III: 0, t: now });
+        }
+        D80.shSet("revealed", false);
+        S.rooms = D80.readAllRooms();
+        render();
+      } else {
+        S.armed = "reset";
+        render();
+        if (!PH.still()) {
+          disarmTimer = PH.wait(4000, disarm);
+        }
+      }
+    }
+    return;
+  }
+  if (S.armed) { disarm(); }
+});
+
+PH.onShow(function () {
+  loadState();
+  render();
+});
+
+PH.onHide(function () {
+  disarm();
+});
+
+D80.probe = function () {
+  var agg = D80.calcVotes(S.rooms);
+  return "voters=" + S.voters + ";done=" + agg.doneRooms + ";total=" + agg.total + ";armed=" + S.armed;
+};
+
+D80.zero = function () {
+  var i;
+  for (i = 1; i <= 5; i++) { D80.shDel("room" + i); }
+  D80.shDel("voters");
+  PH.keep("voters", null);
+  S.voters = D80.DATA.defaultVoters;
+  S.rooms = D80.readAllRooms();
+  S.armed = "";
+  render();
+};
+
+D80.inject = function (roomsMap) {
+  D80.writeAllRooms(roomsMap || {});
+  S.rooms = D80.readAllRooms();
+  render();
+};
+
+loadState();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>검증: 다섯 경로 실주행</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-top {
+    position: absolute; left: 32px; top: 14px; width: 1216px; height: 84px;
+    background: var(--bg-board); border: 2px solid var(--bg-fascia); border-radius: 4px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+  }
+  .s5-kpi {
+    padding: 10px 18px; border-right: 2px solid var(--line);
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  }
+  .s5-kpi:last-child { border-right: none; }
+  .s5-k { font-size: 18px; font-weight: 700; color: var(--ink-2); }
+  .s5-v { font-size: 22px; font-weight: 800; color: var(--ink-1); white-space: nowrap; }
+
+  .s5-left {
+    position: absolute; left: 32px; top: 112px; width: 704px; height: 506px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .chart-head { height: 44px; display: flex; align-items: center; justify-content: space-between; }
+  .leg-row { display: flex; gap: 16px; align-items: center; font-size: 18px; font-weight: 700; }
+  .leg-dot { width: 16px; height: 12px; border-radius: 2px; display: inline-block; margin-right: 6px; vertical-align: middle; }
+  .sort-row { display: flex; gap: 8px; }
+  .sort-btn {
+    height: 42px; padding: 0 14px; background: var(--bg-band); border: 2px solid var(--line-dark);
+    color: var(--ink-2); font-size: 18px; font-weight: 700;
+  }
+  .sort-btn.is-on { background: var(--bg-fascia); border-color: var(--bg-fascia); color: var(--sig-yellow); }
+
+  .val-list { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; }
+  .val-row {
+    height: 84px; width: 100%; background: var(--bg-board); border: 2px solid var(--line-dark);
+    padding: 8px 14px; text-align: left; display: grid;
+    grid-template-columns: 204px 1fr 110px; align-items: center; gap: 12px;
+  }
+  .val-row.is-on { border: 3px solid var(--route-free); background: #F0F7FF; }
+  .vr-name { font-size: 19px; font-weight: 800; color: var(--ink-1); white-space: nowrap; }
+  .vr-dist { font-size: 18px; font-weight: 500; color: var(--ink-2); }
+  .bars-box { display: flex; flex-direction: column; gap: 6px; }
+  .bar-line { display: flex; align-items: center; gap: 8px; }
+  .bar-track { flex: 1 1 auto; height: 16px; background: var(--bg-band); border-radius: 3px; overflow: hidden; }
+  .bar-fill-pred { height: 100%; background: var(--route-free); }
+  .bar-fill-act { height: 100%; background: var(--bg-fascia); }
+  .bar-t { flex: 0 0 88px; font-size: 18px; font-weight: 700; color: var(--ink-1); text-align: right; white-space: nowrap; }
+  .vr-err { text-align: right; }
+
+  .s5-right {
+    position: absolute; left: 756px; top: 112px; width: 492px; height: 506px;
+    background: var(--bg-board); border: 2px solid var(--bg-fascia); border-radius: 4px;
+    padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .mini-wrap {
+    height: 198px; background: #F8FAFC; border: 2px solid var(--line); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .log-title { font-size: 21px; font-weight: 800; color: var(--ink-1); }
+  .log-steps { font-size: 18px; font-weight: 700; color: var(--route-free-ink); }
+  .log-nums {
+    display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 8px;
+    background: var(--bg-canvas); padding: 10px 12px; border-radius: 4px; border: 1px solid var(--line);
+  }
+  .ln-k { font-size: 18px; font-weight: 700; color: var(--ink-2); }
+  .ln-v { font-size: 20px; font-weight: 800; color: var(--ink-1); white-space: nowrap; }
+  .log-note { font-size: 18px; font-weight: 500; color: var(--ink-1); line-height: 1.45; }
+  .log-meta { font-size: 18px; font-weight: 500; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 8px; }
+</style>
+</head>
+<body>
+<header class="sign-bar">
+  <div class="sign-num">05</div>
+  <div class="sign-route">계단 없는 길</div>
+  <h1 class="sign-title">휠체어 실주행 5개 경로에서 예측 시간 평균 오차 5.9%를 기록했다</h1>
+</header>
+
+<main class="stage">
+  <section class="s5-top num" aria-label="실주행 검증 요약">
+    <div class="s5-kpi"><div class="s5-k">검증 경로</div><div class="s5-v">5개 구간 (1,905 m)</div></div>
+    <div class="s5-kpi"><div class="s5-k">계단 조우 / 회항</div><div class="s5-v" style="color:var(--easy-ink);">0개 / 0건 (완주 5/5)</div></div>
+    <div class="s5-kpi"><div class="s5-k">평균 절대 오차</div><div class="s5-v" style="color:var(--route-free-ink);">27.2초 (5.9%)</div></div>
+    <div class="s5-kpi"><div class="s5-k">최대 오차 구간</div><div class="s5-v" style="color:var(--warn-ink);">+52초 (E3 대기)</div></div>
+  </section>
+
+  <section class="s5-left" aria-label="예측과 실측 비교 막대 차트">
+    <div class="chart-head">
+      <div class="leg-row">
+        <span><i class="leg-dot" style="background:var(--route-free)"></i>예측 시간</span>
+        <span><i class="leg-dot" style="background:var(--bg-fascia)"></i>실측 시간</span>
+      </div>
+      <div class="sort-row">
+        <button type="button" class="sort-btn is-on" id="sort-id">경로순</button>
+        <button type="button" class="sort-btn" id="sort-err">오차 큰 순</button>
+      </div>
+    </div>
+    <div class="val-list" id="val-list"></div>
+  </section>
+
+  <aside class="s5-right" aria-label="선택 경로 실주행 일지">
+    <div class="mini-wrap">
+      <svg id="mini-map" class="deck-map" viewBox="0 0 760 520" width="286" height="194"></svg>
+    </div>
+    <div class="log-title" id="v-title">경로 1 · 정문 → 공학관</div>
+    <div class="log-steps" id="v-steps">정문 → 중앙도서관 → 학생복지관 → 정보전산관 → 공학관</div>
+    <div class="log-nums num">
+      <div><div class="ln-k">예측</div><div class="ln-v" id="v-pred">10분 20초</div></div>
+      <div><div class="ln-k">실측</div><div class="ln-v" id="v-act">10분 48초</div></div>
+      <div><div class="ln-k">오차</div><div class="ln-v" id="v-err">+28초 (+4.5%)</div></div>
+    </div>
+    <div class="log-note" id="v-note"></div>
+    <div class="log-meta num" id="v-meta">수동 휠체어 · 재학생 1명 동행 · 2026.10.18 11:40</div>
+  </aside>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+var S = { sort: "id", activeId: 1 };
+var ITEMS = D45.DATA.validations.map(function (v) {
+  var rt = D45.route(v.from, v.to, { maxSlope: 7.1, offElevs: [] }).accessible;
+  var diff = v.actual - rt.time;
+  var pct = (diff / rt.time) * 100;
+  return { id: v.id, from: v.from, to: v.to, actual: v.actual, pred: rt.time, dist: rt.dist, diff: diff, abs: Math.abs(diff), pct: pct, nodes: rt.nodes, date: v.date, note: v.note };
+});
+var MAE = (ITEMS.reduce(function (a, x) { return a + x.abs; }, 0) / ITEMS.length).toFixed(1);
+
+var mSvg = document.getElementById("mini-map");
+var mPath, mStart, mEnd;
+(function buildMini() {
+  D45.buildContours(mSvg, false);
+  D45.DATA.edges.forEach(function (e) {
+    var a = D45.bMap[e.a], b = D45.bMap[e.b];
+    D45.svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#CBD5E1", "stroke-width": 5, "stroke-linecap": "round" }, mSvg);
+  });
+  mPath = D45.svgEl("path", { fill: "none", stroke: "#005EB8", "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round" }, mSvg);
+  D45.DATA.buildings.forEach(function (b) {
+    D45.svgEl("circle", { cx: b.x, cy: b.y, r: 10, fill: "#FFFFFF", stroke: "#64748B", "stroke-width": 3 }, mSvg);
+  });
+  mStart = D45.svgEl("circle", { r: 22, fill: "#005EB8", stroke: "#0F1B2D", "stroke-width": 5 }, mSvg);
+  mEnd = D45.svgEl("circle", { r: 22, fill: "#FFC72C", stroke: "#0F1B2D", "stroke-width": 5 }, mSvg);
+})();
+
+function ordered() {
+  var arr = ITEMS.slice();
+  if (S.sort === "err") { arr.sort(function (a, b) { return b.abs - a.abs || a.id - b.id; }); }
+  else { arr.sort(function (a, b) { return a.id - b.id; }); }
+  return arr;
+}
+function fmtSigned(n) { return (n >= 0 ? "+" : "") + n; }
+
+function render() {
+  document.getElementById("sort-id").className = "sort-btn" + (S.sort === "id" ? " is-on" : "");
+  document.getElementById("sort-err").className = "sort-btn" + (S.sort === "err" ? " is-on" : "");
+
+  var list = ordered();
+  var box = document.getElementById("val-list");
+  box.innerHTML = "";
+  list.forEach(function (it) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "val-row" + (it.id === S.activeId ? " is-on" : "");
+    btn.setAttribute("data-vid", String(it.id));
+    var pw = Math.round((it.pred / 700) * 100);
+    var aw = Math.round((it.actual / 700) * 100);
+    var bCls = it.abs >= 45 ? "badge-hard" : "badge-easy";
+    btn.innerHTML =
+      "<div><div class='vr-name'>" + it.id + ". " + D45.bMap[it.from].short + "→" + D45.bMap[it.to].short + "</div>" +
+      "<div class='vr-dist num'>" + it.dist + " m</div></div>" +
+      "<div class='bars-box num'>" +
+        "<div class='bar-line'><div class='bar-track'><div class='bar-fill-pred' style='width:" + pw + "%'></div></div><span class='bar-t'>" + D45.fmtTime(it.pred) + "</span></div>" +
+        "<div class='bar-line'><div class='bar-track'><div class='bar-fill-act' style='width:" + aw + "%'></div></div><span class='bar-t'>" + D45.fmtTime(it.actual) + "</span></div>" +
+      "</div>" +
+      "<div class='vr-err num'><span class='badge " + bCls + "'>" + fmtSigned(it.diff) + "초</span></div>";
+    box.appendChild(btn);
+  });
+
+  var cur = ITEMS.filter(function (x) { return x.id === S.activeId; })[0] || ITEMS[0];
+  mPath.setAttribute("d", D45.pathD(cur.nodes, 0));
+  mStart.setAttribute("cx", D45.bMap[cur.from].x); mStart.setAttribute("cy", D45.bMap[cur.from].y);
+  mEnd.setAttribute("cx", D45.bMap[cur.to].x); mEnd.setAttribute("cy", D45.bMap[cur.to].y);
+
+  document.getElementById("v-title").textContent = "경로 " + cur.id + " · " + D45.bMap[cur.from].name + " → " + D45.bMap[cur.to].name;
+  document.getElementById("v-steps").textContent = cur.nodes.map(function (id) { return D45.bMap[id].name; }).join(" → ");
+  document.getElementById("v-pred").textContent = D45.fmtTime(cur.pred);
+  document.getElementById("v-act").textContent = D45.fmtTime(cur.actual);
+  document.getElementById("v-err").textContent = fmtSigned(cur.diff) + "초 (" + (cur.pct >= 0 ? "+" : "") + cur.pct.toFixed(1) + "%)";
+  document.getElementById("v-note").textContent = cur.note;
+  document.getElementById("v-meta").textContent = "수동 휠체어 · 재학생 1명 동행 · " + cur.date;
+}
+
+document.getElementById("sort-id").addEventListener("click", function () { S.sort = "id"; S.activeId = 1; render(); });
+document.getElementById("sort-err").addEventListener("click", function () { S.sort = "err"; S.activeId = 4; render(); });
+document.getElementById("val-list").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("button[data-vid]") : null;
+  if (b) { S.activeId = Number(b.getAttribute("data-vid")); render(); }
+});
+
+D45.probe = function () {
+  var list = ordered();
+  var cur = ITEMS.filter(function (x) { return x.id === S.activeId; })[0];
+  return "sort=" + S.sort + ";order=" + list.map(function (x) { return x.id; }).join(",") +
+    ";active=" + cur.id + ";err=" + fmtSigned(cur.diff) + ";mae=" + MAE;
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>지금의 38칸 서식에 누가 쓰는 칸인지 색을 입혀 봤어요</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-bar {
+    height: 46px;
+    flex: 0 0 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .s4-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .f-btn {
+    height: 38px;
+    padding: 0 11px;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 4px;
+    border: 1px solid var(--c-line-strong);
+    background: var(--c-paper);
+    color: var(--c-ink);
+    white-space: nowrap;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .f-btn:hover {
+    background: var(--c-navy-soft);
+    border-color: var(--c-navy);
+  }
+  .f-btn.is-on {
+    background: var(--c-navy);
+    border-color: var(--c-navy);
+    color: #FFFFFF;
+  }
+  .f-btn.is-on[data-cat="housing"] { background: var(--c-teal); border-color: var(--c-teal); }
+  .f-btn.is-on[data-cat="status"] { background: var(--c-amber); border-color: var(--c-amber); }
+  .f-btn.is-on[data-cat="asset"] { background: var(--c-plum); border-color: var(--c-plum); }
+  .f-btn.is-on[data-cat="special"] { background: var(--c-red); border-color: var(--c-red); }
+  .s4-badge {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-navy-ink);
+    background: var(--c-navy-soft);
+    padding: 4px 12px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  #sheet-4 {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(8, 52px);
+    gap: 6px 8px;
+    align-content: start;
+    padding-top: 2px;
+  }
+  .fcell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 52px;
+    padding: 0 10px;
+    border: 1.5px solid var(--c-line);
+    border-radius: 4px;
+    text-align: left;
+    overflow: hidden;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .fcell.is-picked {
+    outline: 3px solid var(--c-ink);
+    outline-offset: -3px;
+  }
+  .field-name {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  #cell-info {
+    grid-column: span 2;
+    height: 52px;
+    display: block;
+    line-height: 49px;
+    padding: 0 12px;
+    background: var(--c-subtle);
+    border: 1.5px solid var(--c-navy);
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+</head>
+<body>
+<div class="slide-shell">
+  <header class="tpl-header">
+    <div class="tpl-brand" id="hdr-brand"></div>
+    <div class="tpl-sec">Ⅱ. 현황 (살아 있는 서식)</div>
+  </header>
+
+  <div class="tpl-title">
+    <div class="tpl-bar"></div>
+    <h1>지금의 38칸 서식에 누가 쓰는 칸인지 색을 입혀 봤어요</h1>
+  </div>
+
+  <main class="tpl-body">
+    <section class="live-box" aria-label="38칸 현행 신청서 분류 영역">
+      <div class="s4-bar">
+        <div class="s4-filters" id="s4-filters">
+          <button type="button" class="f-btn is-on" data-cat="all_view">전체(38)</button>
+          <button type="button" class="f-btn" data-cat="all">공통 필수(6)</button>
+          <button type="button" class="f-btn" data-cat="housing">주거·임대(10)</button>
+          <button type="button" class="f-btn" data-cat="status">학적·근로(10)</button>
+          <button type="button" class="f-btn" data-cat="asset">차량·사업(6)</button>
+          <button type="button" class="f-btn" data-cat="special">가족·대리(6)</button>
+        </div>
+        <span class="s4-badge">칸을 눌러 대상 확인</span>
+      </div>
+
+      <div id="sheet-4"></div>
+    </section>
+  </main>
+
+  <footer class="tpl-footer">
+    <div class="tpl-foot-left">가람시 행정혁신과 지정 양식 · 팀 「여섯 칸」</div>
+    <div class="tpl-foot-page">4 / 8</div>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+document.getElementById("hdr-brand").innerHTML =
+  D49.logoSvg(24) + "<span>2027 가람시 공공 서식 다시 쓰기 대학생 공모전 · 본선 발표</span>";
+
+var S = { filter: "all_view", sel: "" };
+var sheetEl = document.getElementById("sheet-4");
+var catMap = {};
+var fieldMap = {};
+D49.DATA.cats.forEach(function (c) { catMap[c.id] = c; });
+D49.DATA.fields.forEach(function (f) { fieldMap[f.id] = f; });
+
+(function buildSheet() {
+  var frag = document.createDocumentFragment();
+  D49.DATA.fields.forEach(function (f) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "fcell cat-" + f.cat;
+    b.setAttribute("data-id", f.id);
+    b.setAttribute("data-cat", f.cat);
+    b.innerHTML = '<span class="field-num">' + f.n + '</span><span class="field-name">' + f.label + '</span>';
+    frag.appendChild(b);
+  });
+  var info = document.createElement("div");
+  info.id = "cell-info";
+  frag.appendChild(info);
+  sheetEl.appendChild(frag);
+})();
+
+function render() {
+  var btns = document.querySelectorAll("#s4-filters .f-btn");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("is-on", btns[i].getAttribute("data-cat") === S.filter);
+  }
+  var cells = document.querySelectorAll("#sheet-4 .fcell");
+  for (var j = 0; j < cells.length; j++) {
+    var c = cells[j];
+    var cat = c.getAttribute("data-cat");
+    var id = c.getAttribute("data-id");
+    var dim = (S.filter !== "all_view" && cat !== S.filter);
+    c.classList.toggle("is-dim", dim);
+    c.classList.toggle("is-picked", id === S.sel);
+  }
+  var info = document.getElementById("cell-info");
+  if (S.sel && fieldMap[S.sel]) {
+    var f = fieldMap[S.sel];
+    info.textContent = f.n + ". " + f.label + " · " + f.who + " (" + catMap[f.cat].name + ")";
+  } else if (S.filter === "all_view") {
+    info.textContent = "진한 남색 6칸만 공통 필수, 32칸은 조건부예요.";
+  } else {
+    var cm = catMap[S.filter];
+    info.textContent = cm.name + " " + cm.count + "칸 (" + cm.pct + ") · 대상: " + cm.who;
+  }
+}
+
+document.getElementById("s4-filters").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-cat]");
+  if (!b) { return; }
+  S.filter = b.getAttribute("data-cat");
+  S.sel = "";
+  render();
+});
+
+sheetEl.addEventListener("click", function (e) {
+  var b = e.target.closest("button.fcell");
+  if (!b) { return; }
+  var id = b.getAttribute("data-id");
+  S.sel = (S.sel === id) ? "" : id;
+  render();
+});
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>지금의 화면: 점주와 손님이 불편해하는 세 군데</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .old-phone {
+    position: absolute;
+    left: 68px; top: 112px; width: 356px; height: 576px;
+    cursor: zoom-in;
+  }
+  .diag-right {
+    position: absolute;
+    left: 472px; top: 112px; width: 756px; height: 576px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .diag-sub {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 18px; color: var(--dk-ink2);
+  }
+  .diag-sub strong { color: var(--dk-bad); }
+  .issue-list {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .issue-btn {
+    width: 100%; height: 108px;
+    padding: 16px 22px;
+    border-radius: 14px;
+    border: 1px solid var(--dk-line);
+    border-left: 5px solid var(--dk-line-hi);
+    background: var(--dk-surface);
+    color: var(--dk-ink);
+    text-align: left;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  .issue-btn:hover { background: var(--dk-surface2); border-color: var(--dk-line-hi); }
+  .issue-btn.is-on {
+    background: var(--dk-surface2);
+    border-color: var(--dk-line-hi);
+    border-left-color: var(--dk-accent);
+  }
+  .iss-left { display: flex; flex-direction: column; gap: 6px; }
+  .iss-k { font-size: 18px; font-weight: 800; color: var(--dk-accent); }
+  .iss-t { font-size: 22px; font-weight: 700; color: var(--dk-ink); }
+  .iss-right { text-align: right; flex-shrink: 0; }
+  .iss-n { display: block; font-size: 26px; font-weight: 800; color: var(--dk-bad); }
+  .iss-p { display: block; font-size: 18px; color: var(--dk-ink2); }
+
+  .quote-box {
+    margin-top: auto;
+    height: 164px;
+    padding: 20px 24px;
+    border-radius: 14px;
+    border: 1px solid var(--dk-bad-line);
+    background: var(--dk-bad-bg);
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  }
+  .q-text { font-size: 21px; font-weight: 700; color: var(--dk-ink); line-height: 1.35; }
+  .q-who { font-size: 18px; color: var(--dk-ink2); }
+  .q-cause { font-size: 18px; font-weight: 700; color: var(--dk-bad); }
+</style>
+</head>
+<body>
+<main class="slide">
+  <div class="spotlight" style="left:-20px;top:50px;width:540px;height:620px;"></div>
+  <header class="topbar">
+    <span class="fig-meta">FIG 02 · 오븐종 리디자인 시안</span>
+    <span class="fig-meta">02 / 10</span>
+  </header>
+  <h1 class="slide-title stage-in">지금의 화면은 세 군데에서 먼저 깨집니다</h1>
+
+  <div class="phone old-phone stage-in" data-zoom>
+    <div class="phone-screen" id="phone-screen"></div>
+  </div>
+
+  <section class="diag-right stage-in">
+    <div class="diag-sub">
+      <span>2027년 2월 서른 곳 예약 문의 <strong>총 128건</strong> 가운데 3대 원인</span>
+      <span>왼쪽 화면을 누르면 크게 봅니다</span>
+    </div>
+
+    <div class="issue-list">
+      <button type="button" class="issue-btn is-on" id="issue-0">
+        <span class="iss-left">
+          <span class="iss-k">01 상단 헤더</span>
+          <span class="iss-t">가게 이름 겹침</span>
+        </span>
+        <span class="iss-right">
+          <span class="iss-n tnum">52건</span>
+          <span class="iss-p tnum">40.6%</span>
+        </span>
+      </button>
+
+      <button type="button" class="issue-btn" id="issue-1">
+        <span class="iss-left">
+          <span class="iss-k">02 상품 목록</span>
+          <span class="iss-t">사진 빠진 자리 붕괴</span>
+        </span>
+        <span class="iss-right">
+          <span class="iss-n tnum">44건</span>
+          <span class="iss-p tnum">34.4%</span>
+        </span>
+      </button>
+
+      <button type="button" class="issue-btn" id="issue-2">
+        <span class="iss-left">
+          <span class="iss-k">03 큰 글씨·품절</span>
+          <span class="iss-t">큰 글씨·품절 밀림</span>
+        </span>
+        <span class="iss-right">
+          <span class="iss-n tnum">32건</span>
+          <span class="iss-p tnum">25.0%</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="quote-box">
+      <div class="q-text" id="q-text"></div>
+      <div class="q-who" id="q-who"></div>
+      <div class="q-cause" id="q-cause"></div>
+    </div>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { issue: 0 };
+
+function render() {
+  if (S.issue !== 0 && S.issue !== 1 && S.issue !== 2) { S.issue = 0; }
+  var item = D79.DATA.issues[S.issue];
+  var opts = S.issue === 0
+    ? { storeName: D79.DATA.stores.worst.name, photo: true, scale: 100, bugFocus: "name" }
+    : S.issue === 1
+      ? { storeName: D79.DATA.stores.short.name, photo: false, scale: 100, bugFocus: "photo" }
+      : { storeName: D79.DATA.stores.medium.name, photo: true, scale: 150, bugFocus: "font" };
+
+  D79.renderOldHome(document.getElementById("phone-screen"), opts);
+
+  for (var i = 0; i < 3; i++) {
+    document.getElementById("issue-" + i).classList.toggle("is-on", S.issue === i);
+  }
+  document.getElementById("q-text").textContent = item.quote;
+  document.getElementById("q-who").textContent = item.who;
+  document.getElementById("q-cause").textContent = item.cause;
+}
+
+document.getElementById("issue-0").addEventListener("click", function () { S.issue = 0; render(); });
+document.getElementById("issue-1").addEventListener("click", function () { S.issue = 1; render(); });
+document.getElementById("issue-2").addEventListener("click", function () { S.issue = 2; render(); });
+
+D79.probe = function () {
+  var item = D79.DATA.issues[S.issue];
+  return "issue=" + S.issue + ";cases=" + item.cases + ";bugTag=" + item.bugTag;
+};
+
+D79.zero = function () {
+  S = { issue: 0 };
+  render();
+};
+
+PH.onShow(render);
+render();
+</script>
+</body>
+</html>

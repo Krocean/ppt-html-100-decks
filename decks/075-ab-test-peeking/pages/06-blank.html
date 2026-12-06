@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>이 결과로는 모르는 세 가지</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .stage6 {
+    padding: 20px 32px 0;
+    display: flex;
+    gap: 24px;
+    height: 568px;
+  }
+  .seg-tabs {
+    width: 388px;
+    height: 548px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .seg-tab {
+    width: 100%;
+    height: 172px;
+    border: 3px solid var(--b-ink);
+    box-shadow: 3px 3px 0 var(--b-ink);
+    background: var(--b-bg);
+    color: var(--b-ink);
+    padding: 18px 20px;
+    text-align: left;
+    font-family: var(--b-font);
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 80ms linear;
+  }
+  .seg-tab:active { transform: translate(2px, 2px); }
+  .seg-tab.is-on {
+    background: var(--b-yellow);
+    box-shadow: 4px 4px 0 var(--b-ink);
+  }
+  .tab-k { font-size: 20px; font-weight: 900; line-height: 1.25; }
+  .tab-num { font-size: 19px; font-weight: 900; color: var(--b-red); font-variant-numeric: tabular-nums; }
+  .seg-tab.is-on .tab-num { color: var(--b-ink); }
+  .tab-sub { font-size: 18px; font-weight: 500; color: var(--b-ink2); line-height: 1.35; }
+  .seg-tab.is-on .tab-sub { color: var(--b-ink); }
+
+  .seg-panel {
+    width: 804px;
+    height: 548px;
+    border: 3px solid var(--b-ink);
+    box-shadow: 4px 4px 0 var(--b-ink);
+    background: var(--b-bg);
+    display: flex;
+    flex-direction: column;
+  }
+  .seg-head {
+    height: 62px;
+    border-bottom: 3px solid var(--b-ink);
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #seg-title { font-size: 22px; font-weight: 900; }
+  .seg-sum { font-size: 18px; font-weight: 700; color: var(--b-ink2); font-variant-numeric: tabular-nums; }
+
+  .seg-chart-wrap {
+    height: 280px;
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #seg-svg {
+    width: 756px;
+    height: 260px;
+    display: block;
+  }
+
+  .seg-notes {
+    height: 200px;
+    border-top: 3px solid var(--b-ink);
+    display: flex;
+  }
+  .note-col {
+    flex: 1;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .note-left {
+    background: var(--b-bg2);
+    border-right: 3px solid var(--b-ink);
+  }
+  .note-right {
+    background: var(--b-red-tint);
+  }
+  .note-h { font-size: 18px; font-weight: 900; color: var(--b-ink); }
+  .note-right .note-h { color: var(--b-red); }
+  .note-p { font-size: 18px; font-weight: 500; line-height: 1.5; color: var(--b-ink); }
+  .note-right .note-p { font-weight: 700; }
+</style>
+</head>
+<body>
+  <header class="b-topbar">
+    <span class="b-exp">EXP-2026-114 · 소담마켓 그로스 팀 공유회</span>
+    <span class="b-pg">06 / 08</span>
+  </header>
+  <div class="b-head">
+    <h1>전체는 차이 없지만, 이 결과만으로 단정할 수 없는 게 세 가지예요</h1>
+  </div>
+
+  <div class="stage6">
+    <nav class="seg-tabs" aria-label="세그먼트 분해 축">
+      <button type="button" class="seg-tab is-on" data-seg="user">
+        <span class="tab-k">01 · 신규 vs 기존 회원</span>
+        <span class="tab-num">신규 +2.5%p · 기존 -0.3%p</span>
+        <span class="tab-sub">쪼개면 표본이 줄어 구간이 넓어져요</span>
+      </button>
+      <button type="button" class="seg-tab" data-seg="weekday">
+        <span class="tab-k">02 · 평일 vs 주말</span>
+        <span class="tab-num">평일 +1.0%p · 주말 -0.7%p</span>
+        <span class="tab-sub">평일 사흘만 보면 주말 반전을 놓쳐요</span>
+      </button>
+      <button type="button" class="seg-tab" data-seg="novelty">
+        <span class="tab-k">03 · 새것 효과 (1·2주차)</span>
+        <span class="tab-num">1주차 +1.3%p → 2주차 -0.3%p</span>
+        <span class="tab-sub">호기심이 지나면 원래대로 돌아와요</span>
+      </button>
+    </nav>
+
+    <section class="seg-panel">
+      <div class="seg-head">
+        <span id="seg-title">01 · 신규 회원과 기존 회원을 나눠 보면</span>
+        <span class="seg-sum">전체 합계: A 17.0% · B 17.5%</span>
+      </div>
+      <div class="seg-chart-wrap">
+        <svg id="seg-svg" viewBox="0 0 756 260" aria-label="집단별 차이 및 95% 신뢰구간"></svg>
+      </div>
+      <div class="seg-notes">
+        <div class="note-col note-left">
+          <div class="note-h">숫자에서 읽히는 것</div>
+          <div id="seg-read" class="note-p"></div>
+        </div>
+        <div class="note-col note-right">
+          <div class="note-h">왜 지금 단정할 수 없나요?</div>
+          <div id="seg-warn" class="note-p"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { seg: PH.kept("seg", "user") };
+if (!D75.SEGMENTS[S.seg]) { S.seg = "user"; }
+
+var svg = document.getElementById("seg-svg");
+
+function render() {
+  var item = D75.SEGMENTS[S.seg];
+  var tabs = document.querySelectorAll(".seg-tab"), i;
+  for (i = 0; i < tabs.length; i++) {
+    var k = tabs[i].getAttribute("data-seg");
+    tabs[i].className = "seg-tab" + (k === S.seg ? " is-on" : "");
+  }
+
+  document.getElementById("seg-title").textContent = item.title;
+  document.getElementById("seg-read").textContent = item.read;
+  document.getElementById("seg-warn").textContent = item.warn;
+
+  /* Draw horizontal 95% CI comparison chart (-5%p .. +7%p) */
+  var xL = 172, xR = 512, yT = 34, yB = 222;
+  var vMin = -0.05, vMax = 0.07;
+  function xAt(v) { return xL + (xR - xL) * ((v - vMin) / (vMax - vMin)); }
+
+  var parts = [];
+  /* Grid & ticks */
+  var ticks = [-4, -2, 0, 2, 4, 6], tv, xx;
+  for (i = 0; i < ticks.length; i++) {
+    tv = ticks[i];
+    xx = xAt(tv / 100);
+    parts.push('<line x1="' + xx.toFixed(1) + '" y1="' + yT + '" x2="' + xx.toFixed(1) + '" y2="' + yB +
+      '" stroke="' + (tv === 0 ? "#000000" : "#D4D4D8") + '" stroke-width="' + (tv === 0 ? "3" : "1") + '"/>');
+    parts.push('<text class="chart-tick" x="' + xx.toFixed(1) + '" y="' + (yB + 22) + '" text-anchor="middle">' +
+      (tv > 0 ? "+" : "") + tv + '%p</text>');
+  }
+  parts.push('<text x="' + xAt(0).toFixed(1) + '" y="' + (yT - 10) + '" font-size="18" font-weight="900" fill="#000000" text-anchor="middle">0%p (차이 없음)</text>');
+
+  var rowY = [86, 172];
+  for (i = 0; i < 2; i++) {
+    var g = item.groups[i];
+    var st = D75.zTest(g.a, g.n, g.b, g.n);
+    var isSig = st.ciLow > 0 || st.ciHigh < 0;
+    var cy = rowY[i];
+    var xLo = xAt(Math.max(vMin, st.ciLow));
+    var xHi = xAt(Math.min(vMax, st.ciHigh));
+    var xMid = xAt(st.diff);
+
+    /* Left label */
+    parts.push('<text x="4" y="' + (cy - 4) + '" font-size="20" font-weight="900" fill="#000000">' + g.name + '</text>');
+    parts.push('<text x="4" y="' + (cy + 22) + '" font-size="18" font-weight="500" fill="#3F3F46">' + g.sub + '</text>');
+
+    /* 95% CI horizontal bar */
+    parts.push('<rect x="' + xLo.toFixed(1) + '" y="' + (cy - 14) + '" width="' + Math.max(4, xHi - xLo).toFixed(1) +
+      '" height="28" fill="#E6EEFF" stroke="#0044CC" stroke-width="2.5"/>');
+    parts.push('<line x1="' + xMid.toFixed(1) + '" y1="' + (cy - 20) + '" x2="' + xMid.toFixed(1) + '" y2="' + (cy + 20) +
+      '" stroke="#000000" stroke-width="3.5"/>');
+    parts.push('<circle cx="' + xMid.toFixed(1) + '" cy="' + cy + '" r="7" fill="' + (isSig ? "#D90429" : "#0044CC") +
+      '" stroke="#000000" stroke-width="2.5"/>');
+
+    /* Right numeric readout (diff, A->B rates, and 95% CI) */
+    parts.push('<text x="530" y="' + (cy - 14) + '" font-size="22" font-weight="900" fill="#000000">' + D75.fmtDiff(st.diff) + '</text>');
+    parts.push('<text x="530" y="' + (cy + 10) + '" font-size="18" font-weight="700" fill="#3F3F46">A ' +
+      D75.fmtPct(st.pA) + ' → B ' + D75.fmtPct(st.pB) + '</text>');
+    parts.push('<text x="530" y="' + (cy + 34) + '" font-size="18" font-weight="700" fill="#0044CC">구간 ' +
+      D75.fmtSigned(st.ciLow * 100, 1) + ' ~ ' + D75.fmtSigned(st.ciHigh * 100, 1) + '%p</text>');
+  }
+
+  parts.push('<rect x="' + xL + '" y="' + yT + '" width="' + (xR - xL) + '" height="' + (yB - yT) + '" fill="none" stroke="#000000" stroke-width="2"/>');
+  svg.innerHTML = parts.join("");
+}
+
+var tBtns = document.querySelectorAll(".seg-tab");
+for (var ti = 0; ti < tBtns.length; ti++) {
+  tBtns[ti].addEventListener("click", function () {
+    S.seg = this.getAttribute("data-seg");
+    PH.keep("seg", S.seg);
+    render();
+  });
+}
+
+D75.zero = function () { S.seg = "user"; PH.keep("seg", null); render(); };
+D75.probe = function () {
+  var item = D75.SEGMENTS[S.seg];
+  var g1 = item.groups[0], g2 = item.groups[1];
+  var s1 = D75.zTest(g1.a, g1.n, g1.b, g1.n);
+  var s2 = D75.zTest(g2.a, g2.n, g2.b, g2.n);
+  return "seg=" + S.seg + ";sumA=" + (g1.a + g2.a) + ";sumB=" + (g1.b + g2.b) +
+    ";d1=" + D75.fmtDiff(s1.diff) + ";d2=" + D75.fmtDiff(s2.diff);
+};
+
+render();
+</script>
+</body>
+</html>

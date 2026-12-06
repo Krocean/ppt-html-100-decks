@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>시상 넷: 동료가 뽑은 상</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .rank-stage {
+    position: absolute;
+    left: 48px;
+    top: 128px;
+    width: 740px;
+    height: 484px;
+  }
+  .lane {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 740px;
+    height: 108px;
+    padding: 0 22px;
+    border-radius: 10px;
+    background: var(--n97-panel);
+    border: 2px solid var(--n97-line);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: transform 420ms var(--n97-ease), border-color 220ms var(--n97-ease), background-color 220ms var(--n97-ease);
+  }
+  .lane.is-lead {
+    background: var(--n97-tile-gold);
+    border-color: var(--n97-amber);
+  }
+  .lane-rank {
+    width: 58px;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--n97-ink2);
+    white-space: nowrap;
+  }
+  .lane.is-lead .lane-rank { color: var(--n97-amber); }
+  .lane-info {
+    width: 360px;
+    min-width: 0;
+  }
+  .lane-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--n97-ink);
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+  .lane-name span {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--n97-ink2);
+    margin-left: 8px;
+  }
+  .lane-why {
+    font-size: 18px;
+    color: var(--n97-ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lane-bar-wrap {
+    flex: 1;
+    height: 16px;
+    border-radius: 4px;
+    background: #0B0816;
+    border: 1px solid var(--n97-line);
+    overflow: hidden;
+  }
+  .lane-bar {
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    background: var(--n97-cyan);
+    transition: transform 360ms var(--n97-ease);
+  }
+  .lane[data-cand="1"] .lane-bar { background: var(--n97-magenta); }
+  .lane[data-cand="2"] .lane-bar { background: var(--n97-mint); }
+  .lane[data-cand="3"] .lane-bar { background: var(--n97-amber); }
+  .lane-score {
+    width: 82px;
+    text-align: right;
+    font-size: 32px;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+
+  .console {
+    position: absolute;
+    left: 812px;
+    top: 128px;
+    width: 420px;
+    height: 484px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: var(--n97-panel);
+    border: 2px solid var(--n97-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ballot-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .t-ballot {
+    width: 121px;
+    height: 50px;
+    border-radius: 8px;
+    background: var(--n97-panel2);
+    border: 2px solid var(--n97-line);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n97-ink2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .t-ballot.is-on {
+    background: var(--n97-tile-on);
+    border-color: var(--n97-cyan);
+    color: var(--n97-cyan);
+  }
+  .adj-box {
+    border-top: 1px solid var(--n97-line);
+    border-bottom: 1px solid var(--n97-line);
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .adj-head {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n97-ink2);
+    margin-bottom: 2px;
+  }
+  .adj-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+  }
+  .adj-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n97-ink);
+  }
+  .adj-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .adj-btn {
+    width: 38px;
+    height: 34px;
+    border-radius: 6px;
+    background: var(--n97-panel2);
+    border: 1px solid var(--n97-line);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--n97-ink);
+  }
+  .adj-btn:hover { border-color: var(--n97-cyan); color: var(--n97-cyan); }
+  .adj-val {
+    width: 44px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n97-amber);
+  }
+  .con-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .con-tot {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n97-ink2);
+    white-space: nowrap;
+  }
+  .con-tot b { color: var(--n97-cyan); font-size: 22px; }
+</style>
+</head>
+<body>
+  <header class="topbar" id="topbar" data-box="1"></header>
+
+  <section class="page-head" data-box="1">
+    <div class="head-left">
+      <span class="stage-tag is-amber">AWARD 04</span>
+      <h1 class="page-title">테이블 표가 들어올 때마다 순위가 뒤집힙니다</h1>
+    </div>
+    <div class="head-meta">부상: <b>2인 호텔 뷔페 식사권</b></div>
+  </section>
+
+  <section class="rank-stage" id="rank-stage" data-box="1"></section>
+
+  <aside class="console" data-box="1">
+    <button type="button" class="nbtn nbtn-amber" id="btn-open-next" style="width: 100%; height: 52px; font-size: 20px;">다음 테이블 개표 (1/6)</button>
+    <div class="ballot-grid" id="ballot-grid"></div>
+    <div class="adj-box" id="adj-box"></div>
+    <div class="con-foot">
+      <span class="con-tot">총 <b class="tnum" id="vote-total">0</b>표</span>
+      <button type="button" class="nbtn nbtn-mint" id="btn-confirm-vote" style="height: 44px; padding: 0 14px;">수상자 확정</button>
+      <button type="button" class="nbtn" id="btn-reset-vote" style="height: 44px; padding: 0 12px;">초기화</button>
+    </div>
+  </aside>
+
+  <footer class="footer-bar is-narrow" id="foot" data-box="1">
+    <div class="footer-msg" id="vote-cue">1번 테이블부터 표를 열어 보겠습니다.</div>
+    <button type="button" class="nbtn" data-next>다음 시상: 대상 →</button>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var CANDS = D97.DATA.peerCands;
+var BALLOTS = D97.DATA.tableBallots;
+var S = D97.readMerged(null);
+var lastT = -1;
+
+D97.buildTopbar(7, "시상 넷 · 동료가 뽑은 상");
+
+(function initDOM() {
+  var st = document.getElementById("rank-stage"), html = "", i;
+  for (i = 0; i < CANDS.length; i++) {
+    html +=
+      '<div class="lane" data-cand="' + i + '" style="transform:translateY(' + (i * 124) + 'px)">' +
+        '<div class="lane-rank tnum" id="rk-' + i + '">' + (i + 1) + '위</div>' +
+        '<div class="lane-info">' +
+          '<div class="lane-name">' + CANDS[i].name + '<span>' + CANDS[i].team + '</span></div>' +
+          '<div class="lane-why">' + CANDS[i].reason + '</div>' +
+        '</div>' +
+        '<div class="lane-bar-wrap"><div class="lane-bar" id="bar-' + i + '" style="transform:scaleX(0)"></div></div>' +
+        '<div class="lane-score tnum" id="sc-' + i + '">0표</div>' +
+      '</div>';
+  }
+  st.innerHTML = html;
+
+  var bg = document.getElementById("ballot-grid");
+  html = "";
+  for (i = 0; i < BALLOTS.length; i++) {
+    html += '<button type="button" class="t-ballot" data-t="' + i + '">' + BALLOTS[i].code + ' ' + BALLOTS[i].name + '</button>';
+  }
+  bg.innerHTML = html;
+
+  var ab = document.getElementById("adj-box");
+  html = '<div class="adj-head">현장 표 직접 더하기 · 빼기</div>';
+  for (i = 0; i < CANDS.length; i++) {
+    html +=
+      '<div class="adj-row">' +
+        '<span class="adj-name">' + CANDS[i].name + '</span>' +
+        '<div class="adj-ctrl">' +
+          '<button type="button" class="adj-btn" data-adj="' + i + ',-1">−</button>' +
+          '<span class="adj-val tnum" id="adj-v-' + i + '">0</span>' +
+          '<button type="button" class="adj-btn" data-adj="' + i + ',1">+</button>' +
+        '</div>' +
+      '</div>';
+  }
+  ab.innerHTML = html;
+}());
+
+function calcBase() {
+  var sc = [0, 0, 0, 0], t, c;
+  for (t = 0; t < 6; t++) {
+    if (S.votesOpened[t]) {
+      for (c = 0; c < 4; c++) { sc[c] += BALLOTS[t].v[c]; }
+    }
+  }
+  return sc;
+}
+
+function calcScores() {
+  var sc = calcBase(), c;
+  for (c = 0; c < 4; c++) {
+    sc[c] = Math.max(0, sc[c] + (S.votesAdj[c] || 0));
+  }
+  return sc;
+}
+
+function isSequentialPrefix(tIdx) {
+  var i;
+  if (tIdx < 0 || tIdx > 5) { return false; }
+  for (i = 0; i < 6; i++) {
+    if (Boolean(S.votesOpened[i]) !== (i <= tIdx)) { return false; }
+  }
+  for (i = 0; i < 4; i++) {
+    if ((S.votesAdj[i] || 0) !== 0) { return false; }
+  }
+  return true;
+}
+
+function getRanking(sc) {
+  var arr = [0, 1, 2, 3];
+  arr.sort(function (a, b) {
+    if (sc[b] !== sc[a]) { return sc[b] - sc[a]; }
+    return a - b;
+  });
+  return arr;
+}
+
+function render() {
+  var sc = calcScores();
+  var order = getRanking(sc);
+  var total = sc[0] + sc[1] + sc[2] + sc[3];
+  var maxV = Math.max(1, sc[order[0]]);
+  var opened = 0, i, idx, lane;
+
+  D97.updateTopbarAtt(S);
+
+  for (i = 0; i < 6; i++) {
+    if (S.votesOpened[i]) { opened++; }
+    var tb = document.querySelector('.t-ballot[data-t="' + i + '"]');
+    tb.className = "t-ballot" + (S.votesOpened[i] ? " is-on" : "");
+  }
+
+  for (i = 0; i < 4; i++) {
+    idx = order[i];
+    lane = document.querySelector('.lane[data-cand="' + idx + '"]');
+    lane.style.transform = "translateY(" + (i * 124) + "px)";
+    lane.className = "lane" + (total > 0 && sc[idx] === sc[order[0]] ? " is-lead" : "");
+    document.getElementById("rk-" + idx).textContent = (i + 1) + "위";
+    document.getElementById("sc-" + idx).textContent = sc[idx] + "표";
+    document.getElementById("bar-" + idx).style.transform = "scaleX(" + (total > 0 ? (sc[idx] / maxV).toFixed(4) : "0") + ")";
+    document.getElementById("adj-v-" + i).textContent = String(sc[i]);
+  }
+
+  document.getElementById("vote-total").textContent = String(total);
+
+  var openBtn = document.getElementById("btn-open-next");
+  if (opened >= 6) {
+    openBtn.textContent = "6/6 테이블 개표 완료";
+    openBtn.disabled = true;
+  } else {
+    openBtn.textContent = "다음 테이블 개표 (" + (opened + 1) + "/6)";
+    openBtn.disabled = false;
+  }
+
+  var confBtn = document.getElementById("btn-confirm-vote");
+  confBtn.disabled = total === 0;
+
+  var foot = document.getElementById("foot");
+  var cueEl = document.getElementById("vote-cue");
+  if (S.a4) {
+    var firstId = S.a4.split(",")[0];
+    var wScore = sc[order[0]];
+    for (i = 0; i < 4; i++) { if (CANDS[i].id === firstId) { wScore = sc[i]; break; } }
+    foot.className = "footer-bar is-narrow is-mint";
+    cueEl.textContent = "확정: " + D97.staffName(S.a4) + " 님 (" + wScore + "표) · 12장 대장에 기록되었습니다.";
+  } else if (total === 0) {
+    foot.className = "footer-bar is-narrow";
+    cueEl.textContent = "1번 테이블부터 표를 열어 보겠습니다.";
+  } else if (isSequentialPrefix(lastT)) {
+    foot.className = "footer-bar is-narrow is-amber";
+    cueEl.textContent = BALLOTS[lastT].cue;
+  } else {
+    foot.className = "footer-bar is-narrow";
+    cueEl.textContent = "현재 선두: " + CANDS[order[0]].name + " 님 (" + sc[order[0]] + "표 / 총 " + total + "표)";
+  }
+}
+
+document.getElementById("btn-open-next").addEventListener("click", function () {
+  var i;
+  for (i = 0; i < 6; i++) {
+    if (!S.votesOpened[i]) {
+      S.votesOpened[i] = 1;
+      S.a4 = "";
+      lastT = i;
+      S.tA4 = D97.nextTs(S);
+      D97.commit(S);
+      render();
+      return;
+    }
+  }
+});
+
+document.getElementById("ballot-grid").addEventListener("click", function (e) {
+  var b = e.target.closest(".t-ballot[data-t]");
+  if (!b) { return; }
+  var t = Number(b.getAttribute("data-t"));
+  S.votesOpened[t] = S.votesOpened[t] ? 0 : 1;
+  S.a4 = "";
+  lastT = S.votesOpened[t] ? t : -1;
+  S.tA4 = D97.nextTs(S);
+  D97.commit(S);
+  render();
+});
+
+document.getElementById("adj-box").addEventListener("click", function (e) {
+  var b = e.target.closest(".adj-btn[data-adj]");
+  if (!b) { return; }
+  var parts = b.getAttribute("data-adj").split(",");
+  var c = Number(parts[0]), d = Number(parts[1]);
+  var base = calcBase()[c];
+  var curScore = Math.max(0, base + (S.votesAdj[c] || 0));
+  var nextScore = Math.max(0, curScore + d);
+  S.votesAdj[c] = nextScore - base;
+  S.a4 = "";
+  lastT = -1;
+  S.tA4 = D97.nextTs(S);
+  D97.commit(S);
+  render();
+});
+
+document.getElementById("btn-confirm-vote").addEventListener("click", function () {
+  var sc = calcScores();
+  var order = getRanking(sc);
+  var topV = sc[order[0]];
+  if (topV <= 0) { return; }
+  var winners = [];
+  for (var i = 0; i < 4; i++) {
+    if (sc[order[i]] === topV) { winners.push(CANDS[order[i]].id); }
+  }
+  S.a4 = winners.join(",");
+  S.tA4 = D97.nextTs(S);
+  D97.commit(S);
+  render();
+});
+
+document.getElementById("btn-reset-vote").addEventListener("click", function () {
+  S.votesOpened = [0, 0, 0, 0, 0, 0];
+  S.votesAdj = [0, 0, 0, 0];
+  S.a4 = "";
+  lastT = -1;
+  S.tA4 = D97.nextTs(S);
+  D97.commit(S);
+  render();
+});
+
+PH.onShow(function () {
+  D97.copyInto(S, D97.readMerged(S));
+  render();
+});
+
+D97.probe = function () {
+  var sc = calcScores();
+  var order = getRanking(sc);
+  var total = sc[0] + sc[1] + sc[2] + sc[3];
+  var opened = S.votesOpened.reduce(function (a, b) { return a + (b ? 1 : 0); }, 0);
+  var lead = total > 0 ? CANDS[order[0]].id : "-";
+  return "opened=" + opened + ";total=" + total + ";lead=" + lead + ";scores=" + sc.join(",") + ";saved=" + S.a4;
+};
+
+D97.zero = function () {
+  if (window.PH && PH.keep) { PH.keep("snap", null); }
+  D97.shDel("snap");
+  D97.copyInto(S, D97.freshSnap());
+  lastT = -1;
+  render();
+};
+
+D97.inject = function (patch) {
+  D97.copyInto(S, D97.mergeSnap(S, patch));
+  D97.shSet("snap", D97.sanitizeSnap(S));
+  render();
+};
+
+D97.go = function (n) {
+  var i;
+  S.votesAdj = [0, 0, 0, 0];
+  for (i = 0; i < 6; i++) { S.votesOpened[i] = i < n ? 1 : 0; }
+  lastT = n > 0 ? Math.min(5, n - 1) : -1;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

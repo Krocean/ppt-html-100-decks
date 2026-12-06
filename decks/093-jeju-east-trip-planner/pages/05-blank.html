@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>끝까지 갈린 두 곳: 이름표 붙여서 다수결로 끝낸다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s5-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .s5-duel {
+    height: 388px;
+    display: grid;
+    grid-template-columns: 592px 592px;
+    gap: 24px;
+  }
+  .vcard {
+    width: 592px;
+    height: 388px;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .vcard.is-win {
+    border-color: var(--accent);
+    background: #F7FCF9;
+  }
+  .vcard.is-lose {
+    background: var(--dim-bg);
+    border-color: var(--dim-line);
+    color: var(--dim-ink);
+  }
+  .vcard.is-lose .vc-title,
+  .vcard.is-lose .vc-impact,
+  .vcard.is-lose .vc-note {
+    color: var(--dim-ink);
+  }
+  .vcard.is-drop {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .vc-top {
+    height: 118px;
+    display: flex;
+    gap: 14px;
+  }
+  .vc-mini {
+    width: 164px;
+    height: 116px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--sea);
+  }
+  .vc-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }
+  .vc-badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .vc-title {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .vc-impact {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .vc-impact.is-warn { color: var(--over-ink); }
+  .vc-impact.is-ok { color: var(--accent-ink); }
+  .vc-note {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    color: var(--ink2);
+    background: var(--bg);
+    padding: 0 12px;
+    border-radius: 5px;
+    border-left: 3px solid var(--line);
+  }
+  .vzone {
+    flex: 1;
+    background: var(--bg);
+    border: 2px dashed var(--line);
+    border-radius: 7px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .vcard.is-win .vzone {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .vzone-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .vzone-lbl {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink2);
+  }
+  .vzone-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .vcount {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .win-stamp {
+    display: none;
+    padding: 3px 10px;
+    border-radius: 5px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .vcard.is-win .win-stamp {
+    display: inline-block;
+  }
+  .placed-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+  }
+  .placed {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    color: var(--ink);
+  }
+  .vzone-empty {
+    font-size: 18px;
+    color: var(--ink2);
+    padding-top: 8px;
+  }
+
+  .s5-bar-box {
+    height: 46px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .s5-side-lbl {
+    width: 126px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .s5-side-lbl.is-r { text-align: right; }
+  .s5-track-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .s5-verdict {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent-ink);
+    line-height: 1.1;
+  }
+  .s5-track {
+    position: relative;
+    height: 10px;
+    background: var(--surface2);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .s5-fill-a, .s5-fill-b {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 100%;
+    transition: transform 260ms cubic-bezier(.2, .7, .2, 1);
+  }
+  .s5-fill-a {
+    left: 0;
+    transform-origin: left center;
+    background: var(--d1);
+  }
+  .s5-fill-b {
+    right: 0;
+    transform-origin: right center;
+    background: var(--d3);
+  }
+
+  .s5-tray {
+    height: 138px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s5-tray.is-drop {
+    border: 2px solid var(--accent);
+    background: var(--accent-soft);
+  }
+  .tray-hdr {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink2);
+  }
+  .tray-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  .tcell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tagchip {
+    height: 38px;
+    width: 100%;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    cursor: grab;
+    touch-action: none;
+  }
+  .tagchip.is-voted {
+    background: var(--surface2);
+    border-color: var(--ink2);
+  }
+  .vbtns {
+    display: flex;
+    gap: 6px;
+  }
+  .vbtn {
+    flex: 1;
+    height: 34px;
+    padding: 0 6px;
+    font-size: 18px;
+    font-weight: 500;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+  .vbtn.is-on {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-frame"></div>
+
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="sheet-code">SHEET 05/06 · JEJU EAST · 다수결 이름표 투표 (3표 확정)</div>
+      <h1>끝까지 갈린 두 곳: 이름표 붙여서 다수결로 끝낸다</h1>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" id="btn-vreset" class="btn-soft">투표 초기화</button>
+    </div>
+  </header>
+
+  <main class="stage s5-stage">
+    <section class="s5-duel">
+      <article id="card-A" class="vcard" data-drop="A">
+        <div class="vc-top">
+          <svg class="vc-mini" viewBox="0 0 164 116" aria-hidden="true">
+            <rect width="164" height="116" fill="#DCEBF0"/>
+            <path d="M 0,40 L 66,46 L 82,76 L 62,116 L 0,116 Z" fill="#E8EFE2" stroke="#8CA396" stroke-width="1.4"/>
+            <path d="M 110,22 C 126,14 148,22 150,42 C 152,62 134,74 118,68 C 102,62 98,32 110,22 Z" fill="#E8EFE2" stroke="#8CA396" stroke-width="1.4"/>
+            <path d="M 62,62 Q 86,52 112,48" fill="none" stroke="#1E607A" stroke-width="2.6" stroke-dasharray="5 3"/>
+            <circle cx="62" cy="62" r="5" fill="#1A2421"/>
+            <circle cx="124" cy="46" r="8" fill="#1E607A" stroke="#FFFFFF" stroke-width="1.8"/>
+            <text class="map-deco" x="14" y="102">성산항</text>
+            <text class="map-deco" x="116" y="88">우도</text>
+          </svg>
+          <div class="vc-info">
+            <div class="vc-badge-row">
+              <span class="mtag m-m2">후보 A · 하린 추천</span>
+            </div>
+            <div class="vc-title">우도 반나절 투어</div>
+            <div class="vc-impact is-warn">소요 210분(배 포함·어림)<br>넣으면 3일차 넘쳐 2곳 빼야 함</div>
+          </div>
+        </div>
+        <div class="vc-note">"땅콩 아이스크림 먹고 전기자전거 돌자"</div>
+        <div id="zone-A" class="vzone">
+          <div class="vzone-hdr">
+            <span class="vzone-lbl">우도 찬성 이름표</span>
+            <div class="vzone-right">
+              <span class="win-stamp">확정!</span>
+              <span class="vcount num"><b id="cnt-A">0</b>표</span>
+            </div>
+          </div>
+          <div id="placed-A" class="placed-wrap"></div>
+        </div>
+      </article>
+
+      <article id="card-B" class="vcard" data-drop="B">
+        <div class="vc-top">
+          <svg class="vc-mini" viewBox="0 0 164 116" aria-hidden="true">
+            <rect width="164" height="116" fill="#E8EFE2"/>
+            <ellipse cx="96" cy="62" rx="54" ry="38" fill="#DDE6D3" stroke="#BDC9B4" stroke-width="1.2"/>
+            <ellipse cx="96" cy="62" rx="36" ry="25" fill="none" stroke="#BDC9B4" stroke-width="1.2"/>
+            <ellipse cx="96" cy="62" rx="18" ry="12" fill="none" stroke="#9EB0A3" stroke-width="1.2"/>
+            <path d="M 24,26 Q 60,44 96,62" fill="none" stroke="#2E5E4E" stroke-width="2.6"/>
+            <rect x="16" y="18" width="16" height="16" rx="3" fill="#1B5E4A" stroke="#FFFFFF" stroke-width="1.5"/>
+            <circle cx="96" cy="62" r="8" fill="#7C4A2D" stroke="#FFFFFF" stroke-width="1.8"/>
+            <text class="map-deco hub-name" x="38" y="30">숙소 15분</text>
+            <text class="map-deco" x="72" y="108">다랑쉬오름</text>
+          </svg>
+          <div class="vc-info">
+            <div class="vc-badge-row">
+              <span class="mtag m-m4">후보 B · 다은 추천</span>
+            </div>
+            <div class="vc-title">다랑쉬오름</div>
+            <div class="vc-impact is-ok">소요 100분 · 숙소 15분(어림)<br>3일차에 넣어도 운전 95분 여유</div>
+          </div>
+        </div>
+        <div class="vc-note">"조금 숨차도 정상 분화구 뷰가 끝판왕"</div>
+        <div id="zone-B" class="vzone">
+          <div class="vzone-hdr">
+            <span class="vzone-lbl">다랑쉬 찬성 이름표</span>
+            <div class="vzone-right">
+              <span class="win-stamp">확정!</span>
+              <span class="vcount num"><b id="cnt-B">0</b>표</span>
+            </div>
+          </div>
+          <div id="placed-B" class="placed-wrap"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="s5-bar-box">
+      <div class="s5-side-lbl num">우도 <span id="bar-a-n">0</span>표</div>
+      <div class="s5-track-wrap">
+        <div id="verdict" class="s5-verdict">다섯 이름표 붙여서 3표 먼저 나오면 끝!</div>
+        <div class="s5-track">
+          <div id="fill-a" class="s5-fill-a" style="transform:scaleX(0)"></div>
+          <div id="fill-b" class="s5-fill-b" style="transform:scaleX(0)"></div>
+        </div>
+      </div>
+      <div class="s5-side-lbl is-r num">다랑쉬 <span id="bar-b-n">0</span>표</div>
+    </section>
+
+    <section id="tray" class="s5-tray" data-drop="">
+      <div class="tray-hdr">
+        <span>이름표를 A·B 칸으로 끌어 놓거나, 아래 단추를 눌러 바로 찍는다. (붙은 이름표를 누르면 취소)</span>
+        <span id="pending-lbl" class="num">남은 표 5명</span>
+      </div>
+      <div id="tray-grid" class="tray-grid"></div>
+    </section>
+  </main>
+
+  <div id="ghost" class="drag-ghost"></div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var keptVote = PH.kept("vote", null);
+var initVote = keptVote ? J93.sanitizeVote(keptVote) : J93.clone(J93.DATA.defaultVote);
+if (keptVote) { J93.shSet("vote", initVote); }
+
+var S = { vote: initVote, lastMid: "" };
+var drag = { active: false, mid: "", pointerId: null, x0: 0, y0: 0, moved: false, el: null };
+
+function saveVote() {
+  PH.keep("vote", S.vote);
+  J93.shSet("vote", S.vote);
+}
+
+function setVote(mid, side) {
+  if (!J93.getMember(mid)) { return; }
+  S.vote[mid] = (side === "A" || side === "B") ? side : "";
+  S.lastMid = S.vote[mid] ? mid : "";
+  saveVote();
+  render();
+}
+
+function render() {
+  var sum = J93.voteSummary(S.vote);
+  document.getElementById("cnt-A").textContent = String(sum.aCount);
+  document.getElementById("cnt-B").textContent = String(sum.bCount);
+  document.getElementById("bar-a-n").textContent = String(sum.aCount);
+  document.getElementById("bar-b-n").textContent = String(sum.bCount);
+  document.getElementById("pending-lbl").textContent = sum.pending > 0 ? ("남은 표 " + sum.pending + "명") : "다섯 전원 투표 끝";
+
+  var cardA = document.getElementById("card-A");
+  var cardB = document.getElementById("card-B");
+  cardA.classList.toggle("is-win", sum.winner === "A");
+  cardA.classList.toggle("is-lose", sum.winner === "B");
+  cardB.classList.toggle("is-win", sum.winner === "B");
+  cardB.classList.toggle("is-lose", sum.winner === "A");
+
+  document.getElementById("fill-a").style.transform = "scaleX(" + (sum.aCount / 5).toFixed(3) + ")";
+  document.getElementById("fill-b").style.transform = "scaleX(" + (sum.bCount / 5).toFixed(3) + ")";
+
+  var vd = document.getElementById("verdict");
+  if (sum.winner === "A") {
+    vd.textContent = "우도 반나절 투어 확정! (" + sum.aCount + " : " + sum.bCount + ")";
+  } else if (sum.winner === "B") {
+    vd.textContent = "다랑쉬오름 확정! (" + sum.bCount + " : " + sum.aCount + ")";
+  } else if (sum.aCount === 0 && sum.bCount === 0) {
+    vd.textContent = "다섯 이름표 붙여서 3표 먼저 나오면 끝!";
+  } else {
+    vd.textContent = "진행 중 (" + sum.aCount + " : " + sum.bCount + ") · " + sum.pending + "명 남음";
+  }
+
+  var pA = "", pB = "";
+  J93.DATA.members.forEach(function (m) {
+    var v = S.vote[m.id];
+    var anim = (S.lastMid === m.id) ? " pop-in" : "";
+    if (v === "A") {
+      pA += '<button type="button" class="placed' + anim + '" data-placed="' + m.id + '"><span class="dot d-' + m.id + '"></span>' + m.name + '</button>';
+    } else if (v === "B") {
+      pB += '<button type="button" class="placed' + anim + '" data-placed="' + m.id + '"><span class="dot d-' + m.id + '"></span>' + m.name + '</button>';
+    }
+  });
+  S.lastMid = "";
+  document.getElementById("placed-A").innerHTML = pA || '<div class="vzone-empty">아직 붙은 이름표 없음</div>';
+  document.getElementById("placed-B").innerHTML = pB || '<div class="vzone-empty">아직 붙은 이름표 없음</div>';
+
+  var tg = document.getElementById("tray-grid");
+  var th = "";
+  J93.DATA.members.forEach(function (m) {
+    var v = S.vote[m.id];
+    var lbl = v === "A" ? (m.short + " · 우도") : (v === "B" ? (m.short + " · 오름") : m.name);
+    th += '<div class="tcell">'
+      + '<button type="button" class="tagchip' + (v ? " is-voted" : "") + '" data-m="' + m.id + '"><span class="dot d-' + m.id + '"></span>' + lbl + '</button>'
+      + '<div class="vbtns">'
+      + '<button type="button" class="vbtn' + (v === "A" ? " is-on" : "") + '" data-m="' + m.id + '" data-side="A">A 우도</button>'
+      + '<button type="button" class="vbtn' + (v === "B" ? " is-on" : "") + '" data-m="' + m.id + '" data-side="B">B 오름</button>'
+      + '</div></div>';
+  });
+  tg.innerHTML = th;
+}
+
+function clearDrop() {
+  var ds = document.querySelectorAll(".is-drop");
+  for (var i = 0; i < ds.length; i++) { ds[i].classList.remove("is-drop"); }
+}
+
+document.addEventListener("pointerdown", function (e) {
+  if (e.button !== undefined && e.button !== 0) { return; }
+  var chip = e.target && e.target.closest ? e.target.closest(".tagchip[data-m], .placed[data-placed]") : null;
+  if (!chip) { return; }
+  drag.active = true;
+  drag.mid = chip.getAttribute("data-m") || chip.getAttribute("data-placed");
+  drag.pointerId = e.pointerId;
+  drag.x0 = e.clientX;
+  drag.y0 = e.clientY;
+  drag.moved = false;
+  drag.el = chip;
+});
+
+document.addEventListener("pointermove", function (e) {
+  if (!drag.active) { return; }
+  if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4) {
+    drag.moved = true;
+    try { if (drag.el && drag.el.setPointerCapture) { drag.el.setPointerCapture(e.pointerId); } } catch (_) { }
+    var m = J93.getMember(drag.mid);
+    var g = document.getElementById("ghost");
+    g.innerHTML = '<span class="dot d-' + m.id + '"></span>' + m.name;
+    g.classList.add("is-show");
+  }
+  if (drag.moved) {
+    var g2 = document.getElementById("ghost");
+    g2.style.transform = "translate3d(" + Math.round(e.clientX + 10) + "px," + Math.round(e.clientY - 18) + "px,0)";
+    clearDrop();
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    var dz = under && under.closest ? under.closest("[data-drop]") : null;
+    if (dz) { dz.classList.add("is-drop"); }
+  }
+});
+
+function endDrag(e, cancelled) {
+  if (!drag.active) { return; }
+  var wasMoved = drag.moved;
+  var mid = drag.mid;
+  var startEl = drag.el;
+  drag.active = false;
+  drag.moved = false;
+  drag.mid = "";
+  drag.el = null;
+  document.getElementById("ghost").classList.remove("is-show");
+  clearDrop();
+  if (cancelled) { return; }
+  if (wasMoved) {
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    var dz = under && under.closest ? under.closest("[data-drop]") : null;
+    if (dz) {
+      setVote(mid, dz.getAttribute("data-drop"));
+    }
+  } else {
+    if (startEl && startEl.hasAttribute("data-placed")) {
+      setVote(mid, "");
+    } else if (startEl && startEl.hasAttribute("data-m")) {
+      var cur = S.vote[mid];
+      setVote(mid, cur === "" ? "A" : (cur === "A" ? "B" : ""));
+    }
+  }
+}
+
+document.addEventListener("pointerup", function (e) { endDrag(e, false); });
+document.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+
+document.getElementById("tray-grid").addEventListener("click", function (e) {
+  var vb = e.target.closest(".vbtn[data-m][data-side]");
+  if (vb) {
+    var mid = vb.getAttribute("data-m");
+    var side = vb.getAttribute("data-side");
+    setVote(mid, S.vote[mid] === side ? "" : side);
+    return;
+  }
+  var tc = e.target.closest(".tagchip[data-m]");
+  if (tc && e.detail === 0) {
+    var m2 = tc.getAttribute("data-m");
+    var cur = S.vote[m2];
+    setVote(m2, cur === "" ? "A" : (cur === "A" ? "B" : ""));
+  }
+});
+
+document.querySelector(".s5-duel").addEventListener("click", function (e) {
+  var pl = e.target.closest(".placed[data-placed]");
+  if (pl && e.detail === 0) {
+    setVote(pl.getAttribute("data-placed"), "");
+  }
+});
+
+document.getElementById("btn-vreset").addEventListener("click", function () {
+  S.vote = J93.clone(J93.DATA.defaultVote);
+  saveVote();
+  render();
+});
+
+PH.onShow(render);
+
+J93.probe = function () {
+  var sum = J93.voteSummary(S.vote);
+  return "a=" + sum.aCount + ";b=" + sum.bCount + ";pending=" + sum.pending + ";winner=" + sum.winner;
+};
+J93.zero = function () {
+  S.vote = J93.clone(J93.DATA.defaultVote);
+  PH.keep("vote", null);
+  J93.shDel("vote");
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

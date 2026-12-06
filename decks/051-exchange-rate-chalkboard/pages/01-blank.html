@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>질문 한 줄: 환율이 오르면 원화 값은?</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s1-top {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 20px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s1-meta {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cb-chalk-dim);
+  }
+  .s1-cls {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cb-yellow);
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--cb-yellow);
+    background: var(--cb-surface);
+  }
+  .s1-rule {
+    position: absolute;
+    left: 48px;
+    top: 62px;
+    width: 1184px;
+    height: 8px;
+    pointer-events: none;
+  }
+
+  /* 큰 질문 판서 (y 82..236) */
+  .s1-hero {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 82px;
+    height: 156px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .s1-q {
+    margin: 0;
+    font-family: var(--cb-serif);
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.26;
+    letter-spacing: -0.02em;
+    color: var(--cb-chalk);
+  }
+  .hl-wrap {
+    position: relative;
+    display: inline-block;
+    padding: 0 4px;
+  }
+  .hl-yellow { color: var(--cb-yellow); }
+  .hl-coral { color: var(--cb-coral); margin: 0 8px 0 2px; }
+  .hl-svg-under {
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    bottom: -6px;
+    width: calc(100% + 4px);
+    height: 14px;
+    pointer-events: none;
+  }
+  .hl-svg-circle {
+    position: absolute;
+    left: -9px;
+    top: -8px;
+    width: calc(100% + 18px);
+    height: calc(100% + 16px);
+    pointer-events: none;
+  }
+
+  /* 왼쪽 예시 도해 (x 48..636, y 262..662) */
+  .s1-left {
+    position: absolute;
+    left: 48px;
+    top: 262px;
+    width: 588px;
+    height: 400px;
+  }
+  .s1-sub {
+    margin: 0 0 18px 0;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--cb-chalk-soft);
+  }
+  .rate-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 162px;
+    padding: 18px 22px;
+    border-radius: 8px;
+    border: 2px solid var(--cb-line);
+    background: var(--cb-recess);
+    margin-bottom: 24px;
+  }
+  .rate-col {
+    width: 222px;
+    text-align: center;
+  }
+  .rate-when {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cb-chalk-dim);
+  }
+  .rate-col.is-now .rate-when {
+    color: var(--cb-yellow);
+    font-weight: 700;
+  }
+  .rate-val {
+    margin: 0;
+    font-family: var(--cb-serif);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--cb-chalk);
+    white-space: nowrap;
+  }
+  .rate-col.is-now .rate-val {
+    color: var(--cb-yellow);
+  }
+  .rate-mid {
+    width: 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .rate-diff {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cb-yellow);
+    white-space: nowrap;
+  }
+  .s1-prompt {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.58;
+    color: var(--cb-chalk-soft);
+  }
+
+  /* 오른쪽 손 들기 판 (x 684..1232, y 262..662) */
+  .s1-right {
+    position: absolute;
+    left: 684px;
+    top: 262px;
+    width: 548px;
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+  }
+  .vote-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .vote-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cb-chalk);
+  }
+  #vote-total {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cb-yellow);
+  }
+  .vote-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .vote-row {
+    height: 70px;
+    padding: 10px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--cb-line);
+    background: var(--cb-surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .vote-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .vote-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--cb-chalk);
+  }
+  .vote-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .v-step {
+    width: 38px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .v-cnt {
+    width: 58px;
+    text-align: right;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cb-chalk);
+  }
+  .vote-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--cb-recess);
+    overflow: hidden;
+  }
+  .vote-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 4px;
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 280ms var(--cb-ease);
+  }
+  .fill-up { background: var(--cb-yellow); }
+  .fill-down { background: var(--cb-sky); }
+  .fill-unsure { background: var(--cb-chalk-dim); }
+
+  #vote-msg {
+    margin: 14px 0 12px 0;
+    min-height: 28px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cb-chalk-soft);
+  }
+  .vote-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #vote-demo { width: 238px; height: 42px; }
+  #vote-reset { width: 112px; height: 42px; }
+  .btn-go2 { flex: 1; height: 42px; }
+</style>
+</head>
+<body>
+<div class="cb-board">
+  <header class="s1-top">
+    <p class="s1-meta">바람골중학교 3학년 사회 · 환율 첫 시간 (1 / 6)</p>
+    <p class="s1-cls cb-tnum">3학년 4반 · 26명</p>
+  </header>
+
+  <svg class="s1-rule" viewBox="0 0 1184 8" aria-hidden="true">
+    <path d="M2 4 Q 320 2.5, 600 4.2 T 1182 3.8" fill="none" stroke="#D4D7CE" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+    <path d="M6 5.4 Q 420 6.2, 760 4.8 T 1178 5.2" fill="none" stroke="#F3F1E8" stroke-width="1.1" stroke-linecap="round" opacity="0.35"/>
+  </svg>
+
+  <section class="s1-hero">
+    <h1 class="s1-q">환율이 <span class="hl-wrap hl-yellow">'올랐다'<svg class="hl-svg-under" viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true"><path class="chalk-draw" pathLength="1" d="M3 8 Q 62 3, 120 7 T 177 5" fill="none" stroke="#F5D26B" stroke-width="3.2" stroke-linecap="round"/><path class="chalk-draw" pathLength="1" d="M8 11 Q 88 9, 174 10" fill="none" stroke="#F5D26B" stroke-width="2" stroke-linecap="round" opacity="0.72"/></svg></span>는데</h1>
+    <p class="s1-q">왜 원화 값은 <span class="hl-wrap hl-coral">'내렸다'<svg class="hl-svg-circle" viewBox="0 0 210 74" preserveAspectRatio="none" aria-hidden="true"><path class="chalk-draw" pathLength="1" d="M24 14 C 66 2, 160 2, 194 18 C 210 34, 200 58, 166 66 C 110 74, 34 72, 12 52 C -2 34, 8 16, 38 11" fill="none" stroke="#F79B8E" stroke-width="3" stroke-linecap="round"/><path class="chalk-draw" pathLength="1" d="M32 18 C 82 6, 158 8, 188 22 C 204 38, 192 56, 156 62 C 102 68, 36 66, 18 48" fill="none" stroke="#F79B8E" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/></svg></span>고 하죠?</p>
+  </section>
+
+  <section class="s1-left">
+    <p class="s1-sub">어제와 오늘, 딱 하나의 숫자만 바뀌었습니다</p>
+    <div class="rate-box">
+      <div class="rate-col">
+        <p class="rate-when">어제 환율</p>
+        <p class="rate-val cb-tnum">1달러 = 1,000원</p>
+      </div>
+      <div class="rate-mid">
+        <span class="rate-diff cb-tnum">+400원</span>
+        <svg width="88" height="24" viewBox="0 0 88 24" aria-hidden="true">
+          <path d="M4 12 Q 40 10, 78 12" fill="none" stroke="#F5D26B" stroke-width="3" stroke-linecap="round"/>
+          <path d="M66 5 L 80 12 L 66 19" fill="none" stroke="#F5D26B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="rate-col is-now">
+        <p class="rate-when">오늘 환율</p>
+        <p class="rate-val cb-tnum">1달러 = 1,400원</p>
+      </div>
+    </div>
+    <p class="s1-prompt">숫자가 1,000에서 1,400으로 커졌는데, 왜 우리나라 돈의 값은 떨어졌다고 할까요? 외우기 전에 먼저 우리 반 생각부터 손들어 봅시다.</p>
+  </section>
+
+  <svg class="cb-rule-v" style="left:660px; top:264px; height:394px;" viewBox="0 0 6 394" aria-hidden="true">
+    <path d="M3 2 L2.5 392" fill="none" stroke="#9EB0A6" stroke-width="1.6" stroke-dasharray="7 8" opacity="0.5"/>
+  </svg>
+
+  <section class="s1-right" aria-label="우리 반 손 들기 판">
+    <div class="vote-head">
+      <h2 class="vote-title">우리 반(4반) 손 들기</h2>
+      <span id="vote-total" class="cb-tnum">응답 0 / 26명</span>
+    </div>
+
+    <div class="vote-list">
+      <div class="vote-row" data-k="up">
+        <div class="vote-row-top">
+          <span class="vote-name c-yellow">원화 값도 올랐다</span>
+          <div class="vote-ctrl">
+            <button type="button" class="cb-btn v-step" id="dec-up" aria-label="원화 값도 올랐다 1명 줄이기">−</button>
+            <span class="v-cnt cb-tnum" id="cnt-up">0명</span>
+            <button type="button" class="cb-btn cb-btn-yellow v-step" id="inc-up" aria-label="원화 값도 올랐다 1명 늘리기">+</button>
+          </div>
+        </div>
+        <div class="vote-track"><div class="vote-fill fill-up" id="bar-up"></div></div>
+      </div>
+
+      <div class="vote-row" data-k="down">
+        <div class="vote-row-top">
+          <span class="vote-name c-sky">원화 값은 내렸다</span>
+          <div class="vote-ctrl">
+            <button type="button" class="cb-btn v-step" id="dec-down" aria-label="원화 값은 내렸다 1명 줄이기">−</button>
+            <span class="v-cnt cb-tnum" id="cnt-down">0명</span>
+            <button type="button" class="cb-btn cb-btn-sky v-step" id="inc-down" aria-label="원화 값은 내렸다 1명 늘리기">+</button>
+          </div>
+        </div>
+        <div class="vote-track"><div class="vote-fill fill-down" id="bar-down"></div></div>
+      </div>
+
+      <div class="vote-row" data-k="unsure">
+        <div class="vote-row-top">
+          <span class="vote-name c-soft">잘 모르겠다</span>
+          <div class="vote-ctrl">
+            <button type="button" class="cb-btn v-step" id="dec-unsure" aria-label="잘 모르겠다 1명 줄이기">−</button>
+            <span class="v-cnt cb-tnum" id="cnt-unsure">0명</span>
+            <button type="button" class="cb-btn v-step" id="inc-unsure" aria-label="잘 모르겠다 1명 늘리기">+</button>
+          </div>
+        </div>
+        <div class="vote-track"><div class="vote-fill fill-unsure" id="bar-unsure"></div></div>
+      </div>
+    </div>
+
+    <p id="vote-msg">손든 학생 수를 + 단추로 적어 보세요.</p>
+
+    <div class="vote-actions">
+      <button type="button" class="cb-btn cb-btn-yellow" id="vote-demo">예시 채우기 (15·8·3)</button>
+      <button type="button" class="cb-btn" id="vote-reset">초기화</button>
+      <button type="button" class="cb-btn cb-btn-mint btn-go2" data-next>2장 판서로 →</button>
+    </div>
+  </section>
+
+  <footer class="cb-tray">
+    <p class="cb-disclaimer">※ 환율 숫자(1,000원↔1,400원)와 바람골중학교 기록은 수업을 위한 지어낸 예시입니다.</p>
+    <svg class="cb-tray-props" width="196" height="24" viewBox="0 0 196 24" aria-hidden="true">
+      <rect x="4" y="13" width="38" height="7" rx="2" fill="#F3F1E8" transform="rotate(-3 23 16)"/>
+      <rect x="48" y="14" width="34" height="7" rx="2" fill="#F5D26B" transform="rotate(2 65 17)"/>
+      <rect x="88" y="13" width="32" height="7" rx="2" fill="#87D4F5" transform="rotate(-2 104 16)"/>
+      <rect x="134" y="6" width="58" height="14" rx="3" fill="#2A2622" stroke="#6A5D52" stroke-width="1"/>
+      <rect x="136" y="15" width="54" height="5" rx="1" fill="#8A7D70"/>
+    </svg>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var MAX_V = E51.DATA.classSize;
+function cleanVote(v) {
+  if (!v || typeof v !== "object") { return { up: 0, down: 0, unsure: 0 }; }
+  var a = Math.max(0, Math.min(MAX_V, Math.round(Number(v.up) || 0)));
+  var b = Math.max(0, Math.min(MAX_V - a, Math.round(Number(v.down) || 0)));
+  var c = Math.max(0, Math.min(MAX_V - a - b, Math.round(Number(v.unsure) || 0)));
+  return { up: a, down: b, unsure: c };
+}
+
+var S = cleanVote(PH.kept("vote", null));
+
+var totalEl = document.getElementById("vote-total");
+var msgEl = document.getElementById("vote-msg");
+var keys = ["up", "down", "unsure"];
+var labels = { up: "원화 값도 올랐다", down: "원화 값은 내렸다", unsure: "잘 모르겠다" };
+
+function render() {
+  var sum = S.up + S.down + S.unsure;
+  totalEl.textContent = "응답 " + sum + " / " + MAX_V + "명";
+
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var v = S[k];
+    document.getElementById("cnt-" + k).textContent = v + "명";
+    document.getElementById("bar-" + k).style.transform = "scaleX(" + (v / MAX_V) + ")";
+    document.getElementById("dec-" + k).disabled = v <= 0;
+    document.getElementById("inc-" + k).disabled = sum >= MAX_V;
+  }
+
+  document.getElementById("vote-reset").disabled = sum === 0;
+
+  if (sum === 0) {
+    msgEl.textContent = "손든 학생 수를 + 단추로 적어 보세요.";
+  } else {
+    var bestK = "up";
+    if (S.down > S[bestK]) { bestK = "down"; }
+    if (S.unsure > S[bestK]) { bestK = "unsure"; }
+    if (sum >= MAX_V) {
+      msgEl.textContent = "26명 모두 응답했습니다. 가장 많은 생각: '" + labels[bestK] + "'";
+    } else {
+      msgEl.textContent = "지금까지 " + sum + "명 응답 · 가장 많은 생각: '" + labels[bestK] + "'";
+    }
+  }
+}
+
+function saveVote() {
+  PH.keep("vote", { up: S.up, down: S.down, unsure: S.unsure });
+  render();
+}
+
+for (var i = 0; i < keys.length; i++) {
+  (function (k) {
+    document.getElementById("inc-" + k).addEventListener("click", function () {
+      if (S.up + S.down + S.unsure < MAX_V) {
+        S[k] += 1;
+        saveVote();
+      }
+    });
+    document.getElementById("dec-" + k).addEventListener("click", function () {
+      if (S[k] > 0) {
+        S[k] -= 1;
+        saveVote();
+      }
+    });
+  })(keys[i]);
+}
+
+document.getElementById("vote-demo").addEventListener("click", function () {
+  S.up = 15; S.down = 8; S.unsure = 3;
+  saveVote();
+});
+
+document.getElementById("vote-reset").addEventListener("click", function () {
+  S.up = 0; S.down = 0; S.unsure = 0;
+  PH.keep("vote", null);
+  render();
+});
+
+PH.onShow(function () {
+  if (!PH.still()) {
+    var strokes = document.querySelectorAll(".chalk-draw");
+    for (var s = 0; s < strokes.length; s++) {
+      strokes[s].classList.remove("is-anim");
+      void strokes[s].getBoundingClientRect();
+      strokes[s].classList.add("is-anim");
+    }
+  }
+  render();
+});
+
+E51.probe = function () {
+  var sum = S.up + S.down + S.unsure;
+  return "up=" + S.up + ";down=" + S.down + ";unsure=" + S.unsure + ";sum=" + sum;
+};
+
+E51.zero = function () {
+  S.up = 0; S.down = 0; S.unsure = 0;
+  PH.keep("vote", null);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

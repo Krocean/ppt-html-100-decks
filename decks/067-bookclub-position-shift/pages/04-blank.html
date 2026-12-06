@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>접힌 선에는 설 수 없습니다 — 토론 전 여덟 명의 자리</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .top-actions {
+    position: absolute;
+    right: 48px;
+    top: 48px;
+    display: flex;
+    gap: 10px;
+  }
+
+  /* 펼친 두 쪽 보드 (1184 x 486, 내부 1182 x 484) */
+  .spread {
+    position: absolute;
+    left: 48px;
+    top: 106px;
+    width: 1184px;
+    height: 486px;
+    background: var(--d-surface);
+    border: 1px solid var(--d-line);
+  }
+
+  .spread-head {
+    position: relative;
+    height: 44px;
+    border-bottom: 1px solid var(--d-line);
+    background: var(--d-bg);
+  }
+
+  .sh-side {
+    position: absolute;
+    top: 0;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .sh-left { left: 0; width: 565px; color: var(--d-left); }
+  .sh-right { left: 617px; width: 565px; color: var(--d-right); }
+
+  .sh-gutter {
+    position: absolute;
+    left: 565px;
+    top: 0;
+    width: 52px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .sh-gutter span {
+    position: relative;
+    z-index: 2;
+    background: var(--d-bg);
+    padding: 1px 3px;
+  }
+
+  .scale-row {
+    position: relative;
+    height: 28px;
+    border-bottom: 1px solid var(--d-line-soft);
+    background: var(--d-surface);
+  }
+
+  .scale-item {
+    position: absolute;
+    top: 4px;
+    width: 120px;
+    margin-left: -60px;
+    text-align: center;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scale-gutter {
+    position: absolute;
+    left: 565px;
+    top: 0;
+    width: 52px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lanes {
+    position: relative;
+    width: 1182px;
+    height: 400px;
+    overflow: hidden;
+  }
+
+  .lane-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50px;
+    border-bottom: 1px solid var(--d-line-soft);
+    pointer-events: none;
+  }
+
+  .lane-row.is-hot {
+    background: #F4EDE0;
+  }
+
+  .lanes-gutter {
+    position: absolute;
+    left: 565px;
+    top: 0;
+    width: 52px;
+    height: 400px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .slot {
+    position: absolute;
+    width: 128px;
+    height: 46px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    z-index: 2;
+  }
+
+  .slot:hover {
+    background: rgba(29, 25, 22, 0.05);
+    border-color: var(--d-line);
+  }
+
+  .slot.is-target {
+    background: rgba(140, 59, 43, 0.1);
+    border-color: var(--d-left);
+  }
+
+  .tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 112px;
+    height: 38px;
+    padding: 0 10px 0 13px;
+    border: 1px solid var(--d-line);
+    border-left: 4px solid var(--d-left);
+    border-radius: 3px;
+    background: var(--d-surface);
+    color: var(--d-ink);
+    font-family: var(--d-sans);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 36px;
+    text-align: center;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    z-index: 4;
+    transition: transform 220ms cubic-bezier(.2, .7, .2, 1), border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .tag.is-right { border-left-color: var(--d-right); }
+  .tag.is-sel {
+    border-color: var(--d-ink);
+    border-left-width: 5px;
+    background: var(--d-hi);
+    z-index: 6;
+  }
+
+  .tag.is-dragging {
+    transition: none;
+    cursor: grabbing;
+    z-index: 8;
+    border-color: var(--d-ink);
+    background: var(--d-bg);
+  }
+
+  .tag.is-hidden {
+    display: none;
+  }
+
+  /* 하단 조작·대기 띠 (1184 x 64) */
+  .bottom-bar {
+    position: absolute;
+    left: 48px;
+    top: 602px;
+    width: 1184px;
+    height: 64px;
+    padding: 0 18px;
+    background: var(--d-tint);
+    border: 1px solid var(--d-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sel-label {
+    min-width: 148px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-btn {
+    height: 40px;
+    padding: 0 14px;
+  }
+
+  .tray {
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tray.is-open {
+    display: flex;
+  }
+
+  .tray-tag {
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--d-line);
+    border-radius: 3px;
+    background: var(--d-surface);
+    color: var(--d-ink);
+    font-family: var(--d-sans);
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tray-tag:hover { border-color: var(--d-ink); }
+  .tray-tag.is-sel {
+    background: var(--d-ink);
+    color: var(--d-bg);
+    border-color: var(--d-ink);
+  }
+
+  .gutter-msg {
+    font-size: 18px;
+    color: var(--d-ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .gutter-msg.is-warn {
+    color: var(--d-left);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="d-slide">
+  <div class="d-top">
+    <span class="is-meta">한 쪽 건너 제4호 · 토론 전 자리 잡기</span>
+    <span class="is-meta">04 / 06</span>
+  </div>
+
+  <h1 class="d-title">접힌 선에는 설 수 없습니다 — 토론 전 여덟 명의 자리</h1>
+
+  <div class="top-actions">
+    <button type="button" class="d-btn is-ghost" id="btn-clear-all">대기 칸으로</button>
+    <button type="button" class="d-btn is-ghost" id="btn-reset-init">처음 배치로</button>
+  </div>
+
+  <section class="spread" id="spread">
+    <div class="spread-head">
+      <div class="sh-side sh-left"><span>← 버린 것이다</span><span class="d-num"><b id="cnt-left">4</b>명</span></div>
+      <div class="sh-gutter d-gutter"><span class="is-meta">중립</span></div>
+      <div class="sh-side sh-right"><span class="d-num"><b id="cnt-right">4</b>명</span><span>버린 것이 아니다 →</span></div>
+    </div>
+    <div class="scale-row" id="scale-row">
+      <div class="scale-gutter d-gutter"><span class="is-meta">×</span></div>
+    </div>
+    <div class="lanes" id="lanes">
+      <div class="lanes-gutter d-gutter" id="lanes-gutter"></div>
+    </div>
+  </section>
+
+  <div class="bottom-bar">
+    <div class="ctrl-group" id="ctrl-group">
+      <span class="sel-label" id="sel-label">강소연 (+2)</span>
+      <button type="button" class="d-btn is-ghost step-btn" id="btn-step-left">◀ 한 칸</button>
+      <button type="button" class="d-btn is-ghost step-btn" id="btn-step-right">▶ 한 칸</button>
+    </div>
+    <div class="tray" id="tray"></div>
+    <div class="gutter-msg" id="gutter-msg">여덟 명 모두 자리를 잡았습니다. 이름표를 끌거나 눌러 옮기세요.</div>
+  </div>
+
+  <div class="d-folio">
+    <span class="is-meta">『겨울 정류장』 · 모임 전 자리 확인</span>
+    <span class="is-meta">04 / 06 · 자리 잡기</span>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var COL_X = { "-4": 81, "-3": 215, "-2": 349, "-1": 483, "1": 699, "2": 833, "3": 967, "4": 1101 };
+var SCALE_TXT = {
+  "-4": "-4 확실히", "-3": "-3 꽤", "-2": "-2 대체로", "-1": "-1 조금",
+  "1": "+1 조금", "2": "+2 대체로", "3": "+3 꽤", "4": "+4 확실히"
+};
+var GUTTER_L = 565, GUTTER_R = 617, LANE_H = 50, TAG_W = 112, TAG_H = 38;
+var READY_MSG = "여덟 명 모두 자리를 잡았습니다. 이름표를 끌거나 눌러 옮기세요.";
+
+var S = D67.loadBest(false);
+S.sel = "m1";
+S.msg = READY_MSG;
+S.msgWarn = false;
+
+var drag = null;
+var suppressTagClick = null;
+var lanesEl = document.getElementById("lanes");
+var gutterEl = document.getElementById("lanes-gutter");
+var trayEl = document.getElementById("tray");
+var tagEls = {};
+var laneRows = {};
+
+function buildBoard() {
+  var scaleRow = document.getElementById("scale-row");
+  var i, j, pos, lbl, m, row, slot, tag;
+
+  for (i = 0; i < D67.SLOTS.length; i++) {
+    pos = D67.SLOTS[i];
+    lbl = document.createElement("span");
+    lbl.className = "scale-item is-meta";
+    lbl.style.left = COL_X[String(pos)] + "px";
+    lbl.textContent = SCALE_TXT[String(pos)];
+    scaleRow.appendChild(lbl);
+  }
+
+  for (i = 0; i < D67.MEMBERS.length; i++) {
+    m = D67.MEMBERS[i];
+    row = document.createElement("div");
+    row.className = "lane-row";
+    row.style.top = (i * LANE_H) + "px";
+    lanesEl.insertBefore(row, gutterEl);
+    laneRows[m.id] = row;
+
+    for (j = 0; j < D67.SLOTS.length; j++) {
+      pos = D67.SLOTS[j];
+      slot = document.createElement("button");
+      slot.type = "button";
+      slot.className = "slot";
+      slot.setAttribute("data-m", m.id);
+      slot.setAttribute("data-pos", String(pos));
+      slot.setAttribute("aria-label", m.name + " " + D67.fmtPos(pos) + " 칸");
+      slot.style.left = (COL_X[String(pos)] - 64) + "px";
+      slot.style.top = (i * LANE_H + 2) + "px";
+      lanesEl.appendChild(slot);
+    }
+
+    tag = document.createElement("button");
+    tag.type = "button";
+    tag.className = "tag";
+    tag.setAttribute("data-id", m.id);
+    tag.textContent = m.name;
+    lanesEl.appendChild(tag);
+    tagEls[m.id] = tag;
+  }
+}
+
+function posFromLocalX(lx) {
+  if (lx >= GUTTER_L && lx <= GUTTER_R) { return 0; }
+  var best = 1, bestDist = 9999, i, pos, d;
+  for (i = 0; i < D67.SLOTS.length; i++) {
+    pos = D67.SLOTS[i];
+    d = Math.abs(lx - COL_X[String(pos)]);
+    if (d < bestDist) { bestDist = d; best = pos; }
+  }
+  return best;
+}
+
+function persist() {
+  var saved = D67.saveState({
+    v: 1,
+    t: S.t,
+    init: S.init,
+    cur: S.cur,
+    touched: S.touched,
+    moves: S.moves,
+    marks: S.marks,
+    quoteOfMonth: S.quoteOfMonth,
+    archived: S.archived
+  });
+  S.t = saved.t;
+}
+
+function tryPlace(id, pos) {
+  var m = D67.memberById(id);
+  if (!m) { return false; }
+  if (pos === 0 || !D67.isValidPos(pos)) {
+    S.sel = id;
+    S.msg = "가운데 접힌 선에는 설 수 없습니다. 왼쪽이나 오른쪽 칸에 놓아 주세요.";
+    S.msgWarn = true;
+    render();
+    return false;
+  }
+  S.init[id] = pos;
+  if (!S.touched[id]) { S.cur[id] = pos; }
+  S.sel = id;
+  S.msg = m.name + " 님의 처음 자리를 " + D67.fmtPos(pos) + " 칸에 놓았습니다.";
+  S.msgWarn = false;
+  persist();
+  render();
+  return true;
+}
+
+function clearAllToTray() {
+  var i, id;
+  for (i = 0; i < D67.MEMBERS.length; i++) {
+    id = D67.MEMBERS[i].id;
+    S.init[id] = null;
+  }
+  S.sel = "m1";
+  S.msg = "이름을 고른 뒤 보드 칸을 눌러 주세요.";
+  S.msgWarn = false;
+  persist();
+  render();
+}
+
+function resetToDefault() {
+  var i, m;
+  for (i = 0; i < D67.MEMBERS.length; i++) {
+    m = D67.MEMBERS[i];
+    S.init[m.id] = m.defaultInit;
+    if (!S.touched[m.id]) { S.cur[m.id] = m.defaultInit; }
+  }
+  S.sel = "m1";
+  S.msg = READY_MSG;
+  S.msgWarn = false;
+  persist();
+  render();
+}
+
+function stackAll(pos) {
+  var i, id;
+  if (!D67.isValidPos(pos)) { return; }
+  for (i = 0; i < D67.MEMBERS.length; i++) {
+    id = D67.MEMBERS[i].id;
+    S.init[id] = pos;
+    if (!S.touched[id]) { S.cur[id] = pos; }
+  }
+  S.msg = "여덟 명 모두 " + D67.fmtPos(pos) + " 칸에 놓았습니다.";
+  S.msgWarn = false;
+  persist();
+  render();
+}
+
+function render() {
+  var leftCnt = 0, rightCnt = 0, unplaced = [], i, m, pos, tag, cx, cy, chip;
+
+  for (i = 0; i < D67.MEMBERS.length; i++) {
+    m = D67.MEMBERS[i];
+    pos = S.init[m.id];
+    tag = tagEls[m.id];
+    if (pos === null || !D67.isValidPos(pos)) {
+      unplaced.push(m);
+      PH.add(tag, "is-hidden");
+      PH.toggle(laneRows[m.id], "is-hot", S.sel === m.id);
+    } else {
+      if (pos < 0) { leftCnt++; } else { rightCnt++; }
+      PH.remove(tag, "is-hidden");
+      cx = COL_X[String(pos)] - TAG_W / 2;
+      cy = i * LANE_H + Math.round((LANE_H - TAG_H) / 2);
+      if (!drag || !drag.active || drag.id !== m.id) {
+        tag.style.transform = "translate3d(" + cx + "px," + cy + "px,0)";
+      }
+      PH.toggle(tag, "is-right", pos > 0);
+      PH.toggle(tag, "is-sel", S.sel === m.id);
+      PH.toggle(laneRows[m.id], "is-hot", S.sel === m.id);
+    }
+  }
+
+  document.getElementById("cnt-left").textContent = String(leftCnt);
+  document.getElementById("cnt-right").textContent = String(rightCnt);
+
+  var ctrlGroup = document.getElementById("ctrl-group");
+  if (unplaced.length > 0) {
+    ctrlGroup.style.display = "none";
+    PH.add(trayEl, "is-open");
+    trayEl.innerHTML = "";
+    for (i = 0; i < unplaced.length; i++) {
+      chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "tray-tag" + (S.sel === unplaced[i].id ? " is-sel" : "");
+      chip.setAttribute("data-id", unplaced[i].id);
+      chip.textContent = unplaced[i].name;
+      trayEl.appendChild(chip);
+    }
+  } else {
+    ctrlGroup.style.display = "flex";
+    PH.remove(trayEl, "is-open");
+    var selM = D67.memberById(S.sel) || D67.MEMBERS[0];
+    var selPos = S.init[selM.id];
+    document.getElementById("sel-label").textContent = selM.name + " (" + D67.fmtPos(selPos) + ")";
+    document.getElementById("btn-step-left").disabled = selPos <= -4;
+    document.getElementById("btn-step-right").disabled = selPos >= 4;
+  }
+
+  var msgEl = document.getElementById("gutter-msg");
+  msgEl.textContent = S.msg;
+  PH.toggle(msgEl, "is-warn", S.msgWarn);
+}
+
+document.getElementById("btn-clear-all").addEventListener("click", clearAllToTray);
+document.getElementById("btn-reset-init").addEventListener("click", resetToDefault);
+
+document.getElementById("btn-step-left").addEventListener("click", function () {
+  var id = S.sel || "m1";
+  tryPlace(id, D67.stepPos(S.init[id], -1));
+});
+
+document.getElementById("btn-step-right").addEventListener("click", function () {
+  var id = S.sel || "m1";
+  tryPlace(id, D67.stepPos(S.init[id], 1));
+});
+
+trayEl.addEventListener("click", function (e) {
+  var b = e.target.closest(".tray-tag");
+  if (!b) { return; }
+  S.sel = b.getAttribute("data-id");
+  S.msg = D67.memberById(S.sel).name + " 님의 자리를 보드에서 눌러 주세요.";
+  S.msgWarn = false;
+  render();
+});
+
+lanesEl.addEventListener("click", function (e) {
+  var slot = e.target.closest(".slot");
+  if (slot) {
+    suppressTagClick = null;
+    var mid = slot.getAttribute("data-m");
+    var pos = Number(slot.getAttribute("data-pos"));
+    if (S.init[S.sel] === null) {
+      tryPlace(S.sel, pos);
+    } else {
+      tryPlace(mid, pos);
+    }
+    return;
+  }
+  var tag = e.target.closest(".tag");
+  if (tag) {
+    if (suppressTagClick === tag) {
+      suppressTagClick = null;
+      return;
+    }
+    suppressTagClick = null;
+    S.sel = tag.getAttribute("data-id");
+    render();
+  }
+});
+
+/* 포인터 끌기: pointerdown에서 setPointerCapture 금지, 4px 초과 시에만 */
+lanesEl.addEventListener("pointerdown", function (e) {
+  suppressTagClick = null;
+  var tag = e.target.closest(".tag");
+  if (!tag || e.button !== 0) { return; }
+  var id = tag.getAttribute("data-id");
+  var m = D67.memberById(id);
+  var rect = lanesEl.getBoundingClientRect();
+  drag = {
+    id: id,
+    lane: m.lane,
+    el: tag,
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    boardLeft: rect.left,
+    active: false,
+    lastTarget: null
+  };
+});
+
+document.addEventListener("pointermove", function (e) {
+  if (!drag) { return; }
+  var dx = e.clientX - drag.startX;
+  var dy = e.clientY - drag.startY;
+  if (!drag.active) {
+    if (Math.hypot(dx, dy) <= 4) { return; }
+    drag.active = true;
+    try { drag.el.setPointerCapture(drag.pointerId); } catch (err) { }
+    PH.add(drag.el, "is-dragging");
+    S.sel = drag.id;
+    PH.add(laneRows[drag.id], "is-hot");
+  }
+  var lx = Math.max(56, Math.min(1126, e.clientX - drag.boardLeft));
+  var cy = drag.lane * LANE_H + Math.round((LANE_H - TAG_H) / 2);
+  drag.el.style.transform = "translate3d(" + Math.round(lx - TAG_W / 2) + "px," + cy + "px,0) scale(1.04)";
+  var cand = posFromLocalX(lx);
+  PH.toggle(gutterEl, "is-warn", cand === 0);
+  if (drag.lastTarget) { PH.remove(drag.lastTarget, "is-target"); drag.lastTarget = null; }
+  if (cand !== 0) {
+    var target = lanesEl.querySelector('.slot[data-m="' + drag.id + '"][data-pos="' + cand + '"]');
+    if (target) { PH.add(target, "is-target"); drag.lastTarget = target; }
+  }
+});
+
+function finishDrag(e) {
+  if (!drag) { return; }
+  var d = drag;
+  drag = null;
+  PH.remove(gutterEl, "is-warn");
+  if (d.lastTarget) { PH.remove(d.lastTarget, "is-target"); }
+  PH.remove(d.el, "is-dragging");
+  if (!d.active) {
+    S.sel = d.id;
+    render();
+    return;
+  }
+  try { d.el.releasePointerCapture(d.pointerId); } catch (err) { }
+  suppressTagClick = d.el;
+  var lx = e.clientX - d.boardLeft;
+  tryPlace(d.id, posFromLocalX(lx));
+}
+
+document.addEventListener("pointerup", finishDrag);
+document.addEventListener("pointercancel", function () {
+  if (!drag) { return; }
+  var d = drag;
+  drag = null;
+  PH.remove(gutterEl, "is-warn");
+  if (d.lastTarget) { PH.remove(d.lastTarget, "is-target"); }
+  PH.remove(d.el, "is-dragging");
+  render();
+});
+
+D67.tryPlace = tryPlace;
+D67.stackAll = stackAll;
+
+D67._onZero = function () {
+  var fresh = D67.defaultState();
+  S.t = fresh.t;
+  S.init = fresh.init;
+  S.cur = fresh.cur;
+  S.touched = fresh.touched;
+  S.moves = fresh.moves;
+  S.marks = fresh.marks;
+  S.quoteOfMonth = fresh.quoteOfMonth;
+  S.archived = fresh.archived;
+  S.sel = "m1";
+  S.msg = READY_MSG;
+  S.msgWarn = false;
+  render();
+};
+
+D67._onInject = function (st) {
+  S.t = st.t;
+  S.init = st.init;
+  S.cur = st.cur;
+  S.touched = st.touched;
+  S.moves = st.moves;
+  S.marks = st.marks;
+  S.quoteOfMonth = st.quoteOfMonth;
+  S.archived = st.archived;
+  render();
+};
+
+PH.onShow(function () {
+  var best = D67.loadBest(false);
+  S.t = best.t;
+  S.init = best.init;
+  S.cur = best.cur;
+  S.touched = best.touched;
+  S.moves = best.moves;
+  S.marks = best.marks;
+  S.quoteOfMonth = best.quoteOfMonth;
+  S.archived = best.archived;
+  render();
+});
+
+buildBoard();
+render();
+</script>
+</body>
+</html>

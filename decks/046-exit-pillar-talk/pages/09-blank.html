@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>질의 실험대</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../sim/bp.css">
+<style>
+  .bp-h1 {
+    width: 1044px;
+  }
+
+  .qa-wrap {
+    position: absolute;
+    left: 1100px;
+    top: 62px;
+    width: 140px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    z-index: 5;
+  }
+  .qa-lbl {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-muted);
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+  #qa.ph-timer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 82px;
+    height: 38px;
+    padding: 0 12px;
+    font-family: var(--bp-font);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--bp-ink);
+    background: var(--bp-deep);
+    border: 1px solid var(--bp-line-strong);
+    border-radius: 2px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    box-shadow: none;
+  }
+  #qa.ph-timer:hover {
+    border-color: var(--bp-accent);
+    color: var(--bp-accent);
+  }
+  #qa.ph-timer.is-over {
+    color: var(--bp-stuck);
+    border-color: var(--bp-stuck);
+  }
+
+  #stage {
+    position: absolute;
+    left: 40px;
+    top: 112px;
+    width: 730px;
+    height: 496px;
+  }
+
+  .stage-hint {
+    position: absolute;
+    left: 12px;
+    bottom: 7px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--bp-muted);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .done-banner {
+    display: none;
+    position: absolute;
+    left: 115px;
+    top: 118px;
+    width: 500px;
+    padding: 18px 24px;
+    background: rgba(11, 47, 87, .96);
+    border: 1.5px solid var(--bp-accent);
+    border-radius: 2px;
+    text-align: center;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .done-banner.is-on { display: block; }
+  .done-banner.is-stuck { border-color: var(--bp-stuck); }
+  .done-main {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--bp-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .done-banner.is-stuck .done-main {
+    font-size: 26px;
+    color: var(--bp-stuck);
+  }
+  .done-sub {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-good);
+    font-variant-numeric: tabular-nums;
+  }
+  .done-sub.is-slow { color: var(--bp-stuck); }
+  .done-sub.is-muted { color: var(--bp-muted); }
+
+  .plot-box {
+    position: absolute;
+    left: 790px;
+    top: 112px;
+    width: 450px;
+    height: 270px;
+  }
+  #plot {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .readout {
+    position: absolute;
+    left: 790px;
+    top: 390px;
+    width: 450px;
+    height: 56px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #clock {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--bp-ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 92px;
+  }
+  #out {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-ink);
+    font-variant-numeric: tabular-nums;
+    flex: 1 1 auto;
+    padding: 0 14px;
+  }
+  #state {
+    min-width: 68px;
+    height: 34px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    border: 1px solid var(--bp-line-strong);
+    border-radius: 2px;
+    color: var(--bp-muted);
+    background: rgba(15, 61, 110, .6);
+    white-space: nowrap;
+  }
+  #state.is-run { color: var(--bp-accent); border-color: var(--bp-accent); }
+  #state.is-done { color: var(--bp-good); border-color: var(--bp-good); }
+  #state.is-stuck { color: var(--bp-stuck); border-color: var(--bp-stuck); }
+
+  .cfg-panel {
+    position: absolute;
+    left: 790px;
+    top: 454px;
+    width: 450px;
+    height: 154px;
+    padding: 2px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cfg-row {
+    height: 36px;
+    display: flex;
+    align-items: center;
+  }
+  .cfg-lbl {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--bp-muted);
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  .cfg-sep {
+    width: 8px;
+    flex: 0 0 8px;
+  }
+  .cbtn {
+    height: 36px;
+    padding: 0 6px;
+    margin-left: 3px;
+    font-size: 18px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .cbtn:first-of-type { margin-left: 0; }
+  .cbtn.step-btn {
+    width: 34px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .cval {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 68px;
+    height: 36px;
+    padding: 0 3px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .cval.is-dim { color: var(--bp-muted); }
+  .cfg-unit {
+    font-size: 18px;
+    color: var(--bp-muted);
+    margin-left: 4px;
+  }
+
+  .actions {
+    position: absolute;
+    left: 40px;
+    top: 616px;
+    width: 652px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+  }
+  #run {
+    width: 180px;
+    height: 48px;
+  }
+  #stop {
+    width: 146px;
+    height: 48px;
+    margin-left: 8px;
+    padding: 0 6px;
+    font-size: 18px;
+  }
+  #home {
+    width: 124px;
+    height: 48px;
+    margin-left: 8px;
+    padding: 0 6px;
+    font-size: 18px;
+  }
+  #clear {
+    width: 168px;
+    height: 48px;
+    margin-left: 8px;
+    padding: 0 4px;
+    font-size: 18px;
+  }
+  #clear.is-armed {
+    border-color: var(--bp-stuck);
+    color: var(--bp-stuck);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  #log {
+    position: absolute;
+    left: 700px;
+    top: 616px;
+    width: 540px;
+    height: 48px;
+    padding: 1px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .log-lines {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .log-empty {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--bp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .log-item {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--bp-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .log-item.is-stuck { color: var(--bp-stuck); }
+  .log-count {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bp-accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .log-item.is-stuck .log-count { color: var(--bp-stuck); }
+  .log-count.is-empty { display: none; }
+
+  .bp-handle.is-locked {
+    cursor: default;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="bp-frame">
+  <header class="bp-head">
+    <div class="bp-sec">C3-4 · 피난과 군중</div>
+    <nav class="bp-chips" aria-label="발표 단계">
+      <button type="button" class="bp-chip" data-goto="2">통념</button>
+      <button type="button" class="bp-chip" data-goto="3">가설</button>
+      <button type="button" class="bp-chip" data-goto="4">방법</button>
+      <button type="button" class="bp-chip" data-goto="5">예측</button>
+      <button type="button" class="bp-chip" data-goto="6">실험</button>
+      <button type="button" class="bp-chip" data-goto="7">결과</button>
+      <button type="button" class="bp-chip" data-goto="8">한계</button>
+      <button type="button" class="bp-chip is-on" data-goto="9" aria-current="page">질의</button>
+    </nav>
+  </header>
+
+  <h1 class="bp-h1">기둥을 어디에 놓을까요? 부르시는 대로 돌려 봅니다</h1>
+
+  <div class="qa-wrap">
+    <span class="qa-lbl">질의</span>
+    <button type="button" id="qa">3:00</button>
+  </div>
+
+  <div id="stage" class="bp-stage">
+    <svg id="draw" viewBox="0 0 730 496" width="730" height="496" aria-label="질의 실험대 평면도"></svg>
+    <canvas id="dots" width="730" height="496"></canvas>
+    <div class="stage-hint">기둥 C1 을 끌거나 오른쪽 단추로 위치를 바꿉니다</div>
+    <div id="doneBanner" class="done-banner" data-box aria-live="polite">
+      <div id="doneMain" class="done-main"></div>
+      <div id="doneSub" class="done-sub"></div>
+    </div>
+  </div>
+
+  <div class="bp-panel plot-box">
+    <svg id="plot" viewBox="0 0 450 270" width="450" height="270" aria-label="논문 곡선과 실험대 기록 그래프"></svg>
+  </div>
+
+  <div class="bp-panel readout">
+    <span id="clock">0:00</span>
+    <span id="out">0 / 300 명</span>
+    <span id="state">대기</span>
+  </div>
+
+  <div class="bp-panel cfg-panel">
+    <div class="cfg-row">
+      <span class="cfg-lbl">기둥</span>
+      <button type="button" id="pillarOn" class="bp-btn cbtn is-on" aria-pressed="true">있음</button>
+      <button type="button" id="pillarOff" class="bp-btn cbtn" aria-pressed="false">없음</button>
+      <span class="cfg-sep"></span>
+      <span class="cfg-lbl">지름</span>
+      <button type="button" id="D06" class="bp-btn cbtn">0.6</button>
+      <button type="button" id="D10" class="bp-btn cbtn is-on" aria-pressed="true">1.0</button>
+      <button type="button" id="D14" class="bp-btn cbtn">1.4</button>
+      <span class="cfg-unit">m</span>
+    </div>
+    <div class="cfg-row">
+      <span class="cfg-lbl">문에서</span>
+      <button type="button" id="dMinus" class="bp-btn cbtn step-btn" aria-label="문에서 거리 줄이기">−</button>
+      <span id="dVal" class="cval">1.25 m</span>
+      <button type="button" id="dPlus" class="bp-btn cbtn step-btn" aria-label="문에서 거리 늘리기">+</button>
+      <span class="cfg-sep"></span>
+      <span class="cfg-lbl">옆으로</span>
+      <button type="button" id="eMinus" class="bp-btn cbtn step-btn" aria-label="왼쪽으로 옮기기">−</button>
+      <span id="eVal" class="cval">0.00 m</span>
+      <button type="button" id="ePlus" class="bp-btn cbtn step-btn" aria-label="오른쪽으로 옮기기">+</button>
+    </div>
+    <div class="cfg-row">
+      <span class="cfg-lbl">문 폭</span>
+      <button type="button" id="door10" class="bp-btn cbtn is-on" aria-pressed="true">1.0</button>
+      <button type="button" id="door12" class="bp-btn cbtn">1.2</button>
+      <button type="button" id="door14" class="bp-btn cbtn">1.4</button>
+      <span class="cfg-sep"></span>
+      <span class="cfg-lbl">인원</span>
+      <button type="button" id="n100" class="bp-btn cbtn">100</button>
+      <button type="button" id="n200" class="bp-btn cbtn">200</button>
+      <button type="button" id="n300" class="bp-btn cbtn is-on" aria-pressed="true">300</button>
+    </div>
+    <div class="cfg-row">
+      <span class="cfg-lbl">빠르기</span>
+      <button type="button" id="spd16" class="bp-btn cbtn">16×</button>
+      <button type="button" id="spd32" class="bp-btn cbtn is-on" aria-pressed="true">32×</button>
+      <button type="button" id="spdMax" class="bp-btn cbtn">최대</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" id="run" class="bp-btn is-primary">▶ 돌리기</button>
+    <button type="button" id="stop" class="bp-btn is-warn" disabled>■ 멈추고 버리기</button>
+    <button type="button" id="home" class="bp-btn">처음 조건으로</button>
+    <button type="button" id="clear" class="bp-btn is-subtle">기록 지우기</button>
+  </div>
+
+  <div id="log" class="bp-panel" data-box>
+    <div id="logLines" class="log-lines">
+      <div class="log-empty">아직 돌린 판이 없습니다. 조건을 부르시면 돌려 봅니다.</div>
+    </div>
+    <span id="logCount" class="log-count is-empty"></span>
+  </div>
+
+  <footer class="bp-foot">연구자·소속·학회·축소 실험 수치는 지어낸 예시 · 시뮬레이션은 이 파일에서 실제 계산 · 인용 문헌은 실제 · 실제 출구에 대한 제안이 아님</footer>
+  <div class="bp-tblock"><span>도면 046-09</span><span>단위 m</span><span>9 / 9</span></div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../sim/engine.js"></script>
+<script src="../sim/data.js"></script>
+<script src="../sim/stage.js"></script>
+<script src="../sim/plot.js"></script>
+<script src="../sim/audit.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.lite(false);
+PH.timer(document.getElementById('qa'), 180);
+
+var FEAT = EVAC.FEATURED_PILLAR;
+var VALID_D = [0.6, 1.0, 1.4];
+var VALID_DOOR = [1.0, 1.2, 1.4];
+var VALID_N = [100, 200, 300];
+var MAX_RUNS = 40;
+
+function pickValid(val, list, fallback) {
+  var num = Number(val);
+  var i;
+  if (!isFinite(num)) { return fallback; }
+  for (i = 0; i < list.length; i++) {
+    if (Math.abs(num - list[i]) < 1e-6) { return list[i]; }
+  }
+  return fallback;
+}
+
+function defaultCfg() {
+  return { on: true, D: FEAT.D, d: FEAT.d, e: FEAT.e, door: EVAC.BASE.door, N: EVAC.BASE.N };
+}
+
+function normalizeCfg(raw) {
+  var base = defaultCfg();
+  if (!raw || typeof raw !== 'object') { return base; }
+  var on = (typeof raw.on === 'boolean') ? raw.on : base.on;
+  var D = pickValid(raw.D, VALID_D, base.D);
+  var door = pickValid(raw.door, VALID_DOOR, base.door);
+  var N = pickValid(raw.N, VALID_N, base.N);
+  var d = (typeof raw.d === 'number' && isFinite(raw.d)) ? raw.d : base.d;
+  var e = (typeof raw.e === 'number' && isFinite(raw.e)) ? raw.e : base.e;
+  var clamped = EVAC.clampPillar({ D: D, d: d, e: e }, door);
+  return { on: on, D: clamped.D, d: clamped.d, e: clamped.e, door: door, N: N };
+}
+
+function restoreCfg() {
+  var raw = PH.kept('cfg', null);
+  if (!raw) { return defaultCfg(); }
+  try {
+    var obj = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+    return normalizeCfg(obj);
+  } catch (err) {
+    return defaultCfg();
+  }
+}
+
+function restoreSeed() {
+  var raw = PH.kept('seed', 1001);
+  var v = Number(raw);
+  if (!isFinite(v) || v < 1001) { return 1001; }
+  return Math.floor(v);
+}
+
+function restoreRuns() {
+  var raw = PH.kept('runs', '[]');
+  var arr;
+  try {
+    arr = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+  } catch (err) {
+    return [];
+  }
+  if (!Array.isArray(arr)) { return []; }
+  var out = [];
+  var i, r, okD;
+  for (i = 0; i < arr.length; i++) {
+    r = arr[i];
+    if (!Array.isArray(r) || r.length !== 9) { return []; }
+    okD = (r[1] === 0 || Math.abs(r[1] - 0.6) < 1e-6 || Math.abs(r[1] - 1.0) < 1e-6 || Math.abs(r[1] - 1.4) < 1e-6);
+    if (!okD || !isFinite(r[0]) || r[0] < 1 || !isFinite(r[2]) || !isFinite(r[3]) ||
+        !isFinite(r[4]) || !isFinite(r[5]) || !isFinite(r[6]) || !isFinite(r[8]) ||
+        (r[7] !== null && (typeof r[7] !== 'number' || !isFinite(r[7])))) {
+      return [];
+    }
+    out.push([r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8]]);
+  }
+  if (out.length > MAX_RUNS) { out = out.slice(out.length - MAX_RUNS); }
+  return out;
+}
+
+var S = {
+  phase: 'idle',
+  cfg: restoreCfg(),
+  speed: 32,
+  seedNext: restoreSeed(),
+  runs: restoreRuns(),
+  cur: null
+};
+
+var clearArmed = false;
+var acc = { v: 0 };
+
+function makeEvacCfg() {
+  return EVAC.cfg({
+    door: S.cfg.door,
+    N: S.cfg.N,
+    pillar: S.cfg.on ? { D: S.cfg.D, d: S.cfg.d, e: S.cfg.e } : null
+  });
+}
+
+var SIM = EVAC.create(makeEvacCfg(), S.seedNext);
+
+var stageEl = document.getElementById('stage');
+var svgEl = document.getElementById('draw');
+var canvasEl = document.getElementById('dots');
+var room = STAGE.buildRoom(svgEl, {
+  ox: 5, oy: 437, scale: 36, W: 20, H: 12,
+  door: S.cfg.door,
+  pillar: S.cfg.on ? { D: S.cfg.D, d: S.cfg.d, e: S.cfg.e } : null,
+  interactive: true
+});
+var handleEl = room.handle;
+var canvasMgr = STAGE.createCanvas(canvasEl);
+var labPlot = EVAC_PLOT.createLab(document.getElementById('plot'), EVAC_DATA);
+
+var dom = {
+  clock: document.getElementById('clock'),
+  out: document.getElementById('out'),
+  state: document.getElementById('state'),
+  pillarOn: document.getElementById('pillarOn'),
+  pillarOff: document.getElementById('pillarOff'),
+  D06: document.getElementById('D06'),
+  D10: document.getElementById('D10'),
+  D14: document.getElementById('D14'),
+  dMinus: document.getElementById('dMinus'),
+  dVal: document.getElementById('dVal'),
+  dPlus: document.getElementById('dPlus'),
+  eMinus: document.getElementById('eMinus'),
+  eVal: document.getElementById('eVal'),
+  ePlus: document.getElementById('ePlus'),
+  door10: document.getElementById('door10'),
+  door12: document.getElementById('door12'),
+  door14: document.getElementById('door14'),
+  n100: document.getElementById('n100'),
+  n200: document.getElementById('n200'),
+  n300: document.getElementById('n300'),
+  spd16: document.getElementById('spd16'),
+  spd32: document.getElementById('spd32'),
+  spdMax: document.getElementById('spdMax'),
+  run: document.getElementById('run'),
+  stop: document.getElementById('stop'),
+  home: document.getElementById('home'),
+  clear: document.getElementById('clear'),
+  logLines: document.getElementById('logLines'),
+  logCount: document.getElementById('logCount'),
+  doneBanner: document.getElementById('doneBanner'),
+  doneMain: document.getElementById('doneMain'),
+  doneSub: document.getElementById('doneSub')
+};
+
+var cache = {};
+function setText(k, node, val) {
+  if (cache[k] !== val) {
+    cache[k] = val;
+    node.textContent = val;
+  }
+}
+function setClass(k, node, val) {
+  if (cache[k] !== val) {
+    cache[k] = val;
+    node.className = val;
+  }
+}
+function setToggleBtn(k, btn, on, baseCls, disabled) {
+  var cls = on ? (baseCls + ' is-on') : baseCls;
+  setClass(k, btn, cls);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.disabled = !!disabled;
+}
+
+function backupRunsOnAction() {
+  if (S.runs.length > 0) {
+    PH.keep('runs', JSON.stringify(S.runs));
+  }
+}
+
+function syncRoomSvg() {
+  room.update({
+    door: S.cfg.door,
+    pillar: S.cfg.on ? { D: S.cfg.D, d: S.cfg.d, e: S.cfg.e } : null
+  });
+}
+
+function renderBanner() {
+  if (S.phase !== 'done' || S.runs.length === 0) {
+    setClass('banCls', dom.doneBanner, 'done-banner');
+    return;
+  }
+  var last = S.runs[S.runs.length - 1];
+  var rD = last[1];
+  var rDoor = last[4];
+  var rN = last[5];
+  var rT = last[7];
+  var rLeft = last[8];
+
+  if (rT === null) {
+    setClass('banCls', dom.doneBanner, 'done-banner is-on is-stuck');
+    setText('banMain', dom.doneMain, '막힘 · ' + rLeft + '명이 남았다');
+    setText('banSub', dom.doneSub, '30 s 동안 아무도 못 나감');
+    setClass('banSubCls', dom.doneSub, 'done-sub is-muted');
+  } else {
+    setClass('banCls', dom.doneBanner, 'done-banner is-on');
+    setText('banMain', dom.doneMain, STAGE.fmtClock(rT, true) + ' · ' + rT.toFixed(1) + ' s');
+    var baseMean = EVAC_DATA && EVAC_DATA.base ? EVAC_DATA.base.mean : null;
+    if (Math.abs(rDoor - 1.0) < 1e-6 && rN === 300 && baseMean !== null) {
+      var diff = baseMean - rT;
+      if (diff >= 0) {
+        setText('banSub', dom.doneSub, '기둥 없음 평균 ' + STAGE.fmtClock(baseMean, true) + ' 보다 ' + diff.toFixed(1) + ' s 빠름');
+        setClass('banSubCls', dom.doneSub, 'done-sub');
+      } else {
+        setText('banSub', dom.doneSub, '기둥 없음 평균 ' + STAGE.fmtClock(baseMean, true) + ' 보다 ' + (-diff).toFixed(1) + ' s 느림');
+        setClass('banSubCls', dom.doneSub, 'done-sub is-slow');
+      }
+    } else {
+      var condDesc = (rD === 0 ? '기둥 없음' : ('Ø' + rD.toFixed(1) + ' m')) + ' · 문 ' + rDoor.toFixed(1) + ' m · ' + rN + '명';
+      setText('banSub', dom.doneSub, condDesc);
+      setClass('banSubCls', dom.doneSub, 'done-sub is-muted');
+    }
+  }
+}
+
+function renderLog() {
+  var key = S.runs.length + ':' + (S.runs.length ? S.runs[S.runs.length - 1][0] : 0);
+  if (cache.logKey === key) { return; }
+  cache.logKey = key;
+
+  var logBox = document.getElementById('log');
+  if (dom.logCount.parentNode !== logBox) {
+    logBox.appendChild(dom.logCount);
+  }
+  while (dom.logLines.firstChild) { dom.logLines.removeChild(dom.logLines.firstChild); }
+
+  if (S.runs.length === 0) {
+    var em = document.createElement('div');
+    em.className = 'log-empty';
+    em.textContent = '아직 돌린 판이 없습니다. 조건을 부르시면 돌려 봅니다.';
+    dom.logLines.appendChild(em);
+    dom.logCount.className = 'log-count is-empty';
+    dom.logCount.textContent = '';
+    return;
+  }
+
+  var r = S.runs[S.runs.length - 1];
+  var parts = ['#' + r[0]];
+  if (r[1] === 0) {
+    parts.push('기둥 없음');
+  } else {
+    parts.push('Ø' + Number(r[1]).toFixed(1));
+    parts.push('문에서 ' + Number(r[2]).toFixed(2) + ' m');
+    if (Math.abs(r[3]) > 1e-6) {
+      var eNum = Number(r[3]);
+      parts.push('옆 ' + (eNum < 0 ? '−' : '') + Math.abs(eNum).toFixed(2) + ' m');
+    }
+  }
+  if (Math.abs(r[4] - 1.0) > 1e-6) {
+    parts.push('문 ' + Number(r[4]).toFixed(1) + ' m');
+  }
+  if (r[5] !== 300) {
+    parts.push(r[5] + '명');
+  }
+
+  var line1 = document.createElement('div');
+  line1.className = 'log-item';
+  line1.textContent = parts.join(' · ');
+  dom.logLines.appendChild(line1);
+
+  var res = (r[7] === null)
+    ? ('막힘 (' + r[8] + '명 남음)')
+    : (STAGE.fmtClock(r[7], true) + ' (' + r[7].toFixed(1) + ' s)');
+  var line2 = document.createElement('div');
+  line2.className = (r[7] === null) ? 'log-item is-stuck' : 'log-item';
+  line2.appendChild(document.createTextNode(res + ' · '));
+  dom.logCount.className = 'log-count';
+  dom.logCount.textContent = '기록 ' + S.runs.length + '판';
+  line2.appendChild(dom.logCount);
+  dom.logLines.appendChild(line2);
+}
+
+function render() {
+  var running = (S.phase === 'running');
+  var r = EVAC.result(SIM);
+  var clk = (S.phase === 'done' && r.T !== null) ? STAGE.fmtClock(r.T, true) : STAGE.fmtClock(SIM.t, false);
+  setText('clk', dom.clock, clk);
+  setText('out', dom.out, r.out + ' / ' + S.cfg.N + ' 명');
+
+  var stTxt = '대기';
+  var stCls = '';
+  if (S.phase === 'running') { stTxt = '진행'; stCls = 'is-run'; }
+  else if (S.phase === 'done') {
+    if (r.stuck) { stTxt = '막힘'; stCls = 'is-stuck'; }
+    else { stTxt = '완료'; stCls = 'is-done'; }
+  }
+  setText('stTxt', dom.state, stTxt);
+  setClass('stCls', dom.state, stCls);
+
+  var pilDisabled = running || !S.cfg.on;
+  setToggleBtn('pOn', dom.pillarOn, S.cfg.on, 'bp-btn cbtn', running);
+  setToggleBtn('pOff', dom.pillarOff, !S.cfg.on, 'bp-btn cbtn', running);
+  setToggleBtn('D06', dom.D06, Math.abs(S.cfg.D - 0.6) < 1e-6, 'bp-btn cbtn', pilDisabled);
+  setToggleBtn('D10', dom.D10, Math.abs(S.cfg.D - 1.0) < 1e-6, 'bp-btn cbtn', pilDisabled);
+  setToggleBtn('D14', dom.D14, Math.abs(S.cfg.D - 1.4) < 1e-6, 'bp-btn cbtn', pilDisabled);
+
+  dom.dMinus.disabled = pilDisabled;
+  dom.dPlus.disabled = pilDisabled;
+  dom.eMinus.disabled = pilDisabled;
+  dom.ePlus.disabled = pilDisabled;
+
+  setText('dVal', dom.dVal, S.cfg.d.toFixed(2) + ' m');
+  setClass('dValC', dom.dVal, pilDisabled ? 'cval is-dim' : 'cval');
+  var eStr = (S.cfg.e > 0.004 ? '+' : (S.cfg.e < -0.004 ? '−' : '')) + Math.abs(S.cfg.e).toFixed(2) + ' m';
+  setText('eVal', dom.eVal, eStr);
+  setClass('eValC', dom.eVal, pilDisabled ? 'cval is-dim' : 'cval');
+
+  setToggleBtn('door10', dom.door10, Math.abs(S.cfg.door - 1.0) < 1e-6, 'bp-btn cbtn', running);
+  setToggleBtn('door12', dom.door12, Math.abs(S.cfg.door - 1.2) < 1e-6, 'bp-btn cbtn', running);
+  setToggleBtn('door14', dom.door14, Math.abs(S.cfg.door - 1.4) < 1e-6, 'bp-btn cbtn', running);
+
+  setToggleBtn('n100', dom.n100, S.cfg.N === 100, 'bp-btn cbtn', running);
+  setToggleBtn('n200', dom.n200, S.cfg.N === 200, 'bp-btn cbtn', running);
+  setToggleBtn('n300', dom.n300, S.cfg.N === 300, 'bp-btn cbtn', running);
+
+  setToggleBtn('spd16', dom.spd16, S.speed === 16, 'bp-btn cbtn', false);
+  setToggleBtn('spd32', dom.spd32, S.speed === 32, 'bp-btn cbtn', false);
+  setToggleBtn('spdMax', dom.spdMax, S.speed === 0, 'bp-btn cbtn', false);
+
+  dom.run.disabled = running;
+  setText('runTxt', dom.run, running ? '진행 중…' : '▶ 돌리기');
+  dom.stop.disabled = !running;
+  dom.home.disabled = running;
+  dom.clear.disabled = running;
+
+  setText('clrTxt', dom.clear, clearArmed ? '한 번 더 누르면 지움' : '기록 지우기');
+  setClass('clrCls', dom.clear, clearArmed ? 'bp-btn is-subtle is-armed' : 'bp-btn is-subtle');
+
+  if (handleEl) {
+    handleEl.setAttribute('class', running ? 'bp-handle is-locked' : 'bp-handle');
+  }
+
+  renderBanner();
+  renderLog();
+}
+
+function draw() {
+  canvasMgr.clear();
+  canvasMgr.drawDots(SIM, room, '#eaf2ff', -1.65);
+}
+
+function setCfg(over, isDragging) {
+  if (S.phase === 'running') { return; }
+  var prevD = S.cfg.D;
+  var next = {
+    on: S.cfg.on,
+    D: S.cfg.D,
+    d: S.cfg.d,
+    e: S.cfg.e,
+    door: S.cfg.door,
+    N: S.cfg.N
+  };
+  var k;
+  if (over) {
+    for (k in over) {
+      if (Object.prototype.hasOwnProperty.call(over, k)) {
+        next[k] = over[k];
+      }
+    }
+  }
+  S.cfg = normalizeCfg(next);
+  S.phase = 'idle';
+  S.cur = null;
+  acc.v = 0;
+  SIM = EVAC.create(makeEvacCfg(), S.seedNext);
+  syncRoomSvg();
+  if (isDragging && Math.abs(S.cfg.D - prevD) < 1e-6) {
+    labPlot.setGuide(S.cfg);
+  } else {
+    labPlot.update({ cfg: S.cfg, runs: S.runs, animateLast: false });
+  }
+  render();
+  draw();
+}
+
+function finishRun(animate) {
+  var r = EVAC.result(SIM);
+  var n = S.cur ? S.cur.n : (S.runs.length ? S.runs[S.runs.length - 1][0] + 1 : 1);
+  var seed = S.cur ? S.cur.seed : S.seedNext;
+  var entry = [
+    n,
+    S.cfg.on ? S.cfg.D : 0,
+    S.cfg.d,
+    S.cfg.e,
+    S.cfg.door,
+    S.cfg.N,
+    seed,
+    r.T,
+    r.left
+  ];
+  S.runs.push(entry);
+  while (S.runs.length > MAX_RUNS) {
+    S.runs.shift();
+  }
+  S.phase = 'done';
+  S.cur = null;
+  acc.v = 0;
+  PH.keep('runs', JSON.stringify(S.runs));
+  labPlot.update({ cfg: S.cfg, runs: S.runs, animateLast: !!animate });
+  render();
+  draw();
+}
+
+function run() {
+  if (S.phase === 'running') { return; }
+  clearArmed = false;
+  var seed = S.seedNext;
+  S.seedNext = seed + 1;
+  PH.keep('seed', S.seedNext);
+  var nextN = S.runs.length ? (S.runs[S.runs.length - 1][0] + 1) : 1;
+  S.cur = { n: nextN, seed: seed };
+  SIM = EVAC.create(makeEvacCfg(), seed);
+  S.phase = 'running';
+  acc.v = 0;
+  render();
+  draw();
+}
+
+function stopRun() {
+  if (S.phase !== 'running') { return; }
+  S.cur = null;
+  S.phase = 'idle';
+  acc.v = 0;
+  SIM = EVAC.create(makeEvacCfg(), S.seedNext);
+  render();
+  draw();
+}
+
+function tick(dtMs) {
+  if (S.phase !== 'running') { return; }
+  STAGE.stepBudget([SIM], acc, dtMs, S.speed, EVAC.BASE.dt, 7);
+  if (SIM.done) {
+    finishRun(true);
+    return;
+  }
+  render();
+  draw();
+}
+
+function fastForward() {
+  if (S.phase !== 'running') { return; }
+  while (!SIM.done) {
+    EVAC.step(SIM);
+  }
+  finishRun(false);
+}
+
+/* ---------- Condition & Action Button Handlers ---------- */
+function applyCfgClick(over) {
+  backupRunsOnAction();
+  clearArmed = false;
+  setCfg(over, false);
+  PH.keep('cfg', JSON.stringify(S.cfg));
+}
+
+dom.pillarOn.addEventListener('click', function () { applyCfgClick({ on: true }); });
+dom.pillarOff.addEventListener('click', function () { applyCfgClick({ on: false }); });
+dom.D06.addEventListener('click', function () { applyCfgClick({ D: 0.6 }); });
+dom.D10.addEventListener('click', function () { applyCfgClick({ D: 1.0 }); });
+dom.D14.addEventListener('click', function () { applyCfgClick({ D: 1.4 }); });
+dom.dMinus.addEventListener('click', function () { applyCfgClick({ d: S.cfg.d - 0.05 }); });
+dom.dPlus.addEventListener('click', function () { applyCfgClick({ d: S.cfg.d + 0.05 }); });
+dom.eMinus.addEventListener('click', function () { applyCfgClick({ e: S.cfg.e - 0.05 }); });
+dom.ePlus.addEventListener('click', function () { applyCfgClick({ e: S.cfg.e + 0.05 }); });
+dom.door10.addEventListener('click', function () { applyCfgClick({ door: 1.0 }); });
+dom.door12.addEventListener('click', function () { applyCfgClick({ door: 1.2 }); });
+dom.door14.addEventListener('click', function () { applyCfgClick({ door: 1.4 }); });
+dom.n100.addEventListener('click', function () { applyCfgClick({ N: 100 }); });
+dom.n200.addEventListener('click', function () { applyCfgClick({ N: 200 }); });
+dom.n300.addEventListener('click', function () { applyCfgClick({ N: 300 }); });
+
+dom.spd16.addEventListener('click', function () { backupRunsOnAction(); clearArmed = false; S.speed = 16; render(); });
+dom.spd32.addEventListener('click', function () { backupRunsOnAction(); clearArmed = false; S.speed = 32; render(); });
+dom.spdMax.addEventListener('click', function () { backupRunsOnAction(); clearArmed = false; S.speed = 0; render(); });
+
+dom.run.addEventListener('click', function () { backupRunsOnAction(); run(); });
+dom.stop.addEventListener('click', function () { backupRunsOnAction(); clearArmed = false; stopRun(); });
+dom.home.addEventListener('click', function () { applyCfgClick(defaultCfg()); });
+
+dom.clear.addEventListener('click', function () {
+  if (S.phase === 'running') { return; }
+  if (!clearArmed) {
+    backupRunsOnAction();
+    clearArmed = true;
+    render();
+    return;
+  }
+  clearArmed = false;
+  S.runs = [];
+  PH.keep('runs', null);
+  if (S.phase === 'done') {
+    S.phase = 'idle';
+    SIM = EVAC.create(makeEvacCfg(), S.seedNext);
+  }
+  labPlot.resetRange();
+  labPlot.update({ cfg: S.cfg, runs: S.runs, animateLast: false });
+  render();
+  draw();
+});
+
+/* ---------- Pointer Drag on Pillar Handle ---------- */
+var dragging = false;
+var dragPid = null;
+var dragOffX = 0;
+var dragOffY = 0;
+var dragRect = null;
+
+if (handleEl) {
+  handleEl.addEventListener('pointerdown', function (e) {
+    if (S.phase === 'running' || !S.cfg.on) { return; }
+    if (clearArmed) {
+      clearArmed = false;
+      render();
+    }
+    dragging = true;
+    dragPid = (e.pointerId !== undefined) ? e.pointerId : null;
+    dragRect = stageEl.getBoundingClientRect();
+    var cx = dragRect.left + room.ox + (10 + S.cfg.e) * room.scale;
+    var cy = dragRect.top + room.oy - S.cfg.d * room.scale;
+    dragOffX = cx - e.clientX;
+    dragOffY = cy - e.clientY;
+    try {
+      if (handleEl.setPointerCapture && dragPid !== null) {
+        handleEl.setPointerCapture(dragPid);
+      }
+    } catch (err) { }
+    if (e.preventDefault) { e.preventDefault(); }
+  });
+}
+
+function onPointerMove(e) {
+  if (!dragging) { return; }
+  var rect = dragRect || stageEl.getBoundingClientRect();
+  var ncx = e.clientX + dragOffX;
+  var ncy = e.clientY + dragOffY;
+  var newE = (ncx - (rect.left + room.ox)) / room.scale - 10;
+  var newD = ((rect.top + room.oy) - ncy) / room.scale;
+  setCfg({ d: newD, e: newE }, true);
+}
+
+function onPointerEnd() {
+  if (!dragging) { return; }
+  dragging = false;
+  try {
+    if (handleEl && handleEl.releasePointerCapture && dragPid !== null) {
+      handleEl.releasePointerCapture(dragPid);
+    }
+  } catch (err) { }
+  dragPid = null;
+  dragRect = null;
+  PH.keep('cfg', JSON.stringify(S.cfg));
+}
+
+window.addEventListener('pointermove', onPointerMove);
+window.addEventListener('pointerup', onPointerEnd);
+window.addEventListener('pointercancel', onPointerEnd);
+
+/* ---------- Initial Direct Render & Lifecycle ---------- */
+canvasMgr.size();
+syncRoomSvg();
+labPlot.update({ cfg: S.cfg, runs: S.runs, animateLast: false });
+render();
+draw();
+
+PH.onShow(function () {
+  canvasMgr.size();
+  syncRoomSvg();
+  labPlot.update({ cfg: S.cfg, runs: S.runs, animateLast: false });
+  render();
+  draw();
+});
+PH.onResize(function () {
+  canvasMgr.size();
+  draw();
+});
+PH.onHide(function () {
+  var needRender = false;
+  if (clearArmed) {
+    clearArmed = false;
+    needRender = true;
+  }
+  if (S.phase === 'running') {
+    stopRun();
+  } else if (needRender) {
+    render();
+  }
+});
+PH.loop(function (t, dt) {
+  tick(dt);
+});
+</script>
+</body>
+</html>

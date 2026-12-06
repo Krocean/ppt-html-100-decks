@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>사전 투표: 발표 전 입장 박제</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s2-board {
+    position: relative; width: 1200px; height: 416px;
+  }
+  .s2-zone {
+    position: absolute; top: 0; width: 556px; height: 416px;
+    background: var(--b96-panel); border: 2px solid var(--b96-line); border-radius: 6px;
+    transition: border-color 140ms ease-out, background-color 140ms ease-out;
+  }
+  #zone-head { left: 0; border-top: 4px solid var(--b96-head-bg); }
+  #zone-tail { left: 644px; border-top: 4px solid var(--b96-tail); }
+  .s2-zone.is-hot { border-color: var(--b96-cyan); background: #172341; }
+
+  .s2-zhead {
+    height: 48px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 20px; font-weight: 900;
+  }
+  #zone-head .s2-zhead { background: var(--b96-head-bg); color: #FFFFFF; }
+  #zone-tail .s2-zhead { background: var(--b96-tail); color: #0B1020; }
+
+  .s2-mid {
+    position: absolute; left: 560px; top: 0; width: 80px; height: 416px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  }
+  .s2-mid-line { width: 2px; flex: 1; background: var(--b96-line); }
+  .s2-vs {
+    width: 60px; height: 60px; border-radius: 50%; background: var(--b96-card);
+    border: 2px solid var(--b96-line-hi); display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900; color: var(--b96-ink);
+  }
+  .s2-hint { font-size: 18px; font-weight: 700; color: var(--b96-ink2); text-align: center; line-height: 1.2; }
+
+  .tag-card {
+    position: absolute; left: 0; top: 0; width: 258px; height: 74px;
+    background: var(--b96-card); border: 2px solid var(--b96-line-hi); border-radius: 6px;
+    padding: 8px 12px; text-align: left; touch-action: none; user-select: none;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    transition: transform 320ms cubic-bezier(.2, .85, .25, 1), border-color 140ms ease-out;
+  }
+  .tag-card.is-head { border-left: 6px solid var(--b96-head-ink); }
+  .tag-card.is-tail { border-left: 6px solid var(--b96-tail); }
+  .tag-card.is-dragging {
+    transition: none; z-index: 20; border-color: var(--b96-cyan); background: var(--b96-card-hi);
+  }
+  .tag-top { display: flex; align-items: center; justify-content: space-between; }
+  .tag-name { font-size: 22px; font-weight: 900; color: var(--b96-ink); line-height: 1.15; }
+  .tag-no { font-size: 18px; font-weight: 700; color: var(--b96-tail); }
+  .tag-card.is-head .tag-no { color: var(--b96-head-ink); }
+  .tag-bio {
+    font-size: 18px; font-weight: 500; color: var(--b96-ink2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .s2-bar {
+    position: absolute; left: 0; top: 428px; width: 1200px; height: 68px;
+    background: var(--b96-panel); border: 2px solid var(--b96-line); border-radius: 6px;
+    padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  #bet-status { font-size: 20px; font-weight: 700; color: var(--b96-cyan); }
+  #bet-status.is-warn { color: var(--b96-head-ink); }
+  .s2-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+</style>
+</head>
+<body>
+  <div id="b96-bug"></div>
+  <div class="b96-headbar">
+    <div class="b96-headbar-accent"></div>
+    <h1 class="b96-h1">발표 전 입장을 여기 박제한다. 발뺌 금지야</h1>
+  </div>
+
+  <main class="b96-stage">
+    <div id="board" class="s2-board">
+      <div id="zone-head" class="s2-zone">
+        <div class="s2-zhead"><span>머리파 (HEAD)</span><span id="cnt-head" class="b96-num">5명</span></div>
+      </div>
+      <div class="s2-mid">
+        <div class="s2-mid-line"></div>
+        <div class="s2-vs">VS</div>
+        <div class="s2-hint">클릭·끌기</div>
+        <div class="s2-mid-line"></div>
+      </div>
+      <div id="zone-tail" class="s2-zone">
+        <div class="s2-zhead"><span>꼬리파 (TAIL)</span><span id="cnt-tail" class="b96-num">2명</span></div>
+      </div>
+      <div id="cards"></div>
+    </div>
+
+    <div class="s2-bar">
+      <div id="bet-status"></div>
+      <div class="s2-actions">
+        <button type="button" id="preset-all-head" class="b96-btn">전원 머리 7:0</button>
+        <button type="button" id="preset-default" class="b96-btn">기본 5:2</button>
+        <button type="button" id="btn-reset" class="b96-btn">처음으로</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="b96-chyron"></div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+B96.mountChrome({
+  slide: 2, round: "R02", label: "사전 투표",
+  chyronTag: "사전 박제",
+  chyronText: "이름표를 누르거나 옆 진영으로 끌어 봐. 이 배치가 13장까지 그대로 간다."
+});
+
+var FRIENDS = B96.DATA.FRIENDS;
+var board = document.getElementById("board");
+var cardsBox = document.getElementById("cards");
+var zHead = document.getElementById("zone-head");
+var zTail = document.getElementById("zone-tail");
+
+function loadInitialPre() {
+  var kept = PH.kept("pre", null);
+  var stored = B96.readPre();
+  if (kept) { return B96.cloneMap(kept); }
+  if (stored && stored.votes) { return B96.cloneMap(stored.votes); }
+  return B96.cloneMap(B96.DATA.DEFAULT_PRE);
+}
+
+var S = { pre: loadInitialPre(), lastMsg: "" };
+B96.writePre(S.pre);
+
+var cardEls = {};
+FRIENDS.forEach(function (f) {
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "tag-card";
+  btn.setAttribute("data-id", f.id);
+  btn.innerHTML =
+    '<div class="tag-top"><span class="tag-name">' + f.name + '</span><span class="tag-no b96-num">#' + f.no + '</span></div>' +
+    '<div class="tag-bio">' + f.tag + '</div>';
+  cardsBox.appendChild(btn);
+  cardEls[f.id] = btn;
+});
+
+function slotPos(side, idx) {
+  var col = idx % 2;
+  var row = Math.floor(idx / 2);
+  var x = (side === "head" ? 14 : 658) + col * 270;
+  var y = 60 + row * 86;
+  return { x: x, y: y };
+}
+
+function render() {
+  var hList = [], tList = [], i, id, pos, el;
+  for (i = 0; i < FRIENDS.length; i++) {
+    id = FRIENDS[i].id;
+    if (S.pre[id] === "tail") { tList.push(id); } else { hList.push(id); }
+  }
+  for (i = 0; i < hList.length; i++) {
+    id = hList[i]; pos = slotPos("head", i); el = cardEls[id];
+    el.classList.add("is-head"); el.classList.remove("is-tail");
+    el.style.transform = "translate3d(" + pos.x + "px," + pos.y + "px,0)";
+    el.setAttribute("data-x", String(pos.x)); el.setAttribute("data-y", String(pos.y));
+  }
+  for (i = 0; i < tList.length; i++) {
+    id = tList[i]; pos = slotPos("tail", i); el = cardEls[id];
+    el.classList.add("is-tail"); el.classList.remove("is-head");
+    el.style.transform = "translate3d(" + pos.x + "px," + pos.y + "px,0)";
+    el.setAttribute("data-x", String(pos.x)); el.setAttribute("data-y", String(pos.y));
+  }
+  document.getElementById("cnt-head").textContent = hList.length + "명";
+  document.getElementById("cnt-tail").textContent = tList.length + "명";
+  var st = document.getElementById("bet-status");
+  if (hList.length >= 3) {
+    st.className = "";
+    st.textContent = "박제 중: 머리파 " + hList.length + "명 중 3명만 꼬리파로 넘기면 민수 승!";
+  } else {
+    st.className = "is-warn";
+    st.textContent = "주의: 머리파가 " + hList.length + "명뿐이야! 내기가 되려면 머리파 3명 이상 필요해.";
+  }
+  B96.refreshScorebug({ head: hList.length, tail: tList.length }, "목표: 3명 전향");
+  if (S.lastMsg) { B96.setChyron(S.lastMsg); }
+}
+
+function setSide(id, side) {
+  S.pre[id] = side;
+  PH.keep("pre", B96.cloneMap(S.pre));
+  B96.writePre(S.pre);
+  var f = B96.byId(id);
+  S.lastMsg = f.name + " → " + (side === "tail" ? "꼬리파(TAIL)" : "머리파(HEAD)") + " 사전 박제 완료!";
+  render();
+}
+
+function toggleSide(id) {
+  setSide(id, S.pre[id] === "head" ? "tail" : "head");
+}
+
+/* Pointer Drag (>4px capture) + Tap Toggle */
+var drag = null;
+var suppressClickUntil = 0;
+var suppressId = null;
+
+cardsBox.addEventListener("pointerdown", function (e) {
+  var el = e.target.closest(".tag-card");
+  if (!el) { return; }
+  drag = {
+    id: el.getAttribute("data-id"),
+    el: el,
+    pid: e.pointerId,
+    sx: e.clientX,
+    sy: e.clientY,
+    bx: parseFloat(el.getAttribute("data-x")) || 0,
+    by: parseFloat(el.getAttribute("data-y")) || 0,
+    moved: false
+  };
+});
+
+window.addEventListener("pointermove", function (e) {
+  if (!drag || e.pointerId !== drag.pid) { return; }
+  var dx = e.clientX - drag.sx;
+  var dy = e.clientY - drag.sy;
+  if (!drag.moved && Math.hypot(dx, dy) > 4) {
+    drag.moved = true;
+    drag.el.classList.add("is-dragging");
+    try { drag.el.setPointerCapture(drag.pid); } catch (err) { }
+  }
+  if (!drag.moved) { return; }
+  drag.el.style.transform = "translate3d(" + (drag.bx + dx) + "px," + (drag.by + dy) + "px,0)";
+  var br = board.getBoundingClientRect();
+  var overTail = (e.clientX - br.left) >= br.width / 2;
+  zHead.classList.toggle("is-hot", !overTail);
+  zTail.classList.toggle("is-hot", overTail);
+});
+
+window.addEventListener("pointerup", function (e) {
+  if (!drag || e.pointerId !== drag.pid) { return; }
+  var d = drag;
+  drag = null;
+  d.el.classList.remove("is-dragging");
+  zHead.classList.remove("is-hot");
+  zTail.classList.remove("is-hot");
+  suppressId = d.id;
+  suppressClickUntil = Date.now() + 300;
+  if (!d.moved) {
+    toggleSide(d.id);
+    return;
+  }
+  var br = board.getBoundingClientRect();
+  var side = (e.clientX - br.left) >= br.width / 2 ? "tail" : "head";
+  setSide(d.id, side);
+});
+
+window.addEventListener("pointercancel", function (e) {
+  if (!drag || e.pointerId !== drag.pid) { return; }
+  drag.el.classList.remove("is-dragging");
+  zHead.classList.remove("is-hot");
+  zTail.classList.remove("is-hot");
+  drag = null;
+  render();
+});
+
+cardsBox.addEventListener("click", function (e) {
+  var el = e.target.closest(".tag-card");
+  if (!el) { return; }
+  var id = el.getAttribute("data-id");
+  if (suppressId === id && Date.now() < suppressClickUntil) {
+    suppressId = null;
+    return;
+  }
+  toggleSide(id);
+});
+
+document.getElementById("preset-all-head").addEventListener("click", function () {
+  FRIENDS.forEach(function (f) { S.pre[f.id] = "head"; });
+  PH.keep("pre", B96.cloneMap(S.pre));
+  B96.writePre(S.pre);
+  S.lastMsg = "전원 머리파 7:0 세팅! 민수야, 오늘 난이도 최상이다.";
+  render();
+});
+
+document.getElementById("preset-default").addEventListener("click", function () {
+  S.pre = B96.cloneMap(B96.DATA.DEFAULT_PRE);
+  PH.keep("pre", B96.cloneMap(S.pre));
+  B96.writePre(S.pre);
+  S.lastMsg = "기본 대진 5:2 복원 완료!";
+  render();
+});
+
+document.getElementById("btn-reset").addEventListener("click", function () {
+  S.pre = B96.cloneMap(B96.DATA.DEFAULT_PRE);
+  PH.keep("pre", null);
+  B96.writePre(S.pre);
+  S.lastMsg = "사전 투표 기록 초기화 완료 (기본 5:2).";
+  render();
+});
+
+PH.onShow(function () {
+  var kept = PH.kept("pre", null);
+  if (kept) { S.pre = B96.cloneMap(kept); }
+  B96.writePre(S.pre);
+  render();
+});
+
+B96.probe = function () {
+  var c = B96.countSides(S.pre);
+  return "head=" + c.head + ";tail=" + c.tail + ";ok=" + (c.head >= 3);
+};
+
+B96.zero = function () {
+  S.pre = B96.cloneMap(B96.DATA.DEFAULT_PRE);
+  S.lastMsg = "이름표를 누르거나 옆 진영으로 끌어 봐. 이 배치가 13장까지 그대로 간다.";
+  PH.keep("pre", null);
+  B96.writePre(S.pre);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

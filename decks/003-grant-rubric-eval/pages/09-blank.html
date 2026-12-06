@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>채점표: 항목을 누르면 원문 쪽과 형광펜&#183;성적서가 열린다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .doc-head { height: 56px; flex: 0 0 56px; padding: 0 16px; }
+  .head-ctrl { display: flex; align-items: center; gap: 8px; }
+  .ans-pill {
+    height: 36px; padding: 0 12px; display: inline-flex; align-items: center;
+    background: #142947; border: 1px solid #94A3B8; color: #FFFFFF;
+    font-size: 18px; font-weight: 700; white-space: nowrap;
+  }
+  .timer-box {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #142947; border: 1px solid #94A3B8; padding: 2px 6px 2px 10px; height: 36px;
+  }
+  .timer-val {
+    font-size: 22px; font-weight: 700; color: #FFFFFF; min-width: 64px; text-align: center;
+    padding: 0 6px; line-height: 28px;
+  }
+  .timer-val.is-warn { background: var(--d-warn-bg); color: var(--d-warn-ink); }
+  .timer-val.is-danger { background: var(--d-seal-bg); color: var(--d-seal); }
+  .btn-t {
+    height: 28px; padding: 0 10px; background: #FFFFFF; color: var(--d-navy);
+    font-size: 18px; font-weight: 700; white-space: nowrap; line-height: 28px;
+  }
+  .btn-t:hover { background: var(--d-tint); }
+  .btn-reset {
+    height: 36px; padding: 0 12px; background: #FFFFFF; color: var(--d-ink);
+    border: 2px solid #FFFFFF; font-size: 18px; font-weight: 700; white-space: nowrap;
+  }
+  .btn-reset.is-armed { background: var(--d-seal); color: #FFFFFF; border-color: #FFFFFF; }
+
+  .split-wrap {
+    flex: 1 1 auto; height: 604px; display: flex; overflow: hidden;
+  }
+
+  /* 좌측 채점표 */
+  .pane-left {
+    width: 536px; flex: 0 0 536px; height: 604px;
+    border-right: 2px solid var(--d-rule-bold);
+    padding: 12px 14px; display: flex; flex-direction: column; background: #FFFFFF;
+  }
+  .r-head {
+    display: flex; align-items: center; height: 36px; flex: 0 0 36px;
+    background: var(--d-tint); border-top: 2px solid var(--d-rule-bold);
+    border-bottom: 2px solid var(--d-rule-bold); font-weight: 700; color: var(--d-navy);
+    font-size: 18px;
+  }
+  .r-col-name { width: 274px; padding: 0 10px; }
+  .r-col-pts { width: 68px; text-align: right; padding: 0 8px; }
+  .r-col-pg { width: 66px; text-align: center; }
+  .r-col-st { width: 98px; text-align: center; }
+
+  .rubric-list { display: flex; flex-direction: column; }
+  .rubric-row {
+    display: flex; align-items: center; height: 98px; flex: 0 0 98px;
+    border-bottom: 1px solid var(--d-rule); background: #FFFFFF; cursor: pointer;
+    position: relative;
+  }
+  .rubric-row:hover { background: #F8FAFC; }
+  .rubric-row.is-active {
+    background: var(--d-tint);
+    box-shadow: inset 5px 0 0 var(--d-navy);
+  }
+  .rubric-open {
+    display: flex; align-items: center; width: 408px; height: 98px; text-align: left;
+  }
+  .r-name-wrap { width: 274px; padding: 0 10px; }
+  .r-title { font-size: 19px; font-weight: 700; color: var(--d-ink); line-height: 1.25; }
+  .r-sub { font-size: 18px; color: var(--d-ink2); margin-top: 4px; line-height: 1.25; white-space: nowrap; overflow: hidden; }
+  .r-pts { width: 68px; text-align: right; padding: 0 8px; font-size: 20px; font-weight: 700; color: var(--d-ink); }
+  .r-pg {
+    width: 66px; text-align: center; font-size: 18px; font-weight: 700; color: var(--d-navy);
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .stamp-cell {
+    width: 98px; height: 98px; display: flex; align-items: center; justify-content: center;
+    border-left: 1px solid var(--d-rule-soft);
+  }
+  .stamp-toggle {
+    width: 82px; height: 76px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .stamp-empty {
+    width: 66px; height: 66px; border: 2px dashed var(--d-muted); border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--d-muted); font-size: 18px; font-weight: 700; background: #FFFFFF;
+  }
+  .stamp-toggle:hover .stamp-empty { border-color: var(--d-seal); color: var(--d-seal); }
+
+  .r-total {
+    display: flex; align-items: center; height: 42px; flex: 0 0 42px;
+    background: var(--d-tint); border-top: 3px solid var(--d-rule-bold);
+    border-bottom: 3px solid var(--d-rule-bold); font-weight: 700; font-size: 18px;
+  }
+  .remain-box {
+    margin-top: 10px; flex: 1 1 auto; padding: 10px 14px;
+    background: var(--d-tint); border: 1px solid var(--d-rule);
+    border-left: 5px solid var(--d-navy); display: flex; align-items: center;
+    font-size: 18px; color: var(--d-ink); line-height: 1.4;
+  }
+  .remain-box.is-done {
+    background: var(--d-blue-bg); border-color: #93C5FD; border-left-color: var(--d-blue);
+    color: var(--d-blue); font-weight: 700;
+  }
+
+  /* 우측 사업계획서 원문 펼침면 */
+  .pane-right {
+    width: 700px; flex: 1 1 auto; height: 604px;
+    background: #E2E8F0; padding: 12px 18px; display: flex; flex-direction: column;
+  }
+  .a4-card {
+    flex: 1 1 auto; background: #FFFFFF; border: 2px solid var(--d-rule-bold);
+    padding: 10px 16px; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative;
+  }
+
+  /* 색인 화면 */
+  .idx-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 10px; border-bottom: 2px solid var(--d-rule-bold);
+  }
+  .idx-title { font-family: var(--d-serif); font-size: 22px; font-weight: 700; color: var(--d-navy); }
+  .idx-grid { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+  .idx-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 12px 12px; border: 1px solid var(--d-rule); background: #FFFFFF;
+    text-align: left; width: 100%;
+  }
+  .idx-item:hover { background: var(--d-tint); border-color: var(--d-navy); }
+  .idx-item-l { font-size: 18px; font-weight: 700; color: var(--d-ink); letter-spacing: -0.02em; }
+  .idx-item-r { font-size: 18px; font-weight: 700; color: var(--d-navy); white-space: nowrap; }
+  .idx-attach-row {
+    display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--d-rule);
+  }
+  .idx-attach-row .d-btn { flex: 1 1 0; height: 42px; padding: 0 8px; font-size: 18px; }
+
+  /* 원문 쪽 화면 */
+  .pg-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 6px; border-bottom: 2px solid var(--d-navy);
+  }
+  .pg-top-l { display: flex; align-items: center; gap: 10px; }
+  .pg-folio { font-size: 18px; font-weight: 700; color: var(--d-navy); }
+  .pg-h2 {
+    font-family: var(--d-serif); font-size: 20px; font-weight: 700; color: var(--d-ink);
+    margin: 7px 0 4px; line-height: 1.25;
+  }
+  .pg-text {
+    font-size: 18px; color: var(--d-ink); line-height: 1.42;
+  }
+  .pg-text p { margin: 0 0 4px; }
+  .pg-text .hl-box { padding: 7px 12px; margin: 5px 0; }
+
+  /* 확대 가능한 성적서/근거 발췌 카드 (data-zoom) */
+  .zoom-card {
+    background: #FFFFFF; border: 2px solid var(--d-navy); padding: 8px 12px;
+    cursor: zoom-in; position: relative;
+  }
+  .zoom-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--d-rule);
+  }
+  .zoom-title { font-family: var(--d-serif); font-size: 18px; font-weight: 700; color: var(--d-navy); }
+  .zoom-pill {
+    padding: 1px 10px; background: var(--d-seal-bg); color: var(--d-seal);
+    border: 1px solid var(--d-seal); font-size: 18px; font-weight: 700; white-space: nowrap;
+  }
+  .zoom-tbl { width: 100%; font-size: 18px; }
+  .zoom-tbl td { padding: 3px 6px; border-bottom: 1px solid var(--d-rule-soft); vertical-align: middle; }
+  .zoom-tbl tr:last-child td { border-bottom: none; }
+  .zoom-tbl .zk { width: 164px; font-weight: 700; color: var(--d-navy); white-space: nowrap; }
+  .zoom-tbl .zv { color: var(--d-ink); }
+
+  .pg-actions {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-top: 8px; border-top: 1px solid var(--d-rule);
+  }
+  .pg-actions .d-btn { height: 42px; padding: 0 16px; }
+</style>
+</head>
+<body>
+<div class="binder">
+  <div class="sheet">
+    <header class="doc-head">
+      <div class="doc-head-left">
+        <span class="doc-tag">평가위원 채점표</span>
+        <h1 class="doc-title">과제 2026-예창-0418 · 해온 2호기</h1>
+      </div>
+      <div class="head-ctrl">
+        <span class="ans-pill num" id="ans-summary">답변 0/4 (0/100점)</span>
+        <div class="timer-box">
+          <span class="timer-val num" id="qa-timer">10:00</span>
+          <button type="button" class="btn-t" id="btn-timer-toggle">시작</button>
+          <button type="button" class="btn-t" id="btn-timer-reset">10:00</button>
+        </div>
+        <button type="button" class="btn-reset" id="btn-reset-all">기록 초기화</button>
+      </div>
+    </header>
+
+    <div class="split-wrap">
+      <section class="pane-left" aria-label="평가 항목 채점표">
+        <div class="r-head">
+          <span class="r-col-name">평가 항목 및 세부 기준</span>
+          <span class="r-col-pts">배점</span>
+          <span class="r-col-pg">원문</span>
+          <span class="r-col-st">답변</span>
+        </div>
+        <div class="rubric-list" id="rubric-list"></div>
+        <div class="r-total">
+          <span class="r-col-name">평가 배점 합계 (4개 항목)</span>
+          <span class="r-col-pts num">100점</span>
+          <span class="r-col-pg num">15쪽</span>
+          <span class="r-col-st num" id="stamp-cnt">0/4</span>
+        </div>
+        <div class="remain-box" id="remain-box">평가위원 질문을 받으면 위 항목을 눌러 사업계획서 원문 쪽을 바로 엽니다.</div>
+      </section>
+
+      <section class="pane-right" aria-label="제출 사업계획서 원문">
+        <div class="a4-card" id="doc-pane"></div>
+      </section>
+    </div>
+
+    <footer class="doc-foot">
+      <span class="doc-fiction-note">※ 이 덱의 기관·팀·인물·시험 성적서와 수치는 모두 지어낸 예시입니다.</span>
+      <span class="doc-page-num">- 채점표 (9 / 13) -</span>
+      <span class="doc-form-code">210mm×297mm(백상지 80g/㎡)</span>
+    </footer>
+  </div>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  open: "",
+  answered: D03.emptyAnswered(),
+  remainSec: 600,
+  running: false,
+  armed: "",
+  justStamped: "",
+  justOpened: false
+};
+var accMs = 0;
+
+function validSec(v) {
+  var n = Number(v);
+  if (isNaN(n) || n < 0 || n > 600) { return 600; }
+  return Math.floor(n);
+}
+
+function mergeAnswered(a, b) {
+  var out = D03.emptyAnswered();
+  ["problem", "feasibility", "growth", "team"].forEach(function (k) {
+    out[k] = !!(a && a[k]) || !!(b && b[k]);
+  });
+  return out;
+}
+
+function loadState(fromShow) {
+  var keptA = PH.kept("answered", null);
+  var shA = shGet("answered", null);
+  if (fromShow && shA) {
+    S.answered = mergeAnswered(S.answered, shA);
+  } else {
+    S.answered = mergeAnswered(keptA, shA);
+  }
+  var shSec = shGet("remainSec", null);
+  var keptSec = PH.kept("remainSec", null);
+  if (shSec !== null && shSec !== undefined) {
+    S.remainSec = validSec(shSec);
+  } else if (keptSec !== null && keptSec !== undefined) {
+    S.remainSec = validSec(keptSec);
+  }
+  var reqOpen = shGet("openItem", "");
+  if (reqOpen && findItem(reqOpen)) {
+    S.open = reqOpen;
+    shDel("openItem");
+  }
+}
+
+function saveAnswered() {
+  PH.keep("answered", S.answered);
+  shSet("answered", S.answered);
+}
+
+function saveTimer() {
+  PH.keep("remainSec", S.remainSec);
+  shSet("remainSec", S.remainSec);
+}
+
+function findItem(id) {
+  var list = D03.DATA.rubric, i;
+  for (i = 0; i < list.length; i++) {
+    if (list[i].id === id) { return list[i]; }
+  }
+  return null;
+}
+
+function countStats() {
+  var list = D03.DATA.rubric, ans = 0, pts = 0, un = [], i;
+  for (i = 0; i < list.length; i++) {
+    if (S.answered[list[i].id]) {
+      ans++;
+      pts += list[i].points;
+    } else {
+      un.push(list[i]);
+    }
+  }
+  un.sort(function (a, b) { return b.points - a.points; });
+  return { ans: ans, pts: pts, un: un };
+}
+
+function disarm() {
+  if (S.armed) {
+    S.armed = "";
+    renderHeader();
+  }
+}
+
+function renderHeader() {
+  var st = countStats();
+  document.getElementById("ans-summary").textContent = "답변 " + st.ans + "/4 (" + st.pts + "/100점)";
+  var tv = document.getElementById("qa-timer");
+  tv.textContent = D03.fmtTime(S.remainSec);
+  tv.className = "timer-val num" + (S.remainSec <= 30 ? " is-danger" : (S.remainSec <= 120 ? " is-warn" : ""));
+  document.getElementById("btn-timer-toggle").textContent = S.running ? "일시정지" : "시작";
+  var rb = document.getElementById("btn-reset-all");
+  rb.textContent = S.armed === "reset" ? "한 번 더 누르면 초기화" : "기록 초기화";
+  rb.className = "btn-reset" + (S.armed === "reset" ? " is-armed" : "");
+}
+
+function renderLeft() {
+  var list = D03.DATA.rubric, html = "", i, it, isOn, isAns, pop;
+  for (i = 0; i < list.length; i++) {
+    it = list[i];
+    isOn = S.open === it.id;
+    isAns = !!S.answered[it.id];
+    pop = S.justStamped === it.id && !PH.still();
+    html += '<div class="rubric-row' + (isOn ? ' is-active' : '') + '" data-item="' + it.id + '">';
+    html += '<button type="button" class="rubric-open" data-item="' + it.id + '">';
+    html += '<div class="r-name-wrap"><div class="r-title">' + it.no + '. ' + it.name + '</div><div class="r-sub">' + it.sub + '</div></div>';
+    html += '<span class="r-pts num">' + it.points + '점</span>';
+    html += '<span class="r-pg num">' + it.pageLabel + '</span>';
+    html += '</button>';
+    html += '<div class="stamp-cell"><button type="button" class="stamp-toggle" data-item="' + it.id + '" aria-label="' + it.name + ' 답변 도장">';
+    if (isAns) {
+      html += '<span class="seal-circle' + (pop ? ' seal-pop' : '') + '">답함<span class="stamp-sub">확인</span></span>';
+    } else {
+      html += '<span class="stamp-empty">미답</span>';
+    }
+    html += '</button></div></div>';
+  }
+  document.getElementById("rubric-list").innerHTML = html;
+
+  var st = countStats();
+  document.getElementById("stamp-cnt").textContent = st.ans + "/4";
+  var box = document.getElementById("remain-box");
+  if (st.ans === 0) {
+    box.className = "remain-box";
+    box.textContent = "평가위원 질문을 받으면 위 항목을 눌러 사업계획서 원문 쪽을 바로 엽니다.";
+  } else if (st.ans < 4) {
+    var topUn = st.un[0];
+    box.className = "remain-box";
+    box.textContent = "미답변 " + st.un.length + "항목(" + (100 - st.pts) + "점): " + topUn.name + "(" + topUn.points + "점) — 남은 시간에 보충 가능";
+  } else {
+    box.className = "remain-box is-done";
+    box.textContent = "4개 평가 항목(100점) 모두 근거 제시와 답변을 마쳤습니다.";
+  }
+}
+
+function renderRight() {
+  var pane = document.getElementById("doc-pane");
+  var it = findItem(S.open);
+  var i, html = "";
+  if (!it) {
+    html += '<div>';
+    html += '<div class="idx-head"><span class="idx-title">제출 사업계획서 색인목록 (총 15쪽)</span><span class="badge-warn">접수 2026-예창-0418</span></div>';
+    html += '<div class="idx-grid">';
+    for (i = 0; i < D03.DATA.rubric.length; i++) {
+      var r = D03.DATA.rubric[i];
+      html += '<button type="button" class="idx-item" data-open="' + r.id + '">';
+      html += '<span class="idx-item-l">' + r.no + '. ' + r.name + ' (' + r.points + '점) · ' + r.sub + '</span>';
+      html += '<span class="idx-item-r num">' + r.folio + ' →</span>';
+      html += '</button>';
+    }
+    html += '</div></div>';
+    html += '<div><div class="strip-box" style="margin-bottom:10px;">붙임 근거 원본 장으로 바로 이동 (돌아오면 해당 항목에 답함 도장이 찍힙니다)</div>';
+    html += '<div class="idx-attach-row">';
+    html += '<button type="button" class="d-btn" data-goto-slide="10">붙임1 성적서</button>';
+    html += '<button type="button" class="d-btn" data-goto-slide="11">붙임2 90일기록</button>';
+    html += '<button type="button" class="d-btn" data-goto-slide="12">붙임3 견적서</button>';
+    html += '<button type="button" class="d-btn" data-goto-slide="13">붙임4 면담20곳</button>';
+    html += '</div></div>';
+    pane.innerHTML = html;
+    return;
+  }
+
+  var sweep = S.justOpened && !PH.still();
+  var isAns = !!S.answered[it.id];
+  html += '<div>';
+  html += '<div class="pg-top"><div class="pg-top-l"><span class="pg-folio num" id="doc-folio">' + it.folio + '</span><span class="badge-ok">원본 대조</span></div>';
+  html += '<button type="button" class="d-btn" id="btn-back-index" style="height:36px;padding:0 12px;">색인으로</button></div>';
+  html += '<h2 class="pg-h2">' + it.docTitle + '</h2>';
+  html += '<div class="pg-text">';
+  html += '<p>' + it.leadBefore + '</p>';
+  html += '<div class="hl-box' + (sweep ? ' hl-sweep' : '') + '"><mark class="hl-mark is-on">' + it.highlight + '</mark></div>';
+  html += '<p>' + it.leadAfter + '</p>';
+  html += '</div></div>';
+
+  html += '<div class="zoom-card" id="zoom-card" data-zoom>';
+  html += '<div class="zoom-head"><span class="zoom-title">' + it.excerptTitle + '</span><span class="zoom-pill">누르면 확대</span></div>';
+  html += '<table class="zoom-tbl"><tbody>';
+  for (i = 0; i < it.excerptRows.length; i++) {
+    html += '<tr><td class="zk">' + it.excerptRows[i][0] + '</td><td class="zv num">' + it.excerptRows[i][1] + '</td></tr>';
+  }
+  html += '</tbody></table></div>';
+
+  html += '<div class="pg-actions">';
+  html += '<button type="button" class="d-btn" id="btn-goto-ev" data-slide="' + it.gotoSlide + '">' + it.gotoText + '</button>';
+  html += '<button type="button" class="d-btn ' + (isAns ? 'is-seal-out' : 'is-seal') + '" id="btn-stamp-done">' + (isAns ? '답함 도장 취소' : '답함 도장 찍기') + '</button>';
+  html += '</div>';
+  pane.innerHTML = html;
+}
+
+function render() {
+  renderHeader();
+  renderLeft();
+  renderRight();
+  S.justStamped = "";
+  S.justOpened = false;
+}
+
+document.getElementById("rubric-list").addEventListener("click", function (e) {
+  disarm();
+  var stBtn = e.target.closest(".stamp-toggle");
+  if (stBtn) {
+    e.stopPropagation();
+    var id = stBtn.getAttribute("data-item");
+    S.answered[id] = !S.answered[id];
+    S.justStamped = S.answered[id] ? id : "";
+    saveAnswered();
+    render();
+    return;
+  }
+  var row = e.target.closest(".rubric-row");
+  if (row) {
+    var rid = row.getAttribute("data-item");
+    S.open = rid;
+    S.justOpened = true;
+    render();
+  }
+});
+
+document.getElementById("doc-pane").addEventListener("click", function (e) {
+  var openBtn = e.target.closest("[data-open]");
+  if (openBtn) {
+    disarm();
+    S.open = openBtn.getAttribute("data-open");
+    S.justOpened = true;
+    render();
+    return;
+  }
+  var goBtn = e.target.closest("[data-goto-slide]");
+  if (goBtn) {
+    disarm();
+    saveAnswered();
+    saveTimer();
+    D03.go(Number(goBtn.getAttribute("data-goto-slide")));
+    return;
+  }
+  if (e.target.closest("#btn-back-index")) {
+    disarm();
+    S.open = "";
+    render();
+    return;
+  }
+  var evBtn = e.target.closest("#btn-goto-ev");
+  if (evBtn) {
+    disarm();
+    saveAnswered();
+    saveTimer();
+    D03.go(Number(evBtn.getAttribute("data-slide")));
+    return;
+  }
+  if (e.target.closest("#btn-stamp-done")) {
+    disarm();
+    if (S.open) {
+      S.answered[S.open] = !S.answered[S.open];
+      S.justStamped = S.answered[S.open] ? S.open : "";
+      saveAnswered();
+      render();
+    }
+  }
+});
+
+document.getElementById("btn-timer-toggle").addEventListener("click", function () {
+  disarm();
+  if (S.remainSec <= 0) {
+    S.remainSec = 600;
+  }
+  S.running = !S.running;
+  accMs = 0;
+  saveTimer();
+  renderHeader();
+});
+
+document.getElementById("btn-timer-reset").addEventListener("click", function () {
+  disarm();
+  S.running = false;
+  S.remainSec = 600;
+  accMs = 0;
+  saveTimer();
+  renderHeader();
+});
+
+document.getElementById("btn-reset-all").addEventListener("click", function () {
+  if (S.armed === "reset") {
+    S.armed = "";
+    S.open = "";
+    S.answered = D03.emptyAnswered();
+    S.remainSec = 600;
+    S.running = false;
+    accMs = 0;
+    PH.keep("answered", null);
+    PH.keep("remainSec", null);
+    shDel("answered");
+    shDel("remainSec");
+    shDel("openItem");
+    render();
+    return;
+  }
+  S.armed = "reset";
+  renderHeader();
+  if (!PH.still()) {
+    PH.wait(4000, disarm);
+  }
+});
+
+PH.loop(function (t, dt) {
+  if (!S.running) { return; }
+  accMs += dt;
+  if (accMs >= 1000) {
+    var step = Math.floor(accMs / 1000);
+    accMs -= step * 1000;
+    S.remainSec = Math.max(0, S.remainSec - step);
+    shSet("remainSec", S.remainSec);
+    if (S.remainSec <= 0) {
+      S.running = false;
+    }
+    renderHeader();
+  }
+});
+
+PH.onShow(function () {
+  loadState(true);
+  render();
+});
+
+PH.onHide(function () {
+  S.armed = "";
+});
+
+D03.zero9 = function () {
+  if (window.PH && PH.zoom && PH.zoom.active()) { PH.zoom.off(); }
+  S.open = "";
+  S.answered = D03.emptyAnswered();
+  S.remainSec = 600;
+  S.running = false;
+  S.armed = "";
+  accMs = 0;
+  PH.keep("answered", null);
+  PH.keep("remainSec", null);
+  shDel("answered");
+  shDel("remainSec");
+  shDel("openItem");
+  render();
+};
+
+D03.probe9 = function () {
+  var st = countStats();
+  var z = !!(window.PH && PH.zoom && PH.zoom.active());
+  return "open=" + S.open + ";ans=" + st.ans + ";pts=" + st.pts + ";sec=" + S.remainSec + ";zoom=" + z;
+};
+
+loadState(false);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>한 줄 정리와 확인 문제</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #recap-badge {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--cb-sky);
+    background: var(--cb-recess);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cb-sky);
+    white-space: nowrap;
+  }
+
+  /* 한 줄 정리 띠 (x 48..1232, y 92..196) */
+  .summary-band {
+    position: absolute;
+    left: 48px;
+    top: 92px;
+    width: 1184px;
+    height: 104px;
+    padding: 14px 24px;
+    border-radius: 8px;
+    border: 2px solid var(--cb-line);
+    background: var(--cb-recess);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .formula-wrap {
+    position: relative;
+    display: inline-block;
+  }
+  .formula-main {
+    margin: 0;
+    font-family: var(--cb-serif);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--cb-chalk);
+    white-space: nowrap;
+  }
+  .formula-under {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    width: 100%;
+    height: 10px;
+    pointer-events: none;
+  }
+  .formula-sub {
+    margin: 2px 0 0 0;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cb-sky);
+  }
+
+  /* 왼쪽 확인 문제 (x 48..772, y 214..660) */
+  .q-left {
+    position: absolute;
+    left: 48px;
+    top: 214px;
+    width: 724px;
+    height: 446px;
+  }
+  .q-tag {
+    margin: 0 0 6px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cb-yellow);
+  }
+  .q-stem {
+    margin: 0 0 18px 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.42;
+    color: var(--cb-chalk);
+  }
+  .q-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .q-opt {
+    position: relative;
+    width: 724px;
+    height: 94px;
+    padding: 14px 20px;
+    border-radius: 8px;
+    border: 2px solid var(--cb-line);
+    background: var(--cb-surface);
+    color: var(--cb-chalk);
+    font-family: var(--cb-sans);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.38;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  .q-opt:hover {
+    background: var(--cb-surface-hi);
+    border-color: var(--cb-yellow);
+  }
+  .q-opt.is-picked-ok {
+    border-color: var(--cb-mint);
+    background: #17352A;
+  }
+  .q-opt.is-picked-no {
+    border-color: var(--cb-coral);
+    background: #2C2122;
+  }
+  .q-opt.is-reveal-ok {
+    border-color: var(--cb-mint);
+  }
+  .q-num-wrap {
+    position: relative;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--cb-serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--cb-yellow);
+  }
+  .q-opt.is-picked-ok .q-num-wrap,
+  .q-opt.is-reveal-ok .q-num-wrap {
+    color: var(--cb-mint);
+  }
+  .q-opt.is-picked-no .q-num-wrap {
+    color: var(--cb-coral);
+  }
+  .q-ok-ring {
+    position: absolute;
+    left: -8px;
+    top: -8px;
+    width: 52px;
+    height: 52px;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .q-ok-ring.is-show {
+    opacity: 1;
+  }
+
+  /* 오른쪽 풀이 칠판 (x 812..1232, y 214..660) */
+  .q-right {
+    position: absolute;
+    left: 812px;
+    top: 214px;
+    width: 420px;
+    height: 446px;
+    padding: 16px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--cb-line);
+    background: rgba(15, 28, 23, 0.78);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #q-idle {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #q-idle.is-hide { display: none; }
+  .idle-main {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.48;
+    color: var(--cb-chalk);
+  }
+  .idle-sub {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.48;
+    color: var(--cb-chalk-dim);
+  }
+
+  #q-result {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+  #q-result.is-hide { display: none; }
+  #q-verdict {
+    margin: 0 0 10px 0;
+    font-family: var(--cb-serif);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  #q-verdict.is-ok { color: var(--cb-mint); }
+  #q-verdict.is-no { color: var(--cb-coral); }
+  #q-explain {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .exp-line {
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 5px;
+    background: var(--cb-surface);
+    border-left: 3px solid var(--cb-line);
+    font-size: 18px;
+    line-height: 1.35;
+    color: var(--cb-chalk-soft);
+  }
+  .exp-line.is-ok {
+    border-left-color: var(--cb-mint);
+    color: var(--cb-chalk);
+    font-weight: 500;
+  }
+  .q-foot {
+    margin-top: 10px;
+    display: flex;
+    justify-content: flex-start;
+  }
+  #q-reset {
+    width: 170px;
+    height: 38px;
+  }
+</style>
+</head>
+<body>
+<div class="cb-board">
+  <header class="cb-head">
+    <div class="cb-head-left">
+      <p class="cb-kicker">6 / 6 · 오늘의 정리</p>
+      <h1 class="cb-title">외우지 말고 한 줄로 떠올려 보세요</h1>
+    </div>
+    <span id="recap-badge">지난 반 최다 질문: 틈 2 (②↔③)</span>
+  </header>
+
+  <svg class="cb-rule-h" viewBox="0 0 1184 8" aria-hidden="true">
+    <path d="M2 4 Q 320 2.5, 600 4.2 T 1182 3.8" fill="none" stroke="#D4D7CE" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+    <path d="M6 5.4 Q 420 6.2, 760 4.8 T 1178 5.2" fill="none" stroke="#F3F1E8" stroke-width="1.1" stroke-linecap="round" opacity="0.35"/>
+  </svg>
+
+  <section class="summary-band" aria-label="오늘의 한 줄 정리">
+    <div class="formula-wrap">
+      <p class="formula-main"><span class="c-yellow">환율이 오른다</span> = 1달러에 내는 원화가 늘어난다 = <span class="c-coral">원화 값은 내린다</span></p>
+      <svg class="formula-under" viewBox="0 0 920 10" preserveAspectRatio="none" aria-hidden="true">
+        <path class="chalk-draw" pathLength="1" d="M4 5 Q 240 2, 460 5.5 T 916 4.5" fill="none" stroke="#F5D26B" stroke-width="2.6" stroke-linecap="round"/>
+        <path class="chalk-draw" pathLength="1" d="M12 8 Q 360 7, 908 7.5" fill="none" stroke="#F5D26B" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+      </svg>
+    </div>
+    <p class="formula-sub">거꾸로 환율이 내리면? → 1달러에 내는 원화가 줄어든다 → 원화 값은 오른다.</p>
+  </section>
+
+  <main class="q-left" aria-label="확인 문제">
+    <p class="q-tag">확인 문제 하나</p>
+    <p class="q-stem">어제 1달러에 1,000원이던 환율이 오늘 1,400원이 되었습니다. 다음 중 옳은 말은 무엇일까요?</p>
+    <div class="q-opts">
+      <button type="button" class="q-opt" data-opt="1">
+        <span class="q-num-wrap">①</span>
+        <span>원화 값이 올랐으니, 해외여행 경비가 어제보다 덜 든다.</span>
+      </button>
+      <button type="button" class="q-opt" data-opt="2">
+        <span class="q-num-wrap">②
+          <svg class="q-ok-ring" id="ok-ring" viewBox="0 0 52 52" aria-hidden="true">
+            <path class="chalk-draw" pathLength="1" d="M26 5 C 40 4, 48 14, 47 27 C 46 40, 36 48, 23 47 C 10 46, 4 35, 6 22 C 8 10, 17 5, 31 6" fill="none" stroke="#8CE0B5" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>원화 값이 내렸으니, 미국에 운동화를 파는 수출 회사가 유리해진다.</span>
+      </button>
+      <button type="button" class="q-opt" data-opt="3">
+        <span class="q-num-wrap">③</span>
+        <span>달러 값이 내렸으니, 1달러짜리 과자 값이 1,000원보다 싸진다.</span>
+      </button>
+    </div>
+  </main>
+
+  <svg class="cb-rule-v" style="left:790px; top:216px; height:442px;" viewBox="0 0 6 442" aria-hidden="true">
+    <path d="M3 2 L2.5 440" fill="none" stroke="#9EB0A6" stroke-width="1.6" stroke-dasharray="7 8" opacity="0.5"/>
+  </svg>
+
+  <aside class="q-right" aria-live="polite">
+    <div id="q-idle">
+      <p class="idle-main">학생들과 답을 정한 뒤 왼쪽 번호를 눌러 보세요.</p>
+      <p class="idle-sub">번호를 누르면 정답 확인과 함께 세 보기의 이유를 한 번에 볼 수 있습니다.</p>
+    </div>
+
+    <div id="q-result" class="is-hide">
+      <div>
+        <h2 id="q-verdict"></h2>
+        <div id="q-explain">
+          <p class="exp-line" id="exp-1"></p>
+          <p class="exp-line is-ok" id="exp-2"></p>
+          <p class="exp-line" id="exp-3"></p>
+        </div>
+      </div>
+      <div class="q-foot">
+        <button type="button" class="cb-btn" id="q-reset">다시 풀기</button>
+      </div>
+    </div>
+  </aside>
+
+  <footer class="cb-tray">
+    <p class="cb-disclaimer">※ 환율 숫자(1,000원↔1,400원)와 바람골중학교 기록은 수업을 위한 지어낸 예시입니다.</p>
+    <svg class="cb-tray-props" width="196" height="24" viewBox="0 0 196 24" aria-hidden="true">
+      <rect x="4" y="13" width="38" height="7" rx="2" fill="#F3F1E8" transform="rotate(-3 23 16)"/>
+      <rect x="48" y="14" width="34" height="7" rx="2" fill="#F5D26B" transform="rotate(2 65 17)"/>
+      <rect x="88" y="13" width="32" height="7" rx="2" fill="#87D4F5" transform="rotate(-2 104 16)"/>
+      <rect x="134" y="6" width="58" height="14" rx="3" fill="#2A2622" stroke="#6A5D52" stroke-width="1"/>
+      <rect x="136" y="15" width="54" height="5" rx="1" fill="#8A7D70"/>
+    </svg>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var loaded6 = E51.loadLogs();
+var initAns = Number(PH.kept("ans", 0));
+if (initAns !== 1 && initAns !== 2 && initAns !== 3) { initAns = 0; }
+
+var S = {
+  ans: initAns,
+  logs: loaded6.logs
+};
+
+var optBtns = document.querySelectorAll(".q-opt");
+var idleEl = document.getElementById("q-idle");
+var resultEl = document.getElementById("q-result");
+var verdictEl = document.getElementById("q-verdict");
+var okRingEl = document.getElementById("ok-ring");
+var recapBadgeEl = document.getElementById("recap-badge");
+var btnReset = document.getElementById("q-reset");
+
+function computeRecap() {
+  var ac = S.logs.activeClass;
+  var clsSt = E51.stats(S.logs, String(ac));
+  if (clsSt.topGap > 0) {
+    return { gap: clsSt.topGap, label: ac + "반이 연 틈: 틈 " + clsSt.topGap + " (" + E51.DATA.gaps[clsSt.topGap - 1].between + ")" };
+  }
+  var allSt = E51.stats(S.logs, "all");
+  if (allSt.topGap > 0) {
+    return { gap: allSt.topGap, label: "지난 반 최다 질문: 틈 " + allSt.topGap + " (" + E51.DATA.gaps[allSt.topGap - 1].between + ")" };
+  }
+  return { gap: 0, label: "다섯 반 기록 준비됨" };
+}
+
+function render() {
+  var rec = computeRecap();
+  recapBadgeEl.textContent = rec.label;
+
+  var correct = E51.DATA.quiz.correct;
+  for (var i = 0; i < optBtns.length; i++) {
+    var oid = Number(optBtns[i].getAttribute("data-opt"));
+    optBtns[i].classList.remove("is-picked-ok", "is-picked-no", "is-reveal-ok");
+    optBtns[i].setAttribute("aria-pressed", S.ans === oid ? "true" : "false");
+    if (S.ans > 0) {
+      if (S.ans === oid && oid === correct) { optBtns[i].classList.add("is-picked-ok"); }
+      else if (S.ans === oid && oid !== correct) { optBtns[i].classList.add("is-picked-no"); }
+      else if (oid === correct) { optBtns[i].classList.add("is-reveal-ok"); }
+    }
+  }
+
+  okRingEl.classList.toggle("is-show", S.ans > 0);
+  idleEl.classList.toggle("is-hide", S.ans > 0);
+  resultEl.classList.toggle("is-hide", S.ans === 0);
+
+  if (S.ans > 0) {
+    var isOk = S.ans === correct;
+    verdictEl.className = isOk ? "is-ok" : "is-no";
+    verdictEl.textContent = isOk ? "정답입니다! ②번" : "아쉬워요! 정답은 ②번";
+    document.getElementById("exp-1").textContent = E51.DATA.quiz.options[0].explain;
+    document.getElementById("exp-2").textContent = E51.DATA.quiz.options[1].explain;
+    document.getElementById("exp-3").textContent = E51.DATA.quiz.options[2].explain;
+  }
+}
+
+for (var i = 0; i < optBtns.length; i++) {
+  optBtns[i].addEventListener("click", function () {
+    S.ans = Number(this.getAttribute("data-opt"));
+    PH.keep("ans", S.ans);
+    render();
+  });
+}
+
+btnReset.addEventListener("click", function () {
+  S.ans = 0;
+  PH.keep("ans", null);
+  render();
+});
+
+E51.refresh = function (injected) {
+  if (injected) {
+    var v = E51.validLogs(injected);
+    if (v) { S.logs = v; render(); return; }
+  }
+  S.logs = E51.loadLogs().logs;
+  render();
+};
+
+PH.onShow(function () {
+  E51.refresh();
+  if (!PH.still()) {
+    var strokes = document.querySelectorAll(".summary-band .chalk-draw");
+    for (var s = 0; s < strokes.length; s++) {
+      strokes[s].classList.remove("is-anim");
+      void strokes[s].getBoundingClientRect();
+      strokes[s].classList.add("is-anim");
+    }
+  }
+});
+
+E51.probe = function () {
+  var okStr = S.ans === 0 ? "none" : (S.ans === E51.DATA.quiz.correct ? "true" : "false");
+  var rec = computeRecap();
+  return "ans=" + S.ans + ";ok=" + okStr + ";recap=" + rec.gap;
+};
+
+E51.zero = function () {
+  S.ans = 0;
+  PH.keep("ans", null);
+  try { PH.keep("logs", null); } catch (e) { }
+  E51.shDel("logs");
+  S.logs = E51.cloneBaseLogs();
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

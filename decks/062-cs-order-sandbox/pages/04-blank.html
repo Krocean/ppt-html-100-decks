@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>실습 1: 주문 조회와 본인 확인</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s4-grid {
+    display: grid;
+    grid-template-columns: 412px 804px;
+    gap: 16px;
+    height: 580px;
+  }
+  .s4-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 580px;
+  }
+  .s4-call {
+    padding: 14px 16px;
+  }
+  .s4-call-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .s4-call-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #FCD34D;
+  }
+  .s4-call-quote {
+    font-size: 18px;
+    line-height: 1.4;
+    color: #F8FAFC;
+    margin: 0;
+  }
+
+  .s4-search {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s4-sec-label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--o-ink);
+  }
+  .s4-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 2px solid var(--o-line-strong);
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: var(--o-ink);
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .s4-input:focus {
+    outline: none;
+    border-color: var(--o-blue);
+  }
+  .s4-presets {
+    display: flex;
+    gap: 8px;
+  }
+  .s4-preset {
+    flex: 1 1 0;
+    height: 36px;
+    border: 1px solid var(--o-line-strong);
+    border-radius: 4px;
+    background: var(--o-bg);
+    color: var(--o-ink);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .s4-preset.is-on {
+    background: var(--o-blue-soft);
+    border-color: var(--o-blue);
+    color: var(--o-blue-ink);
+  }
+
+  .s4-checks {
+    flex: 1 1 auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s4-chk-btn {
+    width: 100%;
+    height: 50px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 2px solid var(--o-line-strong);
+    background: var(--o-surface);
+    color: var(--o-ink);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .s4-chk-btn.is-on {
+    background: var(--o-green-soft);
+    border-color: var(--o-green-line);
+    color: var(--o-green-ink);
+  }
+  .s4-chk-mark {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    border-radius: 4px;
+    border: 2px solid var(--o-line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .s4-chk-btn.is-on .s4-chk-mark {
+    background: var(--o-green);
+    border-color: var(--o-green);
+    color: #FFFFFF;
+  }
+  .s4-chk-sum {
+    margin-top: auto;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .s4-right {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 580px;
+  }
+  .s4-list-panel {
+    height: 260px;
+    padding: 8px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .s4-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .s4-list-head h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .s4-list-tbl th, .s4-list-tbl td {
+    padding: 5px 8px;
+  }
+  .s4-list-tbl .o-btn-sm {
+    height: 32px;
+    padding: 0 12px;
+  }
+  .s4-list-tbl tr.is-opened td {
+    background: var(--o-blue-soft);
+  }
+  .s4-list-tbl tr.is-wrong td {
+    background: var(--o-red-soft);
+  }
+  .s4-empty {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--o-ink2);
+    font-size: 18px;
+    background: var(--o-bg);
+    border-radius: 6px;
+    margin-top: 8px;
+  }
+  .s4-more {
+    margin-top: 4px;
+    font-size: 18px;
+    color: var(--o-ink2);
+    font-weight: 500;
+  }
+
+  .s4-detail {
+    flex: 1 1 auto;
+    height: 310px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .s4-detail .o-alert {
+    padding: 10px 14px;
+  }
+  .s4-detail-kv {
+    display: grid;
+    grid-template-columns: 92px 214px 92px 1fr;
+    gap: 4px 10px;
+    background: var(--o-bg);
+    border: 1px solid var(--o-line);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 18px;
+    margin: 0;
+  }
+  .s4-detail-kv dt { color: var(--o-ink2); font-weight: 700; }
+  .s4-detail-kv dd { margin: 0; color: var(--o-ink); font-weight: 700; }
+  .s4-detail-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+<div class="oms-shell">
+  <header class="oms-topbar">
+    <div class="oms-brand-wrap">
+      <span class="oms-brand"><i class="oms-brand-sq"></i>살림OMS</span>
+      <span class="oms-sandbox-pill">연습 환경 · 실고객 미연동</span>
+    </div>
+    <nav class="oms-nav-tabs" aria-label="화면 구분">
+      <span class="oms-nav-tab is-on" id="tabList">주문 목록</span>
+      <span class="oms-nav-tab" id="tabDetail">주문 상세</span>
+      <span class="oms-nav-tab">부분 환불</span>
+    </nav>
+    <span class="oms-chrome-meta">04 / 11</span>
+  </header>
+
+  <div class="oms-titlebar">
+    <h1>확인 없이 열면 동명이인의 주소를 읽어 주게 됩니다</h1>
+    <div class="oms-title-actions">
+      <button type="button" class="o-btn o-btn-sm o-btn-danger ph-hot" id="trigInc1">사고 1 바로 보기</button>
+      <button type="button" class="o-btn o-btn-sm o-btn-ghost ph-hot" id="resetBtn">초기화</button>
+    </div>
+  </div>
+
+  <main class="oms-main">
+    <div class="s4-grid">
+      <aside class="s4-left">
+        <div class="o-panel-dark s4-call">
+          <div class="s4-call-head">
+            <span class="s4-call-title">수신 전화 · 고객 김지훈</span>
+            <span class="o-badge o-badge-amber">통화 중</span>
+          </div>
+          <p class="s4-call-quote">"어제 주문한 밀폐용기 언제 오나요? 번호 끝은 7390이에요."</p>
+        </div>
+
+        <div class="o-panel s4-search">
+          <label class="s4-sec-label" for="q">주문 검색 (이름 또는 끝 4자리)</label>
+          <input id="q" class="s4-input" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="이름 또는 끝 4자리">
+          <div class="s4-presets">
+            <button type="button" class="s4-preset ph-hot is-on" id="preKim" data-q="김지훈">김지훈</button>
+            <button type="button" class="s4-preset ph-hot" id="pre7390" data-q="7390">7390</button>
+            <button type="button" class="s4-preset ph-hot" id="preAll" data-q="">전체</button>
+          </div>
+        </div>
+
+        <div class="o-panel s4-checks">
+          <div class="s4-sec-label">본인 확인 순서 세 가지</div>
+          <button type="button" class="s4-chk-btn ph-hot" id="chkName" data-chk="name">
+            <span class="s4-chk-mark" id="mName"></span>
+            <span>1. 성함 확인 (김지훈)</span>
+          </button>
+          <button type="button" class="s4-chk-btn ph-hot" id="chkPhone" data-chk="phone">
+            <span class="s4-chk-mark" id="mPhone"></span>
+            <span>2. 연락처 끝 4자리 (7390)</span>
+          </button>
+          <button type="button" class="s4-chk-btn ph-hot" id="chkItem" data-chk="item">
+            <span class="s4-chk-mark" id="mItem"></span>
+            <span>3. 주문 상품 (밀폐용기)</span>
+          </button>
+          <div class="s4-chk-sum o-alert-amber" id="chkSum">확인 완료 0 / 3</div>
+        </div>
+      </aside>
+
+      <section class="s4-right">
+        <div class="o-panel s4-list-panel">
+          <div class="s4-list-head">
+            <h2>주문 검색 결과</h2>
+            <span class="o-badge o-badge-blue oms-num" id="resCount">2건</span>
+          </div>
+          <div id="resultList"></div>
+        </div>
+
+        <div class="o-panel s4-detail" id="detailPane"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+PH.ring();
+
+var keptS4 = PH.kept("s4", null);
+var S = {
+  q: (keptS4 && typeof keptS4.q === "string") ? keptS4.q.slice(0, 16) : "김지훈",
+  chk: {
+    name: !!(keptS4 && keptS4.chk && keptS4.chk.name),
+    phone: !!(keptS4 && keptS4.chk && keptS4.chk.phone),
+    item: !!(keptS4 && keptS4.chk && keptS4.chk.item)
+  },
+  opened: (keptS4 && typeof keptS4.opened === "string" && O62.getOrder(keptS4.opened)) ? keptS4.opened : "",
+  mode: (keptS4 && (keptS4.mode === "idle" || keptS4.mode === "incident" || keptS4.mode === "ok")) ? keptS4.mode : "idle",
+  recorded: false
+};
+var lastRenderedQ = null;
+
+function saveS4() {
+  PH.keep("s4", {
+    q: S.q,
+    chk: { name: S.chk.name, phone: S.chk.phone, item: S.chk.item },
+    opened: S.opened,
+    mode: S.mode
+  });
+}
+
+var qInput = document.getElementById("q");
+qInput.value = S.q;
+
+function matchOrders(q) {
+  var key = String(q || "").replace(/\s+/g, "");
+  var list = O62.DATA.orders, out = [], i, o;
+  if (!key) { return list.slice(); }
+  for (i = 0; i < list.length; i++) {
+    o = list[i];
+    if (o.name.indexOf(key) >= 0 || o.phone4.indexOf(key) >= 0 || o.id.indexOf(key) >= 0) {
+      out.push(o);
+    }
+  }
+  return out;
+}
+
+function chkCount() {
+  return (S.chk.name ? 1 : 0) + (S.chk.phone ? 1 : 0) + (S.chk.item ? 1 : 0);
+}
+
+function buildResultList(force) {
+  var qKey = String(S.q || "").trim();
+  var matched = matchOrders(qKey);
+  document.getElementById("resCount").textContent = matched.length + "건";
+
+  if (!force && lastRenderedQ === qKey) {
+    syncRowHighlights();
+    return;
+  }
+  lastRenderedQ = qKey;
+
+  var box = document.getElementById("resultList");
+  if (!matched.length) {
+    box.innerHTML = "<div class='s4-empty'>일치하는 주문이 없습니다. 왼쪽 빠른 검색 단추를 눌러 보세요.</div>";
+    return;
+  }
+  var show = matched.slice(0, 3), i, o, html = "<table class='o-table s4-list-tbl'><thead><tr><th>주문번호</th><th>고객명</th><th>끝 4자리</th><th>대표 상품</th><th>동작</th></tr></thead><tbody>";
+  for (i = 0; i < show.length; i++) {
+    o = show[i];
+    var suffix = o.id.slice(-3);
+    html += "<tr data-row='" + o.id + "'>" +
+      "<td class='oms-num'>" + o.id + "</td>" +
+      "<td><strong>" + o.name + "</strong></td>" +
+      "<td class='oms-num'>" + o.phoneMask + "</td>" +
+      "<td>" + o.items[0].name + "</td>" +
+      "<td><button type='button' class='o-btn o-btn-sm o-btn-primary open-btn ph-hot' id='open" + suffix + "' data-id='" + o.id + "'>상세 열기</button></td>" +
+      "</tr>";
+  }
+  html += "</tbody></table>";
+  if (matched.length > 3) {
+    html += "<div class='s4-more'>외 " + (matched.length - 3) + "건. 이름이나 끝 4자리를 눌러 좁혀 보세요.</div>";
+  }
+  box.innerHTML = html;
+  syncRowHighlights();
+}
+
+function syncRowHighlights() {
+  var trs = document.querySelectorAll("#resultList tr[data-row]"), i, id;
+  for (i = 0; i < trs.length; i++) {
+    id = trs[i].getAttribute("data-row");
+    trs[i].className = "";
+    if (S.opened === id) {
+      trs[i].className = (S.mode === "incident") ? "is-wrong" : "is-opened";
+    }
+  }
+}
+
+function render() {
+  var cnt = chkCount();
+  var map = [
+    ["chkName", "mName", S.chk.name],
+    ["chkPhone", "mPhone", S.chk.phone],
+    ["chkItem", "mItem", S.chk.item]
+  ], i;
+  for (i = 0; i < map.length; i++) {
+    document.getElementById(map[i][0]).className = "s4-chk-btn ph-hot" + (map[i][2] ? " is-on" : "");
+    document.getElementById(map[i][1]).textContent = map[i][2] ? "✓" : "";
+  }
+  var sumEl = document.getElementById("chkSum");
+  if (cnt === 3) {
+    sumEl.className = "s4-chk-sum o-alert-green";
+    sumEl.textContent = "확인 완료 3 / 3 · 이제 상세를 엽니다";
+  } else {
+    sumEl.className = "s4-chk-sum o-alert-amber";
+    sumEl.textContent = "확인 완료 " + cnt + " / 3";
+  }
+
+  var qTrim = String(S.q || "").trim();
+  document.getElementById("preKim").className = "s4-preset ph-hot" + (qTrim === "김지훈" ? " is-on" : "");
+  document.getElementById("pre7390").className = "s4-preset ph-hot" + (qTrim === "7390" ? " is-on" : "");
+  document.getElementById("preAll").className = "s4-preset ph-hot" + (qTrim === "" ? " is-on" : "");
+
+  buildResultList(false);
+
+  document.getElementById("tabList").className = "oms-nav-tab" + (S.mode === "idle" ? " is-on" : "");
+  document.getElementById("tabDetail").className = "oms-nav-tab" + (S.mode !== "idle" ? " is-on" : "");
+
+  var pane = document.getElementById("detailPane");
+  var ord = O62.getOrder(S.opened);
+
+  if (S.mode === "idle" || !ord) {
+    pane.innerHTML =
+      "<div class='o-alert o-alert-blue'>" +
+      "<div class='o-alert-title'>주문 상세 대기 중</div>" +
+      "<div>위 목록에서 [상세 열기]를 누르면 고객의 배송지와 연락처가 열립니다. 동명이인 김지훈 두 건을 주의하세요.</div>" +
+      "</div>";
+    return;
+  }
+
+  if (S.mode === "incident") {
+    var reason = (ord.id !== "SL-261207-042")
+      ? "전화한 김지훈(끝 7390) 님이 아니라 다른 김지훈(끝 " + ord.phone4 + ") 님의 주소(" + ord.addr + ")를 읽어 줄 뻔했습니다."
+      : "본인 확인 3항목 중 " + (3 - cnt) + "가지를 묻지 않고 주문을 열었습니다. 동명이인 구분 없이 바로 열면 개인정보 오안내 사고로 이어집니다.";
+    pane.innerHTML =
+      "<div class='o-alert o-alert-red o-pop'>" +
+      "<div class='o-alert-title'>사고 1 발생 · 개인정보 오안내 위험!</div>" +
+      "<div>" + reason + "</div>" +
+      "</div>" +
+      "<dl class='s4-detail-kv'>" +
+      "<dt>열린 주문</dt><dd class='oms-num'>" + ord.id + "</dd>" +
+      "<dt>연락처</dt><dd class='oms-num'>" + ord.phoneMask + "</dd>" +
+      "<dt>상품</dt><dd>" + ord.items[0].name + "</dd>" +
+      "<dt>노출 주소</dt><dd>" + ord.addr + "</dd>" +
+      "</dl>" +
+      "<div class='s4-detail-foot'>" +
+      "<span class='o-badge o-badge-red'>실수 지점 M1 기록됨</span>" +
+      "<button type='button' class='o-btn o-btn-sm o-btn-amber ph-hot' id='btnRetry4'>확인부터 다시 하기</button>" +
+      "</div>";
+    return;
+  }
+
+  pane.innerHTML =
+    "<div class='o-alert o-alert-green o-pop'>" +
+    "<div class='o-alert-title'>본인 확인 완료 · 바른 주문(SL-261207-042)을 열었습니다</div>" +
+    "<div>성함·끝 4자리(7390)·상품(밀폐용기) 3가지가 모두 일치합니다. 안전하게 배송 상태를 안내하세요.</div>" +
+    "</div>" +
+    "<dl class='s4-detail-kv'>" +
+    "<dt>주문번호</dt><dd class='oms-num'>" + ord.id + "</dd>" +
+    "<dt>배송 상태</dt><dd>" + ord.status + " (" + ord.tracking + ")</dd>" +
+    "<dt>품목</dt><dd>" + ord.items[0].name + " 외 1건</dd>" +
+    "<dt>배송지</dt><dd>" + ord.addr + "</dd>" +
+    "</dl>" +
+    "<div class='s4-detail-foot'>" +
+    "<span class='o-badge o-badge-green'>실습 1 통과</span>" +
+    "<button type='button' class='o-btn o-btn-sm o-btn-primary ph-hot' data-goto='5'>5장 배송지 변경으로 →</button>" +
+    "</div>";
+}
+
+function openOrder(id) {
+  S.opened = id;
+  if (id === "SL-261207-042" && chkCount() === 3) {
+    S.mode = "ok";
+  } else {
+    S.mode = "incident";
+    if (!S.recorded) {
+      S.recorded = true;
+      O62.store.addMistake("M1");
+    }
+  }
+  saveS4();
+  render();
+}
+
+function setQuery(val, fromInput) {
+  S.q = String(val || "").slice(0, 16);
+  if (!fromInput) { qInput.value = S.q; }
+  render();
+}
+
+qInput.addEventListener("input", function (e) {
+  if (!e.isComposing) { setQuery(qInput.value, true); }
+});
+qInput.addEventListener("compositionend", function () {
+  setQuery(qInput.value, true);
+});
+
+document.getElementById("preKim").addEventListener("click", function () { qInput.blur(); setQuery("김지훈", false); saveS4(); });
+document.getElementById("pre7390").addEventListener("click", function () { qInput.blur(); setQuery("7390", false); saveS4(); });
+document.getElementById("preAll").addEventListener("click", function () { qInput.blur(); setQuery("", false); saveS4(); });
+
+document.getElementById("chkName").addEventListener("click", function () { S.chk.name = !S.chk.name; saveS4(); render(); });
+document.getElementById("chkPhone").addEventListener("click", function () { S.chk.phone = !S.chk.phone; saveS4(); render(); });
+document.getElementById("chkItem").addEventListener("click", function () { S.chk.item = !S.chk.item; saveS4(); render(); });
+
+document.getElementById("resultList").addEventListener("click", function (e) {
+  var btn = e.target.closest("button.open-btn");
+  if (!btn) { return; }
+  openOrder(btn.getAttribute("data-id"));
+});
+
+document.getElementById("detailPane").addEventListener("click", function (e) {
+  if (e.target.closest("#btnRetry4")) {
+    S.opened = "";
+    S.mode = "idle";
+    saveS4();
+    render();
+  }
+});
+
+document.getElementById("trigInc1").addEventListener("click", function () {
+  S.chk = { name: false, phone: false, item: false };
+  setQuery("김지훈", false);
+  openOrder("SL-261207-041");
+});
+
+document.getElementById("resetBtn").addEventListener("click", function () { window.zero(); });
+
+window.go = function (mode) {
+  window.zero();
+  if (mode === "incident") {
+    openOrder("SL-261207-041");
+  } else if (mode === "ok") {
+    S.chk = { name: true, phone: true, item: true };
+    openOrder("SL-261207-042");
+  }
+};
+window.zero = function () {
+  S.q = "김지훈";
+  S.chk = { name: false, phone: false, item: false };
+  S.opened = "";
+  S.mode = "idle";
+  S.recorded = false;
+  qInput.value = S.q;
+  PH.keep("s4", null);
+  buildResultList(true);
+  render();
+};
+window.probe = function () {
+  var qTrim = String(S.q || "").trim();
+  return "q=" + qTrim + ";rows=" + matchOrders(qTrim).length + ";chk=" + chkCount() + ";mode=" + S.mode;
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>세 번의 이동과 두고 온 숫자</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .extra-tabs {
+    margin-top: 10px;
+    height: 52px;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .extra-tab {
+    height: 52px;
+    padding: 0 14px;
+    background: var(--n-sheet);
+    border: 1px solid var(--n-ink);
+    border-radius: 3px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink);
+    text-align: center;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .extra-tab:hover { background: var(--n-tint); }
+
+  .extra-tab.is-on {
+    background: var(--n-crimson);
+    border-color: var(--n-crimson);
+    color: var(--n-on-dark);
+  }
+
+  #extra-sheet {
+    margin-top: 12px;
+    height: 374px;
+    flex-shrink: 0;
+    background: var(--n-sheet);
+    border: 1px solid var(--n-rule);
+    border-bottom: 2px solid var(--n-ink);
+    display: flex;
+    flex-direction: column;
+    view-transition-name: extra-sheet;
+  }
+
+  .ex-banner {
+    height: 44px;
+    flex-shrink: 0;
+    background: var(--n-ink);
+    color: var(--n-on-dark);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ex-badge {
+    font-family: var(--n-serif);
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.25em;
+    color: var(--n-on-dark);
+  }
+
+  #ex-move {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-on-dark);
+  }
+
+  #ex-voltag {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-on-dark);
+  }
+
+  .ex-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 716px 1fr;
+  }
+
+  .ex-left {
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #ex-headline {
+    font-family: var(--n-serif);
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+    color: var(--n-ink);
+    margin: 0;
+  }
+
+  .ex-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ex-lbl-r {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-crimson);
+  }
+
+  .ex-lbl-h {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-navy);
+  }
+
+  #ex-reason {
+    font-size: 20px;
+    line-height: 1.44;
+    color: var(--n-ink);
+    margin: 0;
+  }
+
+  #ex-handover {
+    font-size: 19px;
+    line-height: 1.42;
+    color: var(--n-ink2);
+    margin: 0;
+  }
+
+  .ex-right {
+    background: var(--n-tint);
+    border-left: 1px solid var(--n-rule);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #ex-num-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink2);
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--n-ink);
+  }
+
+  .ex-metrics {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 6px;
+  }
+
+  .m-row {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--n-rule);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .m-row:last-child { border-bottom: 0; }
+
+  .m-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .m-k {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--n-ink);
+  }
+
+  .m-v {
+    font-family: var(--n-serif);
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--n-navy);
+  }
+
+  .m-s {
+    font-size: 18px;
+    color: var(--n-ink2);
+  }
+
+  #career-arc {
+    margin-top: 12px;
+    height: 152px;
+    flex-shrink: 0;
+    background: var(--n-sheet);
+    border: 1px solid var(--n-rule);
+    padding: 6px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .arc-cap {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    color: var(--n-ink2);
+    height: 24px;
+    line-height: 24px;
+  }
+
+  #arc-svg {
+    width: 1176px;
+    height: 116px;
+    display: block;
+  }
+
+  .arc-hit { cursor: pointer; }
+</style>
+</head>
+<body>
+<main class="np-page">
+  <header class="np-head">
+    <div class="np-head-left">
+      <span class="np-sec-tag">제3면 · 호외</span>
+      <h1 class="np-h1">세 번의 이동은 모두 다음 물량 구간의 문제를 배우러 간 결정입니다</h1>
+    </div>
+    <div class="np-head-right">
+      <span class="np-folio-orn">현장일보 · 2026.12.14</span>
+    </div>
+  </header>
+
+  <nav class="extra-tabs" id="extra-tabs" aria-label="호외 선택"></nav>
+
+  <article id="extra-sheet">
+    <div class="ex-banner">
+      <span class="ex-badge">호 외</span>
+      <span id="ex-move" class="num"></span>
+      <span id="ex-voltag" class="num"></span>
+    </div>
+    <div class="ex-body">
+      <div class="ex-left">
+        <h2 id="ex-headline"></h2>
+        <div class="ex-block">
+          <span class="ex-lbl-r">옮긴 이유</span>
+          <p id="ex-reason"></p>
+        </div>
+        <div class="ex-block">
+          <span class="ex-lbl-h">인수인계와 남긴 체계</span>
+          <p id="ex-handover"></p>
+        </div>
+      </div>
+      <aside class="ex-right">
+        <div id="ex-num-title">두고 온 숫자 셋</div>
+        <div class="ex-metrics" id="ex-metrics"></div>
+      </aside>
+    </div>
+  </article>
+
+  <section id="career-arc">
+    <div class="arc-cap">
+      <span>9년 일 출고 궤적 · 이직 시 물량이 줄어든 두 구간(7천→5천, 1.5만→1만)을 거쳐 3만 건까지 확장</span>
+      <span>점선 이동 지점을 눌러도 호외가 바뀝니다</span>
+    </div>
+    <svg id="arc-svg" viewBox="0 0 1176 116" aria-label="9년 출고 궤적"></svg>
+  </section>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { idx: 0 };
+var tabsEl = document.getElementById("extra-tabs");
+var moveEl = document.getElementById("ex-move");
+var volEl = document.getElementById("ex-voltag");
+var headEl = document.getElementById("ex-headline");
+var reasonEl = document.getElementById("ex-reason");
+var handEl = document.getElementById("ex-handover");
+var numTitleEl = document.getElementById("ex-num-title");
+var metricsEl = document.getElementById("ex-metrics");
+var svgEl = document.getElementById("arc-svg");
+
+(function buildTabs() {
+  var html = "";
+  var ex = D36.DATA.extras;
+  for (var i = 0; i < ex.length; i++) {
+    html += '<button type="button" class="extra-tab num" data-idx="' + i + '">' + ex[i].tab + '</button>';
+  }
+  tabsEl.innerHTML = html;
+})();
+
+var tabEls = tabsEl.querySelectorAll(".extra-tab");
+
+function renderArc() {
+  var ys = D36.DATA.years;
+  var cur = D36.DATA.extras[S.idx];
+  var pts = [];
+  for (var i = 0; i < ys.length; i++) {
+    var x = 64 + i * 131;
+    var y = Math.round(86 - (ys[i].vol / 30000) * 50);
+    pts.push({ x: x, y: y, d: ys[i], idx: i });
+  }
+  var poly = pts.map(function (p) { return p.x + "," + p.y; }).join(" ");
+  var out = '';
+  /* 기준 가로선 */
+  out += '<line x1="36" y1="88" x2="1140" y2="88" stroke="#B8B4AA" stroke-width="1"/>';
+  /* 3개 이동 수직 점선 */
+  var moves = [
+    { idx: 0, x: Math.round((pts[2].x + pts[3].x) / 2) },
+    { idx: 1, x: Math.round((pts[5].x + pts[6].x) / 2) },
+    { idx: 2, x: pts[8].x + 34 }
+  ];
+  for (var m = 0; m < moves.length; m++) {
+    var mv = moves[m];
+    var isOn = mv.idx === S.idx;
+    out += '<g class="arc-hit" data-move="' + mv.idx + '">';
+    out += '<rect x="' + (mv.x - 24) + '" y="4" width="48" height="108" fill="transparent"/>';
+    out += '<line x1="' + mv.x + '" y1="8" x2="' + mv.x + '" y2="88" stroke="' + (isOn ? '#A8241C' : '#B8B4AA') + '" stroke-width="' + (isOn ? '3' : '1.5') + '" stroke-dasharray="5,4"/>';
+    out += '</g>';
+  }
+  /* 전체 꺾은선 */
+  out += '<polyline points="' + poly + '" fill="none" stroke="#1B436E" stroke-width="2.5"/>';
+  /* 강조 이동 구간 */
+  if (cur.arcFrom !== cur.arcTo) {
+    var p1 = pts[cur.arcFrom], p2 = pts[cur.arcTo];
+    out += '<line x1="' + p1.x + '" y1="' + p1.y + '" x2="' + p2.x + '" y2="' + p2.y + '" stroke="#A8241C" stroke-width="5"/>';
+  }
+  /* 점과 18px 라벨 */
+  for (var k = 0; k < pts.length; k++) {
+    var p = pts[k];
+    var hi = (k === cur.arcFrom || k === cur.arcTo);
+    out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (hi ? 7 : 5) + '" fill="' + (hi ? '#A8241C' : '#1B436E') + '" stroke="#FAF9F5" stroke-width="2"/>';
+    var lblY = p.y - 13;
+    if (lblY < 21) lblY = 21;
+    out += '<text x="' + p.x + '" y="' + lblY + '" text-anchor="middle" font-size="18" font-weight="700" fill="' + (hi ? '#A8241C' : '#464540') + '" font-family="Noto Sans KR, Malgun Gothic, sans-serif">' + p.d.volShort + '</text>';
+    out += '<text x="' + p.x + '" y="110" text-anchor="middle" font-size="18" font-weight="' + (hi ? '700' : '500') + '" fill="' + (hi ? '#161614' : '#464540') + '" font-family="Noto Sans KR, Malgun Gothic, sans-serif">' + p.d.year + '</text>';
+  }
+  svgEl.innerHTML = out;
+}
+
+function render() {
+  var ex = D36.DATA.extras[S.idx];
+  for (var i = 0; i < tabEls.length; i++) {
+    tabEls[i].className = "extra-tab num" + (i === S.idx ? " is-on" : "");
+  }
+  moveEl.textContent = ex.date + " · " + ex.move;
+  volEl.textContent = "물량: " + ex.volTag;
+  headEl.textContent = ex.headline;
+  reasonEl.textContent = ex.reason;
+  handEl.textContent = ex.handover;
+  numTitleEl.textContent = ex.numTitle;
+
+  var mHtml = "";
+  for (var j = 0; j < ex.metrics.length; j++) {
+    var mt = ex.metrics[j];
+    mHtml += '<div class="m-row">' +
+      '<div class="m-top"><span class="m-k">' + mt.k + '</span><span class="m-v num">' + mt.v + '</span></div>' +
+      '<div class="m-s">' + mt.s + '</div>' +
+      '</div>';
+  }
+  metricsEl.innerHTML = mHtml;
+  renderArc();
+}
+
+tabsEl.addEventListener("click", function (e) {
+  var b = D36.closest(e.target, ".extra-tab");
+  if (!b) return;
+  var idx = parseInt(b.getAttribute("data-idx"), 10);
+  if (idx === S.idx) return;
+  S.idx = idx;
+  D36.trans(render);
+});
+
+svgEl.addEventListener("click", function (e) {
+  var g = D36.closest(e.target, "[data-move]");
+  if (!g) return;
+  var idx = parseInt(g.getAttribute("data-move"), 10);
+  if (idx === S.idx) return;
+  S.idx = idx;
+  D36.trans(render);
+});
+
+D36.probe = function () {
+  var ex = D36.DATA.extras[S.idx];
+  return "idx=" + S.idx + ";vol=" + ex.volProbe;
+};
+D36.zero = function () { S.idx = 0; render(); };
+D36.go = function (i) { S.idx = Math.max(0, Math.min(2, i | 0)); render(); };
+
+render();
+PH.onShow(render);
+</script>
+</body>
+</html>

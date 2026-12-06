@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>숫자와 요청</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  h1.title3 {
+    position: absolute;
+    left: 48px;
+    top: 28px;
+    height: 64px;
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 64px;
+    letter-spacing: -0.03em;
+    color: var(--b4-ink);
+    white-space: nowrap;
+  }
+  .sub3 {
+    position: absolute;
+    left: 48px;
+    top: 100px;
+    height: 36px;
+    line-height: 36px;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--b4-ink2);
+    white-space: nowrap;
+  }
+  #aside {
+    top: 98px;
+  }
+  .aside-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--b4-amber);
+    border-radius: 8px;
+    background: var(--b4-panel);
+    color: var(--b4-amber);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 34px;
+    white-space: nowrap;
+  }
+
+  .card-l {
+    position: absolute;
+    left: 48px;
+    top: 152px;
+    width: 700px;
+    height: 448px;
+    background: var(--b4-panel);
+    border: 1px solid var(--b4-line);
+    border-radius: 12px;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .ward-hd {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--b4-line);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 26px;
+    color: var(--b4-ink);
+    white-space: nowrap;
+  }
+  .m-rows {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+  .m-row {
+    padding: 7px 0 6px;
+    border-bottom: 1px solid var(--b4-line);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .m-row:last-child { border-bottom: 0; }
+  .m-lbl {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 24px;
+    color: var(--b4-ink2);
+  }
+  .m-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .m-val {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-before {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 36px;
+    color: var(--b4-ink2);
+  }
+  .m-arr {
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 36px;
+    color: var(--b4-ink3);
+  }
+  .m-after {
+    display: inline-block;
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 64px;
+    letter-spacing: -0.025em;
+    color: var(--b4-ink);
+  }
+  @keyframes b4-rise {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  .m-after.anim {
+    animation: b4-rise 360ms cubic-bezier(.2, .8, .2, 1) backwards;
+    animation-delay: var(--dly, 0ms);
+  }
+  .card-foot {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 22px;
+    color: var(--b4-ink3);
+    white-space: nowrap;
+  }
+
+  .card-r {
+    position: absolute;
+    left: 772px;
+    top: 152px;
+    width: 460px;
+    height: 448px;
+    background: var(--b4-panel);
+    border: 1px solid var(--b4-line);
+    border-radius: 12px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .r-hd {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    height: 52px;
+    margin-bottom: 16px;
+  }
+  .r-hd h2 {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 32px;
+    color: var(--b4-ink);
+  }
+  .r-left {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .seats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .seat {
+    width: 100%;
+    height: 72px;
+    padding: 0 20px;
+    border: 1px solid var(--b4-line);
+    border-radius: 10px;
+    background: var(--b4-btn);
+    color: var(--b4-ink);
+    font-family: var(--b4-font);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .seat:hover { border-color: var(--b4-ink3); }
+  .seat-nm {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 28px;
+  }
+  .seat-st {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--b4-ink2);
+  }
+  .seat.on {
+    background: var(--b4-mint);
+    border-color: var(--b4-mint);
+    color: var(--b4-mint-ink);
+  }
+  .seat.on .seat-st { color: var(--b4-mint-ink); }
+
+  .cond {
+    margin-top: 18px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 24px;
+    letter-spacing: -0.02em;
+    color: var(--b4-ink2);
+    white-space: nowrap;
+  }
+  #endLine {
+    margin-top: 8px;
+    height: 24px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--b4-mint);
+    white-space: nowrap;
+  }
+
+  .bar3-l {
+    position: absolute;
+    left: 48px;
+    top: 612px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 30px;
+    color: var(--b4-ink);
+    white-space: nowrap;
+  }
+  .bar3-r {
+    position: absolute;
+    left: 872px;
+    top: 612px;
+    width: 360px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .foot3 {
+    position: absolute;
+    left: 48px;
+    top: 690px;
+    width: 1184px;
+    height: 24px;
+    line-height: 24px;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--b4-ink3);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div id="bar">
+    <div id="barFill"></div>
+    <span class="bar-tick t1"></span>
+    <span class="bar-tick t2"></span>
+  </div>
+
+  <h1 class="title3" data-fit>시범 병원 세 곳을 찾습니다</h1>
+
+  <button type="button" id="clock" data-fit>
+    <span id="clockL">남은 시간</span>
+    <span id="clockT">0:40</span>
+  </button>
+
+  <p id="sub" class="sub3" data-fit>시범 병동 두 곳에서 석 달 동안 잰 결과입니다</p>
+
+  <div id="aside" data-fit>
+    <span id="asideBadge" style="display:none"></span>
+  </div>
+
+  <section class="card-l" data-fit aria-label="시범 병동 결과">
+    <div class="ward-hd">
+      <span>가 병동(내과 · 간호사 12명)</span>
+      <span>나 병동(외과 · 간호사 15명)</span>
+    </div>
+    <div class="m-rows">
+      <div class="m-row">
+        <div class="m-lbl">한 달 근무표를 짜는 시간</div>
+        <div class="m-pair">
+          <div class="m-val">
+            <span class="m-before">21시간</span>
+            <span class="m-arr">→</span>
+            <span class="m-after" style="--dly:0ms">40분</span>
+          </div>
+          <div class="m-val">
+            <span class="m-before">17시간</span>
+            <span class="m-arr">→</span>
+            <span class="m-after" style="--dly:60ms">35분</span>
+          </div>
+        </div>
+      </div>
+      <div class="m-row">
+        <div class="m-lbl">규칙 위반(달 평균)</div>
+        <div class="m-pair">
+          <div class="m-val">
+            <span class="m-before">6건</span>
+            <span class="m-arr">→</span>
+            <span class="m-after" style="--dly:120ms">0건</span>
+          </div>
+          <div class="m-val">
+            <span class="m-before">4건</span>
+            <span class="m-arr">→</span>
+            <span class="m-after" style="--dly:180ms">0건</span>
+          </div>
+        </div>
+      </div>
+      <div class="m-row">
+        <div class="m-lbl">휴가 요청 반영</div>
+        <div class="m-pair">
+          <div class="m-val">
+            <span class="m-before">68%</span>
+            <span class="m-arr">→</span>
+            <span class="m-after" style="--dly:240ms">97%</span>
+          </div>
+          <div class="m-val">
+            <span class="m-before">74%</span>
+            <span class="m-arr">→</span>
+            <span class="m-after" style="--dly:300ms">96%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-foot">도입 전은 2027년 4~6월, 도입 뒤는 7~9월의 달 평균입니다</div>
+  </section>
+
+  <section class="card-r" data-fit aria-label="시범 병원 자리">
+    <div class="r-hd">
+      <h2>시범 병원 세 곳</h2>
+      <div class="r-left">
+        <span class="stat-l">남은 자리</span>
+        <span id="leftN" class="stat-n">3</span>
+      </div>
+    </div>
+    <div class="seats">
+      <button type="button" class="seat" id="seat1" data-idx="0">
+        <span class="seat-nm">첫째 자리</span>
+        <span class="seat-st">비어 있습니다</span>
+      </button>
+      <button type="button" class="seat" id="seat2" data-idx="1">
+        <span class="seat-nm">둘째 자리</span>
+        <span class="seat-st">비어 있습니다</span>
+      </button>
+      <button type="button" class="seat" id="seat3" data-idx="2">
+        <span class="seat-nm">셋째 자리</span>
+        <span class="seat-st">비어 있습니다</span>
+      </button>
+    </div>
+    <p class="cond">석 달 무료 · 병동 한 곳부터 · 설치 없이 브라우저에서</p>
+    <p id="endLine"></p>
+  </section>
+
+  <div class="bar3-l" data-fit>후속 투자 미팅은 발표 뒤 부스 B-12에서 받습니다</div>
+  <div class="bar3-r" data-fit>
+    <button type="button" class="btn" id="clear3" disabled>자리 비우기</button>
+  </div>
+
+  <div class="foot3" data-fit>번표 · 대표 기서린 · 이 덱의 회사와 인물, 숫자는 지어낸 예시입니다</div>
+</main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { seats: '000' };
+
+var seatBtns = [
+  document.getElementById('seat1'),
+  document.getElementById('seat2'),
+  document.getElementById('seat3')
+];
+var leftEl = document.getElementById('leftN');
+var endEl = document.getElementById('endLine');
+var clearBtn = document.getElementById('clear3');
+var afterNums = document.querySelectorAll('.m-after');
+
+function leftCount() {
+  var c = 0, i;
+  for (i = 0; i < 3; i++) {
+    if (S.seats.charAt(i) === '0') { c++; }
+  }
+  return c;
+}
+
+function render() {
+  var i, on, st, left = leftCount();
+  for (i = 0; i < 3; i++) {
+    on = S.seats.charAt(i) === '1';
+    seatBtns[i].className = 'seat' + (on ? ' on' : '');
+    st = seatBtns[i].querySelector('.seat-st');
+    st.textContent = on ? '정해졌습니다' : '비어 있습니다';
+  }
+  leftEl.textContent = String(left);
+  leftEl.className = 'stat-n' + (left === 0 ? ' ok' : '');
+  endEl.textContent = left === 0 ? '세 곳이 모두 정해졌습니다' : '';
+  clearBtn.disabled = left === 3;
+}
+
+function playNums() {
+  var i;
+  if (PH.still()) { return; }
+  for (i = 0; i < afterNums.length; i++) {
+    afterNums[i].classList.remove('anim');
+  }
+  void document.body.offsetWidth;
+  for (i = 0; i < afterNums.length; i++) {
+    afterNums[i].classList.add('anim');
+  }
+}
+
+B4.go = function (val) {
+  var s = String(val || '');
+  S.seats = /^[01]{3}$/.test(s) ? s : '000';
+  render();
+};
+
+B4.probe = function () {
+  var left = leftCount();
+  return 'seats=' + S.seats + ';left=' + left + ';end=' + (left === 0 ? 1 : 0);
+};
+
+B4.fitAll = function () {
+  var snap = B4.clock.snapshot();
+  var saved = S.seats;
+  var combos = ['000', '001', '010', '011', '100', '101', '110', '111'];
+  var clocks = [40, 0];
+  var bad = 0, first = '', i, ci, aMode;
+
+  function check(tag) {
+    var f = B4.fit();
+    if (f !== 'ok') { bad++; if (!first) { first = tag + ':' + f; } }
+  }
+
+  for (i = 0; i < combos.length; i++) {
+    B4.go(combos[i]);
+    for (ci = 0; ci < clocks.length; ci++) {
+      for (aMode = 0; aMode < 3; aMode++) {
+        B4.clock.freeze(clocks[ci]);
+        B4.clock.set('jumped', aMode === 1 ? 1 : 0);
+        B4.clock.set('again', aMode === 2);
+        check(combos[i] + '-c' + clocks[ci] + '-a' + aMode);
+      }
+    }
+  }
+
+  B4.go(saved);
+  B4.clock.restore(snap);
+  return bad === 0 ? 'bad=0' : ('bad=' + bad + ':' + first);
+};
+
+seatBtns.forEach(function (btn, idx) {
+  btn.addEventListener('click', function () {
+    var arr = S.seats.split('');
+    arr[idx] = arr[idx] === '1' ? '0' : '1';
+    S.seats = arr.join('');
+    render();
+  });
+});
+
+clearBtn.addEventListener('click', function () {
+  if (S.seats === '000') { return; }
+  S.seats = '000';
+  render();
+});
+
+B4.clock.init(3);
+
+var startAttr = document.documentElement.getAttribute('data-start');
+if (startAttr !== null && startAttr !== '') {
+  B4.go(startAttr);
+} else {
+  render();
+}
+
+PH.onShow(function () {
+  render();
+  playNums();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+/* Deck 081 — D11 Transit Route Map & Signage System (미리내시 솔마루동 버스 노선 개편) */
+:root {
+  --t-bg: #EEF2F6;
+  --t-surface: #FFFFFF;
+  --t-surface2: #F4F7FA;
+  --t-sign: #0B1F3A;
+  --t-sign-card: #132B4D;
+  --t-sign-line: #2A4870;
+  --t-ink: #0F172A;
+  --t-ink2: #3E4C5E;
+  --t-ink3: #64748B;
+  --t-line: #B8C5D6;
+  --t-dis-bg: #DCE3EC;
+  --t-dis-ink: #475569;
+  --t-yellow: #FACC15;
+  --t-bad: #B91C1C;
+  --t-bad-bg: #FDECEC;
+  --t-bad-ink: #991B1B;
+  --t-good: #157347;
+  --t-good-bg: #E8F5EE;
+  --t-good-ink: #0F5A36;
+  --t-info: #1E40AF;
+  --t-info-bg: #EBF1FD;
+  --t-info-ink: #1E3A8A;
+  --t-warn: #925300;
+  --t-warn-bg: #FEF4DC;
+  --t-warn-ink: #7A4400;
+  --r-trunk: #1558B0;
+  --r-branch: #147A4B;
+  --r-loop: #9A6000;
+  --r-express: #5C35A3;
+  --r-town: #0D6E7A;
+  --r-cut: #64748B;
+}
+
+html, body {
+  width: 1280px;
+  height: 720px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--t-bg);
+  color: var(--t-ink);
+  font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 18px;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.is-dark {
+  background: var(--t-sign);
+  color: #FFFFFF;
+}
+
+table {
+  font: inherit;
+  color: inherit;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+button, input {
+  font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 18px;
+  color: inherit;
+}
+
+.num, td.num, th.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Common Transit Signage Header (Slides 2~8) */
+.t-head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 64px;
+  background: var(--t-sign);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  gap: 14px;
+}
+
+.t-step-badge {
+  flex: none;
+  background: var(--t-yellow);
+  color: var(--t-sign);
+  font-size: 18px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.t-head h1 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.t-head-meta {
+  flex: none;
+  font-size: 18px;
+  font-weight: 500;
+  color: #CBD5E1;
+  white-space: nowrap;
+}
+
+.t-stripe {
+  position: absolute;
+  left: 0;
+  top: 64px;
+  width: 1280px;
+  height: 4px;
+  display: flex;
+}
+.t-stripe i {
+  display: block;
+  flex: 1;
+  height: 100%;
+}
+.t-stripe .s1 { background: var(--r-trunk); }
+.t-stripe .s2 { background: var(--r-branch); }
+.t-stripe .s3 { background: #D98A00; }
+.t-stripe .s4 { background: var(--r-express); }
+.t-stripe .s5 { background: var(--r-town); }
+
+/* Main Content Frame (Slides 2~8) */
+.t-main {
+  position: absolute;
+  left: 32px;
+  top: 80px;
+  width: 1216px;
+  height: 616px;
+}
+
+/* Panels & Boards */
+.board {
+  background: var(--t-surface);
+  border: 2px solid var(--t-line);
+  border-radius: 6px;
+}
+
+.board-strong {
+  background: var(--t-surface);
+  border: 2px solid var(--t-sign);
+  border-radius: 6px;
+}
+
+.board-bad {
+  background: var(--t-surface);
+  border: 2px solid var(--t-bad);
+  border-radius: 6px;
+}
+
+/* Buttons & Interactive Controls */
+.t-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  border: 2px solid var(--t-sign);
+  background: var(--t-surface);
+  color: var(--t-sign);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.t-btn:hover:not(:disabled) {
+  background: var(--t-info-bg);
+}
+
+.t-btn.is-primary {
+  background: var(--t-sign);
+  color: #FFFFFF;
+  border-color: var(--t-sign);
+}
+
+.t-btn.is-primary:hover:not(:disabled) {
+  background: #16325C;
+}
+
+.t-btn.is-bad {
+  background: var(--t-bad-bg);
+  color: var(--t-bad-ink);
+  border-color: var(--t-bad);
+}
+
+.t-btn.is-bad.is-on,
+.t-btn.is-bad-solid {
+  background: var(--t-bad);
+  color: #FFFFFF;
+  border-color: var(--t-bad);
+}
+
+.t-btn.is-yellow {
+  background: var(--t-yellow);
+  color: var(--t-sign);
+  border-color: var(--t-yellow);
+}
+
+.t-btn.is-yellow:hover:not(:disabled) {
+  background: #FDE047;
+}
+
+.t-btn.is-dark-ghost {
+  background: var(--t-sign-card);
+  color: #FFFFFF;
+  border-color: #60A5FA;
+}
+
+.t-btn.is-dark-ghost:hover:not(:disabled) {
+  background: #1C3D6B;
+}
+
+.t-btn:disabled,
+.t-btn.is-dis {
+  background: var(--t-dis-bg);
+  color: var(--t-dis-ink);
+  border-color: var(--t-line);
+  cursor: default;
+}
+
+/* Segmented Tabs & Chips */
+.t-seg {
+  display: inline-flex;
+  border: 2px solid var(--t-sign);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--t-surface);
+}
+
+.t-seg button {
+  border: 0;
+  border-right: 2px solid var(--t-sign);
+  background: var(--t-surface);
+  color: var(--t-sign);
+  padding: 8px 16px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.t-seg button:last-child {
+  border-right: 0;
+}
+
+.t-seg button.is-on {
+  background: var(--t-sign);
+  color: #FFFFFF;
+}
+
+.t-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border-radius: 4px;
+  border: 2px solid var(--t-line);
+  background: var(--t-surface);
+  color: var(--t-ink);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.t-chip.is-on {
+  background: var(--t-sign);
+  color: #FFFFFF;
+  border-color: var(--t-sign);
+}
+
+.t-chip.is-bad-chip {
+  border-color: var(--t-bad);
+  color: var(--t-bad-ink);
+  background: var(--t-bad-bg);
+}
+
+.t-chip.is-bad-chip.is-on {
+  background: var(--t-bad);
+  color: #FFFFFF;
+}
+
+/* Route Number Pill Badges */
+.r-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.r-pill.is-cut {
+  background: #64748B;
+  border: 2px dashed #334155;
+}
+
+/* Verdict Badges */
+.v-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.v-badge.is-better { background: var(--t-good-bg); color: var(--t-good-ink); border: 2px solid var(--t-good); }
+.v-badge.is-same { background: var(--t-info-bg); color: var(--t-info-ink); border: 2px solid var(--t-info); }
+.v-badge.is-worse { background: var(--t-bad-bg); color: var(--t-bad-ink); border: 2px solid var(--t-bad); }
+
+.v-badge-inv.is-better { background: #157347; color: #FFFFFF; border: 2px solid #86EFAC; }
+.v-badge-inv.is-same { background: #1E40AF; color: #FFFFFF; border: 2px solid #93C5FD; }
+.v-badge-inv.is-worse { background: #FACC15; color: #0B1F3A; border: 2px solid #FACC15; }
+
+/* Standard Data Table */
+.t-table th {
+  text-align: left;
+  padding: 9px 10px;
+  background: var(--t-surface2);
+  color: var(--t-ink2);
+  font-size: 18px;
+  font-weight: 700;
+  border-bottom: 2px solid var(--t-sign);
+  white-space: nowrap;
+}
+
+.t-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--t-line);
+  font-size: 18px;
+  color: var(--t-ink);
+  vertical-align: middle;
+}
+
+.t-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.t-table .cell-bad {
+  background: var(--t-bad-bg);
+  color: var(--t-bad-ink);
+  font-weight: 800;
+}
+
+.t-table .cell-good {
+  background: var(--t-good-bg);
+  color: var(--t-good-ink);
+  font-weight: 800;
+}
+
+.t-table .cell-info {
+  background: var(--t-info-bg);
+  color: var(--t-info-ink);
+  font-weight: 700;
+}
+
+/* Zoom Hint Tag */
+.zoom-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--t-info-bg);
+  color: var(--t-info-ink);
+  border: 1px solid var(--t-info);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* View Transitions (W0 lightweight opacity + tiny translate) */
+::view-transition-old(stage-swap),
+::view-transition-new(stage-swap) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(.2, .7, .2, 1);
+}
+
+@keyframes vtFadeOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-4px); }
+}
+
+@keyframes vtFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+::view-transition-old(stage-swap) { animation-name: vtFadeOut; }
+::view-transition-new(stage-swap) { animation-name: vtFadeIn; }
+
+.vt-panel {
+  view-transition-name: stage-swap;
+}

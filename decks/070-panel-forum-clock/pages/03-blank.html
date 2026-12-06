@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>결산</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  #pv3 { position: absolute; left: 976px; top: 12px; width: 104px; }
+  #stat {
+    position: absolute; left: 1092px; top: 14px; width: 148px; height: 36px;
+    border-radius: 8px; border: 1px solid var(--fb-line); background: var(--fb-chip); color: var(--fb-ink2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; white-space: nowrap;
+  }
+  #stat.is-live   { background: var(--fb-panel); border-color: var(--fb-warn); color: var(--fb-warn); }
+  #stat.is-closed { background: var(--fb-panel); border-color: var(--fb-line); color: var(--fb-ink); }
+  #stat.is-lock   { background: var(--fb-done); border-color: var(--fb-done); color: var(--fb-bg); }
+
+  #h1 {
+    position: absolute; left: 40px; top: 76px; width: 1200px; height: 80px;
+    display: flex; align-items: center;
+    font-size: 30px; font-weight: 800; line-height: 40px; color: var(--fb-ink);
+  }
+  #h1In { display: block; }
+
+  /* Summary table (x40 y168 w664) */
+  .tbl { position: absolute; left: 40px; top: 168px; width: 664px; }
+  .thdr { position: relative; height: 28px; font-size: 18px; font-weight: 400; color: var(--fb-ink2); }
+  .thdr span { position: absolute; top: 0; line-height: 28px; white-space: nowrap; }
+  .th-p   { left: 14px; }
+  .th-bar { left: 206px; }
+  .th-shr { left: 452px; width: 50px; text-align: right; }
+  .th-cnt { left: 506px; width: 48px; text-align: right; }
+  .th-lg  { left: 558px; width: 56px; text-align: right; }
+  .th-ov  { left: 616px; width: 44px; text-align: right; }
+
+  #trs { position: relative; margin-top: 2px; }
+  .tr3 {
+    position: relative; width: 664px; height: 68px; margin-bottom: 6px;
+    background: var(--fb-row); border-radius: 8px;
+  }
+  .tr3:last-child { margin-bottom: 0; }
+  .t3-n {
+    position: absolute; left: 12px; top: 6px; width: 188px;
+    font-size: 24px; font-weight: 800; line-height: 30px; color: var(--fb-ink);
+    white-space: nowrap; overflow: hidden;
+  }
+  .t3-r {
+    position: absolute; left: 12px; top: 38px; width: 188px;
+    font-size: 18px; font-weight: 400; line-height: 22px; color: var(--fb-ink2);
+    white-space: nowrap; overflow: hidden;
+  }
+  .t3-track {
+    position: absolute; left: 206px; top: 24px; width: 136px; height: 20px;
+    background: var(--fb-chip); border-radius: 4px; overflow: hidden;
+  }
+  .t3-fill {
+    width: 136px; height: 20px; background: var(--fb-fill);
+    transform-origin: 0 50%; transform: scaleX(0);
+  }
+  .t3-tot {
+    position: absolute; left: 346px; top: 16px; width: 100px; text-align: right;
+    font-size: 30px; font-weight: 800; line-height: 36px; color: var(--fb-ink); white-space: nowrap;
+  }
+  .t3-shr {
+    position: absolute; left: 452px; top: 22px; width: 50px; text-align: right;
+    font-size: 18px; font-weight: 700; line-height: 24px; color: var(--fb-ink); white-space: nowrap;
+  }
+  .t3-cnt {
+    position: absolute; left: 506px; top: 22px; width: 48px; text-align: right;
+    font-size: 18px; font-weight: 700; line-height: 24px; color: var(--fb-ink2); white-space: nowrap;
+  }
+  .t3-lg {
+    position: absolute; left: 558px; top: 22px; width: 56px; text-align: right;
+    font-size: 18px; font-weight: 700; line-height: 24px; color: var(--fb-ink2); white-space: nowrap;
+  }
+  .t3-ov {
+    position: absolute; left: 616px; top: 22px; width: 44px; text-align: right;
+    font-size: 18px; font-weight: 700; line-height: 24px; color: var(--fb-ink2); white-space: nowrap;
+  }
+
+  #avg3 {
+    position: absolute; left: 246px; top: 198px; width: 2px; height: 292px;
+    background: var(--fb-ink); pointer-events: none; transform: translateX(0px);
+  }
+
+  #facts {
+    position: absolute; left: 40px; top: 498px; width: 664px;
+    font-size: 18px; font-weight: 400; line-height: 24px; color: var(--fb-ink2);
+    white-space: nowrap; overflow: hidden;
+  }
+  #facts strong { color: var(--fb-ink); font-weight: 700; }
+
+  #qs {
+    position: absolute; left: 40px; top: 532px; width: 664px;
+    display: flex; gap: 8px;
+  }
+  .q3 {
+    flex: 1; min-width: 0; height: 60px; padding: 7px 10px;
+    background: var(--fb-panel); border: 1px solid var(--fb-line); border-radius: 8px;
+  }
+  .q3-t { font-size: 18px; font-weight: 700; line-height: 22px; color: var(--fb-ink); white-space: nowrap; overflow: hidden; }
+  .q3-s { font-size: 18px; font-weight: 700; line-height: 22px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
+  .q3-s.is-done { color: var(--fb-done); }
+  .q3-s.is-miss { color: var(--fb-warn); }
+
+  /* Right column: answered & unanswered lists (#lists x728 y168 512x430) */
+  #lists { position: absolute; left: 728px; top: 168px; width: 512px; height: 430px; }
+  #listsIn { width: 512px; }
+  .l3-empty { font-size: 18px; font-weight: 600; line-height: 28px; color: var(--fb-ink2); padding-top: 8px; }
+  .l3-h { font-size: 20px; font-weight: 800; line-height: 28px; }
+  .l3-h.is-done { color: var(--fb-done); }
+  .l3-h.is-warn { color: var(--fb-warn); margin-top: 10px; }
+  .l3-sub { font-size: 18px; font-weight: 400; line-height: 24px; color: var(--fb-ink2); margin-top: 2px; white-space: nowrap; overflow: hidden; }
+  .l3-row {
+    height: 30px; margin-top: 2px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 18px; font-weight: 600; color: var(--fb-ink);
+  }
+  .l3-num {
+    flex: 0 0 36px; height: 26px; border-radius: 4px; background: var(--fb-chip); color: var(--fb-ink);
+    font-size: 18px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .l3-s { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .l3-surs { flex: 0 0 auto; display: flex; gap: 4px; }
+  .l3-sur {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--fb-fill); color: var(--fb-bg);
+    font-size: 18px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .l3-who { flex: 0 0 auto; font-size: 18px; font-weight: 400; color: var(--fb-ink2); white-space: nowrap; }
+  .l3-tag { flex: 0 0 auto; font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .l3-tag.is-warn { color: var(--fb-warn); }
+  .l3-tag.is-wait { color: var(--fb-ink2); }
+
+  /* Lower-third override for Slide 3 */
+  #lowK { top: 10px; width: 580px; }
+  #lowN { top: 36px; width: 580px; font-size: 28px; font-weight: 800; line-height: 36px; }
+  #note {
+    position: absolute; left: 40px; top: 78px; width: 580px;
+    font-size: 18px; font-weight: 400; line-height: 24px; color: var(--fb-ink2); white-space: nowrap;
+  }
+  #lock   { position: absolute; left: 640px; top: 28px; width: 140px; height: 48px; }
+  #unlock { position: absolute; left: 792px; top: 28px; width: 120px; height: 48px; padding: 0 6px; }
+  #unlock.is-new { border: 2px solid var(--fb-live); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-meta">
+      <div class="top-k">솔내문화재단 공개 포럼 · 2027년 4월 22일</div>
+      <div class="top-t">빈 상가를 무엇으로 채울까 · 결산</div>
+    </div>
+    <button type="button" class="btn" id="pv3" data-prev>◂ 진행판</button>
+    <div id="stat">기록 없음</div>
+  </header>
+
+  <h1 id="h1"><span id="h1In"></span></h1>
+
+  <section class="tbl">
+    <div class="thdr">
+      <span class="th-p">패널</span>
+      <span class="th-bar">누적 발언(세로선은 평균)</span>
+      <span class="th-shr">몫</span>
+      <span class="th-cnt">발언</span>
+      <span class="th-lg">최장</span>
+      <span class="th-ov">넘김</span>
+    </div>
+    <div id="trs"></div>
+  </section>
+  <div id="avg3"></div>
+
+  <div id="facts"></div>
+  <div id="qs"></div>
+
+  <section id="lists"><div id="listsIn"></div></section>
+
+  <footer id="low" class="ph-idle">
+    <div id="lowK">기록</div>
+    <div id="lowN">아직 받은 기록이 없습니다</div>
+    <div id="note">이 덱의 군과 재단, 사람, 숫자는 지어낸 예시입니다.</div>
+    <button type="button" class="btn is-main" id="lock" disabled>결산 확정</button>
+    <button type="button" class="btn" id="unlock" disabled>다시 받기</button>
+  </footer>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { rec: null, lock: 0 };
+
+(function () {
+  var ds = document.documentElement.getAttribute("data-start");
+  var isPreview = !!ds;
+
+  var elStat = document.getElementById("stat");
+  var elH1In = document.getElementById("h1In");
+  var elTrs = document.getElementById("trs");
+  var elAvg3 = document.getElementById("avg3");
+  var elFacts = document.getElementById("facts");
+  var elQs = document.getElementById("qs");
+  var elListsIn = document.getElementById("listsIn");
+  var elLowN = document.getElementById("lowN");
+  var elLock = document.getElementById("lock");
+  var elUnlock = document.getElementById("unlock");
+
+  var rowEls = [], qEls = [];
+  (function buildDom() {
+    var i, p, tr, q;
+    for (i = 0; i < 4; i++) {
+      p = FB.DATA.panel[i];
+      tr = document.createElement("div");
+      tr.className = "tr3";
+      tr.innerHTML = '<div class="t3-n">' + p.name + '</div>'
+        + '<div class="t3-r">' + p.role + '</div>'
+        + '<div class="t3-track"><div class="t3-fill"></div></div>'
+        + '<div class="t3-tot num">0:00</div>'
+        + '<div class="t3-shr num">0%</div>'
+        + '<div class="t3-cnt num">0회</div>'
+        + '<div class="t3-lg num">0:00</div>'
+        + '<div class="t3-ov num">0회</div>';
+      elTrs.appendChild(tr);
+      rowEls.push({
+        fill: tr.querySelector(".t3-fill"),
+        tot: tr.querySelector(".t3-tot"),
+        shr: tr.querySelector(".t3-shr"),
+        cnt: tr.querySelector(".t3-cnt"),
+        lg: tr.querySelector(".t3-lg"),
+        ov: tr.querySelector(".t3-ov")
+      });
+    }
+    for (i = 0; i < 4; i++) {
+      q = document.createElement("div");
+      q.className = "q3";
+      q.innerHTML = '<div class="q3-t">' + (i + 1) + ' ' + FB.DATA.q[i].short + '</div>'
+        + '<div class="q3-s is-miss">다루지 못함</div>';
+      elQs.appendChild(q);
+      qEls.push(q.querySelector(".q3-s"));
+    }
+  }());
+
+  function isEmptyRec(r) {
+    return !r || !FB.ok(r) || (r.el === 0 && !r.closed);
+  }
+
+  var Q_WORDS = ["다루지 못함", "한 분 말씀", "두 분 말씀", "세 분 말씀", "네 분 말씀"];
+
+  function render() {
+    var empty = isEmptyRec(S.rec);
+    var r = empty ? FB.fresh() : S.rec;
+    var d = FB.derive(r);
+    var items = FB.items(r);
+    var i, k, cnt, avgX, sh, hasDiff;
+
+    for (i = 0; i < 4; i++) {
+      rowEls[i].fill.style.transform = "scaleX(" + Math.min(1, r.t[i] / d.scale).toFixed(4) + ")";
+      rowEls[i].tot.textContent = FB.fmt(FB.sec(r.t[i]));
+      rowEls[i].shr.textContent = d.share[i] + "%";
+      rowEls[i].cnt.textContent = r.n[i] + "회";
+      rowEls[i].lg.textContent = FB.fmt(FB.sec(r.lg[i]));
+      rowEls[i].ov.textContent = r.ov[i] + "회";
+    }
+    avgX = Math.round(d.avg / d.scale * 136);
+    elAvg3.style.transform = "translateX(" + avgX + "px)";
+
+    elFacts.innerHTML = '평균 <strong class="num">' + FB.fmt(FB.sec(d.avg)) + '</strong> · 가장 긴 분과 짧은 분의 차이 <strong class="num">' + FB.fmt(FB.sec(d.gap)) + '</strong> · 포럼 <strong class="num">' + FB.fmt(FB.sec(r.el)) + '</strong>';
+
+    for (i = 0; i < 4; i++) {
+      cnt = (r.by["q" + (i + 1)] || []).length;
+      if (cnt > 4) { cnt = 4; }
+      qEls[i].textContent = Q_WORDS[cnt];
+      qEls[i].className = "q3-s " + (cnt > 0 ? "is-done" : "is-miss");
+    }
+
+    if (empty) {
+      elStat.className = "";
+      elStat.textContent = "기록 없음";
+      elH1In.textContent = "아직 받은 기록이 없습니다. 2장 진행판에서 포럼을 진행하면 여기에 결산이 섭니다.";
+      elLowN.textContent = "아직 받은 기록이 없습니다";
+      elLock.disabled = true;
+      elLock.textContent = "결산 확정";
+      elUnlock.disabled = true;
+      elUnlock.className = "btn";
+      elUnlock.textContent = "다시 받기";
+      elListsIn.innerHTML = '<p class="l3-empty">포럼을 마치면 답을 들은 질문과 못 다룬 질문이 여기에 적힙니다.</p>';
+      return;
+    }
+
+    elH1In.textContent = (r.closed ? "" : "지금까지 ")
+      + "네 분이 " + FB.fmtKo(FB.sec(d.sum)) + "를 말했고, 청중 질문 "
+      + items.length + "개 가운데 " + d.ans.length + "개에 답을 들었습니다.";
+
+    if (S.lock) {
+      elStat.className = "is-lock";
+      elStat.textContent = "확정한 결산";
+      elLowN.textContent = "확정했습니다. 이제 바뀌지 않습니다";
+      elLock.disabled = true;
+      elLock.textContent = "확정함";
+      elUnlock.disabled = false;
+      sh = shGet("rec", null);
+      hasDiff = FB.ok(sh) && FB.sumOf(sh) !== FB.sumOf(S.rec);
+      elUnlock.className = hasDiff ? "btn is-new" : "btn";
+      elUnlock.textContent = hasDiff ? "새 기록 받기" : "다시 받기";
+    } else if (r.closed) {
+      elStat.className = "is-closed";
+      elStat.textContent = "마친 포럼";
+      elLowN.textContent = "2장 진행판의 기록을 따라갑니다";
+      elLock.disabled = false;
+      elLock.textContent = "결산 확정";
+      elUnlock.disabled = true;
+      elUnlock.className = "btn";
+      elUnlock.textContent = "다시 받기";
+    } else {
+      elStat.className = "is-live";
+      elStat.textContent = "진행 중인 포럼";
+      elLowN.textContent = "2장 진행판의 기록을 따라갑니다";
+      elLock.disabled = false;
+      elLock.textContent = "결산 확정";
+      elUnlock.disabled = true;
+      elUnlock.className = "btn";
+      elUnlock.textContent = "다시 받기";
+    }
+
+    /* Render lists */
+    var frag = document.createDocumentFragment(), h1, h2, sub, row, it, id, whoList, surs, sp, p;
+    h1 = document.createElement("div");
+    h1.className = "l3-h is-done";
+    h1.textContent = "답을 들은 질문 " + d.ans.length;
+    frag.appendChild(h1);
+
+    for (i = 0; i < d.ans.length; i++) {
+      id = d.ans[i];
+      it = FB.item(r, id);
+      row = document.createElement("div");
+      row.className = "l3-row";
+      row.innerHTML = '<span class="l3-num num">' + id.slice(1) + '</span><span class="l3-s"></span><span class="l3-surs"></span>';
+      row.querySelector(".l3-s").textContent = it.short;
+      surs = row.querySelector(".l3-surs");
+      whoList = r.by[id] || [];
+      for (k = 0; k < whoList.length; k++) {
+        p = FB.panelOf(whoList[k]);
+        if (p) {
+          sp = document.createElement("span");
+          sp.className = "l3-sur";
+          sp.textContent = p.sur;
+          surs.appendChild(sp);
+        }
+      }
+      frag.appendChild(row);
+    }
+
+    h2 = document.createElement("div");
+    h2.className = "l3-h is-warn";
+    h2.textContent = (r.closed ? "못 다룬 질문 " : "아직 못 다룬 질문 ") + d.wait.length;
+    frag.appendChild(h2);
+
+    sub = document.createElement("div");
+    sub.className = "l3-sub";
+    if (d.wait.length === 0) {
+      sub.textContent = "받은 질문에 모두 답을 들었습니다.";
+    } else if (r.closed) {
+      sub.textContent = "솔내문화재단이 2027년 5월 6일까지 서면으로 답합니다.";
+    } else {
+      sub.textContent = "포럼이 끝나면 남은 질문은 재단이 서면으로 답합니다.";
+    }
+    frag.appendChild(sub);
+
+    for (i = 0; i < d.wait.length; i++) {
+      id = d.wait[i];
+      it = FB.item(r, id);
+      row = document.createElement("div");
+      row.className = "l3-row";
+      row.innerHTML = '<span class="l3-num num">' + id.slice(1) + '</span><span class="l3-s"></span><span class="l3-who"></span><span class="l3-tag"></span>';
+      row.querySelector(".l3-s").textContent = it.short;
+      row.querySelector(".l3-who").textContent = it.who;
+      var tag = row.querySelector(".l3-tag");
+      tag.textContent = r.closed ? "서면 답변" : "기다림";
+      tag.className = "l3-tag " + (r.closed ? "is-warn" : "is-wait");
+      frag.appendChild(row);
+    }
+
+    elListsIn.textContent = "";
+    elListsIn.appendChild(frag);
+  }
+
+  function syncFromShare() {
+    if (!S.lock) {
+      var sh = shGet("rec", null);
+      if (FB.ok(sh)) {
+        S.rec = FB.clone(sh);
+      } else {
+        var kr = PH.kept("rec", null);
+        S.rec = FB.ok(kr) ? FB.clone(kr) : null;
+      }
+      if (!PH.preloading() && !isPreview && S.rec) {
+        PH.keep("rec", FB.clone(S.rec));
+      }
+    }
+    render();
+  }
+
+  /* Initial restore */
+  if (ds) {
+    var initRec = FB.replay(ds, FB.fresh());
+    shSet("rec", FB.clone(initRec));
+    S.rec = initRec;
+    S.lock = 0;
+  } else {
+    S.lock = PH.kept("lock", 0) ? 1 : 0;
+    var kRec = PH.kept("rec", null);
+    S.rec = FB.ok(kRec) ? FB.clone(kRec) : null;
+    if (!S.lock) {
+      var sh0 = shGet("rec", null);
+      if (FB.ok(sh0)) { S.rec = FB.clone(sh0); }
+    }
+  }
+
+  elLock.addEventListener("click", function () {
+    if (isEmptyRec(S.rec) || S.lock) { return; }
+    S.lock = 1;
+    if (!isPreview) {
+      PH.keep("rec", FB.clone(S.rec));
+      PH.keep("lock", 1);
+    }
+    render();
+  });
+
+  elUnlock.addEventListener("click", function () {
+    if (!S.lock) { return; }
+    S.lock = 0;
+    if (!isPreview) {
+      PH.keep("lock", null);
+      PH.keep("rec", null);
+    }
+    syncFromShare();
+  });
+
+  PH.onShow(syncFromShare);
+
+  FB.take = function (rec) {
+    shSet("rec", FB.ok(rec) ? FB.clone(rec) : null);
+    syncFromShare();
+  };
+
+  FB.sum = function () {
+    return (S.rec && FB.ok(S.rec)) ? FB.sumOf(S.rec) : "none";
+  };
+
+  FB.fit3 = function () {
+    var bad = FB.fitCommon(), hL, h1, i, el, rPv, rSt;
+    hL = elListsIn.getBoundingClientRect().height;
+    if (hL > 430.5) { bad.push("listsH " + Math.round(hL) + ">430"); }
+    h1 = elH1In.getBoundingClientRect().height;
+    if (h1 > 80.5) { bad.push("h1H " + Math.round(h1) + ">80"); }
+    rPv = document.getElementById("pv3").getBoundingClientRect();
+    rSt = elStat.getBoundingClientRect();
+    if (rPv.right > rSt.left) { bad.push("pvStat"); }
+    var rTh = document.querySelector(".thdr").getBoundingClientRect();
+    var rAvg3 = elAvg3.getBoundingClientRect();
+    if (rAvg3.top < rTh.bottom - 0.5) { bad.push("avgThdr " + Math.round(rAvg3.top) + "<" + Math.round(rTh.bottom)); }
+
+    var checks = document.querySelectorAll(".l3-s, .l3-sub, .t3-n, .t3-r, .t3-tot, .t3-shr, .t3-cnt, .t3-lg, .t3-ov, .q3-t, .q3-s, #lowN, #facts, #unlock");
+    for (i = 0; i < checks.length; i++) {
+      el = checks[i];
+      if (el.scrollWidth > el.clientWidth + 1) {
+        bad.push("ovf:" + (el.id || el.className) + " " + el.scrollWidth + ">" + el.clientWidth);
+      }
+    }
+    return bad.length ? "bad: " + bad.join("; ") : "ok";
+  };
+
+  render();
+}());
+</script>
+</body>
+</html>

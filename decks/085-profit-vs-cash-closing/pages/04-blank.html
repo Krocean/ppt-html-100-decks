@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>창고 재고 4,000만 원과 기계 3,000만 원이 현금을 먼저 썼습니다</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .tab-bar {
+    height: 44px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--d-line);
+    padding-bottom: 6px;
+  }
+  .tab-group { display: flex; gap: 10px; }
+  .tab-btn {
+    height: 38px;
+    padding: 0 18px;
+    border: 1.5px solid var(--d-navy);
+    border-radius: 2px;
+    background: var(--d-bg);
+    color: var(--d-navy);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .tab-btn.is-on { background: var(--d-navy); color: #FFFFFF; }
+  .tab-sum { font-size: 18px; font-weight: 700; color: var(--d-navy); }
+
+  .s4-grid {
+    display: flex;
+    gap: 20px;
+    height: 506px;
+  }
+  .s4-left { width: 780px; height: 506px; display: flex; flex-direction: column; }
+  .s4-right { width: 400px; height: 506px; display: flex; flex-direction: column; justify-content: space-between; }
+
+  .cat-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .s4-tbl thead th { padding: 8px 8px; }
+  .s4-tbl tbody td { padding: 9px 8px; line-height: 1.3; }
+  .s4-tbl tfoot td { padding: 9px 8px; }
+
+  .eq-explain {
+    margin-top: 16px;
+    background: var(--d-band);
+    border: 1px solid var(--d-line);
+    border-left: 3px solid var(--d-navy);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .eq-compare {
+    display: flex;
+    gap: 16px;
+  }
+  .eq-card {
+    flex: 1 1 0%;
+    background: var(--d-bg);
+    border: 1px solid var(--d-line);
+    padding: 10px 14px;
+  }
+  .eq-card-num { font-size: 26px; font-weight: 700; margin-top: 4px; }
+
+  .share-box {
+    background: var(--d-bg);
+    border: 1px solid var(--d-line);
+    padding: 12px 14px;
+  }
+  .share-bar {
+    height: 12px;
+    background: var(--d-th);
+    margin-top: 8px;
+    position: relative;
+  }
+  .share-fill {
+    height: 12px;
+    background: var(--d-red);
+    width: 62.2%;
+  }
+
+  .sel-h { font-size: 22px; font-weight: 700; color: var(--d-navy); }
+  .sel-sub { font-size: 18px; color: var(--d-ink2); margin-top: 4px; }
+  .flag-stack { display: flex; flex-direction: column; gap: 8px; }
+  .flag-stack .flag-btn { width: 100%; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead">
+    <div class="mast-left">
+      <span class="is-meta">제8기 결산 설명서 · (주)한성정밀가공 · (단위: 천 원)</span>
+    </div>
+    <div class="mast-right">
+      <button type="button" class="hdr-btn" data-goto="2">← 2장 계단</button>
+      <button type="button" class="hdr-btn" id="hdr-flags" data-goto="6">깃발 0건 → 6장</button>
+      <span class="is-meta">4 / 6</span>
+    </div>
+  </header>
+
+  <div class="titlebar">
+    <h1>창고 재고 4,000만 원과 기계 3,000만 원이 현금을 먼저 썼습니다</h1>
+  </div>
+
+  <main class="body">
+    <div class="tab-bar">
+      <div class="tab-group">
+        <button type="button" class="tab-btn is-on" id="tab-inv">재고자산 증가 +40,000 (6품목)</button>
+        <button type="button" class="tab-btn" id="tab-eq">기계·설비 구입 30,000 (3건)</button>
+      </div>
+      <div class="tab-sum num">재고 (40,000) + 기계 (30,000) = 현금 유출 (70,000)</div>
+    </div>
+
+    <div class="s4-grid">
+      <section class="s4-left" id="s4-left"></section>
+      <aside class="panel s4-right" id="s4-right"></aside>
+    </div>
+  </main>
+
+  <footer class="footbar">
+    <span class="is-meta">품목이나 설비 줄을 누르면 현금이 묶인 까닭과 내년 개선안을 확인합니다.</span>
+    <span class="is-meta">재고 기말 135,000 (+40,000) · 신규 설비 30,000</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { tab: "inv", cat: "all", sel: "inv1" };
+
+function getInvList() {
+  return D85.DATA.inventory.filter(function (x) {
+    if (S.cat === "all") { return true; }
+    if (S.cat === "over90") { return x.days > 90; }
+    return x.cat === S.cat;
+  });
+}
+
+function sumField(arr, k) {
+  var s = 0, i;
+  for (i = 0; i < arr.length; i++) { s += arr[i][k]; }
+  return s;
+}
+
+function findById(arr, id) {
+  var i;
+  for (i = 0; i < arr.length; i++) { if (arr[i].id === id) { return arr[i]; } }
+  return arr[0] || null;
+}
+
+function render() {
+  document.getElementById("tab-inv").classList.toggle("is-on", S.tab === "inv");
+  document.getElementById("tab-eq").classList.toggle("is-on", S.tab === "eq");
+
+  var left = document.getElementById("s4-left");
+  var right = document.getElementById("s4-right");
+  var html = "", rHtml = "", i, x, list, sel, prevS, endS, delS, fRaw, fWip, fCap;
+
+  if (S.tab === "inv") {
+    list = getInvList();
+    sel = findById(list, S.sel);
+    if (sel) { S.sel = sel.id; }
+    prevS = sumField(list, "prev");
+    endS = sumField(list, "end");
+    delS = sumField(list, "delta");
+
+    html += '<div class="cat-bar" id="inv-cats">';
+    html += '<button type="button" class="chip' + (S.cat === "all" ? " is-on" : "") + '" data-cat="all">전체 (6)</button>';
+    html += '<button type="button" class="chip' + (S.cat === "raw" ? " is-on" : "") + '" data-cat="raw">원재료 (3)</button>';
+    html += '<button type="button" class="chip' + (S.cat === "prod" ? " is-on" : "") + '" data-cat="prod">재공·완제품 (3)</button>';
+    html += '<button type="button" class="chip is-red' + (S.cat === "over90" ? " is-on" : "") + '" data-cat="over90">90일 초과 적체 (3)</button>';
+    html += '</div>';
+
+    html += '<table class="ledger s4-tbl"><colgroup><col style="width:226px"><col style="width:92px"><col style="width:112px"><col style="width:112px"><col style="width:126px"><col style="width:112px"></colgroup>';
+    html += '<thead><tr><th>품목명</th><th>구분</th><th class="num">전년 말</th><th class="num">올해 말</th><th class="num">당기 증감</th><th class="num">보관일</th></tr></thead><tbody>';
+    for (i = 0; i < list.length; i++) {
+      x = list[i];
+      html += '<tr class="is-click' + (x.id === S.sel ? " is-sel" : "") + '" data-item="' + x.id + '">';
+      html += '<td>' + D85.esc(x.name) + '</td><td>' + D85.esc(x.kind) + '</td>';
+      html += '<td class="num">' + D85.fmt(x.prev) + '</td><td class="num">' + D85.fmt(x.end) + '</td>';
+      html += '<td class="num ' + (x.delta > 0 ? "neg" : "pos") + '">' + D85.fmtSigned(x.delta) + '</td>';
+      html += '<td class="num ' + (x.days > 90 ? "neg" : "") + '">' + x.days + '일</td></tr>';
+    }
+    html += '</tbody><tfoot><tr><td colspan="2">표시 품목 합계 (' + list.length + '건)</td><td class="num">' + D85.fmt(prevS) + '</td><td class="num">' + D85.fmt(endS) + '</td><td class="num neg">' + D85.fmtSigned(delS) + '</td><td class="num">기말 기준</td></tr></tfoot></table>';
+    left.innerHTML = html;
+
+    fRaw = D85.hasFlag("act-inv-raw");
+    fWip = D85.hasFlag("act-inv-wip");
+    rHtml += '<div><div class="sel-h">' + D85.esc(sel.name) + '</div>';
+    rHtml += '<div class="sel-sub">' + D85.esc(sel.kind) + ' · 보관 ' + sel.days + '일 · 증감 <strong class="num ' + (sel.delta > 0 ? "neg" : "pos") + '">' + D85.fmtSigned(sel.delta) + '</strong></div>';
+    rHtml += '<div class="ask-box" style="margin-top:12px;">' + D85.esc(sel.note) + '</div></div>';
+    rHtml += '<div class="share-box"><div style="display:flex;justify-content:space-between;"><strong>90일 초과 장기 체류 재고</strong><strong class="num neg">62.2%</strong></div>';
+    rHtml += '<div style="font-variant-numeric:tabular-nums;color:var(--d-ink2);margin-top:4px;">84,000 / 135,000천 원 · 올해 +31,000 증가</div>';
+    rHtml += '<div class="share-bar"><div class="share-fill"></div></div></div>';
+    rHtml += '<div class="flag-stack">';
+    rHtml += '<button type="button" class="flag-btn' + (fRaw ? " is-flagged" : "") + '" id="flag-inv-raw" data-action="act-inv-raw"><span>' + (fRaw ? "깃발 꽂힘 ✓ · 원재료 선매입 상한" : "깃발 꽂기 · 원재료 선매입 상한") + '</span></button>';
+    rHtml += '<button type="button" class="flag-btn' + (fWip ? " is-flagged" : "") + '" id="flag-inv-wip" data-action="act-inv-wip"><span>' + (fWip ? "깃발 꽂힘 ✓ · 적체 품목 출하 정리" : "깃발 꽂기 · 적체 품목 출하 정리") + '</span></button>';
+    rHtml += '</div>';
+    right.innerHTML = rHtml;
+  } else {
+    list = D85.DATA.equipment;
+    sel = findById(list, S.sel);
+    if (sel) { S.sel = sel.id; }
+
+    html += '<table class="ledger s4-tbl"><colgroup><col style="width:132px"><col style="width:260px"><col style="width:148px"><col style="width:120px"><col style="width:120px"></colgroup>';
+    html += '<thead><tr><th>취득일</th><th>설비명</th><th>매입처</th><th class="num">취득가</th><th class="num">당기 상각</th></tr></thead><tbody>';
+    for (i = 0; i < list.length; i++) {
+      x = list[i];
+      html += '<tr class="is-click' + (x.id === S.sel ? " is-sel" : "") + '" data-item="' + x.id + '">';
+      html += '<td class="num" style="text-align:left;">' + x.date + '</td><td>' + D85.esc(x.name) + '</td><td>' + D85.esc(x.vendor) + '</td>';
+      html += '<td class="num neg">' + D85.fmt(x.cost) + '</td><td class="num">' + D85.fmt(x.depr) + '</td></tr>';
+    }
+    html += '</tbody><tfoot><tr><td colspan="3">올해 신규 설비 합계 (3건 · 전액 현금 결제)</td><td class="num neg">30,000</td><td class="num">3,700</td></tr></tfoot></table>';
+
+    html += '<div class="eq-explain">';
+    html += '<div style="font-size:19px;font-weight:700;color:var(--d-navy);">왜 기계값 3,000만 원이 올해 이익에는 370만 원만 빠졌습니까?</div>';
+    html += '<div class="eq-compare">';
+    html += '<div class="eq-card"><div>올해 통장 현금 유출</div><div class="eq-card-num num neg">(30,000)</div></div>';
+    html += '<div class="eq-card"><div>올해 손익 비용 (감가상각)</div><div class="eq-card-num num">(3,700)</div></div>';
+    html += '</div>';
+    html += '<div style="font-size:18px;color:var(--d-ink);">나머지 <strong>26,300천 원</strong>은 앞으로 4~5년에 나눠 비용 처리됩니다. 기존 설비 상각 16,300과 신규 3,700을 더한 <strong>+20,000</strong>이 2장의 감가상각 환원입니다.</div>';
+    html += '</div>';
+    left.innerHTML = html;
+
+    fCap = D85.hasFlag("act-capex-plan");
+    rHtml += '<div><div class="sel-h">' + D85.esc(sel.name) + '</div>';
+    rHtml += '<div class="sel-sub">' + sel.date + ' · ' + D85.esc(sel.vendor) + '</div>';
+    rHtml += '<div class="sel-sub">취득가 <strong class="num neg">' + D85.fmt(sel.cost) + '</strong> · 올해 상각 <strong class="num">' + D85.fmt(sel.depr) + '</strong></div>';
+    rHtml += '<div class="ask-box" style="margin-top:14px;">' + D85.esc(sel.note) + '</div></div>';
+    rHtml += '<div class="flag-stack">';
+    rHtml += '<button type="button" class="flag-btn' + (fCap ? " is-flagged" : "") + '" id="flag-capex" data-action="act-capex-plan"><span>' + (fCap ? "깃발 꽂힘 ✓ · 설비 결제·할부 점검" : "깃발 꽂기 · 설비 결제·할부 점검") + '</span></button>';
+    rHtml += '</div>';
+    right.innerHTML = rHtml;
+  }
+
+  D85.updateHeaderBadge();
+}
+
+document.getElementById("tab-inv").addEventListener("click", function () {
+  S.tab = "inv"; S.cat = "all"; S.sel = "inv1"; render();
+});
+document.getElementById("tab-eq").addEventListener("click", function () {
+  S.tab = "eq"; S.cat = "all"; S.sel = "eq1"; render();
+});
+document.getElementById("s4-left").addEventListener("click", function (e) {
+  var c = e.target.closest("[data-cat]");
+  if (c) { S.cat = c.getAttribute("data-cat"); S.sel = ""; render(); return; }
+  var tr = e.target.closest("tr[data-item]");
+  if (tr) { S.sel = tr.getAttribute("data-item"); render(); }
+});
+document.getElementById("s4-right").addEventListener("click", function (e) {
+  var fb = e.target.closest("[data-action]");
+  if (fb) { D85.toggleFlag(fb.getAttribute("data-action")); render(); }
+});
+
+D85.probe = function () {
+  if (S.tab === "inv") {
+    var list = getInvList();
+    return "tab=inv;cat=" + S.cat + ";rows=" + list.length + ";sum=" + sumField(list, "delta") + ";endSum=" + sumField(list, "end") + ";sel=" + S.sel + ";flags=" + D85.getFlags().length;
+  }
+  return "tab=eq;cat=all;rows=" + D85.DATA.equipment.length + ";sum=" + sumField(D85.DATA.equipment, "cost") + ";endSum=" + sumField(D85.DATA.equipment, "depr") + ";sel=" + S.sel + ";flags=" + D85.getFlags().length;
+};
+
+D85.zero = function () {
+  D85.clearFlags();
+  S.tab = "inv"; S.cat = "all"; S.sel = "inv1";
+  render();
+};
+
+D85.syncFlags();
+render();
+PH.onShow(function () { D85.syncFlags(); render(); });
+</script>
+</body>
+</html>

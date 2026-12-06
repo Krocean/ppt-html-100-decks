@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>누구를 어떻게 만났나</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+  .s1-grid {
+    display: grid;
+    grid-template-columns: 672px 508px;
+    column-gap: 20px;
+    height: 562px;
+  }
+  .s1-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 562px;
+  }
+  .scene-card {
+    height: 196px;
+    padding: 16px 22px;
+    border-left: 6px solid var(--flag);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .scene-label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--flag);
+  }
+  .scene-quote {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.42;
+    color: var(--ink);
+  }
+  .mark-wrap {
+    position: relative;
+    display: inline-block;
+  }
+  .mark-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    width: 100%;
+    height: 8px;
+    pointer-events: none;
+  }
+  .mark-line path {
+    stroke: #CA8A04;
+    stroke-width: 4;
+    stroke-linecap: round;
+    fill: none;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  html:not(.ph-lite) .mark-line path {
+    animation: drawMark 420ms ease-out 180ms backwards;
+  }
+  @keyframes drawMark {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  .scene-sub {
+    margin: 0;
+    font-size: 18px;
+    color: var(--ink2);
+    line-height: 1.45;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 214px);
+    column-gap: 15px;
+    height: 102px;
+  }
+  .kpi-card {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .kpi-num {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--flag);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-num.is-warm {
+    color: var(--cta);
+  }
+  .kpi-label {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .q-box {
+    height: 240px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .q-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .q-tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .q-tab {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    color: var(--ink2);
+  }
+  .q-tab.is-on {
+    background: var(--flag);
+    border-color: var(--flag);
+    color: #FFFFFF;
+  }
+  .q-body {
+    flex: 1;
+    margin-top: 12px;
+    padding: 14px 18px;
+    background: #FAFAF7;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .q-ask {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .q-note {
+    margin: 0;
+    font-size: 18px;
+    color: var(--ink2);
+    line-height: 1.5;
+  }
+
+  /* 오른쪽 열두 명 보드 */
+  .s1-right {
+    height: 562px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .wall-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+  }
+  .wall-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .filter-row {
+    display: flex;
+    gap: 6px;
+  }
+  .f-chip {
+    height: 36px;
+    padding: 0 11px;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    color: var(--ink2);
+  }
+  .f-chip.is-on {
+    background: var(--flag);
+    border-color: var(--flag);
+    color: #FFFFFF;
+  }
+
+  .user-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 8px 0;
+  }
+  .user-card {
+    height: 64px;
+    padding: 7px 10px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+  }
+  .user-card.is-out {
+    background: var(--muted-bg);
+    border-color: var(--muted-bd);
+    color: var(--muted-ink);
+  }
+  .user-card.is-out .u-name,
+  .user-card.is-out .u-sub,
+  .user-card.is-out .u-party {
+    color: var(--muted-ink);
+    background: transparent;
+  }
+  .user-card.is-sel {
+    background: var(--note-y);
+    border: 2px solid var(--note-y-bd);
+  }
+  .user-card.is-sel .u-name {
+    color: var(--ink);
+  }
+  .user-card.is-sel .u-sub {
+    color: var(--ink2);
+  }
+  .u-row1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .u-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .u-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .u-party {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .u-party.is-group {
+    background: var(--flag-soft);
+    color: var(--flag-ink);
+  }
+  .u-party.is-solo {
+    background: var(--note-g);
+    color: var(--note-g-ink);
+  }
+  .u-sub {
+    font-size: 18px;
+    color: var(--ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .user-detail {
+    height: 52px;
+    padding: 0 12px;
+    background: #FAFAF7;
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .s1-foot {
+    height: 40px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <header class="board-head">
+    <div class="head-top">
+      <span class="head-kicker">손끝하루 첫 예약 UX 리서치 · 1. 누구를 어떻게 만났나</span>
+      <span class="slide-num">01 / 06</span>
+    </div>
+    <h1 class="board-title">우리 깃발과 열두 명의 쪽지를 겹쳐 봅니다</h1>
+  </header>
+
+  <main class="board-main">
+    <div class="s1-grid">
+      <div class="s1-left">
+        <section class="wb-card scene-card">
+          <div class="scene-label">화요일 밤 11시, 한 사용자의 장면</div>
+          <p class="scene-quote">
+            “화요일 밤 11시, 민서 씨는
+            <span class="mark-wrap">날짜 고르는 화면<svg class="mark-line" viewBox="0 0 180 8" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2,5 Q90,2 178,5"/></svg></span>에서 앱을 닫았습니다.”
+          </p>
+          <p class="scene-sub">첫 예약 직전에 떠난 신규 사용자 열두 명을 한 시간씩 만나, 앱을 연 순간부터 닫은 순간까지 화면을 함께 되짚었습니다.</p>
+        </section>
+
+        <section class="kpi-row">
+          <div class="wb-card kpi-card">
+            <div class="kpi-num">12명</div>
+            <div class="kpi-label">첫 예약 전 이탈자</div>
+          </div>
+          <div class="wb-card kpi-card">
+            <div class="kpi-num">60분</div>
+            <div class="kpi-label">1:1 화면 재현 인터뷰</div>
+          </div>
+          <div class="wb-card kpi-card">
+            <div class="kpi-num is-warm">9명</div>
+            <div class="kpi-label">동행과 함께 탐색</div>
+          </div>
+        </section>
+
+        <section class="wb-card q-box">
+          <div class="q-head-row">
+            <div class="q-tabs" id="q-tabs"></div>
+          </div>
+          <div class="q-body" id="q-body"></div>
+        </section>
+      </div>
+
+      <section class="wb-card s1-right">
+        <div class="wall-top">
+          <span class="wall-title">만난 열두 명</span>
+          <div class="filter-row" id="filter-row">
+            <button type="button" class="f-chip" data-filter="all">전체 12</button>
+            <button type="button" class="f-chip" data-filter="group">동행 9</button>
+            <button type="button" class="f-chip" data-filter="solo">혼자 3</button>
+          </div>
+        </div>
+        <div class="user-grid" id="user-grid"></div>
+        <div class="user-detail" id="user-detail"></div>
+      </section>
+    </div>
+
+    <footer class="s1-foot">
+      <p class="disclosure">이 덱의 서비스(손끝하루), 인터뷰 참여자, 팀원과 수치는 지어낸 예시입니다.</p>
+      <button type="button" class="btn-next-link" data-next>2장 깃발 꽂으러 가기 →</button>
+    </footer>
+  </main>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="deck.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = {
+  q: 0,
+  filter: "all",
+  uid: "P01"
+};
+
+function matchesFilter(u) {
+  if (S.filter === "all") { return true; }
+  return u.companion === S.filter;
+}
+
+function render() {
+  var qTabs = document.getElementById("q-tabs");
+  var qtHtml = "";
+  D78.DATA.questions.forEach(function (q, idx) {
+    qtHtml += '<button type="button" class="q-tab' + (S.q === idx ? ' is-on' : '') + '" data-q="' + idx + '">' + q.label + '</button>';
+  });
+  qTabs.innerHTML = qtHtml;
+
+  var curQ = D78.DATA.questions[S.q];
+  document.getElementById("q-body").innerHTML =
+    '<p class="q-ask">질문: ' + curQ.ask + '</p>' +
+    '<p class="q-note">기록: ' + curQ.note + '</p>';
+
+  var chips = document.querySelectorAll("#filter-row .f-chip");
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].classList.toggle("is-on", chips[i].getAttribute("data-filter") === S.filter);
+  }
+
+  var uGrid = document.getElementById("user-grid");
+  var uHtml = "";
+  var curUser = null;
+  D78.DATA.users.forEach(function (u) {
+    var inF = matchesFilter(u);
+    var isSel = (u.id === S.uid);
+    if (isSel) { curUser = u; }
+    var cls = "user-card" + (isSel ? " is-sel" : "") + (!inF ? " is-out" : "");
+    var badgeText = u.companion === "group" ? u.party.split(" ")[1] : "1인";
+    var whoRel = u.party.split(" ")[0];
+    uHtml +=
+      '<button type="button" class="' + cls + '" data-uid="' + u.id + '">' +
+        '<div class="u-row1">' +
+          '<span class="u-left"><span class="u-name">' + u.name + '</span><span class="meta-code">' + u.id + '</span></span>' +
+          '<span class="u-party ' + (u.companion === 'group' ? 'is-group' : 'is-solo') + '">' + badgeText + '</span>' +
+        '</div>' +
+        '<div class="u-sub">' + u.cls + ' · ' + whoRel + '</div>' +
+      '</button>';
+  });
+  uGrid.innerHTML = uHtml;
+
+  if (curUser) {
+    document.getElementById("user-detail").textContent =
+      curUser.id + " " + curUser.name + " (" + curUser.age + "세 · " + curUser.job + ") · " + curUser.when + " · 60분";
+  }
+}
+
+document.getElementById("q-tabs").addEventListener("click", function (e) {
+  var b = e.target.closest("button.q-tab");
+  if (!b) { return; }
+  S.q = parseInt(b.getAttribute("data-q"), 10) || 0;
+  render();
+});
+
+document.getElementById("filter-row").addEventListener("click", function (e) {
+  var b = e.target.closest("button.f-chip");
+  if (!b) { return; }
+  S.filter = b.getAttribute("data-filter");
+  var activeList = D78.DATA.users.filter(matchesFilter);
+  if (activeList.length && !activeList.some(function (u) { return u.id === S.uid; })) {
+    S.uid = activeList[0].id;
+  }
+  render();
+});
+
+document.getElementById("user-grid").addEventListener("click", function (e) {
+  var b = e.target.closest("button.user-card");
+  if (!b) { return; }
+  S.uid = b.getAttribute("data-uid");
+  render();
+});
+
+D78.zero = function () {
+  S.q = 0;
+  S.filter = "all";
+  S.uid = "P01";
+  render();
+};
+
+D78.go = function (opts) {
+  if (opts && typeof opts.q === "number") { S.q = opts.q; }
+  if (opts && opts.filter) { S.filter = opts.filter; }
+  if (opts && opts.uid) { S.uid = opts.uid; }
+  render();
+};
+
+D78.probe = function () {
+  var shown = D78.DATA.users.filter(matchesFilter).length;
+  return "q=" + S.q + ";filter=" + S.filter + ";shown=" + shown + ";uid=" + S.uid + " err=" + D78.errCount();
+};
+
+render();
+</script>
+</body>
+</html>

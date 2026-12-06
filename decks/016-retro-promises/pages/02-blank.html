@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko" class="ph-free">
+<head>
+<meta charset="utf-8">
+<title>이번 팝업의 숫자 넷</title>
+<link rel="stylesheet" href="../kit/theme-cobalt.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../shared/retro.css">
+<style>
+  .s2-head {
+    margin-top: 10px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+
+  .s2-title {
+    white-space: nowrap;
+  }
+
+  /* Four whiteboard metric figures across the top */
+  .s2-cards {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    flex: 0 0 auto;
+  }
+
+  .s2-card {
+    position: relative;
+    height: 248px;
+    padding: 16px 18px 14px;
+    border: 1.5px solid rgba(31, 42, 55, 0.10);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.42);
+    color: var(--rb-ink);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: transform var(--rb-dur-hover) ease-out, background-color var(--rb-dur-hover) ease-out;
+  }
+
+  .s2-card:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.78);
+  }
+
+  .s2-card.is-on {
+    border-color: transparent;
+    background: rgba(255, 255, 255, 0.86);
+  }
+
+  .s2-card.is-on:hover {
+    transform: translateY(0);
+  }
+
+  .s2-card-box {
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    width: calc(100% + 12px);
+    height: calc(100% + 12px);
+    pointer-events: none;
+  }
+
+  .s2-card-box .rb-mk {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .s2-card-name {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--rb-ink);
+  }
+
+  .s2-card-num-block {
+    margin-top: 6px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 100%;
+  }
+
+  .s2-card-num-row {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    line-height: 1.05;
+    color: var(--rb-ink);
+    white-space: nowrap;
+  }
+
+  .s2-card-val {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--rb-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s2-card-unit {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--rb-ink);
+  }
+
+  .s2-card-line {
+    position: relative;
+    height: 14px;
+    margin-top: 2px;
+    width: 100%;
+  }
+
+  .s2-card-line .rb-mk {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 14px;
+  }
+
+  .s2-card-sub {
+    margin-top: 4px;
+    min-height: 20px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--rb-muted);
+    white-space: nowrap;
+  }
+
+  .s2-card-meta {
+    margin-top: 8px;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid rgba(31, 42, 55, 0.10);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .s2-card-target {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.32;
+    letter-spacing: -0.02em;
+    color: var(--rb-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s2-card-prev {
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--rb-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Lower detail panel */
+  .s2-detail {
+    margin-top: 16px;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #FFFFFF;
+    border: 2px solid rgba(31, 42, 55, 0.14);
+    border-radius: 10px;
+    padding: 20px 30px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s2-detail-inner {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  /* Left: Weekly bar chart */
+  .s2-chart-col {
+    flex: 0 0 612px;
+    padding-right: 28px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s2-chart-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    height: 26px;
+    flex: 0 0 auto;
+  }
+
+  .s2-chart-title {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--rb-ink);
+  }
+
+  .s2-plot-wrap {
+    margin-top: 8px;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .s2-plot {
+    position: relative;
+    height: 158px;
+    width: 100%;
+    padding-right: 178px;
+    border-bottom: 2px solid rgba(31, 42, 55, 0.24);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+    gap: 16px;
+  }
+
+  .s2-bar-col {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .s2-bar-val {
+    margin-bottom: 6px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--rb-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .s2-bar-fill {
+    width: 68px;
+    border-radius: 4px 4px 0 0;
+    background: var(--rb-green);
+    transform-origin: bottom center;
+    transform: scaleY(1);
+  }
+
+  .s2-bar-fill.is-red {
+    background: var(--rb-red);
+  }
+
+  .s2-bar-fill.is-grow {
+    animation: s2-bar-grow var(--rb-dur-bar) var(--rb-ease-move) both;
+  }
+
+  @keyframes s2-bar-grow {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  /* Dashed target reference line across bars, label in right lane */
+  .s2-target-line {
+    position: absolute;
+    left: 0;
+    right: 176px;
+    height: 0;
+    border-top: 2px dashed rgba(31, 42, 55, 0.62);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .s2-target-dot {
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rb-ink);
+  }
+
+  .s2-target-label {
+    position: absolute;
+    left: calc(100% - 166px);
+    width: 166px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--rb-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .s2-xaxis {
+    height: 28px;
+    padding-top: 7px;
+    padding-right: 178px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    flex: 0 0 auto;
+  }
+
+  .s2-xlab {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--rb-ink);
+  }
+
+  /* Right: Fact + Facilitator question */
+  .s2-info-col {
+    flex: 1 1 auto;
+    padding-left: 32px;
+    border-left: 1px solid var(--rb-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .s2-fact-box {
+    padding-left: 16px;
+    border-left: 4px solid var(--rb-green);
+  }
+
+  .s2-fact-box.is-red {
+    border-left-color: var(--rb-red);
+  }
+
+  .s2-fact-text {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--rb-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s2-q-box {
+    padding-top: 22px;
+    border-top: 1px solid var(--rb-line);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .s2-q-mark {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    margin-top: 10px;
+    border-radius: 50%;
+    background: var(--rb-blue);
+  }
+
+  .s2-q-text {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--rb-blue);
+  }
+
+  .s2-foot {
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="rb-slide">
+  <header class="rb-top">
+    <div class="rb-meta" id="s2Meta">소소한집 겨울 팝업 〈집 안의 겨울〉 회고 · 12월 8일</div>
+    <div class="rb-steps ph-noedit" id="s2Steps" aria-label="회고 순서"></div>
+  </header>
+
+  <section class="s2-head">
+    <h1 class="rb-title s2-title" id="s2Title">손님과 매출은 목표를 넘었고, 재고와 야근도 넘쳤습니다</h1>
+  </section>
+
+  <section class="s2-cards ph-noedit" id="s2Cards" aria-label="이번 팝업의 숫자 넷"></section>
+
+  <section class="s2-detail ph-noedit" id="s2Detail" aria-label="선택한 숫자의 주별 내역">
+    <div class="s2-detail-inner" id="s2DetailInner">
+      <div class="s2-chart-col">
+        <div class="s2-chart-head">
+          <span class="s2-chart-title" id="s2BarTitle"></span>
+        </div>
+        <div class="s2-plot-wrap">
+          <div class="s2-plot" id="s2Plot">
+            <div class="s2-bar-col">
+              <span class="s2-bar-val" id="s2Val0"></span>
+              <div class="s2-bar-fill" id="s2Bar0"></div>
+            </div>
+            <div class="s2-bar-col">
+              <span class="s2-bar-val" id="s2Val1"></span>
+              <div class="s2-bar-fill" id="s2Bar1"></div>
+            </div>
+            <div class="s2-bar-col">
+              <span class="s2-bar-val" id="s2Val2"></span>
+              <div class="s2-bar-fill" id="s2Bar2"></div>
+            </div>
+            <div class="s2-target-line" id="s2TargetLine">
+              <i class="s2-target-dot" aria-hidden="true"></i>
+            </div>
+            <span class="s2-target-label" id="s2TargetLabel"></span>
+          </div>
+          <div class="s2-xaxis" id="s2XAxis">
+            <span class="s2-xlab">1주</span>
+            <span class="s2-xlab">2주</span>
+            <span class="s2-xlab">3주</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="s2-info-col">
+        <div class="s2-fact-box" id="s2FactBox">
+          <p class="s2-fact-text" id="s2Fact"></p>
+        </div>
+        <div class="s2-q-box">
+          <i class="s2-q-mark" aria-hidden="true"></i>
+          <p class="s2-q-text" id="s2Question"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rb-foot s2-foot">
+    <span id="s2Period">1주 11월 13~19일 · 2주 11월 20~26일 · 3주 11월 27일~12월 3일</span>
+  </footer>
+</div>
+
+<script src="../kit/kit.js"></script>
+<script src="../kit/kit-deck.js"></script>
+<script src="../shared/retro-data.js"></script>
+<script>
+PH.deck({ progress: false });
+
+var S = { sel: "visit" };
+
+var UNDERLINE_W = {
+  visit: 192,
+  sales: 214,
+  stock: 184,
+  overtime: 162
+};
+
+var MAX_BAR_PX = 124;
+var cardEls = {};
+
+function formatWeekValue(val, unit) {
+  return PH.fmt(val, 0) + unit;
+}
+
+function buildCards() {
+  document.getElementById("s2Steps").innerHTML = RD.renderSteps("numbers", true);
+
+  var container = document.getElementById("s2Cards");
+  var i, m, btn, uW;
+  for (i = 0; i < RD.METRICS.length; i++) {
+    m = RD.METRICS[i];
+    uW = UNDERLINE_W[m.key] || 180;
+
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "s2-card ph-noedit";
+    btn.setAttribute("data-num", m.key);
+    btn.setAttribute("data-t", "num-" + m.key);
+    btn.setAttribute("aria-pressed", "false");
+
+    btn.innerHTML =
+      '<div class="s2-card-box" aria-hidden="true"></div>' +
+      '<span class="s2-card-name">' + m.name + "</span>" +
+      '<div class="s2-card-num-block">' +
+        '<div class="s2-card-num-row">' +
+          '<span class="s2-card-val">' + m.valueNum + "</span>" +
+          '<span class="s2-card-unit">' + m.unit + "</span>" +
+        "</div>" +
+        '<div class="s2-card-line">' +
+          RD.marker("underline", m.color, { w: uW, h: 14, strokeWidth: 4.5, animate: false }) +
+        "</div>" +
+      "</div>" +
+      '<span class="s2-card-sub">' + (m.subCurrent || "\u00A0") + "</span>" +
+      '<div class="s2-card-meta">' +
+        '<span class="s2-card-target">' + m.targetText + "</span>" +
+        '<span class="s2-card-prev">' + m.prevText + "</span>" +
+      "</div>";
+
+    (function (key) {
+      btn.addEventListener("click", function () {
+        if (S.sel === key) {
+          return;
+        }
+        S.sel = key;
+        render({ panelAnim: true, barAnim: true, boxAnim: true });
+      });
+    }(m.key));
+
+    container.appendChild(btn);
+    cardEls[m.key] = btn;
+  }
+}
+
+function replayBarGrowth() {
+  var plot = document.getElementById("s2Plot");
+  var i, bar;
+  for (i = 0; i < 3; i++) {
+    bar = document.getElementById("s2Bar" + i);
+    PH.remove(bar, "is-grow");
+    bar.style.animationDelay = "";
+  }
+  if (PH.still()) {
+    return;
+  }
+  void plot.offsetWidth;
+  for (i = 0; i < 3; i++) {
+    bar = document.getElementById("s2Bar" + i);
+    bar.style.animationDelay = (i * 45) + "ms";
+    PH.add(bar, "is-grow");
+  }
+}
+
+function replayPanelEnter() {
+  var inner = document.getElementById("s2DetailInner");
+  PH.remove(inner, "rb-panel-in");
+  if (PH.still()) {
+    return;
+  }
+  void inner.offsetWidth;
+  PH.add(inner, "rb-panel-in");
+}
+
+function render(opts) {
+  var o = opts || {};
+  var m = RD.METRICS_BY_KEY[S.sel] || RD.METRICS[0];
+  S.sel = m.key;
+
+  var i, key, btn, isSel, boxWrap;
+  for (i = 0; i < RD.METRICS.length; i++) {
+    key = RD.METRICS[i].key;
+    btn = cardEls[key];
+    isSel = key === S.sel;
+    PH.toggle(btn, "is-on", isSel);
+    btn.setAttribute("aria-pressed", isSel ? "true" : "false");
+    boxWrap = btn.querySelector(".s2-card-box");
+    if (isSel) {
+      if (o.boxAnim || !boxWrap.firstChild) {
+        boxWrap.innerHTML = RD.marker("box", "blue", {
+          w: 294,
+          h: 260,
+          strokeWidth: 3.6,
+          animate: !!o.boxAnim && !PH.still()
+        });
+      }
+    } else if (boxWrap.firstChild) {
+      boxWrap.innerHTML = "";
+    }
+  }
+
+  /* Update lower detail panel */
+  document.getElementById("s2BarTitle").textContent = m.barTitle;
+
+  var maxVal = m.weekTarget || 0;
+  for (i = 0; i < m.weeks.length; i++) {
+    if (m.weeks[i] > maxVal) {
+      maxVal = m.weeks[i];
+    }
+  }
+  if (!(maxVal > 0)) {
+    maxVal = 1;
+  }
+
+  var isRed = m.color === "red";
+  var valEl, barEl, barH;
+  for (i = 0; i < 3; i++) {
+    valEl = document.getElementById("s2Val" + i);
+    barEl = document.getElementById("s2Bar" + i);
+    barH = Math.max(8, Math.round(m.weeks[i] / maxVal * MAX_BAR_PX));
+    valEl.textContent = formatWeekValue(m.weeks[i], m.weekUnit);
+    barEl.style.height = barH + "px";
+    PH.toggle(barEl, "is-red", isRed);
+  }
+
+  var targetY = Math.round(m.weekTarget / maxVal * MAX_BAR_PX);
+  var lineEl = document.getElementById("s2TargetLine");
+  var labEl = document.getElementById("s2TargetLabel");
+  lineEl.style.bottom = targetY + "px";
+  labEl.textContent = m.weekTargetLabel;
+  labEl.style.bottom = PH.clamp(targetY - 10, 4, 134) + "px";
+
+  var factBox = document.getElementById("s2FactBox");
+  PH.toggle(factBox, "is-red", isRed);
+  document.getElementById("s2Fact").textContent = m.fact;
+  document.getElementById("s2Question").textContent = m.question;
+
+  if (o.panelAnim) {
+    replayPanelEnter();
+  }
+  if (o.barAnim) {
+    replayBarGrowth();
+  }
+}
+
+buildCards();
+render({ panelAnim: false, barAnim: false, boxAnim: false });
+
+PH.onShow(function () {
+  render({ panelAnim: false, barAnim: !PH.still(), boxAnim: false });
+});
+
+window.RETRO.sum = function () {
+  return "sel=" + S.sel;
+};
+</script>
+</body>
+</html>
