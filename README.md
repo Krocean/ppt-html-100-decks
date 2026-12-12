@@ -8,6 +8,18 @@
 
 [![예제 덱 100개의 첫 장](img/wall.jpg)](https://krocean.github.io/ppt-html-100-decks/)
 
+## 새로 추가: GPT-6.3 Astra 발표 덱
+
+[![GPT-6.3 Astra 덱의 표지](astra/cover.jpg)](astra/GPT-6.3-Astra.pptm)
+
+**[⬇ GPT-6.3-Astra.pptm 받기](https://github.com/Krocean/ppt-html-100-decks/raw/main/astra/GPT-6.3-Astra.pptm)** (19MB, 15장)
+
+100개와 따로 만든 덱입니다. 15장이 모두 WebGL로 실시간으로 그려지고, 슬라이드 쇼 안에서 시점·색·분해도·숫자를 마우스로 바꾸고 지구를 돌릴 수 있습니다. 표지의 `연속 발표`를 누르면 장면이 끊기지 않고 이어집니다.
+
+- Windows용 PowerPoint 데스크톱 앱에서 엽니다. 받은 파일을 마우스 오른쪽 버튼으로 눌러 [속성] → [차단 해제]에 체크한 뒤 열고, 노란 줄이 보이면 [콘텐츠 사용]을 누른 다음 슬라이드 쇼(F5)를 시작하세요.
+- 이 덱은 Windows 전용입니다(Mac용 콘텐츠 블록은 들어 있지 않습니다).
+- OpenAI의 공개 글을 참고해 독립적으로 만든 비공식 발표이며 OpenAI와 관계가 없습니다. 수치는 2026년 12월 11일 발표 기준이고 지금과 다를 수 있습니다.
+
 ## 쓰는 방법
 
 **1. 받아서 그대로 쓰기** — 아래 표에서 `pptm`을 받아 PowerPoint에서 열고 슬라이드 쇼(F5)를 시작합니다. Windows와 Mac의 PowerPoint 데스크톱 앱에서 움직입니다. PowerPoint가 없으면 `웹`을 받아 브라우저로 여세요. 설치도 인터넷도 필요 없습니다.

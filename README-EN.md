@@ -8,6 +8,14 @@ Each deck starts from one scene that a still slide cannot do: a repayment model 
 
 [![The first slide of each of the 100 decks](img/wall.jpg)](https://krocean.github.io/ppt-html-100-decks/)
 
+## New: the GPT-6.3 Astra deck
+
+[![Cover of the GPT-6.3 Astra deck](astra/cover.jpg)](astra/GPT-6.3-Astra.pptm)
+
+**[⬇ Download GPT-6.3-Astra.pptm](https://github.com/Krocean/ppt-html-100-decks/raw/main/astra/GPT-6.3-Astra.pptm)** (19 MB, 15 slides)
+
+A deck made apart from the 100. All 15 slides are drawn live with WebGL; inside the slide show you change the view, colours, an exploded drawing and numbers with the mouse, and turn the Earth. Windows desktop PowerPoint only: *Properties → Unblock* the downloaded file, open it, *Enable Content*, then start the show (F5). An independent, unofficial presentation based on OpenAI's public posts, not affiliated with OpenAI; figures are as announced on 11 December 2026.
+
 ## How to use
 
 1. **Download and present.** Get the `pptm` from the table, open it in desktop PowerPoint (Windows or Mac) and start the slide show (F5). On Windows, a downloaded file needs *Properties → Unblock* once, then *Enable Content*. Without PowerPoint, get the `web` file and open it in a browser.
