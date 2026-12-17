@@ -6,7 +6,8 @@
 
 | 받기 | |
 |---|---|
-| PowerPoint 파일 | [045-stairless-campus-route.pptm](https://github.com/Krocean/ppt-html-100-decks/releases/download/v1.0/045-stairless-campus-route.pptm) — 슬라이드 쇼(F5)에서 화면이 움직입니다. 처음 열 때는 [차단 해제](../../README.md#받은-파일이-움직이지-않을-때)가 필요할 수 있습니다. |
+| PowerPoint 파일 (Windows) | [045-stairless-campus-route.pptm](https://github.com/Krocean/ppt-html-100-decks/releases/download/v1.0/045-stairless-campus-route.pptm) — 슬라이드 쇼(F5)에서 화면이 움직입니다. 처음 열 때는 [차단 해제](../../README.md#받은-파일이-움직이지-않을-때)가 필요할 수 있습니다. |
+| PowerPoint 파일 (Mac) | [045-stairless-campus-route_Mac.pptm](https://github.com/Krocean/ppt-html-100-decks/releases/download/v1.0/045-stairless-campus-route_Mac.pptm) — PowerPoint for Mac에서 열고 슬라이드 쇼를 시작합니다. 매크로 질문은 어느 쪽을 눌러도 됩니다. |
 | 웹 버전 | [045-stairless-campus-route.html](https://github.com/Krocean/ppt-html-100-decks/releases/download/v1.0/045-stairless-campus-route.html) — 받아서 더블클릭하면 브라우저에서 열립니다. ←/→ 로 넘깁니다. |
 | 바로 보기 | [브라우저에서 넘겨 보기](https://krocean.github.io/ppt-html-100-decks/view.html?d=045-stairless-campus-route) — 설치 없이 원본 페이지를 그대로 엽니다. |
 | 원본 | [pages/](pages) · [job.json](job.json) · [card.json](card.json) |
