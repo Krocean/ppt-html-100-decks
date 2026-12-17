@@ -212,6 +212,8 @@ https://github.com/Krocean/ppt-html-100-decks 에서 내 발표와 가장 비슷
 
 Mac에서는 PowerPoint for Mac에서 슬라이드 쇼를 시작하면 매크로 없이 움직입니다. 회사 정책으로 매크로가 막힌 PC에서는 `웹` 파일을 쓰세요. 편집 화면과 웹·모바일용 PowerPoint에서는 HTML 영역이 정지 그림으로 보입니다.
 
+**"추가 기능을 설치할 수 없습니다" 같은 메시지가 보일 때** — 파일이 깨진 것이 아닙니다. 이 `pptm`에는 Mac과 Microsoft 365용으로 같은 화면이 한 벌 더 들어 있는데(대화형 콘텐츠), 이 기능이 없는 PowerPoint나 추가 기능을 막아 둔 PC에서는 그것을 불러오지 못해 HTML 자리에 추가 기능 메시지가 나옵니다. 메시지나 설치 창은 닫고, 위 순서대로 **콘텐츠 사용**을 누른 뒤 슬라이드 쇼(F5)를 시작하세요. 쇼에서는 매크로가 그 자리에 화면을 띄웁니다. 그래도 움직이지 않으면 `웹` 파일을 쓰세요. 메시지가 나오지 않는 Windows 전용 파일은 [ppt-html 스킬](https://github.com/Krocean/PPHTML-BD)의 `python3 scripts/upgrade_pptm.py --no-mac 덱.pptm -o 덱_Windows.pptm`으로 만들 수 있습니다.
+
 ## 폴더 구성
 
 ```text

@@ -18,7 +18,7 @@ A deck made apart from the 100. All 15 slides are drawn live with WebGL; inside 
 
 ## How to use
 
-1. **Download and present.** Get the `pptm` from the table, open it in desktop PowerPoint (Windows or Mac) and start the slide show (F5). On Windows, a downloaded file needs *Properties → Unblock* once, then *Enable Content*. Without PowerPoint, get the `web` file and open it in a browser.
+1. **Download and present.** Get the `pptm` from the table, open it in desktop PowerPoint (Windows or Mac) and start the slide show (F5). On Windows, a downloaded file needs *Properties → Unblock* once, then *Enable Content*. Without PowerPoint, get the `web` file and open it in a browser. If PowerPoint for Windows shows a message that an add-in cannot be installed or loaded where the page should be, the file is not broken: that PowerPoint could not get the second copy of the page that is in the deck for Mac and Microsoft 365. Close the message, press *Enable Content* and start the show: there the macro shows the page. If it still does not run, use the `web` file. A copy for Windows alone, with no such message, can be made with `python3 scripts/upgrade_pptm.py --no-mac deck.pptm -o deck-windows.pptm` from the [ppt-html skill](https://github.com/Krocean/PPHTML-BD).
 2. **Look first.** `view` opens the original pages in the browser, nothing to install. [The gallery](https://krocean.github.io/ppt-html-100-decks/) filters by field and searches.
 3. **Use one as a reference.** Install the [ppt-html skill](https://github.com/Krocean/PPHTML-BD) in an AI coding tool (Claude Code, Codex, Cursor, ...) and ask:
 
