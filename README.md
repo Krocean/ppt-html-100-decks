@@ -8,6 +8,19 @@
 
 [![예제 덱 100개의 첫 장](img/wall.jpg)](https://krocean.github.io/ppt-html-100-decks/)
 
+## 새로 추가: Skydive Studio 발표 덱
+
+[![Skydive Studio 덱의 표지](skydive/cover.jpg)](skydive/Skydive-Studio.pptm)
+
+**[⬇ Skydive-Studio.pptm 받기](https://github.com/Krocean/ppt-html-100-decks/raw/main/skydive/Skydive-Studio.pptm)** (18MB, 6장)
+
+100개와 따로 만든 덱입니다. 봄 사진전 초대장을 함께 만드는 6장짜리 발표로, 슬라이드 쇼 안에서 제목을 직접 입력하고, 사진과 색감·서체를 고르고, 제목을 끌어 옮기고, 레이어를 펼쳤다 합칠 수 있습니다. 고른 내용은 다음 장으로 이어집니다.
+
+- Windows용 PowerPoint 데스크톱 앱에서 엽니다. 받은 파일을 마우스 오른쪽 버튼으로 눌러 [속성] → [차단 해제]에 체크한 뒤 열고, 노란 줄이 보이면 [콘텐츠 사용]을 누른 다음 슬라이드 쇼(F5)를 시작하세요.
+- 이 덱은 Windows 전용입니다(Mac용 파일은 없습니다).
+- OpenAI의 공개 글을 참고해 독립적으로 만든 비공식 발표이며 OpenAI와 관계가 없습니다. 발표 속 메모·사진 보관함·편집기는 예시 화면이고, 포인터 수와 진행 시간은 연출이며 실제 제품의 성능이 아닙니다.
+- 사진 두 장은 이미지 생성 도구로 만들었고, 벚꽃 사진은 Mathias Reding(Pexels)의 사진입니다. 글꼴은 Pretendard와 Inter(SIL OFL)입니다.
+
 ## 새로 추가: GPT-6.3 Astra 발표 덱
 
 [![GPT-6.3 Astra 덱의 표지](astra/cover.jpg)](astra/GPT-6.3-Astra.pptm)

@@ -8,6 +8,14 @@ Each deck starts from one scene that a still slide cannot do: a repayment model 
 
 [![The first slide of each of the 100 decks](img/wall.jpg)](https://krocean.github.io/ppt-html-100-decks/)
 
+## New: the Skydive Studio deck
+
+[![Cover of the Skydive Studio deck](skydive/cover.jpg)](skydive/Skydive-Studio.pptm)
+
+**[⬇ Download Skydive-Studio.pptm](https://github.com/Krocean/ppt-html-100-decks/raw/main/skydive/Skydive-Studio.pptm)** (18 MB, 6 slides)
+
+A deck made apart from the 100. Six slides that build an invitation to a spring photo exhibition: inside the slide show you type the title, pick the photo, colours and typeface, drag the title, and pull the layers apart and back together; what you choose carries over to the next slide. Windows desktop PowerPoint only: *Properties → Unblock* the downloaded file, open it, *Enable Content*, then start the show (F5). An independent, unofficial presentation based on OpenAI's public posts, not affiliated with OpenAI; the apps in it are examples, and the number of pointers and the timings are staging, not product performance. Two photos were made with an image generator, the cherry blossom photo is by Mathias Reding (Pexels); fonts are Pretendard and Inter (SIL OFL).
+
 ## New: the GPT-6.3 Astra deck
 
 [![Cover of the GPT-6.3 Astra deck](astra/cover.jpg)](astra/GPT-6.3-Astra.pptm)
