@@ -642,3 +642,21 @@
 | mo24 | [One Umbrella (rudywizz-motion rain-street)](https://github.com/Rudywizz/rudywizz-motion) | Rudywizz | 2026-12-16 | 거꾸로 비친 웅덩이에서 고개 드는 첫 컷 | 코드를 읽음 |
 | co2 | [Breaking Glass Transitions](https://tympanus.net/Demos/BreakingGlassTransitions/) | Codrops | 2026-12-18 | 화면 전체가 유리로 깨지는 장면 교체 | 설명만 봄 |
 | st28 | [Control Resonant](https://blog.playstation.com/2026/09/29/how-control-resonants-art-design-and-tech-shaped-its-bosses-paranaturally-twisted-manhattan-and-more/) | Remedy Entertainment | 2026-09-24 | 접힌 도시에서 홀로 곧게 내리는 비 | 설명만 봄 |
+
+## 덱을 다 만든 뒤 직접 열어 본 사이트 (2026-12-29)
+
+덱 40개를 완성하고 나서야 열 수 있게 된 곳들입니다. 그래서 위의 433개에는 넣지 않았고, 덱의 요소를 여기서 가져온 것도 아닙니다. 같은 생각을 이미 쓰고 있던 덱을 옆에 적었습니다.
+
+| 이름 | 눈에 띈 것 | 같은 생각이 들어 있는 덱 | 어디까지 봤나 |
+|---|---|---|---|
+| [Samana Studio](https://samanastudio.es/) | 수면에서 4,800m까지 내려가는 한 번의 여행. 깊이에 따라 구간 이름이 바뀌고 숫자가 계기판처럼 굴러간다. 투명한 수정이 큰 글자 앞을 지나며 글자를 굴절시키고, 물고기가 최대 9,216마리까지 모였다 흩어진다 | 02(새 6만 마리), 20(수심 눈금과 빛점 고래 떼), 38(수심 눈금) | 화면을 보고 코드를 일부 읽음 |
+| [Liquid Glass UI](https://liquidglass.onemorethink.dev/docs) | 손잡이가 움직이는 동안 넓은 렌즈로 부풀어 밑의 선을 휘게 하고, 단추의 화살표는 물방울처럼 녹아든다 | 33(뒤 그림을 키우고 뒤집는 세럼 렌즈) | 화면을 봄 |
+| [Granola 게시물 모음](https://posts.design/brands/meetgranola) | 찢은 종이, 크게 잘린 검은 글자, 붓 자국 | 19(종이 극장과 붓선. 색은 회사 것과 다름) | 화면을 봄 |
+| [ThreeUI](https://threeui.com/browse?sort=recent) | 최신 작품 7개를 열었고 Saltmere와 Folvra만 일부 보였다. 등고선이 흐르는 푸른 지형, 바다에 반쯤 잠긴 큰 글자, 제목 밑을 나는 새 | 02(글자가 되는 새 떼), 21(지형 위에 선 글자), 38(물에 잠긴 글자) | 화면을 일부만 봄 |
+| [Lumette](https://lumette.ai/) | 사이트마다 제품 하나를 주인공으로 세운 3D 웹사이트 모음 | 05(금 원반 하나), 09(구슬 하나) | 화면을 봄 |
+| [givemotion](https://givemotion.org/) | 같은 주문을 세 도구로 만든 영상 비교, 종이·네온·등각 투영 같은 양식별 예시 | 19(붓선) | 화면을 봄 |
+| [포예지 연출 노트](https://asleworks.github.io/foyege-ai-film-prompts/) | 설정을 설명하는 대신 이상한 사건으로 시작하고, 답을 다 주지 않고 끝낸다 | 첫 장은 사건으로 열고 마지막 장은 물음으로 닫는 덱들 | 글을 읽음 |
+| [Prompt Motion](https://prompt-motion.com/) | AI 모션 그래픽 주문 모음 | | 목록만 봄. 영상은 열리지 않음 |
+| [눈띄고 사이트 모음](https://nunddigo.com/project/sites) | 브랜드 디자인 자료 사이트를 쓰임새별로 나눈 목록 | | 목록을 읽음 |
+
+awwwards는 접속이 되지 않았고, Codrops는 사이트가 자동 접속을 막아 열지 못했습니다. 두 곳에서 온 항목은 위 목록에 적은 대로 설명이나 이름까지만 확인한 상태입니다.
