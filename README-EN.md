@@ -8,6 +8,16 @@ Each deck starts from one scene that a still slide cannot do: a repayment model 
 
 [![The first slide of each of the 100 decks](img/wall.jpg)](https://krocean.github.io/ppt-html-100-decks/)
 
+## New: forty first pages
+
+[![The first slide of each of the 40 decks](wow40/img/wall.jpg)](https://krocean.github.io/ppt-html-100-decks/wow40/)
+
+**[▶ Browse the 40 in a browser](https://krocean.github.io/ppt-html-100-decks/wow40/)** · [List and files](wow40/)
+
+Forty decks made apart from the 100, in Korean. Each one takes a subject people are talking about now (AI companies, Korean technology and culture, space, body and mind) and has its own world, colours, typefaces, objects and way of turning the page; none of these is used twice. When a page turns, the matter of the old page becomes the matter of the new one. Nine slides each, every deck in a folder of its own.
+
+One `.pptm` per deck, for PowerPoint on Windows and on the Mac alike. On the Mac the live scenes need a current version with interactive slides; older versions show a finished picture of every slide. On Windows: *Properties → Unblock* the downloaded file, open it, *Enable Content*, then start the show (F5). Independent, unofficial presentations based on public sources, not affiliated with the companies, institutions or works they name; facts and figures as of 27 December 2026, with sources in every deck.
+
 ## New: the Skydive Studio deck
 
 [![Cover of the Skydive Studio deck](skydive/cover.jpg)](skydive/Skydive-Studio.pptm)

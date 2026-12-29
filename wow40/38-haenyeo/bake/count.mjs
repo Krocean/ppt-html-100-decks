@@ -1,0 +1,7 @@
+// Counts the dots of page 8 that are really in the picture. Same projection as crowdAt() in src/main.js and the camera of page 8.   node bake/count.mjs
+import fs from 'node:fs';
+const raw = fs.readFileSync(new URL('../src/crowd.bin', import.meta.url)), n = raw.length / 4, R = Math.PI / 180, t = Math.tan(25 * R), z0 = .3 / t;
+const c = Math.cos(17.5 * R), s = Math.sin(17.5 * R), W = [];
+for (let i = 0; i < n; i++) { const x = (raw.readUInt16LE(i * 4) / 32 - 640) / 360 * t, y = (360 - raw.readUInt16LE(i * 4 + 2) / 32) / 360 * t, k = 23 / (s - y * c); W.push([x * k, 0, z0 - (c + y * s) * k]); }
+const see = (px, py) => { const a = (-17.5 - py * .15) * R, C = Math.cos(a), Z = Math.sin(a), ex = px * .1; return ([x, y, z]) => { const X = x - ex, Y = y + .036 - 23, D = z - z0, up = Y * C - -D * Z, f = -D * C + Y * Z, h = Math.max(.30 * 360 / (f * t), 3.2) * 1.15 / 2; return [640 + X / (f * t) * 360, 360 - up / (f * t) * 360, h]; }; };
+for (const [px, py] of [[0, 0], [1, 1], [-1, -1]]) for (const N of [23081, 14143, 7804, 5789, 4377, 3614, 2623, 2371]) { if (px && N !== 2371 && N !== 23081) continue; const P = W.slice(0, N).map(see(px, py)); const full = P.filter(([x, y, r]) => x > r && x < 1280 - r && y > r && y < 720 - r).length; let near = 0; if (N < 3000) P.forEach((p, i) => { for (let j = 0; j < i; j++) if (Math.hypot(p[0] - P[j][0], p[1] - P[j][1]) < p[2] * 1.2) { near++; break; } }); console.log(`pointer ${px},${py}  lit ${N}  whole in the picture ${full}${N < 3000 ? '  touching another ' + near : ''}`); }
